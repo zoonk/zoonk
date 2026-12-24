@@ -1,11 +1,7 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
 import { type ListedItem } from "../library/shared-items";
-import { getWeekday } from "../places/date-rules";
 import { type ClassTime, type PlannedClass, type TeachingTrack } from "./list-teaching";
 import { suggestPlans } from "./suggest-plans";
-
-const DAYS_IN_WEEK = 7;
 
 /** The language a school's classes are taught in, as our content names it. */
 export function getTeachingLanguage(languages: readonly string[]): string {
@@ -51,21 +47,5 @@ export function findFreeTime({
         !isOver &&
         !planned.some((one) => one.itemIds.length > 0 && one.day === day && one.slot === slot),
     ) ?? null
-  );
-}
-
-/** The seven days of the week a day is in, by the first day of the week where it's read. */
-export function listWeekDays({
-  day,
-  firstWeekday,
-}: {
-  day: string;
-  /** From 1 for Monday to 7. */
-  firstWeekday: number;
-}): string[] {
-  const back = (getWeekday(day) - firstWeekday + DAYS_IN_WEEK) % DAYS_IN_WEEK;
-
-  return Array.from({ length: DAYS_IN_WEEK }, (_, index) =>
-    addIsoDays({ day, days: index - back }),
   );
 }

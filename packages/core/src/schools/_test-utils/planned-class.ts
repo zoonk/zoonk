@@ -5,11 +5,15 @@ import { seededId } from "../seed/seeded-ids";
 export async function planClass({
   classSubjectId,
   ownItemId,
+  ownLessonId,
+  personId,
   schoolId,
   sessionId,
 }: {
   classSubjectId: string;
   ownItemId: string;
+  ownLessonId: string;
+  personId: string;
   schoolId: string;
   sessionId: string;
 }): Promise<void> {
@@ -38,6 +42,17 @@ export async function planClass({
         position: 0,
         publisherId: ownItemId,
         text: "Our river",
+      },
+      skipDuplicates: true,
+    });
+
+    await db.ownLesson.createMany({
+      data: {
+        gradeKey: "6",
+        id: ownLessonId,
+        madeById: personId,
+        subjectKey: "math",
+        title: "Our river",
       },
       skipDuplicates: true,
     });

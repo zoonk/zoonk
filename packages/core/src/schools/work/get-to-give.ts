@@ -8,6 +8,7 @@ import {
   toIdKey,
 } from "../../library/_utils/shared-rows";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
+import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
@@ -24,7 +25,7 @@ const MOST_SKILLS = 6;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
-type GiveRoom = Omit<Room, "askedItemIds" | "courses" | "lessonIds">;
+type GiveRoom = Omit<Room, "askedItemIds" | "courses" | "lessonIds" | "ownLessonIds">;
 
 /** Null for whoever may not give work here, or a year that's over. */
 export type GiveMenu = GiveRoom & {
@@ -32,7 +33,13 @@ export type GiveMenu = GiveRoom & {
   skills: { id: string; name: string }[];
 };
 
-function toRoom({ askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...room }: Room) {
+function toRoom({
+  askedItemIds: _asked,
+  courses: _courses,
+  lessonIds: _lessons,
+  ownLessonIds: _own,
+  ...room
+}: Room) {
   return room;
 }
 
@@ -93,6 +100,8 @@ export async function getGiveMenu({
       return inOrder.slice(last + 1, last + 1 + MOST_LESSONS);
     });
 
+  const own = await listWrittenLessons(room.ownLessonIds.filter((id) => !given.has(id)));
+
   const recent = room.lessonIds.slice(-RECENT_LESSONS);
   const taught = await getLessonSkillRows(toIdKey(recent));
   const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
@@ -112,7 +121,10 @@ export async function getGiveMenu({
   return {
     data: {
       ...toRoom(room),
-      lessons,
+      lessons: [
+        ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
+        ...lessons,
+      ],
       skills: [...new Set(newest.map(({ skillId }) => skillId))]
         .filter((id) => askable.has(id))
         .slice(0, MOST_SKILLS)
@@ -138,13 +150,21 @@ function toReceivers({ room, stage }: { room: Room; stage: ContentStage | null }
 }
 
 /** Only what `giveWork` would take: a lesson someone keeps to themselves has no name here. */
-async function findLessonToGive({ age, lessonId }: { age: number; lessonId: string }) {
+async function findLessonToGive({
+  age,
+  lessonId,
+  ownLessonIds,
+}: {
+  age: number;
+  lessonId: string;
+  ownLessonIds: readonly string[];
+}) {
   const [isShared, stage] = await Promise.all([
     isSharedLesson(lessonId),
     readLessonStage(lessonId),
   ]);
 
-  if (!isShared || !isOldEnough({ age, stage })) {
+  if (!(isShared || ownLessonIds.includes(lessonId)) || !isOldEnough({ age, stage })) {
     return null;
   }
 
@@ -189,7 +209,10 @@ export async function getToGive({
     };
   }
 
-  const lesson = lessonId && age !== null ? await findLessonToGive({ age, lessonId }) : null;
+  const lesson =
+    lessonId && age !== null
+      ? await findLessonToGive({ age, lessonId, ownLessonIds: room.ownLessonIds })
+      : null;
 
   return {
     data: {

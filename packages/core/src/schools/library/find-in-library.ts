@@ -25,17 +25,15 @@ export type FoundItem = {
 export async function findInLibrary({
   place,
   schoolId,
-  today,
   typed,
 }: {
   place: string;
   schoolId: string;
-  today: string;
   typed: string;
 }): Promise<SchoolAnswer<FoundItem[]>> {
   "use cache: private";
 
-  const answer = await askTeaching({ schoolId, until: today });
+  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
 
   if (answer.status !== "ready") {
     return answer;

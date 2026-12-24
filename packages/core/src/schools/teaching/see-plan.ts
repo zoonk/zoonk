@@ -20,6 +20,7 @@ import { type PlanReview, readReview } from "./plan-review";
 /** How far ahead a plan may be moved from its own page. */
 const DAYS_AHEAD = 21;
 const MOST_TIMES = 12;
+const LATEST = 3;
 
 const timeSchema = placeSchema.extend({
   ends: z.string().nullable(),
@@ -30,6 +31,8 @@ const timeSchema = placeSchema.extend({
 
 const classSchema = z.object({
   age: z.int().nullable(),
+  /** Whether their school lets them ask AI to change a plan or write from a file. */
+  asksAi: z.boolean(),
   classId: z.string(),
   className: z.string(),
   classSubjectId: z.string(),
@@ -43,6 +46,8 @@ const classSchema = z.object({
   students: z.int(),
   subjectKey: z.string(),
   subjectName: localizedSchema,
+  /** The last things the class was taught in it, the latest last. */
+  taughtItemIds: z.array(z.string()),
   /** The class's next times, its own included. */
   times: z.array(timeSchema),
   today: z.iso.date(),
@@ -82,12 +87,20 @@ async function readPlanClass({
     where: { classSubjectId, day: { gte: day }, gradeKey, itemIds: { isEmpty: false } },
   });
 
+  const taught = await db.classSession.findMany({
+    orderBy: { day: "desc" },
+    select: { taughtItemIds: true },
+    take: LATEST,
+    where: { classSubjectId, taughtItemIds: { isEmpty: false } },
+  });
+
   const key = gradeKey ?? gradeKeys[0] ?? "";
 
   const grade = rules.stages.flatMap(({ grades }) => grades).find((one) => one.key === key);
 
   return {
     age: grade?.age ?? null,
+    asksAi: isAiToolOn(school.settings, "plansAndTests"),
     classId: subject.classId,
     className: name,
     classSubjectId,
@@ -103,6 +116,7 @@ async function readPlanClass({
     subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {
       en: subject.subjectKey,
     },
+    taughtItemIds: taught.toReversed().flatMap(({ taughtItemIds }) => taughtItemIds),
     times: calendar
       .filter(({ date }) => date >= today && date <= until)
       .flatMap(({ date }) =>

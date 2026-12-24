@@ -139,6 +139,7 @@ export function findGradeItems(
       code: true,
       framework: { select: { source: true, textUse: true } },
       id: true,
+      parentId: true,
       shortTitle: true,
       skills: { select: { skillId: true } },
       text: true,
@@ -159,13 +160,18 @@ export function toListedItems({
   rows: Awaited<ReturnType<typeof findGradeItems>>;
   writtenIds: ReadonlySet<string>;
 }): ListedItem[] {
-  return rows.map(({ skills, ...row }) => ({
-    code: row.code,
-    id: row.id,
-    isWritten: writtenIds.has(row.id),
-    skillIds: skills.map(({ skillId }) => skillId),
-    title: toShown(row).title,
-  }));
+  // A standard whose parts are taught one by one is taught through them.
+  const split = new Set(rows.map(({ parentId }) => parentId));
+
+  return rows
+    .filter(({ id }) => !split.has(id))
+    .map(({ skills, ...row }) => ({
+      code: row.code,
+      id: row.id,
+      isWritten: writtenIds.has(row.id),
+      skillIds: skills.map(({ skillId }) => skillId),
+      title: toShown(row).title,
+    }));
 }
 
 async function listWritten(

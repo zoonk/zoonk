@@ -8,41 +8,51 @@ import { isSharedLesson, readLessonStage } from "../../library/lessons/read-less
 import { defineSchoolRead } from "../access/define-school-capability";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { mayUseLesson } from "../library/own-lessons";
 import { loadGivenLesson } from "../work/given-lesson";
 import { readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
 import { showGivenLesson } from "../work/start-lesson";
 
-/**
- * A lesson of Zoonk's own library, open to everyone as it is on zoonk.com, for a wall anyone can look at. Null
- * for one that somebody keeps to themselves.
- */
+/** A lesson for a wall anyone can look at. `isShared` is false for one that only its own school may show. */
 export async function loadBoardLesson({
   lessonId,
   version,
 }: {
   lessonId: string;
   version: number;
-}): Promise<PlayableLibraryLesson | null> {
+}): Promise<{ isShared: boolean; lesson: PlayableLibraryLesson } | null> {
   const [isShared, lesson] = await Promise.all([
     isSharedLesson(lessonId),
     loadGivenLesson({ lessonId, version }),
   ]);
 
   // Every screen that shows this version has its choices in one order, the teacher's phone and the wall.
-  return isShared && lesson
-    ? showGivenLesson({ enrollmentId: lessonId, lesson, round: version })
-    : null;
+  return (
+    lesson && {
+      isShared,
+      lesson: showGivenLesson({ enrollmentId: lessonId, lesson, round: version }),
+    }
+  );
 }
 
-/** A lesson written for older readers never goes on a younger class's board, nor any in a year that's over. */
+/**
+ * A lesson written for older readers never goes on a younger class's board, nor any in a year that's over, nor
+ * another school's own.
+ */
 export async function readClassForLesson({
   classId,
   db,
+  loaded: { isShared, lesson, stage },
   now,
   school,
-  stage,
-}: Parameters<typeof readClassToGive>[0] & { stage: ContentStage | null }) {
+}: Parameters<typeof readClassToGive>[0] & {
+  loaded: { isShared: boolean; lesson: { id: string }; stage: ContentStage | null };
+}) {
+  if (!(await mayUseLesson({ db, isShared, lessonId: lesson.id }))) {
+    return null;
+  }
+
   const { ageOf, isYearOpen, schoolClass } = await readClassToGive({ classId, db, now, school });
   const ages = schoolClass.gradeKeys.map((grade) => ageOf(grade));
 
@@ -71,8 +81,8 @@ export const seeBoardLesson = defineSchoolRead({
       readCurrentLessonVersion(lessonId),
     ]);
 
-    const lesson = version ? await loadBoardLesson({ lessonId, version }) : null;
-    return lesson && version ? { lesson, stage, version } : null;
+    const shown = version ? await loadBoardLesson({ lessonId, version }) : null;
+    return shown && version ? { ...shown, stage, version } : null;
   },
   name: "seeBoardLesson",
   output: boardLessonSchema.nullable(),
@@ -83,8 +93,8 @@ export const seeBoardLesson = defineSchoolRead({
       return null;
     }
 
-    const { lesson, stage, version } = loaded;
-    const schoolClass = await readClassForLesson({ classId, db, now, school, stage });
+    const { lesson, version } = loaded;
+    const schoolClass = await readClassForLesson({ classId, db, loaded, now, school });
     return schoolClass && { classId, className: schoolClass.name, lesson, version };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

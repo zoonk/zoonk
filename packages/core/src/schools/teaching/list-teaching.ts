@@ -1,9 +1,12 @@
 import "server-only";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { getSchoolDay } from "../access/school-day";
+import { isAiToolOn } from "../ai/ai-tools";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
@@ -11,11 +14,25 @@ import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
 import { findCurriculum } from "../places/curricula-for";
+import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
 import { readReview } from "./plan-review";
 
 /** Longer than any holiday but the one between two years. */
-const MOST_DAYS = 62;
+const MOST_AHEAD = 62;
+
+const rangeSchema = z.discriminatedUnion("kind", [
+  /** From today. */
+  z.strictObject({ days: z.int().min(0).max(MOST_AHEAD), kind: z.literal("ahead") }),
+  /** The week a day is in, or today, and the days until it: what comes next follows from them. */
+  z.strictObject({
+    day: z.iso.date().nullable(),
+    /** From 1 for Monday to 7. */
+    firstWeekday: z.int().min(1).max(DAYS_PER_WEEK),
+    kind: z.literal("week"),
+  }),
+]);
+export type TeachingRange = z.output<typeof rangeSchema>;
 
 const timeSchema = z.object({
   day: z.iso.date(),
@@ -66,8 +83,14 @@ const trackSchema = z.object({
 export type TeachingTrack = z.output<typeof trackSchema>;
 
 const teachingSchema = z.object({
+  /** The days asked for that a school could have class, with why there's none on some. */
+  days: z.array(z.object({ date: z.iso.date(), holiday: localizedSchema.nullable() })),
+  /** The first and last day asked for. The times start today when that's sooner. */
+  range: z.object({ from: z.iso.date(), until: z.iso.date() }),
   schools: z.array(
     z.object({
+      /** Whether its teachers may ask AI to change a plan or write from a file. */
+      asksAi: z.boolean(),
       color: z.string().nullable(),
       crestUrl: z.string().nullable(),
       id: z.string(),
@@ -83,6 +106,17 @@ const teachingSchema = z.object({
   tracks: z.array(trackSchema),
 });
 export type Teaching = z.output<typeof teachingSchema>;
+
+function findRange({ asked, today }: { asked: TeachingRange; today: string }) {
+  if (asked.kind === "ahead") {
+    return { from: today, until: addIsoDays({ day: today, days: asked.days }) };
+  }
+
+  const day = asked.day ?? today;
+  const back = (getWeekday(day) - asked.firstWeekday + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+  const from = addIsoDays({ day, days: -back });
+  return { from, until: addIsoDays({ day: from, days: DAYS_PER_WEEK - 1 }) };
+}
 
 /** One grade of one subject, with the curriculum it follows. */
 function toGradeTracks({ gradeKeys, rules, subject }: TaughtSubject) {
@@ -157,21 +191,36 @@ export const listTeaching = defineSchoolList({
   area: "teaching",
   from: ({ schoolId }) => (schoolId ? { school: schoolId } : "everySchool"),
   input: z.strictObject({
-    /** From today when it's left out, and never before the year. */
-    from: z.iso.date().optional(),
+    /** Everything one class has, for whoever looks after it too. */
+    classId: uuidSchema().optional(),
+    range: rangeSchema,
     schoolId: uuidSchema().optional(),
-    until: z.iso.date(),
   }),
   name: "listTeaching",
   output: teachingSchema,
-  run: async ({ now, personIds, reach, schools }, { from, until }) => {
-    const taught = await listTaughtSubjects({ now, personIds, reach, schools });
+  run: async ({ now, personIds, reach, schools }, { classId, range: asked }) => {
+    const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });
     const sessions = await readSessions({ reach, taught });
     const calendarOf = makeCalendars();
     const todayAt = (timeZone: string) => toDay(getSchoolDay({ now, timeZone }));
     const rulesOf = new Map(taught.map(({ rules, school }) => [school.id, rules]));
 
+    const [first] = schools;
+    const range = findRange({ asked, today: todayAt(first?.timeZone ?? "UTC") });
+
+    const days = new Map(
+      taught.flatMap(({ gradeKeys, rules, yearId }) =>
+        calendarOf({ grade: getMainGrade({ gradeKeys }), rules, yearId })
+          .filter(
+            ({ date, kind }) => kind !== "weekend" && date >= range.from && date <= range.until,
+          )
+          .map(({ date, holiday }) => [date, { date, holiday }] as const),
+      ),
+    );
+
     return {
+      days: [...days.values()].toSorted((a, b) => a.date.localeCompare(b.date)),
+      range,
       schools: schools.flatMap(({ settings, ...school }) => {
         const rules = rulesOf.get(school.id);
 
@@ -179,6 +228,7 @@ export const listTeaching = defineSchoolList({
           ? [
               {
                 ...school,
+                asksAi: isAiToolOn(settings, "plansAndTests"),
                 languages: rules.languages,
                 readsPlans: settings.readsPlans,
                 today: todayAt(school.timeZone),
@@ -189,11 +239,11 @@ export const listTeaching = defineSchoolList({
       tracks: taught.flatMap((one) => {
         const { className, gradeKeys, rules, school, subject, yearId } = one;
         const calendar = calendarOf({ grade: getMainGrade({ gradeKeys }), rules, yearId });
-        const first = from ?? todayAt(school.timeZone);
+        const ownToday = todayAt(school.timeZone);
+        const start = range.from < ownToday ? range.from : ownToday;
 
         const times = calendar
-          .filter(({ date }) => date >= first && date <= until)
-          .slice(0, MOST_DAYS)
+          .filter(({ date }) => date >= start && date <= range.until)
           .flatMap(({ date }) =>
             listMeetings({ calendar, date, meets: subject.meets, rules }).map((time, index) => ({
               ...time,

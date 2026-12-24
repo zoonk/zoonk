@@ -8,6 +8,7 @@ import { mergeLessonPlaces } from "../../lesson-player/lesson-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { pauseTiming } from "../../player/contracts/completion-duration";
+import { signLessonPictures } from "../library/lesson-pictures";
 import { type GivenScreens } from "./given-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
 import { restoreWorkAnswers } from "./lesson-answers";
@@ -91,11 +92,13 @@ export function showGivenLesson({
 }): PlayableLibraryLesson {
   return {
     ...lesson,
-    steps: showLessonSteps({
-      lesson: { ...lesson, visibility: "private" },
-      seed: getWorkSeed({ enrollmentId, lessonId: lesson.id, round }),
-      steps: lesson.steps,
-    }),
+    steps: signLessonPictures(
+      showLessonSteps({
+        lesson: { ...lesson, visibility: "private" },
+        seed: getWorkSeed({ enrollmentId, lessonId: lesson.id, round }),
+        steps: lesson.steps,
+      }),
+    ),
   };
 }
 

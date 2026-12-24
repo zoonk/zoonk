@@ -17,15 +17,16 @@ const DAYS_BACK = 60;
 const MOST_NEWS = 6;
 
 /** What changed under the classes somebody planned: worked out from them, so it's said until it's answered. */
-export async function getPlanNews({ today }: { today: string }): Promise<PlanNews[]> {
+export async function getPlanNews(): Promise<PlanNews[]> {
   "use cache: private";
 
-  const answer = await askTeaching({ until: today });
+  const answer = await askTeaching({ range: { days: 0, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return [];
   }
 
+  const { from: today } = answer.data.range;
   const since = addIsoDays({ day: today, days: -DAYS_BACK });
 
   const planned = answer.data.tracks.flatMap((track) =>

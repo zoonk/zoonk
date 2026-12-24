@@ -1,6 +1,6 @@
 import "server-only";
 import { type z } from "zod";
-import { askSchool } from "../access/run-school-capability";
+import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourses } from "../classes/name-courses";
 import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
@@ -17,7 +17,7 @@ export async function askTeaching(
     return answer;
   }
 
-  const { schools, tracks } = answer.data;
+  const { tracks, ...teaching } = answer.data;
 
   const named = await nameCourses(
     tracks.map(({ classSubjectId, subjectKey, subjectName }) => ({
@@ -29,7 +29,7 @@ export async function askTeaching(
 
   return {
     data: {
-      schools,
+      ...teaching,
       tracks: tracks.map((track, index) => ({
         ...track,
         subjectName: named[index]?.name ?? track.subjectName,
@@ -100,6 +100,21 @@ export async function readLibraryItem({
 
   const item = shared ?? answer.data.item;
   return item ? { data: item, status: "ready" } : { status: "notFound" };
+}
+
+/** The same for an action, about one class of theirs. */
+export async function readTrackNow({
+  classSubjectId,
+  gradeKey,
+}: {
+  classSubjectId: string;
+  gradeKey: string;
+}): Promise<TeachingTrack | null> {
+  const answer = await askSchoolNow(listTeaching, { range: { days: 0, kind: "ahead" } });
+
+  return answer.status === "ready"
+    ? (findFollowed({ classSubjectId, gradeKey, tracks: answer.data.tracks }) ?? null)
+    : null;
 }
 
 /** One grade of one subject somebody teaches. */

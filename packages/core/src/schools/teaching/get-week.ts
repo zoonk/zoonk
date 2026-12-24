@@ -18,6 +18,9 @@ export type WeekClass = {
 
 export type Week = {
   classes: WeekClass[];
+  days: Teaching["days"];
+  /** Its first day. */
+  from: string;
   /** How far through the year each track is. */
   progress: { of: number; taught: number }[];
   schools: Teaching["schools"];
@@ -48,38 +51,35 @@ async function findSuggestedPlans({
 
 /** The classes between two days: what's planned, what was taught, and what comes next where nothing is. */
 export async function getWeek({
-  from,
-  schoolId,
-  until,
+  day,
+  firstWeekday,
 }: {
-  from: string;
-  schoolId?: string;
-  until: string;
+  /** Any day of it. Null for this week. */
+  day: string | null;
+  firstWeekday: number;
 }): Promise<SchoolAnswer<Week>> {
   "use cache: private";
 
-  // Suggestions follow each other from today, so a later week needs the days in between.
-  const [shown, ahead] = await Promise.all([
-    askTeaching({ from, schoolId, until }),
-    askTeaching({ schoolId, until }),
-  ]);
+  const shown = await askTeaching({ range: { day, firstWeekday, kind: "week" } });
 
   if (shown.status !== "ready") {
     return shown;
   }
 
-  if (ahead.status !== "ready") {
-    return ahead;
-  }
+  const {
+    days,
+    range: { from, until },
+    schools,
+    tracks,
+  } = shown.data;
 
-  const { schools, tracks } = shown.data;
   const items = await Promise.all(tracks.map((track) => listTrackItems(track)));
 
   const classes = await Promise.all(
     tracks.map(async (track, index): Promise<WeekClass[]> => {
       const own = items[index] ?? [];
-      const all = listSuggestions({ items: own, track: ahead.data.tracks[index] ?? track });
-      const suggestions = all.filter(({ time }) => time.day >= from);
+      const all = listSuggestions({ items: own, track });
+      const suggestions = all.filter(({ time }) => time.day >= from && time.day <= until);
       const school = schools.find(({ id }) => id === track.schoolId);
 
       const plans = await findSuggestedPlans({
@@ -88,7 +88,9 @@ export async function getWeek({
         track,
       });
 
-      return track.times.map((time) => {
+      const shownTimes = track.times.filter((time) => time.day >= from && time.day <= until);
+
+      return shownTimes.map((time) => {
         const isHere = (one: { day: string; slot: number }) =>
           one.day === time.day && one.slot === time.slot;
 
@@ -116,6 +118,8 @@ export async function getWeek({
   return {
     data: {
       classes: classes.flat(),
+      days,
+      from,
       progress: tracks.map(({ taughtItemIds }, index) => {
         const ids = new Set(items[index]?.map(({ id }) => id));
         return { of: ids.size, taught: taughtItemIds.filter((id) => ids.has(id)).length };

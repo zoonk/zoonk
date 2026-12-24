@@ -1,9 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
+import { readPrivateFile } from "../../files/serve-private-file";
 import { optimizeImage } from "../../images/optimize-image";
 import {
   changeSchool,
@@ -147,20 +148,5 @@ export async function readWorkFile({
     return { status: "notFound" };
   }
 
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  const { contentType, etag } = result.blob;
-  return { contentType, etag, status: "ready", stream: result.stream };
+  return readPrivateFile({ ifNoneMatch, pathname });
 }

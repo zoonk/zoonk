@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeOneSchool } from "../_test-utils/one-school";
-import { signInToSchool } from "../_test-utils/sign-in";
+import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
 import { sayHowItWent } from "../day/say-how-it-went";
@@ -12,67 +10,15 @@ import { getPlan } from "./get-plan";
 import { getWeek } from "./get-week";
 import { getPlanNews } from "./plan-news";
 import { answerPlan, sendPlans } from "./review-plans";
-import { movePlan, removePlan, savePlans } from "./save-plan";
+import { movePlan, removePlan } from "./save-plan";
 
 /** Monday, September 14, before school. */
 const EARLY_MONDAY = new Date("2026-09-14T11:00:00Z");
 const MONDAY = "2026-09-14";
-const WEDNESDAY = "2026-09-16";
 const FRIDAY = "2026-09-18";
 const LAST_WEDNESDAY = "2026-09-09";
 const THANKSGIVING = "2026-11-26";
-const THANKSGIVING_WEEK = { from: "2026-11-23", until: "2026-11-29" };
-
-const WEDNESDAYS = 3;
-const THURSDAYS = 4;
-
-const at = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
-
-async function setUp() {
-  const teacher = await userFixture({ name: "Grace Lin" });
-  const items = await writeItems();
-
-  const school = await makeOneSchool({
-    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
-    staff: [
-      {
-        email: teacher.email,
-        name: ["Grace", "Lin"],
-        place: { inClass: "6A", subject: "math" },
-        role: "teacher",
-      },
-    ],
-  });
-
-  const classSubjectId = school.subjectId("6A", "math");
-
-  await school.within((db) =>
-    db.classSubject.update({
-      data: {
-        grades: [{ curriculum: items.curriculum, grade: "6" }],
-        meets: [at(1), at(3), at(5)],
-      },
-      where: { id: classSubjectId },
-    }),
-  );
-
-  const signInTeacher = () => signInToSchool(teacher);
-  await signInTeacher();
-
-  const plan = (day: string, itemId = items.first, planId: string | null = items.planId) =>
-    changeSchool(savePlans, {
-      classSubjectId,
-      gradeKey: null,
-      plans: [{ day, itemId, planId, slot: 1 }],
-    });
-
-  const planOne = async (day = WEDNESDAY) => {
-    const saved = await plan(day);
-    return saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
-  };
-
-  return { classSubjectId, items, plan, planOne, school, signInTeacher };
-}
+const THANKSGIVING_WEEK = { day: THANKSGIVING, firstWeekday: 1 };
 
 async function readPlan(sessionId: string) {
   const answer = await getPlan({ sessionId });
@@ -84,9 +30,9 @@ async function readPlan(sessionId: string) {
   return answer.data;
 }
 
-const THIS_WEEK = { from: MONDAY, until: "2026-09-20" };
+const THIS_WEEK = { day: null, firstWeekday: 1 };
 
-async function readWeek(week: typeof THIS_WEEK) {
+async function readWeek(week: Parameters<typeof getWeek>[0]) {
   const answer = await getWeek(week);
 
   if (answer.status !== "ready") {
@@ -126,7 +72,7 @@ describe("a teacher's plans", () => {
   });
 
   it("suggests the week in the curriculum's order, around what's planned and what was missed", async () => {
-    const { classSubjectId, items, plan } = await setUp();
+    const { classSubjectId, items, plan } = await makeMathTeacher();
     await plan(WEDNESDAY, items.second, null);
 
     const shown = await readWeek(THIS_WEEK);
@@ -158,11 +104,11 @@ describe("a teacher's plans", () => {
   });
 
   it("suggests nothing on a holiday, and takes no plan there", async () => {
-    const { classSubjectId, plan, school } = await setUp();
+    const { classSubjectId, plan, school } = await makeMathTeacher();
 
     await school.within((db) =>
       db.classSubject.update({
-        data: { meets: [at(WEDNESDAYS), at(THURSDAYS)] },
+        data: { meets: [classAt(3), classAt(4)] },
         where: { id: classSubjectId },
       }),
     );
@@ -175,7 +121,7 @@ describe("a teacher's plans", () => {
   });
 
   it("never puts a plan over another, and planning the same twice is once", async () => {
-    const { items, plan } = await setUp();
+    const { items, plan } = await makeMathTeacher();
     const first = await plan(WEDNESDAY);
 
     await expect(plan(WEDNESDAY, items.second, null)).resolves.toMatchObject({ reason: "taken" });
@@ -183,7 +129,7 @@ describe("a teacher's plans", () => {
   });
 
   it("refuses a plan that isn't about what's being planned", async () => {
-    const { items, plan } = await setUp();
+    const { items, plan } = await makeMathTeacher();
     const other = await writeItems();
 
     await expect(plan(WEDNESDAY, items.second)).resolves.toMatchObject({ reason: "notThere" });
@@ -198,7 +144,7 @@ describe("a teacher's plans", () => {
   });
 
   it("changes the school's own copy and never the one everybody has", async () => {
-    const { items, planOne } = await setUp();
+    const { items, planOne } = await makeMathTeacher();
     const sessionId = await planOne();
 
     await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
@@ -209,7 +155,7 @@ describe("a teacher's plans", () => {
     expect(changes?.steps).toStrictEqual([null, null, null, null]);
     expect(seen).toMatchObject({ said: "Make it harder", undoes: true });
 
-    const elsewhere = await setUp();
+    const elsewhere = await makeMathTeacher();
     const { signInTeacher } = elsewhere;
     await signInTeacher();
 
@@ -217,7 +163,7 @@ describe("a teacher's plans", () => {
   });
 
   it("asks when two tabs change one plan, and undo goes back", async () => {
-    const { planOne } = await setUp();
+    const { planOne } = await makeMathTeacher();
     const sessionId = await planOne();
 
     await changeWords(sessionId, { goal: "From the first tab", revision: 0 });
@@ -235,7 +181,7 @@ describe("a teacher's plans", () => {
   });
 
   it("keeps what was planned when the shared one gets better, until its teacher takes the new one", async () => {
-    const { items, planOne } = await setUp();
+    const { items, planOne } = await makeMathTeacher();
     const sessionId = await planOne();
     const better = await writePlan({ content: { minutes: 45 }, itemId: items.first });
 
@@ -245,7 +191,7 @@ describe("a teacher's plans", () => {
 
     expect(before.newer).toStrictEqual({ corrects: [], planId: better });
     // Better isn't wrong: nobody is interrupted for it.
-    await expect(getPlanNews({ today: MONDAY })).resolves.toStrictEqual([]);
+    await expect(getPlanNews()).resolves.toStrictEqual([]);
 
     await changeSchool(answerNewerPlan, { planId: better, revision: 0, sessionId, take: true });
 
@@ -260,14 +206,14 @@ describe("a teacher's plans", () => {
   });
 
   it("tells whoever has a plan with a mistake, once, and puts it right in their own words too", async () => {
-    const { items, planOne } = await setUp();
+    const { items, planOne } = await makeMathTeacher();
     const sessionId = await planOne();
     await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
 
     const swap = { from: "Fold the strip.", to: "Fold the strip in half." };
     const corrected = await correctPlan({ planId: items.planId, swap });
 
-    await expect(getPlanNews({ today: MONDAY })).resolves.toMatchObject([
+    await expect(getPlanNews()).resolves.toMatchObject([
       { id: sessionId, kind: "corrected", title: "Item 1" },
     ]);
 
@@ -286,18 +232,18 @@ describe("a teacher's plans", () => {
 
     expect(content?.plan.goal).toBe("Our own goal");
     expect(content?.plan.activity.steps[0]).toBe("Fold the strip in half.");
-    await expect(getPlanNews({ today: MONDAY })).resolves.toStrictEqual([]);
+    await expect(getPlanNews()).resolves.toStrictEqual([]);
   });
 
   it("says when what was planned got written, and never shows one its readers stopped", async () => {
-    const { items, plan } = await setUp();
+    const { items, plan } = await makeMathTeacher();
     const saved = await plan(WEDNESDAY, items.second, null);
     await writePlan({ itemId: items.second, status: "stopped" });
 
-    await expect(getPlanNews({ today: MONDAY })).resolves.toStrictEqual([]);
+    await expect(getPlanNews()).resolves.toStrictEqual([]);
 
     await writePlan({ itemId: items.second });
-    const [news] = await getPlanNews({ today: MONDAY });
+    const [news] = await getPlanNews();
 
     expect(news).toMatchObject({ kind: "written", title: "Item 2" });
 
@@ -307,7 +253,7 @@ describe("a teacher's plans", () => {
   });
 
   it("owes the writing of what nobody wrote, and stops owing it when it's taken off", async () => {
-    const { items, plan, school } = await setUp();
+    const { items, plan, school } = await makeMathTeacher();
     const saved = await plan(WEDNESDAY, items.second, null);
 
     const owed = () =>
@@ -323,7 +269,7 @@ describe("a teacher's plans", () => {
   });
 
   it("moves a plan, trades places with the one that's there, and never lands on a day without class", async () => {
-    const { items, plan, planOne } = await setUp();
+    const { items, plan, planOne } = await makeMathTeacher();
     const sessionId = await planOne(WEDNESDAY);
     await plan(FRIDAY, items.second, null);
 
@@ -346,7 +292,7 @@ describe("a teacher's plans", () => {
   });
 
   it("puts a plan back with what its teacher changed", async () => {
-    const { plan, planOne } = await setUp();
+    const { plan, planOne } = await makeMathTeacher();
     const sessionId = await planOne();
     await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
     await changeSchool(removePlan, { sessionId });
@@ -361,7 +307,7 @@ describe("a teacher's plans", () => {
   });
 
   it("becomes the class diary once it's taught, and then never changes", async () => {
-    const { classSubjectId, planOne } = await setUp();
+    const { classSubjectId, planOne } = await makeMathTeacher();
     const sessionId = await planOne(MONDAY);
     vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
     const went = { classSubjectId, day: MONDAY, note: "", slot: 1, state: "taught" as const };
@@ -380,9 +326,46 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("asks for another reading when what's planned isn't what was read", async () => {
+    const { classSubjectId, items, plan, school, signInTeacher } = await makeMathTeacher();
+
+    await school.within((db) =>
+      db.school.update({
+        data: { settings: { readsPlans: true } },
+        where: { id: school.schoolId },
+      }),
+    );
+
+    const saved = await plan(WEDNESDAY, items.second, null);
+    const sessionId = saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
+    const read = { planId: null, revision: 0 };
+    await changeSchool(sendPlans, { classSubjectId, sessionIds: [sessionId] });
+
+    await school.signIn();
+
+    await expect(
+      changeSchool(answerPlan, {
+        read: { planId: items.planId, revision: 0 },
+        sessionId,
+        state: "approved",
+        words: "",
+      }),
+    ).resolves.toMatchObject({ reason: "changedElsewhere" });
+
+    await changeSchool(answerPlan, { read, sessionId, state: "approved", words: "" });
+
+    // Another item, just as unwritten, takes its time: nobody read that one.
+    await signInTeacher();
+    await changeSchool(removePlan, { sessionId });
+    await plan(WEDNESDAY, items.third, null);
+
+    await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { review: null } });
+  });
+
   it("is read before class only where the school asked for it, and says when it changed after", async () => {
-    const { classSubjectId, planOne, school, signInTeacher } = await setUp();
+    const { classSubjectId, items, planOne, school, signInTeacher } = await makeMathTeacher();
     const sessionId = await planOne();
+    const read = { planId: items.planId, revision: 0 };
     const send = () => changeSchool(sendPlans, { classSubjectId, sessionIds: [sessionId] });
 
     await expect(send()).resolves.toMatchObject({ reason: "notThere" });
@@ -398,11 +381,11 @@ describe("a teacher's plans", () => {
 
     // A teacher doesn't say their own plan looks good.
     await expect(
-      changeSchool(answerPlan, { sessionId, state: "approved", words: "" }),
+      changeSchool(answerPlan, { read, sessionId, state: "approved", words: "" }),
     ).resolves.toMatchObject({ status: "refused" });
 
     await school.signIn();
-    await changeSchool(answerPlan, { sessionId, state: "approved", words: "Lovely start." });
+    await changeSchool(answerPlan, { read, sessionId, state: "approved", words: "Lovely start." });
 
     await signInTeacher();
 

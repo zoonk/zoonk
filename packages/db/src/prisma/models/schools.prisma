@@ -1200,32 +1200,33 @@ model CurriculumFramework {
 }
 
 model CurriculumItem {
-  id          String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId    String                @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  frameworkId String                @map("framework_id") @db.Uuid
-  framework   CurriculumFramework   @relation(fields: [schoolId, frameworkId], references: [schoolId, id], onDelete: Cascade)
+  id          String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId    String                 @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  frameworkId String                 @map("framework_id") @db.Uuid
+  framework   CurriculumFramework    @relation(fields: [schoolId, frameworkId], references: [schoolId, id], onDelete: Cascade)
   /// The publisher's own id, which stays the same when the item is updated.
-  publisherId String                @map("publisher_id")
+  publisherId String                 @map("publisher_id")
   code        String?
-  otherCodes  String[]              @default([]) @map("other_codes")
+  otherCodes  String[]               @default([]) @map("other_codes")
   text        String
   /// Ours, so it can always be shown.
-  shortTitle  String?               @map("short_title")
+  shortTitle  String?                @map("short_title")
   /// The publisher's word for this kind of item.
   kind        String
-  parentId    String?               @map("parent_id") @db.Uuid
-  parent      CurriculumItem?       @relation("parent", fields: [schoolId, parentId], references: [schoolId, id], onDelete: NoAction)
-  children    CurriculumItem[]      @relation("parent")
+  parentId    String?                @map("parent_id") @db.Uuid
+  parent      CurriculumItem?        @relation("parent", fields: [schoolId, parentId], references: [schoolId, id], onDelete: NoAction)
+  children    CurriculumItem[]       @relation("parent")
   position    Int
-  gradeKeys   String[]              @default([]) @map("grade_keys")
-  subjectKeys String[]              @default([]) @map("subject_keys")
+  gradeKeys   String[]               @default([]) @map("grade_keys")
+  subjectKeys String[]               @default([]) @map("subject_keys")
   /// False for the headings items sit under.
-  isTeachable Boolean               @map("is_teachable")
+  isTeachable Boolean                @map("is_teachable")
   /// The publisher's id of what took its place.
-  replacedBy  String?               @map("replaced_by")
-  createdAt   DateTime              @default(now()) @map("created_at")
-  updatedAt   DateTime              @default(now()) @updatedAt @map("updated_at")
+  replacedBy  String?                @map("replaced_by")
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @default(now()) @updatedAt @map("updated_at")
   skills      CurriculumItemSkill[]
+  lessons     CurriculumItemLesson[]
 
   @@unique([schoolId, id])
   @@unique([frameworkId, publisherId], name: "frameworkPublisherId")
@@ -1256,22 +1257,41 @@ model CurriculumItemSkill {
 }
 
 model CurriculumItemLesson {
-  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId  String    @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  /// A plain id: a school's own lesson can teach an official item, which is everyone's.
-  itemId    String    @map("item_id") @db.Uuid
+  id        String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String         @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  itemId    String         @map("item_id") @db.Uuid
+  item      CurriculumItem @relation(fields: [schoolId, itemId], references: [schoolId, id], onDelete: Cascade)
   /// A plain id.
-  lessonId  String    @map("lesson_id") @db.Uuid
+  lessonId  String         @map("lesson_id") @db.Uuid
   /// Which parts of the item it teaches. Empty means all of it.
-  parts     String[]  @default([])
-  checkedBy String?   @map("checked_by")
-  checkedAt DateTime? @map("checked_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  parts     String[]       @default([])
+  checkedBy String?        @map("checked_by")
+  checkedAt DateTime?      @map("checked_at")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
 
   @@unique([itemId, lessonId], name: "itemLesson")
   @@index([lessonId])
   @@map("curriculum_item_lessons")
+}
+
+/// A lesson written from a file one of its teachers brought, which only this school sees.
+model OwnLesson {
+  /// The lesson's own id, which is a plain one.
+  id             String       @id @db.Uuid
+  schoolId       String       @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  subjectKey     String       @map("subject_key")
+  gradeKey       String       @map("grade_key")
+  title          String
+  /// The official item it teaches, which is mostly everyone's. A plain id. Null for something of the school's own.
+  itemId         String?      @map("item_id") @db.Uuid
+  /// Who brought the file and said they may use it. A plain id.
+  madeById       String       @map("made_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@index([schoolId])
+  @@map("own_lessons")
 }
 
 /// One class for one or more items. A row is one version and never changes, so what a teacher printed is

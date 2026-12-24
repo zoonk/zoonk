@@ -190,7 +190,7 @@ function findQuestion({
 }
 
 type Loaded =
-  | { lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
+  | { isShared: boolean; lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
   | { question: RoomQuestionView }
   | { plan: SharedPlan }
   | null;
@@ -217,15 +217,20 @@ async function loadShown({
     return null;
   }
 
-  const [lesson, stage] = await Promise.all([
+  const [loaded, stage] = await Promise.all([
     loadBoardLesson(shown),
     readLessonStage(shown.lessonId),
   ]);
 
-  const step = lesson?.steps[shown.at];
+  const step = loaded?.lesson.steps[shown.at];
 
-  return lesson && step
-    ? { length: lesson.steps.length, lesson: { ...lesson, steps: [step] }, stage }
+  return loaded && step
+    ? {
+        isShared: loaded.isShared,
+        length: loaded.lesson.steps.length,
+        lesson: { ...loaded.lesson, steps: [step] },
+        stage,
+      }
     : null;
 }
 
@@ -284,7 +289,7 @@ export const showOnBoard = defineSchoolChange({
     if (
       loaded &&
       "lesson" in loaded &&
-      !(await readClassForLesson({ classId, db, now, school, stage: loaded.stage }))
+      !(await readClassForLesson({ classId, db, loaded, now, school }))
     ) {
       return refuse("notThere");
     }

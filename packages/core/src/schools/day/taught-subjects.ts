@@ -40,13 +40,18 @@ function isTaughtBy({
   return mine.some(({ role }) => role === "substitute" || subjectRoles.length === 0);
 }
 
-/** Every subject of every class this person teaches today, in all their schools. */
+/**
+ * Every subject of every class this person teaches today, in all their schools. For one class, all of it that
+ * they reach: whoever looks after a school's classes teaches none of them.
+ */
 export async function listTaughtSubjects({
+  classId,
   now,
   personIds,
   reach,
   schools,
 }: {
+  classId?: string;
   now: Date;
   personIds: readonly string[];
   reach: SchoolReach;
@@ -70,7 +75,9 @@ export async function listTaughtSubjects({
     },
     orderBy: { id: "asc" },
     where: {
-      OR: [{ roles: held }, { schoolClass: { roles: held } }, { schoolId: { in: solo } }],
+      ...(classId
+        ? { classId }
+        : { OR: [{ roles: held }, { schoolClass: { roles: held } }, { schoolId: { in: solo } }] }),
       schoolClass: { year: { state: "open" } },
     },
   });
@@ -89,7 +96,7 @@ export async function listTaughtSubjects({
     if (
       !school ||
       !yearRules ||
-      !isTaughtBy({ classRoles: schoolClass.roles, isMe, isSolo, subjectRoles: roles })
+      !(classId || isTaughtBy({ classRoles: schoolClass.roles, isMe, isSolo, subjectRoles: roles }))
     ) {
       return [];
     }

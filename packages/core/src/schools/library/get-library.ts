@@ -1,45 +1,109 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
+import { type WrittenLesson, listWrittenLessons } from "../../library/lessons/list-written-lessons";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type TeachingTrack } from "../teaching/list-teaching";
+import { type Teaching, type TeachingTrack } from "../teaching/list-teaching";
 import {
   type Suggestion,
   findFreeTime,
   getTeachingLanguage,
   listSuggestions,
 } from "../teaching/teaching-days";
+import { canWriteFor } from "../work/old-enough";
 import { listItemLessons } from "./item-lessons";
+import { listOwnLessons } from "./own-lessons";
 import { type LibraryItem, type SharedPlan, listItemPlans, pickPlan } from "./shared-items";
 import { askTeaching, listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
 
-const toUntil = (today: string) => addIsoDays({ day: today, days: DAYS_AHEAD });
+const AHEAD = { days: DAYS_AHEAD, kind: "ahead" } as const;
 
 export type NextForClass = Suggestion & { track: TeachingTrack };
 
-/** What's next for each class of one school, in its curriculum's order. */
-export async function getLibraryHome({ schoolId, today }: { schoolId: string; today: string }) {
+/** A lesson from a teacher's file, with a class of theirs that could have it. */
+export type OwnLibraryLesson = {
+  id: string;
+  isWritten: boolean;
+  title: string;
+  track: TeachingTrack | null;
+};
+
+async function readOwnLessons({
+  schoolId,
+  tracks,
+}: {
+  schoolId: string;
+  tracks: readonly TeachingTrack[];
+}): Promise<OwnLibraryLesson[]> {
+  const answer = await askSchool(listOwnLessons, { schoolId });
+  const lessons = answer.status === "ready" ? answer.data.lessons : [];
+  const written = await listWrittenLessons(lessons.map(({ id }) => id));
+  const ready = new Set(written.map(({ id }) => id));
+
+  return lessons.map(({ gradeKey, id, subjectKey, title }) => ({
+    id,
+    isWritten: ready.has(id),
+    title,
+    track:
+      tracks.find((track) => track.subjectKey === subjectKey && track.gradeKey === gradeKey) ??
+      null,
+  }));
+}
+
+/** The classes a teacher may have lessons written for, from a file of their own. */
+function listClassesToWriteFor({
+  schools,
+  tracks,
+}: Pick<Teaching, "schools" | "tracks">): TeachingTrack[] {
+  return schools[0]?.asksAi ? tracks.filter(({ age }) => age !== null && canWriteFor(age)) : [];
+}
+
+export async function getFileClasses({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askTeaching({ schoolId, until: toUntil(today) });
+  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
+
+  return answer.status === "ready"
+    ? {
+        data: {
+          classes: listClassesToWriteFor(answer.data),
+          languages: answer.data.schools[0]?.languages ?? [],
+        },
+        status: answer.status,
+      }
+    : answer;
+}
+
+/** What's next for each class of one school, in its curriculum's order. */
+export async function getLibraryHome({ schoolId }: { schoolId: string }) {
+  "use cache: private";
+
+  const answer = await askTeaching({ range: AHEAD, schoolId });
 
   if (answer.status !== "ready") {
     return answer;
   }
 
-  const { schools, tracks } = answer.data;
+  const { tracks } = answer.data;
 
-  const next = await Promise.all(
-    tracks.map(async (track): Promise<NextForClass[]> => {
-      const [first] = listSuggestions({ items: await listTrackItems(track), track });
-      return first ? [{ ...first, track }] : [];
-    }),
-  );
+  const [own, next] = await Promise.all([
+    readOwnLessons({ schoolId, tracks }),
+    Promise.all(
+      tracks.map(async (track): Promise<NextForClass[]> => {
+        const [first] = listSuggestions({ items: await listTrackItems(track), track });
+        return first ? [{ ...first, track }] : [];
+      }),
+    ),
+  ]);
 
   return {
-    data: { languages: schools[0]?.languages ?? [], next: next.flat(), teaches: tracks.length > 0 },
+    data: {
+      canBringFile: listClassesToWriteFor(answer.data).length > 0,
+      next: next.flat(),
+      own,
+      teaches: tracks.length > 0,
+    },
     status: answer.status,
   };
 }
@@ -94,22 +158,21 @@ export async function getLibraryPage({
   itemId,
   language,
   schoolId,
-  today,
 }: {
   classSubjectId?: string;
   itemId: string;
   /** For someone who teaches nothing, such as a principal looking around. */
   language: string;
   schoolId: string;
-  today: string;
 }): Promise<SchoolAnswer<LibraryPage>> {
   "use cache: private";
 
-  const [found, teaching, plans, lessons] = await Promise.all([
+  const [found, teaching, plans, shared, made] = await Promise.all([
     readLibraryItem({ itemId, schoolId }),
-    askTeaching({ schoolId, until: toUntil(today) }),
+    askTeaching({ range: AHEAD, schoolId }),
     listItemPlans(itemId),
     listItemLessons(itemId),
+    askSchool(listOwnLessons, { schoolId }),
   ]);
 
   if (found.status !== "ready") {
@@ -131,6 +194,12 @@ export async function getLibraryPage({
     plans,
   });
 
+  const own = await listWrittenLessons(
+    made.status === "ready"
+      ? made.data.lessons.filter((lesson) => lesson.itemId === itemId).map(({ id }) => id)
+      : [],
+  );
+
   const asked = tracks
     .flatMap((one) => one.planned)
     .some(({ itemIds, planId }) => planId === null && itemIds.includes(itemId));
@@ -140,7 +209,7 @@ export async function getLibraryPage({
   return {
     data: {
       item,
-      lessons,
+      lessons: [...own, ...shared],
       others,
       plan,
       planned:

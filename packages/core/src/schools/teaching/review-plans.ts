@@ -85,13 +85,15 @@ export const sendPlans = defineSchoolChange({
 export const answerPlan = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend({
+    /** What was on their page, so nobody says yes to what they never read. */
+    read: z.strictObject({ planId: uuidSchema().nullable(), revision: z.int().min(0) }),
     /** Null only writes. */
     state: z.enum(["approved", "asked"]).nullable(),
     words: wordsSchema,
   }),
   name: "answerPlan",
   output: z.object({}),
-  run: async ({ actor, db, may, now }, { sessionId, state, words }) => {
+  run: async ({ actor, db, may, now }, { read, sessionId, state, words }) => {
     const { ownPlan, planId, plannedById, review: saved } = await lockSession(db, sessionId);
     const review = readReview(saved);
 
@@ -102,6 +104,12 @@ export const answerPlan = defineSchoolChange({
       return refuse("notThere");
     }
 
+    const { revision } = readOwnPlan(ownPlan);
+
+    if (state !== null && (read.planId !== planId || read.revision !== revision)) {
+      return refuse("changedElsewhere");
+    }
+
     if (words === "" && state !== "approved") {
       return refuse("empty");
     }
@@ -110,7 +118,7 @@ export const answerPlan = defineSchoolChange({
       db,
       review: {
         ...review,
-        ...(state && { read: { planId, revision: readOwnPlan(ownPlan).revision }, state }),
+        ...(state && { read, state }),
         words: words
           ? [...review.words, { at: now.toISOString(), byId: actor.personId, text: words }]
           : review.words,

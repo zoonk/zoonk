@@ -118,7 +118,7 @@ export const savePlans = defineSchoolChange({
         await db.classSession.update({
           // Taken out and put back, it's the copy its teacher had.
           data:
-            row.planId === planId
+            planId !== null && row.planId === planId
               ? data
               : { ...data, ownPlan: DbNull, review: DbNull, seenPlanId: planId },
           where: { id: row.id },
@@ -139,7 +139,10 @@ export const savePlans = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** Takes a plan off its day. Its copy waits there, so putting it back is whole. */
+/**
+ * Takes a plan off its day. Its copy waits there, so putting it back is whole. What was said about it goes:
+ * whatever comes next is read again.
+ */
 export const removePlan = defineSchoolChange({
   area: "teaching",
   input: onPlan,
@@ -148,7 +151,10 @@ export const removePlan = defineSchoolChange({
   run: async ({ db }, { sessionId }) => {
     const { day, itemIds } = await lockPlan(db, sessionId);
 
-    await db.classSession.update({ data: { itemIds: [] }, where: { id: sessionId } });
+    await db.classSession.update({
+      data: { itemIds: [], review: DbNull },
+      where: { id: sessionId },
+    });
 
     const [itemId = ""] = itemIds;
 
@@ -196,13 +202,13 @@ export const movePlan = defineSchoolChange({
       return refuse("taken");
     }
 
-    const put = (id: string, place: PlanPlace) =>
+    const settle = (id: string, place: PlanPlace) =>
       db.classSession.update({ data: { day: toDate(place.day), slot: place.slot }, where: { id } });
 
     // The place is unique, so one steps aside for the other.
-    await put(sessionId, { day: to.day, slot: NOWHERE });
-    await put(other.id, from);
-    await put(sessionId, to);
+    await settle(sessionId, { day: to.day, slot: NOWHERE });
+    await settle(other.id, from);
+    await settle(sessionId, to);
 
     // Moved off a day it was skipped on, it's planned again.
     await db.classSession.update({ data: { state: "planned" }, where: { id: sessionId } });

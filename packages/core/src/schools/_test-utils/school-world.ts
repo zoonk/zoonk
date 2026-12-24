@@ -103,6 +103,8 @@ export type WorldPlace = {
   given: GivenPlace;
   /** An item of a curriculum the school brought itself. */
   ownItemId: string;
+  /** A lesson from a file one of its teachers brought. */
+  ownLessonId: string;
   personId: string;
   schoolId: string;
   /** A class of its math that somebody planned. */
@@ -124,6 +126,7 @@ function toPlace({
     classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
     enrollmentId: seededEnrollmentId(key, student),
     ownItemId: seededId(key, "own item"),
+    ownLessonId: seededId(key, "own lesson"),
     personId: seededPersonId(key, student),
     schoolId: seededId(key, "school"),
     sessionId: seededId(key, "planned", className),

@@ -24,7 +24,12 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   answerPlan: {
     ...onPlan,
-    input: ({ sessionId }) => ({ sessionId, state: null, words: "Lovely start" }),
+    input: ({ sessionId }) => ({
+      read: { planId: null, revision: 0 },
+      sessionId,
+      state: null,
+      words: "Lovely start",
+    }),
   },
   changePlan: {
     ...onPlan,
@@ -59,6 +64,16 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
       sessionId,
     }),
   },
+  keepOwnLessons: {
+    can: PLANS,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({
+      classSubjectId,
+      gradeKey: "6",
+      lessons: [{ id: randomUUID(), itemId: null, title: "Our walk" }],
+      mayUse: true,
+    }),
+  },
   listOwnItem: {
     can: PLANS,
     canElsewhere: PLANS,
@@ -71,6 +86,12 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
     shows: ({ ownItemId }) => ownItemId,
   },
+  listOwnLessons: {
+    can: PLANS,
+    canElsewhere: PLANS,
+    input: ({ schoolId }) => ({ schoolId }),
+    shows: ({ ownLessonId }) => ownLessonId,
+  },
   listPlansToRead: {
     can: SEES_CLASSES,
     canElsewhere: SEES_CLASSES,
@@ -79,7 +100,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
   listTeaching: {
     can: TEACHES,
     canElsewhere: TEACHES,
-    input: () => ({ until: "2026-09-16" }),
+    input: () => ({ range: { days: 7, kind: "ahead" } }),
     shows: ({ schoolId }) => schoolId,
   },
   movePlan: { ...onPlan, input: ({ sessionId }) => ({ sessionId, to: PLACE }) },

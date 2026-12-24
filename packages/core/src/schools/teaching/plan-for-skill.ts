@@ -10,16 +10,14 @@ export async function getPlanForSkill({
   classSubjectId,
   gradeKey,
   skillId,
-  today,
 }: {
   classSubjectId: string;
   gradeKey: string;
   skillId: string;
-  today: string;
 }): Promise<{ isWritten: boolean; itemId: string; title: string; wasTaught: boolean } | null> {
   "use cache: private";
 
-  const answer = await askTeaching({ until: today });
+  const answer = await askTeaching({ range: { days: 0, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return null;

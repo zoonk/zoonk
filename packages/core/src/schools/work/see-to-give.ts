@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
+import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
 import { findClassCourse } from "./class-course";
@@ -24,6 +25,8 @@ const toGiveSchema = z.object({
   lastDay: z.iso.date(),
   /** Lessons the class was given or taught. */
   lessonIds: z.array(z.string()),
+  /** The school's own lessons for this subject in this class's grades. */
+  ownLessonIds: z.array(z.string()),
   schoolId: z.string(),
   students: z.array(
     z.object({
@@ -99,6 +102,7 @@ export const seeToGive = defineSchoolRead({
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
+      ownLessonIds: await listOwnLessonIds({ db, gradeKeys: schoolClass.gradeKeys, subjectKey }),
       schoolId: school.id,
       students: students.map((student) => {
         const { gradeKey = "" } = enrollments.find(({ id }) => id === student.enrollmentId) ?? {};
