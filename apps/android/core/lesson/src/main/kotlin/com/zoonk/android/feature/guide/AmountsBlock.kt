@@ -3,7 +3,6 @@ package com.zoonk.android.feature.guide
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,7 +54,7 @@ internal fun AmountsBlock(block: GuideAmounts) {
     val height = (windowHeight() * PLOT_SHARE).coerceIn(PLOT_LEAST, PLOT_MOST)
 
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(height).ground()) {
+        Box(Modifier.fillMaxWidth().height(height).ground()) {
             Bars(block, share, Modifier.matchParentSize().padding(end = limitRoom))
             if (limit != null) {
                 val ink = MaterialTheme.colorScheme.onSurface
