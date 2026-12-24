@@ -1,11 +1,33 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readReadySituations } from "../../practice/list-practices";
 import { defineOwnRead } from "../access/define-teams-capability";
+import { type OwnDb } from "../access/own-db";
+import { getGivenId, openCourse } from "../lessons/given";
 import { readOwnProofs } from "../proof/sent-certificates";
-import { readMyCourses } from "../today/see-my-courses";
-import { pickTitled, searchInput } from "./search-contract";
+import { listMyCourses } from "../today/see-my-courses";
+import { pickFew, pickTitled, searchInput } from "./search-contract";
+
+/** Only the few that match are opened, which is what tells whether somebody can. */
+async function findCourses(
+  db: OwnDb,
+  { organizationId, search }: { organizationId: string; search: string },
+) {
+  const courses = await listMyCourses(db);
+  const titled = courses.map((course) => ({ course, title: course.training.title }));
+  const given = titled.filter(({ course }) => course.work !== null);
+  const open = titled.filter(({ course }) => course.work === null);
+
+  const opened = await Promise.all(
+    pickFew([...pickTitled(given, search), ...pickTitled(open, search)]).map(({ course }) =>
+      openCourse({ client: prisma, db, organizationId }, course),
+    ),
+  );
+
+  return opened.filter((course) => course !== null);
+}
 
 /** What's somebody's own to open, by name: the lists of their Courses, Practice and Certificates pages. */
 export const searchOwn = defineOwnRead({
@@ -28,29 +50,21 @@ export const searchOwn = defineOwnRead({
       z.object({ situationId: uuidSchema(), title: z.string(), workId: uuidSchema().nullable() }),
     ),
   }),
-  run: async ({ actor, db, now }, { search }) => {
+  run: async ({ actor: { organizationId }, db }, { search }) => {
     const [courses, situations, proofs] = await Promise.all([
-      readMyCourses({ actor, db, now }, (some) => pickTitled(some, search)),
+      findCourses(db, { organizationId, search }),
       readReadySituations(db),
       readOwnProofs(db),
     ]);
 
     return {
       certificates: pickTitled(proofs, search),
-      courses: [
-        ...courses.given.map(({ id, isRequired, title }) => ({
-          givenId: id,
-          isGiven: true,
-          isRequired,
-          title,
-        })),
-        ...courses.open.map(({ training }) => ({
-          givenId: training.id,
-          isGiven: false,
-          isRequired: training.cardId !== null,
-          title: training.title,
-        })),
-      ],
+      courses: courses.map((course) => ({
+        givenId: getGivenId(course),
+        isGiven: course.work !== null,
+        isRequired: course.training.cardId !== null,
+        title: course.training.title,
+      })),
       practices: [
         ...pickTitled(
           situations.given.map(({ situation, work }) => ({
