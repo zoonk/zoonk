@@ -7,6 +7,7 @@ import { listExpectedStudents } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
+import { readWorkColumns } from "../marks/work-columns";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -168,7 +169,7 @@ function toNow({ now, school }: { now: Date; school: { timeZone: string } }) {
 const oneSchema = givenSchema.extend({
   /** What a whole room answered to each question at once, by cards or by hands. */
   asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
-  /** Nobody opened it yet, so giving it can be undone. */
+  /** Nobody opened it yet and it has no grade, so giving it can be undone. */
   canTakeBack: z.boolean(),
   classId: z.string(),
   className: z.string(),
@@ -260,6 +261,7 @@ export const seeAssignment = defineSchoolRead({
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
 
+    const { isGraded } = await readWorkColumns(db, assignmentId);
     const isRoom = row.kind === "quickCheck";
     const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
 
@@ -267,7 +269,7 @@ export const seeAssignment = defineSchoolRead({
       asked: isRoom
         ? tallyRoom({ answers: works.flatMap(({ answers }) => answers), room: row })
         : [],
-      canTakeBack: mayCheck && row.givenById !== null && works.length === 0,
+      canTakeBack: mayCheck && row.givenById !== null && works.length === 0 && !isGraded,
       classId: row.classId,
       className: schoolClass.name,
       classSubjectId: row.classSubjectId,

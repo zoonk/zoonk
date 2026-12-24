@@ -11,6 +11,8 @@ import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
 import { type BookColumn, toHomeworkKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
+import { isYearClosed } from "./save-marks";
+import { isInClosedTerm } from "./work-columns";
 
 const MAX_TITLE = 60;
 const MAX_WEIGHT = 100;
@@ -109,24 +111,19 @@ async function holdColumn({
 }: Parameters<typeof holdSubject>[0] & { columnId: string }): Promise<{
   book: MarkBook;
   column: BookColumn;
-  /** This class closed its term, for anybody. */
+  /** This class closed its term for anybody, or the year of a second exam was. */
   isClosed: boolean;
-  /** Somebody's closed term counts it, in this class or in the one they moved to. */
-  isCounted: boolean;
 }> {
   const { book, subjectKey } = await holdSubject(given);
   const column = book.columns.find(({ id }) => id === columnId) ?? refuse("notFound");
-  const place = { subjectKey, termKey: column.termKey };
+  const { isRecovery, termKey } = column;
+  const personIds = book.students.map(({ personId }) => personId);
 
-  return {
-    book,
-    column,
-    isClosed: !column.isRecovery && isTermClosed({ book, ...place }),
-    isCounted: book.students.some(({ personId }) => {
-      const { closedAt, parts } = book.termOf(personId, place);
-      return closedAt !== null && parts.some((part) => part.columnId === columnId);
-    }),
-  };
+  const isClosed = isRecovery
+    ? await isYearClosed({ book, db: given.db, personIds })
+    : isTermClosed({ book, subjectKey, termKey });
+
+  return { book, column, isClosed };
 }
 
 const ofColumn = inSubject.extend({ columnId: uuidSchema() });
@@ -165,7 +162,7 @@ export const removeMarkColumn = defineSchoolChange({
     const { classId } = target;
     const held = await holdColumn({ classId, classSubjectId, columnId, db, now, school });
 
-    if (held.isClosed || held.isCounted) {
+    if (held.isClosed || (await isInClosedTerm(db, columnId))) {
       return refuse("termClosed");
     }
 

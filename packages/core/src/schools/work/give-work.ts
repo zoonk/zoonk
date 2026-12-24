@@ -11,6 +11,7 @@ import { isToolForGrades } from "../ai/may-use-ai";
 import { oweNextUnit } from "../content/owe-content";
 import { toInstant } from "../day/school-time";
 import { mayUseLesson } from "../library/own-lessons";
+import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
 import { readReadingText } from "../reading/reading-texts";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
@@ -247,9 +248,9 @@ export const giveWork = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** Undoes giving it, while no student has opened it. After that it's theirs too. */
+/** Undoes giving it, while no student has opened it and it has no grade. After that it's theirs too. */
 export const takeBackWork = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "takeBackWork",
@@ -258,10 +259,11 @@ export const takeBackWork = defineSchoolChange({
     // Held, so a student who opens it at this moment waits to find it gone.
     await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
 
-    const { classSubject, givenById, kind, title } = await db.assignment.findUniqueOrThrow({
-      include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
-      where: { id: assignmentId },
-    });
+    const { classSubject, classSubjectId, givenById, kind, title } =
+      await db.assignment.findUniqueOrThrow({
+        include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
+        where: { id: assignmentId },
+      });
 
     if (classSubject.schoolClass.year.state !== "open") {
       return refuse("yearClosed");
@@ -272,6 +274,14 @@ export const takeBackWork = defineSchoolChange({
       return refuse("started");
     }
 
+    await db.$queryRaw`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`;
+    const columns = await readWorkColumns(db, assignmentId);
+
+    if (columns.isGraded) {
+      return refuse("graded");
+    }
+
+    await dropWorkColumns(db, columns);
     await db.assignment.delete({ where: { id: assignmentId } });
     return { after: { takenBack: true }, before: { kind, title }, output: { takenBack: true } };
   },

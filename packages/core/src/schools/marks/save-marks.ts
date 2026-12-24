@@ -9,6 +9,7 @@ import { readClosedYears } from "./judge-year";
 import { type BookColumn } from "./mark-columns";
 import { type BookStudent, type MarkBook } from "./read-mark-book";
 import { type TypedMark, fitMark, isSameMark, toTypedMark, typedMarkSchema } from "./typed-mark";
+import { endAskedWork } from "./work-columns";
 
 /** Sixty students and more columns than anyone pastes at once. */
 const MOST_AT_ONCE = 1200;
@@ -133,6 +134,7 @@ export async function writeMarks({
 
 /** One mark typed, or a whole column pasted. A mark somebody else changed meanwhile stays theirs. */
 export const saveMarks = defineSchoolChange({
+  alsoChanges: ["learning", "work"],
   area: "marks",
   input: z.strictObject({
     classSubjectId: uuidSchema(),
@@ -182,6 +184,7 @@ export const saveMarks = defineSchoolChange({
 
     if (first) {
       await writeMarks({ actorId: actor.personId, classId: book.classId, db, marks: kept, now });
+      await endAskedWork({ db, marks: kept, now });
     }
 
     const one = first && kept.length === 1 ? first : null;

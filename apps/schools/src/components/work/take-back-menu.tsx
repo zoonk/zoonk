@@ -12,7 +12,7 @@ import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-/** Only while no student has opened it, so nothing of theirs is lost. */
+/** Only while no student has opened it and it has no grade, so nothing of theirs is lost. */
 export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; classId: string }) {
   const t = useExtracted();
   const router = useRouter();
@@ -27,7 +27,7 @@ export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; 
         showSuccessToast(t("Taken back"));
         router.push(getClassWorkPath(classId));
       } else if (isBack === false) {
-        showErrorToast(t("Someone has opened it already"));
+        showErrorToast(t("This can’t be changed anymore."));
         router.refresh();
       } else {
         failed();
