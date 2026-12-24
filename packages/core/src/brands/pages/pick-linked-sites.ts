@@ -1,5 +1,5 @@
 import { type PageTags } from "../../library/products/page-tags";
-import { toRegistrableDomain } from "../../library/products/registrable-domain";
+import { isHostedHelp, toRegistrableDomain } from "../../library/products/registrable-domain";
 import { toHost, toPath } from "../../library/products/site-addresses";
 
 /** Where a company explains how to use what it sells, by the name such a place has. */
@@ -27,7 +27,8 @@ function readOwnPart({ home, url }: { home: string; url: string }): string | nul
 
 /**
  * The company's own help center and shop that its home page links to, one of each, so nobody has to
- * look up an address we already saw. Never anyone else's site.
+ * look up an address we already saw. A help center can be kept at a host for those; anything else on
+ * another domain is someone else's.
  */
 export function pickLinkedSites({ home, links }: { home: string; links: PageTags["links"] }) {
   const domain = toRegistrableDomain(home);
@@ -37,6 +38,7 @@ export function pickLinkedSites({ home, links }: { home: string; links: PageTags
     (url) => readOwnHost({ home, name: HELP, url }) ?? readOwnPart({ home, url }) ?? [],
   );
 
+  const hosted = links.filter((url) => isHostedHelp(url)).map((url) => `https://${toHost(url)}/`);
   const shops = own.flatMap((url) => readOwnHost({ home, name: SHOP, url }) ?? []);
-  return [...help.slice(0, 1), ...shops.slice(0, 1)];
+  return [...[...help, ...hosted].slice(0, 1), ...shops.slice(0, 1)];
 }

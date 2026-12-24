@@ -21,8 +21,8 @@ export type WebsiteProof = {
   organizationId?: string;
 };
 
-/** Another company runs this domain's page, or showed more than a mailbox there. */
-async function isRunByAnother(
+/** Another company runs this domain's page, or showed more than a mailbox or a link there. */
+export async function isRunByAnother(
   { domain, organizationId }: { domain: string; organizationId: string },
   db: TransactionClient = prisma,
 ): Promise<boolean> {
@@ -39,7 +39,7 @@ async function isRunByAnother(
       select: { id: true },
       where: {
         organizationId: { not: organizationId },
-        proof: { not: "email" },
+        proof: { notIn: ["email", "link"] },
         provedDomain: domain,
       },
     }),

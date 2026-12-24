@@ -5,7 +5,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { toRegistrableDomain } from "../../library/products/registrable-domain";
+import { isHosted, toRegistrableDomain } from "../../library/products/registrable-domain";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -38,6 +38,8 @@ export type DocumentSummary = Pick<
 type WebsiteSummary = {
   /** The company's page was made from it, so it stays. */
   isMain: boolean;
+  /** Kept at someone else's domain, where the company has no mailbox and no DNS to show it with. */
+  isHosted: boolean;
   /** Shown to be the company's own. Until then nothing on it reaches the page. */
   isOwn: boolean;
   /** Products waiting for the company to add them or leave them. */
@@ -66,6 +68,7 @@ function toWebsite(row: DocumentRow): WebsiteSummary | null {
   return isWebsite(row)
     ? {
         found: readFindings(row.findings)?.products.length ?? 0,
+        isHosted: row.url !== null && isHosted(row.url),
         isMain: row.isMain,
         isOwn: isOwnWebsite({ domain: row.organization.domain, website: row }),
       }

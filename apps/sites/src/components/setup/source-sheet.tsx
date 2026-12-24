@@ -63,7 +63,7 @@ export function SourceSheet({ onClose, source }: { onClose: () => void; source: 
                   message: "Is it yours? Show it and we’ll use it.",
                 })}
               </h3>
-              <ProveWebsite documentId={id} domain={canProve} />
+              <ProveWebsite documentId={id} domain={canProve} isHosted={website.isHosted} />
             </section>
           )}
         </DrawerContent>

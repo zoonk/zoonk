@@ -5,10 +5,10 @@ import { z } from "zod";
 import { hasSetupRoom, isInSetup } from "../../brands/_utils/setup";
 import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
 import { findSameAddress } from "../../brands/documents/_utils/same-address";
+import { findWebsiteProof } from "../../brands/websites/find-website-proof";
 import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { lockBrandProducts } from "../../library/products/brand-lock";
-import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 import { idSchema } from "./fix-handler";
@@ -131,22 +131,6 @@ const newDocumentRow = newDocumentFields.extend({
   title,
 });
 
-/** A domain the company proved once counts for every address it connects there. */
-async function findProof(
-  tx: TransactionClient,
-  { organizationId, row }: { organizationId: string; row: z.infer<typeof newDocumentRow> },
-) {
-  const domain = toRegistrableDomain(row.url);
-
-  return row.audience === "public" && domain
-    ? tx.brandDocument.findFirst({
-        orderBy: { provedAt: "desc" },
-        select: { proof: true, provedAt: true, provedDomain: true },
-        where: { organizationId, provedDomain: domain },
-      })
-    : null;
-}
-
 export const documentCreate = createHandler({
   fields: newDocumentFields,
   model: "BrandDocument",
@@ -188,9 +172,12 @@ export const documentCreate = createHandler({
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { id, organizationId, row }, { deciderId }) => {
-    await tx.brandDocument.create({
-      data: { ...row, ...(await findProof(tx, { organizationId, row })), id, organizationId },
-    });
+    const proof =
+      row.audience === "public"
+        ? await findWebsiteProof(tx, { organizationId, url: row.url })
+        : null;
+
+    await tx.brandDocument.create({ data: { ...row, ...proof, id, organizationId } });
 
     await oweReading({ deciderId, documentId: id, tx });
   },

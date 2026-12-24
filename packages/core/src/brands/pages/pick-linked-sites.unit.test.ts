@@ -22,6 +22,16 @@ describe(pickLinkedSites, () => {
     ]);
   });
 
+  it("finds one kept at a host for help centers, when the company has none of its own", () => {
+    const hosted = "https://emberandclay.zendesk.com/hc/en-us/categories/3";
+
+    expect(pick(hosted)).toStrictEqual(["https://emberandclay.zendesk.com/"]);
+
+    expect(pick(hosted, "https://docs.emberandclay.example/start")).toStrictEqual([
+      "https://docs.emberandclay.example/",
+    ]);
+  });
+
   it("never offers someone else's site or a page that only mentions help", () => {
     expect(
       pick(
