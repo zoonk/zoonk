@@ -6,7 +6,7 @@ import { toNameKey } from "../../library/products/product-keys";
 import { getBrandActor } from "../_utils/brand-actor";
 import { sitePageTags } from "../sites/get-site";
 import { lockTeam } from "../team/lock-team";
-import { oweAcademy } from "./owe-academy";
+import { askForAcademy, oweAcademy } from "./owe-academy";
 
 /** A company we found nothing to sell for still has itself: its courses are about what it does. */
 async function listProducts(tx: TransactionClient, organizationId: string) {
@@ -73,7 +73,7 @@ async function openAcademy(tx: TransactionClient, site: BrandSite): Promise<void
 /**
  * Has a company's academy written from everything it gave us, for its team alone until it goes live.
  * The run waits for what's still being read, so nobody has to before they press.
- * Once, however often it's pressed: a later press writes again only what couldn't be written.
+ * Once, however often it's pressed: a later press writes only what couldn't be, or its first lesson.
  */
 export async function buildAcademy({ organizationId: company }: { organizationId?: string } = {}) {
   const actor = await getBrandActor({ organizationId: company, role: "admin" });
@@ -107,7 +107,12 @@ export async function buildAcademy({ organizationId: company }: { organizationId
     }
 
     const products = await tx.product.findMany({ where: { archivedAt: null, organizationId } });
-    await oweAcademy(tx, { organizationId, productIds: products.map(({ id }) => id), userId });
+    const productIds = products.map(({ id }) => id);
+
+    if (!(await oweAcademy(tx, { organizationId, productIds, userId }))) {
+      await askForAcademy(tx, { organizationId, userId });
+    }
+
     return "building" as const;
   });
 

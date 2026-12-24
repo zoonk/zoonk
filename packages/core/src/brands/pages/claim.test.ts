@@ -220,6 +220,11 @@ describe("Page claims", () => {
     ).resolves.toMatchObject({ name: page.domain, products: [] });
 
     await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();
+
+    // Its courses are written already, so nothing else would ask for the first lesson.
+    await expect(
+      prisma.followUp.count({ where: { kind: "writeAcademy", userId: owner.id } }),
+    ).resolves.toBe(1);
   });
 
   it("takes its domain back from a company that showed only a mailbox there", async () => {

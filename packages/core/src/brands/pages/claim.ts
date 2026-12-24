@@ -4,6 +4,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { companyNameTag } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { askForAcademy } from "../academy/owe-academy";
 import { DOCUMENT_USES } from "../documents/contract";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
@@ -202,6 +203,11 @@ async function takePage({
 
     if (corrections && state === "found") {
       await applyCorrections(tx, { corrections, organizationId });
+    }
+
+    // We made it ahead, so its courses are there and its first lesson isn't.
+    if (state === "draft") {
+      await askForAcademy(tx, { organizationId, userId });
     }
 
     return {

@@ -35,6 +35,21 @@ async function claimWriting(
 }
 
 /**
+ * Has a run look at what an academy still needs: the courses it's owed or, once they're there, its
+ * first lesson.
+ */
+export async function askForAcademy(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId: string },
+): Promise<void> {
+  await oweFollowUps({
+    db: tx,
+    followUps: [{ input: { organizationId }, kind: "writeAcademy" }],
+    userId,
+  });
+}
+
+/**
  * Owes these products their courses, in every language the page has, in the write that puts them on
  * it. One whose courses are written, or being written, owes nothing, however often it's taken and
  * undone, and one whose writing failed is tried again. `userId` is who asked; without one, the run
@@ -68,11 +83,7 @@ export async function oweAcademy(
   const owed = (await tx.academyWrite.count({ where: { ...asked, status: "pending" } })) > 0;
 
   if (owed && userId) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { organizationId }, kind: "writeAcademy" }],
-      userId,
-    });
+    await askForAcademy(tx, { organizationId, userId });
   }
 
   return owed;

@@ -146,7 +146,7 @@ async function writeMain(run: Run, work: AcademyWork): Promise<void> {
 /**
  * Writes the courses a company's page is owed, from everything it has shared by now: its main
  * language first, then the others from it. Runs for one company take turns, and one that finds
- * nothing owed ends at once.
+ * nothing owed goes on to its first lesson.
  */
 export async function academyWorkflow(organizationId: string): Promise<void> {
   "use workflow";
@@ -170,6 +170,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
   const others = main ? [] : await take("others");
 
   if (!main && others.length === 0) {
+    await start(firstLessonWorkflow, [organizationId]);
     return;
   }
 

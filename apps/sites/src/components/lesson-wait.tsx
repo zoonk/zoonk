@@ -1,8 +1,10 @@
 "use client";
 
+import { buildAcademyAction } from "@/lib/setup-actions";
 import { usePageProgress } from "@/lib/use-page-progress";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
 
 const CHECK_MS = 3000;
 /** Far longer than any lesson takes to write. */
@@ -22,7 +24,10 @@ export function LessonWait({ courseId }: { courseId: string }) {
     status !== "polling" && (
       <GenerationFailureNotice
         failure={status === "failed" ? "connection" : "generation"}
-        retry={restart}
+        retry={() => {
+          void safeAsync(buildAcademyAction);
+          restart();
+        }}
       />
     )
   );
