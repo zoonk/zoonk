@@ -2,6 +2,7 @@ import "server-only";
 import { type WrittenLesson, listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { type ItemWait, getItemWait } from "../content/get-item-wait";
 import { type Teaching, type TeachingTrack } from "../teaching/list-teaching";
 import {
   type Suggestion,
@@ -136,8 +137,6 @@ function pickTrack({
   return { others: fits.filter((one) => one !== track), track };
 }
 
-type ItemState = "notWritten" | "ready" | "writing";
-
 export type LibraryPage = {
   item: LibraryItem;
   lessons: WrittenLesson[];
@@ -146,10 +145,11 @@ export type LibraryPage = {
   plan: SharedPlan | null;
   /** The plan it already has in this class. */
   planned: TeachingTrack["planned"][number] | null;
-  state: ItemState;
   /** When the class would have it. */
   time: ReturnType<typeof findFreeTime>;
   track: TeachingTrack | null;
+  /** Null when there's a class to give. */
+  wait: ItemWait | null;
 };
 
 /** One official item: what it says, what's ready to teach it, and the class it would go to. */
@@ -192,11 +192,8 @@ export async function getLibraryPage({
   const { others, track } = pickTrack({ classSubjectId, item, tracks });
   const school = schools.find(({ id }) => id === track?.schoolId);
 
-  const plan = pickPlan({
-    age: track?.age ?? null,
-    language: getTeachingLanguage(school?.languages ?? [item.language]),
-    plans,
-  });
+  const language = getTeachingLanguage(school?.languages ?? [item.language]);
+  const plan = pickPlan({ age: track?.age ?? null, language, plans });
 
   const own = await listWrittenLessons(
     made.status === "ready"
@@ -208,7 +205,16 @@ export async function getLibraryPage({
     .flatMap((one) => one.planned)
     .some(({ itemIds, planId }) => planId === null && itemIds.includes(itemId));
 
-  const waiting = isAsked ? "writing" : "notWritten";
+  const wait = plan
+    ? null
+    : await getItemWait({
+        age: track?.age ?? null,
+        isAsked,
+        isShared: item.isShared,
+        itemId,
+        language,
+        schoolId,
+      });
 
   return {
     data: {
@@ -220,9 +226,9 @@ export async function getLibraryPage({
         track?.planned.find(
           ({ itemIds, state }) => state === "planned" && itemIds.includes(itemId),
         ) ?? null,
-      state: plan ? "ready" : waiting,
       time: track && findFreeTime(track),
       track,
+      wait,
     },
     status: "ready",
   };

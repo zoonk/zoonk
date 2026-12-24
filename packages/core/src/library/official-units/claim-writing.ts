@@ -101,6 +101,24 @@ export function forecastItems(items: readonly Pick<WantedItem, "pieces">[]): num
   return sumOf(items.flatMap(({ pieces }) => pieces.map((piece) => FORECAST_USD[piece])));
 }
 
+/** Whether these pieces are more than the payer has left. A claim asks again, under the payer's lock. */
+export function isPastLimit({
+  now,
+  payment,
+  pieces,
+}: {
+  now: Date;
+  payment: ContentPayment;
+  pieces: readonly ContentPiece[];
+}): Promise<boolean> {
+  return isFull({
+    db: prisma,
+    forecast: sumOf(pieces.map((piece) => FORECAST_USD[piece])),
+    now,
+    payment,
+  });
+}
+
 /**
  * Takes a whole unit for one payer, or none of it: what nobody has of it is set aside under the payer's lock
  * before anything is spent. What somebody else is writing is left to them.

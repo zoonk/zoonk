@@ -53,7 +53,7 @@ function PlanAction({ page: { item, planned, track } }: { page: LibraryPage }) {
 /** One page for an official item in any country: what it asks, what's ready, and one thing to do next. */
 export function ItemView({ page, standing }: { page: LibraryPage; standing: React.ReactNode }) {
   const t = useExtracted();
-  const { item, others, plan, state, track } = page;
+  const { item, others, plan, track, wait } = page;
   const classes = track ? [track, ...others] : [];
 
   const inOrder = classes.toSorted((a, b) =>
@@ -88,7 +88,7 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
         <div className="flex min-w-0 flex-col gap-9">
           <OfficialText item={item} />
           <ReadyList {...page} />
-          {state !== "ready" && <NotWritten isAsked={state === "writing"} />}
+          {wait && <NotWritten wait={wait} />}
           {plan && <WrittenWith sources={plan.content.sources} />}
         </div>
         {standing}

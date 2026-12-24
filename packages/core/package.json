@@ -1067,6 +1067,7 @@
     "./schools/classes/make-class": "./src/schools/classes/make-class.ts",
     "./schools/classes/read-student-names": "./src/schools/classes/read-student-names.ts",
     "./schools/classes/teachers": "./src/schools/classes/teachers.ts",
+    "./schools/content/get-item-wait": "./src/schools/content/get-item-wait.ts",
     "./schools/content/take-content-work": "./src/schools/content/take-content-work.ts",
     "./schools/content/writing-run": "./src/schools/content/writing-run.ts",
     "./schools/courses/get-course-shelf": "./src/schools/courses/get-course-shelf.ts",

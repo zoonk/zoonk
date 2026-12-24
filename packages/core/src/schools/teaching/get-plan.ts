@@ -3,6 +3,7 @@ import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourse } from "../classes/name-courses";
+import { type ItemWait, getItemWait } from "../content/get-item-wait";
 import { listItemLessons } from "../library/item-lessons";
 import { nameItems } from "../library/name-items";
 import {
@@ -30,6 +31,8 @@ export type PlanPage = {
   /** The same class written in the languages some of its students read at home. */
   otherLanguages: { language: string; planId: string }[];
   shared: SharedPlan | null;
+  /** Null when there's a class to give. */
+  wait: ItemWait | null;
 };
 
 function pickFor({ plans, schoolClass }: { plans: readonly SharedPlan[]; schoolClass: PlanClass }) {
@@ -59,6 +62,30 @@ async function readChanges({
     after: own ?? toOwnClass(shared.content),
     before: previous ?? toOwnClass((before ?? shared).content),
   });
+}
+
+/** Why there's no class to show yet, if there's none. */
+function readWait({
+  isAsked,
+  item,
+  schoolClass: { age, languages, school },
+  shared,
+}: {
+  isAsked: boolean;
+  item: LibraryItem;
+  schoolClass: PlanClass;
+  shared: SharedPlan | null;
+}): Promise<ItemWait> | null {
+  return shared
+    ? null
+    : getItemWait({
+        age,
+        isAsked,
+        isShared: item.isShared,
+        itemId: item.id,
+        language: getTeachingLanguage(languages),
+        schoolId: school.id,
+      });
 }
 
 /** One planned class with everything its page shows. */
@@ -110,6 +137,7 @@ export async function getPlan({
       otherLanguages: listOtherLanguages({ plans, shared }),
       seen: { ...seen, class: schoolClass },
       shared,
+      wait: await readWait({ isAsked: true, item: item.data, schoolClass, shared }),
     },
     status: "ready",
   };
@@ -173,6 +201,7 @@ export async function getPlanDraft({
       newer: null,
       otherLanguages: listOtherLanguages({ plans, shared }),
       shared,
+      wait: await readWait({ isAsked: false, item: item.data, schoolClass, shared }),
     },
     status: "ready",
   };

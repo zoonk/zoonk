@@ -11,6 +11,7 @@ import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
 import { type TakenWork, oweSchoolWork } from "../due/school-due";
 import { listItemPlans } from "../library/shared-items";
+import { getItemWait } from "./get-item-wait";
 import { claimOwedContent } from "./take-content-work";
 import { beginWriting } from "./writing-run";
 
@@ -364,6 +365,47 @@ describe("content schools need", () => {
     expect(rows.map(({ minutes, subjectKey }) => ({ minutes, subjectKey }))).toStrictEqual(
       Array.from({ length: 3 }, () => ({ minutes: 50, subjectKey: "math" })),
     );
+  });
+
+  it("says why there's nothing to give yet, and never promises what nobody will write", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+    const classSubjectId = await followCurriculum(school, { curriculum });
+    const [itemId = "", second = ""] = itemIds;
+
+    const ask = (input: Partial<Parameters<typeof getItemWait>[0]> = {}) =>
+      getItemWait({
+        age: 11,
+        isAsked: false,
+        isShared: true,
+        itemId: second,
+        language: "en",
+        schoolId: school.schoolId,
+        ...input,
+      });
+
+    await expect(ask()).resolves.toStrictEqual({ kind: "notWritten", opensOn: null });
+    await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "writing" });
+    await expect(ask({ age: 5 })).resolves.toStrictEqual({ kind: "tooYoung" });
+    await expect(ask({ isShared: false })).resolves.toStrictEqual({ kind: "own" });
+
+    await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
+    const work = await owe(school, { kind: "writeItem", rowId: itemId });
+    await claimOwedContent({ now: NOW, owed: [work] });
+
+    await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "writing" });
+
+    const rows = await readRows([itemId]);
+    await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
+
+    await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "stopped" });
+
+    await prisma.organizationContract.updateMany({
+      data: { contentUsd: 0 },
+      where: { organizationId: school.schoolId },
+    });
+
+    await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "noneLeft" });
   });
 
   it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {

@@ -103,12 +103,12 @@ function PlanBody({
   words: string;
 }) {
   const { page, schoolClass, seen } = view;
-  const { changes, content, item, shared } = page;
+  const { changes, content, item, shared, wait } = page;
   const language = shared?.language ?? item.language;
   const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
 
   if (!content) {
-    return <NotWritten isAsked={seen !== null} />;
+    return wait && <NotWritten wait={wait} />;
   }
 
   return (
