@@ -1,4 +1,8 @@
-import { type BrandDocumentAudience, type BrandDocumentTopic } from "@zoonk/db/enums";
+import {
+  type BrandDocumentAudience,
+  type BrandDocumentOrigin,
+  type BrandDocumentTopic,
+} from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -33,6 +37,19 @@ export function toDocumentUse({
   topic: BrandDocumentTopic;
 }): DocumentUse {
   return audience === "team" ? "team" : topic;
+}
+
+/** An address for customers, which is a website of the company's once it's shown to be. */
+export function isWebsite({
+  audience,
+  origin,
+  topic,
+}: {
+  audience: BrandDocumentAudience;
+  origin: BrandDocumentOrigin;
+  topic: BrandDocumentTopic;
+}): boolean {
+  return origin === "site" && toDocumentUse({ audience, topic }) === "product";
 }
 
 export const documentAddressSchema = z.strictObject({

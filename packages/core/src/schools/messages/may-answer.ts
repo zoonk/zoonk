@@ -1,9 +1,9 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { YEAR_ENDED, getOldestToFinish, getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { toDay } from "../day/day-date";
 
 /** Whose words these are about, asked at this moment. The runner asked it only of the copy a page opened. */
 export async function listHeard(
@@ -45,7 +45,7 @@ type AtSchool = {
 export async function isStillHere({ childIds, db, now, school }: AtSchool): Promise<boolean> {
   const ids = { in: [...childIds] };
   const today = getSchoolDay({ now, timeZone: school.timeZone });
-  const oldest = getOldestToFinish(toDay(today));
+  const oldest = getOldestToFinish(toIsoDay(today));
 
   const enrollments = await db.enrollment.findMany({
     include: { person: { select: { id: true, mergedIntoId: true } } },

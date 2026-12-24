@@ -1,9 +1,9 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { inClassNow } from "../attendance/expected-students";
-import { toDay } from "../day/day-date";
 import { yearRulesSchema } from "../places/year-schema";
 
 /** The class something is given to, with its students now and how old each grade's are. */
@@ -39,7 +39,7 @@ export async function readClassToGive({
     isYearOpen: year.state === "open",
     rules,
     schoolClass,
-    today: toDay(day),
+    today: toIsoDay(day),
     yearEnds: year.endsOn,
   };
 }

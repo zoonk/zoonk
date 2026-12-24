@@ -1,9 +1,9 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { startTellingHelpers } from "../due/start-due-work";
 import { reportNote, unreportNote } from "../safety/open-asks";
@@ -60,14 +60,14 @@ export const seeNotes = defineSchoolRead({
       kinds,
       notes: notes.map(({ familySees, happenedOn, id, kind, words, writtenById }) => ({
         canRemove: mayFix && writtenById === actor.personId,
-        day: toDay(happenedOn),
+        day: toIsoDay(happenedOn),
         familySees,
         id,
         kind: kinds.find(({ key }) => key === kind) ?? { isSerious: false, key: kind, name: null },
         words: words && unseal(words),
         writtenBy: (writtenById && nameOf.get(writtenById)) ?? null,
       })),
-      today: toDay(getSchoolDay({ now, timeZone: school.timeZone })),
+      today: toIsoDay(getSchoolDay({ now, timeZone: school.timeZone })),
     };
   },
   target: ({ personId }) => ({ person: personId }),

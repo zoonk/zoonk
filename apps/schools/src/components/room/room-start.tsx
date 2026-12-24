@@ -54,8 +54,8 @@ function StartHeader({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
             <SchoolLink
               aria-current={id === set?.skillId ? "page" : undefined}
               className={cn(
-                buttonVariants({ variant: id === set?.skillId ? "default" : "outline" }),
-                "h-auto min-h-9 rounded-full py-1.5 whitespace-normal",
+                buttonVariants({ variant: "outline" }),
+                "text-muted-foreground aria-[current]:bg-selected-tint aria-[current]:text-foreground picked:forced-fill h-auto min-h-9 py-1.5 whitespace-normal aria-[current]:border-transparent",
               )}
               href={getAskPath({ classId, skillId: id, subjectId: classSubjectId })}
               key={id}

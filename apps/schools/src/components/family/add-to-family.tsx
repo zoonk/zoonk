@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { NameFields } from "@/components/people/name-fields";
 import { useRelationName } from "@/components/people/role-name";
 import { askForAdultAction, askNewContactAction, passNewContactAction } from "@/lib/family-actions";
 import { useChange } from "@/lib/use-change";
@@ -100,7 +101,7 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
 export function AddAdult({ onClose, personId }: { onClose: () => void; personId: string }) {
   const t = useExtracted();
   const nameRelation = useRelationName();
-  const [given, family, is] = [useId(), useId(), useId()];
+  const is = useId();
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [relation, setRelation] = useState<string>("grandmother");
@@ -123,23 +124,11 @@ export function AddAdult({ onClose, personId }: { onClose: () => void; personId:
       title={t("Someone else who can pick them up")}
     >
       <div className="grid grid-cols-2 gap-3">
-        <Field>
-          <FieldLabel htmlFor={given}>{t("First name")}</FieldLabel>
-          <Input
-            autoFocus
-            id={given}
-            onChange={(event) => setGivenName(event.target.value)}
-            value={givenName}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={family}>{t("Last name")}</FieldLabel>
-          <Input
-            id={family}
-            onChange={(event) => setFamilyName(event.target.value)}
-            value={familyName}
-          />
-        </Field>
+        <NameFields
+          autoFocus
+          family={{ onChange: setFamilyName, value: familyName }}
+          given={{ onChange: setGivenName, value: givenName }}
+        />
       </div>
       <Field>
         <FieldLabel htmlFor={is}>{t("Who they are to the child")}</FieldLabel>

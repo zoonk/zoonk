@@ -1,5 +1,6 @@
 "use client";
 
+import { WHOLE_YEAR } from "@zoonk/core/schools/diary/whole-year";
 import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
@@ -13,8 +14,6 @@ import { TermSheets } from "./term-sheets";
 import { type OpenedSheet, TermTable, focusMark } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
 import { YearTable } from "./year-table";
-
-const WHOLE_YEAR = "year";
 
 /** The address follows the term, so a reload or a link shows the same one. */
 function rememberTerm(termKey: string): void {

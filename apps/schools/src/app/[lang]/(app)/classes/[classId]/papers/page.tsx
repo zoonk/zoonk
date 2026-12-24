@@ -1,13 +1,12 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { PapersScreen } from "@/components/marks/papers-screen";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPapersPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getPapers } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -54,26 +53,9 @@ async function Papers({ params, searchParams }: Props) {
   );
 }
 
-export default async function PapersPage(props: Props) {
-  const t = await getExtracted();
-
+export default function PapersPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="classes" />}>
       <Papers {...props} />
     </Suspense>
   );

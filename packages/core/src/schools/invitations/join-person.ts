@@ -7,12 +7,10 @@ import { type FoundTarget } from "../access/targets";
 import { type SchoolCaller, getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { liveRole } from "../roles/role-rules";
 import { joinRecords } from "./join-records";
-
-const NAMES = { calledName: true, familyName: true, givenName: true } as const;
 
 type Invited = { personId: string; schoolId: string };
 
@@ -65,7 +63,7 @@ export async function isSamePerson({
   personId: string;
 }): Promise<boolean> {
   const people = await db.schoolPerson.findMany({
-    select: NAMES,
+    select: NAME_PARTS,
     where: { id: { in: [ownId, personId] } },
   });
 
@@ -110,7 +108,7 @@ export async function joinPerson({
   });
 
   const login = await db.schoolLogin.findUniqueOrThrow({
-    include: { person: { select: NAMES } },
+    include: { person: { select: NAME_PARTS } },
     where: { userSchool: { schoolId, userId: adult.userId } },
   });
 
@@ -192,7 +190,7 @@ export async function joinProvenPerson({
 
   const joined = await workInSchool(schoolId, async ({ db }): Promise<JoinedFamily> => {
     const login = await db.schoolLogin.findUnique({
-      include: { person: { select: NAMES } },
+      include: { person: { select: NAME_PARTS } },
       where: { userSchool: { schoolId, userId: adult.userId } },
     });
 
@@ -201,7 +199,7 @@ export async function joinProvenPerson({
     }
 
     const people = await db.schoolPerson.findMany({
-      select: { ...NAMES, id: true },
+      select: { ...NAME_PARTS, id: true },
       where: { id: { in: [...personIds] } },
     });
 

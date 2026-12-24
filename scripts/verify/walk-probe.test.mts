@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
@@ -40,6 +42,8 @@ beforeEach(() => {
     value: () => [],
   });
 
+  Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: () => [] });
+
   Object.defineProperty(HTMLElement.prototype, "innerText", {
     configurable: true,
     get(this: HTMLElement) {
@@ -60,7 +64,14 @@ function elements(selector: string) {
 
 function fixture(html: string) {
   const origin = "https://fixture.test/";
-  const state = { clicks: [] as string[], closed: false, fills: [] as string[], url: origin };
+
+  const state = {
+    clicks: [] as string[],
+    closed: false,
+    fills: [] as string[],
+    url: "about:blank",
+  };
+
   const requests: { method: string; aborted: boolean; continued: boolean }[] = [];
 
   function locator(selector: string) {
@@ -98,16 +109,7 @@ function fixture(html: string) {
     };
   }
 
-  const page = {
-    evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
-    goto: async (url: string) => {
-      state.url = url;
-      document.body.innerHTML = html;
-    },
-    keyboard: { press: () => Promise.resolve() },
-    locator,
-    mouse: { move: () => Promise.resolve() },
-    on: vi.fn(),
+  const context = {
     route: async (_pattern: string, handle: (route: unknown) => Promise<void>) => {
       await Promise.all(
         ["GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE"].map(async (method) => {
@@ -126,6 +128,27 @@ function fixture(html: string) {
         }),
       );
     },
+    setStorageState: () => Promise.resolve(),
+  };
+
+  const page = {
+    addInitScript: () => Promise.resolve(),
+    context: () => context,
+    evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
+    frames: () => [],
+    goto: async (url: string) => {
+      state.url = url;
+      document.body.innerHTML = html;
+    },
+    keyboard: { press: () => Promise.resolve() },
+    locator,
+    mouse: {
+      down: () => Promise.resolve(),
+      move: () => Promise.resolve(),
+      up: () => Promise.resolve(),
+    },
+    on: vi.fn(),
+    screenshot: (_options: { path: string }) => Promise.resolve(),
     url: () => state.url,
     waitForLoadState: () => Promise.resolve(),
     waitForTimeout: () => Promise.resolve(),
@@ -229,7 +252,7 @@ test("undoes a tab switch in its own list without pressing an active tab twice",
       }
     },
     path: "/",
-    pressIn: target.browser,
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
@@ -252,7 +275,7 @@ test("never clicks a link or submit tab when restoring tabs or radio choices", a
 
   const report = await walkStates(target, {
     path: "/",
-    pressIn: target.browser,
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
@@ -373,8 +396,10 @@ test("opens a menu item's panel and accepts focus on the surviving menu trigger"
     assert.equal(report.panelsOpened, 2);
     assert.ok(!report.findings.some(({ message }) => message.includes("focus")));
     assert.equal(document.querySelector("[role=menu]"), null);
+    const trigger = document.querySelector<HTMLElement>("#menu-trigger")?.dataset.zoonkAct;
+    assert.ok(trigger);
     document.querySelector<HTMLElement>("#unrelated")?.focus();
-    assert.equal(focusReturned({ opener: "2", returnTo: "0" }), false);
+    assert.equal(focusReturned({ opener: "edit", returnTo: trigger }), false);
   } finally {
     document.removeEventListener("click", menuClick);
   }
@@ -408,7 +433,7 @@ test.each([
 
     const report = await walkStates(
       { ...target, out: tmpdir() },
-      { path: "/", pressIn: target.browser, viewport: "laptop" },
+      { path: "/", press: { browser: target.browser, seen: new Set() }, viewport: "laptop" },
     );
 
     assert.ok(report.findings.some(({ check }) => check === "Press: not back after undoing it"));
@@ -443,9 +468,69 @@ test("the press walk reaches the demo's controls past its introduction", async (
 
   await walkStates(target, {
     path: "/demo/lesson-piano",
-    pressIn: target.browser,
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
   assert.ok(state.clicks.includes("note"));
+});
+
+test("clicks a plain button and every row of a menu, and pictures each thing they open", async () => {
+  const { page, state, target } = fixture(
+    '<button id="add">Add a chapter</button><button id="more" aria-haspopup="menu">More</button>',
+  );
+
+  const pictures: string[] = [];
+  const out = await mkdtemp(join(tmpdir(), "openings-"));
+
+  const menu =
+    '<div role="menu"><div role="menuitem" id="rename">Rename</div><div role="menuitem" id="remove">Remove</div></div>';
+
+  function openOnClick({ target: node }: Event) {
+    if (!(node instanceof Element) || !node.id) {
+      return;
+    }
+
+    document.querySelector("[role=menu]")?.remove();
+
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      node.id === "more"
+        ? menu
+        : `<div role="dialog" data-slot="dialog-content">${node.textContent} form</div>`,
+    );
+  }
+
+  document.addEventListener("click", openOnClick);
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+
+  page.screenshot = async ({ path }) => {
+    if (path.includes("-opened")) {
+      pictures.push(document.querySelector("[role=dialog], [role=menu]")?.textContent ?? "");
+    }
+  };
+
+  page.keyboard.press = async () => {
+    document.querySelector("[role=dialog], [role=menu]")?.remove();
+  };
+
+  try {
+    const report = await walkStates(
+      { ...target, out },
+      { path: "/", press: { browser: target.browser, seen: new Set() }, viewport: "phone" },
+    );
+
+    assert.deepEqual(pictures, [
+      "RenameRemove",
+      "Rename form",
+      "Remove form",
+      "Add a chapter form",
+    ]);
+
+    assert.deepEqual(state.clicks, ["more", "more", "rename", "more", "remove", "add"]);
+    assert.equal(report.opened?.length, pictures.length);
+  } finally {
+    document.removeEventListener("click", openOnClick);
+    await rm(out, { force: true, recursive: true });
+  }
 });

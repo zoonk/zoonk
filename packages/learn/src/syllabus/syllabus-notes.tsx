@@ -76,7 +76,13 @@ export function TopicFrequencySource({
   );
 
   return (
-    <QuietDisclosure label={t("Sources")}>
+    <QuietDisclosure
+      label={t({
+        description:
+          "[citations] Opens where an exam's numbers come from, for someone who wants to check.",
+        message: "Sources",
+      })}
+    >
       <PageSectionFooter className="pt-2">
         {t.rich(
           "How often past exams asked each topic: {basis}, according to <link>{publisher}</link>.",

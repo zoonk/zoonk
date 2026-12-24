@@ -1,4 +1,5 @@
 import "server-only";
+import { NAME_PARTS } from "../keys/key-students";
 import { type SchoolAction, type SchoolArea, asksSecondStep } from "./areas";
 import { checkOpen } from "./check-open";
 import { type Asked, givesArea, reaches } from "./covers";
@@ -131,10 +132,7 @@ export async function readActorName({
   db: SchoolsDb;
   personId: string;
 }): Promise<string> {
-  const person = await db.schoolPerson.findUnique({
-    select: { calledName: true, familyName: true, givenName: true },
-    where: { id: personId },
-  });
+  const person = await db.schoolPerson.findUnique({ select: NAME_PARTS, where: { id: personId } });
 
   return [person?.calledName ?? person?.givenName, person?.familyName].filter(Boolean).join(" ");
 }

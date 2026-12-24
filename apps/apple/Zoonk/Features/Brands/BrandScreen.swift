@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Main's page of one brand: its question over the box that answers it, and the courses about what
-/// it makes.
+/// Main's page of one brand: a company's own courses and its box, or, for a brand Zoonk wrote about,
+/// a goal of the person's own and the courses about what it makes.
 struct BrandScreen: View {
   @Environment(BrandsStore.self) private var store
   @State private var visit = FollowVisit()
@@ -46,31 +46,23 @@ private struct BrandPage: View {
   var body: some View {
     ZoonkList {
       Section {
-        VStack(alignment: .leading, spacing: 20) {
-          AccessibilityStack(spacing: 12) {
-            HStack(spacing: 12) {
-              CompanyMark(brand)
-
-              Text(verbatim: brand.name)
-                .typeStyle(.rowTitle.weight(.semibold))
-                .foregroundStyle(Color(.foreground))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // The list sizes the stacked row short at accessibility sizes and cuts the name.
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            FollowButton(brand: brand)
+        Group {
+          if brand.kind == .zoonk {
+            questionHeader
+          } else {
+            companyHeader
           }
-
-          HeroTitle(question)
         }
         .listRowSeparator(.hidden)
         .listBlock()
       }
 
+      BrandCourseSections(profile: profile)
+
       if brand.kind == .company {
         CompanyBox(
-          words: $goal.words, composer: composer, example: example, notesFreeStart: startsFree
+          title: profile.ownCourses.isEmpty ? nil : Self.boxTitle, words: $goal.words,
+          composer: composer, example: example, notesFreeStart: startsFree
         ) { words, files in
           router.open(.ask(.send(brandSlug: brand.slug, words: words, files: files)))
           goal.words = ""
@@ -91,7 +83,7 @@ private struct BrandPage: View {
             }
           }
         } header: {
-          SectionTitle(Text("Courses", tableName: "Brands"))
+          SectionTitle(Text("Courses", tableName: "Brands"), role: .section)
         }
       }
 
@@ -104,7 +96,7 @@ private struct BrandPage: View {
             }
           }
         } header: {
-          SectionTitle(Text("Jobs", tableName: "Brands"))
+          SectionTitle(Text("Jobs", tableName: "Brands"), role: .section)
         }
       }
 
@@ -120,6 +112,54 @@ private struct BrandPage: View {
     .onDisappear { composer.leave() }
   }
 
+  private static let boxTitle = Text(
+    "Something else in mind?", tableName: "Brands",
+    comment:
+      "Under a company's courses, over a box where someone writes what they want to do instead.")
+
+  /// Whose page it is and what it offers, with Follow by the name.
+  private var companyHeader: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack {
+        CompanyMark(brand, size: 56)
+        Spacer(minLength: 12)
+        FollowButton(brand: brand)
+      }
+
+      VStack(alignment: .leading, spacing: 8) {
+        HeroTitle(brand.name)
+
+        if let line = brand.line {
+          Text(verbatim: line)
+            .typeStyle(.lead)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+    }
+  }
+
+  private var questionHeader: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      AccessibilityStack(spacing: 12) {
+        HStack(spacing: 12) {
+          CompanyMark(brand)
+
+          Text(verbatim: brand.name)
+            .typeStyle(.rowTitle.weight(.semibold))
+            .foregroundStyle(Color(.foreground))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The list sizes the stacked row short at accessibility sizes and cuts the name.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
+        FollowButton(brand: brand)
+      }
+
+      HeroTitle(question)
+    }
+  }
+
   private var startsFree: Bool {
     session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
   }
@@ -130,12 +170,11 @@ private struct BrandPage: View {
   }
 
   private var question: String {
-    profile.question
-      ?? String(
-        localized: "What do you want to do with \(subject)?", table: "Brands",
-        comment:
-          "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
-      )
+    String(
+      localized: "What do you want to do with \(subject)?", table: "Brands",
+      comment:
+        "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
+    )
   }
 
   private var example: String {

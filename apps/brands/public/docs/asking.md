@@ -6,6 +6,7 @@ Ask in your own words. These are examples.
 
 > - What did customers struggle with this week?
 > - Which problems have no lesson yet?
+> - What does our page show first?
 > - How many people learned with us each week?
 > - How far is Ana in her plan?
 > - What's our bill so far this month?
@@ -16,6 +17,9 @@ Your AI sees names, emails and questions only from people who agreed that your c
 
 > - Add our new return policy to the course.
 > - Write a course for the most common problem.
+> - Put the course on late deliveries first on our page.
+> - Hide the course about the summer sale.
+> - Our shop has its own website. Add what it sells to our page.
 > - Rename this product everywhere on our page.
 > - Fix the third screen of this lesson: the bag holds 4 liters, not 2.
 > - Close the support opening.
@@ -28,4 +32,4 @@ It prepares every change, and [a person approves it](/docs/approving). Your bill
 
 ## What it won't do
 
-Approving, subscribing, canceling, your card, inviting people, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.
+Approving, showing your academy to everyone, subscribing, canceling, your card, inviting people, showing that a website is yours, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.

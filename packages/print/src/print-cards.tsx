@@ -1,8 +1,8 @@
 "use client";
 
 import { toInitials } from "@zoonk/ui/components/company-mark";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { CutCards } from "./documents/cut-cards";
-import { getPaper } from "./paper";
 import { PrintNow } from "./print-now";
 
 export type CardSchool = {

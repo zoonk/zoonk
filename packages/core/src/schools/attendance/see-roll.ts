@@ -1,8 +1,8 @@
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { toDate, toDay } from "../day/day-date";
 import { readAlerts } from "../day/read-alerts";
 import { readClassDays } from "../day/read-class";
 import { shownNameSchema } from "../day/see-class";
@@ -101,9 +101,9 @@ export const seeRoll = defineSchoolRead({
   name: "seeRoll",
   output: rollSchema,
   run: async ({ actor, db, may, now, school }, { classId, day: asked, slot: askedSlot }) => {
-    const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
     const day = asked ?? today;
-    const date = toDate(day);
+    const date = parseIsoDay(day);
     const schoolClass = await readClassDays({ classId, db });
     const { calendar, grade, rules, subjects } = schoolClass;
 

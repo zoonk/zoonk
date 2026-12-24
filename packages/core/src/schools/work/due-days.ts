@@ -1,11 +1,9 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type CalendarDay } from "../places/calendar";
 
-const DAYS_IN_A_WEEK = 7;
-
 function getMonday(day: string): string {
-  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-  return addIsoDays({ day, days: -((weekday + DAYS_IN_A_WEEK - 1) % DAYS_IN_A_WEEK) });
+  return addIsoDays({ day, days: -((getWeekday(day) + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK) });
 }
 
 /**
@@ -23,7 +21,7 @@ export function listDueDays({
     .filter(({ date, kind }) => date > today && (kind === "class" || kind === "make-up"))
     .map(({ date }) => date);
 
-  const nextMonday = addIsoDays({ day: getMonday(today), days: DAYS_IN_A_WEEK });
+  const nextMonday = addIsoDays({ day: getMonday(today), days: DAYS_PER_WEEK });
   const thisWeek = ahead.findLast((day) => day < nextMonday);
   const later = ahead.filter((day) => day >= nextMonday);
 

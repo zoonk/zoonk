@@ -33,20 +33,23 @@ async function send(email: { html: string; replyTo?: string; subject: string; to
 export async function sendBrandClaimCode({
   code,
   domain,
+  proves,
   replyTo,
   signsIn,
   to,
 }: {
   code: string;
   domain: string;
+  /** The page of `domain`, or that the website is the company's too. */
+  proves: "page" | "website";
   replyTo: string;
   /** Whoever enters it is logged in to `to`'s account, so the email says so. */
   signsIn: boolean;
   to: string;
 }): Promise<void> {
   const t = await getRequestTranslation();
-  const intro = escapeHtml(fill(t.brandClaimCodeIntro, { domain }));
-
+  const words = proves === "page" ? t.brandClaimCodeIntro : t.brandWebsiteCodeIntro;
+  const intro = escapeHtml(fill(words, { domain }));
   const facts = [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" ");
 
   await send({

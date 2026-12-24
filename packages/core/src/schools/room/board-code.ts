@@ -1,13 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
-import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { deriveCode } from "../keys/derive-key";
 
@@ -61,7 +60,7 @@ export const openBoard = defineSchoolChange({
       return refuse("notThere");
     }
 
-    const tomorrow = addIsoDays({ day: toDay(getSchoolDay({ now, timeZone })), days: 1 });
+    const tomorrow = addIsoDays({ day: toIsoDay(getSchoolDay({ now, timeZone })), days: 1 });
     const endsAt = toInstant({ day: tomorrow, time: "00:00", timeZone });
     const code = await findBoardKey({ classId, db, endsAt, now });
     return { after: {}, before: null, output: { code } };

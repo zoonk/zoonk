@@ -1,11 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-
-export function toDay(day: string): Date {
-  return new Date(`${day}T00:00:00Z`);
-}
 
 /** The first moment of a day and the first after another, by the customer's own clock. */
 export function toMoments({
@@ -20,8 +16,8 @@ export function toMoments({
   const after = addIsoDays({ day: endsOn, days: 1 });
 
   return {
-    endsAt: getStartOfLocalDay({ localDate: toDay(after), timeZone }),
-    startsAt: getStartOfLocalDay({ localDate: toDay(startsOn), timeZone }),
+    endsAt: getStartOfLocalDay({ localDate: parseIsoDay(after), timeZone }),
+    startsAt: getStartOfLocalDay({ localDate: parseIsoDay(startsOn), timeZone }),
   };
 }
 
@@ -54,8 +50,8 @@ export async function shortenContract({
   const endsOn = lastDay < neverStarts ? neverStarts : lastDay;
 
   const { count } = await tx.organizationContract.updateMany({
-    data: { endedAt: new Date(), endedById: staffId, endedWhy: why, endsOn: toDay(endsOn) },
-    where: { endsOn: { gt: toDay(endsOn) }, id: contract.id },
+    data: { endedAt: new Date(), endedById: staffId, endedWhy: why, endsOn: parseIsoDay(endsOn) },
+    where: { endsOn: { gt: parseIsoDay(endsOn) }, id: contract.id },
   });
 
   if (count === 0) {
@@ -68,7 +64,7 @@ export async function shortenContract({
   });
 
   await tx.contractPayment.deleteMany({
-    where: { contractId: contract.id, dueOn: { gt: toDay(endsOn) }, paidOn: null },
+    where: { contractId: contract.id, dueOn: { gt: parseIsoDay(endsOn) }, paidOn: null },
   });
 
   return true;

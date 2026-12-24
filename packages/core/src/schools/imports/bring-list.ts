@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getSchoolCaller } from "../access/who";
@@ -62,7 +63,7 @@ export async function bringList({
     chosen,
     place,
     sheets,
-    today: new Date().toISOString().slice(0, 10),
+    today: toIsoDay(new Date()),
   });
 
   if (students.length + staff.length + doubts.rows.length === 0 && classes.length === 0) {

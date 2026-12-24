@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -8,7 +8,6 @@ import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-ma
 import { ready } from "../_test-utils/test-school";
 import { writeItems } from "../_test-utils/written-item";
 import { askSchool } from "../access/run-school-capability";
-import { toDate } from "../day/day-date";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { type YearRules } from "../places/year-schema";
@@ -68,19 +67,22 @@ describe("a class diary", () => {
     goTo(fifth);
 
     await school.within(async (db) => {
-      await db.schoolClass.update({ data: { createdAt: toDate(first) }, where: { id: classId } });
+      await db.schoolClass.update({
+        data: { createdAt: parseIsoDay(first) },
+        where: { id: classId },
+      });
 
       await db.enrollment.update({
-        data: { startsOn: toDate(third) },
+        data: { startsOn: parseIsoDay(third) },
         where: { id: school.enrollmentId(DEE) },
       });
 
       const roll = (day: string, present: readonly (readonly [string, string])[]) => ({
         classId,
-        day: toDate(day),
+        day: parseIsoDay(day),
         expected: present.map((name) => school.enrollmentId(name)),
         id: randomUUID(),
-        takenAt: toDate(day),
+        takenAt: parseIsoDay(day),
       });
 
       const one = roll(first, [ANA, BO]);
@@ -110,9 +112,9 @@ describe("a class diary", () => {
 
       await db.classSession.createMany({
         data: [
-          { classSubjectId, day: toDate(first), itemIds: [items.first], state: "taught" },
-          { classSubjectId, day: toDate(second), state: "skipped" },
-          { classSubjectId, day: toDate(fourth), itemIds: [items.first], state: "planned" },
+          { classSubjectId, day: parseIsoDay(first), itemIds: [items.first], state: "taught" },
+          { classSubjectId, day: parseIsoDay(second), state: "skipped" },
+          { classSubjectId, day: parseIsoDay(fourth), itemIds: [items.first], state: "planned" },
         ],
       });
     });
@@ -155,19 +157,22 @@ describe("a class diary", () => {
     goTo(third);
 
     await school.within(async (db) => {
-      await db.schoolClass.update({ data: { createdAt: toDate(first) }, where: { id: classId } });
+      await db.schoolClass.update({
+        data: { createdAt: parseIsoDay(first) },
+        where: { id: classId },
+      });
 
       await db.enrollment.update({
-        data: { startsOn: toDate(second) },
+        data: { startsOn: parseIsoDay(second) },
         where: { id: school.enrollmentId(DEE) },
       });
 
       const roll = (day: string, students: readonly (typeof ANA | typeof BO)[]) => ({
         classId,
-        day: toDate(day),
+        day: parseIsoDay(day),
         expected: students.map((name) => school.enrollmentId(name)),
         id: randomUUID(),
-        takenAt: toDate(day),
+        takenAt: parseIsoDay(day),
       });
 
       const one = roll(first, [ANA, BO]);
@@ -238,7 +243,7 @@ describe("a class diary", () => {
       await db.classSession.createMany({
         data: [first, second, third].map((day) => ({
           classSubjectId,
-          day: toDate(day),
+          day: parseIsoDay(day),
           state: "taught" as const,
         })),
       });

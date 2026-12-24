@@ -1,10 +1,9 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
-import { toDate, toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { findScale, haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
@@ -44,7 +43,7 @@ type Enrolled = {
 
 /** Each student's days with attendance taken, away when every roll of that day says so. */
 async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: string }) {
-  const from = toDate(addIsoDays({ day: today, days: -DAYS_BACK }));
+  const from = parseIsoDay(addIsoDays({ day: today, days: -DAYS_BACK }));
 
   const rows = await db.$queryRaw<{ away: boolean[]; days: string[]; personId: string }[]>`
     WITH candidates AS (
@@ -84,7 +83,7 @@ async function readLateWork(
   db: SchoolsDb,
   { ids, now, today }: { ids: string[]; now: Date; today: string },
 ) {
-  const from = toDate(addIsoDays({ day: today, days: -WORK_DAYS_BACK }));
+  const from = parseIsoDay(addIsoDays({ day: today, days: -WORK_DAYS_BACK }));
 
   const rows = await db.$queryRaw<{ due: Date[]; personId: string }[]>`
     SELECT enrollment.person_id AS "personId", array_agg(asked.due_at) AS due
@@ -235,22 +234,15 @@ async function readStandings(
     years,
   }: { students: Enrolled[]; today: string; years: ReadonlyMap<string, YearRules> },
 ): Promise<Map<string, Seen>> {
-  const found = new Map<string, Seen>();
   const byYear = Map.groupBy(students, ({ schoolClass }) => schoolClass.year.id);
 
-  for (const [yearId, rules] of years) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const own = await readYearStandings(db, {
-      rules,
-      students: byYear.get(yearId) ?? [],
-      today,
-      yearId,
-    });
+  const all = await Promise.all(
+    [...years].map(([yearId, rules]) =>
+      readYearStandings(db, { rules, students: byYear.get(yearId) ?? [], today, yearId }),
+    ),
+  );
 
-    own.forEach(([personId, seen]) => found.set(personId, seen));
-  }
-
-  return found;
+  return new Map(all.flat());
 }
 
 const WORSE = { below: 3, close: 1, plan: 2 } as const;
@@ -284,7 +276,7 @@ export async function readNoticed({
   school: SchoolFacts;
   talked: TalkedAbout;
 }): Promise<Map<string, Seen[]>> {
-  const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
   const students = await db.enrollment.findMany({
     select: {
@@ -307,10 +299,12 @@ export async function readNoticed({
   const years = new Map(rows.map(({ id, rules }) => [id, yearRulesSchema.parse(rules)]));
   const ids = students.map((student) => student.personId);
 
-  const days = await readDays(db, { ids, today });
-  const late = await readLateWork(db, { ids: students.map(({ id }) => id), now, today });
-  const closed = await readClosedMarks(db, { ids, yearIds });
-  const standings = await readStandings(db, { students, today, years });
+  const [days, late, closed, standings] = await Promise.all([
+    readDays(db, { ids, today }),
+    readLateWork(db, { ids: students.map(({ id }) => id), now, today }),
+    readClosedMarks(db, { ids, yearIds }),
+    readStandings(db, { students, today, years }),
+  ]);
 
   return new Map(
     students.flatMap(({ gradeKey, personId: id, schoolClass }): [string, Seen[]][] => {
@@ -323,7 +317,7 @@ export async function readNoticed({
       }
 
       const awaySince = [since("awayOften"), since("awayWeekday")]
-        .flatMap((at) => (at ? [toDay(at)] : []))
+        .flatMap((at) => (at ? [toIsoDay(at)] : []))
         .toSorted()
         .at(-1);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
 import { type YearRules } from "../places/year-schema";
@@ -22,10 +22,6 @@ const LATE_EVERY = 23;
 const OWES_EVERY = 13;
 const LOWEST_SHARE = 0.55;
 const SHARES = 9;
-
-function getWeekday(day: string): number {
-  return new Date(`${day}T00:00:00Z`).getUTCDay();
-}
 
 /** The last class days up to today, or up to the end of a year that's over. */
 function listLastDays({ rules, today }: { rules: YearRules; today: string }): string[] {

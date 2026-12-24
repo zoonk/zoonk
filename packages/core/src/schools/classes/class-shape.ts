@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { ROOM_THINGS } from "./room-things";
 
 const MAX_NAME = 40;
 
@@ -7,8 +8,6 @@ export const classNameSchema = z.string().trim().min(1).max(MAX_NAME);
 
 const SHIFTS = ["morning", "afternoon", "evening", "fullDay"] as const;
 export const shiftSchema = z.enum(SHIFTS);
-
-const ROOM_THINGS = ["projector", "tablets", "phone"] as const;
 
 /** What a plan can count on. An empty `has` is only a board, and none at all is a room nobody described. */
 export const roomThingSchema = z.enum(ROOM_THINGS).meta({ id: "RoomThing" });

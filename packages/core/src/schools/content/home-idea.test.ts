@@ -1,6 +1,7 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it, vi } from "vitest";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -8,7 +9,6 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { writePlan } from "../_test-utils/written-item";
 import { askSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
-import { toDate } from "../day/day-date";
 import { seeHomeNeeds } from "../families/see-home-needs";
 import { claimOwedContent } from "./claim-owed-content";
 import { getHomeIdea } from "./home-idea";
@@ -83,7 +83,7 @@ async function makeFamily() {
     });
 
     await db.classSession.create({
-      data: { classSubjectId, day: toDate("2026-09-14"), itemIds: [itemId], state: "taught" },
+      data: { classSubjectId, day: parseIsoDay("2026-09-14"), itemIds: [itemId], state: "taught" },
     });
   });
 

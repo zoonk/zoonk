@@ -1,5 +1,6 @@
 "use client";
 
+import { wait } from "@/lib/wait";
 import { changeOwnWork, sendPiece } from "@/lib/work/student-work-requests";
 import { writePiece } from "@zoonk/core/schools/reading/piece-of-voice";
 import { type finishReading, type startReading } from "@zoonk/core/schools/reading/read-aloud";
@@ -72,12 +73,6 @@ async function openMicrophone({
   };
 
   return { close, end: cutter.end, readLevel: cutter.readLevel };
-}
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    globalThis.setTimeout(resolve, ms);
-  });
 }
 
 /** The same piece again after a lost answer counts once, so sending it again is always safe. */

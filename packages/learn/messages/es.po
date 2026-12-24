@@ -703,7 +703,6 @@ msgstr "En tu plan"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -1729,6 +1728,12 @@ msgstr "{score}%"
 msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "Banda {score}"
+
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "Enlace copiado"
 
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
@@ -5918,21 +5923,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Repaso"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Tus llamadas"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Volver a llamar"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5947,6 +5937,11 @@ msgstr "Vuelve a llamar o termina la llamada para recibir comentarios sobre lo q
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Salir de la llamada"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Volver a llamar"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -6007,11 +6002,6 @@ msgstr "Este simulacro no tiene puntaje"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Haz otro cuando quieras."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Hacer otro simulacro"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6390,6 +6380,12 @@ msgstr "Llamar ahora"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Unidades anteriores"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tus llamadas"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -7299,12 +7295,6 @@ msgstr "Crear mapas cuenta para tus lecciones gratis."
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "Crear todos"
-
-#: src/mind-maps/own-map-controls.tsx
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "Enlace copiado"
 
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "Uc2GWH"
@@ -13054,6 +13044,7 @@ msgctxt "Dsi9ji"
 msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
 msgstr "Tus respuestas se califican por nivel. Aún no hay una estimación del puntaje para esta prueba."
 
+#. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "fhwTpA"

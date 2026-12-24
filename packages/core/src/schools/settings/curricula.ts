@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -239,7 +240,7 @@ export const bringCurriculum = defineSchoolChange({
         publisher: school.name,
         publisherId,
         textUse: "thisSchool",
-        version: now.toISOString().slice(0, 10),
+        version: toIsoDay(now),
       },
       select: { id: true },
     });

@@ -7,6 +7,9 @@ import com.zoonk.schools.attendance.attendanceEntries
 import com.zoonk.schools.classes.ClassesScreen
 import com.zoonk.schools.classes.classesEntries
 import com.zoonk.schools.data.PeopleHere
+import com.zoonk.schools.family.familyEntries
+import com.zoonk.schools.messages.TalksScreen
+import com.zoonk.schools.messages.messagesEntries
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.SchoolNavigator
@@ -18,18 +21,23 @@ internal fun schoolEntries(
     navigator: SchoolNavigator,
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider {
+        val family = familyOnToday(app, navigator)
         entry<PlaceRoot> { root ->
             when (root.place) {
-                Place.Today -> TodayScreen(app.today, app.attendance, navigator)
+                Place.Today -> TodayScreen(app.today, app.attendance, navigator, family)
 
                 Place.Classes -> ClassesScreen(app.classes, navigator)
 
-                // Not in the bar until each has its page.
-                Place.Subjects, Place.Messages -> Unit
+                Place.Messages -> TalksScreen(app.talks, schoolsHere()) { navigator.openTalk(it.id) }
+
+                // Not in the bar until it has its page.
+                Place.Subjects -> Unit
             }
         }
         attendanceEntries(app, navigator)
         classesEntries(app, navigator)
+        messagesEntries(app, navigator, askedInTalk(app, navigator))
+        familyEntries(app, navigator, navigator::openTalk)
     }
 
 /** The places [here] opens, in the bar's order. One joins with its page, so nothing leads nowhere. */
@@ -42,4 +50,6 @@ internal fun placesOf(here: PeopleHere): List<Place> =
                 .orEmpty()
                 .containsKey("classes")
         },
+        // A family has them everywhere, and the staff where the school keeps families.
+        Place.Messages.takeIf { here.school?.run { isFamily || "messages" in areas } ?: false },
     )

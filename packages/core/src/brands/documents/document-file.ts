@@ -27,12 +27,16 @@ export type DocumentFile = {
 
 /** Internal workflow bridge: a file as it arrived, with the pages only an eye can read still blank. */
 export async function openDocumentFile({
+  maxPages,
   organizationId,
   title,
   url,
-}: Pick<DocumentToRead, "organizationId" | "title" | "url">): Promise<
+}: Pick<DocumentToRead, "maxPages" | "organizationId" | "title" | "url">): Promise<
   | { file: DocumentFile; status: "opened" }
-  | { problem: Extract<BrandDocumentProblem, "notFound" | "unsupported">; status: "failed" }
+  | {
+      problem: Extract<BrandDocumentProblem, "notFound" | "tooBig" | "unsupported">;
+      status: "failed";
+    }
 > {
   const read = url ? await readUploadedFile(url) : ({ status: "notFound" } as const);
 
@@ -41,6 +45,12 @@ export async function openDocumentFile({
   }
 
   const { blobUrl, contentType, hash, parsed } = read.content;
+  const scanned = parsed.visualPages ?? [];
+
+  // Only these take a model to read, and a paying company pays for its own.
+  if (scanned.length > maxPages) {
+    return { problem: "tooBig", status: "failed" };
+  }
 
   return {
     file: {
@@ -49,7 +59,7 @@ export async function openDocumentFile({
       pathname: url,
       scan: {
         blobUrl,
-        indices: parsed.visualPages ?? [],
+        indices: scanned,
         mimeType: contentType,
         organizationId,
         ownerId: null,

@@ -11,8 +11,10 @@ const TEXT_PARTS: ReadonlySet<ReviewPart | null> = new Set([
   "canDo",
   "description",
   "example",
+  "line",
   "name",
   "question",
+  "shelf",
   "title",
   null,
 ]);
@@ -26,7 +28,9 @@ export function readChangedWords(
     .flatMap((change) => toReviewItems(change, names))
     .flatMap((item) => {
       if (item.kind === "field") {
-        return TEXT_PARTS.has(item.part) ? [{ after: item.after, before: item.before }] : [];
+        return TEXT_PARTS.has(item.part) && item.after !== item.before
+          ? [{ after: item.after, before: item.before }]
+          : [];
       }
 
       return item.kind === "screen" || item.kind === "lesson"
@@ -58,6 +62,7 @@ export function readChangedSetting(
 export type ChangeKind =
   | "archived"
   | "created"
+  | "hidden"
   | "highlight"
   | "merged"
   | "order"
@@ -68,6 +73,7 @@ export type ChangeKind =
   | "rewrite"
   | "screen"
   | "separated"
+  | "shown"
   | "source";
 
 /** What happened to the thing itself, for a change that says nothing in words. */

@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { inClassFrom } from "../people/enroll";
@@ -45,7 +46,7 @@ function toComparable({
 }): Omit<Comparable, "classKeys"> {
   return {
     ...person,
-    birthDate: birthDate?.toISOString().slice(0, 10) ?? null,
+    birthDate: birthDate ? toIsoDay(birthDate) : null,
     numbers: openNumbers(officialNumbers),
   };
 }

@@ -1,11 +1,10 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { CouncilScreen } from "@/components/marks/council-screen";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCouncilPath } from "@/lib/school-paths";
 import { getCouncil } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -39,26 +38,9 @@ async function Council({ params }: Props) {
   return <CouncilScreen council={council} words={words ?? notFound()} />;
 }
 
-export default async function CouncilPage(props: Props) {
-  const t = await getExtracted();
-
+export default function CouncilPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="classes" />}>
       <Council {...props} />
     </Suspense>
   );

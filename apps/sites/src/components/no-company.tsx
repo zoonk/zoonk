@@ -2,8 +2,8 @@ import {
   NOT_FOUND_ICON,
   getNotFoundWords,
 } from "@zoonk/learner-web/components/learn/not-found-words";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BRANDS_URL } from "@zoonk/utils/url";
@@ -24,8 +24,8 @@ export async function NoCompany() {
         <a className={buttonVariants({ size: "lg" })} href={BRANDS_URL}>
           {t({
             description:
-              "On an address where no company has a page: opens the site where a company makes its own.",
-            message: "Make a page for your company",
+              "On an address where no company has a page: opens the site where a company builds its own.",
+            message: "Build an academy for your company",
           })}
         </a>
       </main>

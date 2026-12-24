@@ -703,7 +703,6 @@ msgstr "学習計画に含まれる"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -1729,6 +1728,12 @@ msgstr "{score}%"
 msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "バンドスコア{score}"
+
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "リンクをコピーしました"
 
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
@@ -5918,21 +5923,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "復習"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "会話履歴"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "もう一度つなぐ"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5947,6 +5937,11 @@ msgstr "もう一度会話練習をするか、会話を終了して話した内
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "会話を終了する"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "もう一度つなぐ"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -6007,11 +6002,6 @@ msgstr "この模試にはスコアがありません"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "準備ができたら、別の模試に挑戦してください。"
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "別の模試に挑戦する"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6390,6 +6380,12 @@ msgstr "今すぐ会話"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "前のユニット"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "会話履歴"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -7299,12 +7295,6 @@ msgstr "マップの作成も無料レッスンの上限に含まれます。"
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "すべて作成する"
-
-#: src/mind-maps/own-map-controls.tsx
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "リンクをコピーしました"
 
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "Uc2GWH"
@@ -13054,6 +13044,7 @@ msgctxt "Dsi9ji"
 msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
 msgstr "このテストは段階別に採点されます。現時点では推定スコアを確認できません。"
 
+#. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "fhwTpA"

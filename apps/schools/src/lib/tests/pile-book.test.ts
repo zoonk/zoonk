@@ -13,8 +13,8 @@ import {
 } from "./pile-book";
 import { getSheetPages } from "./sheet-pages";
 
-const choice = (id: string) => ({ choices: 4, isNumber: false, questionId: id, right: 1 });
-const words = (id: string) => ({ choices: 0, isNumber: false, questionId: id, right: null });
+const choice = (id: string) => ({ boxHeight: null, choices: 4, questionId: id, right: 1 });
+const words = (id: string) => ({ boxHeight: 42, choices: 0, questionId: id, right: null });
 
 const student = (enrollmentId: string) => ({
   enrollmentId,
@@ -42,7 +42,7 @@ function makePaper(rowsRead: Record<number, number[]> = {}): PilePaper {
     isFirst: false,
     layouts: LAYOUTS,
     number: 1,
-    place: "BR",
+    paper: "a4",
     schoolId: "school",
     seenBy: "teacher",
     sheets: [

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolFacts } from "../access/school-facts";
 import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
+import { NAME_PARTS } from "../keys/key-students";
 import { pickLanguage } from "../messages/read-message";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
@@ -10,7 +11,7 @@ import { listPersonIds } from "./person-ids";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
-const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
+const NAMES = { ...NAME_PARTS, id: true } as const;
 const name = z.string().trim().min(1).max(MAX_NAME);
 const relation = z.string().trim().min(1).max(MAX_RELATION);
 const onChild = z.strictObject({ personId: uuidSchema() });

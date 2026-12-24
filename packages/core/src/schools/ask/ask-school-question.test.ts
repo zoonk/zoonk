@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type SchoolQuestionSchema } from "@zoonk/ai/tasks/schools/read-school-question";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
@@ -9,7 +10,6 @@ import { startCase } from "../absences/hold-absence";
 import { seeAbsences } from "../absences/list-absences";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { listClasses } from "../classes/list-classes";
-import { toDate } from "../day/day-date";
 import { moveStudent } from "../people/enrollments";
 import { type SeededName } from "../seed/seeded-ids";
 import { type QuestionAnswer, answerSchoolQuery, askSchoolQuestion } from "./ask-school-question";
@@ -137,7 +137,7 @@ describe("a question about the school in somebody's own words", () => {
         data: {
           classId: school.classId(className),
           classSubjectId: subject ? school.subjectId(className, subject) : null,
-          day: toDate(YESTERDAY),
+          day: parseIsoDay(YESTERDAY),
           expected: students.map((name) => school.enrollmentId(name)),
           marks: {
             create: away.map((name) => ({
@@ -354,7 +354,7 @@ describe("a question about the school in somebody's own words", () => {
             db.attendanceRoll.create({
               data: {
                 classId,
-                day: toDate(day),
+                day: parseIsoDay(day),
                 expected: enrollments,
                 marks: {
                   create: enrollments
@@ -549,7 +549,7 @@ describe("a question about the school in somebody's own words", () => {
     const away = startCase([{ at: NOW, personId: null, step: "away" }]);
 
     await school.within((db) =>
-      db.absence.create({ data: { day: toDate(TODAY), personId, ...away } }),
+      db.absence.create({ data: { day: parseIsoDay(TODAY), personId, ...away } }),
     );
 
     await expect(
@@ -586,7 +586,7 @@ describe("a question about the school in somebody's own words", () => {
           personId: school.personId(["Theo", "Park"]),
           reach: "classSubject",
           role: "teacher",
-          startsAt: toDate("2026-03-01"),
+          startsAt: parseIsoDay("2026-03-01"),
         },
       }),
     );

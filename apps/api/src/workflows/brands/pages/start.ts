@@ -3,5 +3,6 @@ import { startOnce } from "../../_shared/run-token";
 import { brandPageWorkflow } from "./page-workflow";
 
 export function startBrandPage(job: PageJob) {
-  return startOnce(brandPageWorkflow, [job], `brand-page:${job.organizationId}:${job.language}`);
+  const work = job.again ? "again" : job.language;
+  return startOnce(brandPageWorkflow, [job], `brand-page:${job.organizationId}:${work}`);
 }

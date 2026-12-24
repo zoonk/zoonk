@@ -26,8 +26,8 @@ import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { createOwnSkill } from "./_utils/own-skill";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { loadRequestFiles } from "./_utils/request-files";
-import { findGoalAnswer } from "./answer-course";
 import { toCheckedChart } from "./file-numbers";
+import { findGoalAnswer } from "./find-answer";
 import { type FirstStopTarget, readFirstStopOwner } from "./first-stop-target";
 
 const FIRST_STOP: PlanItemFacts = { firstStop: true };

@@ -89,7 +89,7 @@
     },
     "/companies/{company}": {
       "get": {
-        "description": "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
         "operationId": "get_company",
         "security": [
           {
@@ -143,6 +143,10 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                       "description": "The Organization id, to change name, website, description"
                     },
+                    "isLive": {
+                      "type": "boolean",
+                      "description": "false: only the company's team can open its page, until an owner shows it to everyone at links.live"
+                    },
                     "languages": {
                       "type": "array",
                       "items": {
@@ -168,6 +172,18 @@
                           "format": "uri",
                           "description": "Use the company's own address"
                         },
+                        "live": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Where an owner shows the page to everyone. Null once it's live"
+                        },
                         "people": {
                           "type": "string",
                           "format": "uri",
@@ -188,6 +204,7 @@
                         "billing",
                         "changes",
                         "domain",
+                        "live",
                         "people",
                         "team",
                         "tools"
@@ -242,6 +259,7 @@
                     "color",
                     "description",
                     "id",
+                    "isLive",
                     "languages",
                     "links",
                     "name",
@@ -304,7 +322,7 @@
     },
     "/companies/{company}/page": {
       "get": {
-        "description": "The words on the company's page, one entry per language: the question it asks, an example answer, the thing to play with and each product's line.",
+        "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
         "operationId": "get_page",
         "security": [
           {
@@ -342,10 +360,6 @@
                           "example": {
                             "type": "string"
                           },
-                          "explorer": {
-                            "description": "The thing to play with; null when it has none",
-                            "$ref": "#/components/schemas/__schema0"
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -354,6 +368,13 @@
                           },
                           "language": {
                             "type": "string"
+                          },
+                          "line": {
+                            "description": "What the company offers; null until it's written",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "productLines": {
                             "type": "array",
@@ -375,18 +396,14 @@
                               ],
                               "additionalProperties": false
                             }
-                          },
-                          "question": {
-                            "type": "string"
                           }
                         },
                         "required": [
                           "example",
-                          "explorer",
                           "id",
                           "language",
-                          "productLines",
-                          "question"
+                          "line",
+                          "productLines"
                         ],
                         "additionalProperties": false
                       }
@@ -394,6 +411,387 @@
                   },
                   "required": [
                     "pages"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The company has no active plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/academy": {
+      "get": {
+        "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
+        "operationId": "get_academy",
+        "security": [
+          {
+            "oauth": [
+              "brand:read"
+            ]
+          }
+        ],
+        "summary": "Your page's courses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "description": "One of the page's languages; its main one when left out",
+              "type": "string"
+            },
+            "description": "One of the page's languages; its main one when left out"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your page's courses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "firstCourses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "courses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                                },
+                                "line": {
+                                  "type": "string"
+                                },
+                                "placeId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "description": "Its address, which never changes"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "line",
+                                "placeId",
+                                "title",
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "groupId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The AcademyShelf id. setCourses orders one list at a time"
+                          },
+                          "product": {
+                            "type": "string"
+                          },
+                          "productId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "courses",
+                          "groupId",
+                          "product",
+                          "productId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Under “Get started”: how to use a product with one or two courses"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "courses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "courses": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                                      },
+                                      "line": {
+                                        "type": "string"
+                                      },
+                                      "placeId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri",
+                                        "description": "Its address, which never changes"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "line",
+                                      "placeId",
+                                      "title",
+                                      "url"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "groupId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The AcademyShelf id. setCourses orders one list at a time"
+                                },
+                                "product": {
+                                  "type": "string"
+                                },
+                                "productId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "courses",
+                                "groupId",
+                                "product",
+                                "productId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "howTo": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "courses": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                                      },
+                                      "line": {
+                                        "type": "string"
+                                      },
+                                      "placeId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri",
+                                        "description": "Its address, which never changes"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "line",
+                                      "placeId",
+                                      "title",
+                                      "url"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "groupId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The AcademyShelf id. setCourses orders one list at a time"
+                                },
+                                "product": {
+                                  "type": "string"
+                                },
+                                "productId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "courses",
+                                "groupId",
+                                "product",
+                                "productId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "A numbered list for each product"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The AcademyShelf id, to change its name"
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "courses",
+                          "howTo",
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                          },
+                          "line": {
+                            "type": "string"
+                          },
+                          "placeId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Its address, which never changes"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "line",
+                          "placeId",
+                          "title",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "firstCourses",
+                    "groups",
+                    "hidden",
+                    "language"
                   ],
                   "additionalProperties": false
                 }
@@ -1582,7 +1980,7 @@
                         "properties": {
                           "content": {
                             "description": "Its fields, by the kind of screen",
-                            "$ref": "#/components/schemas/__schema1"
+                            "$ref": "#/components/schemas/__schema0"
                           },
                           "buddyAnswers": {
                             "type": "array",
@@ -1616,7 +2014,7 @@
                               "type": "object",
                               "properties": {
                                 "content": {
-                                  "$ref": "#/components/schemas/__schema2"
+                                  "$ref": "#/components/schemas/__schema1"
                                 },
                                 "id": {
                                   "type": "string",
@@ -1852,7 +2250,7 @@
                         "type": "object",
                         "properties": {
                           "content": {
-                            "$ref": "#/components/schemas/__schema3"
+                            "$ref": "#/components/schemas/__schema2"
                           },
                           "explanations": {
                             "type": "array",
@@ -2094,7 +2492,7 @@
                         "type": "object",
                         "properties": {
                           "content": {
-                            "$ref": "#/components/schemas/__schema3"
+                            "$ref": "#/components/schemas/__schema2"
                           },
                           "explanations": {
                             "type": "array",
@@ -2424,10 +2822,10 @@
         }
       }
     },
-    "/companies/{company}/documents": {
+    "/companies/{company}/sources": {
       "get": {
-        "description": "The help pages, folders and files the company's lessons are written from, and who may read each.",
-        "operationId": "list_documents",
+        "description": "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
+        "operationId": "list_sources",
         "security": [
           {
             "oauth": [
@@ -2435,7 +2833,7 @@
             ]
           }
         ],
-        "summary": "Documents",
+        "summary": "Sources",
         "parameters": [
           {
             "in": "path",
@@ -2470,13 +2868,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Documents",
+            "description": "Sources",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "documents": {
+                    "nextPage": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The next `page` to ask for; null when this is all"
+                    },
+                    "sources": {
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -2488,10 +2899,91 @@
                               "team"
                             ]
                           },
+                          "found": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "products": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {
+                                            "type": "string"
+                                          },
+                                          "description": "What it is, by language"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "key",
+                                        "lines",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "revision": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "products",
+                                  "revision"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Products this website offers that the company's page doesn't have yet. Add them with BrandDocument.takeFindings"
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isMain": {
+                            "type": "boolean",
+                            "description": "The website the page was made from"
+                          },
+                          "isOwn": {
+                            "type": "boolean",
+                            "description": "A website shown to be the company's. An admin shows it in the dashboard, and until then nothing on it reaches the page"
+                          },
+                          "namedPages": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Its first pages, for a screen's citation"
                           },
                           "origin": {
                             "type": "string",
@@ -2519,28 +3011,6 @@
                             ],
                             "description": "null until it's read"
                           },
-                          "sources": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                },
-                                "title": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "title"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "description": "Its first pages, for a screen's citation"
-                          },
                           "title": {
                             "type": "string"
                           },
@@ -2561,35 +3031,25 @@
                         },
                         "required": [
                           "audience",
+                          "found",
                           "id",
+                          "isMain",
+                          "isOwn",
+                          "namedPages",
                           "origin",
                           "pages",
                           "readAt",
-                          "sources",
                           "title",
                           "topic",
                           "url"
                         ],
                         "additionalProperties": false
                       }
-                    },
-                    "nextPage": {
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The next `page` to ask for; null when this is all"
                     }
                   },
                   "required": [
-                    "documents",
-                    "nextPage"
+                    "nextPage",
+                    "sources"
                   ],
                   "additionalProperties": false
                 }
@@ -3673,7 +4133,7 @@
                               "type": "object",
                               "properties": {
                                 "example": {
-                                  "$ref": "#/components/schemas/__schema4"
+                                  "$ref": "#/components/schemas/__schema3"
                                 },
                                 "fields": {
                                   "readOnly": true,
@@ -3874,11 +4334,11 @@
                         "properties": {
                           "changes": {
                             "description": "What each field holds before and after; screens are only counted",
-                            "$ref": "#/components/schemas/__schema5"
+                            "$ref": "#/components/schemas/__schema4"
                           },
                           "effects": {
                             "description": "What else happens when it's approved",
-                            "$ref": "#/components/schemas/__schema6"
+                            "$ref": "#/components/schemas/__schema5"
                           },
                           "reason": {
                             "type": "string"
@@ -3984,7 +4444,7 @@
     },
     "/companies/{company}/changes": {
       "post": {
-        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
         "operationId": "propose_changes",
         "security": [
           {
@@ -4482,7 +4942,7 @@
                         "properties": {
                           "items": {
                             "description": "Before and after, as the approver reads them",
-                            "$ref": "#/components/schemas/__schema7"
+                            "$ref": "#/components/schemas/__schema6"
                           },
                           "status": {
                             "type": "string",
@@ -5718,37 +6178,6 @@
             },
             "additionalProperties": {
               "$ref": "#/components/schemas/__schema6"
-            }
-          }
-        ]
-      },
-      "__schema7": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "null"
-          },
-          {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/__schema7"
-            }
-          },
-          {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "$ref": "#/components/schemas/__schema7"
             }
           }
         ]

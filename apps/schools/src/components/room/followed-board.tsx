@@ -1,6 +1,7 @@
 "use client";
 
 import { useAwake } from "@/camera/use-awake";
+import { wait } from "@/lib/wait";
 import { type FollowedBoard as Followed } from "@zoonk/core/schools/room/follow-board";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
@@ -21,11 +22,6 @@ type State =
   | { followed: Followed; status: "following" }
   | { status: "opening" }
   | { status: "wrong" };
-
-const wait = (ms: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 
 type Asked = Exclude<State, { status: "opening" }>;
 

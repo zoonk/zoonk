@@ -472,9 +472,8 @@
     "Tip: %@" : {},
     "TOEFL speaking mock" : {},
     "Try again" : {
-      "comment" : "Calls again\nLoads calls again\nRetries saving a call\nRetries saving the round\nSays the same word again\nStarts the same exam task again with a new card"
+      "comment" : "Calls again\nLoads calls again\nRetries saving a call\nRetries saving the round\nSays the same word again"
     },
-    "Try another mock" : {},
     "Try another one when you’re ready." : {},
     "Try sending again" : {
       "comment" : "Button that sends the learner's recording to our team again, after the first send failed."

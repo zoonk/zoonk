@@ -2,8 +2,8 @@
 
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getTextDirection } from "@zoonk/utils/text-direction";
 import { useExtracted } from "next-intl";
-import { getTextDirection } from "./_utils/text-direction";
 import { placeKeepingFocus } from "./_utils/word-bank-focus";
 import { WORD_BANK_AT_BOTTOM_CLASS } from "./step-layouts";
 import { WordBankOptionButton } from "./word-bank-option-content";

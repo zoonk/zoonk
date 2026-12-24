@@ -1,4 +1,4 @@
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /**
@@ -24,7 +24,8 @@ export function LearnShell({ children, className, ...props }: React.ComponentPro
 /**
  * The frame's gutter and bottom room (`--page-gutter`, `--page-bottom`) are set here so the bar over
  * a tab and the page under it share one column. Where the phone's tab bar shows, a bottom bar
- * rests on it (`--page-dock`) and leaves the home indicator's inset to it.
+ * rests on it (`--page-dock`) and leaves the home indicator's inset to it. Until the learner is
+ * read, a visitor's page holds the tabs hidden (`data-signed-in-only`), so its bar rests on nothing.
  */
 export function LearnShellContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -33,7 +34,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
         "has-data-task-layer:contents has-data-task-layer:[&>:not([data-slot=learn-shell-main])]:hidden",
-        "max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
+        "max-lg:not-has-data-onboarding-bar:has-[[data-slot=learn-bottom-navigation]:not(:root:not([data-signed-in])_[data-signed-in-only]_*)]:[--page-dock:var(--tab-bar-height)] max-lg:not-has-data-onboarding-bar:has-[[data-slot=learn-bottom-navigation]:not(:root:not([data-signed-in])_[data-signed-in-only]_*)]:[--page-safe-bottom:0px]",
         className,
       )}
       data-slot="learn-shell-content"

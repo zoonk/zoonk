@@ -5,7 +5,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
-import { getRequestSite, sitePageTags } from "../sites/get-site";
+import { getRequestTeamSite, sitePageTags } from "../sites/get-site";
 import { sourceKey } from "./generation";
 import { type PageJob } from "./request-page";
 
@@ -45,7 +45,7 @@ async function readDescription({
  * the company's name, and would decide what kind of site it is.
  */
 export async function describeBrandPage(description: Description): Promise<DescribePageResult> {
-  const site = await getRequestSite();
+  const site = await getRequestTeamSite();
 
   if (site?.state !== "unreadable" || !site.claimed) {
     return { status: "notFound" };

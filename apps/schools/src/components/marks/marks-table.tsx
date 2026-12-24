@@ -48,7 +48,7 @@ export function MarksTable({
   return (
     <div
       aria-label={label}
-      className="-mx-(--page-gutter) overflow-x-auto px-(--page-gutter)"
+      className="scroll-fade-x -mx-(--page-gutter) overflow-x-auto px-(--page-gutter) [--scroll-fade-s-size:0px]"
       ref={ref}
       role="group"
     >

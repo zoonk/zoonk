@@ -1,8 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { TextList } from "@/components/reading/text-list";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { GiveMenu } from "@/components/work/give-menu";
 import { GiveWork } from "@/components/work/give-work";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassWorkPath, getGivePath, getPiecePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -13,7 +14,7 @@ import {
   getTextsToGive,
   getToGive,
 } from "@zoonk/core/schools/work/get-to-give";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -33,10 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
       message: "Give work",
     }),
   };
-}
-
-function readId(value: string | string[] | undefined): string | undefined {
-  return typeof value === "string" && isUuid(value) ? value : undefined;
 }
 
 /** One thing about to be given, with whom it's for and by when. */
@@ -161,17 +158,9 @@ async function Give({ params, searchParams }: Props) {
   );
 }
 
-export default async function GivePage(props: Props) {
-  const t = await getExtracted();
-
+export default function GivePage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="today" />}>
       <Give {...props} />
     </Suspense>
   );

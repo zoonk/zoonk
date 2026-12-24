@@ -120,6 +120,7 @@
     <string name="plan_date_to_be_confirmed">Date to be confirmed</string>
     <!-- [other-options] Heading for additional options on the plan. -->
     <string name="plan_more">More</string>
+    <!-- [citations] Opens where an exam’s numbers come from, for someone who wants to check. -->
     <string name="plan_sources">Sources</string>
     <string name="plan_mind_maps">Mind maps</string>
 

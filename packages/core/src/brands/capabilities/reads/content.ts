@@ -10,6 +10,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { documentsSeenBy } from "../../_utils/team-only";
 import { countPreparing } from "../../openings/_utils/count-preparing";
+import { readFindings } from "../../websites/findings";
+import { listOwnWebsites } from "../../websites/own-websites";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -70,69 +72,97 @@ const namedPagesSchema = z
   .array(z.object({ id: uuidSchema(), title: z.string() }))
   .meta({ description: "Its first pages, for a screen's citation" });
 
-export const listDocuments = defineCapability({
-  command: "documents",
+const foundProductSchema = z.object({
+  key: z.string(),
+  lines: z.record(z.string(), z.string()).meta({ description: "What it is, by language" }),
+  name: z.string(),
+});
+
+const foundSchema = z
+  .object({ products: z.array(foundProductSchema), revision: z.string() })
+  .nullable()
+  .meta({
+    description:
+      "Products this website offers that the company's page doesn't have yet. Add them with BrandDocument.takeFindings",
+  });
+
+export const listSources = defineCapability({
+  command: "sources",
   description:
-    "The help pages, folders and files the company's lessons are written from, and who may read each.",
+    "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
   effect: "read",
   input: listInput,
-  name: "list_documents",
+  name: "list_sources",
   output: z.object({
-    documents: z.array(
+    nextPage: nextPageSchema,
+    sources: z.array(
       z.object({
         audience: z.enum(BrandDocumentAudience),
+        found: foundSchema,
         id: uuidSchema(),
+        isMain: z.boolean().meta({ description: "The website the page was made from" }),
+        isOwn: z
+          .boolean()
+          .meta({
+            description:
+              "A website shown to be the company's. An admin shows it in the dashboard, and until then nothing on it reaches the page",
+          }),
+        namedPages: namedPagesSchema,
         origin: z.enum(BrandDocumentOrigin),
         pages: z.int(),
         readAt: z.iso.datetime().nullable().meta({ description: "null until it's read" }),
-        sources: namedPagesSchema,
         title: z.string(),
         topic: z.enum(BrandDocumentTopic),
         url: z.string().nullable().meta({ description: "null for a file" }),
       }),
     ),
-    nextPage: nextPageSchema,
   }),
-  path: "/documents",
+  path: "/sources",
   role: "member",
   run: async (actor, { archived, page }) => {
-    const found = await prisma.brandDocument.findMany({
-      include: {
-        _count: { select: { sources: true } },
-        sources: {
-          orderBy: { sourceId: "asc" },
-          select: { source: { select: { id: true, title: true } } },
-          take: MAX_NAMED_PAGES,
+    const [found, { websites }] = await Promise.all([
+      prisma.brandDocument.findMany({
+        include: {
+          _count: { select: { sources: true } },
+          sources: {
+            orderBy: { sourceId: "asc" },
+            select: { source: { select: { id: true, title: true } } },
+            take: MAX_NAMED_PAGES,
+          },
         },
-      },
-      orderBy: { id: "desc" },
-      where: {
-        organizationId: actor.organizationId,
-        ...documentsSeenBy(actor),
-        ...whereArchived(archived),
-      },
-      ...readPage(page),
-    });
+        orderBy: { id: "desc" },
+        where: {
+          organizationId: actor.organizationId,
+          ...documentsSeenBy(actor),
+          ...whereArchived(archived),
+        },
+        ...readPage(page),
+      }),
+      listOwnWebsites(actor.organizationId),
+    ]);
 
+    const own = new Set(websites.map((website) => website.id));
     const { nextPage, rows } = toPage(found, page);
 
     return {
       data: {
-        documents: rows.map(({ _count, readAt, sources, ...row }) => ({
+        nextPage,
+        sources: rows.map(({ _count, findings, readAt, sources, ...row }) => ({
           ...row,
+          found: own.has(row.id) ? readFindings(findings) : null,
+          isOwn: own.has(row.id),
+          namedPages: sources.map(({ source }) => source),
           pages: _count.sources,
           readAt: readAt?.toISOString() ?? null,
-          sources: sources.map(({ source }) => source),
           // A file's address is its place in our private storage.
           url: row.origin === "upload" ? null : row.url,
         })),
-        nextPage,
       },
       status: "ok",
     };
   },
-  summary: "What your lessons are written from",
-  title: "Documents",
+  summary: "Your websites, and what your lessons are written from",
+  title: "Sources",
 });
 
 export const listOpenings = defineCapability({

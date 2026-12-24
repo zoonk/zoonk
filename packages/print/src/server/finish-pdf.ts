@@ -1,3 +1,4 @@
+import { escapeHtml } from "@zoonk/utils/escape-html";
 import { PDFDict, type PDFDocument, PDFName, type PDFPage, PDFRef } from "pdf-lib";
 import { markDecoration } from "./mark-decoration";
 import { getContentRefs, readPageContent, readStream } from "./pdf-streams";
@@ -6,16 +7,12 @@ import { toRealLetter } from "./real-letters";
 
 const LETTERS = PDFName.of("ToUnicode");
 
-function escapeXml(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
 /** Says the file is made to PDF/UA, and what it's called. */
 function toMetadata(title: string): string {
   return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
 <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">
-<pdfuaid:part>1</pdfuaid:part><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(title)}</rdf:li></rdf:Alt></dc:title>
+<pdfuaid:part>1</pdfuaid:part><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapeHtml(title)}</rdf:li></rdf:Alt></dc:title>
 </rdf:Description></rdf:RDF></x:xmpmeta>
 <?xpacket end="w"?>`;
 }

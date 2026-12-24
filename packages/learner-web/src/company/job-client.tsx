@@ -1,8 +1,8 @@
 "use client";
 
 import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
-import { Fact, FactList, StepScreen } from "@zoonk/learn/company/step-screen";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { Fact, FactList, StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { useExtracted } from "next-intl";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { CompanyHomeLink } from "./company-home-link";

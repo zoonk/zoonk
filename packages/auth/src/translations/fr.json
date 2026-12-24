@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "Tu n’as rien demandé ? Ignore cet e-mail et ne partage pas le code.",
+  "brandClaimCodeExpiry": "Il expire dans 10 minutes.",
+  "brandClaimCodeIntro": "Ton code pour récupérer la page de {domain}",
+  "brandClaimCodeSignsIn": "Il te connecte aussi à Zoonk.",
+  "brandClaimCodeSubject": "{code} est ton code pour {domain}",
+  "brandWebsiteCodeIntro": "Ton code pour montrer que {domain} est à toi",
   "checkoutMonthlyRenewal": "Plus se renouvelle automatiquement chaque mois tant que tu ne résilies pas. Tu peux résilier à tout moment dans Paramètres › Abonnement.",
   "checkoutYearlyRenewal": "Plus se renouvelle automatiquement chaque année tant que tu ne résilies pas. Tu peux résilier à tout moment dans Paramètres › Abonnement.",
   "otpDisclaimer": "Si tu n’as pas demandé ce code, tu peux ignorer ce message.",

@@ -1,8 +1,8 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
-import { toDay } from "./day-date";
 import { shownNameSchema } from "./see-class";
 
 const ofEnrollment = z.strictObject({ enrollmentId: uuidSchema() });
@@ -58,7 +58,7 @@ export const seeNewcomer = defineSchoolRead({
       name: own.name,
       personId: own.personId,
       schoolId: school.id,
-      startsOn: toDay(startsOn),
+      startsOn: toIsoDay(startsOn),
     };
   },
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),

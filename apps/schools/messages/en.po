@@ -21,13 +21,9 @@ msgstr "Not here"
 #: src/app/[lang]/(app)/catch-up/page.tsx
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
-#: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
-#: src/app/[lang]/(app)/given/[assignmentId]/page.tsx
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
-#: src/app/[lang]/(app)/people/talks/page.tsx
 #: src/app/[lang]/(app)/talk/page.tsx
 #: src/app/[lang]/(app)/today/families/page.tsx
 #: src/app/[lang]/(app)/today/late/page.tsx
@@ -37,6 +33,7 @@ msgstr "Not here"
 #: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
 #: src/components/app/offline-app.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/app/waiting-page.tsx
 #: src/components/ask/ask-screen.tsx
 #: src/components/attention/talks.tsx
 #: src/components/lesson/lesson-stops.tsx
@@ -131,30 +128,6 @@ msgctxt "4oVjW0"
 msgid "Teachers’ council"
 msgstr "Teachers’ council"
 
-#. The groups of students a school teaches.
-#: src/app/[lang]/(app)/classes/[classId]/council/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/papers/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/reports/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
-#: src/app/[lang]/(app)/classes/new/page.tsx
-#: src/app/[lang]/(app)/classes/page.tsx
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/components/app/school-navigation.tsx
-#: src/components/class/class-page.tsx
-#: src/components/library/item-view.tsx
-#: src/components/results/square-view.tsx
-#: src/components/roles/use-area-names.ts
-#: src/components/search/search-dialog.tsx
-msgctxt "bl-aGA"
-msgid "Classes"
-msgstr "Classes"
-
 #. What a teacher hands in: who was there, what was taught and the grades.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
@@ -187,6 +160,25 @@ msgctxt "9IrLfB"
 msgid "Class setup"
 msgstr "Class setup"
 
+#. The groups of students a school teaches.
+#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
+#: src/app/[lang]/(app)/classes/new/page.tsx
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/app/waiting-page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/library/item-view.tsx
+#: src/components/results/square-view.tsx
+#: src/components/roles/use-area-names.ts
+#: src/components/search/search-dialog.tsx
+msgctxt "bl-aGA"
+msgid "Classes"
+msgstr "Classes"
+
 #. [button] A teacher gives a class something to do.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
 #: src/components/class/class-page.tsx
@@ -206,12 +198,10 @@ msgid "Reading aloud"
 msgstr "Reading aloud"
 
 #. The marks students got.
-#. What a school's results are counted by: the grades teachers gave.
 #. Over all of a student's marks.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
-#: src/components/results/results-view.tsx
 #: src/components/settings/ai-settings.tsx
 #: src/lib/records/record-words.ts
 msgctxt "bRxa7J"
@@ -629,8 +619,7 @@ msgstr "Previous"
 #. [navigation-action] The lesson a student does next.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/own-test/own-test.tsx
-#: src/components/plan/teach-class.tsx
-#: src/components/room/show-lesson.tsx
+#: src/components/room/class-steps.tsx
 #: src/components/student-app/subject-units.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -1074,13 +1063,6 @@ msgctxt "eT5MxO"
 msgid "What each teacher wrote, in the language they read, with the official report card one tap away."
 msgstr "What each teacher wrote, in the language they read, with the official report card one tap away."
 
-#. Describes a picture for people who can't see it.
-#: src/app/[lang]/(site)/features/families/page.tsx
-#: src/components/site/home-school-ideas.tsx
-msgctxt "xWFedb"
-msgid "A child’s report in Spanish."
-msgstr "A child’s report in Spanish."
-
 #. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "fifx9c"
@@ -1165,28 +1147,6 @@ msgctxt "JYXuI2"
 msgid "A question about grades, answered with a chart."
 msgstr "A question about grades, answered with a chart."
 
-#. A school gives us its list of students in any file. <em> marks the part on its own line.
-#: src/app/[lang]/(site)/features/principals/page.tsx
-#: src/components/site/home-school-ideas.tsx
-msgctxt "1u3IXK"
-msgid "Bring any list. <em>We’ll read it.</em>"
-msgstr "Bring any list. <em>We’ll read it.</em>"
-
-#. Under “Bring any list. We’ll read it.”
-#: src/app/[lang]/(site)/features/principals/page.tsx
-#: src/components/site/home-school-ideas.tsx
-msgctxt "xrHXJx"
-msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-msgstr "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-
-#. Describes a picture for people who can't see it.
-#: src/app/[lang]/(site)/features/principals/page.tsx
-#: src/app/[lang]/(site)/towns/page.tsx
-#: src/components/site/home-school-ideas.tsx
-msgctxt "w1DWJs"
-msgid "A list that was read: 412 students, and two questions."
-msgstr "A list that was read: 412 students, and two questions."
-
 #. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "f2mwE7"
@@ -1216,14 +1176,6 @@ msgstr "You decide <em>what AI does.</em>"
 msgctxt "Nq5_ix"
 msgid "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
 msgstr "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
-
-#. Describes a picture for people who can't see it.
-#: src/app/[lang]/(site)/features/principals/page.tsx
-#: src/app/[lang]/(site)/safety/page.tsx
-#: src/components/site/home-school-ideas.tsx
-msgctxt "EuYuD0"
-msgid "What AI may and may never do in the school."
-msgstr "What AI may and may never do in the school."
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1420,22 +1372,6 @@ msgstr "Point at the pile. <em>See what to teach again.</em>"
 msgctxt "eMYaCl"
 msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
 msgstr "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
-
-#. Describes a picture for people who can't see it.
-#: src/app/[lang]/(site)/features/teachers/page.tsx
-#: src/components/site/home-ideas.tsx
-#: src/components/site/paper-check.tsx
-msgctxt "1TvXPR"
-msgid "A phone reading a paper test."
-msgstr "A phone reading a paper test."
-
-#. Describes a picture for people who can't see it.
-#: src/app/[lang]/(site)/features/teachers/page.tsx
-#: src/components/site/home-ideas.tsx
-#: src/components/site/paper-check.tsx
-msgctxt "B_fwLh"
-msgid "The test’s results, with the question to teach again first."
-msgstr "The test’s results, with the question to teach again first."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1751,6 +1687,13 @@ msgctxt "xN4maz"
 msgid "Your school owns its data. We use it only for your classes, and give it back when you ask."
 msgstr "Your school owns its data. We use it only for your classes, and give it back when you ask."
 
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/safety/page.tsx
+#: src/components/site/scenes.tsx
+msgctxt "EuYuD0"
+msgid "What AI may and may never do in the school."
+msgstr "What AI may and may never do in the school."
+
 #. The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "HsOKjq"
@@ -1950,6 +1893,13 @@ msgstr "Send your lists. <em>We’ll do the rest.</em>"
 msgctxt "zvPa_8"
 msgid "Bringing in students and classes, and teaching your teams online, is part of the price."
 msgstr "Bringing in students and classes, and teaching your teams online, is part of the price."
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/towns/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "w1DWJs"
+msgid "A list that was read: 412 students, and two questions."
+msgstr "A list that was read: 412 students, and two questions."
 
 #. What a class sees on a big screen.
 #: src/app/[lang]/(task)/board/[code]/page.tsx
@@ -2154,11 +2104,10 @@ msgstr "Found"
 #: src/components/marks/council-present.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/people/person-health.tsx
-#: src/components/plan/teach-class.tsx
 #: src/components/practice/practice.tsx
 #: src/components/reading/reading-result.tsx
+#: src/components/room/class-steps.tsx
 #: src/components/room/room-end.tsx
-#: src/components/room/show-lesson.tsx
 #: src/components/tests/fit-students.tsx
 #: src/components/training/training-end.tsx
 #: src/components/work/check-work.tsx
@@ -2300,9 +2249,9 @@ msgid "Not everything is sent yet"
 msgstr "Not everything is sent yet"
 
 #: src/components/app/account-menu.tsx
-msgctxt "84R3sg"
-msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "What you did with {names} is only on this phone. Logging out deletes it."
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
@@ -4044,22 +3993,6 @@ msgid "Someone else who can pick them up"
 msgstr "Someone else who can pick them up"
 
 #: src/components/family/add-to-family.tsx
-#: src/components/people/add-people.tsx
-#: src/components/people/person-facts.tsx
-#: src/components/people/person-family.tsx
-msgctxt "pONqz8"
-msgid "First name"
-msgstr "First name"
-
-#: src/components/family/add-to-family.tsx
-#: src/components/people/add-people.tsx
-#: src/components/people/person-facts.tsx
-#: src/components/people/person-family.tsx
-msgctxt "txUL0F"
-msgid "Last name"
-msgstr "Last name"
-
-#: src/components/family/add-to-family.tsx
 #: src/components/people/person-family.tsx
 msgctxt "Tr0KFH"
 msgid "Who they are to the child"
@@ -4293,8 +4226,7 @@ msgstr "Stopped"
 #. The question before.
 #: src/components/family/linked-message.tsx
 #: src/components/own-test/own-test.tsx
-#: src/components/plan/teach-class.tsx
-#: src/components/room/show-lesson.tsx
+#: src/components/room/class-steps.tsx
 #: src/components/setup/step-back.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
@@ -7458,6 +7390,16 @@ msgctxt "2WQOpF"
 msgid "Take this note out"
 msgstr "Take this note out"
 
+#: src/components/people/name-fields.tsx
+msgctxt "pONqz8"
+msgid "First name"
+msgstr "First name"
+
+#: src/components/people/name-fields.tsx
+msgctxt "txUL0F"
+msgid "Last name"
+msgstr "Last name"
+
 #: src/components/people/office-parts.tsx
 msgctxt "oyIJgz"
 msgid "Home phone"
@@ -8214,13 +8156,6 @@ msgctxt "lUNz8h"
 msgid "until {time}"
 msgstr "until {time}"
 
-#: src/components/plan/teach-class.tsx
-#: src/components/room/room-screen.tsx
-#: src/components/room/show-lesson.tsx
-msgctxt "fGb8JG"
-msgid "Leave the big screen"
-msgstr "Leave the big screen"
-
 #. The whole class does an activity together.
 #. Every student of the class.
 #: src/components/plan/use-class-sets.ts
@@ -8495,13 +8430,6 @@ msgctxt "u265U-"
 msgid "Counted by"
 msgstr "Counted by"
 
-#. Over a column of school terms.
-#: src/components/results/results-view.tsx
-#: src/lib/records/record-words.ts
-msgctxt "McnLsx"
-msgid "When"
-msgstr "When"
-
 #. What a grade's result in a subject was the term before. A share.
 #: src/components/results/square-readout.tsx
 msgctxt "Mi_UKs"
@@ -8756,6 +8684,12 @@ msgstr "Type the code on your phone"
 msgctxt "3HHTur"
 msgid "That code isn’t right, or it’s from another day."
 msgstr "That code isn’t right, or it’s from another day."
+
+#: src/components/room/class-steps.tsx
+#: src/components/room/room-screen.tsx
+msgctxt "fGb8JG"
+msgid "Leave the big screen"
+msgstr "Leave the big screen"
 
 #: src/components/room/followed-board.tsx
 msgctxt "LM-SbQ"
@@ -10866,6 +10800,18 @@ msgctxt "JTyzlw"
 msgid "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else."
 msgstr "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else."
 
+#. A school gives us its list of students in any file. <em> marks the part on its own line.
+#: src/components/site/home-school-ideas.tsx
+msgctxt "1u3IXK"
+msgid "Bring any list. <em>We’ll read it.</em>"
+msgstr "Bring any list. <em>We’ll read it.</em>"
+
+#. Under “Bring any list. We’ll read it.”
+#: src/components/site/home-school-ideas.tsx
+msgctxt "xrHXJx"
+msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
+msgstr "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
+
 #. What a school's students write and do belongs to the school. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "5gnzaH"
@@ -11077,6 +11023,24 @@ msgstr "Pay per student. <em>Nothing else.</em>"
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Questions"
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/scenes.tsx
+msgctxt "1TvXPR"
+msgid "A phone reading a paper test."
+msgstr "A phone reading a paper test."
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/scenes.tsx
+msgctxt "B_fwLh"
+msgid "The test’s results, with the question to teach again first."
+msgstr "The test’s results, with the question to teach again first."
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/scenes.tsx
+msgctxt "xWFedb"
+msgid "A child’s report in Spanish."
+msgstr "A child’s report in Spanish."
 
 #. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
 #: src/components/site/school-box.tsx
@@ -11895,9 +11859,9 @@ msgid "To {name}"
 msgstr "To {name}"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
-msgstr "Invite your team"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
+msgstr "Invite your staff"
 
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
@@ -11929,12 +11893,6 @@ msgstr "Bring a list"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "Your school is confirmed. Bring your whole list."
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "Read it"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"
@@ -13125,6 +13083,12 @@ msgstr "The “Spreadsheets” folder has everything, to open in Excel or bring 
 msgctxt "ekGgds"
 msgid "Everything as it was on {day}"
 msgstr "Everything as it was on {day}"
+
+#. Over a column of school terms.
+#: src/lib/records/record-words.ts
+msgctxt "McnLsx"
+msgid "When"
+msgstr "When"
 
 #. Over a column with what a mark was for.
 #: src/lib/records/record-words.ts

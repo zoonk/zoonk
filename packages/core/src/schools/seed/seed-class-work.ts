@@ -1,9 +1,9 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
-import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { yearRulesSchema } from "../places/year-schema";
@@ -192,7 +192,7 @@ export async function seedClassWork({
 
     const [soon, later = soon] = listDueDays({
       calendar: buildCalendar({ grade, rules: yearRulesSchema.parse(year.rules) }),
-      today: toDay(today),
+      today: toIsoDay(today),
     }).map((day) => toInstant({ day, time: "23:59", timeZone: school.timeZone }));
 
     const shared = { classId, givenById: given.teacherId };

@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
@@ -9,7 +10,6 @@ import { TELL_WORK } from "../absences/settle-absence";
 import { changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
-import { toDate, toDay } from "../day/day-date";
 import { oweSchoolWork } from "../due/school-due";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
@@ -70,7 +70,7 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       name,
     });
 
-  const markAway = (school: School, child: Name, day = toDate(toDay(new Date()))) =>
+  const markAway = (school: School, child: Name, day = parseIsoDay(toIsoDay(new Date()))) =>
     school.within(async (db) => {
       const { id } = await db.absence.create({
         data: {

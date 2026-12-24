@@ -64,6 +64,7 @@ function OneText({
         message: "Remove {title}",
         values: { title: text.title },
       })}
+      edge="end"
       onClick={onRemove}
       size="icon"
       variant="ghost"

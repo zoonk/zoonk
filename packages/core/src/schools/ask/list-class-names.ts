@@ -1,10 +1,10 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { isAiToolOn } from "../ai/ai-tools";
 import { nameCourses } from "../classes/name-courses";
-import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -56,7 +56,7 @@ export const listClassNames = defineSchoolList({
   run: async ({ now, reach, schools }) => {
     const [school] = schools;
     const day = getSchoolDay({ now, timeZone: school?.timeZone ?? "UTC" });
-    const today = toDay(day);
+    const today = toIsoDay(day);
 
     const years = await reach.schoolClass.findMany({
       distinct: ["yearId"],

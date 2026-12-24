@@ -16,7 +16,8 @@ export type FramePlace = {
 /** A link out of the places, such as a company's public page. */
 export type PlaceLink = Pick<FramePlace, "href" | "icon" | "label">;
 
-function isUnder(pathname: string, href: string): boolean {
+/** The page itself, or one opened from it. */
+export function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

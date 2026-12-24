@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_messages">Messages</string>
+    <string name="school_messages_none">No messages yet</string>
+    <!-- A message nobody read yet. -->
+    <string name="school_messages_new">New</string>
+    <!-- A message went to every family of the school. -->
+    <string name="school_messages_to_school">Whole school</string>
+    <!-- A message went to every family of one class. %1$s is the class, such as 7B. -->
+    <string name="school_messages_to_class">All of %1$s</string>
+    <!-- A message went to the families of some students of one class. %1$d is how many and %2$s the class, such as 7B. -->
+    <string name="school_messages_to_some">%1$d in %2$s</string>
+    <!-- %1$s is a person's name. -->
+    <string name="school_messages_write_to">Write to %1$s</string>
+    <string name="school_messages_send">Send</string>
+    <!-- Under where a family and a teacher write to each other. -->
+    <string name="school_messages_kept">The school keeps these messages.</string>
+    <string name="school_messages_failed">That didn’t get through. Try again.</string>
+    <string name="school_messages_nobody">Nobody in this family gets messages now. The office can change that.</string>
+    <!-- A message to a family reached nobody. -->
+    <string name="school_messages_not_arrived">Didn’t arrive</string>
+    <string name="school_messages_on_its_way">On its way</string>
+    <!-- A family opened a message. -->
+    <string name="school_messages_read">Read</string>
+    <!-- A message to a family arrived. -->
+    <string name="school_messages_sent">Sent</string>
+    <!-- On a button that plays what a family said aloud. -->
+    <string name="school_messages_voice">Their voice</string>
+    <string name="school_messages_voice_failed">That didn’t play. Try again.</string>
+</resources>

@@ -216,6 +216,7 @@ export function NumberFields({
             />
             <Button
               aria-label={t("Remove {name}", { name: label })}
+              edge="end"
               onClick={() => set({ bands: draft.bands.filter((band) => band.id !== id) })}
               size="icon-sm"
               variant="ghost"

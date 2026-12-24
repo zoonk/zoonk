@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -31,7 +32,7 @@ type DateParts = [first: number, second: number, third: number];
 function toDay({ day, month, year }: { day: number; month: number; year: number }): string | null {
   const date = new Date(Date.UTC(year, month - 1, day));
   const isReal = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-  return isReal && year >= OLDEST ? date.toISOString().slice(0, 10) : null;
+  return isReal && year >= OLDEST ? toIsoDay(date) : null;
 }
 
 /** "14" is 2014, and "74" is 1974, since nobody here is born later than today. */

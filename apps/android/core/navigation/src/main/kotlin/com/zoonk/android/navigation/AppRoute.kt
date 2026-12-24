@@ -95,7 +95,6 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Speaking(
         val task: String? = null,
-        val history: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -157,6 +156,13 @@ sealed interface AppRoute : NavKey {
 
     @Serializable
     data class Brand(
+        val slug: String,
+    ) : AppRoute
+
+    /** One of the courses on a company's page, by its address there. */
+    @Serializable
+    data class BrandCourse(
+        val brandSlug: String,
         val slug: String,
     ) : AppRoute
 
@@ -434,7 +440,6 @@ sealed interface AppRoute : NavKey {
         val scenarioId: String? = null,
         val task: String? = null,
         val from: String? = null,
-        val after: String? = null,
     ) : AppRoute
 
     @Serializable
@@ -537,7 +542,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
-            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -611,7 +616,7 @@ val AppRoute.homeTab: AppTab
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
+            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy

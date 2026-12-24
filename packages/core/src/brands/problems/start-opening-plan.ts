@@ -4,17 +4,20 @@ import {
   type EntitlementViewer,
   getEntitlementViewer,
 } from "../../entitlements/_utils/entitlement-viewer";
-import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
-import { createGoal } from "../../goals/_utils/create-goal-records";
+import { type RefusedUsage } from "../../entitlements/contract";
 import { getLearnerSession } from "../../users/get-session";
 import { findBrandSubscription } from "../sites/subscription";
-import { findMissingConsent, makeCurrent } from "./_utils/company-start";
+import {
+  type StartedCompanyPlan,
+  findMissingConsent,
+  startCompanyGoal,
+} from "./_utils/company-start";
 import { pickSiteLanguage } from "./_utils/open-brand-site";
 import { ensureAnswerCourse } from "./answer-course";
 
 export type StartOpeningPlanResult =
-  | { goal: { id: string }; status: "created" | "existing"; userId: string }
   | RefusedUsage
+  | StartedCompanyPlan
   | { brandSlug: string; status: "consentNeeded" }
   | { status: "closed" | "notFound" | "subscriptionNeeded" | "unauthorized" };
 
@@ -115,44 +118,13 @@ export async function startOpeningPlan({
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
-  const goalId = crypto.randomUUID();
-
-  const decision = await createGoal({
+  return startCompanyGoal({
     companyRequest: { openingId: opening.id },
-    courseStart: {
-      country: null,
-      courseId: course.courseId,
-      details: { chapterId: course.chapterId, endChapterId: course.chapterId },
-    },
-    draft: {
-      details: {},
-      displayName: opening.title,
-      kind: "learn",
-      language: planLanguage,
-      primaryCourseId: course.courseId,
-      prompt: opening.title,
-      title: opening.title,
-    },
-    id: goalId,
-    input: { timeZone: timeZone ?? "UTC" },
+    course,
+    draft: { language: planLanguage, prompt: opening.title, title: opening.title },
     organizationId,
-    select: true,
-    testedLanguage: null,
-    userId,
+    session,
+    timeZone: timeZone ?? "UTC",
     viewer,
   });
-
-  if (decision.status === "existing" || decision.status === "allowed") {
-    const id = decision.status === "existing" ? decision.goalId : goalId;
-    await makeCurrent({ goalId: id, organizationId, session });
-
-    return {
-      goal: { id },
-      status: decision.status === "existing" ? "existing" : "created",
-      userId,
-    };
-  }
-
-  return isRefusedUsage(decision) ? decision : { status: "unauthorized" };
 }

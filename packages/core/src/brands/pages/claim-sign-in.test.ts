@@ -39,8 +39,7 @@ async function setup() {
   const onSite = (token?: string, key: string = previewKey) =>
     visit({ cookie: `${PREVIEW_COOKIE}=${key}`, host: `${slug}.zoonk.app`, token });
 
-  const press = (email: string) =>
-    beginBrandClaim({ email, method: "email", organizationId, slug: name });
+  const press = (email: string) => beginBrandClaim({ email, method: "email", organizationId });
 
   /** A visitor asks for a code and goes on to zoonk.com to enter it. */
   const ask = async (email = `claire@${domain}`) => {
@@ -56,7 +55,7 @@ async function setup() {
     return { code, email, id: begun.id };
   };
 
-  const finish = () => finishProvenClaim({ organizationId, slug: name });
+  const finish = () => finishProvenClaim({ organizationId });
   return { ask, domain, finish, name, onSite, organizationId, press };
 }
 
@@ -121,7 +120,7 @@ describe("Claiming a page with no account", () => {
   });
 
   it("signs in and proves the address with one code, and takes the page only on a press there", async () => {
-    const { ask, finish, name, onSite, organizationId } = await setup();
+    const { ask, finish, onSite, organizationId } = await setup();
     const { code, email, id } = await ask();
 
     expect(lastEmail()).toMatchObject({ to: email });
@@ -140,7 +139,7 @@ describe("Claiming a page with no account", () => {
       { claimedAt: null },
     );
 
-    await expect(finish()).resolves.toStrictEqual({ slug: name, status: "claimed" });
+    await expect(finish()).resolves.toStrictEqual({ status: "claimed" });
 
     await expect(ownersOf(organizationId)).resolves.toStrictEqual([
       { role: "owner", userId: session.userId },
@@ -282,7 +281,7 @@ describe("Claiming a page with no account", () => {
   });
 
   it("mails a company only so many, again included, and the same code while it still works", async () => {
-    const { ask, domain, onSite, organizationId, press } = await setup();
+    const { ask, domain, onSite, press } = await setup();
     const first = await ask();
 
     await expect(resendClaimCode(first.id)).resolves.toBe("sent");
@@ -309,7 +308,7 @@ describe("Claiming a page with no account", () => {
 
     // Ten minutes later there's room again, up to the day's twenty.
     const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
-    const identifier = `brand-claim-mail:visitor:${organizationId}`;
+    const identifier = `brand-claim-mail:visitor:${domain}`;
     await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier } });
 
     await prisma.verification.createMany({
@@ -324,7 +323,7 @@ describe("Claiming a page with no account", () => {
   });
 
   it("still mails someone with an account once visitors used up theirs, and the reverse", async () => {
-    const { ask, domain, onSite, organizationId, press } = await setup();
+    const { ask, domain, onSite, press } = await setup();
     const founder = await userFixture();
     const { token } = await sessionFixture(founder);
 
@@ -342,7 +341,7 @@ describe("Claiming a page with no account", () => {
     await expect(press(`claire@${domain}`)).resolves.toMatchObject({ status: "sent" });
 
     await prisma.verification.deleteMany({
-      where: { identifier: `brand-claim-mail:visitor:${organizationId}` },
+      where: { identifier: `brand-claim-mail:visitor:${domain}` },
     });
 
     for (const name of ["b1", "b2", "b3", "b4"]) {
@@ -398,14 +397,14 @@ describe("Claiming a page with no account", () => {
   });
 
   it("can't be finished with the id of a code that signs in", async () => {
-    const { ask, name, onSite, organizationId } = await setup();
+    const { ask, onSite, organizationId } = await setup();
     const user = await userFixture();
     const { token } = await sessionFixture(user);
     const { code, email, id } = await ask();
     onSite(token);
 
     await expect(
-      finishBrandClaim({ email, id, method: "email", organizationId, slug: name, token: code }),
+      finishBrandClaim({ email, id, method: "email", organizationId, token: code }),
     ).resolves.toStrictEqual({ status: "expired" });
   });
 });

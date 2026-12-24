@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { refuseClosedYear } from "../access/closed-year";
@@ -12,7 +13,6 @@ import { readActorName } from "../access/find-allowed";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { findTarget } from "../access/targets";
-import { toDay } from "../day/day-date";
 import { readClassDays } from "../day/read-class";
 import { getFullName, nameClassmates } from "../day/shown-name";
 import { writeSchoolHistory } from "../history/write-history";
@@ -135,7 +135,7 @@ async function describeHeld({
   return roster && test && student
     ? {
         className: roster.className,
-        day: toDay(getSchoolDay({ now: new Date(at), timeZone })),
+        day: toIsoDay(getSchoolDay({ now: new Date(at), timeZone })),
         kind: "sheet" as const,
         student,
         test: { id: test.id, title: test.title ?? "" },

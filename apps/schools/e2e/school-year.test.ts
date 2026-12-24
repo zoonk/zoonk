@@ -63,7 +63,7 @@ test("changing what a mark needs says what it does to marks already given", asyn
   });
 
   await page.goto("/settings/grading");
-  await page.getByRole("tab", { name: "Grade 6 – Grade 8" }).click();
+  await page.getByRole("tab", { name: /^Grade 6 .+Grade 8$/u }).click();
   await page.getByRole("button", { name: /^In each subject/u }).click();
   await page.getByRole("textbox", { name: "To pass" }).fill("99");
   await page.getByRole("button", { name: "Save" }).click();

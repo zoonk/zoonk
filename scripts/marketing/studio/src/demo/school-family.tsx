@@ -92,7 +92,11 @@ export async function FamilyToday() {
   const [older, younger] = children;
   const words = getFamilyWords(language);
 
-  const shared = { languages: [language], today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY } };
+  const shared = {
+    languages: [language],
+    saidAway: [],
+    today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY },
+  };
 
   return (
     <SchoolApp at="/today" who="family">

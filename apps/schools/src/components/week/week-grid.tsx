@@ -4,6 +4,7 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type Week, type WeekClass } from "@zoonk/core/schools/teaching/get-week";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { WeekClassCard } from "./week-class";
 import { canMove, takes, toPlaceKey } from "./week-parts";
@@ -62,7 +63,7 @@ export function useDayNames({ schools }: Pick<Week, "schools">) {
     nameDay: (date: string) => formatIsoDate({ isoDate: date, locale, role: "weekday", today }),
     nameHoliday: (holiday: Week["days"][number]["holiday"]) =>
       holiday && readName({ language: locale, languages, name: holiday }),
-    numberDay: (date: string) => new Date(`${date}T00:00:00Z`).getUTCDate(),
+    numberDay: (date: string) => parseIsoDay(date).getUTCDate(),
   };
 }
 
