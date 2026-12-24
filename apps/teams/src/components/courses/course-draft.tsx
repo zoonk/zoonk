@@ -20,7 +20,10 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
+import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
+import { CourseTest } from "./course-test";
 import { OpenPointsWords } from "./open-points-words";
+import { type WritingCost } from "./writing-price";
 
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
@@ -53,21 +56,28 @@ function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; pl
 export function DraftLessons({
   company,
   edition: { lessons },
+  end,
   start,
+  testId,
   trainingId,
 }: {
   company: string;
   edition: SeenEdition;
+  /** What it asks for after its lessons. */
+  end?: React.ReactNode;
   /** The practice that opens it. */
   start?: React.ReactNode;
+  /** Its test, whose own row is in `end`. */
+  testId?: string;
   trainingId: string;
 }) {
   const t = useExtracted();
+  const taught = lessons.filter(({ id }) => id !== testId);
 
   return (
     <ListGroup as="ol">
       {start}
-      {lessons.map((lesson, index) => (
+      {taught.map((lesson, index) => (
         <li key={lesson.id}>
           <ListRowLink
             end={
@@ -88,6 +98,7 @@ export function DraftLessons({
           </ListRowLink>
         </li>
       ))}
+      {end}
     </ListGroup>
   );
 }
@@ -194,19 +205,23 @@ export function WrittenFrom({ documents, official }: Pick<SeenTraining, "documen
 
 export function CourseDraft({
   company,
+  cost,
+  signable,
   situations,
   training,
 }: {
   company: string;
+  cost: WritingCost;
+  signable: readonly SignableDocument[];
   situations: Situations;
   training: SeenTraining;
 }) {
   const t = useExtracted();
-  const { documents, editions, id, left, official } = training;
+  const { documents, editions, id, isOwn, isRequired, left, official, policy } = training;
   const [first] = editions;
 
   if (!first) {
-    return null;
+    return policy && <DocumentToSign company={company} policy={policy} trainingId={id} />;
   }
 
   const isNaming = first.naming === "going";
@@ -214,7 +229,10 @@ export function CourseDraft({
   const isGoing =
     isNaming ||
     (first.lessons.length > 0 && left.isUnchecked && documents.length > 0) ||
-    first.lessons.some(({ writing }) => writing === "writing" || writing === "notStarted");
+    first.lessons.some(
+      ({ id: lessonId, writing }) =>
+        lessonId !== training.test?.id && (writing === "writing" || writing === "notStarted"),
+    );
 
   return (
     <>
@@ -227,9 +245,21 @@ export function CourseDraft({
             <DraftLessons
               company={company}
               edition={first}
-              start={
-                <CoursePractice company={company} situations={situations} training={training} />
+              end={
+                !isRequired &&
+                !isGoing && (
+                  <>
+                    {isOwn && <CourseTest company={company} cost={cost} training={training} />}
+                    <CourseSigning company={company} documents={signable} training={training} />
+                  </>
+                )
               }
+              start={
+                !isRequired && (
+                  <CoursePractice company={company} situations={situations} training={training} />
+                )
+              }
+              testId={training.test?.id}
               trainingId={id}
             />
           ) : (

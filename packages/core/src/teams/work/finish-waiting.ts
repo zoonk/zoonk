@@ -7,8 +7,8 @@ import { finishWork } from "./finish-work";
 const LOT = 50;
 
 /**
- * After a company turned practice off, or took a practice, a signature or a test away from a course: each course
- * somebody began is looked at again, and the ones that waited only for that are done. `finishWork` decides. Null
+ * After a company turned practice off, or took a practice, a signature or a test away from a course: each open
+ * course is looked at again, and the ones that waited only for that are done. `finishWork` decides. Null
  * once there's nothing left to look at.
  */
 export async function finishWaiting({
@@ -22,12 +22,7 @@ export async function finishWaiting({
     orderBy: { id: "asc" },
     select: { id: true },
     take: LOT,
-    where: {
-      doneOn: null,
-      id: after ? { gt: after } : undefined,
-      kind: "training",
-      startedOn: { not: null },
-    },
+    where: { doneOn: null, id: after ? { gt: after } : undefined, kind: "training" },
   });
 
   await Promise.all(

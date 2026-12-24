@@ -4,7 +4,7 @@ import { CourseMenu } from "@/components/courses/course-menu";
 import { DraftBar } from "@/components/courses/draft-bar";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getSituations } from "@/lib/my-practice";
-import { getTraining, getWritingCost } from "@/lib/my-trainings";
+import { getDocuments, getTraining, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -28,9 +28,10 @@ async function Draft({ params }: Pick<Props, "params">) {
   const [t, { company, seen }] = await Promise.all([getExtracted(), readTraining({ params })]);
   const training = readyOrMissing(seen);
 
-  const [cost, situations] = await Promise.all([
+  const [cost, situations, documents] = await Promise.all([
     getWritingCost(company).then(readyOrMissing),
     getSituations(company).then(readyOrMissing),
+    getDocuments(company).then(readyOrMissing),
   ]);
 
   return (
@@ -41,7 +42,15 @@ async function Draft({ params }: Pick<Props, "params">) {
       className="gap-10"
       title={training.title}
     >
-      <CourseDraft company={company} situations={situations} training={training} />
+      <CourseDraft
+        company={company}
+        cost={cost}
+        signable={documents
+          .filter(({ isReading, problem }) => !isReading && problem === null)
+          .map(({ id, title }) => ({ id, title }))}
+        situations={situations}
+        training={training}
+      />
       <CourseLanguages company={company} cost={cost} training={training} />
     </PlaceChildPage>
   );

@@ -31,7 +31,7 @@ async function placeInLessons(
   }: { courseId: string; organizationId: string; points: readonly TeamsPoint[] },
 ): Promise<LessonForPoint[]> {
   const course = await findTeachableCourse(tx, { courseId, organizationId });
-  const written = course?.lessons.filter(({ isWritten }) => isWritten) ?? [];
+  const written = course?.lessons.filter(({ isTest, isWritten }) => isWritten && !isTest) ?? [];
 
   if (written.length === 0) {
     return refuse("unwritten");

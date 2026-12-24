@@ -130,8 +130,8 @@ export async function findGivingProblem(
     return "notReady";
   }
 
-  // Ours answer for a law's course the company took as it is.
-  if (training.cardId && training.editions.length === 0) {
+  // Ours answer for a law's course the company took as it is, and a document to sign is its words.
+  if ((training.cardId || training.policyHash) && training.editions.length === 0) {
     return null;
   }
 

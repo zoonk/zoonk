@@ -4,6 +4,7 @@ import { useChange } from "@/components/use-change";
 import {
   approveTrainingAction,
   changeInWordsAction,
+  setCourseMarkAction,
   writeAgainAction,
 } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -27,6 +28,9 @@ import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
 const MAX_WORDS = 400;
+
+/** Eight right answers in ten, until somebody sets another mark in the test's sheet. */
+const USUAL_MARK = 80;
 
 /** Changes a course in somebody's own words: what they type is one more thing it has to say. */
 export function ChangeIt({
@@ -110,14 +114,73 @@ export function ChangeIt({
   );
 }
 
-/** The one thing between a course and somebody's yes, first to last, and then giving it. */
-function NextStep({
+/** The practice opens the course, so it's the first thing to read. */
+function hasPracticeToSee({ notYet, situation }: SeenTraining): boolean {
+  return (
+    situation !== null && ((notYet === "unread" && !situation.isRead) || notYet === "untested")
+  );
+}
+
+function PracticeStep({
   company,
-  training: { editions, id: trainingId, left, notYet, situation, state },
+  training: { id: trainingId, situation },
 }: {
   company: string;
   training: SeenTraining;
 }) {
+  const t = useExtracted();
+
+  return (
+    situation && (
+      <EnterLink href={getSituationPath({ company, situationId: situation.id, trainingId })}>
+        {t({
+          description: "Opens the conversation a new course starts with, to read it.",
+          message: "See its practice",
+        })}
+      </EnterLink>
+    )
+  );
+}
+
+/** New questions wait outside a course people take until somebody read them. */
+function TestStep({
+  company,
+  test: { id: lessonId, isRead },
+  trainingId,
+}: {
+  company: string;
+  test: NonNullable<SeenTraining["test"]>;
+  trainingId: string;
+}) {
+  const t = useExtracted();
+  const refusals = useCourseRefusals();
+  const { change, pending } = useChange();
+
+  return isRead ? (
+    <EnterButton
+      busy={pending}
+      onClick={() =>
+        change(() => setCourseMarkAction(company, { mark: USUAL_MARK, trainingId }), { refusals })
+      }
+    >
+      {t({
+        description: "[button] From now on, a course ends with the test somebody just read.",
+        message: "Use this test",
+      })}
+    </EnterButton>
+  ) : (
+    <EnterLink href={getLessonEditPath({ company, lessonId, trainingId })}>
+      {t({
+        description: "[button] Opens a course's new test, to read it.",
+        message: "Read the test",
+      })}
+    </EnterLink>
+  );
+}
+
+/** The one thing between a course and somebody's yes, first to last, and then giving it. */
+function NextStep({ company, training }: { company: string; training: SeenTraining }) {
+  const { editions, id: trainingId, left, notYet, state, test } = training;
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
@@ -154,6 +217,10 @@ function NextStep({
     );
   }
 
+  if (state === "ready" && test && !test.isPlaced && test.writing === "written") {
+    return <TestStep company={company} test={test} trainingId={trainingId} />;
+  }
+
   if (state === "ready") {
     return (
       <EnterLink href={getCompanyPath(company, `/courses/${trainingId}`)}>
@@ -165,16 +232,8 @@ function NextStep({
     );
   }
 
-  // Its practice opens it, so it's the first thing to read.
-  if (situation && ((notYet === "unread" && !situation.isRead) || notYet === "untested")) {
-    return (
-      <EnterLink href={getSituationPath({ company, situationId: situation.id, trainingId })}>
-        {t({
-          description: "Opens the conversation a new course starts with, to read it.",
-          message: "See its practice",
-        })}
-      </EnterLink>
-    );
+  if (hasPracticeToSee(training)) {
+    return <PracticeStep company={company} training={training} />;
   }
 
   const unread = lessons.find(({ isRead, writing }) => writing === "written" && !isRead);

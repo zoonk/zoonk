@@ -14,6 +14,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { readHouseWords } from "../../teams/company/house-words";
 import { listCourseRules } from "../../teams/trainings/training-need";
 import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
@@ -169,6 +170,7 @@ async function writeFor({
     ? writeTeamPath({
         ...options,
         company: prompt.company,
+        houseWords: await readHouseWords(asked.organizationId),
         need: prompt.problem,
         pages: prompt.pages,
         rules: await listCourseRules(asked, courseId),

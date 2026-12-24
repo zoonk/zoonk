@@ -14,6 +14,7 @@ export function useCourseRefusals(): Readonly<Record<string, string>> {
   return {
     badAddress: t("Nobody outside your network can open that address."),
     documentGone: t("One of those documents isn’t there anymore."),
+    documentUnread: t("That document hasn’t been read whole yet."),
     freeUsed: t({
       description: "Somebody trying it alone already used what's free.",
       message: "You used your free course. Bring your team in to write more.",
@@ -32,6 +33,7 @@ export function useCourseRefusals(): Readonly<Record<string, string>> {
     notReady: t("Say it’s ready first."),
     openPoints: t("Something your document says is still open."),
     openQuestions: t("A question is still open."),
+    tooLong: t("That’s too long for people to sign. Pick a shorter document."),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
     unread: t("Open every lesson first."),
     untested: t("Its practice changed. Test it again first."),

@@ -4,6 +4,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestCourseWriting, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
+import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 
@@ -27,6 +28,7 @@ export const writeWhatFailed = defineTeamsChange({
     const course = await findTeachableCourse(tx, { ...edition, organizationId });
     const lessonIds = course?.lessons.map(({ id }) => id) ?? [];
     const waiting = await listWaitingLessons(tx, { lessonIds, organizationId });
+    const test = course?.isOwn ? await findCourseTest(tx, edition) : null;
     const payer = await findPayer(tx, { now, organizationId, trainingId });
 
     // Its names failed, so there's nothing to write again yet.
@@ -40,7 +42,9 @@ export const writeWhatFailed = defineTeamsChange({
 
     const asked = await requestWriting(tx, {
       courseId: course?.isOwn ? courseId : null,
-      lessons: [...lessonIds, ...waiting.map(({ id }) => id)],
+      lessons: [
+        ...new Set([...lessonIds, ...waiting.map(({ id }) => id), ...(test ? [test.id] : [])]),
+      ],
       now,
       payer,
       userId,

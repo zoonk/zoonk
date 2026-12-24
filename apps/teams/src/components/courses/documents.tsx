@@ -75,7 +75,10 @@ function DocumentRow({ company, document }: { company: string; document: Documen
             {t("{count, plural, one {# page} other {# pages}}", { count: pages })}
           </span>
         )}
-        <DocumentMenu company={company} document={document} />
+        <DocumentMenu
+          company={company}
+          document={{ ...document, isWhole: !isReading && problem === null }}
+        />
       </ListRowTrailing>
     </ListRow>
   );

@@ -136,9 +136,12 @@ async function toFresh(
 
   const versions = new Map(current.map(({ lessonId, version }) => [lessonId, version]));
 
-  return lessons.map(({ id, isWritten, minutes, title }, index) => ({
+  // One a company sent with its own questions at the end is a test by its place alone.
+  const test = lessons.find(({ isTest }) => isTest) ?? lessons.at(-1);
+
+  return lessons.map(({ id, isWritten, minutes, title }) => ({
     id,
-    isCheck: training.mark !== null && index === lessons.length - 1,
+    isCheck: training.mark !== null && id === test?.id,
     isKnown: false,
     minutes,
     part: null,
@@ -173,13 +176,16 @@ export async function openCourse(
     return { ...given, language: started ?? "", lessons };
   }
 
-  return (
-    edition && {
-      ...given,
-      language: edition.language,
-      lessons: await toFresh(client, { edition, training }),
-    }
-  );
+  if (!edition) {
+    // A document to read and sign has no lessons.
+    return training.policyHash && !training.cardId ? { ...given, language: "", lessons: [] } : null;
+  }
+
+  return {
+    ...given,
+    language: edition.language,
+    lessons: await toFresh(client, { edition, training }),
+  };
 }
 
 export type OpenedLesson = OpenedCourse & {

@@ -68,10 +68,11 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const hasPassed = work.result === "passed";
 
   // Whoever began it keeps the lessons they began, so a mark somebody sets later isn't theirs to reach.
+  // One somebody took out is nobody's to pass.
   const hasCheck =
-    parts.length > 0 ? parts.some(({ isCheck }) => isCheck) : training?.mark !== null;
+    training?.mark !== null && (parts.length === 0 || parts.some(({ isCheck }) => isCheck));
 
-  const needed = parts.filter(({ isOptional }) => !isOptional);
+  const needed = parts.filter(({ isCheck, isOptional }) => !isCheck && !isOptional);
   const isRead = parts.length > 0 && needed.every(({ doneAt }) => doneAt);
   // Whoever already knows it opens the check first. What a law asks is the lessons themselves, for everybody.
   const knewIt = hasPassed && card === null;
@@ -94,8 +95,10 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 }
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { card, facts, hasEditions, work } = input;
+  const { card, facts, hasEditions, training, work } = input;
   const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
+  // A handbook to sign is the document alone.
+  const isOnlySigned = !hasEditions && card === null && Boolean(training?.policyHash);
 
   const inPerson = card?.asks.some(
     (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),
@@ -104,7 +107,7 @@ function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
   return [
     canPractice(input) && !work.practicedOn && "practice",
     ...(isRead ? listLessonNeeds(input) : []),
-    (!isRead || inPerson === true) && !work.taughtOn && "inPerson",
+    ((!isRead && !isOnlySigned) || inPerson === true) && !work.taughtOn && "inPerson",
     ...listSigningNeeds(input),
   ];
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
+import { readHouseWords } from "../../teams/company/house-words";
 import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
 import { getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
@@ -247,6 +248,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     data,
     readersKnow,
     teamBrief,
+    houseWords,
   ] = await Promise.all([
     loadLessonDocuments({
       ...goalsOf,
@@ -263,6 +265,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     loadLessonDataTables(lessonId),
     loadCourseReadersKnow(goalsOf.courseId),
     readTeamLessonBrief(lesson),
+    readHouseWords(toPrivateTo(lesson).teamId),
   ]);
 
   return {
@@ -276,6 +279,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       country,
       data: data.length > 0 ? data : undefined,
       exams: material.length > 0 ? [] : exams,
+      houseWords,
       lens,
       level: lesson.level,
       material: material.length > 0 ? formatMaterialPages(material) : undefined,

@@ -8,6 +8,7 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
+import { type HouseWords, formatHouseWords } from "../_utils/house-words";
 import { formatLocalContext } from "../_utils/language-context";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
@@ -134,6 +135,8 @@ export type LessonSpecParams = {
   material?: string;
   /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
   team?: string;
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -220,7 +223,7 @@ ${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material }
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
 ${formatReadersKnow(params.readersKnow)}    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
-    ${params.team ? `TEAM: ${params.team}\n    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
+    ${params.team ? `TEAM: ${params.team}\n${formatHouseWords(params.houseWords)}    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
 ${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
