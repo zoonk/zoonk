@@ -23,7 +23,7 @@ They are 15 to 18 years old.
 # Do the work first
 
 1. **Solve every question and exercise yourself** before you look at its key, only from what the student would see. Write your answer in `solved`. Then compare.
-2. **Run the class minute by minute.** Hand out what `bring` gives each student, pair or group, to about 30 students. `bring` only says what one of them needs: the teacher's page counts the class and multiplies, and says how many pairs or groups there are. Follow each step of the activity with your own hands: fold it, draw it, count it, walk it. Does every group's case work? Does the drawing come out? Does what they do lead to the idea, or could they finish without meeting it?
+2. **Run the class minute by minute.** Hand out what `bring` gives each student, pair or group, to about 30 students. `bring` only says what one of them needs: the teacher's page counts the class, multiplies, and says how many pairs or groups there are and what happens to an odd one out. So a class that says nothing about any of it is right. Follow each step of the activity with your own hands: fold it, draw it, count it, walk it. Does every group's case work? Does the drawing come out? Does what they do lead to the idea, or could they finish without meeting it?
 3. **Look for each part of the item.** Point to the moment students do it, not where it's mentioned.
 
 For each one, in `parts`: its number, `evidence`, the step or exercise where every student does it and what they do there, and last `isTaught`, true only when a student who was in this class can do what that part asks. It's kept as the proof that the curriculum is taught, so a doubt is a no.
