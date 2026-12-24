@@ -279,9 +279,11 @@ private fun Notes(
         trailing =
             if (canWrite) {
                 {
-                    TextButton(onClick = { isWriting = true }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) {
-                        Text(stringResource(R.string.school_student_add_note))
-                    }
+                    TextButton(
+                        onClick = { isWriting = true },
+                        edge = ButtonEdge.End,
+                        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) },
+                    ) { Text(stringResource(R.string.school_student_add_note)) }
                 }
             } else {
                 null

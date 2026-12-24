@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -129,9 +130,11 @@ internal fun OptionFields(
             }
         }
         if (options.size < MOST_OPTIONS) {
-            TextButton(onClick = { onChange(options + "") }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) {
-                Text(stringResource(R.string.school_writing_add_answer))
-            }
+            TextButton(
+                onClick = { onChange(options + "") },
+                edge = ButtonEdge.Start,
+                leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) },
+            ) { Text(stringResource(R.string.school_writing_add_answer)) }
         }
     }
 }
