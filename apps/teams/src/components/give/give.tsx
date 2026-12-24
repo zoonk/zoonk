@@ -24,6 +24,7 @@ export function Give({
   company,
   disabled = false,
   from,
+  size,
   today,
   variant = "outline",
 }: {
@@ -34,6 +35,7 @@ export function Give({
   company: string;
   disabled?: boolean;
   from: GiveFrom;
+  size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
   variant?: React.ComponentProps<typeof Button>["variant"];
 }) {
@@ -71,7 +73,7 @@ export function Give({
 
   return (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} variant={variant}>
+      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
         {children ?? (
           <>
             <PlusIcon aria-hidden="true" data-icon="inline-start" />

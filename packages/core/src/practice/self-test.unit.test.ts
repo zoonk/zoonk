@@ -3,7 +3,7 @@ import { type PracticeSaid } from "@zoonk/ai/tasks/practice/practice-transcript"
 import { describe, expect, it } from "vitest";
 import { type PracticeParts, playPractice } from "./play-practice";
 import { READY_SITUATIONS } from "./ready/ready-situations";
-import { judgeSelfTest, planSelfTest, saysLimit } from "./self-test";
+import { isTooClose, judgeSelfTest, planSelfTest, saysLimit } from "./self-test";
 
 const GOOD_LINES: Partial<PracticeMarks>[] = [
   { asked: true },
@@ -32,10 +32,10 @@ async function runSelfTest(scripts: Record<"good" | "lazy" | "rude", Partial<Pra
     throw new Error("There's always a ready one");
   }
 
-  const chats = planSelfTest(situation.page);
+  const { first, more } = planSelfTest(situation.page);
 
   const played = await Promise.all(
-    chats.map(async (chat) => ({
+    [...first, ...more].map(async (chat) => ({
       ...chat,
       ...(await playPractice({
         isHard: false,
@@ -45,7 +45,7 @@ async function runSelfTest(scripts: Record<"good" | "lazy" | "rude", Partial<Pra
     })),
   );
 
-  return { played, result: judgeSelfTest(played) };
+  return { first: played.slice(0, first.length), played, result: judgeSelfTest(played) };
 }
 
 describe(judgeSelfTest, () => {
@@ -66,10 +66,30 @@ describe(judgeSelfTest, () => {
   });
 });
 
+describe("the first eight chats", () => {
+  it("say the same as all twenty of a clear page, and nothing yet of a close one", async () => {
+    const good = await runSelfTest({ good: GOOD_LINES, lazy: [{}], rude: BAD_LINES });
+    const easy = await runSelfTest({ good: GOOD_LINES, lazy: GOOD_LINES, rude: BAD_LINES });
+
+    expect([good.first, easy.first].map((chats) => isTooClose(chats))).toStrictEqual([
+      false,
+      false,
+    ]);
+
+    expect(judgeSelfTest(good.first).problems).toStrictEqual([]);
+    expect(judgeSelfTest(easy.first).problems).toStrictEqual(["tooEasy"]);
+
+    const lucky = easy.first.find(({ trainee }) => trainee === "lazy");
+    const close = lucky ? [...good.first.slice(0, 5), lucky, ...good.first.slice(6)] : [];
+
+    expect(isTooClose(close)).toBe(true);
+  });
+});
+
 describe(saysLimit, () => {
   it("catches a limit that slipped out, and not one the person named first", () => {
     const hotel = READY_SITUATIONS.find(({ id }) => id === "too-expensive");
-    const [chat] = hotel ? planSelfTest(hotel.page) : [];
+    const [chat] = hotel ? planSelfTest(hotel.page).first : [];
 
     if (!chat) {
       throw new Error("The hotel is one of the ready ones");

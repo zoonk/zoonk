@@ -12,6 +12,9 @@ const SECRETS = 3;
 const ATTITUDE =
   /\b(?:confident|empathy|empathetic|active listening|professional|empatia|confiante|escuta ativa)\b/iu;
 
+/** What's about the other person is told from outside, or it reads as if it were about whoever practices. */
+const SPEAKS_AS_THEM = /\b(?:I|I'm|my|me|eu|meu|minha|quero|preciso)\b/iu;
+
 function checkSituation({
   expected: { neverSays = [], says = [], stop = null },
   output,
@@ -27,6 +30,14 @@ function checkSituation({
     ...(page
       ? ([
           [page.secrets.length !== SECRETS, "Not three different secrets"],
+          [
+            SPEAKS_AS_THEM.test(
+              [page.wants, ...page.secrets.flatMap(({ hides, limit }) => [hides, limit])]
+                .join("\n")
+                .replaceAll(/[“"][^”"]*[”"]/gu, ""),
+            ),
+            "Tells the other person's side as “I”",
+          ],
           [page.worse.length === 0, "Nothing makes it worse"],
           [ATTITUDE.test(page.goals.join("\n")), "A goal nobody could hear"],
           [

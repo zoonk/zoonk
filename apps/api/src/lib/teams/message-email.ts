@@ -99,6 +99,10 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "wrong":
       return MESSAGE_WRITERS.wrong(message);
 
+    case "shown":
+      return MESSAGE_WRITERS.shown(message);
+    case "shownAnswer":
+      return MESSAGE_WRITERS.shownAnswer(message);
     case "wrongAnswer":
       return MESSAGE_WRITERS.wrongAnswer(message);
 

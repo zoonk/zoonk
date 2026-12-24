@@ -1,4 +1,5 @@
 import { savePracticeAnswer } from "../practice/answer-line";
+import { seeWhatToShow } from "../practice/asked-to-show";
 import { claimPracticeLine } from "../practice/claim-line";
 import { claimSituation, keepSituation } from "../practice/company-situation";
 import { deletePractice } from "../practice/delete-practice";
@@ -238,6 +239,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   fillOwnSituation,
   listMyShown,
   seeColleaguePart,
+  seeWhatToShow,
   seeWhoToShow,
   showPractice,
   takePracticeBack,

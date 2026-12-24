@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
+import { oweMessage } from "../teams/messages/owe-message";
 import { shownWordsSchema } from "./show-practice";
 
 const MAX_ANSWER = 1000;
@@ -75,7 +76,7 @@ export const answerShownPractice = defineTeamsChange({
   needs: "leads",
   output: z.object({ shownId: uuidSchema() }),
   reach: "people",
-  run: async ({ actor, db, now }, { answer, line, shownId }) => {
+  run: async ({ actor, db, now, tx }, { answer, line, shownId }) => {
     const where = { id: shownId, toId: actor.personId, until: { gt: now } };
     const shown = await db.teamsShownPractice.findFirst({ where });
 
@@ -87,6 +88,8 @@ export const answerShownPractice = defineTeamsChange({
       data: { answer, answerLine: line, answerSeenAt: null, answeredAt: now },
       where,
     });
+
+    await oweMessage(tx, { about: shownId, kind: "shownAnswer", personId: shown.personId });
 
     return {
       aboutId: shown.personId,

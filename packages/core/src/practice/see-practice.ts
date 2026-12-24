@@ -1,7 +1,12 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
+import { type OwnDb } from "../teams/access/own-db";
+import { readTimeZone } from "../teams/lessons/returns";
+import { readWhoAsked } from "./asked-to-show";
+import { listComingBack } from "./coming-back";
 import { getPracticeHelp } from "./danger/get-practice-help";
 import {
   type OpenRun,
@@ -55,7 +60,38 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
 }
 
 const lineSchema = z.object({ call: z.string().nullable(), name: z.string(), url: z.string() });
-const helpSchema = z.object({ emergency: z.string().nullable(), lines: z.array(lineSchema) });
+
+const helpSchema = z.object({
+  country: z.string().nullable(),
+  emergency: z.string().nullable(),
+  isListed: z.boolean(),
+  lines: z.array(lineSchema),
+});
+
+/** Only while that day is still ahead: after it, Today says so. */
+async function readComesBack({
+  db,
+  now,
+  situationId,
+}: {
+  db: OwnDb;
+  now: Date;
+  situationId: string | null;
+}): Promise<{ day: Date; today: Date } | null> {
+  if (!situationId) {
+    return null;
+  }
+
+  const [runs, timeZone, company] = await Promise.all([
+    db.practiceRun.findMany({ where: { situationId } }),
+    readTimeZone(db),
+    db.teamsCompany.findFirst(),
+  ]);
+
+  const today = getDateInTimeZone({ date: now, timeZone });
+  const [back] = company?.chatsOn ? listComingBack(runs, timeZone) : [];
+  return back && back.day > today ? { day: back.day, today } : null;
+}
 
 /** One practice as its page shows it, while it goes on and once it ended. What they hide stays on our server. */
 export const seePractice = defineOwnRead({
@@ -63,6 +99,8 @@ export const seePractice = defineOwnRead({
   name: "seePractice",
   output: z.object({
     channel: z.enum(["phone", "chat", "colleague"]),
+    /** The day somebody new comes about the same thing. */
+    comesBack: z.object({ day: z.date(), today: z.date() }).nullable(),
     end: endSchema.nullable(),
     goals: z.array(z.string()),
     /** Where to get help in the company's country, once danger was said. */
@@ -84,9 +122,11 @@ export const seePractice = defineOwnRead({
     situationId: z.string().nullable(),
     story: z.string(),
     title: z.string(),
+    /** Who gave it and asked to be shown one. */
+    whoAsked: z.string().nullable(),
     workId: z.string().nullable(),
   }),
-  run: async ({ db }, { runId }) => {
+  run: async ({ db, now }, { runId }) => {
     const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
     const { danger } = open.result;
     const { isHard, language, scene } = open.page;
@@ -94,6 +134,7 @@ export const seePractice = defineOwnRead({
 
     return {
       channel: open.run.channel,
+      comesBack: await readComesBack({ db, now, situationId: open.run.situationId }),
       end: readEnd(open),
       goals,
       help: danger ? getPracticeHelp({ country: company?.country ?? null, danger }) : null,
@@ -105,6 +146,7 @@ export const seePractice = defineOwnRead({
       situationId: open.run.situationId,
       story,
       title,
+      whoAsked: await readWhoAsked(db, open.run.workId),
       workId: open.run.workId,
     };
   },
