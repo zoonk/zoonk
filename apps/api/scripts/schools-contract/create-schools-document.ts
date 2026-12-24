@@ -178,7 +178,18 @@ function toBody(operation: PhoneOperation, input: z.ZodType) {
     ? {
         content: {
           "multipart/form-data": {
-            schema: z.object({ file: files === "one" ? file : z.array(file), input }),
+            schema: z.object({
+              file:
+                files === "one"
+                  ? file
+                  : z
+                      .array(file)
+                      .meta({
+                        description:
+                          "Any number, or none. For a test's sheet, each file's name is the id of the question whose box it was cut from",
+                      }),
+              input,
+            }),
           },
         },
         required: true,

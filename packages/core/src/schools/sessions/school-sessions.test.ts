@@ -4,11 +4,11 @@ import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { addSchoolSession, signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { endSchoolSession, purgeEndedSchoolSessions } from "./end-school-session";
+import { endEverySession, endSchoolSession, purgeEndedSchoolSessions } from "./end-school-session";
 import { SCHOOL_SESSION_COOKIE, digestToken } from "./school-session-token";
 import {
   type StartedSchoolSession,
@@ -130,6 +130,29 @@ describe("a student's and a family's session", () => {
     await expect(
       prisma.schoolSession.count({ where: { tokenDigest: digestToken(token) } }),
     ).resolves.toBe(0);
+  });
+
+  it("ends on every device of whoever says so, and on nobody else's", async () => {
+    const { started: lost } = await startStudent();
+    const { started: kept } = await startStudent();
+
+    const [classmateId = ""] = world.others.classmate.ids;
+    const other = await addSchoolSession({ personId: classmateId, schoolId: world.home.schoolId });
+
+    carry(kept);
+
+    await expect(endEverySession()).resolves.toBe(true);
+
+    await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
+
+    carry(lost);
+
+    await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
+    await expect(endEverySession()).resolves.toBe(false);
+
+    await expect(
+      prisma.schoolSession.count({ where: { tokenDigest: digestToken(other) } }),
+    ).resolves.toBe(1);
   });
 
   it("isn't made while an adult is signed in, or for a child who isn't in a class", async () => {

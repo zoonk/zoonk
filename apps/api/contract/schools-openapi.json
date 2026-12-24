@@ -5186,7 +5186,8 @@
                     "items": {
                       "type": "string",
                       "format": "binary"
-                    }
+                    },
+                    "description": "Any number, or none. For a test's sheet, each file's name is the id of the question whose box it was cut from"
                   },
                   "input": {
                     "$ref": "#/components/schemas/HandInForThemInput"
@@ -16408,7 +16409,8 @@
                     "items": {
                       "type": "string",
                       "format": "binary"
-                    }
+                    },
+                    "description": "Any number, or none. For a test's sheet, each file's name is the id of the question whose box it was cut from"
                   },
                   "input": {
                     "$ref": "#/components/schemas/SendTestSheetInput"
