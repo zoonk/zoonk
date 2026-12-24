@@ -40,8 +40,9 @@ export function TeamBuddy({
 }
 
 /**
- * The tables on their way, each on its own line so none hides another. At the end the flag is where the
- * furthest got, and every buddy celebrates how far theirs came.
+ * The tables on their way, each on its own line so none hides another. At the end the track stretches
+ * to where the furthest got, so they stand at the finish with the flag, the others as far behind as they really
+ * are, and every buddy celebrates.
  */
 export function RaceTrack({
   className,
@@ -55,6 +56,7 @@ export function RaceTrack({
 }) {
   const t = useExtracted();
   const furthest = Math.max(0, ...teams);
+  const end = isOver && furthest > 0 ? furthest : 1;
 
   return (
     <ol
@@ -80,7 +82,7 @@ export function RaceTrack({
         >
           <span
             className="flex w-fit items-end transition-[margin] duration-700 ease-out motion-reduce:transition-none"
-            style={{ marginInlineStart: `${place * (PERCENT - ROOM_FOR_ONE)}%` }}
+            style={{ marginInlineStart: `${(place / end) * (PERCENT - ROOM_FOR_ONE)}%` }}
           >
             <TeamBuddy
               className={isOver ? "h-[max(3.5rem,9cqw)] w-auto" : "h-[max(2.5rem,4.6cqw)] w-auto"}
