@@ -197,7 +197,7 @@ export const changePath = defineTeamsChange({
     if (change.kind === "row") {
       const held = readRows(path).find(({ id }) => id === change.rowId)?.thing;
 
-      if (namedIn(held) !== namedIn(change.thing)) {
+      if (held?.kind !== change.thing.kind || namedIn(held) !== namedIn(change.thing)) {
         await checkThings({ db, organizationId, tx }, [change.thing]);
       }
     }
