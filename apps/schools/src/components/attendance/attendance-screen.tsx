@@ -29,18 +29,24 @@ function toMap(marks: readonly { code: string; enrollmentId: string }[]): RollMa
 
 /** What this phone last said about the class, or what the page was drawn with. */
 function useRollBase(roll: Roll) {
-  const { classId, day, revision, slot } = roll;
+  const { classId, day, revision, slot, students } = roll;
+  const shown = students.map(({ enrollmentId }) => enrollmentId);
   const { settled, waiting } = usePhoneRoll({ classId, day, revision, slot: slot?.slot ?? null });
 
   if (waiting) {
-    return { isTaken: true, marks: toMap(waiting.input.marks), seen: waiting.input.seen, waiting };
+    return {
+      isTaken: true,
+      marks: toMap(waiting.input.marks),
+      seen: { ...waiting.input.seen, students: shown },
+      waiting,
+    };
   }
 
   if (settled) {
     return {
       isTaken: true,
       marks: toMap(settled.marks),
-      seen: { marks: settled.marks, revision: settled.revision },
+      seen: { marks: settled.marks, revision: settled.revision, students: shown },
       waiting: null,
     };
   }
@@ -51,7 +57,7 @@ function useRollBase(roll: Roll) {
   return {
     isTaken,
     marks: toMap(marks),
-    seen: { marks: isTaken ? marks : [], revision },
+    seen: { marks, revision, students: shown },
     waiting: null,
   };
 }
@@ -213,7 +219,6 @@ export function AttendanceScreen({
     void saveRoll({
       className,
       codes,
-      earlier: [],
       here,
       input: {
         by: roll.seenBy,
@@ -223,6 +228,7 @@ export function AttendanceScreen({
         marks: [...marks].map(([enrollmentId, code]) => ({ code, enrollmentId })),
         seen: base.seen,
         slot: slot.slot,
+        takenAt: new Date().toISOString(),
       },
       key: crypto.randomUUID(),
       languages,
@@ -232,6 +238,7 @@ export function AttendanceScreen({
       of: students.length,
       theirs: null,
       tried: false,
+      unseen: [],
     }).then((refused) => {
       refused.forEach((name) => {
         showErrorToast(t("{name}’s attendance couldn’t be saved. Take it again.", { name }));

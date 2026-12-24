@@ -7,7 +7,7 @@ import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
 import { readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
-import { pickLanguage } from "./read-message";
+import { getPastDay, pickLanguage } from "./read-message";
 
 const MOST_COPIES = 400;
 /** Enough of the words to know which one it is. */
@@ -16,6 +16,7 @@ const PREVIEW = 120;
 const include = {
   message: {
     include: {
+      absence: { select: { day: true } },
       deliveries: { select: { id: true, personId: true } },
       sender: true,
       thread: { select: { deliveries: { select: { id: true, personId: true } } } },
@@ -65,12 +66,14 @@ function toTalkId(row: Row): string {
 
 function toListed({
   names,
+  now,
   own,
   row,
   school,
   unread,
 }: {
   names: ReadonlyMap<string, string>;
+  now: Date;
   own: ReadonlySet<string>;
   row: Row;
   school: SchoolFacts;
@@ -97,6 +100,7 @@ function toListed({
     children,
     language,
     original: { language: message.language, words: message.words },
+    past: getPastDay({ absence: message.absence, now, timeZone: school.timeZone }),
     teacher: sender ? getFullName(sender) : "",
     translations: readTranslations(message.translations),
   });
@@ -129,7 +133,7 @@ export const listTalks = defineSchoolList({
   input: z.strictObject({}),
   name: "listTalks",
   output: z.array(talkSchema),
-  run: async ({ personIds, reach, schools }) => {
+  run: async ({ now, personIds, reach, schools }) => {
     const mine = { in: [...personIds] };
 
     const rows = await reach.messageDelivery.findMany({
@@ -168,7 +172,7 @@ export const listTalks = defineSchoolList({
 
     return talks.flatMap((row) => {
       const school = schools.find(({ id }) => id === row.schoolId);
-      return school ? [toListed({ names, own, row, school, unread })] : [];
+      return school ? [toListed({ names, now, own, row, school, unread })] : [];
     });
   },
 });

@@ -9,10 +9,7 @@ export function inClassOn({ classId, day }: { classId: string; day: Date }) {
   return { OR: [{ endsOn: null }, { endsOn: { gte: day } }], classId, startsOn: { lte: day } };
 }
 
-/**
- * Whom a roll is about, named and in the school's order: who was expected when it was taken, or, before
- * that, who's in the class that day.
- */
+/** Who's in the class on a day, named and in the school's order, or else exactly these. */
 export async function listExpectedStudents({
   classId,
   day,
@@ -43,5 +40,7 @@ export async function listExpectedStudents({
     name: nameOf(person),
     number,
     personId: person.id,
+    /** The record they're kept under, when this one was joined to another. */
+    wholeId: person.mergedIntoId ?? person.id,
   }));
 }

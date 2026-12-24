@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
+import { getKeptDay } from "../day/get-kept-day";
 import { type Roll, seeRoll } from "./see-roll";
 import { type TakeAttendance, takeAttendance } from "./take-attendance";
 
@@ -48,8 +50,10 @@ describe("taking attendance", () => {
           code && roll.revision > 0 ? [{ code, enrollmentId }] : [],
         ),
         revision: roll.revision,
+        students: roll.students.map(({ enrollmentId }) => enrollmentId),
       },
       slot: 1,
+      takenAt: new Date().toISOString(),
     };
   }
 
@@ -101,7 +105,7 @@ describe("taking attendance", () => {
       take(roll, { [ben]: "unexcused" }),
     ]);
 
-    expect(answers).toStrictEqual(
+    expect(answers).toMatchObject(
       answers.map(() => ({
         data: { here: 1, marks: [{ code: "unexcused", enrollmentId: ben }], of: 2, revision: 1 },
         status: "ready",
@@ -159,6 +163,85 @@ describe("taking attendance", () => {
     });
   });
 
+  it("counts nobody the teacher's screen didn't show, and asks about them by name", async () => {
+    const roll = await see();
+
+    const lee = await atHome((db) =>
+      db.enrollment.create({
+        data: {
+          gradeKey: "6",
+          person: { create: { givenName: "Lee", searchName: "lee" } },
+          schoolClass: { connect: { id: world.home.classId } },
+          startsOn: toDate(TODAY),
+        },
+      }),
+    );
+
+    const enrollmentId = lee?.id ?? "";
+
+    await expect(take(roll, {})).resolves.toMatchObject({
+      data: { here: 2, of: 2, unseen: [{ enrollmentId, name: "Lee" }] },
+    });
+
+    await expect(take(await see(), { [enrollmentId]: "unexcused" })).resolves.toMatchObject({
+      data: { here: 2, of: 3, unseen: [] },
+    });
+
+    await atHome((db) => db.schoolPerson.delete({ where: { id: lee?.personId ?? "" } }));
+  });
+
+  it("asks about a child whose family said they're ill, when a phone's old screen says they're here", async () => {
+    const old = await see();
+
+    await atHome((db) =>
+      db.absence.create({
+        data: {
+          day: toDate(TODAY),
+          personId: world.home.personId,
+          ...startCase([{ at: new Date(), choice: "sick", personId: null, step: "announced" }]),
+        },
+      }),
+    );
+
+    await expect(take(old, {})).resolves.toMatchObject({
+      data: { here: 1, of: 1, unseen: [{ enrollmentId: world.home.enrollmentId, name: "Ava" }] },
+    });
+
+    await expect(listStories()).resolves.toMatchObject({ absences: [{ state: "announced" }] });
+  });
+
+  it("knows a phone's own save by its receipt, and never by its marks", async () => {
+    const roll = await see();
+    const [first, second] = [randomUUID(), randomUUID()];
+
+    const retake = (code: string, earlier: string[]) =>
+      world.as("homeroom", () =>
+        changeSchool(
+          takeAttendance,
+          { ...toSent(roll, { [ben]: code }), earlier },
+          { key: second },
+        ),
+      );
+
+    // A colleague's very same mark got there, and this phone's own didn't.
+    await take(roll, { [ben]: "unexcused" }, { by: "office" });
+
+    await expect(retake("tardy", [first])).resolves.toMatchObject({ reason: "changed" });
+
+    await atHome((db) => db.attendanceRoll.deleteMany());
+    await take(roll, { [ben]: "unexcused" }, { key: first });
+
+    await expect(retake("tardy", [first])).resolves.toMatchObject({ data: { revision: 2 } });
+  });
+
+  it("says whose phone it is on a day with no classes, so what waits there is sent", async () => {
+    vi.setSystemTime(new Date("2026-09-12T15:00:00Z"));
+    const kept = await world.as("homeroom", () => getKeptDay());
+    vi.setSystemTime(MORNING);
+
+    expect(kept).toMatchObject({ personIds: [world.staffId("homeroom")], rolls: [] });
+  });
+
   it("never lets a subject's teacher change another class by naming both", async () => {
     const sent = toSent(await see(), {}, "mathTeacher");
 
@@ -187,10 +270,11 @@ describe("taking attendance", () => {
     await atHome((db) =>
       db.absence.create({
         data: {
-          endsOn: toDate(TODAY),
+          day: toDate(TODAY),
           personId: world.home.personId,
-          startsOn: toDate(TODAY),
-          state: "announced",
+          ...startCase([
+            { at: new Date(), choice: "sick", personId: null, step: "announced", words: null },
+          ]),
         },
       }),
     );

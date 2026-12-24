@@ -80,3 +80,11 @@ export async function mustBeTheirs({
     refuse("hasLeft");
   }
 }
+
+/**
+ * A paper that comes with an answer about an absence is a doctor's note, so it's for whoever keeps the families'
+ * records and decides the reason, and not for a teacher.
+ */
+export function mayOpenSickNotes(may: (action: "change", area: "contacts") => boolean): boolean {
+  return may("change", "contacts");
+}

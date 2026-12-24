@@ -1,7 +1,8 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { readLooks } from "../attendance/read-seen";
 
-/** Whoever that day's attendance says isn't here. Nobody, before it's taken. */
+/** Whoever the class's last attendance of that day says isn't here. Nobody, before it's taken. */
 export async function listAway({
   classId,
   day,
@@ -11,10 +12,25 @@ export async function listAway({
   day: Date;
   db: SchoolsDb;
 }): Promise<Set<string>> {
-  const marks = await db.attendanceMark.findMany({
-    select: { enrollmentId: true },
-    where: { classId, meaning: { in: ["excused", "notExpected", "unexcused"] }, roll: { day } },
+  const rolls = await db.attendanceRoll.findMany({
+    include: { marks: { select: { enrollmentId: true, meaning: true } } },
+    where: { classId, day },
   });
 
-  return new Set(marks.map(({ enrollmentId }) => enrollmentId));
+  const looks = rolls.flatMap(({ expected, marks, slot, takenAt }) => {
+    const meanings = new Map(marks.map(({ enrollmentId, meaning }) => [enrollmentId, meaning]));
+
+    return expected.map((id) => ({
+      enrollmentId: id,
+      meaning: meanings.get(id) ?? ("present" as const),
+      slot,
+      takenAt,
+    }));
+  });
+
+  return new Set(
+    [...Map.groupBy(looks, ({ enrollmentId }) => enrollmentId)].flatMap(([id, own]) =>
+      readLooks(own).isHere ? [] : [id],
+    ),
+  );
 }

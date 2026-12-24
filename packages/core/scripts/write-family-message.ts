@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { text } from "node:stream/consumers";
 import { prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { startCase } from "../src/schools/absences/hold-absence";
 import { workInSchool } from "../src/schools/access/work-in-school";
 import { toDate } from "../src/schools/day/day-date";
 import { type DeliveryTry } from "../src/schools/messages/delivery-tries";
@@ -42,7 +43,11 @@ async function write({
     const absence =
       asks?.kind === "absence"
         ? await db.absence.create({
-            data: { endsOn: today, personId: childId, startsOn: today, state: "asked" },
+            data: {
+              day: today,
+              personId: childId,
+              ...startCase([{ at: now, personId: null, step: "away" }]),
+            },
           })
         : null;
 
@@ -66,7 +71,7 @@ async function write({
 
     await db.schoolMessage.update({
       data: { translations: toJson(translations) },
-      where: { id: messageId ?? "" },
+      where: { id: messageId },
     });
 
     const deliveries = await db.messageDelivery.findMany({

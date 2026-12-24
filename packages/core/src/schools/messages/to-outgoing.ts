@@ -2,6 +2,7 @@ import "server-only";
 import { type MessageDeliveryGetPayload, type MessageDeliveryInclude } from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { API_URL, SCHOOLS_URL } from "@zoonk/utils/url";
+import { WITH_MESSAGES } from "../absences/who-heard";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { makeDeliveryLink, makeStopLink } from "../sessions/delivery-link";
@@ -9,11 +10,11 @@ import { type OutgoingMessage } from "./channels/channel";
 import { toReference } from "./delivery-reference";
 import { type DeliveryTry, readTries } from "./delivery-tries";
 import { getFamilyWords, joinNames } from "./family-words/family-words";
-import { pickLanguage, readChildNames, readMessageFor } from "./read-message";
+import { getPastDay, pickLanguage, readChildNames, readMessageFor } from "./read-message";
 
 /** What it takes to send one person's copy. */
 export const DELIVERY_PARTS = {
-  message: { include: { absence: { select: { state: true } } } },
+  message: { include: { absence: { include: WITH_MESSAGES } } },
   person: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
 } satisfies MessageDeliveryInclude;
 
@@ -46,7 +47,9 @@ export async function toOutgoing({
   );
 
   const language = pickLanguage({ contacts, person, school });
-  const composed = await readMessageFor({ childIds, db, language, message });
+  const { absence } = message;
+  const past = getPastDay({ absence, now: tried.at, timeZone: school.timeZone });
+  const composed = await readMessageFor({ childIds, db, language, message, past });
   const named = { deliveryId: delivery.id, now: tried.at, schoolId: school.id };
   // This try isn't on the copy that was read before it was written.
   const way = readTries(delivery.tries).length;
