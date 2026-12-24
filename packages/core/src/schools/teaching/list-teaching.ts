@@ -8,6 +8,7 @@ import { type SchoolReach } from "../access/reach";
 import { getSchoolDay } from "../access/school-day";
 import { isAiToolOn } from "../ai/ai-tools";
 import { subjectGradesSchema } from "../classes/class-shape";
+import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
@@ -189,6 +190,10 @@ async function readSessions({
 /** What someone teaches, in one school or all of theirs: each class's times and everything it has had or has planned. */
 export const listTeaching = defineSchoolList({
   area: "teaching",
+  complete: async ({ tracks, ...teaching }) => ({
+    ...teaching,
+    tracks: await nameCoursesOf(tracks),
+  }),
   from: ({ schoolId }) => (schoolId ? { school: schoolId } : "everySchool"),
   input: z.strictObject({
     /** Everything one class has, for whoever looks after it too. */

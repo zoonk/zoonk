@@ -3,6 +3,7 @@ import { AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
@@ -160,6 +161,7 @@ function toStudentTerms({
 /** A subject's marks for the whole year: every column, what each term adds up to and how it stands. */
 export const seeGrades = defineSchoolRead({
   area: "marks",
+  complete: nameCourse,
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeGrades",
   output: gradesSchema,

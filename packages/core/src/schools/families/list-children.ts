@@ -12,6 +12,7 @@ import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { nameLessons } from "../work/name-lessons";
 
 /** How far ahead a family plans: a test on Thursday, no school on Monday. */
 const AHEAD_DAYS = 7;
@@ -74,6 +75,10 @@ function readToday(rolls: readonly { mark: Mark; takenAt: Date }[]) {
 export const listChildren = defineSchoolList({
   area: "people",
   audiences: ["family"],
+  complete: (children) =>
+    Promise.all(
+      children.map(async (child) => ({ ...child, coming: await nameLessons(child.coming) })),
+    ),
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listChildren",

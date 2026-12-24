@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { type BookTerm } from "./book-term";
 import { cellSchema } from "./cell-schema";
@@ -53,6 +54,22 @@ type SharedYet = Pick<BookTerm, "familySeesAt" | "studentSeesAt">;
 export const seeSharedMarks = defineSchoolRead({
   area: "marks",
   audiences: ["student", "family"],
+  complete: async (seen) => {
+    if (!seen) {
+      return null;
+    }
+
+    const { paper, terms, ...shared } = seen;
+
+    const [subjects, named] = await Promise.all([
+      nameCourses(paper.subjects),
+      Promise.all(
+        terms.map(async (term) => ({ ...term, subjects: await nameCourses(term.subjects) })),
+      ),
+    ]);
+
+    return { ...shared, paper: { ...paper, subjects }, terms: named };
+  },
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeSharedMarks",
   output: sharedSchema.nullable(),

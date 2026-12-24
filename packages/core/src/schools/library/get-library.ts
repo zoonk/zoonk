@@ -3,7 +3,7 @@ import { type WrittenLesson, listWrittenLessons } from "../../library/lessons/li
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ItemWait, getItemWait } from "../content/get-item-wait";
-import { type Teaching, type TeachingTrack } from "../teaching/list-teaching";
+import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
 import {
   type Suggestion,
   findFreeTime,
@@ -14,7 +14,7 @@ import { canWriteFor } from "../work/old-enough";
 import { listItemLessons } from "./item-lessons";
 import { listOwnLessons } from "./own-lessons";
 import { type LibraryItem, type SharedPlan, listItemPlans, pickPlan } from "./shared-items";
-import { askTeaching, listTrackItems, readLibraryItem } from "./teaching-tracks";
+import { listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
 
@@ -63,7 +63,7 @@ function listClassesToWriteFor({
 export async function getFileClasses({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
 
   return answer.status === "ready"
     ? {
@@ -80,7 +80,7 @@ export async function getFileClasses({ schoolId }: { schoolId: string }) {
 export async function getLibraryHome({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askTeaching({ range: AHEAD, schoolId });
+  const answer = await askSchool(listTeaching, { range: AHEAD, schoolId });
 
   if (answer.status !== "ready") {
     return answer;
@@ -165,7 +165,7 @@ export async function getLibraryPage({
 }): Promise<SchoolAnswer<LibraryPage>> {
   "use cache: private";
 
-  const teaching = await askTeaching({ range: AHEAD });
+  const teaching = await askSchool(listTeaching, { range: AHEAD });
 
   if (teaching.status !== "ready") {
     return teaching;

@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { nameCourses } from "../classes/name-courses";
 import { saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
 import { paperFactsSchema } from "./paper-facts";
@@ -28,6 +29,10 @@ function findShown({ now, years }: { now: Date; years: readonly SavedYear[] }) {
 /** Every report card of a class, with what's left before its year can be closed. */
 export const seePapers = defineSchoolRead({
   area: "marks",
+  complete: async ({ facts, ...seen }) => ({
+    ...seen,
+    facts: { ...facts, subjects: await nameCourses(facts.subjects) },
+  }),
   input: ofClass,
   name: "seePapers",
   output: z.object({

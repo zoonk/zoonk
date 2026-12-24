@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { listExpectedStudents } from "../attendance/expected-students";
+import { nameCourse } from "../classes/name-courses";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
@@ -63,6 +64,7 @@ function isGiven({ givenById }: { givenById: string | null }): boolean {
 /** What's needed to pick what to give a class in one subject, to whom and by when. */
 export const seeToGive = defineSchoolRead({
   area: "work",
+  complete: async (seen) => seen && nameCourse(seen),
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeToGive",
   output: toGiveSchema.nullable(),

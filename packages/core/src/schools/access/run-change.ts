@@ -18,6 +18,7 @@ import { holdIfLate } from "./hold-late-change";
 import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
+import { runRead } from "./run-read";
 import { NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
 import { getSchoolDay } from "./school-day";
 import { getOwnWorkTag, getSchoolTag } from "./school-tags";
@@ -25,7 +26,13 @@ import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 const PRACTICE_POLICY = 'row-level security policy "school_records';
 
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
-type SavedChange = { outcome: Outcome; tags: string[] };
+
+type SavedChange = {
+  outcome: Outcome;
+  /** What it got going, for a change that was really made now. */
+  starts?: () => void;
+  tags: string[];
+};
 
 type Earlier = Awaited<ReturnType<typeof claimReceipt>>;
 
@@ -172,6 +179,7 @@ async function saveChange({
 
   return {
     outcome: { data, status: "ready" },
+    starts: () => prepared.starts({ now, output: data }),
     tags: listTags({ capability, personId: grant.personId, schoolId: school.id }),
   };
 }
@@ -231,6 +239,25 @@ export async function checkChange({
     : { status: "secondStepNeeded" };
 }
 
+/** A refusal because someone else was first says what's there now, so nobody has to ask again. */
+async function withNow({
+  outcome,
+  prepared: { whenChanged },
+  reader,
+}: {
+  outcome: Outcome;
+  prepared: Prepared;
+  reader: SchoolReader;
+}): Promise<Outcome> {
+  if (outcome.status !== "refused" || outcome.reason !== whenChanged?.reason) {
+    return outcome;
+  }
+
+  const { see: capability, sent } = whenChanged;
+  const now = await runRead({ capability, reader, sent });
+  return now.status === "ready" ? { ...outcome, now: now.data } : outcome;
+}
+
 async function makeChange({
   capability,
   key,
@@ -258,7 +285,7 @@ async function makeChange({
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
-  const { outcome, tags } = await openSchools(
+  const { outcome, starts, tags } = await openSchools(
     { read, timeout: capability.timeout, writes: true },
     (opened) =>
       saveChange({ capability, hasStep, isPast, key, now, opened, prepared, reader, run }),
@@ -271,7 +298,8 @@ async function makeChange({
     revalidateCacheTags(tags);
   }
 
-  return outcome;
+  starts?.();
+  return withNow({ outcome, prepared, reader });
 }
 
 /** With every way to a model closed, unless the school's own gate opens it inside. */

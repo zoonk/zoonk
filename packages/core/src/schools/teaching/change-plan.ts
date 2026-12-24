@@ -8,6 +8,7 @@ import { swapText } from "../library/store-unit";
 import { toJson } from "../work/to-json";
 import { type OwnClass, ownClassSchema, readOwnPlan, stepBack, stepOwnPlan } from "./own-plan";
 import { aboutPlan, lockPlan, onPlan } from "./plan-place";
+import { seePlan } from "./see-plan";
 
 const MOST_SAID = 500;
 
@@ -35,6 +36,11 @@ export const changeClassPlan = defineSchoolChange({
     return { after: { said }, before: null, output: { revision: next.revision } };
   },
   target: aboutPlan,
+  whenChanged: {
+    ask: ({ sessionId }) => ({ sessionId }),
+    reason: "changedElsewhere",
+    see: seePlan,
+  },
 });
 
 export const undoPlanChange = defineSchoolChange({
@@ -62,6 +68,11 @@ export const undoPlanChange = defineSchoolChange({
     };
   },
   target: aboutPlan,
+  whenChanged: {
+    ask: ({ sessionId }) => ({ sessionId }),
+    reason: "changedElsewhere",
+    see: seePlan,
+  },
 });
 
 /** The teacher's own words with a mistake of ours put right in them. */
@@ -121,4 +132,9 @@ export const answerNewerPlan = defineSchoolChange({
     return { after: { taken: true }, before: null, output: {} };
   },
   target: aboutPlan,
+  whenChanged: {
+    ask: ({ sessionId }) => ({ sessionId }),
+    reason: "changedElsewhere",
+    see: seePlan,
+  },
 });

@@ -2,15 +2,14 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { changeSchool } from "../access/run-school-capability";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { startTellingHelpers } from "../due/start-due-work";
 import { findPlace } from "../places/find-place";
 import { toJson } from "../work/to-json";
 import { ASKED, WHY } from "./ask-reasons";
 import { listHelpers } from "./helpers";
 import { findGoing, holdAsks, openAsk, whoKnows } from "./open-asks";
 import { readTold } from "./plan-telling";
-import { startTellingHelpers } from "./tell-helpers";
 
 const aboutPerson = z.strictObject({ personId: uuidSchema() });
 
@@ -87,19 +86,9 @@ export const askForPerson = defineSchoolChange({
     await openAsk({ db, now, personId, why: ASKED });
     return { after: {}, before: null, output: { asked: true as const } };
   },
+  starts: () => startTellingHelpers(),
   target: ({ personId }) => ({ person: personId }),
 });
-
-/** Asks, and starts telling at once. */
-export async function askForPersonNow({ personId }: { personId: string }) {
-  const answer = await changeSchool(askForPerson, { personId });
-
-  if (answer.status === "ready") {
-    startTellingHelpers();
-  }
-
-  return answer;
-}
 
 /** "I'm going": the others stop being told, and the student sees who's coming. */
 export const goToStudent = defineSchoolChange({

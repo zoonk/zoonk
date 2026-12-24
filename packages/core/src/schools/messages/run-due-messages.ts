@@ -1,8 +1,4 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { after } from "next/server";
-import { askApi } from "../../follow-ups/ask-api";
 import { ALARM_WORK, WORDS_WORK } from "../absences/settle-absence";
 import { TELL_WORK } from "../absences/tell-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
@@ -45,20 +41,4 @@ export async function takeDueMessages(what: DueMessages): Promise<DueRow[]> {
   });
 
   return taken.map(({ rowId, schoolId, tries }) => ({ rowId, schoolId, tries }));
-}
-
-/**
- * Asks the API to send what a change just owed, at the moment it's due. The API looks every minute anyway, so a
- * failure here only costs that minute.
- */
-export function startSendingMessages(at?: Date): void {
-  after(async () => {
-    const { error } = await safeAsync(() =>
-      askApi({ input: { at: at?.toISOString() }, path: "school-messages" }),
-    );
-
-    if (error) {
-      reportFailure("A school's messages wait for the next minute's check", { error });
-    }
-  });
 }

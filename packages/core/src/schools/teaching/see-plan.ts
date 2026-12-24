@@ -9,6 +9,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { inClassOn } from "../attendance/expected-students";
 import { roomSchema } from "../classes/class-shape";
+import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
@@ -137,6 +138,7 @@ async function readPlanClass({
 /** A class somebody is about to plan. */
 export const seeClassToPlan = defineSchoolRead({
   area: "teaching",
+  complete: nameCourse,
   forChangers: true,
   input: z.strictObject({ classSubjectId: uuidSchema(), gradeKey: gradeKeySchema }),
   name: "seeClassToPlan",
@@ -223,6 +225,7 @@ function showReview({
 /** One planned class, as its school gives it. Null for a time with nothing planned. */
 export const seePlan = defineSchoolRead({
   area: "teaching",
+  complete: async (seen) => seen && { ...seen, class: await nameCourse(seen.class) },
   input: onPlan,
   name: "seePlan",
   output: planSchema.nullable(),

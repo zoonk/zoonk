@@ -17,7 +17,6 @@ import {
   removeMarkColumn,
 } from "@zoonk/core/schools/marks/columns";
 import { decideYear } from "@zoonk/core/schools/marks/council";
-import { startDraftingComments } from "@zoonk/core/schools/marks/draft-comment";
 import { closeClassYear } from "@zoonk/core/schools/marks/papers";
 import { draftComments, saveComment, seeReports } from "@zoonk/core/schools/marks/reports";
 import { saveMarks } from "@zoonk/core/schools/marks/save-marks";
@@ -71,15 +70,8 @@ export async function saveCommentAction(sent: Unchecked<z.input<typeof saveComme
   return runChange(saveComment, sent);
 }
 
-/** Owes the drafts, then asks for them to be written now. */
 export async function draftCommentsAction(sent: Unchecked<z.input<typeof draftComments.input>>) {
-  const answer = await runChange(draftComments, sent);
-
-  if (answer.status === "ready") {
-    startDraftingComments();
-  }
-
-  return answer;
+  return runChange(draftComments, sent);
 }
 
 /** The drafts as they are this second, while some are being written. */

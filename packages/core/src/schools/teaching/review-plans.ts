@@ -6,12 +6,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
+import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { toJson } from "../work/to-json";
 import { readOwnPlan } from "./own-plan";
 import { aboutPlan, lockSession, onPlan } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
+import { seePlan } from "./see-plan";
 
 const MOST_WORDS = 1000;
 const MOST_AT_ONCE = 40;
@@ -129,6 +131,11 @@ export const answerPlan = defineSchoolChange({
     return { after: { state: state ?? review.state, words }, before: null, output: {} };
   },
   target: aboutPlan,
+  whenChanged: {
+    ask: ({ sessionId }) => ({ sessionId }),
+    reason: "changedElsewhere",
+    see: seePlan,
+  },
 });
 
 const toReadSchema = z.object({
@@ -142,6 +149,7 @@ const toReadSchema = z.object({
       subjectKey: z.string(),
       subjectName: localizedSchema,
       teacher: z.string().nullable(),
+      title: z.string(),
     }),
   ),
 });
@@ -149,6 +157,10 @@ const toReadSchema = z.object({
 /** The plans sent to whoever looks after a school's classes, the soonest class first. */
 export const listPlansToRead = defineSchoolList({
   area: "classes",
+  complete: async ({ plans }) => {
+    const names = await nameItems(plans.map(({ itemIds }) => itemIds[0] ?? null));
+    return { plans: plans.map((plan) => ({ ...plan, title: names[plan.itemIds[0] ?? ""] ?? "" })) };
+  },
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listPlansToRead",
@@ -194,6 +206,7 @@ export const listPlansToRead = defineSchoolList({
             subjectKey,
             subjectName: subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
             teacher: teacher ? nameOf(teacher).full : null,
+            title: "",
           };
         },
       ),

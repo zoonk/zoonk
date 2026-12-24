@@ -12,7 +12,6 @@ import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourse } from "../classes/name-courses";
 import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
 import { seeRubrics } from "../writing/see-rubrics";
@@ -90,7 +89,7 @@ export async function getGiveMenu({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const room = await nameCourse(answer.data);
+  const room = answer.data;
   const given = new Set(room.lessonIds);
   const age = getOldest(room);
 
@@ -203,7 +202,7 @@ export async function getToGive({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const room = await nameCourse(answer.data);
+  const room = answer.data;
   const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
   if (skillId && age !== null) {

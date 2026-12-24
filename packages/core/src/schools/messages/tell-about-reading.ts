@@ -3,9 +3,11 @@ import { type SchoolMessageWhereInput } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { startSendingMessages } from "../due/start-due-work";
 import { getReadingNotice } from "./family-words/reading-notice";
 import { getSchoolLanguage } from "./read-message";
 import { sendToEveryone } from "./send-message";
+import { TAKE_BACK_MS } from "./write-message";
 
 /** The one message that told them. */
 export const ABOUT_READING = {
@@ -46,6 +48,7 @@ export const tellAboutReading = defineSchoolChange({
 
     return { after, before, output: { people: output.people } };
   },
+  starts: ({ now }) => startSendingMessages(new Date(now.getTime() + TAKE_BACK_MS)),
   target: ({ schoolId }) => ({ school: schoolId }),
   timeout: 20_000,
 });

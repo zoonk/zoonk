@@ -1,8 +1,9 @@
 import "server-only";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { listItemPlans, pickPlan } from "../library/shared-items";
-import { askTeaching, listTrackItems } from "../library/teaching-tracks";
-import { type Teaching, type TeachingTrack } from "./list-teaching";
+import { listTrackItems } from "../library/teaching-tracks";
+import { type Teaching, type TeachingTrack, listTeaching } from "./list-teaching";
 import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teaching-days";
 
 export type WeekClass = {
@@ -60,7 +61,7 @@ export async function getWeek({
 }): Promise<SchoolAnswer<Week>> {
   "use cache: private";
 
-  const shown = await askTeaching({ range: { day, firstWeekday, kind: "week" } });
+  const shown = await askSchool(listTeaching, { range: { day, firstWeekday, kind: "week" } });
 
   if (shown.status !== "ready") {
     return shown;

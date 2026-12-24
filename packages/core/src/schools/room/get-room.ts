@@ -9,7 +9,6 @@ import {
 import { listSkillsToPractice, readPracticeSkill } from "../../library/items/practice-bank";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourses } from "../classes/name-courses";
 import { listItemSkills } from "../library/item-lessons";
 import { getCourseUnits } from "../student/get-my-day";
 import { getPlan } from "../teaching/get-plan";
@@ -263,10 +262,9 @@ export async function getRoom({
   const age = getYoungest(room);
   const lessonIds = await listLessonsNow(room);
 
-  const [names, skills, subjects] = await Promise.all([
+  const [names, skills] = await Promise.all([
     getLessonNameRows(toIdKey(lessonIds)),
     age === null ? [] : listSkills({ age, lessonIds }),
-    nameCourses(room.subjects),
   ]);
 
   const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
@@ -285,7 +283,6 @@ export async function getRoom({
       set:
         planned ?? (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
       skills,
-      subjects,
     },
     status: "ready",
   };

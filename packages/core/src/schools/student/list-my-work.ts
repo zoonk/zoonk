@@ -3,6 +3,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
@@ -78,6 +79,7 @@ export type MyWork = z.output<typeof myWorkSchema>;
 export const listMyWork = defineSchoolList({
   area: "learning",
   audiences: ["student"],
+  complete: async (mine) => ({ ...mine, subjects: await nameCourses(mine.subjects) }),
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listMyWork",

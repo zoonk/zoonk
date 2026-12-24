@@ -1,13 +1,12 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { changeSchool } from "../access/run-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
+import { startTellingHelpers } from "../due/start-due-work";
 import { reportNote, unreportNote } from "../safety/open-asks";
-import { startTellingHelpers } from "../safety/tell-helpers";
 import { listNoteKinds } from "./note-kinds";
 
 const MAX_WORDS = 1000;
@@ -118,19 +117,13 @@ export const saveNote = defineSchoolChange({
       output: { id, tells: kind.isSerious },
     };
   },
+  starts: ({ output }) => {
+    if (output.tells) {
+      startTellingHelpers();
+    }
+  },
   target: ({ personId }) => ({ person: personId }),
 });
-
-/** Saves it, and starts telling at once when it's serious. */
-export async function saveNoteNow(given: z.input<typeof saveNote.input>, { key }: { key: string }) {
-  const answer = await changeSchool(saveNote, given, { key });
-
-  if (answer.status === "ready" && answer.data.tells) {
-    startTellingHelpers();
-  }
-
-  return answer;
-}
 
 /** Takes back a note its writer just saved. The history keeps that it was there. */
 export const removeNote = defineSchoolChange({

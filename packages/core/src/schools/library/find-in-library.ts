@@ -1,11 +1,13 @@
 import "server-only";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
+import { listTeaching } from "../teaching/list-teaching";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
-import { askTeaching, readOwnItems } from "./teaching-tracks";
+import { readOwnItems } from "./teaching-tracks";
 
 const MOST_FOUND = 12;
 
@@ -33,7 +35,7 @@ export async function findInLibrary({
 }): Promise<SchoolAnswer<FoundItem[]>> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
 
   if (answer.status !== "ready") {
     return answer;

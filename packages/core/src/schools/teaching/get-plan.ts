@@ -2,7 +2,6 @@ import "server-only";
 import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourse } from "../classes/name-courses";
 import { type ItemWait, getItemWait } from "../content/get-item-wait";
 import { listItemLessons } from "../library/item-lessons";
 import { nameItems } from "../library/name-items";
@@ -109,19 +108,19 @@ export async function getPlan({
     return { status: "notFound" };
   }
 
-  const [item, plans, lessons, mine, names, schoolClass] = await Promise.all([
+  const [item, plans, lessons, mine, names] = await Promise.all([
     readLibraryItem({ itemId, schoolId: seen.class.school.id }),
     listItemPlans(itemId),
     listItemLessons(itemId),
     seen.planId ? getSharedPlan(seen.planId) : null,
     nameItems(seen.class.times.map((time) => time.itemId)),
-    nameCourse(seen.class),
   ]);
 
   if (item.status !== "ready") {
     return item;
   }
 
+  const { class: schoolClass } = seen;
   const latest = pickFor({ plans, schoolClass });
   // Planned before anybody wrote it, it shows what's there now.
   const shared = mine ?? latest;
@@ -135,7 +134,7 @@ export async function getPlan({
       names,
       newer: findNewer({ latest, mine, plans, seenPlanId: seen.seenPlanId }),
       otherLanguages: listOtherLanguages({ plans, shared }),
-      seen: { ...seen, class: schoolClass },
+      seen,
       shared,
       wait: await readWait({ isAsked: true, item: item.data, schoolClass, shared }),
     },
@@ -187,7 +186,7 @@ export async function getPlanDraft({
     return item;
   }
 
-  const schoolClass = await nameCourse(found.data);
+  const schoolClass = found.data;
   const shared = pickFor({ plans, schoolClass });
 
   return {

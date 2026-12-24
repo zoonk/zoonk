@@ -1,8 +1,14 @@
 import "server-only";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameItems } from "../library/name-items";
-import { askTeaching, listTrackItems } from "../library/teaching-tracks";
-import { type PlannedClass, type Teaching, type TeachingTrack } from "./list-teaching";
+import { listTrackItems } from "../library/teaching-tracks";
+import {
+  type PlannedClass,
+  type Teaching,
+  type TeachingTrack,
+  listTeaching,
+} from "./list-teaching";
 import { type Suggestion, listSuggestions } from "./teaching-days";
 
 const DAYS_AHEAD = 28;
@@ -44,7 +50,10 @@ export async function getPlanList({
 }): Promise<SchoolAnswer<PlanList>> {
   "use cache: private";
 
-  const answer = await askTeaching({ classId, range: { days: DAYS_AHEAD, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, {
+    classId,
+    range: { days: DAYS_AHEAD, kind: "ahead" },
+  });
 
   if (answer.status !== "ready") {
     return answer;
@@ -109,7 +118,7 @@ export type NextPlan = {
 export async function listNextPlans(): Promise<NextPlan[]> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: DAYS_AHEAD, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, { range: { days: DAYS_AHEAD, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return [];

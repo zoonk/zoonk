@@ -1,12 +1,15 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isAiToolOn } from "../ai/ai-tools";
 import { mayTeacherUseAi } from "../ai/may-use-ai";
+import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { startDraftingComments } from "../due/start-due-work";
 import { REPORT_WORK } from "../families/tell-report";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { whySchema } from "./close-again";
@@ -40,6 +43,8 @@ const reportsSchema = z.object({
   languages: z.array(z.string()),
   mayWrite: z.boolean(),
   scales: z.record(z.string(), scaleSchema),
+  /** The names of the skills the facts are about. */
+  skills: z.record(z.string(), z.string()),
   students: z.array(reportSchema),
   subjectKey: z.string(),
   subjectName: localizedSchema,
@@ -80,6 +85,18 @@ function toState({
 /** What a teacher writes about each student for a term's report, with what the term's record says beside it. */
 export const seeReports = defineSchoolRead({
   area: "marks",
+  complete: async (seen) => {
+    const skillIds = seen.students.flatMap(({ facts }) =>
+      facts.flatMap((fact) => (fact.is === "skill" ? [fact.skillId] : [])),
+    );
+
+    const [named, skills] = await Promise.all([
+      nameCourse(seen),
+      getSkillNameRows(toIdKey(skillIds)),
+    ]);
+
+    return { ...named, skills: Object.fromEntries(skills.map(({ id, name }) => [id, name])) };
+  },
   /** The term being finished, when none is named. */
   input: ofTerm.extend({ termKey: z.string().nullable() }),
   name: "seeReports",
@@ -134,6 +151,7 @@ export const seeReports = defineSchoolRead({
       scales: Object.fromEntries(
         students.flatMap(({ gradeKey, scale }) => (scale ? [[gradeKey, scale]] : [])),
       ),
+      skills: {},
       students: students.map(({ enrollmentId, gradeKey, name, personId, term: own }) => ({
         enrollmentId,
         facts: facts.get(personId) ?? [],
@@ -280,5 +298,6 @@ export const draftComments = defineSchoolChange({
       ? refuse("nothingToDraft")
       : { after: { students: asked.length }, before: null, output: { asked: asked.length } };
   },
+  starts: () => startDraftingComments(),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

@@ -1,7 +1,8 @@
 import "server-only";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { askMyWork, getMyLibrary } from "./get-my-day";
-import { type MyWork } from "./list-my-work";
+import { getMyLibrary } from "./get-my-day";
+import { type MyWork, listMyWork } from "./list-my-work";
 import { type DayItem, openCourse, toLessonItem } from "./plan-day";
 
 type Subject = Pick<MyWork["subjects"][number], "id" | "key" | "name">;
@@ -17,7 +18,7 @@ export async function getMySubjects(): Promise<
 > {
   "use cache: private";
 
-  const answer = await askMyWork();
+  const answer = await askSchool(listMyWork, {});
 
   if (answer.status !== "ready") {
     return answer;
@@ -64,7 +65,7 @@ export async function getMySubject({
 }): Promise<SchoolAnswer<MySubjectPage>> {
   "use cache: private";
 
-  const answer = await askMyWork();
+  const answer = await askSchool(listMyWork, {});
 
   if (answer.status !== "ready") {
     return answer;

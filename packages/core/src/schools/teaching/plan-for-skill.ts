@@ -1,5 +1,7 @@
 import "server-only";
-import { askTeaching, listTrackItems } from "../library/teaching-tracks";
+import { askSchool } from "../access/run-school-capability";
+import { listTrackItems } from "../library/teaching-tracks";
+import { listTeaching } from "./list-teaching";
 
 export type PlanForSkill = {
   /** Null for the whole class. */
@@ -24,7 +26,7 @@ export async function getPlanForSkill({
 }): Promise<PlanForSkill | null> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return null;

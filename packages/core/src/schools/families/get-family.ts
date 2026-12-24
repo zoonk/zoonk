@@ -1,7 +1,5 @@
 import "server-only";
-import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
-import { type SchoolAnswer } from "../access/school-answer";
 import { seeAiChoice, seeAiNoes } from "../ai/family-no";
 import { type HomeIdea, getHomeIdea } from "../content/home-idea";
 import { seeSharedMarks } from "../marks/shared-marks";
@@ -9,34 +7,14 @@ import { listMeetingsTogether } from "../meetings/book-meeting";
 import { seeTeachers } from "../messages/write-to-teacher";
 import { pickStage } from "../work/old-enough";
 import { seeFamily } from "./family-people";
-import { type FamilyChild, listChildren, listQuestions } from "./list-children";
+import { listChildren, listQuestions } from "./list-children";
 import { seeHomeNeeds } from "./see-home-needs";
 import { seeReportWords } from "./see-report";
 
-/** All of a family's children, each lesson they were given by its own title. */
-export async function getChildren(): Promise<SchoolAnswer<FamilyChild[]>> {
+/** All of a family's children. */
+export async function getChildren() {
   "use cache: private";
-
-  const answer = await askSchool(listChildren, {});
-
-  if (answer.status !== "ready") {
-    return answer;
-  }
-
-  const lessonIds = answer.data.flatMap(({ coming }) => coming.map(({ lessonId }) => lessonId));
-  const lessons = await getLessonNameRows(toIdKey(lessonIds));
-  const titles = new Map(lessons.map(({ id, title }) => [id, title]));
-
-  return {
-    data: answer.data.map((child) => ({
-      ...child,
-      coming: child.coming.map((one) => ({
-        ...one,
-        title: one.title ?? titles.get(one.lessonId ?? "") ?? null,
-      })),
-    })),
-    status: "ready",
-  };
+  return askSchool(listChildren, {});
 }
 
 export async function getQuestions() {

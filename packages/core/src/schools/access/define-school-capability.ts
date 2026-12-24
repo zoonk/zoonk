@@ -18,12 +18,20 @@ type JsonValue = boolean | number | string | JsonValue[] | { [key: string]: Json
 /** Plain values a screen can compare, as the history keeps them. What's sealed stays sealed here. */
 export type SchoolFields = Record<string, JsonValue>;
 
+/**
+ * Why no app on a phone asks for it: `setup`, `money`, `import` and `records` are an office's work at a desk,
+ * and a `step` is part of something the server does, with an input nobody else may make up.
+ */
+export type NotOnPhone = "import" | "money" | "records" | "setup" | "step";
+
 type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;
   /** Whom it's for. The staff alone when it's left out, so a child's way in is always written down. */
   audiences?: readonly SchoolAudience[];
   input: Input;
   name: string;
+  /** Left out of the phone apps' API, which then answers that it isn't there. */
+  notOnPhone?: NotOnPhone;
   /** What leaves. Anything `run` returns beyond it is dropped, so a test's key never travels. */
   output: Output;
 };
@@ -45,12 +53,21 @@ type LoadSpec<Input extends z.ZodObject, Loaded> = {
   load?: (input: z.output<Input>) => Promise<Loaded>;
 };
 
+type CompleteSpec<Input extends z.ZodObject, Output extends z.ZodType> = {
+  /**
+   * Fills in what's everyone's and is only known once the school answered, such as a course's title. It's
+   * another connection's, so it's read after the transaction, and `run` leaves its place empty.
+   */
+  complete?: (answer: z.output<Output>, input: z.output<Input>) => Promise<z.output<Output>>;
+};
+
 type SeeSpec<
   Area extends SchoolArea,
   Input extends z.ZodObject,
   Output extends z.ZodType,
   Loaded,
-> = LoadSpec<Input, Loaded> &
+> = CompleteSpec<Input, Output> &
+  LoadSpec<Input, Loaded> &
   Shape<Area, Input, Output> & {
     /** In a private area, an answer that says nothing about anyone, so asking isn't written down. */
     namesNobody?: true;
@@ -88,8 +105,19 @@ type ChangeSpec<
     needsSecondStep?: (input: z.output<Input>) => boolean;
     /** For what's harmless in a practice space and not in a school that keeps records. */
     needsSecondStepIn?: (school: SchoolFacts) => boolean;
+    /**
+     * Gets going now what it just owed, once it's saved, instead of at the next minute's check. It calls
+     * `after`, so nobody waits for it, and a change sent twice starts nothing the second time.
+     */
+    starts?: (done: { now: Date; output: z.output<Output> }, input: z.output<Input>) => void;
     /** Milliseconds it may take, for the few that change a whole school at once. */
     timeout?: number;
+    /** The read whose answer goes along when it's refused because someone else changed the same thing. */
+    whenChanged?: {
+      ask: (input: z.output<Input>) => Record<string, unknown>;
+      reason: string;
+      see: SeeCapability;
+    };
     run: (
       given: AboutOne & { loaded: Loaded },
       input: z.output<Input>,
@@ -97,21 +125,24 @@ type ChangeSpec<
     target: (input: z.output<Input>) => SchoolTarget;
   };
 
-type ListSpec<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = Shape<
-  Area,
-  Input,
-  Output
-> & {
-  /** The school the page was opened for, or every school this person is in. */
-  from: (input: z.output<Input>) => { school: string } | "everySchool";
-  run: (given: AboutMany, input: z.output<Input>) => Promise<z.input<Output>>;
-};
+type ListSpec<
+  Area extends SchoolArea,
+  Input extends z.ZodObject,
+  Output extends z.ZodType,
+> = CompleteSpec<Input, Output> &
+  Shape<Area, Input, Output> & {
+    /** The school the page was opened for, or every school this person is in. */
+    from: (input: z.output<Input>) => { school: string } | "everySchool";
+    run: (given: AboutMany, input: z.output<Input>) => Promise<z.input<Output>>;
+  };
 
 type Invalid = { message: string; status: "invalid" };
 type Ready<Work> = Work & { sent: unknown; status: "ready" };
 type AboutOne = Given & { db: SchoolsDb; reach: SchoolReach; target: FoundTarget };
 /** Everything loaded, it needs only the open transaction. */
 type RunOne<Result> = (given: AboutOne) => Promise<Result>;
+/** Takes the answer as `output` parsed it. */
+type Complete = (answer: unknown) => Promise<unknown>;
 
 type AboutMany = {
   now: Date;
@@ -126,6 +157,7 @@ type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends
   audiences: readonly SchoolAudience[];
   input: Input;
   name: string;
+  notOnPhone: NotOnPhone | null;
   output: Output;
 };
 
@@ -142,7 +174,9 @@ export type SeeCapability<
   namesNobody: boolean;
   prepare: (
     sent: unknown,
-  ) => Invalid | Ready<{ load: () => Promise<RunOne<unknown>>; target: SchoolTarget }>;
+  ) =>
+    | Invalid
+    | Ready<{ complete: Complete; load: () => Promise<RunOne<unknown>>; target: SchoolTarget }>;
 };
 
 export type ChangeCapability<
@@ -160,15 +194,18 @@ export type ChangeCapability<
   isOwnWork: boolean;
   isPassing: boolean;
   kind: "one";
-  prepare: (
-    sent: unknown,
-  ) =>
+  prepare: (sent: unknown) =>
     | Invalid
     | Ready<{
         load: () => Promise<RunOne<Changed<unknown>>>;
         needsSecondStep: boolean;
+        starts: (done: { now: Date; output: unknown }) => void;
         target: SchoolTarget;
+        /** What to read again when it's refused for this reason. */
+        whenChanged: { reason: string; see: SeeCapability; sent: unknown } | null;
       }>;
+  /** Whose answer goes along with a refusal, for the contract. */
+  whenChanged: SeeCapability | null;
 };
 
 export type ListCapability<
@@ -183,6 +220,7 @@ export type ListCapability<
   ) =>
     | Invalid
     | Ready<{
+        complete: Complete;
         from: { school: string } | "everySchool";
         run: (given: AboutMany) => Promise<unknown>;
       }>;
@@ -216,14 +254,24 @@ async function loadWith<Input extends z.ZodObject, Loaded, Result>(
   return (given) => spec.run({ ...given, loaded }, input);
 }
 
+function completeWith<Input extends z.ZodObject, Output extends z.ZodType>(
+  { complete }: CompleteSpec<Input, Output>,
+  input: z.output<Input>,
+): Complete {
+  return async (answer) =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The runner parsed it with this very `output`.
+    complete ? complete(answer as z.output<Output>, input) : answer;
+}
+
 function declare<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType>({
   area,
   audiences = STAFF,
   input,
   name,
+  notOnPhone,
   output,
 }: Shape<Area, Input, Output>): Declared<Area, Input, Output> {
-  return { area, audiences, input, name, output };
+  return { area, audiences, input, name, notOnPhone: notOnPhone ?? null, output };
 }
 
 /**
@@ -243,6 +291,7 @@ export function defineSchoolRead<
     kind: "one",
     namesNobody: spec.namesNobody ?? false,
     prepare: prepareWith(spec.input, (input) => ({
+      complete: completeWith(spec, input),
       load: () => loadWith(spec, input),
       target: spec.target(input),
     })),
@@ -269,9 +318,20 @@ export function defineSchoolChange<
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
       needsSecondStep: spec.needsSecondStep?.(input) ?? false,
+      starts: ({ now, output }: { now: Date; output: unknown }) =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- As in `completeWith`.
+        spec.starts?.({ now, output: output as z.output<Output> }, input),
       target: spec.target(input),
+      whenChanged: spec.whenChanged
+        ? {
+            reason: spec.whenChanged.reason,
+            see: spec.whenChanged.see,
+            sent: spec.whenChanged.ask(input),
+          }
+        : null,
     })),
     timeout: spec.timeout,
+    whenChanged: spec.whenChanged?.see ?? null,
   };
 }
 
@@ -286,6 +346,7 @@ export function defineSchoolList<
     action: "see",
     kind: "list",
     prepare: prepareWith(spec.input, (input) => ({
+      complete: completeWith(spec, input),
       from: spec.from(input),
       run: (given: AboutMany) => spec.run(given, input),
     })),

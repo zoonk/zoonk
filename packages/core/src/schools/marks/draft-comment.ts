@@ -4,10 +4,6 @@ import {
   toReportComment,
 } from "@zoonk/ai/tasks/schools/report-comment-checks";
 import { writeReportComment } from "@zoonk/ai/tasks/schools/write-report-comment";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { after } from "next/server";
-import { askApi } from "../../follow-ups/ask-api";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -30,17 +26,6 @@ type Draft = Pick<TakenWork, "rowId" | "schoolId" | "tries">;
 export async function takeCommentsToDraft(now: Date): Promise<Draft[]> {
   const taken = await takeDueSchoolWork({ kind: KIND, limit: MOST_AT_ONCE, now });
   return taken.map(({ rowId, schoolId, tries }) => ({ rowId, schoolId, tries }));
-}
-
-/** Right after a teacher asked. One that doesn't start is taken by the night's sweep, or when they ask again. */
-export function startDraftingComments(): void {
-  after(async () => {
-    const { error } = await safeAsync(() => askApi({ input: {}, path: "school-drafts" }));
-
-    if (error) {
-      reportFailure("Report drafts a teacher asked for didn't start", { error });
-    }
-  });
 }
 
 /** The facts of one student's term. Null when nothing is owed anymore. */

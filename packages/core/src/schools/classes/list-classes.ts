@@ -5,11 +5,13 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { getSchoolDay, inClassOn } from "../access/school-day";
 import { curriculumCountSchema } from "../curricula/curriculum-count";
+import { type ListedFramework, getSharedCurricula } from "../curricula/shared-curricula";
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { subjectGradesSchema } from "./class-shape";
+import { readCourseTitles } from "./name-courses";
 import { openRole } from "./teachers";
 
 const subjectSchema = z.object({
@@ -18,12 +20,14 @@ const subjectSchema = z.object({
   id: z.string(),
   /** Whether the person asking teaches it. */
   isMine: z.boolean(),
+  /** How many items it has this year. Counted only for whoever teaches it. */
+  items: z.number(),
   key: z.string(),
   /** Items taught so far. Counted only for whoever teaches it. */
   taught: z.number(),
 });
 
-export type ListedSubject = z.infer<typeof subjectSchema>;
+type ListedSubject = z.infer<typeof subjectSchema>;
 
 const listedClassSchema = z.object({
   gradeKeys: z.array(z.string()),
@@ -72,26 +76,82 @@ async function countOwnCurricula(
   });
 }
 
+const listedClassesSchema = z.object({
+  classes: z.array(listedClassSchema),
+  grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
+  languages: z.array(z.string()),
+  /** The school's own curricula, with how many items each has. */
+  own: z.array(ownCurriculumSchema),
+  subjects: z.array(z.object({ key: z.string(), name: localizedSchema })),
+  /** The courses some subjects are, by their ids. */
+  titles: z.record(z.string(), z.string()),
+  year: z
+    .object({ id: z.string(), name: z.string(), state: z.enum(["draft", "open", "closed"]) })
+    .nullable(),
+});
+
+type ListedClasses = z.output<typeof listedClassesSchema>;
+
+/** How many items a subject has in the grades of its class, from what each grade follows. */
+function countItems({
+  curricula,
+  subject: { follows, key },
+}: {
+  curricula: readonly Pick<ListedFramework, "counts" | "publisherId">[];
+  subject: Pick<ListedSubject, "follows" | "key">;
+}): number {
+  return follows.reduce((sum, { curriculum, grade }) => {
+    const counts = curricula.find(({ publisherId }) => publisherId === curriculum)?.counts ?? [];
+    return sum + (counts.find((one) => one.grade === grade && one.subject === key)?.items ?? 0);
+  }, 0);
+}
+
+/** How far through its year each subject is, and the titles of those that are courses. */
+async function completeClasses(listed: ListedClasses): Promise<ListedClasses> {
+  const { classes, own } = listed;
+  const subjects = classes.flatMap((one) => one.subjects);
+  const followed = subjects.filter(({ isMine }) => isMine).flatMap(({ follows }) => follows);
+
+  const [shared, titles] = await Promise.all([
+    getSharedCurricula([...new Set(followed.map(({ curriculum }) => curriculum))].toSorted()),
+    readCourseTitles(subjects.map(({ key }) => key)),
+  ]);
+
+  const curricula = [...shared, ...own];
+
+  return {
+    ...listed,
+    classes: classes.map((one) => ({
+      ...one,
+      subjects: one.subjects.map((subject) => ({
+        ...subject,
+        items: subject.isMine ? countItems({ curricula, subject }) : 0,
+      })),
+    })),
+    titles,
+  };
+}
+
 /** The classes someone may see this year: a teacher's own, or every one for whoever has the school. */
 export const listClasses = defineSchoolList({
   area: "classes",
+  complete: completeClasses,
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema(), yearId: uuidSchema().optional() }),
   name: "listClasses",
-  output: z.object({
-    classes: z.array(listedClassSchema),
-    grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
-    languages: z.array(z.string()),
-    /** The school's own curricula, with how many items each has. */
-    own: z.array(ownCurriculumSchema),
-    subjects: z.array(z.object({ key: z.string(), name: localizedSchema })),
-    year: z
-      .object({ id: z.string(), name: z.string(), state: z.enum(["draft", "open", "closed"]) })
-      .nullable(),
-  }),
+  output: listedClassesSchema,
   run: async ({ now, personIds, reach, schools }, { yearId }) => {
     const [school] = schools;
-    const nothing = { classes: [], grades: [], languages: [], own: [], subjects: [], year: null };
+
+    const nothing = {
+      classes: [],
+      grades: [],
+      languages: [],
+      own: [],
+      subjects: [],
+      titles: {},
+      year: null,
+    };
 
     if (!school) {
       return nothing;
@@ -168,6 +228,7 @@ export const listClasses = defineSchoolList({
             school.kind === "solo" ||
             subject.roles.some(({ personId }) => isMe(personId)) ||
             (roles.length > 0 && subject.roles.length === 0),
+          items: 0,
           key: subject.subjectKey,
         };
       }),
@@ -204,6 +265,7 @@ export const listClasses = defineSchoolList({
       languages: rules.languages,
       own: await countOwnCurricula(reach),
       subjects: rules.subjects,
+      titles: {},
       year,
     };
   },

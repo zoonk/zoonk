@@ -11,6 +11,7 @@ import { digestSecret } from "../access/seal";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork, finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { startSendingMessages } from "../due/start-due-work";
 import { readEmails, readPhones } from "../imports/read-contacts";
 import { isSame } from "../keys/derive-key";
 import { openChannels } from "../messages/channels/open-channels";
@@ -125,6 +126,7 @@ export const addOwnContact = defineSchoolChange({
       output: { contactId: id },
     };
   },
+  starts: () => startSendingMessages(),
   target,
 });
 
