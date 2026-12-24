@@ -6,9 +6,7 @@ import { getSituationPath } from "@/lib/training-paths";
 import { type listSituations } from "@zoonk/core/practice/situations";
 import {
   ListGroup,
-  ListRowButton,
   ListRowContent,
-  ListRowIcon,
   ListRowLeading,
   ListRowLinkWithAction,
   ListRowTitle,
@@ -22,42 +20,21 @@ import {
   Drawer,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { ArrowLeftRightIcon, MessagesSquareIcon, PlusIcon } from "lucide-react";
+import { ArrowLeftRightIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { type SeenTraining } from "./course-draft";
+import { AddPartRow, PickPartRow, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
 /** What of the company's and of ours can open a course. */
 export type Situations = Pick<z.output<typeof listSituations.output>, "ready" | "yours">;
 
 type Practice = Parameters<typeof setOpeningPracticeAction>[1];
-
-function SituationRow({
-  busy,
-  onPick,
-  title,
-}: {
-  busy: boolean;
-  onPick: () => void;
-  title: string;
-}) {
-  return (
-    <ListRowButton chevron={false} disabled={busy} onClick={onPick}>
-      <ListRowIcon>
-        <MessagesSquareIcon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-    </ListRowButton>
-  );
-}
 
 /** One of the company's, or a ready one it doesn't use yet, and the way to take it off. */
 function PracticeSheet({
@@ -107,8 +84,9 @@ function PracticeSheet({
               <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
               <ListGroup>
                 {others.map(({ id: situationId, title }) => (
-                  <SituationRow
+                  <PickPartRow
                     busy={pending}
+                    icon={<MessagesSquareIcon aria-hidden="true" />}
                     key={situationId}
                     onPick={() => save({ situationId })}
                     title={title}
@@ -122,8 +100,9 @@ function PracticeSheet({
               <PageSectionTitle>{t("Ready to use")}</PageSectionTitle>
               <ListGroup>
                 {ready.map(({ id: readyId, title }) => (
-                  <SituationRow
+                  <PickPartRow
                     busy={pending}
+                    icon={<MessagesSquareIcon aria-hidden="true" />}
                     key={readyId}
                     onPick={() => save({ readyId })}
                     title={title}
@@ -133,22 +112,7 @@ function PracticeSheet({
             </PageSection>
           )}
         </DrawerContent>
-        {situation && (
-          <DrawerFooter>
-            <Button
-              busy={pending}
-              className="flex-1"
-              onClick={() => save(null)}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description: "A button. Takes a part out of a course.",
-                message: "Take it out",
-              })}
-            </Button>
-          </DrawerFooter>
-        )}
+        {situation && <TakeOutFooter busy={pending} onClick={() => save(null)} />}
       </DrawerPopup>
     </Drawer>
   );
@@ -203,19 +167,13 @@ export function CoursePractice({
           {!situation.isTested && <ListRowTrailing>{t("Draft")}</ListRowTrailing>}
         </ListRowLinkWithAction>
       ) : (
-        <ListRowButton chevron={false} onClick={() => setIsOpen(true)}>
-          <ListRowLeading>
-            <PlusIcon aria-hidden="true" className="text-muted-foreground size-4" />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({
-                description: "Title of a sheet that picks the conversation a course opens with.",
-                message: "Start with a practice",
-              })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
+        <AddPartRow
+          onClick={() => setIsOpen(true)}
+          title={t({
+            description: "Title of a sheet that picks the conversation a course opens with.",
+            message: "Start with a practice",
+          })}
+        />
       )}
       {isOpen && (
         <PracticeSheet

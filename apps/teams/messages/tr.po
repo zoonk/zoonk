@@ -2444,6 +2444,17 @@ msgctxt "fGbZBI"
 msgid "Who keeps it right?"
 msgstr "Doğruluğundan kim sorumlu?"
 
+#. A button. Takes a part out of a course.
+#. Writes a lesson again without something the document stopped saying.
+#. A button. Takes something out of a new person's first month.
+#: src/components/courses/course-part.tsx
+#: src/components/courses/document-menu.tsx
+#: src/components/courses/left-out.tsx
+#: src/components/path/row-sheet.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Çıkar"
+
 #. Title of a sheet that picks the conversation a course opens with.
 #: src/components/courses/course-practice.tsx
 msgctxt "CpyKp6"
@@ -2469,19 +2480,6 @@ msgstr "Şirketine ait"
 msgctxt "mFPGbf"
 msgid "Ready to use"
 msgstr "Kullanıma hazır"
-
-#. A button. Takes a part out of a course.
-#. Writes a lesson again without something the document stopped saying.
-#. A button. Takes something out of a new person's first month.
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-signing.tsx
-#: src/components/courses/course-test.tsx
-#: src/components/courses/document-menu.tsx
-#: src/components/courses/left-out.tsx
-#: src/components/path/row-sheet.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Çıkar"
 
 #. A button. Picks another conversation for a course to open with.
 #: src/components/courses/course-practice.tsx
