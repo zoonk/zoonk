@@ -33,7 +33,7 @@ export type SaidClass = { gradeText: string; shiftText: string; text: string };
 export type ReadRow = {
   adults: { adult: ListAdult; relation: string }[];
   classes: SaidClass[];
-  staff: Omit<ListStaff, "classKeys"> | null;
+  staff: (Omit<ListStaff, "teaches"> & { subjects: string[] }) | null;
   student: Omit<ListStudent, "adults" | "classKeys"> | null;
 };
 

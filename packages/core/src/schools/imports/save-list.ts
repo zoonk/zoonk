@@ -3,7 +3,14 @@ import { randomUUIDv7 } from "node:crypto";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Filled } from "./import-content";
 import { saveClasses, saveEnrollments } from "./save-classes";
-import { fillKnown, findAdults, saveContacts, saveGuardians, savePeople } from "./save-people";
+import {
+  fillKnown,
+  findAdults,
+  makeNumberBook,
+  saveContacts,
+  saveGuardians,
+  savePeople,
+} from "./save-people";
 import { saveRoles } from "./save-staff";
 import { type MadeRows, type Saving } from "./saving";
 
@@ -38,10 +45,13 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
 
   const classes = await saveClasses(saving);
 
+  const toOwnNumber = await makeNumberBook(db);
+
   const filled = await fillKnown({
     db,
     keepsRecords,
     known: list.students.filter(({ id }) => isKnown.has(id)),
+    toOwnNumber,
   });
 
   const people = await savePeople({
@@ -51,6 +61,7 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
       ...saving,
       list: { ...list, staff: newStaff.filter(({ id }) => !there.has(ids.get(id) ?? "")) },
     },
+    toOwnNumber,
   });
 
   // A practice space writes a phone only for someone who works here, so the job comes first.
