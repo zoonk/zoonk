@@ -1,0 +1,359 @@
+import { type SchoolQuestionSchema } from "@zoonk/ai/tasks/schools/read-school-question";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { type Account, signInToSchool } from "../_test-utils/sign-in";
+import { type OneSchool } from "../_test-utils/term-marks";
+import { toDate } from "../day/day-date";
+import { type SeededName } from "../seed/seeded-ids";
+import { type QuestionAnswer, answerSchoolQuery, askSchoolQuestion } from "./ask-school-question";
+import { type NumbersAnswer } from "./query-answer";
+import { type SchoolQuery } from "./school-query";
+
+const { readSchoolQuestion } = vi.hoisted(() => ({ readSchoolQuestion: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/read-school-question", () => ({ readSchoolQuestion }));
+
+const nameStudents = (className: string, count: number) =>
+  Array.from({ length: count }, (_, index) => [`Zuri${index}`, `Um${className}`] as const);
+
+const SIX_A = [["Rosa", "Moss"], ...nameStudents("6A", 5)] as const;
+const SIX_B = nameStudents("6B", 5);
+const SEVEN_A = nameStudents("7A", 6);
+const SEVEN_B = nameStudents("7B", 6);
+const EIGHT = nameStudents("8A", 4);
+const NINE = nameStudents("9A", 7);
+
+/** A Thursday, in the last of Brazil's four terms. */
+const NOW = new Date("2026-12-10T18:00:00Z");
+const YESTERDAY = "2026-12-09";
+
+const NOTHING_SAID: SchoolQuestionSchema = {
+  askBack: null,
+  by: null,
+  classes: [],
+  grades: [],
+  number: null,
+  point: null,
+  refuse: null,
+  subjects: [],
+  term: null,
+  when: null,
+};
+
+const GRADES: SchoolQuery = {
+  by: "grade",
+  classIds: [],
+  gradeKeys: [],
+  number: "grades",
+  point: null,
+  subjectKeys: ["math"],
+  termKey: null,
+  when: null,
+};
+
+const CAME: SchoolQuery = {
+  ...GRADES,
+  by: "whole",
+  number: "attendance",
+  subjectKeys: [],
+  when: "yesterday",
+};
+
+const ofMath = (name: string, grade: string, students: readonly SeededName[]) => ({
+  grade,
+  name,
+  students,
+  subjects: ["math", "science"],
+});
+
+function read(answer: QuestionAnswer | string): NumbersAnswer {
+  if (typeof answer === "string" || answer.is !== "answer") {
+    throw new Error(`Expected numbers, got ${JSON.stringify(answer)}`);
+  }
+
+  return answer;
+}
+
+const values = (answer: QuestionAnswer | string) =>
+  read(answer).parts.map(({ name, value }) => [name, value]);
+
+describe("a question about the school in somebody's own words", () => {
+  let school: OneSchool;
+  let teacher: Account;
+  let office: Account;
+
+  function close({
+    className,
+    students,
+    termKey,
+    value,
+  }: {
+    className: string;
+    students: readonly SeededName[];
+    termKey: string;
+    value: number;
+  }) {
+    return school.within((db) =>
+      db.termResult.createMany({
+        data: students.map((name) => ({
+          calculated: { value },
+          classId: school.classId(className),
+          classSubjectId: school.subjectId(className, "math"),
+          closedAt: NOW,
+          enrollmentId: school.enrollmentId(name),
+          present: [],
+          termKey,
+        })),
+      }),
+    );
+  }
+
+  function takeRoll({
+    away,
+    className,
+    slot = 1,
+    students,
+  }: {
+    away: readonly SeededName[];
+    className: string;
+    slot?: number;
+    students: readonly SeededName[];
+  }) {
+    return school.within((db) =>
+      db.attendanceRoll.create({
+        data: {
+          classId: school.classId(className),
+          day: toDate(YESTERDAY),
+          expected: students.map((name) => school.enrollmentId(name)),
+          marks: {
+            create: away.map((name) => ({
+              code: "falta",
+              enrollmentId: school.enrollmentId(name),
+              meaning: "unexcused" as const,
+            })),
+          },
+          slot,
+          takenAt: NOW,
+        },
+      }),
+    );
+  }
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+
+    [teacher, office] = await Promise.all([
+      userFixture({ name: "Theo Park" }),
+      userFixture({ name: "Rita Prado" }),
+    ]);
+
+    school = await makeOneSchool({
+      classes: [
+        ofMath("6A", "6", SIX_A),
+        ofMath("6B", "6", SIX_B),
+        ofMath("7A", "7", SEVEN_A),
+        ofMath("7B", "7", SEVEN_B),
+        ofMath("8A", "8", EIGHT),
+        ofMath("9A", "9", NINE),
+      ],
+      place: "BR",
+      staff: [
+        {
+          email: teacher.email,
+          name: ["Theo", "Park"],
+          place: { inClass: "7B", subject: "math" },
+          role: "teacher",
+        },
+        { email: office.email, name: ["Rita", "Prado"], role: "office" },
+      ],
+      timeZone: "America/Sao_Paulo",
+    });
+
+    const each = [
+      { className: "6A", students: SIX_A, termKey: "3", value: 8 },
+      { className: "6A", students: SIX_A, termKey: "4", value: 6 },
+      { className: "6B", students: SIX_B, termKey: "3", value: 8 },
+      { className: "6B", students: SIX_B, termKey: "4", value: 6 },
+      { className: "7A", students: SEVEN_A, termKey: "4", value: 7 },
+      { className: "7B", students: SEVEN_B, termKey: "3", value: 7 },
+      { className: "7B", students: SEVEN_B, termKey: "4", value: 9 },
+      { className: "8A", students: EIGHT, termKey: "4", value: 2 },
+      { className: "9A", students: NINE, termKey: "3", value: 9 },
+      { className: "9A", students: NINE, termKey: "4", value: 4 },
+    ];
+
+    for (const one of each) {
+      // oxlint-disable-next-line no-await-in-loop -- One school, one transaction at a time.
+      await close(one);
+    }
+
+    await takeRoll({ away: [["Rosa", "Moss"]], className: "6A", students: SIX_A });
+    // Away in one lesson and there for the other is a student who came.
+    await takeRoll({ away: [], className: "6A", slot: 2, students: SIX_A.slice(0, 1) });
+    await takeRoll({ away: SEVEN_B.slice(0, 3), className: "7B", students: SEVEN_B });
+    await takeRoll({ away: EIGHT.slice(0, 1), className: "8A", students: EIGHT });
+
+    return () => vi.useRealTimers();
+  });
+
+  beforeEach(() => {
+    readSchoolQuestion.mockReset();
+    return school.signIn();
+  });
+
+  async function run(query: Partial<SchoolQuery>, from: SchoolQuery = GRADES) {
+    const answer = await answerSchoolQuery({
+      language: "en",
+      query: { ...from, ...query },
+      schoolId: school.schoolId,
+    });
+
+    return answer.status === "ready" ? answer.data : answer.status;
+  }
+
+  const ask = (said: string, reads: Partial<SchoolQuestionSchema>) => {
+    readSchoolQuestion.mockResolvedValue({ data: { ...NOTHING_SAID, ...reads } });
+    return askSchoolQuestion({ language: "en", said, schoolId: school.schoolId });
+  };
+
+  it("sends nobody's name to the model, and no number either", async () => {
+    await ask("Is Rosa Moss or theo doing better in 6A? Call 11 98765-4321", { refuse: "person" });
+    const [sent] = readSchoolQuestion.mock.calls[0] ?? [];
+    const whole = JSON.stringify(sent);
+
+    expect(whole).not.toMatch(/rosa|moss|theo|zuri|98765/iu);
+    expect(sent).toMatchObject({ question: expect.stringContaining("6A") });
+  });
+
+  it("answers with the numbers Results shows, and finds the grade that fell", async () => {
+    const answer = await ask("Which grade fell behind in math?", {
+      by: "grade",
+      number: "grades",
+      point: "fell",
+      subjects: ["math"],
+    });
+
+    const data = answer.status === "ready" ? answer.data : "failed";
+
+    // Grade 8 has four students. Grade 9 fell the most, but its one class is one teacher's.
+    expect(values(data)).toStrictEqual([
+      ["Grade 6", 0.6],
+      ["Grade 7", 0.8],
+      ["Grade 8", null],
+      ["Grade 9", 0.4],
+    ]);
+
+    expect(read(data).pointKey).toBeNull();
+  });
+
+  it("points at a grade several classes are behind", async () => {
+    const answer = read(await run({ gradeKeys: ["6", "7"], point: "fell" }));
+
+    expect(answer.pointKey).toBe("6");
+  });
+
+  it("never puts one class's grades over another's", async () => {
+    const answer = read(await run({ by: "class", point: "lowest" }));
+
+    expect(answer.parts.map(({ name }) => name)).toStrictEqual([
+      "6A",
+      "6B",
+      "7A",
+      "7B",
+      "8A",
+      "9A",
+    ]);
+
+    expect(answer.pointKey).toBeNull();
+  });
+
+  it("counts who came as Today does, and hides a class of four", async () => {
+    await expect(run({ by: "class", number: "away" }, CAME).then(values)).resolves.toStrictEqual([
+      ["6A", 0],
+      ["7B", 3],
+      ["8A", null],
+    ]);
+
+    // Six came of 6A, three of 7B's six and three of 8A's four.
+    await expect(run({}, CAME).then(values)).resolves.toStrictEqual([[null, 12 / 16]]);
+  });
+
+  it("asks what's missing with each choice already filled in", async () => {
+    const answer = await ask("How is grade 6?", { askBack: "number", grades: ["6"] });
+
+    const data = answer.status === "ready" ? answer.data : null;
+
+    if (data?.is !== "askBack") {
+      throw new Error("Expected a question back");
+    }
+
+    const grades = data.choices.find(({ key }) => key === "grades");
+    readSchoolQuestion.mockClear();
+
+    await expect(run(grades?.query ?? {}).then(values)).resolves.toStrictEqual([
+      ["Mathematics", 0.6],
+    ]);
+
+    expect(readSchoolQuestion).not.toHaveBeenCalled();
+  });
+
+  it("asks for the subject and for the days when nobody said them", async () => {
+    await expect(run({ subjectKeys: [] })).resolves.toMatchObject({
+      gap: "subject",
+      is: "askBack",
+    });
+
+    await expect(run({ when: null }, CAME)).resolves.toMatchObject({ gap: "when", is: "askBack" });
+  });
+
+  it("tells a teacher only of their own class and subject", async () => {
+    await signInToSchool(teacher);
+    const own = await run({ by: "class" }).then(values);
+
+    expect(own).toStrictEqual([["7B", 0.9]]);
+
+    await expect(
+      run({ by: "class", number: "attendance" }, CAME).then(values),
+    ).resolves.toStrictEqual([["7B", 0.5]]);
+
+    // A class of somebody else's, by its id.
+    await expect(run({ classIds: [school.classId("6A")] })).resolves.toBe("notFound");
+  });
+
+  it("tells the office of attendance and students, and not of grades", async () => {
+    await signInToSchool(office);
+
+    await expect(run({})).resolves.toBe("notFound");
+
+    await expect(
+      run({ by: "grade", number: "students" }, CAME).then(values),
+    ).resolves.toStrictEqual([
+      ["Grade 6", 11],
+      ["Grade 7", 12],
+      ["Grade 8", 4],
+      ["Grade 9", 7],
+    ]);
+
+    const answer = await ask("Which grade is best in math?", {
+      by: "grade",
+      number: "grades",
+      subjects: ["math"],
+    });
+
+    expect(answer).toMatchObject({ data: { is: "refused", why: "notHere" } });
+  });
+
+  it("refuses a query that names what the school doesn't have", async () => {
+    const answer = await ask("How is astronomy?", { number: "grades", subjects: ["astronomy"] });
+
+    expect(answer).toMatchObject({ data: { is: "refused", why: "other" } });
+  });
+
+  it("gives the day's try back when the model couldn't be asked", async () => {
+    readSchoolQuestion.mockRejectedValue(new Error("Down"));
+
+    await expect(
+      askSchoolQuestion({ language: "en", said: "How many came?", schoolId: school.schoolId }),
+    ).resolves.toStrictEqual({ reason: "failed", status: "refused" });
+  });
+});

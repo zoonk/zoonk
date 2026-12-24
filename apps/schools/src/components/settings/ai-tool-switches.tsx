@@ -8,6 +8,7 @@ import { PageSection, PageSectionFooter, PageSectionTitle } from "@zoonk/learn/_
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
+  ChartColumnIcon,
   EyeIcon,
   FileTextIcon,
   LanguagesIcon,
@@ -87,6 +88,15 @@ export function AiToolSwitches({
     { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
     { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
     { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
+    {
+      icon: <ChartColumnIcon />,
+      label: t({
+        description:
+          "A school's settings: whether AI reads what somebody asks about its numbers, such as attendance.",
+        message: "Reads questions about the school",
+      }),
+      tool: "questions",
+    },
     { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
   ];
 

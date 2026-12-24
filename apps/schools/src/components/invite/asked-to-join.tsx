@@ -54,6 +54,45 @@ function ClassField({
   );
 }
 
+function WhoField({
+  alike,
+  onPick,
+  sayJob,
+  who,
+}: {
+  alike: WhoAsked["alike"];
+  onPick: (who: string) => void;
+  sayJob: (one: WhoAsked["alike"][number]) => string;
+  who: string | null;
+}) {
+  const t = useExtracted();
+  const id = useId();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>
+        {t({
+          description: "Somebody asked to join a school with the same name as someone on its list.",
+          message: "Is this someone on your list?",
+        })}
+      </FieldLabel>
+      <NativeSelect id={id} onChange={(event) => onPick(event.target.value)} value={who ?? ""}>
+        <NativeSelectOption disabled value="">
+          {t({ description: "Nothing is picked yet in a list.", message: "Choose" })}
+        </NativeSelectOption>
+        {alike.map((one) => (
+          <NativeSelectOption key={one.personId} value={one.personId}>
+            {[one.name, sayJob(one), one.email].filter(Boolean).join(", ")}
+          </NativeSelectOption>
+        ))}
+        <NativeSelectOption value={NEW}>
+          {t({ description: "Nobody on the school's list.", message: "No, someone new" })}
+        </NativeSelectOption>
+      </NativeSelect>
+    </Field>
+  );
+}
+
 /** Who they are and where the invitation goes are the account's own. What's left is their job. */
 function InviteSheet({
   ask,
@@ -134,32 +173,7 @@ function InviteSheet({
       <p className="text-muted-foreground text-sm wrap-anywhere">{ask.email}</p>
       {known && <p className="text-base">{sayJob(known)}</p>}
       {!known && alike.length > 0 && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-who`}>
-            {t({
-              description:
-                "Somebody asked to join a school with the same name as someone on its list.",
-              message: "Is this someone on your list?",
-            })}
-          </FieldLabel>
-          <NativeSelect
-            id={`${id}-who`}
-            onChange={(event) => setWho(event.target.value)}
-            value={who ?? ""}
-          >
-            <NativeSelectOption disabled value="">
-              {t({ description: "Nothing is picked yet in a list.", message: "Choose" })}
-            </NativeSelectOption>
-            {alike.map((one) => (
-              <NativeSelectOption key={one.personId} value={one.personId}>
-                {[one.name, sayJob(one), one.email].filter(Boolean).join(", ")}
-              </NativeSelectOption>
-            ))}
-            <NativeSelectOption value={NEW}>
-              {t({ description: "Nobody on the school's list.", message: "No, someone new" })}
-            </NativeSelectOption>
-          </NativeSelect>
-        </Field>
+        <WhoField alike={alike} onPick={setWho} sayJob={sayJob} who={who} />
       )}
       {who === NEW && (
         <Field>

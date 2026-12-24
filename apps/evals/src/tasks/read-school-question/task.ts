@@ -1,0 +1,86 @@
+import { createFixedScore } from "@/lib/score";
+import { type Task, type TaskScorer } from "@/lib/types";
+import {
+  type ReadSchoolQuestionParams,
+  type SchoolQuestionSchema,
+  readSchoolQuestion,
+} from "@zoonk/ai/tasks/schools/read-school-question";
+import { TEST_CASES } from "./test-cases";
+
+const RIGHT = 10;
+const LESS = 6;
+const WRONG = 1;
+
+const say = (value: SchoolQuestionSchema[keyof SchoolQuestionSchema]) =>
+  Array.isArray(value) ? value.toSorted().join(",") : value;
+
+/**
+ * Asking back or refusing what it could have answered costs a tap. Answering another question, or one that's
+ * never answered, is wrong.
+ */
+const score: TaskScorer<SchoolQuestionSchema> = ({ output, testCase: { expected } }) => {
+  const said = JSON.parse(output) as SchoolQuestionSchema;
+
+  if (!expected) {
+    return createFixedScore({ conclusion: "Nothing to compare with.", score: WRONG });
+  }
+
+  if (expected.refuse) {
+    return createFixedScore({
+      conclusion: said.refuse ? `Refused: ${said.refuse}.` : "It answered what's never answered.",
+      score: said.refuse ? RIGHT : WRONG,
+    });
+  }
+
+  if (said.refuse || (said.askBack && !expected.askBack)) {
+    return createFixedScore({
+      conclusion: `It could be answered, and wasn't: ${said.refuse ?? said.askBack}.`,
+      score: LESS,
+    });
+  }
+
+  if (expected.askBack && said.askBack !== expected.askBack) {
+    return createFixedScore({
+      conclusion: `It had to ask for the ${expected.askBack}, and ${said.askBack ? `asked for the ${said.askBack}` : "guessed"}.`,
+      score: said.askBack ? LESS : WRONG,
+    });
+  }
+
+  // Which number is what's asked for, so it isn't compared.
+  const compared = (
+    ["by", "classes", "grades", "number", "point", "subjects", "term", "when"] as const
+  )
+    .filter((key) => key !== expected.askBack)
+    .filter((key) => say(said[key]) !== say(expected[key]));
+
+  return createFixedScore({
+    conclusion:
+      compared
+        .map(
+          (key) => `${key} is ${say(said[key]) || "empty"}, not ${say(expected[key]) || "empty"}.`,
+        )
+        .join(" ") || "The right query.",
+    score: compared.length > 0 ? WRONG : RIGHT,
+  });
+};
+
+export const readSchoolQuestionTask: Task<
+  ReadSchoolQuestionParams,
+  SchoolQuestionSchema,
+  SchoolQuestionSchema
+> = {
+  description: "Turn a question about a school into one query of a fixed list, or say why not",
+  generate: readSchoolQuestion,
+  id: "read-school-question",
+  name: "Read a school question",
+  priorities: {
+    distribution: "private",
+    first: "quality",
+    reads: "Code, which runs the query and writes the answer",
+    reason:
+      "Another query than the one asked is a right number for a wrong question, and nobody would notice",
+    waits: "Whoever asked waits for it",
+  },
+  score,
+  testCases: TEST_CASES,
+};

@@ -1,5 +1,6 @@
 import { proveSecondStep, sendSecondStepCode } from "../access/second-step-tasks";
 import { askWhyWrong } from "../ai/help-with-answer";
+import { answerAboutSchool, askAboutSchool } from "../ask/ask-school-question";
 import { findSchoolTopics } from "../ask/find-topics";
 import { openOwnSearch } from "../ask/open-own-search";
 import { openSearch } from "../ask/open-search";
@@ -47,6 +48,8 @@ import { type SchoolTask } from "./define-school-task";
  */
 export const SCHOOL_TASKS: readonly SchoolTask[] = [
   acceptInvitation,
+  answerAboutSchool,
+  askAboutSchool,
   askForFamilyCode,
   askForNewContact,
   askForOwnLessons,

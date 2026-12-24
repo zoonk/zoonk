@@ -3,21 +3,38 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
 
+type Asked = { now: Date; school: { id: string; timeZone: string } };
+
 /**
- * Who studies at a school on a day. Once next year is open beside this one a child has a place in both, and
- * counts once.
+ * Where everybody who studies at a school is on a day. Once next year is open beside this one a child has a
+ * place in both, so count `personId`, never places.
  */
-export async function countStudents(
-  db: SchoolsDb,
-  { now, school }: { now: Date; school: { id: string; timeZone: string } },
-): Promise<number> {
+export async function listStudentPlaces(
+  db: Pick<SchoolsDb, "enrollment">,
+  { now, school }: Asked,
+): Promise<{ classId: string; gradeKey: string; personId: string }[]> {
   const places = await db.enrollment.findMany({
-    distinct: ["personId"],
-    select: { person: { select: { mergedIntoId: true } }, personId: true },
+    distinct: ["personId", "classId"],
+    select: {
+      classId: true,
+      gradeKey: true,
+      person: { select: { mergedIntoId: true } },
+      personId: true,
+    },
     where: { AND: openOn({ now, schools: [school] }), kind: "main" },
   });
 
-  return new Set(places.map(({ person, personId }) => person.mergedIntoId ?? personId)).size;
+  return places.map(({ classId, gradeKey, person, personId }) => ({
+    classId,
+    gradeKey,
+    personId: person.mergedIntoId ?? personId,
+  }));
+}
+
+/** Who studies at a school on a day, each once. */
+export async function countStudents(db: SchoolsDb, asked: Asked): Promise<number> {
+  const places = await listStudentPlaces(db, asked);
+  return new Set(places.map(({ personId }) => personId)).size;
 }
 
 /** The same for work with no person behind it, such as a bill. */
