@@ -96,5 +96,13 @@ sealed interface SchoolLink {
     }
 }
 
+/** Who is signed in on a phone where a family typed the right [code], which then goes again with their answer. */
+class AccountHere(
+    val code: String,
+    val name: String,
+    /** The school already has this account as somebody else, so it can't have these children too. */
+    val isOther: Boolean,
+)
+
 /** Why someone isn't in yet, said where they are. */
 enum class EnterProblem { Wrong, Gone, TooMany, LinkGone, Unreadable, CantReach, Failed, InvalidEmail, DisposableEmail, SlowDown }

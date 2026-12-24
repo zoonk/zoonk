@@ -76,7 +76,7 @@
     <string name="school_family_language">The language we write to you in</string>
     <string name="school_family_pick_up">Who can pick them up</string>
     <!-- Beside the reader's own name. -->
-    <string name="school_family_you">You</string>
+    <string name="school_family_you">This is you</string>
     <string name="school_family_pick_up_no">Can’t pick them up</string>
     <string name="school_family_pick_up_unsaid">The office hasn’t said yet</string>
     <!-- %1$s is a person's name. -->

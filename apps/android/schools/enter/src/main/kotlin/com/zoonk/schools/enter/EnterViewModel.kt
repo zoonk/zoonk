@@ -22,6 +22,7 @@ import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.isTooManyTries
+import com.zoonk.schools.data.nameInRefusal
 import com.zoonk.schools.data.reason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -93,8 +94,8 @@ class EnterViewModel(
                 ?.takeIf { it.kind == WhoAmIOutput.Kind.ADULT }
                 ?.name
 
-    /** A family's code is right, and somebody signed in here says whether the children are theirs. */
-    var asksWhose by mutableStateOf<String?>(null)
+    /** A family's code is right, and somebody is signed in here with an account of their own. */
+    var accountHere by mutableStateOf<AccountHere?>(null)
         private set
 
     init {
@@ -126,7 +127,7 @@ class EnterViewModel(
         asking = null
         isBusy = false
         problem = null
-        asksWhose = null
+        accountHere = null
         code.clearText()
         tapped.clear()
         if (next !is EnterStep.Device) given = null
@@ -344,13 +345,13 @@ class EnterViewModel(
 
     /** The account signed in here is theirs, so the children go to it. */
     fun joinAccount() {
-        passFamily(asksWhose ?: return, joins = true)
+        passFamily(accountHere?.code ?: return, joins = true)
     }
 
-    /** Somebody else's account: it leaves this phone, and the family gets a session of its own. */
-    fun notMe() {
-        val typed = asksWhose ?: return
-        sessions.signOut()
+    /** Somebody else's account, or one the school has as another person: it leaves, and the family gets a session of its own. */
+    fun openWithoutAccount() {
+        val typed = accountHere?.code ?: return
+        sessions.endCurrent()
         passFamily(typed, joins = false)
     }
 
@@ -362,8 +363,14 @@ class EnterViewModel(
         val account = sessions.current.takeIf { adultHere != null }
         ask(
             onRefused = {
-                if (it.reason == "adultSignedIn") asksWhose = typed else asksWhose = null
-                it.reason == "adultSignedIn"
+                val isOther = it.reason == "otherPerson"
+                accountHere =
+                    if (isOther || it.reason == "adultSignedIn") {
+                        AccountHere(typed, it.nameInRefusal ?: adultHere.orEmpty(), isOther)
+                    } else {
+                        null
+                    }
+                accountHere != null
             },
         ) {
             val started = waysIn.family(now.proof, typed, account, joins)

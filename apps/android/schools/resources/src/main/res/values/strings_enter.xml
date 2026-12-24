@@ -57,6 +57,10 @@
     <string name="school_enter_are_you">Are you %1$s?</string>
     <!-- [pass-option] An answer to a question on the screen. -->
     <string name="school_enter_yes">Yes</string>
+    <!-- %1$s is the name the school has for whoever is logged in on this phone. -->
+    <string name="school_enter_here_as">You’re already here as %1$s</string>
+    <string name="school_enter_other_page">This code opens another page. If it’s yours too, ask the school to join both.</string>
+    <string name="school_enter_log_out_and_open">Log out and open it</string>
     <string name="school_enter_not_me">That’s not me</string>
     <string name="school_enter_confirm_title">Confirm it’s you</string>
     <!-- %1$s is an email address. -->

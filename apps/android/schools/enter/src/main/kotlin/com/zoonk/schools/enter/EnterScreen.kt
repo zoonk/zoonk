@@ -143,7 +143,7 @@ fun EnterScreen(
         }
 
         is EnterStep.Family -> {
-            FamilyStep(model, step, leave)
+            FamilyStep(model, step, leave, onStay = onLeave ?: {})
         }
     }
 }
@@ -479,29 +479,14 @@ private fun FamilyStep(
     model: EnterViewModel,
     step: EnterStep.Family,
     onBack: (() -> Unit)?,
+    onStay: () -> Unit,
 ) {
-    val whose = model.asksWhose
+    val account = model.accountHere
     val problem = model.problem
     val sentTo = step.sentTo
     when {
-        whose != null -> {
-            StepPage(
-                title = stringResource(R.string.school_enter_are_you, model.adultHere.orEmpty()),
-                onBack = onBack,
-                bar = {
-                    TaskActions { main ->
-                        OutlinedButton(
-                            onClick = model::notMe,
-                            enabled = !model.isBusy,
-                        ) { Text(stringResource(R.string.school_enter_not_me)) }
-                        Button(
-                            onClick = model::joinAccount,
-                            modifier = main,
-                            busy = model.isBusy,
-                        ) { Text(stringResource(R.string.school_enter_yes)) }
-                    }
-                },
-            ) { codeProblem(problem)?.let { ProblemLine(it) } }
+        account != null -> {
+            AccountHereStep(model, account, onBack, onStay)
         }
 
         sentTo != null && problem != EnterProblem.Gone && problem != EnterProblem.TooMany -> {
@@ -557,6 +542,33 @@ private fun FamilyStep(
             ) { codeProblem(problem)?.let { ProblemLine(it) } }
         }
     }
+}
+
+/** Whose account gets the children, or why this one can't. */
+@Composable
+private fun AccountHereStep(
+    model: EnterViewModel,
+    account: AccountHere,
+    onBack: (() -> Unit)?,
+    onStay: () -> Unit,
+) = StepPage(
+    title = stringResource(if (account.isOther) R.string.school_enter_here_as else R.string.school_enter_are_you, account.name),
+    onBack = onBack,
+    bar = {
+        TaskActions { main ->
+            OutlinedButton(onClick = if (account.isOther) onStay else model::openWithoutAccount, enabled = !model.isBusy) {
+                Text(stringResource(if (account.isOther) R.string.school_enter_stay else R.string.school_enter_not_me))
+            }
+            Button(
+                onClick = if (account.isOther) model::openWithoutAccount else model::joinAccount,
+                modifier = main,
+                busy = model.isBusy,
+            ) { Text(stringResource(if (account.isOther) R.string.school_enter_log_out_and_open else R.string.school_enter_yes)) }
+        }
+    },
+) {
+    if (account.isOther) Text(stringResource(R.string.school_enter_other_page), style = MaterialTheme.typography.bodyLarge)
+    codeProblem(model.problem)?.let { ProblemLine(it) }
 }
 
 @Composable
