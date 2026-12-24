@@ -81,7 +81,9 @@ function keepCell({
     return cell;
   }
 
-  if (column.meaning.of !== "person" || !NAMES.has(what) || what === "calledName") {
+  const isKept = column.meaning.of === "person" || column.meaning.of === "teacher";
+
+  if (!isKept || !NAMES.has(what) || what === "calledName") {
     return "";
   }
 
