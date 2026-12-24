@@ -1,12 +1,15 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { patternEnding } from "../../templates/_utils/language";
-import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, cell, finish, pick, table } from "../guide-turns";
+import { type GuideBlock, type GuideTurn } from "../guide-contract";
+import { type GuideBuilder, askedCell, cell, finish, pick, table } from "../guide-turns";
 
 type Fields = ActivityContentFor<"patternTable">["fields"];
 type Line = Fields["rows"][number];
 
 const LINES_SHOWN = 4;
+
+/** With fewer gaps than this, filling the first one leaves too little to do. */
+const MIN_FOR_EXAMPLE = 3;
 
 function gloss(word: string, meaning: string | undefined): string {
   return meaning ? `${word} (${meaning})` : word;
@@ -22,28 +25,25 @@ function around(rows: readonly Line[], now: Line | null): readonly Line[] {
   return rows.slice(last - LINES_SHOWN, last);
 }
 
-function answerState(isNow: boolean, isFilled: boolean): GuidePartState {
-  if (isNow) {
-    return "now";
-  }
-
-  return isFilled ? "done" : "plain";
-}
-
-function pattern(fields: Fields, filled: ReadonlySet<Line>, now: Line | null): GuideBlock[] {
+/** `line` is the one the turn is about, which looks the same around it before and after it's filled. */
+function pattern(
+  fields: Fields,
+  filled: ReadonlySet<Line>,
+  line: Line | null = null,
+): GuideBlock[] {
   const { modelMeaning, modelWord, newMeaning, newWord, rows } = fields;
 
   return [
     table(
       ["", gloss(modelWord, modelMeaning), gloss(newWord, newMeaning)],
-      around(rows, now).map((line) => [
-        cell(`${line.label}:label`, gloss(line.label, line.labelMeaning)),
-        cell(`${line.label}:model`, line.model),
-        cell(
-          `${line.label}:answer`,
-          line.blank && !filled.has(line) ? null : line.answer,
-          answerState(line === now, filled.has(line)),
-        ),
+      around(rows, line).map((row) => [
+        cell(`${row.label}:label`, gloss(row.label, row.labelMeaning)),
+        cell(`${row.label}:model`, row.model),
+        askedCell({
+          id: `${row.label}:answer`,
+          isAsked: row === line,
+          text: row.blank && !filled.has(row) ? null : row.answer,
+        }),
       ]),
     ),
   ];
@@ -52,14 +52,25 @@ function pattern(fields: Fields, filled: ReadonlySet<Line>, now: Line | null): G
 export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => {
   const { fields, prompt } = content;
   const blanks = fields.rows.filter((line) => line.blank);
+  const examples = blanks.length >= MIN_FOR_EXAMPLE ? 1 : 0;
+  const endingOf = (line: Line) => patternEnding(fields.choices, line.answer) ?? "";
 
   return {
-    opening: pattern(fields, new Set(), null),
+    opening: pattern(fields, new Set(blanks.slice(0, examples)), blanks[examples - 1]),
     turns: [
-      ...blanks.map((line, index): GuideTurn => {
-        const ending = patternEnding(fields.choices, line.answer) ?? "";
+      ...blanks.slice(examples).map((line): GuideTurn => {
+        const ending = endingOf(line);
         const stem = line.answer.slice(0, line.answer.length - ending.length);
-        const filled = new Set(blanks.slice(0, index));
+        const filled = new Set(blanks.slice(0, blanks.indexOf(line)));
+
+        /** The line on the screen that takes this ending, for whoever gave it to another. */
+        const ownerOf = (choice: string) => {
+          const owner = fields.rows.find(
+            (row) => (!row.blank || filled.has(row)) && endingOf(row) === choice,
+          );
+
+          return owner ? `${owner.label} → ${owner.answer}` : null;
+        };
 
         return {
           ask: prompt,
@@ -68,7 +79,8 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
             fields.choices.map((choice) => ({
               id: choice,
               isCorrect: choice === ending,
-              scene: choice === ending ? pattern(fields, new Set([...filled, line]), null) : null,
+              line: choice === ending ? null : ownerOf(choice),
+              scene: choice === ending ? pattern(fields, new Set([...filled, line]), line) : null,
               text: `${stem}${choice}`,
             })),
           ),
@@ -76,7 +88,7 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
           tell: null,
         };
       }),
-      finish(content, pattern(fields, new Set(blanks), null)),
+      finish(content, pattern(fields, new Set(blanks))),
     ],
   };
 };

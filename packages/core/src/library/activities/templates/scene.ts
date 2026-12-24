@@ -140,9 +140,9 @@ export const sceneTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Observe shows raw drawings only. Predict shows neutral outlines at each assigned setting. Never name a setting the learner must choose or give away an inference. Teach every action and outcome first. The app supplies drawings, None and response choices. Omit views and labels. Give each thing a distinct name, each switch a label and two options in position order. Positions and start are strings of one bit per switch in order. Rows give one state index per thing, in order. Causes are zero-based thing indexes. Predict: one round per assigned position string, one variant with empty causes and only the assigned row, fair true. Use sun (state 0 emits), moon (0 dark, 1 lit) with barrier (0 between, 1 beyond) or indicators (0 dark, 1 lit) with switches. Observe: for every variant fill every combination exactly once, including the start. For strip items use optional fan (0 off, 1 on), then distance (0 far, 1 near without touching). States 0 to 3 lean in 16 degree steps. Only near in still air is fair. Compare with far at the same fan setting. Only the charged rod changes the angle there. Supply alternative variants with identical far rows and different charged rods, the same positive change, and a tie for largest near angle in at least one variant. With wind never change just the charged strip. For personA and personB use two action switches in that order, option 1 naming the check, start 00. One variant, fair only at 11. State 0 eyes closed, 1 opens eyes. Each stays at rest until checked, then keeps that response independently.",
+      "Predict: the opening, then one screen per arrangement: the drawing with nothing lit, the prompt as the question and who or what lights up as answers. Observe: the opening, then one screen: the raw drawings to test and a mark for every case.",
     result:
-      "After all cases are saved, show outcomes, fairness, correct marks and the reason. Explain why an unfair setting cannot settle the question.",
+      "Predict: which ones light up in that arrangement. Observe: after every case is saved, the outcomes, whether each was a fair test, and the reason.",
   },
   readAnswer: (fields, answer) => {
     if (answer.kind !== "scene") {

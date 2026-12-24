@@ -48,8 +48,9 @@ export const patternTableTemplate = defineActivityTemplate({
   id: "patternTable",
   needsData: false,
   presentation: {
-    exercise: "Model column, completed rows, blanks and ending choices.",
-    result: "Answers to blanks.",
+    exercise:
+      "The opening over the table with its blanks. Then one screen per blank: the prompt as the question and the word with each ending as an answer.",
+    result: "The right form in its place. Last, the full table with the explanation.",
   },
   verify: (fields) =>
     [

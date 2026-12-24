@@ -24,9 +24,9 @@ export const sketchTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Reference above a small square drawing pad with undo. The learner may defer. Use the pad or photograph a drawing on paper.",
+      "The opening. Then one screen: the reference above a small square drawing pad. The learner can use paper and photograph it.",
     result:
-      "The learner’s drawing beside the separate construction at label size. Point out a taught relation that works and one to change. Never judge style.",
+      "The drawing beside the construction at label size: one taught relation that works and one to change. Never style.",
   },
   readAnswer: (_, answer) => {
     const parsed = sketchSubmissionSchema.safeParse(answer);

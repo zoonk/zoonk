@@ -306,7 +306,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     country: null,
     courseTitle: "Programação em Python",
     expectations:
-      "Edit and run a supplied program even at overview level. A change to the editable line must affect the required output.",
+      "Complete and run a small supplied program even at overview level. Each missing piece must change what the program shows.",
     expected: { practiceTemplates: ["codeRunner"] },
     id: "pt-first-program",
     language: "pt",
@@ -424,8 +424,8 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     ],
     expectations: `
       - MUST be in US English
-      - A practice screen lets the learner write or fix a \`print\` line in a codeRunner, and the app checks what the program prints: its brief names the editable line (a message missing, misspelled or in the wrong order) and the exact output once it's right
-      - A regression to avoid (production, 26 Nov 2026): this lesson planned a codeRunner with "the same code as starter and solution, no editable lines", so the learner only pressed Run, and its application was a choice about ordering print statements. A codeRunner the learner only runs, or a starter that already equals its solution, is the regression
+      - The learner builds a \`print\` line in a codeRunner, one missing piece at a time: its brief says what the program shows for whom, what each step adds and the piece that tempts (quotes missing, lines in the wrong order)
+      - A regression to avoid (production, 26 Nov 2026): this lesson planned a codeRunner with "the same code as starter and solution, no editable lines", so the learner only pressed Run, and its application was a choice about ordering print statements. A codeRunner the learner only runs is the regression
       - Ideally the application is that activity in a realistic situation: a short program for a real task (a sign, a check-in desk, a receipt) the learner completes so it prints what the task asks
     `,
     expected: { practiceTemplates: ["codeRunner"] },
@@ -458,7 +458,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     ],
     expectations: `
       - MUST be in US English
-      - Learners work with real Python, not only questions about it: a codeRunner where they fix a value's type on a named line (text "5" where a number belongs, so the program prints 55 instead of 10) and the app checks the printed output, or a codeTracer where they predict a value or its type as the program runs
+      - Learners work with real Python, not only questions about it: a codeRunner where one missing piece is a value's type (the number 5, where the text "5" makes the program print 55 instead of 10), or a codeTracer where they predict a value or its type as the program runs
       - A regression to avoid (production, issue report 20 Nov 2026): a lesson on Python values was nine screens of guessing, choosing and sorting, and the learner never wrote or ran a line of code
       - Checks can still ask which type a value has or what an expression gives, with tempting answers learners really pick ("5" is a number, True in quotes is a Boolean)
     `,
@@ -517,8 +517,8 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     courseTitle: "JavaScript",
     expectations: `
       - MUST be in Brazilian Portuguese
-      - Writing a loop is a procedure, so a worked example comes first; the practice right after it lets the learner write or fix the \`for\` line (its start, condition or step) in a codeRunner, and the app checks what the program prints: its brief names the line to write and the exact output once it's right
-      - Ideally the application is a codeRunner in a realistic task (a countdown, the numbers of a queue's tickets, a table of a few prices) whose brief names the line the learner writes and what the program prints when it's right; never a program the learner only runs
+      - Writing a loop is a procedure, so a worked example comes first; the practice after it has the learner complete the \`for\` line (its start, condition or step) in a codeRunner, and its brief says what each piece makes the program print
+      - Ideally the application is a codeRunner in a realistic task (a countdown, the numbers of a queue's tickets, a table of a few prices) whose brief says what the program does for whom and what each step adds; never a program the learner only runs
       - Checks keep the classic off-by-one trap: \`<=\` against \`<\` printing one number too many or too few
     `,
     expected: { practiceTemplates: ["codeRunner"] },

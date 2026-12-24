@@ -111,7 +111,7 @@ export const GUITAR_FRETS_FIRST_DRAFT: WrittenLesson = {
     },
     {
       content:
-        '{"check": {"kind": "interaction", "explanation": "The first fret of the same thickest string plays the note called F. Pressing there shortens the part that rings, so the sound goes up from the open E. A different string starts from a different open sound, so it isn\'t the same string\'s next note."}, "fields": {"start": {"kind": "notes", "notes": ["E2"]}, "target": {"kind": "notes", "notes": ["F2"]}, "instruments": ["guitar"]}, "prompt": "Move the open low E string to its first fret and listen to the new, higher note."}',
+        '{"check": {"kind": "interaction", "explanation": "The first fret of the same thickest string plays the note called F. Pressing there shortens the part that rings, so the sound goes up from the open E. A different string starts from a different open sound, so it isn\'t the same string\'s next note."}, "fields": {"start": {"kind": "notes", "notes": ["E2"]}, "target": {"kind": "notes", "notes": ["F2"]}, "instruments": ["guitar"]}, "opening": "Your riff starts on the open low E string. The next note is a little higher.", "prompt": "Play the first fret of low E."}',
       kind: "activity",
       template: "keyboardFretboard",
     },
@@ -158,7 +158,7 @@ export const GUITAR_FRETS_FIRST_DRAFT: WrittenLesson = {
     },
     {
       content:
-        '{"check": {"kind": "interaction", "explanation": "Letting go of the first fret makes the low E an open string again. Its whole length rings, so the sound drops back from F to the lower E without changing strings."}, "fields": {"start": {"kind": "notes", "notes": ["F2"]}, "target": {"kind": "notes", "notes": ["E2"]}, "instruments": ["guitar"]}, "prompt": "Your two-note part just played the first-fret sound. Play the lower sound next on the same low E string."}',
+        '{"check": {"kind": "interaction", "explanation": "Letting go of the first fret makes the low E an open string again. Its whole length rings, so the sound drops back from F to the lower E without changing strings."}, "fields": {"start": {"kind": "notes", "notes": ["F2"]}, "target": {"kind": "notes", "notes": ["E2"]}, "instruments": ["guitar"]}, "opening": "Your riff has just played the first fret of the low E string. Now it goes back down.", "prompt": "Play the open low E string."}',
       kind: "activity",
       template: "keyboardFretboard",
     },

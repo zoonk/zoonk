@@ -10,13 +10,17 @@ import {
 import { MAX_ANSWER_ITEMS } from "../answer-limits";
 import { defineActivityTemplate } from "../define-activity-template";
 import { passageProblem, readMarks } from "../excerpt-passages";
-import { words } from "./_utils/practice-words";
 import { issue } from "./_utils/template-helpers";
 
 const EXCERPT_TARGET = 350;
 
 const passage = z.strictObject({
   id: idSchema,
+  miss: optionTextSchema
+    .optional()
+    .describe(
+      "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them.",
+    ),
   occurrence: z
     .int()
     .positive()
@@ -54,19 +58,6 @@ const fields = z.strictObject({
 
 export const markTextTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  cueProblem: ({ fields: input, lines, prompt }) => {
-    const cues = [prompt, ...lines].map((line) => ` ${words(line)} `);
-
-    for (const { target, text } of input.passages) {
-      const phrase = words(text);
-
-      if (target && phrase && cues.some((line) => line.includes(` ${phrase} `))) {
-        return "practice: Keep the words to mark out of the prompt, bridge and hints.";
-      }
-    }
-
-    return null;
-  },
   description:
     "Mark the exact words or short passages in one text that create an effect, change a claim or decide a case. Use when locating the evidence is the skill and one set is defensible. For open interpretations keep a question with a defensible answer. Cannot compare two sources or audit a process. Include plausible non-targets. Each target explains why its words matter. Group related targets by named side when useful.",
   expected: ({ passages }) => ({
@@ -77,8 +68,9 @@ export const markTextTemplate = defineActivityTemplate({
   id: "markText",
   needsData: false,
   presentation: {
-    exercise: "Unmarked excerpt with selectable passages.",
-    result: "Targets, sides and reasons.",
+    exercise:
+      "The opening over the text. Then one screen per target: its `ask` as the question over the text, with every passage to press.",
+    result: "The target's reason. Last, the text with every target lit and the explanation.",
   },
   readAnswer: (input, answer) =>
     answer.kind === "selection" ? readMarks(input, answer.ids) : null,
@@ -98,6 +90,6 @@ export const markTextTemplate = defineActivityTemplate({
     ].filter((item) => item !== false);
   },
   writtenFields: fields.describe(
-    "Include all context in the excerpt, even on replay. Preserve line breaks. Use neutral IDs and list passages in reading order. Give plausible alternatives of similar length and form. Ask for the exact number of targets. Keep their words out of the prompt, bridge and hints. Give each a short reason and use side only for meaningful groups.",
+    "Preserve the excerpt's line breaks. Use neutral IDs and list passages in reading order. Give plausible alternatives of similar length and form. Use side only for meaningful groups.",
   ),
 });

@@ -709,7 +709,7 @@ const RECORDED = {
         },
         {
           content:
-            '{"check": {"answer": 5, "explanation": "−3 + 8 = 5, so it\'s 5 °C at noon.", "kind": "numeric", "question": "What\'s the temperature at noon?", "tolerance": {"kind": "absolute", "value": 0.01}, "unit": "°C"}, "fields": {"label": "Temperature", "max": 7, "min": -5, "moves": [{"by": 3}, {"by": 5}], "start": -3, "step": 1, "unit": "°C"}, "prompt": "At 7 am it\'s −3 °C. By noon it\'s 8 degrees warmer. Move the dot."}',
+            '{"check": {"answer": 5, "explanation": "−3 + 8 = 5, so it\'s 5 °C at noon.", "kind": "numeric", "question": "What\'s the temperature at noon?", "tolerance": {"kind": "absolute", "value": 0.01}, "unit": "°C"}, "fields": {"label": "Temperature", "max": 7, "min": -5, "moves": [{"by": 3}, {"by": 5}], "start": -3, "step": 1, "unit": "°C"}, "opening": "Lena reads −3 °C at 7 am. By noon it gets 8 degrees warmer.", "prompt": "Follow the temperature."}',
           kind: "activity",
           template: "numberLine",
         },

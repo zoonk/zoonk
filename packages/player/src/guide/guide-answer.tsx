@@ -46,12 +46,15 @@ function Choices({
   isCode,
   isNudged,
   play,
+  usesUp = false,
 }: {
   choices: readonly Choice[];
   className: string;
   isCode: boolean;
   isNudged: boolean;
   play: GuidePlay;
+  /** A piece that's been put in place leaves the ones still to place. */
+  usesUp?: boolean;
 }) {
   const interaction = usePlayerInteractionState();
   const { isDone, placed, struck } = play.progress;
@@ -97,7 +100,7 @@ function Choices({
               OPTION_CLASS,
               CHOICE_CLASS[state],
               isNudged && open.has(choice) && NUDGE_CLASS,
-              placed.includes(choice.id) && "invisible",
+              usesUp && placed.includes(choice.id) && "invisible",
               isCode && "text-reading px-2.5 font-mono",
             )}
             data-choice={choice.id}
@@ -118,14 +121,11 @@ function Choices({
   );
 }
 
-function columnsFor(options: readonly Choice[]) {
+/** Side by side while every answer's longest word fits, and one under another otherwise. */
+function placeFor(options: readonly Choice[]) {
   const longest = Math.max(...options.map(({ text }) => text.length));
-
-  if (options.length === 2 && longest <= SHORT_ANSWER.pair) {
-    return "grid-cols-2";
-  }
-
-  return longest <= SHORT_ANSWER.few ? "grid-flow-col auto-cols-fr" : "";
+  const limit = options.length === 2 ? SHORT_ANSWER.pair : SHORT_ANSWER.few;
+  return longest <= limit ? "flex flex-wrap *:min-w-min *:flex-1" : "grid";
 }
 
 function PickAnswer({ isNudged, move, play }: AnswerProps<"pick">) {
@@ -134,7 +134,7 @@ function PickAnswer({ isNudged, move, play }: AnswerProps<"pick">) {
   return (
     <Choices
       choices={options}
-      className={cn("grid", columnsFor(options))}
+      className={placeFor(options)}
       isCode={isCode}
       isNudged={isNudged}
       play={play}
@@ -150,6 +150,7 @@ function BuildAnswer({ isNudged, move, play }: AnswerProps<"build">) {
       isCode
       isNudged={isNudged}
       play={play}
+      usesUp
     />
   );
 }
@@ -158,6 +159,7 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
   const t = useExtracted();
   const locale = useAppLocale();
   const number = parseLocalizedNumber({ locale, text: play.typing });
+  const isAnswered = play.progress.isDone || play.isPast;
 
   return (
     <form
@@ -170,7 +172,12 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
         }
       }}
     >
-      <label className="border-viz-accent ring-viz-accent bg-background flex h-13 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3.5 text-base ring-1 ring-inset">
+      <label
+        className={cn(
+          "bg-background flex h-13 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3.5 text-base ring-1 ring-inset",
+          isAnswered ? CHOICE_CLASS.right : "border-viz-accent ring-viz-accent",
+        )}
+      >
         <span className="sr-only">
           <LessonRichText text={move.label} />
         </span>
@@ -182,11 +189,17 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
           enterKeyHint="send"
           inputMode="decimal"
           onChange={(event) => play.type(event.target.value)}
+          readOnly={isAnswered}
           value={play.typing}
         />
         {move.unit && <span className="text-muted-foreground shrink-0">{move.unit}</span>}
       </label>
-      <Button className="min-h-13 px-5 text-base font-semibold" size="xl" type="submit">
+      <Button
+        className="min-h-13 px-5 text-base font-semibold"
+        disabled={isAnswered}
+        size="xl"
+        type="submit"
+      >
         {t({
           description: "Button beside a short field in a lesson's practice: sends what was typed.",
           message: "Send",

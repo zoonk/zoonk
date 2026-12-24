@@ -1,6 +1,8 @@
 "use client";
 
+import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
+import { useStoryHost } from "@zoonk/learn/session/story/story-host";
 import { useEffect, useEffectEvent, useState } from "react";
 import { exerciseDraft } from "../lesson/_utils/lesson-place";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson/lesson-player-context";
@@ -94,20 +96,32 @@ function GuidedTurn(props: React.ComponentProps<typeof GuideScreen>) {
   return <GuideScreen {...props} />;
 }
 
-/** A lesson's practice, one turn at a time. */
-export function LessonGuide({ step }: { step: GuidedStep }) {
+/** A practice's turns, over the work the lesson or the notebook keeps for them. */
+function Guide({
+  isBusy,
+  isReviewing = false,
+  onFinish,
+  saveError,
+  silent,
+  step,
+}: {
+  isBusy: boolean;
+  isReviewing?: boolean;
+  onFinish: (work: GuideWork) => void;
+  saveError?: React.ReactNode;
+  silent: boolean;
+  step: GuidedStep;
+}) {
   const { actions, screen, state } = useLessonPlayer();
-  const { soundsEnabled } = useLessonPlayerConfig();
-  const { finish, isFinishing } = useFinish(step);
 
   const play = useGuide({
     guide: step.guide,
-    isReviewing: state.phase === "feedback",
-    onFinish: finish,
-    onLeaveBack: () => screen.canGoBack && actions.goBack(),
+    isReviewing: isReviewing || state.phase === "feedback",
+    onFinish,
+    onLeaveBack: screen.canGoBack ? actions.goBack : null,
     onWork: (work, waits) =>
       actions.editPractice?.(step.id, GUIDE_WORK_KEY, JSON.stringify(work), waits),
-    silent: !soundsEnabled,
+    silent,
     work: savedWork(state, step),
   });
 
@@ -118,5 +132,59 @@ export function LessonGuide({ step }: { step: GuidedStep }) {
     work: exerciseDraft(state, step.id)?.work,
   };
 
-  return play && <GuidedTurn freeWork={freeWork} isBusy={isFinishing} play={play} step={step} />;
+  return (
+    play && (
+      <GuidedTurn
+        freeWork={freeWork}
+        isBusy={isBusy}
+        play={play}
+        saveError={saveError}
+        step={step}
+      />
+    )
+  );
+}
+
+/** The turns before a practice's tool, to read again. */
+function beforeTool(step: GuidedStep): GuidedStep {
+  const turns = step.guide.turns.filter(({ move }) => move.kind !== "tool");
+  return { ...step, guide: { ...step.guide, turns } };
+}
+
+/** A lesson's practice, one turn at a time. */
+export function LessonGuide({ step }: { step: GuidedStep }) {
+  const { soundsEnabled } = useLessonPlayerConfig();
+  const { leaveStory } = useLessonPlayer().screen;
+  const { finish, isFinishing } = useFinish(step);
+
+  return leaveStory ? (
+    <Guide isBusy={false} isReviewing onFinish={leaveStory} silent step={beforeTool(step)} />
+  ) : (
+    <Guide isBusy={isFinishing} onFinish={finish} silent={!soundsEnabled} step={step} />
+  );
+}
+
+/** A missed practice in the notebook, which asks only its missed turns and then goes on. */
+export function NotebookGuide({
+  isBusy,
+  onCheck,
+  saveError,
+  step,
+}: {
+  isBusy: boolean;
+  onCheck: (answer: LessonStepAnswer) => void;
+  saveError: React.ReactNode;
+  step: GuidedStep;
+}) {
+  const host = useStoryHost();
+
+  return (
+    <Guide
+      isBusy={isBusy}
+      onFinish={(work) => onCheck({ answer: toPlayedTurns(step.guide, work), kind: "activity" })}
+      saveError={saveError}
+      silent={!host?.soundsEnabled}
+      step={step}
+    />
+  );
 }

@@ -120,7 +120,9 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
   const keepFeedback =
     previous &&
     (state.skippedWritingStepIds.includes(previous.id) ||
-      (previous.kind === "activity" && previous.content.practice));
+      (previous.kind === "activity" &&
+        previous.content.practice &&
+        !playedTurns(state.answers[previous.id])));
 
   const afterScore = keepFeedback ? last : last + 1;
   return Math.min(limit, Math.max(reached, afterScore));

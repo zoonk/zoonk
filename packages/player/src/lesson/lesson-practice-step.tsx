@@ -5,6 +5,8 @@ import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-pract
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
+import { hasTurnsOnly } from "../guide/guide-work";
+import { GuidedNotebookScreen } from "../guide/guided-lesson-screen";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
@@ -180,12 +182,13 @@ export function LessonPracticeStep(props: Props) {
     onRecord,
     recordIssue,
     runCode,
+    saveError,
     spokenTakes,
     verdictEnd,
   } = props;
 
   const { step } = lesson;
-  const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const [shown, setShown] = useState(0);
   const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
@@ -237,14 +240,7 @@ export function LessonPracticeStep(props: Props) {
     engage: idle,
     explainFirst: idle,
     goBack: idle,
-    hintShown: (_, count) => {
-      props.onHintShown?.();
-
-      if (count) {
-        work.hint(count);
-        setShown(count);
-      }
-    },
+    hintShown: idle,
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,
@@ -298,17 +294,26 @@ export function LessonPracticeStep(props: Props) {
             onPicturesLost={idle}
             steps={[step]}
           >
-            <LessonPrompt step={step}>
-              <PracticeStepScreen
-                disabled={disabled}
-                graded={graded}
-                notebook={{ explainBar, notes, verdictEnd }}
-                onAnswer={work.select}
-                selected={selected}
-                sayItAudio={props.sayItAudio}
+            {hasTurnsOnly(step) ? (
+              <GuidedNotebookScreen
+                isBusy={disabled}
+                onCheck={onCheck}
+                saveError={saveError}
                 step={step}
               />
-            </LessonPrompt>
+            ) : (
+              <LessonPrompt step={step}>
+                <PracticeStepScreen
+                  disabled={disabled}
+                  graded={graded}
+                  notebook={{ explainBar, notes, verdictEnd }}
+                  onAnswer={work.select}
+                  selected={selected}
+                  sayItAudio={props.sayItAudio}
+                  step={step}
+                />
+              </LessonPrompt>
+            )}
           </LessonPicturesProvider>
         </LessonInteractionProvider>
       </LessonPlayerRuntimeContext>

@@ -153,24 +153,6 @@ function RhythmTapperRun({
 }
 
 export function RhythmTapperActivity(props: RhythmTapperProps) {
-  if (props.preview) {
-    const { pattern, rounds, stepsPerBeat } = props.content.fields;
-
-    return (
-      <RhythmGrid
-        pattern={pattern}
-        position={null}
-        results={null}
-        rounds={rounds}
-        stepsPerBeat={stepsPerBeat}
-      />
-    );
-  }
-
-  return <RhythmExercise {...props} />;
-}
-
-function RhythmExercise(props: RhythmTapperProps) {
   const device = useDeviceDelay();
   const [isCalibrating, setIsCalibrating] = useState(false);
   const isChecked = props.phase === "checked";

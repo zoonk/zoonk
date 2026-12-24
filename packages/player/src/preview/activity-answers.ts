@@ -186,7 +186,7 @@ function missedInteraction(
     case "order":
       return { ids: [...answer.ids.slice(1), ...answer.ids.slice(0, 1)], kind: "order" };
     case "output":
-      return { kind: "revealed" };
+      return { kind: "output", output: answer.output.split("\n").slice(1).join("\n") };
     case "pattern":
       return { kind: "pattern", pattern: "1" };
     case "rhythm":

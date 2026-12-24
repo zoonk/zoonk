@@ -37,7 +37,7 @@ export type LessonPlayerActions = {
   engage: () => void;
   explainFirst: () => void;
   goBack: () => void;
-  hintShown: (stepId: string, shown?: number) => void;
+  hintShown: (stepId: string) => void;
   knowThis: () => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
@@ -120,7 +120,7 @@ type LessonPlayerConfig = {
   track: TrackEvent;
 };
 
-type LessonPlayerRuntime = {
+export type LessonPlayerRuntime = {
   actions: LessonPlayerActions;
   /** Every attempt in the lesson, which says the screens it can still show (`state` shows the one in view). */
   played: LessonPlayerState;

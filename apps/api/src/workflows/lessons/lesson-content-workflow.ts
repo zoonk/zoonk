@@ -37,6 +37,7 @@ import {
   type WriteInput,
   checkLessonContentStep,
   fixLessonContentStep,
+  readDraftPracticeStep,
   writeLessonContentStep,
 } from "./steps/write-lesson-content-step";
 import {
@@ -182,7 +183,10 @@ async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
   const stage = await writeLessonContentStep(input);
 
   if (stage.status === "drafted") {
-    return checkDraft({ input, stage });
+    return checkDraft({
+      input,
+      stage: { ...stage, draft: await readDraftPracticeStep(stage.draft) },
+    });
   }
 
   return stage.status === "languageDrafted" ? reviewLanguageDraft({ input, stage }) : stage;

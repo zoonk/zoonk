@@ -5,6 +5,7 @@ import { type StoryFacts, doneBeat } from "../../sessions/story-facts";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import { type FinishFacts } from "../../stops/_utils/finish-facts";
+import { type LessonRunTally } from "../lesson-run";
 
 export async function recordLessonStoryFacts(
   tx: TransactionClient,
@@ -25,15 +26,11 @@ export async function recordLessonStoryFacts(
     userId: string;
     energy: ProgressChange;
     earned: {
+      answers: LessonRunTally["shown"];
       brainPower: ProgressChange;
       certificateCodes: string[];
       mistakesFixed: number;
-      outcome: {
-        brainPower: number;
-        correctAnswers: number;
-        incorrectAnswers: number;
-        seconds: number;
-      };
+      outcome: { brainPower: number };
     };
     runId: string;
   },
@@ -44,9 +41,9 @@ export async function recordLessonStoryFacts(
   const opening = doneBeat({
     brainPower: earned.outcome.brainPower,
     completionId,
-    correct: earned.outcome.correctAnswers,
+    correct: earned.answers.correct,
     taskKind: "learn",
-    total: earned.outcome.correctAnswers + earned.outcome.incorrectAnswers,
+    total: earned.answers.total,
   });
 
   const facts: StoryFacts = {

@@ -9,6 +9,7 @@ import {
   WRONG_CLASS,
   shownState,
 } from "./guide-block";
+import { Room } from "./room";
 
 type Table = BlockOf<"table">;
 type Column = Table["columns"][number];
@@ -16,8 +17,8 @@ type Cell = Table["rows"][number][number];
 
 const CELL_CLASS = {
   dim: "opacity-50",
-  done: "bg-viz-accent-soft text-viz-accent-text rounded-md font-medium",
-  now: "ring-viz-accent rounded-md ring-[1.5px] ring-inset",
+  done: "bg-viz-accent-soft text-viz-accent-text font-medium",
+  now: "ring-viz-accent ring-[1.5px] ring-inset",
   plain: "",
   wrong: WRONG_CLASS,
 } as const;
@@ -34,12 +35,14 @@ function TableColumn({
   column,
   isCode,
   isFirst,
+  laterText,
   taps,
 }: {
   cells: Cell[];
   column: Column;
   isCode: boolean;
   isFirst: boolean;
+  laterText: (cellId: string) => string[];
   taps: Tappable;
 }) {
   const canTap = taps.canTap(column.id);
@@ -47,7 +50,7 @@ function TableColumn({
   const isNumber = cells.length > 0 && cells.every((cell) => cell.isNumber);
 
   const className = cn(
-    "row-span-full grid min-w-0 grid-rows-subgrid",
+    "row-span-full grid grid-rows-subgrid",
     isNumber && !isFirst ? "text-end" : "text-start",
     CELL_CLASS[state],
     canTap && TAPPABLE_CLASS,
@@ -58,7 +61,8 @@ function TableColumn({
     <>
       <span
         className={cn(
-          "min-w-0 self-end px-2.5 py-2 leading-tight font-semibold wrap-break-word",
+          "flex flex-col justify-end px-2.5 py-2.5 leading-tight font-semibold wrap-break-word sm:px-3.5",
+          state === "plain" && "bg-muted",
           isCode && "font-mono text-xs font-normal",
           state !== "done" && isCode && "text-muted-foreground",
         )}
@@ -69,15 +73,23 @@ function TableColumn({
         const cellState = shownState(cell.id, cell.state, taps);
 
         return (
-          <span
-            className={cn(
-              "min-h-10 min-w-0 px-2.5 py-2 leading-tight wrap-break-word tabular-nums",
-              CELL_CLASS[cellState],
-            )}
-            data-state={cellState}
-            key={cell.id}
-          >
-            {cell.text !== null && <Words isCode={isCode} text={cell.text} />}
+          <span className="grid border-t p-1" key={cell.id}>
+            <span
+              className={cn(
+                "min-h-9 rounded-md px-1.5 py-2 leading-tight wrap-break-word tabular-nums sm:px-2.5",
+                (cell.text || cellState === "now") && CELL_CLASS[cellState],
+              )}
+              data-state={cellState}
+            >
+              <Room
+                className="grid-cols-[minmax(min-content,1fr)] *:min-w-auto"
+                others={laterText(cell.id).map((text) => (
+                  <Words isCode={isCode} key={text} text={text} />
+                ))}
+              >
+                {cell.text !== null && <Words isCode={isCode} text={cell.text} />}
+              </Room>
+            </span>
           </span>
         );
       })}
@@ -99,17 +111,30 @@ function TableColumn({
 }
 
 /** A small table, drawn by column so a whole column can be the thing to press. */
-export function TableBlock({ block, taps }: { block: Table; taps: Tappable }) {
+export function TableBlock({
+  block,
+  later,
+  taps,
+}: {
+  block: Table;
+  later: readonly Table[];
+  taps: Tappable;
+}) {
   const { columns, id, isCode, rows, title } = block;
   const canTap = taps.canTap(id);
   const state = shownState(id, block.state, taps);
   const Frame = canTap ? "button" : "div";
+  const laterCells = later.flatMap((table) => table.rows.flat());
+
+  const laterText = (cellId: string) => [
+    ...new Set(laterCells.flatMap((cell) => (cell.id === cellId ? (cell.text ?? []) : []))),
+  ];
 
   return (
     <Frame
       className={cn(
         SURFACE_CLASS,
-        "block w-full overflow-hidden text-start",
+        "block w-full overflow-x-auto overflow-y-hidden text-start",
         isCode || columns.length > ROOMY_COLUMNS ? "text-sm" : "text-base",
         state === "wrong" && WRONG_CLASS,
         state === "done" && "ring-viz-accent ring-[1.5px]",
@@ -122,14 +147,14 @@ export function TableBlock({ block, taps }: { block: Table; taps: Tappable }) {
       {...(canTap && { onClick: () => taps.onTap(id), type: "button" as const })}
     >
       {title && (
-        <span className="block px-4 pt-3 text-sm font-semibold">
+        <span className="bg-muted sticky inset-s-0 block px-2.5 pt-2.5 text-sm font-semibold sm:px-3.5">
           <Words isCode={isCode} text={title} />
         </span>
       )}
       <span
-        className="grid gap-x-1 p-1.5"
+        className="grid"
         style={{
-          gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${columns.length}, minmax(min-content, 1fr))`,
           gridTemplateRows: `repeat(${rows.length + 1}, auto)`,
         }}
       >
@@ -140,6 +165,7 @@ export function TableBlock({ block, taps }: { block: Table; taps: Tappable }) {
             isCode={isCode}
             isFirst={index === 0}
             key={column.id}
+            laterText={laterText}
             taps={taps}
           />
         ))}

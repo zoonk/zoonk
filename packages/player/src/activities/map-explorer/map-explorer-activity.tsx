@@ -33,6 +33,8 @@ type Place = MapExplorerProps["content"]["fields"]["places"][number];
 
 const PIN_SPACING = 40;
 const MAX_MAP_HEIGHT = 440;
+/** On a wide screen a question about the map sits under it, with its answers. */
+const MAX_ASKED_HEIGHT = 300;
 
 const LEGEND_CLASS: Record<string, string> = {
   groupA: "bg-viz-accent-soft",
@@ -86,12 +88,14 @@ function PlaceDetails({ number, place }: { number: number; place: Place }) {
 
 function layoutPins({
   drawing,
+  maxHeight,
   places,
   selectedId,
   visited,
   width,
 }: {
   drawing: BaseMapDrawing;
+  maxHeight: number;
   places: readonly Place[];
   selectedId: string | null;
   visited: readonly string[];
@@ -104,9 +108,9 @@ function layoutPins({
 
   const crop = fitViewport({
     map: drawing,
-    maxAspect: MAX_MAP_HEIGHT / width,
+    maxAspect: maxHeight / width,
     maxZoom: drawing.maxZoom,
-    minAspect: drawing.streets.length > 0 ? MAP_MAX_ASPECT : undefined,
+    minAspect: drawing.streets.length > 0 ? Math.min(MAP_MAX_ASPECT, maxHeight / width) : undefined,
     points: projected.map((item) => item.point),
   });
 
@@ -166,6 +170,7 @@ function MapCanvas({
 
   const { crop, height, pins } = layoutPins({
     drawing,
+    maxHeight: preview ? MAX_ASKED_HEIGHT : MAX_MAP_HEIGHT,
     places: fields.places,
     selectedId,
     visited,

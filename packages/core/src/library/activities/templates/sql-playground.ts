@@ -150,7 +150,7 @@ function sqlIssues(fields: z.output<typeof sqlFields>) {
 export const sqlPlaygroundTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Query small tables with real SQLite in the browser, like filtering countries by continent and population. The learner's result must equal the expected rows (in order when `orderMatters`). Code runs the reference `solution` before publishing and the player runs it too, so its result must equal the expected rows exactly: the same column names, the same values (no rounding the query doesn't do) and, when `orderMatters`, the same order. Fills: the schema and rows (cited or labeled as an example), the question, the expected result and feedback for likely mistakes.",
+    "A query over small tables that grows on the screen, one piece at a time, and really runs (SQLite): the learner picks the missing piece and sees the rows it returns. For writing SQL, even on first use. The brief says who needs what from which table, the lesson's move and the mistake that tempts.",
   expected: (fields) => ({
     columns: fields.expected.columns,
     kind: "rows",
@@ -161,8 +161,9 @@ export const sqlPlaygroundTemplate = defineActivityTemplate({
   id: "sqlPlayground",
   needsData: true,
   presentation: {
-    exercise: "Tables, blank query editor, expected rows and results on Run.",
-    result: "Query feedback and solution.",
+    exercise:
+      "The opening over the tables and the example query, with one button that runs it. Then one screen per step: its `tell`, the tables, the query with one gap, its `ask` and the pieces to press. Then the explanation and `free` over the finished query, to edit and run.",
+    result: "The rows the query returns with that piece in, right or wrong, and the piece's line.",
   },
   verify: (fields) => sqlIssues(fields),
   writtenFields: writtenQuery,

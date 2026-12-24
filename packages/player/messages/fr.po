@@ -283,15 +283,9 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "Impossible d’obtenir un indice. Réessaie dans un instant."
 
 #: src/activities/_sandbox/hint-surface.tsx
-#: src/activities/sketch/reopen-sketch.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Indice"
-
-#: src/activities/_sandbox/hint-surface.tsx
-msgctxt "Uof99R"
-msgid "Show solution"
-msgstr "Voir la solution"
 
 #: src/activities/_sandbox/hint-surface.tsx
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -2911,16 +2905,6 @@ msgctxt "0_RRxd"
 msgid "You’ve allocated the full amount."
 msgstr "Vous avez tout réparti."
 
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "MJ2jZQ"
-msgid "Total"
-msgstr "Total"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "l17CED"
-msgid "Left to allocate"
-msgstr "Reste à répartir"
-
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/steps/typed-answer-step.tsx
 msgctxt "lZZnLn"
@@ -3051,7 +3035,6 @@ msgstr "Deux sources à comparer : {first} et {second}."
 #. Chip over the first screen of a lesson's practice.
 #: src/activities/speak/speak-activity.tsx
 #: src/guide/guide-screen.tsx
-#: src/lesson/steps/activity-step-view.tsx
 msgctxt "m3JTpF"
 msgid "In practice"
 msgstr "En pratique"
@@ -3579,6 +3562,11 @@ msgstr "Idée {current} sur {total}"
 msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Ce que tu vas apprendre dans cette leçon"
+
+#: src/lesson/_components/show-solution.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "Voir la solution"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"

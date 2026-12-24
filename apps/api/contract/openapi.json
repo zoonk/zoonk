@@ -67311,6 +67311,11 @@
                                       "isTarget": {
                                         "type": "boolean"
                                       },
+                                      "miss": {
+                                        "description": "Only on a passage that isn't the target: one short sentence on what it shows instead, for a learner who picks it.",
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
                                       "text": {
                                         "type": "string",
                                         "minLength": 1,
@@ -67438,6 +67443,11 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 40
+                                },
+                                "miss": {
+                                  "description": "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "occurrence": {
                                   "description": "One-based occurrence of this exact text, counting non-overlapping matches. Defaults to the first.",

@@ -65,10 +65,7 @@ type AnswerState<T> = { answerText?: string; complete: boolean; readings?: T; va
 
 type Exploration<T> = AnswerState<T> & { readings: T };
 
-type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string; prompt: string };
-
 type ActivityTemplateHooks<TFields, T> = {
-  cueProblem?: (cues: PracticeCues<TFields>) => string | null;
   controls?: {
     formatReading?: (
       fields: TFields,
@@ -114,6 +111,7 @@ type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
 > = ActivityTemplateHooks<z.output<TFields>, ReadingsFor<TId>> & {
+  /** What each screen of a practice shows and asks, in order, then what follows a press and ends it. */
   presentation: { exercise: string; result: string };
   deferrable?: boolean;
   requiresPractice?: boolean;
@@ -180,7 +178,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
 ) {
   const {
     checksFor,
-    cueProblem,
     controls,
     retry,
     readAnswer,
@@ -241,10 +238,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
         const parsed = parseFields(input);
         return parsed ? controls.submit(parsed, inputs, check) : null;
       },
-    },
-    cueProblem: (cues: PracticeCues<unknown>) => {
-      const parsed = cueProblem && parseFields(cues.fields);
-      return parsed && cueProblem ? cueProblem({ ...cues, fields: parsed }) : null;
     },
     dataInstructions: drawsData?.instructions,
     deferrable: definition.deferrable ?? false,

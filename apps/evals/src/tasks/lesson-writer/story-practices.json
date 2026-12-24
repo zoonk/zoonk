@@ -1,0 +1,345 @@
+[
+  {
+    "expectations": "The first screen draws the balance with the two folders and the shipping, so its opening tells only that. The finished example the brief gives isn't on it, and an opening that tells it points at numbers nobody can see. Each move reads as an answer to press, without its result.",
+    "id": "de-practice-balance-opening",
+    "input": {
+      "chapterTitle": "Gleichungen",
+      "courseTitle": "Algebra von Anfang an",
+      "exams": [],
+      "language": "de",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Einen unbekannten Preis durch Rechnen auf beiden Seiten herausfinden",
+        "description": "Eine einfache Gleichung schrittweise lösen, indem auf beiden Seiten dieselbe Rechnung ausgeführt wird.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Frieda bezahlt für zwei gleich teure Hefte zusammen mit 4 € Versand insgesamt 18 €. Auf der Rechnung fehlt der Einzelpreis: Was kostet ein Heft?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Die beiden Hefte samt Versand kosten genauso viel wie die bezahlten 18 €; das Zeichen = sagt »ist genauso viel wie«. Zeige dazu zunächst die Wortrechnung »Preis beider Hefte + 4 € = 18 €«.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Beim Umrechnen werden links und rechts jeweils 4 € abgezogen: Was passiert dabei mit dem gesuchten Einzelpreis? Optionen: »Er wird kleiner«, »Er bleibt gleich« (richtig), »Er wird größer«; verlockend ist »kleiner«, weil nun kleinere Beträge dastehen.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Auf beiden Seiten 4 € abzuziehen entfernt nur den Versand aus der Rechnung, nicht einen Teil des Heftpreises. Für die beiden Hefte bleiben zusammen 18 € − 4 € = 14 €.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Zwei gleiche Heftpreise ergeben 14 €; durch Halbieren beider Seiten erhältst du 7 € für ein Heft. Gleiche Beträge bleiben gleich, wenn du beide durch dieselbe Zahl ungleich null teilst.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Der Buchstabe x ist ein Platzhalter für den gesuchten Einzelpreis; 2 · x bedeutet zweimal diesen Preis. Friedas Rechnung lässt sich damit als 2 · x + 4 = 18 schreiben.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Welche Rechnung beschreibt nach dem Abziehen des Versands weiterhin denselben Einkauf: »2 · x = 14«, »2 · x = 18« oder »2 · x = 22«? Richtig ist 2 · x = 14; verlockend ist 2 · x = 18, wenn nur links etwas entfernt wird.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "balance",
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Eine Gleichung ist eine Rechnung mit einem Gleichheitszeichen; bei 2 · x + 4 = 18 soll x am Ende allein stehen. Zeige sie als Waage mit zwei gleichen x-Kästchen und vier Einheiten links sowie 18 Einheiten rechts; erkundbar sind auf beiden Seiten −4 und danach das Teilen durch 2.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Löse 2 · x + 4 = 18 schrittweise: »Beide Seiten −4: 2 · x = 14«; danach »Beide Seiten durch 2: x = 7«. Prüfe durch Einsetzen: 2 · 7 + 4 = 18.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Löse mit weniger Hilfe: 2 · x + 2 = 12; gib den Wert von x ein. Richtig ist 5; biete als verlockende Fehlantwort 10 an, wenn nach dem Abziehen der 2 das Halbieren vergessen wird.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "balance",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Zwei gleich teure Ordner kosten mit 6 € Versand insgesamt 22 €; gesucht ist der Preis je Ordner. Zeige als fertiges Beispiel 2 · x + 4 = 18 → 2 · x = 14 → x = 7; lasse bei 2 · x + 6 = 22 erst zwischen beidseitig −6 und +6, dann zwischen beidseitig durch 2 und −2 wählen und abschließend 8 eingeben.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Ohne Waage: Aus 3 · x + 5 = 26 wird durch beidseitiges Abziehen von 5 die Rechnung 3 · x = 21; wie erhältst du jetzt x allein? Optionen: »Beide Seiten durch 3« (richtig), »Beide Seiten minus 3« (verlockend), »Nur links durch 3«.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Durch dieselben passenden Rechenschritte auf beiden Seiten lässt sich ein unbekannter Wert bestimmen, ohne die Gleichheit zu verändern.",
+            "example": "2 · x + 4 = 18 → 2 · x = 14 → x = 7.",
+            "hard": true,
+            "name": "Eine einfache lineare Gleichung lösen",
+            "topic": "Lineare Gleichungen",
+            "useCase": "Aus einem Gesamtpreis mit Versand den Preis eines einzelnen Artikels herausfinden."
+          }
+        ],
+        "title": "Auf beiden Seiten dasselbe tun"
+      }
+    }
+  },
+  {
+    "expectations": "Each case is its own small moment with its own sentence: no two cases say the same one, and no case piles up the conditions they share. Every case and the finished example have the same labels, and each wrong answer's line points at the fact to look at again.",
+    "id": "pt-practice-story-moves",
+    "input": {
+      "chapterTitle": "Reserva de emergência",
+      "courseTitle": "Finanças pessoais",
+      "exams": [],
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Decidir quando usar o dinheiro guardado para imprevistos",
+        "description": "Distinguir gastos que justificam usar a reserva daqueles que precisam de planejamento ou podem esperar.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Valéria ficou sem seu único notebook de trabalho na semana em que vence uma conta anual bem maior que o conserto. Qual desses gastos justifica mexer no dinheiro guardado?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Assim como o dinheiro separado para o aluguel já tem destino, a reserva de emergência não é dinheiro livre: ela protege o básico quando surge um imprevisto.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Perguntar qual gasto justifica a retirada, sem dinheiro disponível no mês: “IPVA de R$ 1.600,00, previsto há meses” ou “Conserto inesperado de R$ 240,00 do único notebook necessário para trabalhar hoje”. Correta: conserto; tentadora: IPVA, pelo valor maior.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O tamanho da conta não define a emergência: o conserto de R$ 240,00 permite continuar trabalhando, mesmo custando menos que o IPVA.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma despesa conhecida pede dinheiro separado com antecedência: o IPVA não vira imprevisto só porque chegou o vencimento.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Mesmo um imprevisto pode esperar se houver uma saída segura: com um notebook emprestado até o pagamento, o conserto não exige retirada imediata.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Se o gasto inesperado cabe no dinheiro do mês sem comprometer o básico, preserve a reserva: pagar o conserto com essa sobra evita uma retirada desnecessária.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Um celular sofreu uma queda, mas continua funcionando normalmente; trocar a tela apenas por aparência consumiria a reserva. Escolher “Trocar agora” ou “Esperar”: correta, esperar; tentadora, trocar porque a queda foi inesperada.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "categorize",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Decidir sobre pedidos independentes de retirada da mesma casa; exemplo resolvido: geladeira parou de repente, reparo indispensável hoje, sem dinheiro no mês → usar. Julgar quatro casos completos: notebook único de trabalho quebrou inesperadamente, reparo de R$ 240,00 necessário hoje, sem dinheiro no mês → usar; mesmas condições, mas há aparelho emprestado até o pagamento → não usar; notebook único quebrou inesperadamente, reparo de R$ 1.200,00 necessário hoje, sem alternativa ou dinheiro no mês → usar; mesmo reparo de R$ 1.200,00, mas há dinheiro do mês suficiente sem afetar o básico → não usar. Botões: “Usar a reserva” e “Não usar a reserva”; os erros tentadores são decidir só pelo preço ou tratar toda quebra como retirada obrigatória.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma janela foi quebrada inesperadamente e a casa ficou sem proteção; o reparo não pode esperar e não cabe no dinheiro do mês. Escolher “Usar a reserva” ou “Preservar a reserva”: correta, usar; tentadora, preservar porque esse dinheiro nunca deveria ser tocado.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Usar a reserva para uma necessidade inesperada que não pode esperar nem ser paga com o dinheiro do mês sem comprometer o básico.",
+            "example": "Um conserto inesperado de R$ 240,00 no único notebook de trabalho pode justificar a retirada; uma troca apenas por aparência, não.",
+            "hard": false,
+            "name": "Decidir quando usar a reserva de emergência",
+            "topic": "Uso da reserva",
+            "useCase": "Avaliar um gasto antes de retirar dinheiro guardado para proteger as necessidades básicas."
+          }
+        ],
+        "title": "O que é uma emergência de verdade"
+      }
+    }
+  },
+  {
+    "expectations": "Each step to press says in words what it does before its math, and the last one is the conclusion. The opening says who worked it out and why it matters, without the kind of mistake. The first faulty step is the one that uses the old price.",
+    "id": "en-practice-steps-in-words",
+    "input": {
+      "chapterTitle": "Percentages",
+      "courseTitle": "Thinking clearly",
+      "exams": [],
+      "language": "en",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Find the wrong step in a price-change calculation",
+        "description": "Find errors in repeated percentage changes by checking which amount each change uses.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Ryan finds an $80 jacket whose price went up 50% before a 50%-off sale. Will the two changes bring its price back to $80?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "A 50% increase adds half of what you started with: half of $80 is $40, so the jacket's raised price is $120.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "What will Ryan pay after the 50%-off sale: $40, $60, or $80? Reveal $60; $80 is tempting because the matching percentages look as though they cancel.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "The sale removes half of the current $120 price, which is $60, leaving $60 to pay. It removes more dollars than the earlier $40 increase added.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Each percentage change uses the amount immediately before it: the jacket's discount starts from $120, not the original $80. When auditing a calculation, check that starting amount first.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Audit a $120 price raised 50%, then cut 50%: 1) $120 + $60 = $180; 2) 0.50 × $180 = $60; 3) $180 − $60 = $120. Reveal step 2's reused original amount: half of $180 is $90, so the corrected final price is $90.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Find the first error for $200 up 50%, then down 50%: 1) $200 + $100 = $300; 2) 0.50 × $300 = $100; 3) $300 − $100 = $200. Answer: step 2; tempt with step 3, whose subtraction is correct but uses the earlier wrong result.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "A rise after a drop also uses the new amount: an $80 price cut 50% becomes $40, so a later 50% rise adds only $20. It finishes at $60, not $80.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "findError",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Audit a membership renewal quote: $160 falls 50%, then rises 50%. Open with the finished example $80 → $40 → $60; then ask for the first faulty step: 1) $160 − $80 = $80; 2) 0.50 × $80 = $80; 3) $80 + $80 = $160. Step 2 wrongly reuses the original amount; correct its result to $40 and the total to $120. Tempt with step 3.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "A $240 fee rises 50%, then falls 50%; you have $200 available. Can you afford it: yes or no? Answer yes, because $240 → $360 → $180; tempt with no from assuming the fee returns to $240.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Find the first incorrect step by checking that each percentage change uses the amount immediately before it.",
+            "example": "After $120 rises to $180, a 50% discount removes $90, not $60.",
+            "hard": true,
+            "name": "Find errors in successive percentage changes",
+            "topic": "Successive percentage changes",
+            "useCase": "Check sale prices, renewal quotes, or other calculations involving several percentage changes."
+          }
+        ],
+        "title": "Up 50 percent, then down 50 percent"
+      }
+    }
+  }
+]
