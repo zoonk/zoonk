@@ -50,7 +50,8 @@ export function listDuties({
   part: { ticks },
   ...kept
 }: Kept & {
-  card: LawCard;
+  /** Null for a course of the company's own, which no law asks anything about. */
+  card: LawCard | null;
   facts: RequirementFacts;
   names: readonly { id: string; name: string }[];
   part: CompanyPart;
@@ -65,7 +66,7 @@ export function listDuties({
     return tick ? { by: by ?? null, how: "ticked", on: tick.on } : null;
   };
 
-  return listAsks(card, facts)
+  return (card ? listAsks(card, facts) : [])
     .filter((ask) => isCompanyAsk(ask))
     .map((ask) => ({ done: toDone(ask), id: ask.id }));
 }

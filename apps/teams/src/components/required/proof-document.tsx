@@ -6,6 +6,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { RecordsTable } from "./records-table";
+import { useMissingGroups } from "./whats-left";
 
 type Training = InspectorFile["trainings"][number];
 
@@ -51,12 +52,11 @@ function Excused({ person: { excused, name } }: { person: Training["missing"][nu
   );
 }
 
-/** Who still has it, and who's away or excused. Nobody is left out of the file by being quiet about them. */
+/** Who still has it, who has only a part of it left, and who's away or excused. Nobody is left out of the file by being quiet about them. */
 function Missing({ missing }: Pick<Training, "missing">) {
   const t = useExtracted();
   const format = useFormatter();
-  const waiting = missing.filter(({ excused }) => !excused);
-  const excused = missing.filter((person) => person.excused);
+  const { excused, left, nothingYet } = useMissingGroups(missing);
 
   if (missing.length === 0) {
     return null;
@@ -64,18 +64,24 @@ function Missing({ missing }: Pick<Training, "missing">) {
 
   return (
     <div className="flex flex-col gap-1 text-sm">
-      {waiting.length > 0 && (
+      {nothingYet.length > 0 && (
         <p>
           <span className="font-medium">
             {t({
               description: "Before the names of people who haven't taken a training.",
               message: "Missing, {count, number}:",
-              values: { count: waiting.length },
+              values: { count: nothingYet.length },
             })}
           </span>{" "}
-          {format.list(waiting.map(({ name }) => name))}
+          {format.list(nothingYet.map(({ name }) => name))}
         </p>
       )}
+      {left.map(({ label, people }) => (
+        <p key={label}>
+          <span className="font-medium">{`${label}:`}</span>{" "}
+          {format.list(people.map(({ name }) => name))}
+        </p>
+      ))}
       {excused.map((person) => (
         <Excused key={person.name} person={person} />
       ))}

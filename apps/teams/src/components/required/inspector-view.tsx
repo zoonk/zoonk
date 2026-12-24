@@ -5,6 +5,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -23,8 +24,38 @@ import { InspectorLinks, ShareProof } from "./inspector-links";
 import { LawIcon } from "./law-icon";
 import { DoneDuties } from "./proof-document";
 import { ProofFilters } from "./proof-filters";
+import { useMissingGroups } from "./whats-left";
 
 type Links = React.ComponentProps<typeof InspectorLinks>["links"];
+
+function MissingRow({
+  company,
+  training: { cardId, id, missing, title },
+}: {
+  company: string;
+  training: InspectorFile["trainings"][number];
+}) {
+  const { left, nothingYet } = useMissingGroups(missing);
+  const t = useExtracted();
+
+  return (
+    <ListRowLink href={getRequirementPath(company, id)}>
+      <ListRowIcon>
+        <LawIcon cardId={cardId} />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+        {left.map(({ label }) => (
+          <ListRowDescription key={label}>{label}</ListRowDescription>
+        ))}
+      </ListRowContent>
+      <ListRowTrailing className="shrink-0">
+        {nothingYet.length > 0 &&
+          t("{count, plural, one {# person} other {# people}}", { count: nothingYet.length })}
+      </ListRowTrailing>
+    </ListRowLink>
+  );
+}
 
 function MissingRows({
   company,
@@ -46,23 +77,9 @@ function MissingRows({
         })}
       </PageSectionTitle>
       <ListGroup>
-        {missing.map((training) => {
-          const people = training.missing.filter(({ excused }) => !excused).length;
-
-          return (
-            <ListRowLink href={getRequirementPath(company, training.id)} key={training.id}>
-              <ListRowIcon>
-                <LawIcon cardId={training.cardId} />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{training.title}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing className="shrink-0">
-                {t("{count, plural, one {# person} other {# people}}", { count: people })}
-              </ListRowTrailing>
-            </ListRowLink>
-          );
-        })}
+        {missing.map((training) => (
+          <MissingRow company={company} key={training.id} training={training} />
+        ))}
       </ListGroup>
     </PageSection>
   );

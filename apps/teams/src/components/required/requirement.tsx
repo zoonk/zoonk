@@ -43,7 +43,7 @@ function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
 
 /** Whoever has something to do, and not only a paper to sign. */
 function listOpen({ missing }: Requirement) {
-  return missing.filter(({ excused, waitsForSheet }) => !excused && !waitsForSheet);
+  return missing.filter(({ excused, left }) => !excused && left !== "sheet");
 }
 
 /** The day most of them share is the soonest one that hasn't passed. */
@@ -143,6 +143,7 @@ function NextStep({ company, required }: Shown) {
         company={company}
         dueOn={getNextDay(required)}
         id={id}
+        isMain
         people={open.map((person) => ({ id: person.id, name: person.name }))}
         title={title}
         today={today}
@@ -160,10 +161,10 @@ function hasNextStep(required: Requirement): boolean {
 
 /** Who's done but for a paper, and who still has it. */
 function OpenPeople({ company, required: { id: trainingId, missing, today } }: Shown) {
-  const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
+  const others = missing.filter(({ left }) => left !== "sheet");
 
-  const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
-    waitsForSheet && workId ? [{ id, name, workId }] : [],
+  const waiting = missing.flatMap(({ id, left, name, workId }) =>
+    left === "sheet" && workId ? [{ id, name, workId }] : [],
   );
 
   return (
@@ -202,7 +203,9 @@ function OwnTraining({ company, required }: Shown) {
   return (
     <>
       {required.isGiven && <PeopleCovered required={required} />}
-      <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
+      {required.takesClass && (
+        <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
+      )}
       <OpenPeople company={company} required={required} />
       {hasNextStep(required) && (
         <BottomBar>
@@ -256,7 +259,7 @@ function Learned({
   required,
   runs,
 }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { askIds, id, isOwnCourse, isReady, taught, untaughtIds } = required;
+  const { askIds, id, isOwnCourse, isReady, takesClass, taught, untaughtIds } = required;
   const isHere = isTaughtHere(required);
   const canChange = runs && isHere && isReady;
 
@@ -271,7 +274,7 @@ function Learned({
         company={company}
         isTaughtHere={isHere}
         lessons={lessons}
-        recordFor={isReady && isHere ? id : undefined}
+        recordFor={takesClass && isHere ? id : undefined}
         untaughtIds={isOwnCourse ? untaughtIds : undefined}
       />
       {!isHere && <NoCourseNote card={card} taught={taught} />}

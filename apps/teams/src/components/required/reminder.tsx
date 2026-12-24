@@ -3,6 +3,7 @@
 import { WriteSheet } from "@/components/people/write-sheet";
 import { useWritten } from "@/components/results/write-to";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ export function Reminder({
   company,
   dueOn,
   id,
+  isMain = false,
   people,
   title,
   today,
@@ -18,6 +20,8 @@ export function Reminder({
   company: string;
   dueOn: Date | null;
   id: string;
+  /** The page's main action, in its bottom bar. */
+  isMain?: boolean;
   people: readonly { id: string; name: string }[];
   title: string;
   today: Date;
@@ -35,7 +39,13 @@ export function Reminder({
 
   return (
     <>
-      <EnterButton onClick={() => setIsOpen(true)}>{label}</EnterButton>
+      {isMain ? (
+        <EnterButton onClick={() => setIsOpen(true)}>{label}</EnterButton>
+      ) : (
+        <Button onClick={() => setIsOpen(true)} variant="outline">
+          {label}
+        </Button>
+      )}
       {isOpen && (
         <WriteSheet
           about={{ id, kind: "training" }}

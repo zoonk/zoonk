@@ -9,11 +9,14 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { AfterRoom } from "./after-room";
 import { type Photo, PhotoField } from "./photo-field";
 import { type Person, type Room, WhoWasThere } from "./who-was-there";
 
 const MAX_PLACE = 120;
 const MAX_TEACHER = 200;
+
+type AfterProps = React.ComponentProps<typeof AfterRoom>;
 
 function TaughtFields({
   onChange,
@@ -80,6 +83,7 @@ export function RecordTaught({
   groups,
   people,
   selfId,
+  title,
   today,
   trainingId,
 }: {
@@ -92,6 +96,8 @@ export function RecordTaught({
   people: readonly Person[];
   /** Whoever is recording, when somebody else has to record theirs. */
   selfId: string | null;
+  /** The course's. */
+  title: string;
   /** The day it is at the company. */
   today: string;
   trainingId: string;
@@ -103,6 +109,7 @@ export function RecordTaught({
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
   const [photo, setPhoto] = useState<Photo | null>(null);
+  const [after, setAfter] = useState<Pick<AfterProps, "left" | "people"> | null>(null);
   const listed = [...people, ...added];
   // Only whoever is on the list now: somebody recorded a moment ago has left it.
   const there = listed.filter(({ id }) => here.has(id));
@@ -123,7 +130,12 @@ export function RecordTaught({
           },
         }),
       {
-        onReady: () => {
+        onReady: ({ left }) => {
+          if (left.length > 0) {
+            setAfter({ left, people: there });
+            return;
+          }
+
           // It's kept, so going back finds nobody to record again.
           setAdded([]);
           setHere(new Set());
@@ -141,6 +153,19 @@ export function RecordTaught({
         },
       },
     );
+
+  if (after) {
+    return (
+      <AfterRoom
+        {...after}
+        back={back}
+        company={company}
+        title={title}
+        today={new Date(today)}
+        trainingId={trainingId}
+      />
+    );
+  }
 
   return (
     <>

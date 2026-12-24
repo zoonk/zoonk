@@ -12,8 +12,10 @@ import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
+import { readWhatsLeft } from "./_utils/read-whats-left";
+import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
-import { listWaitingSheets } from "./_utils/waiting-sheets";
+import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
@@ -30,7 +32,7 @@ const missingSchema = namedSchema.extend({
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
   hasStarted: z.boolean(),
-  waitsForSheet: z.boolean(),
+  left: z.enum(WHATS_LEFT).nullable(),
   workId: uuidSchema().nullable(),
 });
 
@@ -40,6 +42,22 @@ function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | nul
     .map((clause) => clause.years);
 
   return years.length > 0 ? Math.max(...years) : null;
+}
+
+/** What its law says to a company like this one. A course of the company's own has none. */
+function readOfLaw(
+  card: LawCard | null,
+  { facts, today }: { facts: RequirementFacts; today: Date },
+) {
+  return card
+    ? {
+        askIds: listAsks(card, facts).map(({ id }) => id),
+        changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
+        dates: getLawDates(card, facts),
+        keepYears: getKeepYears(card, facts),
+        taught: getWayTaught(card, facts),
+      }
+    : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
 }
 
 /** One thing a law or the company makes its people do: who's missing, and what the company still has to say. */
@@ -89,6 +107,8 @@ export const readRequired = defineTeamsRead({
       }),
     /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
+    /** A class in a room counts for something, so who was there can be recorded. */
+    takesClass: z.boolean(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
     /** The day it is at the company. */
@@ -123,57 +143,50 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named] = await Promise.all([
+    const [coverage, named, left] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
+      readWhatsLeft(db, {
+        now,
+        organizationId: actor.organizationId,
+        trainings: { id: trainingId },
+      }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
-
-    const sheets = new Set(
-      await listWaitingSheets({
-        now,
-        organizationId: actor.organizationId,
-        personIds: missing.map(({ id }) => id),
-        trainingId,
-      }),
-    );
 
     const nameOf = (id: string | null) => named.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
     const open = new Set(points.map(({ key }) => key));
 
     return {
+      ...readOfLaw(card, { facts, today }),
       all,
-      askIds: card ? listAsks(card, facts).map(({ id }) => id) : [],
       cardId: training.cardId,
-      changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
-      dates: card && getLawDates(card, facts),
       done,
-      duties:
-        card && runs
-          ? listDuties({
-              card,
-              coverage: { all, done },
-              facts,
-              hasPolicy: policy !== null,
-              names: named,
-              part,
-            })
-          : [],
+      // They're for whoever runs training.
+      duties: runs
+        ? listDuties({
+            card,
+            coverage: { all, done },
+            facts,
+            hasPolicy: policy !== null,
+            names: named,
+            part,
+          })
+        : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
       isAsked: isAsked(company, training),
       isGiven: assignments.length > 0,
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
-      keepYears: card && getKeepYears(card, facts),
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-        waitsForSheet: person.workId !== null && sheets.has(person.workId),
+        left: (person.workId && left.get(person.workId)) || null,
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
       part: {
@@ -183,7 +196,8 @@ export const readRequired = defineTeamsRead({
         policy,
       },
       selfId: runs ? null : actor.personId,
-      taught: card ? getWayTaught(card, facts) : "here",
+      takesClass:
+        training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
       title: training.title,
       today,
       untaughtIds: card
