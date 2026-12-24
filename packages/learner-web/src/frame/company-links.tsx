@@ -4,8 +4,9 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ITEM_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { useExtracted } from "next-intl";
-import { Suspense, use } from "react";
+import { type ComponentProps, Suspense, use } from "react";
 import { type SiteCompany, useLearnerSite } from "../components/learn/learner-site";
+import { Link } from "../i18n/navigation";
 import { getMenu } from "../lib/menu";
 import { SidebarLink } from "./sidebar-link";
 
@@ -41,6 +42,17 @@ function useDashboardLink() {
   return { icon: <Icon aria-hidden="true" />, label: t("Dashboard") };
 }
 
+/** On its own domain a company has no dashboard, so the link leaves for the zoonk.app one. */
+function DashboardLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
+  return href.startsWith("/") ? (
+    <Link {...props} href={href} />
+  ) : (
+    <a {...props} href={href}>
+      {props.children}
+    </a>
+  );
+}
+
 function TeamSidebarLink({ href: promised }: { href: Promise<string | null> }) {
   const href = use(promised);
   const { icon, label } = useDashboardLink();
@@ -48,10 +60,10 @@ function TeamSidebarLink({ href: promised }: { href: Promise<string | null> }) {
   return (
     href && (
       <SidebarTooltip label={label}>
-        <a className={SIDEBAR_ITEM_CLASS} data-slot="sidebar-item" href={href}>
+        <DashboardLink className={SIDEBAR_ITEM_CLASS} data-slot="sidebar-item" href={href}>
           {icon}
           <span className="min-w-0 flex-1 truncate">{label}</span>
-        </a>
+        </DashboardLink>
       </SidebarTooltip>
     )
   );
@@ -76,7 +88,7 @@ function TeamMenuItem({ href: promised }: { href: Promise<string | null> }) {
 
   return (
     href && (
-      <DropdownMenuItem render={<a href={href} />}>
+      <DropdownMenuItem render={<DashboardLink href={href} />}>
         {icon}
         {label}
       </DropdownMenuItem>

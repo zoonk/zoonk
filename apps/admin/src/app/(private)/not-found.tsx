@@ -1,6 +1,6 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
+import { Link } from "@/components/link";
 import { Button } from "@zoonk/ui/components/button";
-import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -10,7 +10,7 @@ export default function NotFound() {
       </AdminPageHeader>
 
       <AdminPageBody>
-        <Button className="w-max" nativeButton={false} render={<Link href="/" prefetch />}>
+        <Button className="w-max" nativeButton={false} render={<Link href="/" />}>
           Go to Home
         </Button>
       </AdminPageBody>

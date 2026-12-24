@@ -1,6 +1,6 @@
+import { Link } from "@/components/link";
 import { type AdminQueryParams, buildAdminHref } from "@/lib/admin-href";
 import { PagePagination } from "@zoonk/ui/components/pagination";
-import Link from "next/link";
 
 const WORDS = {
   label: "pagination",
@@ -41,7 +41,6 @@ export function AdminPagination({
             },
             path: basePath,
           })}
-          prefetch
         />
       )}
       words={WORDS}

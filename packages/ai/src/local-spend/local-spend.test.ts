@@ -64,7 +64,7 @@ describe("local AI spend", () => {
     await expect(runAtProductionTier(() => tierOf("priority"))).resolves.toBe("priority");
   });
 
-  it("stops a run that doesn't fit what every machine has left this month or today", async () => {
+  it("stops a run that doesn't fit what every machine has left this month, and only warns past a day's amount", async () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
     const today = new Date().toISOString().slice(0, 10);
     const requests: string[] = [];
@@ -75,12 +75,19 @@ describe("local AI spend", () => {
       return Response.json(body);
     });
 
-    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
 
-    // A small run just runs, even past the day's amount.
+    // A small run just runs, without a report.
     await expect(checkLocalBudget({ needUsd: 1 })).resolves.toBeNull();
+    expect(write).not.toHaveBeenCalled();
 
-    await expect(checkLocalBudget({ needUsd: 1.01 })).resolves.toMatch(
+    await expect(checkLocalBudget({ needUsd: 1.01 })).resolves.toBeNull();
+
+    expect(write).toHaveBeenLastCalledWith(
+      expect.stringMatching(/Warning: past \$10\.00 in a day/u),
+    );
+
+    await expect(checkLocalBudget({ needUsd: 90.51 })).resolves.toMatch(
       /Stopped before spending.*pnpm ai:spend/u,
     );
 

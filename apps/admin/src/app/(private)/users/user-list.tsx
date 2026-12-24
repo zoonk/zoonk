@@ -55,23 +55,6 @@ export async function UserList({
   const { page, limit, search } = parseSearchParams(params);
   const sort = parseUserSort(params.sort);
 
-  return <CachedUserList limit={limit} page={page} search={search} sort={sort} />;
-}
-
-/** Normalized values keep each cache key the same across both runtime-prefetch passes. */
-async function CachedUserList({
-  limit,
-  page,
-  search,
-  sort,
-}: {
-  limit: number;
-  page: number;
-  search?: string;
-  sort: UserSort;
-}) {
-  "use cache: private";
-
   const {
     users,
     page: shownPage,

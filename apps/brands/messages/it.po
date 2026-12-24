@@ -6,6 +6,13 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/docs/[[...page]]/page.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Pagina non trovata"
+
 #: src/app/[lang]/layout.tsx
 msgctxt "-l-zqQ"
 msgid "Zoonk for Brands"
@@ -51,12 +58,6 @@ msgstr "Cosa accetta la tua azienda quando ha una pagina su Zoonk: dati delle pe
 msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "Termini per le aziende"
-
-#: src/app/global-not-found.tsx
-#: src/components/not-found-page.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "Pagina non trovata"
 
 #. [price-estimate] An estimated amount on an example bill, such as “About $12”.
 #: src/components/bill-card.tsx

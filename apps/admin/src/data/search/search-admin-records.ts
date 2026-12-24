@@ -1,4 +1,4 @@
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import "server-only";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
 import { prisma } from "@zoonk/db";
@@ -22,7 +22,10 @@ function resultGroup({ href, items, label }: { href: Route; items: SearchItem[];
   };
 }
 
-export const searchAdminRecords = cacheAdminData(async (query: string) => {
+export async function searchAdminRecords(query: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const normalizedTitle = { contains: escapeLike(normalizeString(query)) };
   const params = new URLSearchParams({ search: query });
 
@@ -95,4 +98,4 @@ export const searchAdminRecords = cacheAdminData(async (query: string) => {
       label: "Skills",
     }),
   ];
-});
+}

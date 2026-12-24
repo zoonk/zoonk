@@ -1,13 +1,16 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 export type ItemAnswerStats = { attempts: number; correct: number };
 
 const EMPTY_STATS: ItemAnswerStats = { attempts: 0, correct: 0 };
 
-const cachedGetItemAnswerStats = cacheAdminData(async (itemIdsKey: string) => {
+async function cachedGetItemAnswerStats(itemIdsKey: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const itemIds = itemIdsKey ? itemIdsKey.split(",") : [];
 
   if (itemIds.length === 0) {
@@ -30,7 +33,7 @@ const cachedGetItemAnswerStats = cacheAdminData(async (itemIdsKey: string) => {
       correct: current.correct + (row.isCorrect ? count : 0),
     });
   }, new Map<string, ItemAnswerStats>());
-});
+}
 
 /** Accounts left out of analytics are left out here too. */
 export async function getItemAnswerStats(itemIds: string[]): Promise<Map<string, ItemAnswerStats>> {

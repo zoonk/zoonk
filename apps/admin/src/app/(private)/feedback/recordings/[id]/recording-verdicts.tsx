@@ -1,9 +1,9 @@
 import { AdminSection } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { type DisputedRecording } from "@/data/disputed-recordings/get-disputed-recording";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
-import Link from "next/link";
 import { RECORDING_LABELS, segmentSentence, wordKey } from "../_utils/recording-labels";
 
 type WordMarks = { flagged: ReadonlySet<string>; unscored: ReadonlySet<string> };
@@ -116,7 +116,6 @@ export function RecordingVerdicts({ take }: { take: DisputedRecording }) {
         <Link
           className={buttonVariants({ size: "sm", variant: "outline" })}
           href={`/feedback/recordings/${take.id}?change=1`}
-          prefetch
         >
           <PencilIcon aria-hidden="true" />
           Change label

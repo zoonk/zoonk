@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
 import { type ItemFormat, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
@@ -16,37 +16,38 @@ function skillNameContains(search: string) {
   return { skill: { normalizedName: { contains: escapeLike(normalizeString(search)) } } };
 }
 
-const cachedListItems = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    format?: ItemFormat,
-    language?: string,
-    search?: string,
-  ) => {
-    const where = {
-      format,
-      language,
-      ...(search ? { OR: [...promptContains(search), skillNameContains(search)] } : {}),
-    };
+async function cachedListItems(
+  limit: number,
+  offset: number,
+  format?: ItemFormat,
+  language?: string,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [items, total] = await Promise.all([
-      prisma.item.findMany({
-        include: {
-          examBlueprint: { select: { id: true, name: true } },
-          skill: { select: { id: true, name: true } },
-        },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.item.count({ where }),
-    ]);
+  const where = {
+    format,
+    language,
+    ...(search ? { OR: [...promptContains(search), skillNameContains(search)] } : {}),
+  };
 
-    return { items, total };
-  },
-);
+  const [items, total] = await Promise.all([
+    prisma.item.findMany({
+      include: {
+        examBlueprint: { select: { id: true, name: true } },
+        skill: { select: { id: true, name: true } },
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.item.count({ where }),
+  ]);
+
+  return { items, total };
+}
 
 export type ListedItem = Awaited<ReturnType<typeof listItems>>["items"][number];
 

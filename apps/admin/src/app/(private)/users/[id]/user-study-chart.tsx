@@ -3,6 +3,7 @@ import { AdminSection } from "@/components/admin-section";
 import { listUserActivity } from "@/data/users/list-user-activity";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay } from "@/lib/format";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
@@ -10,9 +11,11 @@ const DAYS = 30;
 
 /** The last 30 days, a bar a day: whether they are studying now, and when they stopped. */
 export async function UserStudyChart({ userId }: { userId: string }) {
-  "use cache: private";
+  const today = getDateInTimeZone({
+    date: await getRequestInstant(),
+    timeZone: await getAdminTimeZone(),
+  });
 
-  const today = getDateInTimeZone({ date: new Date(), timeZone: await getAdminTimeZone() });
   const start = new Date(today.getTime() - (DAYS - 1) * MS_PER_DAY);
   const rows = await listUserActivity(userId, start);
   const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row]));

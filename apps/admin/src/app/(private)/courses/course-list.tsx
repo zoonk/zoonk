@@ -52,21 +52,6 @@ export async function CourseList({
 }) {
   const { page, limit, search } = parseSearchParams(await searchParams);
 
-  return <CachedCourseList limit={limit} page={page} search={search} />;
-}
-
-/** Primitive props make each list state its own cache entry. */
-async function CachedCourseList({
-  limit,
-  page,
-  search,
-}: {
-  limit: number;
-  page: number;
-  search?: string;
-}) {
-  "use cache: private";
-
   const {
     courses,
     page: shownPage,

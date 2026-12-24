@@ -16,7 +16,7 @@ function useStopOpen() {
 
   return (stop: GoalStop): StopOpen | undefined => {
     if (stop.kind === "lesson" && stop.status === "done" && stop.lessonId) {
-      return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true, prefetch: false };
+      return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true };
     }
 
     return canStartStop(stop) ? actions.open(stop) : undefined;
