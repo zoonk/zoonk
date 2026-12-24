@@ -24,8 +24,9 @@ public enum EnterStep: Hashable, Sendable {
   /// Everything beyond the one message a link opens asks for a code.
   case familyLink(String)
   case familyCode(FamilyAddress, sentTo: String?)
-  /// The code is right, and an adult is signed in here: the children may be theirs.
-  case familyAccount(FamilyAddress, code: String)
+  /// The code is right, and an adult is signed in here. The children may be theirs, or `isOther`: the
+  /// school has that adult as somebody else already, so the page opens only without them.
+  case familyAccount(FamilyAddress, code: String, name: String, isOther: Bool)
 }
 
 /// Why somebody isn't in yet, said where they are.
@@ -317,13 +318,13 @@ public final class EnterFlow {
 
   /// The account signed in here is theirs, so the children go to it.
   public func joinAccount() {
-    guard case .familyAccount(let address, let code) = step else { return }
+    guard case .familyAccount(let address, let code, _, _) = step else { return }
     enter(address, code: code, joins: true)
   }
 
   /// Somebody else's account: it leaves this device, and the family gets a session of its own.
   public func notMe() {
-    guard case .familyAccount(let address, let code) = step else { return }
+    guard case .familyAccount(let address, let code, _, _) = step else { return }
     if let current = sessions.current { sessions.signOut(current) }
     enter(address, code: code, joins: false)
   }
@@ -342,10 +343,23 @@ public final class EnterFlow {
 
       return { self.hasJoined = true }
     } refused: { error in
-      guard (error as? SchoolRefusal)?.reason == "adultSignedIn" else { return false }
-      self.go(.familyAccount(address, code: code))
+      guard let refusal = error as? SchoolRefusal,
+        refusal.reason == "adultSignedIn" || refusal.reason == "otherPerson"
+      else {
+        return false
+      }
+
+      self.ask(
+        about: refusal.name ?? self.sessions.current?.who.name ?? "",
+        isOther: refusal.reason == "otherPerson", address, code: code)
       return true
     }
+  }
+
+  /// In place of the last question about them, which its answer led here from.
+  private func ask(about name: String, isOther: Bool, _ address: FamilyAddress, code: String) {
+    let before = path.filter { if case .familyAccount = $0 { false } else { true } }
+    show(before + [.familyAccount(address, code: code, name: name, isOther: isOther)])
   }
 
   /// The children are in the account that was here already, which changes nobody's session.
