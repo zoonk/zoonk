@@ -249,7 +249,7 @@ msgstr "Henüz öğrenci yok"
 #: src/components/roles/use-area-names.ts
 msgctxt "F4uo6q"
 msgid "Logging in"
-msgstr "Oturum açma"
+msgstr "Öğrenci girişi"
 
 #. A page about one class.
 #. The class a student is in.
@@ -642,7 +642,7 @@ msgstr "Sonraki"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Bu hafta takip edilecek öğrenciler"
+msgstr "Bu hafta takip"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -1965,7 +1965,7 @@ msgstr "Büyük ekran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Herkese soru sor"
+msgstr "Sınıfa sor"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -2717,6 +2717,12 @@ msgctxt "xUdpkN"
 msgid "{share} came"
 msgstr "{share} geldi"
 
+#. Somebody asked who missed one subject, in a school that takes attendance once a day.
+#: src/components/ask/use-answer-words.ts
+msgctxt "wDpCvi"
+msgid "This is only counted for the whole day, not by subject"
+msgstr "Bu, derse göre değil, yalnızca tüm gün için sayılır"
+
 #: src/components/ask/use-answer-words.ts
 msgctxt "WguTJx"
 msgid "Nothing to show for that yet"
@@ -3064,11 +3070,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}: son {of, number} haftanın {away, number} haftasında gelmedi"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject}: önce {from}, şimdi {to}"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject} düştü: önce {from}, şimdi {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3471,9 +3477,9 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "Bu sınıf düzeyinin dersleri için müfredat seçin, kursları burada görünsün."
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
-msgstr "Alabileceğiniz veriler"
+msgctxt "_g7YwY"
+msgid "Take your records"
+msgstr "Kayıtlarınızı alın"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
@@ -3555,7 +3561,7 @@ msgstr "Notlar, devamsızlıklar, ödevler ve ailenin okuyabildiği gözlemler."
 #: src/components/data/hold-sheet.tsx
 msgctxt "gIKTju"
 msgid "Don’t delete yet"
-msgstr "Şimdilik silme"
+msgstr "Silinmesini beklet"
 
 #: src/components/data/family-asks.tsx
 msgctxt "sinoJl"
@@ -4761,9 +4767,9 @@ msgid "To pass"
 msgstr "Geçmek için"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
-msgstr "Belirleyici değil"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
+msgstr "Sınıf geçmeyi etkilemez"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -5415,6 +5421,7 @@ msgid "Joined the school"
 msgstr "Okula katıldı"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Okuldan ayrıldı"
@@ -6555,13 +6562,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Teslim edildi, notu bekliyor"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Ayrıldı"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "Sınıftan ayrıldı"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -6783,7 +6787,7 @@ msgstr "Önceki okulundan"
 #: src/components/marks/result-sheet.tsx
 msgctxt "sjBl5S"
 msgid "Don’t count it"
-msgstr "Sayma"
+msgstr "Sayılmasın"
 
 #: src/components/marks/skill-sheet.tsx
 msgctxt "RGUC_e"
@@ -7890,12 +7894,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, one {# daha} other {# daha}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "Öğrenciye göre"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "Bazı öğrenciler için"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8166,7 +8169,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Çıkarıldı"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8449,8 +8452,8 @@ msgid "It’s closed. Why change it?"
 msgstr "Bu kapatıldı. Neden değişsin?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Neye göre sayılıyor"
 
 #. Over a column of school terms.
@@ -8590,8 +8593,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "{name}: bu rol kaldırılsın mı? Rolün açtığı her şeye erişimi hemen sona erer."
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "İlk hâline döndür"
 
 #: src/components/roles/role-screen.tsx
@@ -8731,8 +8734,8 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Dört farklı yönde kaldırılan bir kart. Üstte kalan harf cevaptır: A, B, C ya da D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
 msgstr "Büyük ekran internet ister. Sorularınız istemez."
 
 #: src/components/room/open-board.tsx
@@ -9221,15 +9224,15 @@ msgstr "ödevler, ödev kontrol, teslim, teslim edenler, teslim edilen, değerle
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
-msgstr "notlarım, notum, not, notlar, puan, puanım, sınav sonucu, sonuç, ortalama, karne, kaç aldım, yazılı sonucu"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
+msgstr "notlarım, notum, not, notlar, puan, puanım, sınav sonucu, sonuç, ortalama, karne, yazılı sonucu"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "yardım, yardim, imdat, konuş, konuşmak, konusmak, biri, büyük, öğretmen, ogretmen, öğretmenim, müdür, rehber, rehberlik, psikolog, hemşire, revir, üzgün, üzgünüm, mutsuz, kötüyüm, korku, korkuyorum, korktum, acı, acıyor, canım, canımı, yaralı, yaralandım, yalnız, yalnizim, yalnızım, zorbalık, zorbalik, zorba, dövdü, dövüyor, dövüyorlar, vurdu, vuruyor, vuruyorlar, itti, kavga, küfür, alay, dalga, tehdit, dokundu, dokunuyor, taciz, şiddet, ağlıyorum, ağlamak, sorun, dert, sır, tehlike, güvende değilim, ölmek, ölüm, ölmek istiyorum, intihar, hasta"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "yardım, yardim, imdat, konuş, konuşmak, konusmak, biri, büyük, öğretmen, ogretmen, öğretmenim, müdür, rehber, rehberlik, psikolog, hemşire, revir, üzgün, üzgünüm, mutsuz, kötüyüm, korku, korkuyorum, korktum, endişe, endişeli, acı, acıyor, canım, canımı, yaralı, yaralandım, yalnız, yalnizim, yalnızım, kimse, arkadaşım, arkadaşlarım, dışlıyorlar, zorbalık, zorbalik, zorba, gülüyorlar, gülüyor, alay, dalga, küfür, dövdü, dövüyor, dövüyorlar, vurdu, vuruyor, vuruyorlar, itti, itiyor, itiyorlar, tekme, yumruk, kavga, tehdit, dokundu, dokunuyor, taciz, şiddet, nefret, ağlıyorum, ağlamak, sorun, dert, sır, tehlike, güvende değilim, ölmek, ölüm, ölmek istiyorum, öldürmek, intihar, kesmek, hasta"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9777,10 +9780,11 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "yıllık, son gün {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "bitiş: {day}"
+msgstr "son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -11175,12 +11179,11 @@ msgid "With your teacher"
 msgstr "Öğretmeninle"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "Öğretmeninden"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Öğretmenin yazdı"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11212,6 +11215,11 @@ msgstr "Sınıfın henüz buraya gelmedi"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Tamamlandı"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "Öğretmeninden"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -11467,7 +11475,7 @@ msgstr "Değerlendirirken bakacağınız iyi bir cevap"
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
-msgstr "Sürüm {letter}"
+msgstr "{letter} kitapçığı"
 
 #: src/components/tests/print-test.tsx
 msgctxt "EQQXlX"
@@ -12135,9 +12143,9 @@ msgstr "{taught, number} / {of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
-msgstr "Bu haftayı onayla"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
+msgstr "Bu haftayı planla"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "3fIk1e"
@@ -12250,7 +12258,7 @@ msgstr "Son gün: {day}"
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
-msgstr "{count, plural, one {# değerlendirilecek} other {# değerlendirilecek}}"
+msgstr "{count, plural, one {# bekliyor} other {# bekliyor}}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "syznXi"
@@ -12741,9 +12749,9 @@ msgid "{name}, new"
 msgstr "{name}, yeni"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
-msgstr "Burada bitiriyor"
+msgctxt "lHYcOb"
+msgid "Finish school here"
+msgstr "Okulu burada bitiriyor"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

@@ -21,7 +21,8 @@ export async function understandImport({
   school: SchoolFacts;
 }) {
   const place = findSchoolPlace(school);
-  const existing = await readExistingPeople({ db, grades: listGradeNames(place.stages) });
+  const today = getSchoolDay({ now, timeZone: school.timeZone });
+  const existing = await readExistingPeople({ db, grades: listGradeNames(place.stages), today });
 
   const list = understandList({
     answers: content.answers,
@@ -29,7 +30,7 @@ export async function understandImport({
     existing,
     place,
     sheets: content.sheets,
-    today: getSchoolDay({ now, timeZone: school.timeZone }).toISOString().slice(0, 10),
+    today: today.toISOString().slice(0, 10),
   });
 
   return { existing, list, place };

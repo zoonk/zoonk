@@ -2513,7 +2513,7 @@ msgstr "18 studenti su 24 vanno a scuola a piedi. Che percentuale è?"
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.2KSXxU"
 msgid "Give work"
-msgstr "Assegna un compito"
+msgstr "Assegna compiti"
 
 #. [button] Starts giving a class something to write.
 #: src/demo/school-writing.tsx

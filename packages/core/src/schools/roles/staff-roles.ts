@@ -1,4 +1,3 @@
-import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -6,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { toFullName } from "../keys/key-students";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
 import { type May, holdRoles, liveRole, mustKeepSomeone, mustNotGiveMore } from "./role-rules";
@@ -80,7 +80,7 @@ export async function giveRoleTo(
           data: {
             familyName: who.familyName || null,
             givenName: who.givenName,
-            searchName: normalizeString(`${who.givenName} ${who.familyName}`),
+            searchName: toSchoolSearch(who.givenName, who.familyName),
           },
         });
 

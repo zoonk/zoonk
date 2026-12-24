@@ -1187,7 +1187,7 @@ msgstr "App Store에서 관리하기"
 
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
-msgstr "카메라가 꺼져 있어요. 카메라를 켜거나 우리 반 코드를 써 보세요."
+msgstr "카메라가 꺼져 있어요. 켜거나 우리 반 코드를 쓰세요."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"

@@ -512,7 +512,7 @@ msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Bir sorun oluştu. Birazdan tekrar dene."
+msgstr "Bir sorun oluştu. Birazdan tekrar denemek gerekiyor."
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"
@@ -552,12 +552,12 @@ msgstr "Sayfanın kime ait olduğunu kontrol ediyoruz. Sana e-posta göndereceğ
 #: src/components/claim-client.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "E-postanı kontrol et"
+msgstr "E-postaya kod gönderildi"
 
 #: src/components/claim-client.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
+msgstr "Kod <address>{email}</address> adresine gönderildi."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"

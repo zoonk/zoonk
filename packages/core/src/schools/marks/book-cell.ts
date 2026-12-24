@@ -1,4 +1,5 @@
 import "server-only";
+import { isOpenOnDay } from "../access/school-day";
 import { toDate } from "../day/day-date";
 import { isBySkill } from "../places/passing-rule";
 import { type Scale } from "../places/place-schema";
@@ -70,10 +71,6 @@ export function haveOneScale(
   return isSameScale(findColumnScale(rules, one, kind), findColumnScale(rules, other, kind));
 }
 
-function wasIn(day: Date, { endsOn, startsOn }: Pick<Place, "endsOn" | "startsOn">): boolean {
-  return startsOn <= day && (endsOn === null || day <= endsOn);
-}
-
 /** How much of what a student was given in the term they did, as a mark. */
 function readHomeworkCell({
   column: { classSubjectId, termKey },
@@ -96,7 +93,7 @@ function readHomeworkCell({
         term !== undefined &&
         toDate(term.starts) <= day &&
         day <= toDate(term.ends) &&
-        wasIn(day, place)
+        isOpenOnDay(place, day)
       );
     });
 
@@ -142,7 +139,7 @@ function readCell({
     return toCell({
       hasOthers,
       isAsked: says !== null,
-      isOwed: wasIn(toDayHere(createdAt), place),
+      isOwed: isOpenOnDay(place, toDayHere(createdAt)),
       mark,
       says: says?.is === "in" ? says : null,
       scale,
@@ -150,7 +147,7 @@ function readCell({
   }
 
   const askedOn = toDayHere((assignment ?? { createdAt }).createdAt);
-  const isOwed = (says !== null || assignment === null) && wasIn(askedOn, place);
+  const isOwed = (says !== null || assignment === null) && isOpenOnDay(place, askedOn);
   return toCell({ hasOthers, isAsked: assignment !== null, isOwed, mark, says, scale });
 }
 

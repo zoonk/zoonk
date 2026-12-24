@@ -1,6 +1,8 @@
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolReach } from "../access/reach";
+import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { toDay } from "./day-date";
 import { getFullName } from "./shown-name";
 
@@ -17,28 +19,39 @@ export async function listNewcomers({
   classIds,
   now,
   reach,
+  schools,
 }: {
   classIds: string[];
   now: Date;
   reach: SchoolReach;
+  schools: readonly SchoolFacts[];
 }) {
   if (classIds.length === 0) {
     return [];
   }
 
-  const enrollments = await reach.enrollment.findMany({
+  const joining = await reach.enrollment.findMany({
     include: { person: true, schoolClass: true },
     orderBy: { startsOn: "asc" },
     where: {
       besideId: null,
       classId: { in: classIds },
-      endsOn: null,
       startsOn: {
         gte: new Date(now.getTime() - DAYS_AFTER * MS_PER_DAY),
         lte: new Date(now.getTime() + DAYS_BEFORE * MS_PER_DAY),
       },
     },
   });
+
+  const dayOf = new Map(
+    schools.map(({ id, timeZone }) => [id, getSchoolDay({ now, timeZone }).getTime()]),
+  );
+
+  // One who only comes for some weeks is new too. One who already went on, or never came, isn't.
+  const enrollments = joining.filter(
+    ({ endsOn, schoolId, startsOn }) =>
+      endsOn === null || endsOn.getTime() >= Math.max(startsOn.getTime(), dayOf.get(schoolId) ?? 0),
+  );
 
   if (enrollments.length === 0) {
     return [];

@@ -38,6 +38,7 @@ const ATTENDANCE_OF = {
   classIds: [],
   from: "2026-09-01",
   gradeKeys: [],
+  subjectKeys: [],
   to: "2026-12-01",
 };
 

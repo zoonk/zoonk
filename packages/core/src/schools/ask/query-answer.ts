@@ -41,6 +41,8 @@ const answerSchema = z.object({
     .object({ period: periodSchema.nullable(), term: z.string().nullable() })
     .nullable(),
   is: z.literal("answer"),
+  /** It was asked of a subject and is only known for the whole day, so there are no parts. */
+  notBySubject: z.boolean(),
   parts: z.array(partSchema),
   period: periodSchema.nullable(),
   /** The part it asked for, when there is one and it's nobody's in particular. */
@@ -111,6 +113,7 @@ export type Counted = Pick<NumbersAnswer, "parts" | "pointKey" | "unit"> & {
   by?: SchoolQuery["by"];
   change?: Change | null;
   comparedWith?: Period | null;
+  notBySubject?: boolean;
   period?: Period | null;
   termKey?: string | null;
 };

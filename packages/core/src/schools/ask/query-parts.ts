@@ -1,6 +1,6 @@
 import { FEWEST_STUDENTS } from "../results/see-results";
 import { type AnswerPart, type QueryContext } from "./query-answer";
-import { getMove } from "./read-change";
+import { getMove, roundShare } from "./read-change";
 import { type SchoolQuery } from "./school-query";
 
 /** A handful of students have no number: it would be a child's. */
@@ -34,7 +34,7 @@ export function findPoint({
   const scored = parts
     .flatMap((part) => {
       const score = toScore(part);
-      return score === null ? [] : [{ key: part.key, score }];
+      return score === null ? [] : [{ key: part.key, score: roundShare(score) }];
     })
     .toSorted((a, b) => b.score - a.score);
 

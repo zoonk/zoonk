@@ -4009,7 +4009,7 @@ msgstr "Solo una suposición, no cuenta"
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "Escribe tu respuesta"
+msgstr "Escribir la respuesta"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

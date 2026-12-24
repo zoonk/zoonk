@@ -159,7 +159,7 @@ msgstr "クラス"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
 msgid "Class record"
-msgstr "クラスの記録"
+msgstr "授業記録"
 
 #. [option] Every subject a teacher teaches in a class.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
@@ -1241,7 +1241,7 @@ msgstr "校長の朝の画面。電話が必要な家庭が先に、待ってい
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "始業のチャイムの前に、<em>することがわかる。</em>"
+msgstr "待っている人が、<em>始業前にわかる。</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -2717,6 +2717,12 @@ msgctxt "xUdpkN"
 msgid "{share} came"
 msgstr "{share}が出席"
 
+#. Somebody asked who missed one subject, in a school that takes attendance once a day.
+#: src/components/ask/use-answer-words.ts
+msgctxt "wDpCvi"
+msgid "This is only counted for the whole day, not by subject"
+msgstr "これは1日単位でのみ集計され、科目ごとには集計されません"
+
 #: src/components/ask/use-answer-words.ts
 msgctxt "WguTJx"
 msgid "Nothing to show for that yet"
@@ -3064,11 +3070,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}：最近{of, number}回のうち{away, number}回欠席"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject}：{from}〜{to}"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject}：{from}から{to}に低下"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3471,8 +3477,8 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "この学年の科目にカリキュラムを選ぶと、ここにコースが表示されます。"
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
+msgctxt "_g7YwY"
+msgid "Take your records"
 msgstr "データの持ち出し"
 
 #: src/components/data/data-view.tsx
@@ -4374,7 +4380,7 @@ msgstr "写真かファイルを送る"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "学校に返信する"
+msgstr "学校に返事をする"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -4629,7 +4635,7 @@ msgstr "{mark}以下"
 #: src/components/marks/mark-cell.tsx
 msgctxt "fwHwmL"
 msgid "Doesn’t count"
-msgstr "成績に入れない"
+msgstr "対象外"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "W-AUZb"
@@ -4761,8 +4767,8 @@ msgid "To pass"
 msgstr "合格ライン"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
 msgstr "進級には関係しない"
 
 #. The smallest number a mark can be.
@@ -5415,9 +5421,10 @@ msgid "Joined the school"
 msgstr "学校に参加"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "学校を離れた"
+msgstr "学校を離れました"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6555,13 +6562,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "提出済み・未採点"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "在籍なし"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "クラスを離れました"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -7890,12 +7894,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {+#}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "一人ひとりに合わせる"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "一部の生徒向け"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8166,7 +8169,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "外しました"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8449,8 +8452,8 @@ msgid "It’s closed. Why change it?"
 msgstr "もう締められています。変更する理由は？"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "集計の方法"
 
 #. Over a column of school terms.
@@ -8590,8 +8593,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "{name}さんからこの役割を外しますか？この役割で見られたものは、すぐに見られなくなります。"
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "最初の設定に戻す"
 
 #: src/components/roles/role-screen.tsx
@@ -8731,8 +8734,8 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "カードは4つの向きで持てます。上に来た文字が答えです：A、B、C、D。"
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
 msgstr "大きな画面にはインターネットが必要です。質問だけなら、なくても使えます。"
 
 #: src/components/room/open-board.tsx
@@ -9221,15 +9224,15 @@ msgstr "宿題, 提出物, 提出, 未提出, 出してない, 宿題チェッ�
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
-msgstr "成績, せいせき, 点, 点数, てんすう, 何点, テスト, テスト結果, けっか, 通知表, できた"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
+msgstr "成績, せいせき, 点, 点数, てんすう, 何点, テスト, テスト結果, けっか, 通知表"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "助けて, たすけて, 助け, 話, 話したい, はなしたい, 相談, そうだん, だれか, 誰か, 大人, 先生, せんせい, カウンセラー, 悲しい, かなしい, こわい, 怖い, 不安, つらい, 辛い, しんどい, 苦しい, くるしい, さみしい, さびしい, 寂しい, ひとり, 一人, ひとりぼっち, いじめ, 仲間はずれ, 仲間外れ, 無視, むし, 悪口, わるぐち, からかわれた, たたかれた, 叩かれた, なぐられた, 殴られた, けられた, 痛い, いたい, けが, さわられた, 触られた, 泣いた, ないた, 泣きたい, 問題, 困った, こまった, 嫌, いや, ひみつ, 秘密, 死にたい, しにたい, 死, 消えたい, 自殺, 危ない, あぶない, 虐待, 行きたくない, 帰りたくない"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "助けて, たすけて, 助け, 話, 話したい, はなしたい, 相談, そうだん, だれか, 誰か, 大人, 先生, せんせい, カウンセラー, 悲しい, かなしい, こわい, 怖い, 不安, つらい, 辛い, しんどい, 苦しい, くるしい, さみしい, さびしい, 寂しい, ひとり, 一人, ひとりぼっち, いじめ, 仲間はずれ, 仲間外れ, 無視, むし, 悪口, わるぐち, からかわれた, たたかれた, 叩かれた, なぐられた, 殴られた, けられた, 痛い, いたい, けが, さわられた, 触られた, 泣いた, ないた, 泣きたい, 問題, 困った, こまった, 嫌, いや, ひみつ, 秘密, 死にたい, しにたい, 死, 消えたい, 自殺, 危ない, あぶない, 虐待, 行きたくない, 帰りたくない, 笑われた, わらわれた, 笑う, わらう, 友だち, 友達, ともだち"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9777,6 +9780,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "年額（{day}まで）"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -10922,7 +10926,7 @@ msgstr "最低料金は年{bill}です。"
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "生徒{count}人以上なら、「学校とレッスン」の料金が3分の2になります。"
+msgstr "生徒{count}人以上なら、「学校とレッスン」が約33%引きになります。"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -10964,7 +10968,7 @@ msgstr "無料"
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr "出席、成績、通知表、クラスの記録"
+msgstr "出席、成績、通知表、授業記録"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
@@ -11142,13 +11146,13 @@ msgstr "書類の記入？<em>もう済んでいます。</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "出席、教えた内容、成績が、学校に提出するクラスの記録に入ります。印刷して署名するだけです。"
+msgstr "出席、教えた内容、成績が、学校に提出する授業記録に入ります。印刷して署名するだけです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr "記入済みで、すぐに印刷できる1か月分のクラスの記録。"
+msgstr "記入済みで、すぐに印刷できる1か月分の授業記録。"
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
@@ -11175,12 +11179,11 @@ msgid "With your teacher"
 msgstr "先生といっしょに"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "先生から"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "先生からのひとこと"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11212,6 +11215,11 @@ msgstr "クラスはまだここまで進んでいません"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "完了"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "先生から"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12003,7 +12011,7 @@ msgstr "出席がまだのクラスはありません"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, other {人が出席（出席をとった#クラス）}}"
+msgstr "{count, plural, other {出席（出席をとった#クラスの合計）}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
@@ -12135,8 +12143,8 @@ msgstr "{taught, number}/{of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
 msgstr "この週の計画を使う"
 
 #: src/components/work/add-work-file.tsx
@@ -12741,8 +12749,8 @@ msgid "{name}, new"
 msgstr "{name}（新規）"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
+msgctxt "lHYcOb"
+msgid "Finish school here"
 msgstr "ここで卒業"
 
 #: src/components/year/next-year.tsx
