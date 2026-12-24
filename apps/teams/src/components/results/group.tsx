@@ -4,7 +4,7 @@ import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { GroupGivenMenu } from "@/components/given/group-given-menu";
 import { FirstPeople } from "@/components/people/group-menu";
-import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
+import { getTrainingPath } from "@/lib/lead-paths";
 import { getPathPath } from "@/lib/month-paths";
 import { type seeGroup } from "@zoonk/core/teams/giving/see-group";
 import {
@@ -13,16 +13,15 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { PersonLink } from "./person-link";
 
 type SeenGroup = z.output<typeof seeGroup.output>;
 type Given = SeenGroup["given"][number];
@@ -202,14 +201,7 @@ export function Group({
           </PageSectionTitle>
           <ListGroup>
             {leads.map((person) => (
-              <ListRowLink href={getPersonPath(company, person.id)} key={person.id}>
-                <ListRowLeading>
-                  <PersonAvatar person={person} />
-                </ListRowLeading>
-                <ListRowContent>
-                  <ListRowTitle>{person.name}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
+              <PersonLink company={company} key={person.id} person={person} />
             ))}
           </ListGroup>
         </PageSection>

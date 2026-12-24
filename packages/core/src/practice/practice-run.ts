@@ -27,6 +27,16 @@ export type PracticeRun = TeamsRow<"PracticeRun">;
 export const SILENCE = "silence";
 export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);
 
+/** One line of a run, as any page may show it. */
+export const shownLineSchema = z.object({
+  isDropped: z.boolean(),
+  position: z.int(),
+  /** Sent again with this, a line that never got its answer gets it. */
+  requestId: z.string().nullable(),
+  side: z.enum(["person", "other"]),
+  words: z.string(),
+});
+
 /** A lesson of theirs about something the practice showed they missed. */
 export const lessonBehindSchema = z.object({
   givenId: uuidSchema(),

@@ -1,13 +1,6 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
-import { CalendarOffIcon, EllipsisIcon } from "lucide-react";
+import { MoreMenu } from "@/components/more-menu";
 import { useExtracted } from "next-intl";
 import { type AwayPerson, useAway } from "./away-sheet";
 
@@ -18,31 +11,17 @@ export function LedPersonMenu({ company, person }: { company: string; person: Aw
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description: "Names a menu about one person of a company.",
-                message: "More about {name}",
-                values: { name: person.name },
-              })}
-              busy={away.pending}
-              edge="end"
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuItem onClick={away.press}>
-            <CalendarOffIcon aria-hidden="true" />
-            {away.label}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu
+        busy={away.pending}
+        className="w-64"
+        label={t({
+          description: "Names a menu about one person of a company.",
+          message: "More about {name}",
+          values: { name: person.name },
+        })}
+      >
+        {away.item}
+      </MoreMenu>
       {away.sheet}
     </>
   );

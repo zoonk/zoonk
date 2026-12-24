@@ -4,15 +4,12 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getGivenPath } from "@/lib/learn-paths";
 import { getSituationPagePath } from "@/lib/practice-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { useState, useTransition } from "react";
 import { endAction, endCallAction, reviewAction } from "./practice-actions";
 import { PracticeCall } from "./practice-call";
 import { PracticeChat } from "./practice-chat";
 import { PracticeEndScreen } from "./practice-end";
 import { PracticeHelp } from "./practice-help";
-import { usePracticeAction } from "./use-practice-action";
-
-type Review = NonNullable<SeenPractice["end"]>["review"];
+import { usePracticeEnd } from "./use-practice-end";
 
 /** One practice, from its first line to how it ended. The press that ends it also asks for the moment. */
 export function PracticeScreen({
@@ -24,9 +21,11 @@ export function PracticeScreen({
   practice: SeenPractice;
   runId: string;
 }) {
-  const [review, setReview] = useState<Review>(null);
-  const [isReviewing, startReview] = useTransition();
-  const ending = usePracticeAction();
+  const { askForReview, end, ended, isEnding, isReviewing } = usePracticeEnd({
+    askEnd: () => endAction({ company, runId }),
+    askReview: () => reviewAction({ company, runId }),
+    practice,
+  });
 
   // Whoever tries a page they're writing goes back to it.
   // Part of a course, it goes on there: the lessons about what they missed are next.
@@ -37,30 +36,6 @@ export function PracticeScreen({
   const exitHref = practice.tryOf
     ? getSituationPagePath({ company, situationId: practice.tryOf })
     : practiceHref;
-
-  function askForReview() {
-    setReview(null);
-
-    startReview(async () => {
-      const answer = await reviewAction({ company, runId }).catch(() => null);
-
-      if (answer && "review" in answer) {
-        setReview(answer.review);
-      }
-    });
-  }
-
-  function end() {
-    ending.run(async () => {
-      const failed = await endAction({ company, runId });
-
-      if (!failed) {
-        askForReview();
-      }
-
-      return failed;
-    });
-  }
 
   async function saveCall(lastSaid: string) {
     const failed = await endCallAction({ company, lastSaid, runId }).catch(() => true);
@@ -77,7 +52,7 @@ export function PracticeScreen({
     return <PracticeHelp exitHref={exitHref} help={practice.help} />;
   }
 
-  if (!practice.end && practice.channel === "phone") {
+  if (!ended && practice.channel === "phone") {
     return (
       <PracticeCall
         company={company}
@@ -89,12 +64,12 @@ export function PracticeScreen({
     );
   }
 
-  if (!practice.end) {
+  if (!ended) {
     return (
       <PracticeChat
         company={company}
         exitHref={exitHref}
-        isEnding={ending.isBusy}
+        isEnding={isEnding}
         onEnd={end}
         practice={practice}
         runId={runId}
@@ -105,7 +80,7 @@ export function PracticeScreen({
   return (
     <PracticeEndScreen
       company={company}
-      end={{ ...practice.end, review: review ?? practice.end.review }}
+      end={ended}
       exitHref={exitHref}
       isReviewing={isReviewing}
       onReview={askForReview}

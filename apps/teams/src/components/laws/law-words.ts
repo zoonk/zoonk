@@ -1,7 +1,7 @@
+import { useWorkWords } from "@/components/company/work-words";
 import { type LawPlace } from "@/lib/laws";
 import {
   type CompanyFact,
-  type KindOfWork,
   type RequirementCondition,
   type RequirementPlace,
   type RequirementRole,
@@ -92,45 +92,6 @@ function useRoleNames(): Record<RequirementRole, string> {
   };
 }
 
-/** What a company does, as it says it about itself and as a law's line names it, on its own or after others. */
-function useWorkNames(place: "alone" | "inside" = "alone"): Record<KindOfWork, string> {
-  const t = useExtracted();
-
-  return {
-    callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
-    construction: t("{place, select, inside {construction} other {Construction}}", { place }),
-    consumerFinance: t(
-      "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}",
-      { place },
-    ),
-    foodService: t(
-      "{place, select, inside {making or serving food} other {Making or serving food}}",
-      { place },
-    ),
-    forklifts: t("{place, select, inside {forklifts} other {Forklifts}}", { place }),
-    healthCare: t("{place, select, inside {health care} other {Health care}}", { place }),
-    heights: t(
-      "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}",
-      { place },
-    ),
-    machines: t("{place, select, inside {machines} other {Machines}}", { place }),
-    office: t("{place, select, inside {an office} other {An office}}", { place }),
-    protectiveEquipment: t(
-      "{place, select, inside {protective equipment} other {Protective equipment}}",
-      { place },
-    ),
-    restaurantOrBar: t(
-      "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}",
-      { place },
-    ),
-    retail: t("{place, select, inside {shops} other {Shops}}", { place }),
-    selfServiceStore: t(
-      "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}",
-      { place },
-    ),
-  };
-}
-
 function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
@@ -172,8 +133,8 @@ export function useConditionWords(): (condition: RequirementCondition) => string
   const nameOf = useLawPlaceName();
   const companies = useCompanyNames();
   const roles = useRoleNames();
-  const work = useWorkNames();
-  const later = useWorkNames("inside");
+  const work = useWorkWords();
+  const later = useWorkWords("inside");
 
   return ({ company, people, places, roles: only, work: kinds }) =>
     [

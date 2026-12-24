@@ -2,6 +2,7 @@
 
 import { FactSheet } from "@/components/company/fact-sheet";
 import { Day, useDayWords } from "@/components/given/day";
+import { MoreMenu } from "@/components/more-menu";
 import { useAway } from "@/components/people/away-sheet";
 import { AwayUntil } from "@/components/results/person";
 import { useChange } from "@/components/use-change";
@@ -17,17 +18,11 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { CalendarOffIcon, EllipsisIcon, UndoIcon, UserMinusIcon } from "lucide-react";
+import { UndoIcon, UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type Requirement } from "./part-words";
@@ -128,51 +123,37 @@ function PersonMenu({ company, person, today }: { company: string; person: Perso
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description: "Names a menu about one person of a company.",
-                message: "More about {name}",
-                values: { name },
-              })}
-              busy={pending || away.pending}
-              edge="end"
-              size="icon-sm"
-              variant="ghost"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuItem onClick={away.press}>
-            <CalendarOffIcon aria-hidden="true" />
-            {away.label}
+      <MoreMenu
+        busy={pending || away.pending}
+        className="w-56"
+        label={t({
+          description: "Names a menu about one person of a company.",
+          message: "More about {name}",
+          values: { name },
+        })}
+        row
+      >
+        {away.item}
+        {workId && excused && !isAway && (
+          <DropdownMenuItem onClick={() => excuse(null, null)}>
+            <UndoIcon aria-hidden="true" />
+            {t({
+              description: "Menu item: somebody excused from a training has to take it after all.",
+              message: "Not excused anymore",
+            })}
           </DropdownMenuItem>
-          {workId && excused && !isAway && (
-            <DropdownMenuItem onClick={() => excuse(null, null)}>
-              <UndoIcon aria-hidden="true" />
-              {t({
-                description:
-                  "Menu item: somebody excused from a training has to take it after all.",
-                message: "Not excused anymore",
-              })}
-            </DropdownMenuItem>
-          )}
-          {workId && !excused && (
-            <DropdownMenuItem onClick={() => setIsOpen(true)}>
-              <UserMinusIcon aria-hidden="true" />
-              {t({
-                description:
-                  "Menu item: somebody doesn't need this training until a day, such as since they took it elsewhere.",
-                message: "Excuse from this one",
-              })}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        )}
+        {workId && !excused && (
+          <DropdownMenuItem onClick={() => setIsOpen(true)}>
+            <UserMinusIcon aria-hidden="true" />
+            {t({
+              description:
+                "Menu item: somebody doesn't need this training until a day, such as since they took it elsewhere.",
+              message: "Excuse from this one",
+            })}
+          </DropdownMenuItem>
+        )}
+      </MoreMenu>
       {away.sheet}
       {isOpen && (
         <ExcuseSheet

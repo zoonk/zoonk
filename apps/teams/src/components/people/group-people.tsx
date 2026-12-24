@@ -3,11 +3,11 @@
 import { useChange } from "@/components/use-change";
 import { changeGroupPeopleAction, findGroupPeopleAction } from "@/lib/actions/company-actions";
 import { ROW_FOLD_CLASS } from "@zoonk/learn/_components/list-group";
-import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PeopleChecks } from "./people-checks";
+import { PeopleInput } from "./people-input";
 import { SaveSheet } from "./save-sheet";
 import { SearchFailed } from "./search-failed";
 import { useFoundPeople } from "./use-found-people";
@@ -68,13 +68,7 @@ export function GroupPeople({
         values: { team: name },
       })}
     >
-      <Input
-        aria-label={t("Search people")}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t("Search people")}
-        type="search"
-        value={search}
-      />
+      <PeopleInput onSearch={setSearch} value={search} />
       <div
         aria-busy={found === null && failures === 0}
         className={cn(ROW_FOLD_CLASS, "sm:h-80 sm:overflow-y-auto")}

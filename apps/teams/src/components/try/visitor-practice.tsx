@@ -4,6 +4,7 @@ import { PracticeChat } from "@/components/practice/practice-chat";
 import { PracticeHelp } from "@/components/practice/practice-help";
 import { PracticeResult } from "@/components/practice/practice-result";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
+import { usePracticeEnd } from "@/components/practice/use-practice-end";
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { NEED_PARAM, START_PATH } from "@/lib/site-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
@@ -11,11 +12,8 @@ import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import { GiveToCompany } from "./give-it";
 import { endTryAction, goBackTryAction, reviewTryAction } from "./try-actions";
-
-type Review = NonNullable<SeenPractice["end"]>["review"];
 
 /** One chat somebody tries before an account: the same one a company's people have, and then the way to them. */
 export function VisitorPractice({
@@ -36,43 +34,25 @@ export function VisitorPractice({
   runId: string;
 }) {
   const t = useExtracted();
-  const [review, setReview] = useState<Review>(null);
-  const [isReviewing, startReview] = useTransition();
-  const ending = usePracticeAction();
+
+  const { askForReview, end, ended, isEnding, isReviewing } = usePracticeEnd({
+    askEnd: () => endTryAction(runId),
+    askReview: () => reviewTryAction(runId),
+    practice,
+  });
+
   const back = usePracticeAction();
-
-  function askForReview() {
-    startReview(async () => {
-      const answer = await reviewTryAction(runId).catch(() => null);
-
-      if (answer && "review" in answer) {
-        setReview(answer.review);
-      }
-    });
-  }
-
-  function end() {
-    ending.run(async () => {
-      const failed = await endTryAction(runId);
-
-      if (!failed) {
-        askForReview();
-      }
-
-      return failed;
-    });
-  }
 
   if (practice.help) {
     return <PracticeHelp exitHref={START_PATH} help={practice.help} />;
   }
 
-  if (!practice.end) {
+  if (!ended) {
     return (
       <PracticeChat
         company={place}
         exitHref={START_PATH}
-        isEnding={ending.isBusy}
+        isEnding={isEnding}
         onEnd={end}
         practice={practice}
         runId={runId}
@@ -80,8 +60,7 @@ export function VisitorPractice({
     );
   }
 
-  const seen = { ...practice.end, review: review ?? practice.end.review };
-  const moment = seen.how === "agreed" ? undefined : seen.review?.moment;
+  const moment = ended.how === "agreed" ? undefined : ended.review?.moment;
 
   return (
     <TaskFrame
@@ -113,7 +92,7 @@ export function VisitorPractice({
       headerTitle={practice.title}
     >
       <PracticeResult
-        end={seen}
+        end={ended}
         isReviewing={isReviewing}
         note={t({
           description:

@@ -4,7 +4,6 @@ import { useChange } from "@/components/use-change";
 import { setCourseMarkAction, writeCourseTestAction } from "@/lib/actions/training-actions";
 import { getLessonEditPath } from "@/lib/training-paths";
 import {
-  ListRowButton,
   ListRowContent,
   ListRowLeading,
   ListRowLinkWithAction,
@@ -12,28 +11,24 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { Spinner } from "@zoonk/ui/components/spinner";
-import { CircleAlertIcon, ListChecksIcon, PlusIcon, SettingsIcon } from "lucide-react";
+import { ListChecksIcon, SettingsIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type SeenTraining } from "./course-draft";
+import { AddPartRow, PartMark, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
-
-type Test = NonNullable<SeenTraining["test"]>;
 
 const MARKS = [50, 60, 70, 80, 90, 100] as const;
 
@@ -145,48 +140,15 @@ function TestSheet({
           </div>
         </DrawerContent>
         {test && (
-          <DrawerFooter>
-            <Button
-              busy={setting.pending}
-              className="flex-1"
-              disabled={writing.pending}
-              onClick={() => setMark(null, onClose)}
-              size="lg"
-              variant="ghost"
-            >
-              {t({
-                description: "A button. Takes a part out of a course.",
-                message: "Take it out",
-              })}
-            </Button>
-          </DrawerFooter>
+          <TakeOutFooter
+            busy={setting.pending}
+            disabled={writing.pending}
+            onClick={() => setMark(null, onClose)}
+            variant="ghost"
+          />
         )}
       </DrawerPopup>
     </Drawer>
-  );
-}
-
-/** Whether somebody read it counts until people are asked it. After that a check would say they passed. */
-function TestMark({ isAsked, test: { isRead, writing } }: { isAsked: boolean; test: Test }) {
-  const t = useExtracted();
-
-  if (writing === "writing" || writing === "notStarted") {
-    return <Spinner aria-label={t("Getting ready…")} />;
-  }
-
-  if (writing === "failed") {
-    return (
-      <CircleAlertIcon aria-label={t("Couldn’t be written")} className="text-warning size-4" />
-    );
-  }
-
-  return isRead && !isAsked ? (
-    <StatusMark
-      label={t({ description: "Somebody opened this lesson.", message: "Read" })}
-      status="done"
-    />
-  ) : (
-    <ListChecksIcon aria-hidden="true" className="text-muted-foreground size-4" />
   );
 }
 
@@ -233,7 +195,13 @@ export function CourseTest({
           href={getLessonEditPath({ company, lessonId: test.id, trainingId })}
         >
           <ListRowLeading>
-            <TestMark isAsked={state === "ready" && test.isPlaced} test={test} />
+            {/* Whether somebody read it counts until people are asked it. After that a check would say they passed. */}
+            <PartMark
+              isRead={test.isRead && !(state === "ready" && test.isPlaced)}
+              writing={test.writing === "notStarted" ? "writing" : test.writing}
+            >
+              <ListChecksIcon aria-hidden="true" className="text-muted-foreground size-4" />
+            </PartMark>
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{test.title}</ListRowTitle>
@@ -241,19 +209,13 @@ export function CourseTest({
           {status && <ListRowTrailing>{status}</ListRowTrailing>}
         </ListRowLinkWithAction>
       ) : (
-        <ListRowButton chevron={false} onClick={() => setIsOpen(true)}>
-          <ListRowLeading>
-            <PlusIcon aria-hidden="true" className="text-muted-foreground size-4" />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({
-                description: "Title of a sheet that adds a test to the end of a company's course.",
-                message: "End with a test",
-              })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
+        <AddPartRow
+          onClick={() => setIsOpen(true)}
+          title={t({
+            description: "Title of a sheet that adds a test to the end of a company's course.",
+            message: "End with a test",
+          })}
+        />
       )}
       {test && !isWritten && test.writing !== "failed" && (
         <RefreshUntilReady again={t("Check again")} />

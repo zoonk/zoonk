@@ -1,4 +1,4 @@
-import { getPersonPath, getProgressPath } from "@/lib/lead-paths";
+import { getProgressPath } from "@/lib/lead-paths";
 import { WORK_STATES, type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { type listProgress, type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
@@ -7,7 +7,6 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowNumber,
   ListRowTitle,
@@ -18,12 +17,12 @@ import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useDayWords } from "../given/day";
+import { PersonLink } from "./person-link";
 import { Signed } from "./signed";
 import { StateMark } from "./state-mark";
 
@@ -296,19 +295,17 @@ export function ProgressNames({
   return (
     <ListGroup>
       {people.map((person) => (
-        <ListRowLink href={getPersonPath(company, person.id)} key={person.id}>
-          <ListRowLeading>
-            <PersonAvatar person={person} />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{person.name}</ListRowTitle>
-            {person.signed && <Signed {...person.signed} />}
-          </ListRowContent>
+        <PersonLink
+          company={company}
+          key={person.id}
+          person={person}
+          under={person.signed && <Signed {...person.signed} />}
+        >
           <ListRowTrailing>
             <NameDay person={person} today={today} />
             <StateMark state={person.state} />
           </ListRowTrailing>
-        </ListRowLink>
+        </PersonLink>
       ))}
     </ListGroup>
   );

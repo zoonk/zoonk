@@ -2,6 +2,7 @@
 
 import { EmptyPlace } from "@/components/app/empty-place";
 import { PersonPicker } from "@/components/people/person-picker";
+import { TeamField } from "@/components/people/team-field";
 import { useChange } from "@/components/use-change";
 import { changeGroupPeopleAction, changeRoleAction } from "@/lib/actions/company-actions";
 import { useRoleWords } from "@/lib/role-words";
@@ -15,12 +16,10 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { KeyRoundIcon, PlusIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 type Named = { id: string; name: string };
 type Group = Named & { leads: Named[] };
@@ -119,7 +118,6 @@ function TakeRole({
 
 function AddToRole({ company, groups, role }: { company: string; groups: Group[]; role: Given }) {
   const t = useExtracted();
-  const id = useId();
   const words = useRoleWords();
   const { give, pending } = useRoleChange({ company, groups, role });
   const [open, setOpen] = useState(false);
@@ -144,20 +142,12 @@ function AddToRole({ company, groups, role }: { company: string; groups: Group[]
           title={words[role].name}
         >
           {role === "leads" && (
-            <Field>
-              <FieldLabel htmlFor={id}>{t("Which team?")}</FieldLabel>
-              <NativeSelect
-                id={id}
-                onChange={(event) => setGroupId(event.target.value)}
-                value={groupId}
-              >
-                {groups.map((group) => (
-                  <NativeSelectOption key={group.id} value={group.id}>
-                    {group.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
+            <TeamField
+              label={t("Which team?")}
+              onChange={setGroupId}
+              teams={groups}
+              value={groupId}
+            />
           )}
         </PersonPicker>
       )}

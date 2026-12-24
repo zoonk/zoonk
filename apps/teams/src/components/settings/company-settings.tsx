@@ -1,7 +1,8 @@
 "use client";
 
+import { ChangeFact } from "@/components/company/change-fact";
 import { FactRows } from "@/components/company/fact-rows";
-import { EditFact, type FactId } from "@/components/company/fact-sheets";
+import { type FactId } from "@/components/company/fact-sheets";
 import { useChange } from "@/components/use-change";
 import { changeCompanyAction, sendLogoAction } from "@/lib/actions/company-actions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
@@ -41,7 +42,7 @@ export function CompanySettings({
   ...words
 }: Record<WordsId, string[]> & { company: string; facts: CompanyFacts; logo: string | null }) {
   const t = useExtracted();
-  const { change, pending, save } = useChange();
+  const { save } = useChange();
   const [editing, setEditing] = useState<FactId | null>(null);
   const [writing, setWriting] = useState<WordsId | null>(null);
 
@@ -97,14 +98,11 @@ export function CompanySettings({
         </ListGroup>
       </PageSection>
       {editing && (
-        <EditFact
-          busy={pending}
+        <ChangeFact
+          company={company}
           fact={editing}
           facts={facts}
           onClose={() => setEditing(null)}
-          onSave={(changed) =>
-            change(() => changeCompanyAction(company, changed), { onReady: () => setEditing(null) })
-          }
         />
       )}
       {writing && (

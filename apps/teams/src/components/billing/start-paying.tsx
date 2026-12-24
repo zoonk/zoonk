@@ -4,8 +4,6 @@ import { OpenAgainButton } from "@/components/data/closing";
 import { type Offer } from "@/lib/billing";
 import { askOwnerAction, openCheckoutAction } from "@/lib/billing-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
-import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
-import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -28,11 +26,11 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { BookOpenIcon, CheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { LimitRow } from "./limit-row";
-import { PracticeRows } from "./practice-rows";
+import { NewLessonsRow, PracticeRows } from "./practice-rows";
 import { useOpenPage, useSave } from "./use-action-press";
 import { useMoney } from "./use-money";
 
@@ -43,7 +41,6 @@ export function OfferLines({ company, offer, people }: Paying) {
   const t = useExtracted();
   const money = useMoney(offer.currency);
   const currency = BILL_CURRENCIES.find((code) => code === offer.currency) ?? DEFAULT_CURRENCY;
-  const about = useEstimatedPrice(useAppLocale(), currency);
 
   return (
     <div className="flex flex-col gap-7">
@@ -71,22 +68,7 @@ export function OfferLines({ company, offer, people }: Paying) {
               <ListRowDescription>{t("Nothing, required courses included")}</ListRowDescription>
             </ListRowContent>
           </ListRow>
-          <ListRow className="items-center">
-            <ListRowIcon>
-              <BookOpenIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("New lessons")}</ListRowTitle>
-              <ListRowDescription>
-                {t({
-                  description:
-                    "Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.",
-                  message: "{price} each, once",
-                  values: { price: about(TEAM_PRICES[currency].lesson) },
-                })}
-              </ListRowDescription>
-            </ListRowContent>
-          </ListRow>
+          <NewLessonsRow currency={currency} />
           <PracticeRows canTurnOn company={company} currency={currency} on={offer.on} />
           <LimitRow
             canRaise

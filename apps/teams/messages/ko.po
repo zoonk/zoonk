@@ -148,75 +148,16 @@ msgstr "읽어 보기"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
+#: src/components/results/state-tabs.tsx
 msgctxt "coworkers"
 msgid "People"
 msgstr "구성원"
-
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "완료"
-
-#. [goal-status] Where somebody is in something they were given: they haven't begun it.
-#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
-#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
-#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
-#. [goal-status] Over the names of the people who haven't taken a training yet.
-#. [goal-status] How much a team knows of a subject: too little.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/path/round-tick.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/results.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "notYet"
-msgid "Not yet"
-msgstr "아직"
-
-#. Where somebody is in something they were given: they began it.
-#. Beside somebody who began a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "TDUfVk"
-msgid "Started"
-msgstr "시작함"
 
 #. Title over who read what changed in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "UFcaKm"
 msgid "Who knows what changed"
 msgstr "변경 내용을 확인한 사람"
-
-#. A tab: everybody who has a course.
-#. Picks every person at the company, to give them something.
-#. Working hours of the whole company.
-#. Who at a company may do something.
-#. Tab: everybody at a company.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/give/give-who.tsx
-#: src/components/hours/hours.tsx
-#: src/components/library/who-words.ts
-#: src/components/people/people-tabs.tsx
-msgctxt "2XDuH4"
-msgid "Everyone"
-msgstr "모두"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "zGHOCB"
@@ -421,8 +362,7 @@ msgstr "참여 신청"
 #: src/app/[lang]/(app)/start/together/[ready]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/give/give-what.tsx
-#: src/components/practice/make-screen.tsx
-#: src/components/practice/own-screen.tsx
+#: src/components/practice/describe-screen.tsx
 #: src/components/practice/situation-screen.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
@@ -485,6 +425,24 @@ msgstr "원할 때 언제든지"
 msgctxt "BTQ8BM"
 msgid "Practiced"
 msgstr "연습함"
+
+#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
+#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
+#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
+#. [goal-status] Over the names of the people who haven't taken a training yet.
+#. [goal-status] How much a team knows of a subject: too little.
+#. [goal-status] Where somebody is in something they were given: they haven't begun it.
+#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/path/round-tick.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/missing-people.tsx
+#: src/components/results/results.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "notYet"
+msgid "Not yet"
+msgstr "아직"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/shown/[shown]/page.tsx
 msgctxt "qCK6rp"
@@ -1297,9 +1255,7 @@ msgstr "AI에게 이유 알려 주기"
 #. Somebody opened this lesson.
 #: src/components/approve/part-row.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "filwqD"
 msgid "Read"
 msgstr "읽음"
@@ -1447,19 +1403,6 @@ msgstr "{day}에 첫 청구 금액이 결제될 때까지 AI가 일시 중지돼
 msgctxt "0bddMJ"
 msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
 msgstr "첫 청구 금액이 결제될 때까지 쓸 수 있는 AI 한도 {ceiling} 중 {used}를 사용했어요."
-
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "새 레슨"
-
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
-msgstr "레슨당 {price}, 한 번만 결제"
 
 #: src/components/billing/ai-lines.tsx
 msgctxt "JJozf_"
@@ -1632,6 +1575,17 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "요금제가 {day}에 종료돼요."
 
+#: src/components/billing/practice-rows.tsx
+msgctxt "a7xAS4"
+msgid "New lessons"
+msgstr "새 레슨"
+
+#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "Axh2Ss"
+msgid "{price} each, once"
+msgstr "레슨당 {price}, 한 번만 결제"
+
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
 #: src/components/billing/practice-rows.tsx
 #: src/components/site-header.tsx
@@ -1747,14 +1701,6 @@ msgstr "참여 요청하기"
 msgctxt "QGEFzC"
 msgid "{company} is already here"
 msgstr "{company}은(는) 이미 등록되어 있어요"
-
-#: src/components/company/already-open.tsx
-#: src/components/company/check-company.tsx
-#: src/components/join/join-form.tsx
-#: src/components/required/inspector-name.tsx
-msgctxt "vlKhIl"
-msgid "Your name"
-msgstr "이름"
 
 #: src/components/company/check-company.tsx
 msgctxt "9555IQ"
@@ -1957,67 +1903,67 @@ msgid "We don’t have one"
 msgstr "둘 다 없어요"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.N1DIcS"
+msgctxt "N1DIcS"
 msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {콜센터} other {콜센터}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.QpSKVI"
+msgctxt "QpSKVI"
 msgid "{place, select, inside {construction} other {Construction}}"
 msgstr "{place, select, inside {건설} other {건설}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.TshQz_"
+msgctxt "TshQz_"
 msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
 msgstr "{place, select, inside {대출, 세금 등 개인 대상 금융} other {대출, 세금 등 개인 대상 금융}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.NmTonN"
+msgctxt "NmTonN"
 msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
 msgstr "{place, select, inside {음식 조리 또는 서빙} other {음식 조리 또는 서빙}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.O1EHuH"
+msgctxt "O1EHuH"
 msgid "{place, select, inside {forklifts} other {Forklifts}}"
 msgstr "{place, select, inside {지게차} other {지게차}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.fhRv5M"
+msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {의료} other {의료}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.7YJU5L"
+msgctxt "7YJU5L"
 msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
 msgstr "{place, select, inside {2m가 넘는 높이에서 하는 작업} other {2m가 넘는 높이에서 하는 작업}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.sJhHko"
+msgctxt "sJhHko"
 msgid "{place, select, inside {machines} other {Machines}}"
 msgstr "{place, select, inside {기계} other {기계}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.ILNlSb"
+msgctxt "ILNlSb"
 msgid "{place, select, inside {an office} other {An office}}"
 msgstr "{place, select, inside {사무실} other {사무실}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.LVcRa1"
+msgctxt "LVcRa1"
 msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
 msgstr "{place, select, inside {보호 장비} other {보호 장비}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.dtVXlf"
+msgctxt "dtVXlf"
 msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
 msgstr "{place, select, inside {음식점 또는 술집} other {음식점 또는 술집}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8kshsf"
+msgctxt "8kshsf"
 msgid "{place, select, inside {shops} other {Shops}}"
 msgstr "{place, select, inside {상점} other {상점}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8XhbeJ"
+msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {계산대가 있는 셀프서비스 매장} other {계산대가 있는 셀프서비스 매장}}"
 
@@ -2254,9 +2200,8 @@ msgstr "{count, plural, other {#건}}"
 
 #: src/components/courses/company-courses.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "준비하고 있어요…"
@@ -2305,8 +2250,7 @@ msgid "Written again"
 msgstr "다시 만든 레슨"
 
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "만들지 못했어요"
@@ -2407,15 +2351,6 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "다른 언어"
 
-#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/lesson-menu.tsx
-#: src/components/path/path-menu.tsx
-#: src/components/required/requirement-menu.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "더 보기"
-
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 msgctxt "plk1w8"
@@ -2453,6 +2388,17 @@ msgctxt "fGbZBI"
 msgid "Who keeps it right?"
 msgstr "누가 내용을 관리하나요?"
 
+#. A button. Takes a part out of a course.
+#. Writes a lesson again without something the document stopped saying.
+#. A button. Takes something out of a new person's first month.
+#: src/components/courses/course-part.tsx
+#: src/components/courses/document-menu.tsx
+#: src/components/courses/left-out.tsx
+#: src/components/path/row-sheet.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "빼기"
+
 #. Title of a sheet that picks the conversation a course opens with.
 #: src/components/courses/course-practice.tsx
 msgctxt "CpyKp6"
@@ -2478,19 +2424,6 @@ msgstr "우리 기업의 대화"
 msgctxt "mFPGbf"
 msgid "Ready to use"
 msgstr "바로 쓸 수 있는 대화"
-
-#. A button. Takes a part out of a course.
-#. Writes a lesson again without something the document stopped saying.
-#. A button. Takes something out of a new person's first month.
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-signing.tsx
-#: src/components/courses/course-test.tsx
-#: src/components/courses/document-menu.tsx
-#: src/components/courses/left-out.tsx
-#: src/components/path/row-sheet.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "빼기"
 
 #. A button. Picks another conversation for a course to open with.
 #: src/components/courses/course-practice.tsx
@@ -3460,6 +3393,20 @@ msgctxt "IAeOwO"
 msgid "{count, number}"
 msgstr "{count, number}"
 
+#. Picks every person at the company, to give them something.
+#. Working hours of the whole company.
+#. Who at a company may do something.
+#. Tab: everybody at a company.
+#. A tab: everybody who has a course.
+#: src/components/give/give-who.tsx
+#: src/components/hours/hours.tsx
+#: src/components/library/who-words.ts
+#: src/components/people/people-tabs.tsx
+#: src/components/results/state-tabs.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "모두"
+
 #: src/components/give/give.tsx
 #: src/components/path/open-give-month.tsx
 #: src/components/required/photo-field.tsx
@@ -3561,6 +3508,23 @@ msgstr "{day}까지"
 msgctxt "kKVgFX"
 msgid "Finished {day}"
 msgstr "{day} 완료"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-course.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "완료"
 
 #. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
 #: src/components/given/given-course.tsx
@@ -4372,71 +4336,6 @@ msgid "Whoever works on a screen"
 msgstr "화면을 보며 일하는 사람"
 
 #: src/components/laws/law-words.ts
-msgctxt "N1DIcS"
-msgid "{place, select, inside {a call center} other {A call center}}"
-msgstr "{place, select, inside {콜센터} other {콜센터}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "QpSKVI"
-msgid "{place, select, inside {construction} other {Construction}}"
-msgstr "{place, select, inside {건설} other {건설}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "TshQz_"
-msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {대출, 세금 등 개인 대상 금융} other {대출, 세금 등 개인 대상 금융}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "NmTonN"
-msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
-msgstr "{place, select, inside {음식 조리 또는 서빙} other {음식 조리 또는 서빙}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "O1EHuH"
-msgid "{place, select, inside {forklifts} other {Forklifts}}"
-msgstr "{place, select, inside {지게차} other {지게차}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "fhRv5M"
-msgid "{place, select, inside {health care} other {Health care}}"
-msgstr "{place, select, inside {의료} other {의료}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "7YJU5L"
-msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
-msgstr "{place, select, inside {2m가 넘는 높이에서 하는 작업} other {2m가 넘는 높이에서 하는 작업}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "sJhHko"
-msgid "{place, select, inside {machines} other {Machines}}"
-msgstr "{place, select, inside {기계} other {기계}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "ILNlSb"
-msgid "{place, select, inside {an office} other {An office}}"
-msgstr "{place, select, inside {사무실} other {사무실}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "LVcRa1"
-msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
-msgstr "{place, select, inside {보호 장비} other {보호 장비}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "dtVXlf"
-msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {음식점 또는 술집} other {음식점 또는 술집}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8kshsf"
-msgid "{place, select, inside {shops} other {Shops}}"
-msgstr "{place, select, inside {상점} other {상점}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8XhbeJ"
-msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {계산대가 있는 셀프서비스 매장} other {계산대가 있는 셀프서비스 매장}}"
-
-#: src/components/laws/law-words.ts
 msgctxt "9t9T0q"
 msgid "Companies under California’s privacy law"
 msgstr "캘리포니아 개인정보 보호법 적용 기업"
@@ -4622,12 +4521,11 @@ msgstr "연습하기"
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
-#: src/components/people/send-link.tsx
+#: src/components/people/message-ready.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
 #: src/components/required/after-room.tsx
 #: src/components/required/finish-work.tsx
-#: src/components/send/link-sent.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "완료"
@@ -4784,6 +4682,12 @@ msgctxt "teamMonth.F1Urqf"
 msgid "A month, about"
 msgstr "한 달에 약"
 
+#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
+#: src/components/more-menu.tsx
+msgctxt "I5NMJ8"
+msgid "More"
+msgstr "더 보기"
+
 #. Leads back to the site's first page.
 #: src/components/not-found-screen.tsx
 msgctxt "ejEGdx"
@@ -4849,8 +4753,7 @@ msgstr "주소 복사"
 
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/own-ai/paste-this.tsx
-#: src/components/people/send-link.tsx
-#: src/components/send/link-sent.tsx
+#: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "복사"
@@ -6128,13 +6031,6 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} 팀 구성원"
 
-#: src/components/people/group-people.tsx
-#: src/components/people/people-search.tsx
-#: src/components/people/person-picker.tsx
-msgctxt "0qphDz"
-msgid "Search people"
-msgstr "구성원 검색"
-
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/people/list-notes.tsx
@@ -6261,6 +6157,11 @@ msgstr "신규 {count, number}명"
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
 msgstr "변경 {count, number}명"
+
+#: src/components/people/people-input.tsx
+msgctxt "0qphDz"
+msgid "Search people"
+msgstr "구성원 검색"
 
 #: src/components/people/people-lists.tsx
 msgctxt "YN6X3n"
@@ -7024,16 +6925,16 @@ msgctxt "BtoSsN"
 msgid "Make it"
 msgstr "만들기"
 
+#: src/components/practice/make-screen.tsx
+msgctxt "Bt3BcP"
+msgid "A customer who wants a refund after 45 days"
+msgstr "45일이 지나서 환불을 요구하는 고객"
+
 #. Over a field: the difficult conversation a team should practice.
 #: src/components/practice/make-screen.tsx
 msgctxt "rZWMZa"
 msgid "What should your team be ready for?"
 msgstr "팀이 어떤 상황에 대비해야 하나요?"
-
-#: src/components/practice/make-screen.tsx
-msgctxt "Bt3BcP"
-msgid "A customer who wants a refund after 45 days"
-msgstr "45일이 지나서 환불을 요구하는 고객"
 
 #: src/components/practice/other-phone.tsx
 msgctxt "I16H-O"
@@ -7074,12 +6975,6 @@ msgctxt "ieVcIv"
 msgid "a customer who wants a refund after 45 days…"
 msgstr "45일이 지나서 환불을 요구하는 고객…"
 
-#. Asks somebody at work which difficult conversation they have to have soon.
-#: src/components/practice/own-screen.tsx
-msgctxt "2aXlPg"
-msgid "What do you have coming up?"
-msgstr "곧 어떤 대화를 앞두고 있나요?"
-
 #. An example in a field, for whoever leads a team: a conversation they have to have and what they can offer. Use a name common where the language is spoken. “Lead” is an offer to that person.
 #: src/components/practice/own-screen.tsx
 msgctxt "dXiMYx"
@@ -7091,6 +6986,12 @@ msgstr "내일 민수 님에게 그 자리에 뽑히지 않았다고 말해야 �
 msgctxt "2cA6SL"
 msgid "Tomorrow I have to tell a customer their table is two weeks late. I can lend them one until then."
 msgstr "내일 고객에게 주문하신 테이블이 2주 늦어진다고 말해야 해요. 그때까지 쓸 테이블을 빌려드릴 수 있어요."
+
+#. Asks somebody at work which difficult conversation they have to have soon.
+#: src/components/practice/own-screen.tsx
+msgctxt "2aXlPg"
+msgid "What do you have coming up?"
+msgstr "곧 어떤 대화를 앞두고 있나요?"
 
 #. A field for the code that joins a practice a colleague started.
 #: src/components/practice/pick-or-join.tsx
@@ -8605,6 +8506,14 @@ msgctxt "b5o-Ug"
 msgid "Excused until {day}"
 msgstr "{day}까지 면제"
 
+#. Beside somebody who began a training.
+#. Where somebody is in something they were given: they began it.
+#: src/components/required/missing-people.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "TDUfVk"
+msgid "Started"
+msgstr "시작함"
+
 #. Under a list of a team's first people: how many it leaves out.
 #: src/components/required/missing-people.tsx
 #: src/components/results/my-team.tsx
@@ -10065,6 +9974,11 @@ msgstr "명단을 읽고 있어요…"
 msgctxt "KYtLt-"
 msgid "Drop any list"
 msgstr "어떤 명단이든 끌어다 놓으세요"
+
+#: src/components/steps/name-field.tsx
+msgctxt "vlKhIl"
+msgid "Your name"
+msgstr "이름"
 
 #. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
 #: src/components/team-box.tsx

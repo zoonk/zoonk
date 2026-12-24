@@ -1,8 +1,9 @@
 import { ProgressNames } from "@/components/results/progress";
+import { StateTabs } from "@/components/results/state-tabs";
 import { getProgressPath, getTrainingPath } from "@/lib/lead-paths";
 import { getProgressNames } from "@/lib/lead-reads";
 import { WORK_STATES } from "@zoonk/core/teams/results/_utils/work-state";
-import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
+import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -37,25 +38,6 @@ async function Names({ params, searchParams }: Props) {
 
   const { next, people, title, today } = seen.data;
 
-  const names = {
-    done: t({
-      description:
-        "[completion-status] Where somebody is in something they were given: they finished it.",
-      id: "studyItemDone",
-      message: "Done",
-    }),
-    notYet: t({
-      description:
-        "[goal-status] Where somebody is in something they were given: they haven't begun it.",
-      id: "notYet",
-      message: "Not yet",
-    }),
-    started: t({
-      description: "Where somebody is in something they were given: they began it.",
-      message: "Started",
-    }),
-  };
-
   return (
     <PlaceChildPage
       back={{ href: getTrainingPath(company, trainingId), label: title }}
@@ -69,20 +51,7 @@ async function Names({ params, searchParams }: Props) {
       }
     >
       <PageTabsGroup>
-        <PageTabs label={t({ id: "coworkers", message: "People" })}>
-          <PageTab current={!state} href={getProgressPath({ about, company, trainingId })}>
-            {t({ description: "A tab: everybody who has a course.", message: "Everyone" })}
-          </PageTab>
-          {WORK_STATES.filter((item) => !about || item !== "started").map((item) => (
-            <PageTab
-              current={item === state}
-              href={getProgressPath({ about, company, state: item, trainingId })}
-              key={item}
-            >
-              {names[item]}
-            </PageTab>
-          ))}
-        </PageTabs>
+        <StateTabs about={about} company={company} state={state} trainingId={trainingId} />
         {people.length > 0 ? (
           <ProgressNames company={company} people={people} today={today} />
         ) : (

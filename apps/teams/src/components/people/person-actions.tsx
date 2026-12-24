@@ -1,6 +1,7 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import {
   changeLastDayAction,
@@ -10,24 +11,11 @@ import {
 import { getCompanyPath } from "@/lib/company-paths";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import {
-  CalendarOffIcon,
-  EllipsisIcon,
-  MailIcon,
-  UserMinusIcon,
-  UserRoundCheckIcon,
-  UsersIcon,
-} from "lucide-react";
+import { MailIcon, UserMinusIcon, UserRoundCheckIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
@@ -145,77 +133,62 @@ export function PersonActions({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description: "Names a menu about one person of a company.",
-                message: "More about {name}",
-                values: { name: person.name },
-              })}
-              busy={pending || away.pending}
-              edge="end"
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
-          {!person.hasCome && person.hasEmail && (
-            <DropdownMenuItem
-              onClick={() =>
-                change(() => inviteAgainAction(company, person.id), {
-                  onReady: () => showSuccessToast(t("They get a new invitation")),
-                  refusals: {
-                    alreadyIn: t({
-                      description: "Somebody was invited again who already joined the company.",
-                      message: "They’re already in.",
-                    }),
-                  },
-                })
-              }
-            >
-              <MailIcon aria-hidden="true" />
-              {t("Invite again")}
-            </DropdownMenuItem>
-          )}
-          {person.lastDay && (
-            <DropdownMenuItem
-              onClick={() =>
-                change(() => changeLastDayAction(company, { day: null, personId: person.id }), {
-                  onReady: () => showSuccessToast(t("They stay")),
-                  refusals: { ownersOnly: t("Only an owner can take an owner out.") },
-                })
-              }
-            >
-              <UserRoundCheckIcon aria-hidden="true" />
-              {t({
-                description:
-                  "In a menu about somebody whose last day was set: they stay after all.",
-                message: "They’re staying",
-              })}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem onClick={() => setIsMoving(true)}>
-            <UsersIcon aria-hidden="true" />
+      <MoreMenu
+        busy={pending || away.pending}
+        className="w-64"
+        label={t({
+          description: "Names a menu about one person of a company.",
+          message: "More about {name}",
+          values: { name: person.name },
+        })}
+      >
+        {!person.hasCome && person.hasEmail && (
+          <DropdownMenuItem
+            onClick={() =>
+              change(() => inviteAgainAction(company, person.id), {
+                onReady: () => showSuccessToast(t("They get a new invitation")),
+                refusals: {
+                  alreadyIn: t({
+                    description: "Somebody was invited again who already joined the company.",
+                    message: "They’re already in.",
+                  }),
+                },
+              })
+            }
+          >
+            <MailIcon aria-hidden="true" />
+            {t("Invite again")}
+          </DropdownMenuItem>
+        )}
+        {person.lastDay && (
+          <DropdownMenuItem
+            onClick={() =>
+              change(() => changeLastDayAction(company, { day: null, personId: person.id }), {
+                onReady: () => showSuccessToast(t("They stay")),
+                refusals: { ownersOnly: t("Only an owner can take an owner out.") },
+              })
+            }
+          >
+            <UserRoundCheckIcon aria-hidden="true" />
             {t({
-              description: "Menu item: opens the teams somebody is in, to move them.",
-              message: "Change teams",
+              description: "In a menu about somebody whose last day was set: they stay after all.",
+              message: "They’re staying",
             })}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={away.press}>
-            <CalendarOffIcon aria-hidden="true" />
-            {away.label}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">
-            <UserMinusIcon aria-hidden="true" />
-            {t("Take out")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        )}
+        <DropdownMenuItem onClick={() => setIsMoving(true)}>
+          <UsersIcon aria-hidden="true" />
+          {t({
+            description: "Menu item: opens the teams somebody is in, to move them.",
+            message: "Change teams",
+          })}
+        </DropdownMenuItem>
+        {away.item}
+        <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">
+          <UserMinusIcon aria-hidden="true" />
+          {t("Take out")}
+        </DropdownMenuItem>
+      </MoreMenu>
       {away.sheet}
       {isMoving && (
         <TeamsSheet

@@ -6,53 +6,22 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
-  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-} from "@zoonk/ui/components/drawer";
+import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { FileSignatureIcon, FileTextIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenTraining } from "./course-draft";
+import { PickPartRow, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
 /** The company's documents that were read whole, which is what somebody can sign. */
 export type SignableDocument = { id: string; title: string };
-
-function SignableRows({
-  busy,
-  documents,
-  onPick,
-}: {
-  busy: boolean;
-  documents: readonly SignableDocument[];
-  onPick: (documentId: string) => void;
-}) {
-  return (
-    <ListGroup>
-      {documents.map(({ id, title }) => (
-        <ListRowButton chevron={false} disabled={busy} key={id} onClick={() => onPick(id)}>
-          <ListRowIcon>
-            <FileTextIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{title}</ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
-      ))}
-    </ListGroup>
-  );
-}
 
 /** Which document people read and sign, its newer words, and the way to stop asking. */
 function SigningSheet({
@@ -118,27 +87,22 @@ function SigningSheet({
             </article>
           )}
           {others.length > 0 ? (
-            <SignableRows busy={pending} documents={others} onPick={save} />
+            <ListGroup>
+              {others.map(({ id, title }) => (
+                <PickPartRow
+                  busy={pending}
+                  icon={FileTextIcon}
+                  key={id}
+                  onPick={() => save(id)}
+                  title={title}
+                />
+              ))}
+            </ListGroup>
           ) : (
             !policy && <p>{t("Add the document in Documents first.")}</p>
           )}
         </DrawerContent>
-        {policy && (
-          <DrawerFooter>
-            <Button
-              busy={pending}
-              className="flex-1"
-              onClick={() => save(null)}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description: "A button. Takes a part out of a course.",
-                message: "Take it out",
-              })}
-            </Button>
-          </DrawerFooter>
-        )}
+        {policy && <TakeOutFooter busy={pending} onClick={() => save(null)} />}
       </DrawerPopup>
     </Drawer>
   );

@@ -1,20 +1,14 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import { changePathAction, dropPathAction, stopPathAction } from "@/lib/actions/path-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon } from "lucide-react";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useGiveMonth } from "./open-give-month";
@@ -66,48 +60,28 @@ export function PathMenu({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description:
-                  "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
-                message: "More",
-              })}
-              busy={pending}
-              edge="end"
-              icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        />
-        <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuItem onClick={() => setOpened("name")}>
-            {t("Change its name")}
-          </DropdownMenuItem>
-          {canGive && stops.length > 0 && (
-            <DropdownMenuItem onClick={giveMonth.open}>{giveMonth.label}</DropdownMenuItem>
-          )}
-          {canGive &&
-            stops.map(({ from, key, label }) => (
-              <DropdownMenuItem
-                key={key}
-                onClick={() =>
-                  change(() => stopPathAction(company, { from, pathId }), { refusals })
-                }
-              >
-                {label}
-              </DropdownMenuItem>
-            ))}
-          {!isGiven && (
-            <DropdownMenuItem onClick={() => setOpened("delete")} variant="destructive">
-              {t("Delete")}
+      <MoreMenu busy={pending} className="w-64">
+        <DropdownMenuItem onClick={() => setOpened("name")}>
+          {t("Change its name")}
+        </DropdownMenuItem>
+        {canGive && stops.length > 0 && (
+          <DropdownMenuItem onClick={giveMonth.open}>{giveMonth.label}</DropdownMenuItem>
+        )}
+        {canGive &&
+          stops.map(({ from, key, label }) => (
+            <DropdownMenuItem
+              key={key}
+              onClick={() => change(() => stopPathAction(company, { from, pathId }), { refusals })}
+            >
+              {label}
             </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          ))}
+        {!isGiven && (
+          <DropdownMenuItem onClick={() => setOpened("delete")} variant="destructive">
+            {t("Delete")}
+          </DropdownMenuItem>
+        )}
+      </MoreMenu>
       {giveMonth.sheet}
       {opened === "name" && (
         <EditTextDialog

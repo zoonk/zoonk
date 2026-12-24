@@ -1,18 +1,13 @@
 "use client";
 
-import { getCompanyPath } from "@/lib/company-paths";
+import { PersonLink } from "@/components/results/person-link";
 import { type listPeople } from "@zoonk/core/teams/people/list-people";
 import {
   ListGroup,
-  ListRowContent,
   ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { PeopleChecks } from "./people-checks";
@@ -73,14 +68,12 @@ export function PersonRows({ company, people }: { company: string; people: Perso
         const teams = toTeams(person);
 
         return (
-          <ListRowLink href={getCompanyPath(company, `/people/${person.id}`)} key={person.id}>
-            <ListRowLeading>
-              <PersonAvatar person={person} />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{person.name}</ListRowTitle>
-              {teams && <ListRowDescription className="sm:hidden">{teams}</ListRowDescription>}
-            </ListRowContent>
+          <PersonLink
+            company={company}
+            key={person.id}
+            person={person}
+            under={teams && <ListRowDescription className="sm:hidden">{teams}</ListRowDescription>}
+          >
             <span className="text-muted-foreground hidden w-32 self-center truncate text-sm sm:block">
               {teams}
             </span>
@@ -90,7 +83,7 @@ export function PersonRows({ company, people }: { company: string; people: Perso
             <ListRowTrailing className="justify-end sm:w-28 sm:empty:flex">
               {toNote(person)}
             </ListRowTrailing>
-          </ListRowLink>
+          </PersonLink>
         );
       })}
     </ListGroup>

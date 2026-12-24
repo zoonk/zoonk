@@ -10,13 +10,13 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { PartMark } from "./course-part";
 import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
 import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
@@ -27,39 +27,6 @@ import { type WritingCost } from "./writing-price";
 
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
-type Lesson = SeenEdition["lessons"][number];
-
-/** Whether somebody read it counts until the yes. After that a check would say people finished it. */
-function LessonMark({
-  isApproved,
-  lesson: { isRead, writing },
-  place,
-}: {
-  isApproved: boolean;
-  lesson: Lesson;
-  place: number;
-}) {
-  const t = useExtracted();
-
-  if (writing === "writing") {
-    return <Spinner aria-label={t("Getting ready…")} />;
-  }
-
-  if (writing === "failed") {
-    return (
-      <CircleAlertIcon aria-label={t("Couldn’t be written")} className="text-warning size-4" />
-    );
-  }
-
-  return isRead && !isApproved ? (
-    <StatusMark
-      label={t({ description: "Somebody opened this lesson.", message: "Read" })}
-      status="done"
-    />
-  ) : (
-    <span className="text-muted-foreground font-mono text-xs">{place}</span>
-  );
-}
 
 /** Its lessons in order. Nobody can say yes to one they didn't read, so until then each shows whether somebody did. */
 export function DraftLessons({
@@ -90,7 +57,10 @@ export function DraftLessons({
         <li key={lesson.id}>
           <ListRowLink href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}>
             <ListRowLeading>
-              <LessonMark isApproved={isReady} lesson={lesson} place={index + 1} />
+              {/* Whether somebody read it counts until the yes. After that a check would say people finished it. */}
+              <PartMark isRead={lesson.isRead && !isReady} writing={lesson.writing}>
+                <span className="text-muted-foreground font-mono text-xs">{index + 1}</span>
+              </PartMark>
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{lesson.title}</ListRowTitle>

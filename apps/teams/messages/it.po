@@ -148,75 +148,16 @@ msgstr "Leggi"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
+#: src/components/results/state-tabs.tsx
 msgctxt "coworkers"
 msgid "People"
 msgstr "Persone"
-
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "Completato"
-
-#. [goal-status] Where somebody is in something they were given: they haven't begun it.
-#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
-#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
-#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
-#. [goal-status] Over the names of the people who haven't taken a training yet.
-#. [goal-status] How much a team knows of a subject: too little.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/path/round-tick.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/results.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "notYet"
-msgid "Not yet"
-msgstr "Non ancora"
-
-#. Where somebody is in something they were given: they began it.
-#. Beside somebody who began a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "TDUfVk"
-msgid "Started"
-msgstr "Iniziato"
 
 #. Title over who read what changed in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "UFcaKm"
 msgid "Who knows what changed"
 msgstr "Chi sa cosa è cambiato"
-
-#. A tab: everybody who has a course.
-#. Picks every person at the company, to give them something.
-#. Working hours of the whole company.
-#. Who at a company may do something.
-#. Tab: everybody at a company.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/give/give-who.tsx
-#: src/components/hours/hours.tsx
-#: src/components/library/who-words.ts
-#: src/components/people/people-tabs.tsx
-msgctxt "2XDuH4"
-msgid "Everyone"
-msgstr "Tutti"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "zGHOCB"
@@ -421,8 +362,7 @@ msgstr "Vogliono unirsi"
 #: src/app/[lang]/(app)/start/together/[ready]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/give/give-what.tsx
-#: src/components/practice/make-screen.tsx
-#: src/components/practice/own-screen.tsx
+#: src/components/practice/describe-screen.tsx
 #: src/components/practice/situation-screen.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
@@ -485,6 +425,24 @@ msgstr "Quando vuoi"
 msgctxt "BTQ8BM"
 msgid "Practiced"
 msgstr "Già provata"
+
+#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
+#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
+#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
+#. [goal-status] Over the names of the people who haven't taken a training yet.
+#. [goal-status] How much a team knows of a subject: too little.
+#. [goal-status] Where somebody is in something they were given: they haven't begun it.
+#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/path/round-tick.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/missing-people.tsx
+#: src/components/results/results.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "notYet"
+msgid "Not yet"
+msgstr "Non ancora"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/shown/[shown]/page.tsx
 msgctxt "qCK6rp"
@@ -1297,9 +1255,7 @@ msgstr "Spiega il perché all’IA"
 #. Somebody opened this lesson.
 #: src/components/approve/part-row.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "filwqD"
 msgid "Read"
 msgstr "Letta"
@@ -1447,19 +1403,6 @@ msgstr "L’IA è in pausa fino al pagamento della prima fattura, in data {day}.
 msgctxt "0bddMJ"
 msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
 msgstr "{used} su {ceiling} di IA che puoi usare fino al pagamento della prima fattura."
-
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "Nuove lezioni"
-
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
-msgstr "{price} a lezione, una sola volta"
 
 #: src/components/billing/ai-lines.tsx
 msgctxt "JJozf_"
@@ -1632,6 +1575,17 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "La tua formula termina il giorno {day}."
 
+#: src/components/billing/practice-rows.tsx
+msgctxt "a7xAS4"
+msgid "New lessons"
+msgstr "Nuove lezioni"
+
+#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "Axh2Ss"
+msgid "{price} each, once"
+msgstr "{price} a lezione, una sola volta"
+
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
 #: src/components/billing/practice-rows.tsx
 #: src/components/site-header.tsx
@@ -1747,14 +1701,6 @@ msgstr "Chiedi di entrare"
 msgctxt "QGEFzC"
 msgid "{company} is already here"
 msgstr "{company} è già qui"
-
-#: src/components/company/already-open.tsx
-#: src/components/company/check-company.tsx
-#: src/components/join/join-form.tsx
-#: src/components/required/inspector-name.tsx
-msgctxt "vlKhIl"
-msgid "Your name"
-msgstr "Il tuo nome"
 
 #: src/components/company/check-company.tsx
 msgctxt "9555IQ"
@@ -1957,67 +1903,67 @@ msgid "We don’t have one"
 msgstr "Non ne abbiamo"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.N1DIcS"
+msgctxt "N1DIcS"
 msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {un call center} other {Un call center}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.QpSKVI"
+msgctxt "QpSKVI"
 msgid "{place, select, inside {construction} other {Construction}}"
 msgstr "{place, select, inside {edilizia} other {Edilizia}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.TshQz_"
+msgctxt "TshQz_"
 msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
 msgstr "{place, select, inside {prestiti, tasse o altri servizi finanziari per privati} other {Prestiti, tasse o altri servizi finanziari per privati}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.NmTonN"
+msgctxt "NmTonN"
 msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
 msgstr "{place, select, inside {preparare o servire cibo} other {Preparare o servire cibo}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.O1EHuH"
+msgctxt "O1EHuH"
 msgid "{place, select, inside {forklifts} other {Forklifts}}"
 msgstr "{place, select, inside {carrelli elevatori} other {Carrelli elevatori}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.fhRv5M"
+msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {assistenza sanitaria} other {Assistenza sanitaria}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.7YJU5L"
+msgctxt "7YJU5L"
 msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
 msgstr "{place, select, inside {lavoro a più di 2 metri di altezza} other {Lavoro a più di 2 metri di altezza}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.sJhHko"
+msgctxt "sJhHko"
 msgid "{place, select, inside {machines} other {Machines}}"
 msgstr "{place, select, inside {macchinari} other {Macchinari}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.ILNlSb"
+msgctxt "ILNlSb"
 msgid "{place, select, inside {an office} other {An office}}"
 msgstr "{place, select, inside {un ufficio} other {Un ufficio}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.LVcRa1"
+msgctxt "LVcRa1"
 msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
 msgstr "{place, select, inside {dispositivi di protezione} other {Dispositivi di protezione}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.dtVXlf"
+msgctxt "dtVXlf"
 msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
 msgstr "{place, select, inside {un ristorante o un bar} other {Un ristorante o un bar}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8kshsf"
+msgctxt "8kshsf"
 msgid "{place, select, inside {shops} other {Shops}}"
 msgstr "{place, select, inside {negozi} other {Negozi}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8XhbeJ"
+msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {negozio self-service con casse} other {Negozio self-service con casse}}"
 
@@ -2254,9 +2200,8 @@ msgstr "{count, plural, one {# cosa} many {# di cose} other {# cose}}"
 
 #: src/components/courses/company-courses.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Stiamo preparando…"
@@ -2305,8 +2250,7 @@ msgid "Written again"
 msgstr "Riscritte"
 
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "Preparazione non riuscita"
@@ -2407,15 +2351,6 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Un’altra lingua"
 
-#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/lesson-menu.tsx
-#: src/components/path/path-menu.tsx
-#: src/components/required/requirement-menu.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "Altro"
-
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 msgctxt "plk1w8"
@@ -2453,6 +2388,17 @@ msgctxt "fGbZBI"
 msgid "Who keeps it right?"
 msgstr "Chi lo tiene aggiornato?"
 
+#. A button. Takes a part out of a course.
+#. Writes a lesson again without something the document stopped saying.
+#. A button. Takes something out of a new person's first month.
+#: src/components/courses/course-part.tsx
+#: src/components/courses/document-menu.tsx
+#: src/components/courses/left-out.tsx
+#: src/components/path/row-sheet.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Togli"
+
 #. Title of a sheet that picks the conversation a course opens with.
 #: src/components/courses/course-practice.tsx
 msgctxt "CpyKp6"
@@ -2478,19 +2424,6 @@ msgstr "Della tua azienda"
 msgctxt "mFPGbf"
 msgid "Ready to use"
 msgstr "Pronte all’uso"
-
-#. A button. Takes a part out of a course.
-#. Writes a lesson again without something the document stopped saying.
-#. A button. Takes something out of a new person's first month.
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-signing.tsx
-#: src/components/courses/course-test.tsx
-#: src/components/courses/document-menu.tsx
-#: src/components/courses/left-out.tsx
-#: src/components/path/row-sheet.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Togli"
 
 #. A button. Picks another conversation for a course to open with.
 #: src/components/courses/course-practice.tsx
@@ -3460,6 +3393,20 @@ msgctxt "IAeOwO"
 msgid "{count, number}"
 msgstr "{count, number}"
 
+#. Picks every person at the company, to give them something.
+#. Working hours of the whole company.
+#. Who at a company may do something.
+#. Tab: everybody at a company.
+#. A tab: everybody who has a course.
+#: src/components/give/give-who.tsx
+#: src/components/hours/hours.tsx
+#: src/components/library/who-words.ts
+#: src/components/people/people-tabs.tsx
+#: src/components/results/state-tabs.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "Tutti"
+
 #: src/components/give/give.tsx
 #: src/components/path/open-give-month.tsx
 #: src/components/required/photo-field.tsx
@@ -3561,6 +3508,23 @@ msgstr "Entro {day}"
 msgctxt "kKVgFX"
 msgid "Finished {day}"
 msgstr "Completato il {day}"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-course.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "Completato"
 
 #. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
 #: src/components/given/given-course.tsx
@@ -4372,71 +4336,6 @@ msgid "Whoever works on a screen"
 msgstr "Chi lavora al computer"
 
 #: src/components/laws/law-words.ts
-msgctxt "N1DIcS"
-msgid "{place, select, inside {a call center} other {A call center}}"
-msgstr "{place, select, inside {un call center} other {Un call center}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "QpSKVI"
-msgid "{place, select, inside {construction} other {Construction}}"
-msgstr "{place, select, inside {edilizia} other {Edilizia}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "TshQz_"
-msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {prestiti, tasse o altri servizi finanziari per privati} other {Prestiti, tasse o altri servizi finanziari per privati}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "NmTonN"
-msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
-msgstr "{place, select, inside {preparare o servire cibo} other {Preparare o servire cibo}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "O1EHuH"
-msgid "{place, select, inside {forklifts} other {Forklifts}}"
-msgstr "{place, select, inside {carrelli elevatori} other {Carrelli elevatori}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "fhRv5M"
-msgid "{place, select, inside {health care} other {Health care}}"
-msgstr "{place, select, inside {assistenza sanitaria} other {Assistenza sanitaria}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "7YJU5L"
-msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
-msgstr "{place, select, inside {lavoro a più di 2 metri di altezza} other {Lavoro a più di 2 metri di altezza}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "sJhHko"
-msgid "{place, select, inside {machines} other {Machines}}"
-msgstr "{place, select, inside {macchinari} other {Macchinari}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "ILNlSb"
-msgid "{place, select, inside {an office} other {An office}}"
-msgstr "{place, select, inside {un ufficio} other {Un ufficio}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "LVcRa1"
-msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
-msgstr "{place, select, inside {dispositivi di protezione} other {Dispositivi di protezione}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "dtVXlf"
-msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {un ristorante o un bar} other {Un ristorante o un bar}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8kshsf"
-msgid "{place, select, inside {shops} other {Shops}}"
-msgstr "{place, select, inside {negozi} other {Negozi}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8XhbeJ"
-msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {negozio self-service con casse} other {Negozio self-service con casse}}"
-
-#: src/components/laws/law-words.ts
 msgctxt "9t9T0q"
 msgid "Companies under California’s privacy law"
 msgstr "Aziende soggette alla legge sulla privacy della California"
@@ -4622,12 +4521,11 @@ msgstr "Fai pratica"
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
-#: src/components/people/send-link.tsx
+#: src/components/people/message-ready.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
 #: src/components/required/after-room.tsx
 #: src/components/required/finish-work.tsx
-#: src/components/send/link-sent.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Fine"
@@ -4784,6 +4682,12 @@ msgctxt "teamMonth.F1Urqf"
 msgid "A month, about"
 msgstr "Al mese, circa"
 
+#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
+#: src/components/more-menu.tsx
+msgctxt "I5NMJ8"
+msgid "More"
+msgstr "Altro"
+
 #. Leads back to the site's first page.
 #: src/components/not-found-screen.tsx
 msgctxt "ejEGdx"
@@ -4849,8 +4753,7 @@ msgstr "Copia l’indirizzo"
 
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/own-ai/paste-this.tsx
-#: src/components/people/send-link.tsx
-#: src/components/send/link-sent.tsx
+#: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copia"
@@ -6128,13 +6031,6 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Persone in {team}"
 
-#: src/components/people/group-people.tsx
-#: src/components/people/people-search.tsx
-#: src/components/people/person-picker.tsx
-msgctxt "0qphDz"
-msgid "Search people"
-msgstr "Cerca persone"
-
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/people/list-notes.tsx
@@ -6261,6 +6157,11 @@ msgstr "{count, number} da aggiungere"
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
 msgstr "{count, number} con modifiche"
+
+#: src/components/people/people-input.tsx
+msgctxt "0qphDz"
+msgid "Search people"
+msgstr "Cerca persone"
 
 #: src/components/people/people-lists.tsx
 msgctxt "YN6X3n"
@@ -7024,16 +6925,16 @@ msgctxt "BtoSsN"
 msgid "Make it"
 msgstr "Crea"
 
+#: src/components/practice/make-screen.tsx
+msgctxt "Bt3BcP"
+msgid "A customer who wants a refund after 45 days"
+msgstr "Un cliente che vuole un rimborso dopo 45 giorni"
+
 #. Over a field: the difficult conversation a team should practice.
 #: src/components/practice/make-screen.tsx
 msgctxt "rZWMZa"
 msgid "What should your team be ready for?"
 msgstr "Che cosa deve saper gestire il tuo team?"
-
-#: src/components/practice/make-screen.tsx
-msgctxt "Bt3BcP"
-msgid "A customer who wants a refund after 45 days"
-msgstr "Un cliente che vuole un rimborso dopo 45 giorni"
 
 #: src/components/practice/other-phone.tsx
 msgctxt "I16H-O"
@@ -7074,12 +6975,6 @@ msgctxt "ieVcIv"
 msgid "a customer who wants a refund after 45 days…"
 msgstr "un cliente che vuole un rimborso dopo 45 giorni…"
 
-#. Asks somebody at work which difficult conversation they have to have soon.
-#: src/components/practice/own-screen.tsx
-msgctxt "2aXlPg"
-msgid "What do you have coming up?"
-msgstr "Che conversazione ti aspetta?"
-
 #. An example in a field, for whoever leads a team: a conversation they have to have and what they can offer. Use a name common where the language is spoken. “Lead” is an offer to that person.
 #: src/components/practice/own-screen.tsx
 msgctxt "dXiMYx"
@@ -7091,6 +6986,12 @@ msgstr "Domani devo dire a Matteo che non ha avuto il posto. In compenso può gu
 msgctxt "2cA6SL"
 msgid "Tomorrow I have to tell a customer their table is two weeks late. I can lend them one until then."
 msgstr "Domani devo dire a un cliente che il suo tavolo è in ritardo di due settimane. Nel frattempo posso prestargliene uno."
+
+#. Asks somebody at work which difficult conversation they have to have soon.
+#: src/components/practice/own-screen.tsx
+msgctxt "2aXlPg"
+msgid "What do you have coming up?"
+msgstr "Che conversazione ti aspetta?"
 
 #. A field for the code that joins a practice a colleague started.
 #: src/components/practice/pick-or-join.tsx
@@ -8605,6 +8506,14 @@ msgctxt "b5o-Ug"
 msgid "Excused until {day}"
 msgstr "Esonero fino al giorno {day}"
 
+#. Beside somebody who began a training.
+#. Where somebody is in something they were given: they began it.
+#: src/components/required/missing-people.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "TDUfVk"
+msgid "Started"
+msgstr "Iniziato"
+
 #. Under a list of a team's first people: how many it leaves out.
 #: src/components/required/missing-people.tsx
 #: src/components/results/my-team.tsx
@@ -10065,6 +9974,11 @@ msgstr "Stiamo leggendo il tuo elenco…"
 msgctxt "KYtLt-"
 msgid "Drop any list"
 msgstr "Trascina qui un elenco qualsiasi"
+
+#: src/components/steps/name-field.tsx
+msgctxt "vlKhIl"
+msgid "Your name"
+msgstr "Il tuo nome"
 
 #. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
 #: src/components/team-box.tsx

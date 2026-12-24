@@ -14,8 +14,10 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { CalendarOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
@@ -124,24 +126,33 @@ function AwaySheet({
   );
 }
 
-/** What a menu about somebody says of their being away, and does. */
+/** Its line in a menu about somebody, and the sheet that line opens. */
 export function useAway({ company, person }: { company: string; person: AwayPerson }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
   const { change, pending } = useChange();
 
+  const press = () =>
+    person.isAway
+      ? change(() => sayAwayAction(company, { away: null, personId: person.id }))
+      : setIsOpen(true);
+
   return {
-    label: person.isAway
-      ? t({
-          description: "In a menu about somebody who is away: they're at work.",
-          message: "They’re back",
-        })
-      : t({ description: "In a menu about somebody: they're out for some days.", message: "Away" }),
+    item: (
+      <DropdownMenuItem onClick={press}>
+        <CalendarOffIcon aria-hidden="true" />
+        {person.isAway
+          ? t({
+              description: "In a menu about somebody who is away: they're at work.",
+              message: "They’re back",
+            })
+          : t({
+              description: "In a menu about somebody: they're out for some days.",
+              message: "Away",
+            })}
+      </DropdownMenuItem>
+    ),
     pending,
-    press: () =>
-      person.isAway
-        ? change(() => sayAwayAction(company, { away: null, personId: person.id }))
-        : setIsOpen(true),
     sheet: isOpen && (
       <AwaySheet company={company} onClose={() => setIsOpen(false)} person={person} />
     ),
