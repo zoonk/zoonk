@@ -72,6 +72,12 @@ export async function loadAttention() {
       oldest: inbox.pageDisputes.oldest,
       title: "Page disputes",
     },
+    {
+      count: inbox.teams.count,
+      href: "/teams",
+      oldest: inbox.teams.oldest,
+      title: "Teams",
+    },
   ];
 
   const alerts: AttentionItem[] = [

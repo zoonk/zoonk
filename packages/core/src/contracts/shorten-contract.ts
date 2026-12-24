@@ -62,15 +62,14 @@ export async function shortenContract({
     return false;
   }
 
-  await Promise.all([
-    tx.subscription.update({
-      data: { canceledAt: new Date(), periodEnd: toMoments({ endsOn, startsOn, timeZone }).endsAt },
-      where: { id: subscriptionId },
-    }),
-    tx.contractPayment.deleteMany({
-      where: { contractId: contract.id, dueOn: { gt: toDay(endsOn) }, paidOn: null },
-    }),
-  ]);
+  await tx.subscription.update({
+    data: { canceledAt: new Date(), periodEnd: toMoments({ endsOn, startsOn, timeZone }).endsAt },
+    where: { id: subscriptionId },
+  });
+
+  await tx.contractPayment.deleteMany({
+    where: { contractId: contract.id, dueOn: { gt: toDay(endsOn) }, paidOn: null },
+  });
 
   return true;
 }

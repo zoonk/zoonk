@@ -595,6 +595,8 @@
         "packages/core/src/teams/trainings/create-training.ts",
         "packages/core/src/teams/trainings/get-edition.ts",
         "packages/core/src/teams/trainings/note-course-change.ts",
+        "packages/core/src/teams/staff/open-teams-company.ts",
+        "packages/core/src/teams/staff/teams-customers-db.ts",
         "packages/core/src/teams/work/_utils/lock-people.ts",
         "packages/core/src/teams/work/_utils/write-proof.ts",
         "packages/core/src/teams/work/finish-work.ts",
