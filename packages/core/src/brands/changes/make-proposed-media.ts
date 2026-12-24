@@ -1,12 +1,28 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getCompanyEditor } from "../../companies/get-company-editor";
+import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { findProposal } from "../../teams/proposals/find-proposal";
+import { reachesPeople } from "../../teams/proposals/proposal-contract";
 import { type BrandRefusal } from "../_utils/brand-actor";
+import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import { companyScope } from "./_utils/submit-changes";
+
+/** In Teams it depends on what the lessons are asked with: giving them to people takes more than writing them. */
+async function mayDecide(
+  { organizationId, product, role }: CompanyEditor,
+  batchId: string,
+): Promise<boolean> {
+  if (product === "brands") {
+    return holdsRole(role, "admin");
+  }
+
+  const proposal = await findProposal(prisma, { id: batchId, organizationId });
+  return proposal !== null && holdsRole(role, reachesPeople(proposal.payload) ? "admin" : "member");
+}
 
 /**
  * Says yes to making the pictures and audio a tool's proposal needs, on the company's bill. Only
@@ -20,7 +36,7 @@ export async function makeProposedMedia({
   batchId: string;
   organizationId: string;
 }): Promise<BrandRefusal | { status: "started" | "subscriptionNeeded" }> {
-  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "admin" });
+  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -28,6 +44,10 @@ export async function makeProposedMedia({
 
   if (!isUuid(batchId)) {
     return { status: "notFound" };
+  }
+
+  if (!(await mayDecide(actor, batchId))) {
+    return { status: "forbidden" };
   }
 
   await prisma.$transaction(async (tx) => {

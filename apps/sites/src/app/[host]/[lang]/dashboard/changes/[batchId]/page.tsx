@@ -71,15 +71,7 @@ async function Review({ params }: Props) {
         isOpen &&
         (canApprove || isYours) && (
           <ChangeDecision
-            approveUrl={
-              canApprove
-                ? getReviewUrl({
-                    batchId,
-                    organizationId: review.organizationId,
-                    product: "brands",
-                  })
-                : null
-            }
+            approveUrl={canApprove ? getReviewUrl({ batchId, product: "brands" }) : null}
             batchId={batchId}
             canReject={canApprove}
             waiting={hold}

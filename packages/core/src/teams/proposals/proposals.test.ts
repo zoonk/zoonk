@@ -10,6 +10,7 @@ import {
   approveBrandChanges,
   withdrawBrandChanges,
 } from "../../brands/changes/decide-brand-changes";
+import { makeProposedMedia } from "../../brands/changes/make-proposed-media";
 import { proposeBrandChanges } from "../../brands/changes/propose-brand-changes";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -195,7 +196,7 @@ describe("what a company's AI asks for", () => {
     const { openAll, proposalId, reviewUrl, see, world } = waiting;
     const shown = await see();
 
-    expect(reviewUrl).toContain(`/c/${world.organizationId}/approve/`);
+    expect(reviewUrl).toContain(`/c/${world.address}/approve/`);
     expect(shown.parts.map(({ title }) => title)).toStrictEqual(LESSONS);
     expect(shown.give?.groups?.map(({ name }) => name)).toStrictEqual(["Support"]);
 
@@ -225,6 +226,28 @@ describe("what a company's AI asks for", () => {
     await expect(findTraining(world)).resolves.toMatchObject({
       works: training?.works.map(({ id }) => ({ id })),
     });
+  });
+
+  it("has its pictures made for whoever may approve it, and for nobody else", async () => {
+    const world = await payingWorld();
+    const { batchId } = await sendLessons(world);
+    const { organizationId } = world;
+    const waits = { mediaUnconfirmed: true };
+    await prisma.contentFix.updateMany({ data: waits, where: { batchId } });
+
+    const make = (persona: Persona) =>
+      world.as(persona, () => makeProposedMedia({ batchId, organizationId }));
+
+    await expect(make("nina")).resolves.toMatchObject({ status: "forbidden" });
+    await expect(make("writer")).resolves.toStrictEqual({ status: "started" });
+
+    // Asked together with giving them to people, it's the yes of whoever runs the company.
+    await prisma.contentFix.updateMany({ data: waits, where: { batchId } });
+    await askFor(world, { batchId, give: toSupport(world, { kind: "newCourse" }) });
+
+    await expect(make("writer")).resolves.toStrictEqual({ status: "forbidden" });
+    await expect(prisma.contentFix.count({ where: { batchId, ...waits } })).resolves.toBe(1);
+    await expect(make("victor")).resolves.toStrictEqual({ status: "started" });
   });
 
   it("isn't approved by an old page, once its AI added something to it", async () => {

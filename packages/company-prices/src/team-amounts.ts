@@ -24,6 +24,11 @@ const PER_DOLLAR: Record<BillCurrency, number> = {
   usd: 1,
 };
 
+/** About what AI that costs this many US cents adds to a bill in its own currency, in cents. */
+export function toBillCents({ currency, usdCents }: { currency: BillCurrency; usdCents: number }) {
+  return Math.ceil(usdCents * PER_DOLLAR[currency]);
+}
+
 /** An example, until companies use it: 3 in 10 people learn something in a month, and what each of them uses. */
 const LEARNING_SHARE = 0.3;
 const EACH = { calls: 2, lessons: 2.9 };

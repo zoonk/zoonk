@@ -24,7 +24,9 @@ export type CompanyProduct = "brands" | "teams";
 export type CompanyAuthor = CompanyCaller & { product: CompanyProduct; seesTeam: boolean };
 
 export type CompanyEditor = CompanyAuthor &
-  Pick<BrandActor, "role" | "slug"> & {
+  Pick<BrandActor, "role"> & {
+    /** The company's name in its own address: of its page, or after `/c/` in Teams. */
+    slug: string;
     status: "ready";
     /** The company pays now. */
     subscribed: boolean;

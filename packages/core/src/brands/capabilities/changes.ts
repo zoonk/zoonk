@@ -266,7 +266,7 @@ export const getChanges = defineCapability({
   path: "/changes/{batchId}",
   products: ["brands", "teams"],
   role: "member",
-  run: async ({ organizationId, product }, { batchId }) => {
+  run: async ({ organizationId, product, slug }, { batchId }) => {
     const review = await getBrandChangeReview({ batchId });
 
     if (review.status !== "ready" || review.organizationId !== organizationId) {
@@ -277,7 +277,7 @@ export const getChanges = defineCapability({
 
     return {
       data: {
-        approveAt: isWaiting ? getReviewUrl({ batchId, organizationId, product }) : null,
+        approveAt: isWaiting ? getReviewUrl({ batchId, product, slug }) : null,
         batchId,
         changes: review.changes.map(({ items, status, title, unit }) => ({
           items: z.json().parse(tellReview(items)),

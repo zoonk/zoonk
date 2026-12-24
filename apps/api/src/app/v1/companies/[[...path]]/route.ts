@@ -4,7 +4,10 @@ import { matchCapability } from "@/lib/brand-tools/match-capability";
 import { readQuery } from "@/lib/brand-tools/read-query";
 import { describeRefusal } from "@/lib/brand-tools/refusals";
 import { readBody } from "@/lib/request-input";
-import { listToolCompanies } from "@zoonk/core/brands/capabilities/list-companies";
+import {
+  COMPANY_PRODUCTS,
+  listToolCompanies,
+} from "@zoonk/core/brands/capabilities/list-companies";
 import {
   type RunRefusal,
   runBrandCapability,
@@ -24,8 +27,16 @@ async function readSentBody(request: NextRequest): Promise<unknown> {
   return readBody(request, z.unknown(), { emptyBody: {} });
 }
 
-async function listCompanies(): Promise<Response> {
-  const result = await listToolCompanies();
+const productSchema = z.enum(COMPANY_PRODUCTS).default("brands");
+
+async function listCompanies(searchParams: URLSearchParams): Promise<Response> {
+  const { data: product } = productSchema.safeParse(searchParams.get("product") ?? undefined);
+
+  if (!product) {
+    return refuse({ message: "product is brands or teams", status: "invalid" });
+  }
+
+  const result = await listToolCompanies({ product });
 
   return result.status === "ready"
     ? NextResponse.json({ companies: result.companies })
@@ -38,7 +49,9 @@ async function handle(request: NextRequest, { params }: Context): Promise<Respon
   const [company, ...segments] = path;
 
   if (company === undefined) {
-    return method === "GET" ? listCompanies() : errors.notFound("No operation at this path");
+    return method === "GET"
+      ? listCompanies(nextUrl.searchParams)
+      : errors.notFound("No operation at this path");
   }
 
   const match = matchCapability({ method, segments });

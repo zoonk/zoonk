@@ -118,6 +118,17 @@ export function createCompanyOpenAPIDocument(product: CompanyProduct) {
         get: {
           description: "The companies this token works for, and the person's role in each.",
           operationId: "list_companies",
+          ...(product === "teams" && {
+            requestParams: {
+              query: z.object({
+                product: z
+                  .literal("teams")
+                  .meta({
+                    description: "Without it, the answer has only companies with a public page",
+                  }),
+              }),
+            },
+          }),
           responses: {
             "200": {
               content: { "application/json": { schema: companies } },
