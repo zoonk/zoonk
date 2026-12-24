@@ -1,21 +1,11 @@
 "use client";
 
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { Steps } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { LearnLink } from "../../learn-link";
 import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
-
-export function CallResultLink({ children, href }: { children: React.ReactNode; href: string }) {
-  return (
-    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
-      {children}
-    </LearnLink>
-  );
-}
 
 export function CallResultSteps({
   ask,
@@ -29,7 +19,7 @@ export function CallResultSteps({
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   earned: readonly StoryBeat[];
   exitHref: string;
   nextHref: string;
