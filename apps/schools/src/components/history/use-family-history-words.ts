@@ -14,6 +14,7 @@ export function useFamilyHistoryWords(): Partial<Record<string, string>> {
     askForAdult: t("Family asked to change who picks up"),
     bookMeeting: t("Meeting booked"),
     bookTogether: t("Meetings booked"),
+    bringWords: t("Family wrote from their phone"),
     callFamily: t("Called the family"),
     cancelMeeting: t("Meeting time taken out"),
     changeQuietHours: t("Messages to families"),

@@ -7,7 +7,7 @@ import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
-import { readAsks, readTranslations, showsMarks } from "../messages/message-asks";
+import { asksBack, readAsks, readTranslations } from "../messages/message-asks";
 import { pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
@@ -231,11 +231,7 @@ export const listQuestions = defineSchoolList({
       const school = schools.find((one) => one.id === schoolId);
 
       const isAsked =
-        asks !== null &&
-        asks.kind !== "arrived" &&
-        asks.kind !== "readingAloud" &&
-        !showsMarks(asks) &&
-        (message.absence === null || message.absence.state === "asked");
+        asksBack(asks) && (message.absence === null || message.absence.state === "asked");
 
       if (!isAsked || !school) {
         return [];

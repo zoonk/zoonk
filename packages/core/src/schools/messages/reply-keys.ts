@@ -1,12 +1,14 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type MessageDeliveryGetPayload, type MessageDeliveryInclude, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { type SendOutcome } from "./channels/channel";
-import { type DeliveryTry, readTries } from "./delivery-tries";
+import { type DeliveryTry } from "./delivery-tries";
+import { isLetter } from "./message-audience";
 
 /** As long as a message's own link works. */
 const ANSWERS_FOR_DAYS = 30;
@@ -67,54 +69,62 @@ export async function settleReply({
   }
 }
 
-/** A message a phone got, which what it sends us may be about. */
-export type Answerable = {
-  /** The children it's for, always written the same way. */
-  about: string;
-  deliveryId: string;
-  /** The provider's own name for it, which an answer quotes. */
-  providerId: string | null;
+/** A copy a phone got, by the try that brought it. */
+export type GotCopy = {
+  delivery: MessageDeliveryGetPayload<{ include: typeof GOT }>;
+  /** When anybody last wrote in its talk, letters aside. Null where it's no talk with a person. */
+  lastWordAt: Date | null;
   schoolId: string;
-  /** The first message of its talk, so more words in one talk are one thing to answer. */
-  talkId: string;
+  /** Today, by that school's clock. */
+  today: Date;
   way: number;
 };
 
-/** Every message that may be answered from this phone, in every school that wrote to it, the newest first. */
-export async function listAnswerable(phone: string): Promise<Answerable[]> {
+const GOT = { message: { include: { absence: true } } } satisfies MessageDeliveryInclude;
+
+/** Every copy that may be answered from this phone, in every school that wrote to it, the newest first. */
+export async function listGot({ now, phone }: { now: Date; phone: string }): Promise<GotCopy[]> {
   const keys = await prisma.schoolKey.findMany({
     orderBy: [{ endsAt: "desc" }, { id: "desc" }],
-    where: { endsAt: { gt: new Date() }, kind: "reply", phone: digestPhone(phone) },
+    where: { endsAt: { gt: now }, kind: "reply", phone: digestPhone(phone) },
   });
 
   const sent = keys.map(({ offers, schoolId }) => ({ ...offerSchema.parse(offers), schoolId }));
 
   const found = await Promise.all(
     [...Map.groupBy(sent, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) =>
-      workInSchool(schoolId, ({ db }) =>
-        db.messageDelivery.findMany({
-          include: { message: { select: { threadId: true } } },
+      workInSchool(schoolId, async ({ db, school }) => {
+        const deliveries = await db.messageDelivery.findMany({
+          include: GOT,
           where: { id: { in: ofSchool.map(({ deliveryId }) => deliveryId) } },
-        }),
-      ),
+        });
+
+        const said = await db.messageDelivery.findMany({
+          include: { message: { select: { audience: true, createdAt: true, senderId: true } } },
+          orderBy: { message: { createdAt: "asc" } },
+          where: { talkId: { in: deliveries.map(({ talkId }) => talkId) } },
+        });
+
+        const lastWord = new Map(
+          said
+            .filter(({ message }) => message.senderId !== null && !isLetter(message))
+            .map(({ message, talkId }) => [talkId, message.createdAt]),
+        );
+
+        return deliveries.map((delivery) => ({
+          delivery,
+          lastWordAt: lastWord.get(delivery.talkId) ?? null,
+          today: getSchoolDay({ now, timeZone: school.timeZone }),
+        }));
+      }),
     ),
   );
 
-  const deliveries = new Map(found.flatMap((rows) => rows ?? []).map((row) => [row.id, row]));
+  const byId = new Map(found.flatMap((rows) => rows ?? []).map((row) => [row.delivery.id, row]));
 
-  return sent.flatMap((one) => {
-    const delivery = deliveries.get(one.deliveryId);
-
-    return delivery
-      ? [
-          {
-            ...one,
-            about: delivery.childIds.toSorted().join(","),
-            providerId: readTries(delivery.tries)[one.way]?.providerId ?? null,
-            talkId: delivery.message.threadId ?? delivery.messageId,
-          },
-        ]
-      : [];
+  return sent.flatMap(({ deliveryId, schoolId, way }) => {
+    const got = byId.get(deliveryId);
+    return got ? [{ ...got, schoolId, way }] : [];
   });
 }
 

@@ -54,6 +54,20 @@ export function showsMarks(stored: unknown): boolean {
   return MARKS_KINDS.some((one) => one === kind);
 }
 
+const ASKS_BACK = new Set<MessageAsks["kind"]>([
+  "absence",
+  "choice",
+  "file",
+  "meeting",
+  "signature",
+  "yesNo",
+]);
+
+/** Whether it waits for an answer, and doesn't only tell something. */
+export function asksBack(asks: MessageAsks | null): asks is MessageAsks {
+  return asks !== null && ASKS_BACK.has(asks.kind);
+}
+
 /** `MessageDelivery.answer`. A choice is its place in the options, so it's the same in every language. */
 const messageAnswerSchema = z.object({
   /** `sick`, `later` or `unknown`, `yes` or `no`, `signed`, `file`, or an option's place. */
