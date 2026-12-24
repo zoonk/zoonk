@@ -1,6 +1,6 @@
 import { checkKeptAnswerAction } from "@/lib/actions/keep-right-actions";
+import { getKeptLesson } from "@/lib/keep-right";
 import { getStillRightPath } from "@/lib/training-paths";
-import { openLessonToKeep } from "@zoonk/core/teams/results/keep-right";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A lesson as people take it, for whoever says if it's still right. Nothing is saved. */
 async function Lesson({ params }: Pick<Props, "params">) {
   const { company, lesson: lessonId, training: trainingId } = await params;
-  const preview = await openLessonToKeep({ company, lessonId, trainingId });
+  const preview = await getKeptLesson({ company, lessonId, trainingId });
 
   return (
     <LessonPreview
