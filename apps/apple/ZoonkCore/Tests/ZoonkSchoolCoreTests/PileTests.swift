@@ -213,11 +213,13 @@ struct PileBookTests {
     let printed = Self.names.enumerated().map { ($0 + 1, Optional($1)) } + [(Self.spare, nil)]
     return Pile(
       assignmentID: "test", className: "6A", schoolID: "school", seenBy: "teacher", number: 1,
-      place: "BR",
+      paper: .a4,
       layouts: [
         "A": questions.map { id in
           let isMarked = id.hasPrefix("q")
-          return Pile.Row(questionID: id, choices: isMarked ? 4 : 0, right: isMarked ? 1 : nil)
+          return Pile.Row(
+            questionID: id, choices: isMarked ? 4 : 0, boxHeight: isMarked ? nil : 42,
+            right: isMarked ? 1 : nil)
         }
       ],
       sheets: printed.map {

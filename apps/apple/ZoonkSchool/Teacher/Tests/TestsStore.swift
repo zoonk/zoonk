@@ -171,11 +171,14 @@ extension Pile {
   ) {
     self.init(
       assignmentID: assignmentID, className: pile.className, schoolID: pile.schoolId,
-      seenBy: pile.seenBy, number: pile.number, place: pile.place, isFirst: pile.isFirst,
+      seenBy: pile.seenBy, number: pile.number, paper: pile.paper == .letter ? .letter : .a4,
+      isFirst: pile.isFirst,
       layouts: pile.layouts.additionalProperties.mapValues { rows in
         rows.map {
           Row(
-            questionID: $0.questionId, choices: $0.choices, isNumber: $0.isNumber, right: $0.right)
+            questionID: $0.questionId, choices: $0.choices,
+            boxHeight: $0.boxHeight.map(Double.init),
+            right: $0.right)
         }
       },
       sheets: pile.sheets.map {

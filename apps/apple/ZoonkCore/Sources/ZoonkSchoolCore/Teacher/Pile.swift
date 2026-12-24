@@ -7,14 +7,15 @@ public struct Pile: Codable, Hashable, Sendable {
     public let questionID: String
     /// None is room to write.
     public let choices: Int
-    public let isNumber: Bool
+    /// The room there is to write, in millimeters.
+    public let boxHeight: Double?
     /// Nil where its key was wrong, which gives everyone its point.
     public let right: Int?
 
-    public init(questionID: String, choices: Int, isNumber: Bool = false, right: Int? = nil) {
+    public init(questionID: String, choices: Int, boxHeight: Double? = nil, right: Int? = nil) {
       self.questionID = questionID
       self.choices = choices
-      self.isNumber = isNumber
+      self.boxHeight = boxHeight
       self.right = right
     }
   }
@@ -54,7 +55,8 @@ public struct Pile: Codable, Hashable, Sendable {
   public let seenBy: String
   /// What the test's sheets say they're from.
   public let number: Int
-  public let place: String
+  /// What its sheets were printed on.
+  public let paper: PaperSize
   /// A test before anything was taught, which is no mark.
   public let isFirst: Bool
   /// By version.
@@ -64,7 +66,7 @@ public struct Pile: Codable, Hashable, Sendable {
 
   public init(
     assignmentID: String, className: String, schoolID: String, seenBy: String, number: Int,
-    place: String, isFirst: Bool = false, layouts: [String: [Row]], sheets: [Sheet],
+    paper: PaperSize, isFirst: Bool = false, layouts: [String: [Row]], sheets: [Sheet],
     students: [Student]
   ) {
     self.assignmentID = assignmentID
@@ -72,7 +74,7 @@ public struct Pile: Codable, Hashable, Sendable {
     self.schoolID = schoolID
     self.seenBy = seenBy
     self.number = number
-    self.place = place
+    self.paper = paper
     self.isFirst = isFirst
     self.layouts = layouts
     self.sheets = sheets
@@ -145,30 +147,18 @@ public struct SheetOnDevice: Codable, Hashable, Sendable {
 
 /// The test being read, with where everything is on each page of each version.
 public struct PilePaper: Sendable {
-  /// Room to write in, in millimeters. Sheets printed last month are read with these, so they never
-  /// change.
-  private static let numberBox = 16.0
-  private static let wordsBox = 42.0
-  /// Where a printer's tray holds Letter. Everywhere else it's A4, as the web's `getPaper` says.
-  private static let letterCountries: Set<String> = [
-    "BZ", "CA", "CL", "CO", "CR", "GT", "MX", "NI", "PA", "PH", "PR", "SV", "US", "VE",
-  ]
-
   public let pile: Pile
   public let pages: [String: [SheetPage]]
 
   public init(_ pile: Pile) {
     self.pile = pile
-    let country = String(pile.place.prefix { $0 != "-" })
-    let paper = Self.letterCountries.contains(country) ? PaperSize.letter : .a4
     pages = pile.layouts.mapValues { rows in
       layoutSheet(
-        paper,
+        pile.paper,
         rows.enumerated().map { index, row in
-          row.choices > 0
-            ? SheetQuestion(number: index + 1, choices: row.choices)
-            : SheetQuestion(
-              number: index + 1, boxHeight: row.isNumber ? Self.numberBox : Self.wordsBox)
+          SheetQuestion(
+            number: index + 1, choices: row.choices > 0 ? row.choices : nil,
+            boxHeight: row.choices > 0 ? nil : row.boxHeight)
         })
     }
   }
