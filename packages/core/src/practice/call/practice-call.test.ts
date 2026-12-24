@@ -192,6 +192,35 @@ describe("a practice call", () => {
     await expect(nina.connect(runId)).resolves.toStrictEqual({ status: "conversationEnded" });
   });
 
+  it("writes what's behind a door once, and nothing for a door our rules kept shut", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+    const [asked, offered] = [randomUUID(), randomUUID()];
+    await nina.hear(call, ASK, { requestId: asked });
+
+    const both = await Promise.all([
+      nina.openDoor(call, asked, "Well..."),
+      nina.openDoor(call, asked, "Well..."),
+    ]);
+
+    expect(both.filter(({ status }) => status === "ready").length).toBeGreaterThan(0);
+    expect(writePracticeLine).toHaveBeenCalledOnce();
+
+    await nina.hear(call, OFFER, { requestId: offered });
+
+    await expect(nina.openDoor(call, offered, "Friday?")).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await expect(
+      nina.openDoor({ connectionId: randomUUID(), runId }, asked, "Well..."),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    expect(writePracticeLine).toHaveBeenCalledOnce();
+  });
+
   it("is paid from what the practice set aside, never from the person's own calls", async () => {
     const nina = as("nina");
     const runId = await nina.open();

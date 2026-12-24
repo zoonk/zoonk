@@ -990,6 +990,7 @@
     "./plus/get-covering-company": "./src/plus/get-covering-company.ts",
     "./practice/answer-line": "./src/practice/answer-line.ts",
     "./practice/asked-to-show": "./src/practice/asked-to-show.ts",
+    "./practice/call/call-minutes": "./src/practice/call/call-minutes.ts",
     "./practice/call/connect-call": "./src/practice/call/connect-call.ts",
     "./practice/call/hear-call-line": "./src/practice/call/hear-call-line.ts",
     "./practice/claim-line": "./src/practice/claim-line.ts",

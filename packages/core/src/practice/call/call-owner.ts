@@ -12,9 +12,7 @@ import { type LiveCallOwner, type OwnedCall } from "../../live-calls/live-call-o
 import { getLiveCallTiming } from "../../live-calls/live-call-timing";
 import { type OwnScope, ownDb } from "../../teams/access/own-db";
 import { type OpenRun, lastState, playRun, readRun } from "../practice-run";
-
-/** Long enough for fourteen lines, and short enough that nobody pays for a call left open. */
-export const CALL_MINUTES = 5;
+import { CALL_MINUTES } from "./call-minutes";
 
 const TIMING = getLiveCallTiming({ checkInMs: 25_000, goodbyeMs: 60_000, hintMs: 12_000 });
 

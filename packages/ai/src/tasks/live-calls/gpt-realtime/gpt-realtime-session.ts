@@ -20,6 +20,9 @@ const NOT_FOUND = 404;
  */
 const SILENCE_MS = 200;
 
+/** Three or four sentences, thought about: far more than one answer on a call takes. */
+const MAX_ANSWER_TOKENS = 1200;
+
 function callOpenAi(url: string, init: Omit<RequestInit, "headers" | "method">): Promise<Response> {
   return liveCallFetch(url, {
     ...init,
@@ -63,6 +66,7 @@ export async function createGptRealtimeSession({
       output: { voice: getGptRealtimeVoice(speaker) },
     },
     instructions,
+    max_output_tokens: MAX_ANSWER_TOKENS,
     model: GPT_REALTIME_MODEL.replace(/^openai\//u, ""),
     output_modalities: ["audio"],
     type: "realtime",

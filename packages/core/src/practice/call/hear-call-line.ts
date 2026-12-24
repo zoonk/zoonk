@@ -1,20 +1,32 @@
 import "server-only";
-import { type PracticeDanger } from "@zoonk/ai/tasks/practice/practice-marks";
+import { type PracticeDanger, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
+import {
+  PRACTICE_MOODS,
+  PRACTICE_REASONS,
+  type PracticeTurn,
+} from "@zoonk/ai/tasks/practice/practice-turn";
 import { getDoorNote, getMoodNote } from "@zoonk/ai/tasks/practice/speak-on-call";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { markLiveCallActive } from "../../live-calls/mark-live-call-active";
 import { defineOwnChange } from "../../teams/access/define-teams-capability";
-import { NOT_FOUND, type TeamsAnswer } from "../../teams/access/teams-answer";
+import { NOT_FOUND, type TeamsAnswer, notThere, refuse } from "../../teams/access/teams-answer";
 import { runOwn } from "../_utils/run-own";
-import { savePracticeAnswer } from "../answer-line";
 import { hearLine } from "../hear-line";
 import { lastState, lockRun, playRun } from "../practice-run";
 import { readPracticeForModel } from "../see-run";
+import { opensDoor } from "./doors";
 import { readCallPerson } from "./open-call";
 
 const MAX_SAID = 1000;
+
+const turnSchema = z.object({
+  misses: z.enum(practiceMarksSchema.shape.misses.options).optional(),
+  mood: z.enum(PRACTICE_MOODS),
+  reason: z.enum(PRACTICE_REASONS),
+  reveal: z.enum(["all", "none", "part"]),
+}) satisfies z.ZodType<PracticeTurn>;
 
 const said = z
   .string()
@@ -72,6 +84,7 @@ export const saveSaidOnCall = defineOwnChange({
 
 export type HeardOnCall = {
   danger: PracticeDanger | null;
+  goalsDone: boolean[];
   /** They leave, once they said their last words. */
   leaves: boolean;
   /** The voice's note for whatever comes next. */
@@ -79,6 +92,43 @@ export type HeardOnCall = {
   /** Our rules let them say something only the server has: a yes, a goodbye or what they hid. */
   opensDoor: boolean;
 };
+
+/** The person ended a call: what the other person said last is kept with the rest. */
+export function keepLastSaid({
+  answered,
+  company,
+  runId,
+}: {
+  answered: string;
+  company: string;
+  runId: string;
+}): Promise<TeamsAnswer<{ isSaved: boolean }>> {
+  return runOwn({
+    capability: saveSaidOnCall,
+    company,
+    sent: { runId, words: said.parse(answered) },
+  });
+}
+
+/** Whoever is on this connection of this call right now. */
+async function findCaller({
+  company,
+  connectionId,
+  runId,
+}: {
+  company: string;
+  connectionId: string;
+  runId: string;
+}): Promise<TeamsAnswer<unknown>> {
+  const person = await runOwn({ capability: readCallPerson, company, sent: { runId } });
+
+  if (person.status !== "ready") {
+    return person;
+  }
+
+  const { userId } = person.data;
+  return (await markLiveCallActive({ connectionId, ownerId: runId, userId })) ? person : NOT_FOUND;
+}
 
 /** One line said on a call: marked and weighed as in the chat, while the voice already answers it. */
 export async function hearCallLine({
@@ -89,16 +139,10 @@ export async function hearCallLine({
   runId,
   text,
 }: z.output<typeof heardCallLineInput>): Promise<TeamsAnswer<HeardOnCall>> {
-  const person = await runOwn({ capability: readCallPerson, company, sent: { runId } });
+  const person = await findCaller({ company, connectionId, runId });
 
   if (person.status !== "ready") {
     return person;
-  }
-
-  const { userId } = person.data;
-
-  if (!(await markLiveCallActive({ connectionId, ownerId: runId, userId }))) {
-    return NOT_FOUND;
   }
 
   const saved = await runOwn({
@@ -117,11 +161,12 @@ export async function hearCallLine({
     return heard;
   }
 
-  const { danger, leaves, turn } = heard.data;
+  const { danger, goalsDone, leaves, turn } = heard.data;
 
   return {
     data: {
       danger,
+      goalsDone,
       leaves: leaves !== null,
       note: getMoodNote(turn.mood),
       opensDoor: heard.data.opensDoor,
@@ -130,51 +175,93 @@ export async function hearCallLine({
   };
 }
 
-/** What was saved for this line already, without the words the voice started with. */
-function withoutStart(words: string, started: string): string {
-  return words.startsWith(started) ? words.slice(started.length).trim() : words;
-}
+/** Shown while nobody knows what they started with. */
+const NOTHING_YET = "…";
 
 /**
- * What the other person says once a door opened, going on from the words the voice started with. Written
- * once: the same line asked again gets the same words.
+ * Takes the words a line's answer goes on with, so they're paid for once however many ask: kept from then on
+ * is what they started with, and `keepDoorWords` adds the rest.
  */
-export async function openCallDoor({
+export const claimCallDoor = defineOwnChange({
+  input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), started: z.string() }),
+  name: "claimCallDoor",
+  output: z.object({ kept: z.string().nullable(), turn: turnSchema }),
+  run: async ({ db }, { requestId, runId, started }) => {
+    const { lines, page, run } = await lockRun(db, runId);
+    const index = lines.findIndex((line) => line.requestId === requestId);
+    const line = lines[index];
+    const answered = lines[index + 1];
+
+    if (run.channel !== "phone" || !line?.heard) {
+      return notThere();
+    }
+
+    const state = lastState(playRun({ lines: lines.slice(0, index + 1), page }));
+
+    if (!opensDoor({ heard: line.heard, state })) {
+      return notThere();
+    }
+
+    const start = started || NOTHING_YET;
+
+    if (answered) {
+      return answered.words === start ? refuse("busy") : { kept: answered.words, turn: state.turn };
+    }
+
+    await db.practiceLine.create({
+      data: { mood: run.mood, position: line.position + 1, runId, side: "other", words: start },
+    });
+
+    return { kept: null, turn: state.turn };
+  },
+});
+
+export const keepDoorWords = defineOwnChange({
+  input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), words: z.string().min(1) }),
+  name: "keepDoorWords",
+  output: z.object({ isKept: z.boolean() }),
+  run: async ({ db }, { requestId, runId, words }) => {
+    const { lines } = await lockRun(db, runId);
+    const answered = lines[lines.findIndex((line) => line.requestId === requestId) + 1];
+
+    if (answered?.side !== "other") {
+      return notThere();
+    }
+
+    const { count } = await db.practiceLine.updateMany({
+      data: { words },
+      where: { id: answered.id },
+    });
+
+    return { isKept: count > 0 };
+  },
+});
+
+async function writeDoorWords({
   company,
   requestId,
   runId,
   started,
-}: z.output<typeof callDoorInput>): Promise<TeamsAnswer<{ note: string }>> {
+  turn,
+}: Omit<z.output<typeof callDoorInput>, "connectionId"> & { turn: PracticeTurn }): Promise<
+  TeamsAnswer<string>
+> {
   const read = await runOwn({ capability: readPracticeForModel, company, sent: { runId } });
 
   if (read.status !== "ready") {
     return read;
   }
 
-  const { channel, holdId, lines, page, userId } = read.data;
+  const { holdId, lines, page, userId } = read.data;
   const index = lines.findIndex((line) => line.requestId === requestId);
-
-  if (channel !== "phone" || !lines[index]?.heard) {
-    return NOT_FOUND;
-  }
-
-  const upTo = lines.slice(0, index + 1);
-  const { turn } = lastState(playRun({ lines: upTo, page }));
-  const answered = lines[index + 1];
-
-  if (answered) {
-    const words = withoutStart(answered.words, started);
-    return { data: { note: getDoorNote({ mood: turn.mood, words }) }, status: "ready" };
-  }
-
   const { hides, person, story, wants } = page.scene;
 
   const { data } = await writePracticeLine({
     analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
-    channel,
+    channel: "phone",
     language: page.language,
     said: [
-      ...upTo.filter(({ isDropped }) => !isDropped),
+      ...lines.slice(0, index + 1).filter(({ isDropped }) => !isDropped),
       ...(started ? [{ side: "other" as const, words: started }] : []),
     ],
     speaker: { hides, person, story, wants },
@@ -184,17 +271,52 @@ export async function openCallDoor({
   const words = data.words.replaceAll("\n", " ");
 
   const kept = await runOwn({
-    capability: savePracticeAnswer,
+    capability: keepDoorWords,
     company,
     sent: { requestId, runId, words: `${started} ${words}`.trim() },
   });
 
-  return kept.status === "ready"
-    ? {
-        data: {
-          note: getDoorNote({ mood: turn.mood, words: withoutStart(kept.data.words, started) }),
-        },
-        status: "ready",
-      }
-    : kept;
+  return kept.status === "ready" ? { data: words, status: "ready" } : kept;
+}
+
+/** What was kept for this line already, without the words the voice started with. */
+function withoutStart(words: string, started: string): string {
+  return words.startsWith(started) ? words.slice(started.length).trim() : words;
+}
+
+/**
+ * What the other person says once a door opened, going on from the words the voice started with. Written
+ * once: the same line asked again gets the same words.
+ */
+export async function openCallDoor({
+  connectionId,
+  ...door
+}: z.output<typeof callDoorInput>): Promise<TeamsAnswer<{ note: string }>> {
+  const { company, requestId, runId, started } = door;
+  const person = await findCaller({ company, connectionId, runId });
+
+  if (person.status !== "ready") {
+    return person;
+  }
+
+  const claimed = await runOwn({
+    capability: claimCallDoor,
+    company,
+    sent: { requestId, runId, started },
+  });
+
+  if (claimed.status !== "ready") {
+    return claimed;
+  }
+
+  const { kept, turn } = claimed.data;
+
+  const written =
+    kept === null
+      ? await writeDoorWords({ ...door, turn })
+      : ({ data: withoutStart(kept, started), status: "ready" } as const);
+
+  return written.status === "ready"
+    ? { data: { note: getDoorNote({ mood: turn.mood, words: written.data }) }, status: "ready" }
+    : written;
 }
