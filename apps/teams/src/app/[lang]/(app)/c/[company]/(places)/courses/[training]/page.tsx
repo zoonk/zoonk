@@ -205,7 +205,7 @@ async function Training({ params }: Pick<Props, "params">) {
   }
 
   const seen = answer.data;
-  const { keeper, languages, said, title, today } = seen;
+  const { keeper, languages, lawGiving: law, said, title, today } = seen;
   const hasLessons = Boolean(making?.training.editions.length);
   const isDocument = !hasLessons && Boolean(making?.training.policy);
 
@@ -216,7 +216,7 @@ async function Training({ params }: Pick<Props, "params">) {
           {(hasLessons || isDocument) && <LessonsLink href={lessonsHref} isDocument={isDocument} />}
           <Give
             company={company}
-            from={{ what: { thing: { kind: "training", trainingId }, title } }}
+            from={{ what: { law, thing: { kind: "training", trainingId }, title } }}
             size="bar"
             today={today}
           />

@@ -86,7 +86,6 @@ export const sendToChat = defineTeamsChange({
     if (!given) {
       await save({ actor, tx }, give, {
         by: null,
-        everyMonths: null,
         to: { groupIds: [groupId], kind: "some" },
         what,
         whoeverJoins: true,

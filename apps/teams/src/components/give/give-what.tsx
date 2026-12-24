@@ -150,12 +150,12 @@ export function GiveWhat({
         <PageSection>
           <PageSectionTitle>{t("Courses")}</PageSectionTitle>
           <ListGroup>
-            {things.trainings.map(({ id, isRequired, title }) => (
+            {things.trainings.map(({ id, lawGiving: law, title }) => (
               <Row
-                isRequired={isRequired}
+                isRequired={law !== null}
                 key={id}
                 kind="training"
-                onClick={() => onPick({ thing: { kind: "training", trainingId: id }, title })}
+                onClick={() => onPick({ law, thing: { kind: "training", trainingId: id }, title })}
               >
                 {title}
               </Row>

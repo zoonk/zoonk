@@ -49,8 +49,11 @@ const giveSchema = z.strictObject({
         "One day for everybody, or so many days after each one starts there. null: no day",
     }),
   everyMonths: everyMonthsSchema
-    .default(null)
-    .meta({ description: "Comes back after this many months. null: once" }),
+    .optional()
+    .meta({
+      description:
+        "Comes back after this many months. null: once. Left out: as often as its law asks, or once",
+    }),
   to: toSchema,
   what: whatSchema,
   whoeverJoins: z

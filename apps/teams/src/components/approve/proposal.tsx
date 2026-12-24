@@ -1,6 +1,7 @@
 import { useTakenOffWords } from "@/components/courses/taken-off-words";
 import { useDayWords } from "@/components/given/day";
 import { ProposedPath } from "@/components/path/proposed-path";
+import { useEvery } from "@/components/required/use-rule-words";
 import { toIsoDay } from "@/lib/days";
 import { type getProposal } from "@/lib/my-trainings";
 import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
@@ -111,7 +112,24 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
   );
 }
 
-type By = NonNullable<NonNullable<SeenProposal["give"]>["by"]>;
+type Given = NonNullable<SeenProposal["give"]>;
+type By = NonNullable<Given["by"]>;
+
+function WhoGets({ everyMonths, people, whoeverJoins }: Given) {
+  const t = useExtracted();
+  const every = useEvery();
+
+  const who = whoeverJoins
+    ? t({
+        description: "Under a team: how many people get a course, now and later.",
+        message:
+          "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}",
+        values: { count: people },
+      })
+    : t("{count, plural, one {# person} other {# people}}", { count: people });
+
+  return [who, everyMonths && every(everyMonths)].filter(Boolean).join(" · ");
+}
 
 function ByWhen({ by, today }: { by: By; today: Date }) {
   const t = useExtracted();
@@ -162,14 +180,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
               <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
               {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
               <ListRowDescription>
-                {give.whoeverJoins
-                  ? t({
-                      description: "Under a team: how many people get a course, now and later.",
-                      message:
-                        "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}",
-                      values: { count: give.people },
-                    })
-                  : toCount(give.people)}
+                <WhoGets {...give} />
               </ListRowDescription>
             </ListRowContent>
             {give.by && (

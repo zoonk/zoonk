@@ -111,9 +111,11 @@ function useOrigin(): (training: Seen["trainings"][number]) => string {
 
   return ({ all, cardId, everyMonths, isCompanysChoice, isOrdered, taught }) => {
     const card = cardId ? findLawCard(cardId) : null;
-    // Until somebody has it, only its law can say how often.
+
     const often =
-      card && all === 0 ? lawOften({ everyMonths, isCompanysChoice }) : every(everyMonths);
+      card && (isOrdered || all === 0)
+        ? lawOften({ everyMonths, isCompanysChoice })
+        : every(everyMonths);
 
     return [originOf({ card, isOrdered, taught }), often].filter(Boolean).join(", ");
   };

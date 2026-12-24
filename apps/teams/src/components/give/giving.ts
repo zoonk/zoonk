@@ -1,16 +1,18 @@
 import { toIsoDay } from "@/lib/days";
 import { type give } from "@zoonk/core/teams/giving/give";
+import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type z } from "zod";
 
 export type Giving = z.input<typeof give.input>;
 export type Thing = Giving["what"];
 
-export type NamedThing = { thing: Thing; title: string };
+type Giveable = z.output<typeof listGiveable.output>["trainings"][number];
+
+/** `law` is what one says of giving it, which the sheet opens with. */
+export type NamedThing = { law?: Giveable["lawGiving"]; thing: Thing; title: string };
 
 export type GiveFrom = {
-  /** What a law says of the thing given: for everybody, how often, and by when somebody new has it. */
-  law?: { days: number | null; everyMonths: number | null; everyone: boolean };
   group?: { id: string; name: string };
   /** Makes what's given, such as a course of ours that isn't the company's yet, before the sheet opens on it. */
   take?: (onReady: (what: NamedThing) => void) => void;

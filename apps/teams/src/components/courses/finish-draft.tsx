@@ -185,11 +185,11 @@ export function FinishDraft({
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
   const [held, setHeld] = useState<{ goOn: () => void } | null>(null);
-  const { id: trainingId, state, title, today } = training;
+  const { id: trainingId, lawGiving: law, state, title, today } = training;
   const { isWriting, points, practice, questions, unread } = findLeft(training);
   const isDraft = state === "draft";
   const isLeft = points > 0 || questions.length > 0 || practice !== null || unread.length > 0;
-  const what = { thing: { kind: "training" as const, trainingId }, title };
+  const what = { law, thing: { kind: "training" as const, trainingId }, title };
 
   const finish = (goOn: () => void) => {
     if (isLeft) {

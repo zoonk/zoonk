@@ -44,16 +44,21 @@ function findNext(counts: readonly Coverage[], today: Date) {
   return people > 0 ? { day: day === null ? null : toIsoDay(new Date(day)), people } : null;
 }
 
-function getOften(
-  given: readonly { everyMonths: number | null }[],
-  law: LawDates | null,
-): Pick<LawDates, "everyMonths" | "isCompanysChoice"> {
-  return given.length > 0 || !law
-    ? {
-        everyMonths: given.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
-        isCompanysChoice: false,
-      }
-    : { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice };
+/** What a law asks comes around as it says, also where the company gave it once. The rest is as the company gave it. */
+function getOften({
+  given,
+  isOrdered,
+  law,
+}: {
+  given: readonly { everyMonths: number | null }[];
+  isOrdered: boolean;
+  law: LawDates | null;
+}): Pick<LawDates, "everyMonths" | "isCompanysChoice"> {
+  const everyMonths = given.find((giving) => giving.everyMonths)?.everyMonths ?? null;
+
+  return law && !everyMonths && (isOrdered || given.length === 0)
+    ? { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice }
+    : { everyMonths, isCompanysChoice: false };
 }
 
 export const REQUIRED_TRAININGS = {
@@ -98,6 +103,7 @@ export const listRequired = defineTeamsRead({
 
     const rows = trainings.map(({ assignments, cardId, id, state, title }) => {
       const card = cardId ? findLawCard(cardId) : null;
+      const isOrdered = card !== null && isOrderedFor(card, facts);
       const { all, done } = coverage(id);
 
       return {
@@ -105,9 +111,9 @@ export const listRequired = defineTeamsRead({
         cardId,
         changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
         done,
-        ...getOften(assignments, card && getLawDates(card, facts)),
+        ...getOften({ given: assignments, isOrdered, law: card && getLawDates(card, facts) }),
         id,
-        isOrdered: card !== null && isOrderedFor(card, facts),
+        isOrdered,
         isWaiting: card !== null && state === "draft",
         taught: card ? getWayTaught(card, facts) : ("here" as const),
         title,

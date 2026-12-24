@@ -2,11 +2,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { addReadySituation } from "../../practice/situations";
 import { ask, get } from "../_test-utils/ask-teams";
+import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { give } from "./give";
 import { seeChat, sendToChat } from "./send-to-chat";
+
+const YORK = "us-harassment-new-york";
 
 async function openAlone() {
   const [{ address: company, db }, { id: userId }] = await Promise.all([
@@ -92,6 +95,25 @@ describe("sending something to a group chat", () => {
 
     expect(given).toHaveLength(2);
     expect(given.filter(({ whoeverJoins }) => whoeverJoins)).toHaveLength(1);
+  });
+
+  it("gives a law's course as often as its law asks, since nobody is asked there", async () => {
+    await writeOurTrainings(YORK);
+    const { asOwner, company, db, listGiven } = await openAlone();
+
+    const { id: trainingId } = await db.teamsTraining.create({
+      data: { cardId: YORK, state: "ready", title: "Harassment at work" },
+    });
+
+    const what = { kind: "training" as const, trainingId };
+
+    await expect(
+      asOwner(() =>
+        changeTeams(sendToChat, { company, input: { maxPeople: 7, teamName: "Team", what } }),
+      ),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(listGiven()).resolves.toMatchObject([{ everyMonths: 12, trainingId }]);
   });
 
   it("never picks a team for a company with several", async () => {

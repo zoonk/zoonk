@@ -4,12 +4,13 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
+import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
 import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
-import { readPlacedCompany } from "../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { readBrief } from "./brief";
 import { editionSchema, readEdition } from "./read-edition";
 import { policySchema, readPolicy, readTest, situationSchema, testSchema } from "./training-parts";
@@ -57,6 +58,7 @@ export const seeTraining = defineTeamsRead({
     keeper: personSchema.nullable(),
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
     law: lawSchema.nullable(),
+    lawGiving: lawGivingSchema,
     left: z.object({
       isEmpty: z.boolean(),
       isLaw: z.boolean(),
@@ -190,6 +192,7 @@ export const seeTraining = defineTeamsRead({
       isRequired: training.cardId !== null,
       keeper: seesNames ? keeper : null,
       law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
+      lawGiving: getLawGiving(cardId, toRequirementFacts(company)),
       left: {
         isEmpty: left.isEmpty,
         isLaw: left.isLaw,

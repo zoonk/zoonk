@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { prisma } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -147,4 +148,21 @@ test("a question somebody missed comes back another day, and stays while they re
   await expect(lesson.getByRole("heading", { name: "That’s all of them" })).toBeVisible();
   // Nothing is left to answer, so reading the page again sends them away from what they're reading.
   expect(readAgain).toStrictEqual([]);
+});
+
+test("a law's course comes back as often as its law asks, also given from the course's own page", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const shop = await openShop({ baseURL, lead: context, worker: await browser.newContext() });
+  const where = { id: shop.trainingId };
+  await prisma.teamsTraining.update({ data: { cardId: "us-shop-violence-new-york" }, where });
+
+  await giveCourse(page, shop);
+
+  await expect(
+    prisma.teamsAssignment.findMany({ where: { trainingId: shop.trainingId } }),
+  ).resolves.toMatchObject([{ everyMonths: 12 }]);
 });

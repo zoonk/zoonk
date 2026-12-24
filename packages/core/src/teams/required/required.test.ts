@@ -7,6 +7,7 @@ import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompanySettings } from "../company/change-company";
+import { give } from "../giving/give";
 import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { sayAway } from "../people/say-away";
@@ -195,6 +196,38 @@ describe("what the law asks of a company", () => {
         words: PART,
       },
     });
+  });
+
+  it("comes back as its law asks, and one somebody gave once isn't said to be once by law", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+
+    const { id: trainingId } = await world.db.teamsTraining.create({
+      data: { cardId: YORK, state: "ready", title: "Harassment at work" },
+    });
+
+    const giveIt = async (more: { everyMonths?: null } = {}) => {
+      const { assignmentId } = await get(world, {
+        capability: give,
+        sent: {
+          ...more,
+          by: null,
+          to: { kind: "everyone" },
+          what: { kind: "training", trainingId },
+          whoeverJoins: true,
+        },
+      });
+
+      return world.db.teamsAssignment.findFirstOrThrow({ where: { id: assignmentId } });
+    };
+
+    await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({ everyMonths: null });
+
+    const { trainings } = await get(world, { capability: listRequired });
+
+    expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({ everyMonths: 12 });
+
+    await expect(giveIt()).resolves.toMatchObject({ everyMonths: 12 });
   });
 
   it("with more hours than our course has is given another way, and counts once somebody says who took it", async () => {

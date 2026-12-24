@@ -8,6 +8,7 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
+import { lawGivingSchema, readLawGiving } from "../giving/_utils/law-giving";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
@@ -139,6 +140,7 @@ export const seeProgress = defineTeamsRead({
     isGoing: z.boolean(),
     keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
     languages: z.array(z.string()),
+    lawGiving: lawGivingSchema,
     news: z
       .object({ days: z.int().nullable(), done: z.int(), people: z.int(), words: z.string() })
       .nullable(),
@@ -188,6 +190,7 @@ export const seeProgress = defineTeamsRead({
           }
         : null,
       languages: training.editions.map(({ language }) => language),
+      lawGiving: await readLawGiving(db, training.cardId),
       news,
       said: await findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
       title: training.title,

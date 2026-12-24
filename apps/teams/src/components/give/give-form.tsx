@@ -1,5 +1,7 @@
 "use client";
 
+import { useCompany } from "@/components/app/company-context";
+import { hasSettings } from "@/lib/places";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
@@ -17,7 +19,6 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
-  type Thing,
   type When,
   getFridays,
   hasTargets,
@@ -25,6 +26,8 @@ import {
 } from "./giving";
 import { useGiveIt } from "./use-give-it";
 import { usePreview } from "./use-preview";
+
+type What = Pick<NamedThing, "law" | "thing">;
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -160,11 +163,7 @@ function GiveMore({
   );
 }
 
-function getFirstWhen({
-  law,
-  thing,
-  today,
-}: Pick<GiveFrom, "law"> & { thing: Thing; today: Date }): When {
+function getFirstWhen({ law, thing, today }: What & { today: Date }): When {
   if (typeof law?.days === "number") {
     return { days: law.days, kind: "daysIn" };
   }
@@ -174,15 +173,27 @@ function getFirstWhen({
     : { day: getFridays(today).next, kind: "day" };
 }
 
-function getFirstDraft(first: Pick<GiveFrom, "law"> & { thing: Thing; today: Date }): Draft {
-  return {
-    everyMonths: first.law?.everyMonths ?? null,
-    everyone: first.law?.everyone ?? false,
+/** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
+function useDraft({
+  from: { group, people },
+  today,
+  what: { law, thing },
+}: {
+  from: GiveFrom;
+  today: Date;
+  what: What;
+}) {
+  const mine = useCompany()?.current;
+
+  return useState<Draft>(() => ({
+    everyMonths: law?.everyMonths ?? null,
+    everyone:
+      !group && !people && law?.everyone === true && mine !== undefined && hasSettings(mine),
     groupIds: [],
     showOne: false,
-    when: getFirstWhen(first),
+    when: getFirstWhen({ law: people ? null : law, thing, today }),
     whoeverJoins: true,
-  };
+  }));
 }
 
 export function GiveForm({
@@ -192,7 +203,7 @@ export function GiveForm({
   onBack,
   onDone,
   today,
-  what: { thing },
+  what,
 }: {
   choices: GiveChoices | null;
   company: string;
@@ -203,7 +214,8 @@ export function GiveForm({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const [draft, setDraft] = useState<Draft>(() => getFirstDraft({ law: from.law, thing, today }));
+  const { law, thing } = what;
+  const [draft, setDraft] = useDraft({ from, today, what });
   const { preview, read } = usePreview({ company, draft, from, thing });
 
   const waiting = (preview?.languages ?? [])
@@ -266,7 +278,7 @@ export function GiveForm({
             onChange={(when) => update({ when })}
             today={today}
             when={draft.when}
-            lawDays={from.law?.days ?? null}
+            lawDays={law?.days ?? null}
             withDaysIn={giving.whoeverJoins}
           />
         )}

@@ -3029,6 +3029,51 @@
                                 "type": "string"
                               }
                             },
+                            "lawGiving": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "days": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "everyMonths": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "everyone": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "days",
+                                    "everyMonths",
+                                    "everyone"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "news": {
                               "anyOf": [
                                 {
@@ -3115,6 +3160,7 @@
                             "isGoing",
                             "keeper",
                             "languages",
+                            "lawGiving",
                             "news",
                             "notYet",
                             "people",
@@ -3381,6 +3427,51 @@
                                 "everyMonths",
                                 "isCompanysChoice",
                                 "taught"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lawGiving": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "everyMonths": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "everyone": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "everyMonths",
+                                "everyone"
                               ],
                               "additionalProperties": false
                             },
@@ -3715,6 +3806,7 @@
                         "isRequired",
                         "keeper",
                         "law",
+                        "lawGiving",
                         "left",
                         "notYet",
                         "official",
@@ -5332,8 +5424,7 @@
                         ]
                       },
                       "everyMonths": {
-                        "default": null,
-                        "description": "Comes back after this many months. null: once",
+                        "description": "Comes back after this many months. null: once. Left out: as often as its law asks, or once",
                         "anyOf": [
                           {
                             "type": "integer",

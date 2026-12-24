@@ -7,6 +7,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
+import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { isAsked } from "./_utils/is-asked";
@@ -85,6 +86,7 @@ export const readRequired = defineTeamsRead({
     isReady: z.boolean(),
     keepYears: z.int().nullable(),
     languages: z.array(z.string()),
+    lawGiving: lawGivingSchema,
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
     part: companyPartSchema
@@ -161,6 +163,7 @@ export const readRequired = defineTeamsRead({
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
+      lawGiving: getLawGiving(training.cardId, facts),
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),

@@ -1316,6 +1316,26 @@ msgctxt "IVG59G"
 msgid "What your people practice"
 msgstr "구성원이 연습하는 것"
 
+#. Under a team: how many people get a course, now and later.
+#: src/components/approve/proposal.tsx
+msgctxt "oPJALU"
+msgid "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}"
+msgstr "{count, plural, other {#명, 이후 합류하는 사람 포함}}"
+
+#: src/components/approve/proposal.tsx
+#: src/components/billing/bill-lines.tsx
+#: src/components/company/fact-rows.tsx
+#: src/components/people/people-found.tsx
+#: src/components/required/inspector-view.tsx
+#: src/components/required/law-fact-chips.tsx
+#: src/components/required/past-found.tsx
+#: src/components/required/required-list.tsx
+#: src/components/results/learned-weeks.tsx
+#: src/components/results/results.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, other {#명}}"
+
 #. When a course is for. {day} is a date, such as Jan 8, or a weekday.
 #. After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.
 #. At the end of a row: the day something is for. {day} is a weekday or a date, such as Jan 15.
@@ -1340,31 +1360,11 @@ msgctxt "9pxiR4"
 msgid "Everybody"
 msgstr "모두"
 
-#: src/components/approve/proposal.tsx
-#: src/components/billing/bill-lines.tsx
-#: src/components/company/fact-rows.tsx
-#: src/components/people/people-found.tsx
-#: src/components/required/inspector-view.tsx
-#: src/components/required/law-fact-chips.tsx
-#: src/components/required/past-found.tsx
-#: src/components/required/required-list.tsx
-#: src/components/results/learned-weeks.tsx
-#: src/components/results/results.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, other {#명}}"
-
 #. [audience] Title over who gets what an AI made.
 #: src/components/approve/proposal.tsx
 msgctxt "documentAudience"
 msgid "For"
 msgstr "대상"
-
-#. Under a team: how many people get a course, now and later.
-#: src/components/approve/proposal.tsx
-msgctxt "oPJALU"
-msgid "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}"
-msgstr "{count, plural, other {#명, 이후 합류하는 사람 포함}}"
 
 #. What somebody wrote when they turned down what an AI asked for.
 #: src/components/approve/proposal.tsx

@@ -15,6 +15,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
+import { readOften } from "./_utils/law-giving";
 import { checkTargets } from "./_utils/reach-people";
 import { findNamed, nameSome } from "./_utils/read-giving";
 import { checkDay } from "./change-day";
@@ -99,7 +100,8 @@ export async function checkPlan({ organizationId, tx }: Checking): Promise<void>
 export const give = defineTeamsChange({
   input: z.strictObject({
     by: givenBySchema,
-    everyMonths: everyMonthsSchema,
+    /** Left out, a law's course comes back as its law asks, and anything else is given once. */
+    everyMonths: everyMonthsSchema.optional(),
     showOne: z.boolean().default(false),
     to: givenToSchema,
     what: givenThingSchema,
@@ -109,16 +111,20 @@ export const give = defineTeamsChange({
   needs: "leads",
   output: z.object({ assignmentId: uuidSchema(), isGoing: z.boolean(), people: z.int() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { by, everyMonths, showOne, to, what, whoeverJoins }) => {
+  run: async (
+    { actor, db, now, tx },
+    { by, everyMonths: said, showOne, to, what, whoeverJoins },
+  ) => {
     const { organizationId, personId, userId } = actor;
     const checking = { db, organizationId, tx };
     await checkTargets({ actor, db }, to);
     await checkPlan(checking);
 
-    const [{ row, title }, dueOn, named] = await Promise.all([
+    const [{ row, title }, dueOn, named, everyMonths] = await Promise.all([
       readThing(checking, what),
       checkDay(db, { day: by?.kind === "day" ? by.day : null, now }),
       to.kind === "some" ? findNamed(db, to) : [],
+      readOften(db, { everyMonths: said, what }),
     ]);
 
     const assignment = await db.teamsAssignment.create({

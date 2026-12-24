@@ -10,6 +10,7 @@ import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { countInTeams } from "../ai/count-teams";
 import { givenBySchema } from "../giving/_utils/give-contract";
+import { readOften } from "../giving/_utils/law-giving";
 import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
 import { byName } from "../people/_utils/by-name";
@@ -157,7 +158,7 @@ export const seeProposal = defineTeamsRead({
       give: give && {
         ...(await readTo(db, { organizationId, to: give.to })),
         by: give.by,
-        everyMonths: give.everyMonths,
+        everyMonths: await readOften(db, give),
         thing: await readGiven(),
         whoeverJoins: give.whoeverJoins,
       },

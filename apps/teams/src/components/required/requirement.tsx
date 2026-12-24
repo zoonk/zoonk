@@ -63,23 +63,8 @@ function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
   );
 }
 
-function isForEveryone({ who }: LawCard): boolean {
-  return who.conditions.every(({ roles }) => !roles);
-}
-
-export function getGiveFrom({ cardId, dates, id, title }: Requirement): GiveFrom {
-  const card = cardId ? findLawCard(cardId) : null;
-
-  return {
-    ...(card && {
-      law: {
-        days: dates?.dueInDays ?? null,
-        everyMonths: dates?.everyMonths ?? null,
-        everyone: isForEveryone(card),
-      },
-    }),
-    what: { thing: { kind: "training", trainingId: id }, title },
-  };
+export function getGiveFrom({ id, lawGiving: law, title }: Requirement): GiveFrom {
+  return { what: { law, thing: { kind: "training", trainingId: id }, title } };
 }
 
 export function canGive(required: Requirement): boolean {
