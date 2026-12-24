@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { readLooks } from "../attendance/read-seen";
 import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
@@ -84,10 +84,7 @@ function keepOnePlace<One extends Place>(
   return [...Map.groupBy(places, ({ personId }) => personId).values()].flatMap((theirs) => {
     const newest = theirs.toSorted((a, b) => b.startsOn.getTime() - a.startsOn.getTime());
 
-    const current = newest.find((place) => {
-      const day = dayOf(place);
-      return place.startsOn <= day && (!place.endsOn || place.endsOn >= day);
-    });
+    const current = newest.find((place) => isOpenOnDay(place, dayOf(place)));
 
     return current ?? newest[0] ?? [];
   });

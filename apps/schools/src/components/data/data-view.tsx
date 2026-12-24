@@ -32,7 +32,7 @@ export async function DataView({ schoolId }: { schoolId: string }) {
   return (
     <div className="flex flex-col gap-10">
       <PageSection>
-        <PageSectionTitle>{t("Yours to take")}</PageSectionTitle>
+        <PageSectionTitle>{t("Take your records")}</PageSectionTitle>
         <ListGroup>
           <TakeRecordsRow title={t("Download everything")} whose={{ schoolId }}>
             {t("A page for each student, their files, and spreadsheets.")}

@@ -6505,7 +6505,7 @@ msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Ponownie wysłaliśmy ci e-mail."
+msgstr "Wysłaliśmy kolejny e-mail."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"

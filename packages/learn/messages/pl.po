@@ -910,7 +910,7 @@ msgstr "{correct, plural, =0 {<number>#</number> z {answered} odpowiedzi było 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Twój kumpel zwraca się do ciebie tym imieniem. Widnieje ono też na wszystkich twoich certyfikatach."
+msgstr "Tego imienia używa kumpel i widnieje ono na wszystkich certyfikatach."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
@@ -2505,7 +2505,7 @@ msgstr "Imię i nazwisko, które mają widnieć na certyfikacie"
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Twoje imię i nazwisko"
+msgstr "Imię i nazwisko"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -4305,7 +4305,7 @@ msgstr "Co sprawiłoby, że Zoonk byłby dla ciebie lepszy?"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Co poszło nie tak i co wtedy robiłeś?"
+msgstr "Co poszło nie tak i co działo się wcześniej?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"

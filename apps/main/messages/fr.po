@@ -60,7 +60,7 @@ msgstr "bug, problème, signalement, signaler, idée, suggestion, demande de fon
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
@@ -448,7 +448,7 @@ msgstr "Ton nom"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
+msgstr "Nom sur les certificats"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -604,7 +604,7 @@ msgstr "Enregistré."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -895,7 +895,7 @@ msgstr "Le paiement de ton dernier renouvellement a échoué."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail."
+msgstr "Une question, un problème ou une idée ? Nous répondons par e-mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -1554,7 +1554,7 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -2313,7 +2313,7 @@ msgstr "Gérer les rappels"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Ça n’a pas été enregistré. Réessaie."
+msgstr "Ça n’a pas été enregistré. Il faut réessayer."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -6500,12 +6500,12 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Nous t’avons renvoyé un e-mail."
+msgstr "Un nouvel e-mail est parti."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6520,7 +6520,7 @@ msgstr "Ce code a expiré."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Trop de tentatives. Réessaie dans une minute."
+msgstr "Trop de tentatives. Il faut attendre une minute."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
@@ -6530,12 +6530,12 @@ msgstr "Trop de tentatives incorrectes."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Ce code n’est pas valide. Réessaie."
+msgstr "Ce n’est pas le bon code. Il faut réessayer."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"

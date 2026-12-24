@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "Wir konnten dich nicht anmelden."
+msgstr "Die Anmeldung hat nicht geklappt."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx
@@ -999,7 +999,7 @@ msgstr "Seite nicht gefunden"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Prüf deine Verbindung und versuch es noch einmal."
+msgstr "Bitte die Verbindung prüfen und noch einmal versuchen."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
