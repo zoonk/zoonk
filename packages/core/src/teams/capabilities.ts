@@ -32,6 +32,7 @@ import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { give } from "./giving/give";
+import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
 import { stopGiving } from "./giving/stop-giving";
@@ -136,6 +137,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   inviteAgain,
   keepSituation,
   listEverythingGiven,
+  listGiveable,
   listGroups,
   listInspectorLinks,
   listJoinLinks,

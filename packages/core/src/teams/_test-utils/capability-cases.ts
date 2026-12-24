@@ -107,6 +107,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // Already in, which whoever may invite hears.
   inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  // Courses and conversations are the company's, whoever leads.
+  listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },

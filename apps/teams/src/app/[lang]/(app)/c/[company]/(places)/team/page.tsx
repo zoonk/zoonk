@@ -1,9 +1,11 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { EmptyPlace } from "@/components/app/empty-place";
+import { MyTeam } from "@/components/results/my-team";
+import { getMyTeam } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
-import { UsersIcon } from "lucide-react";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/team">;
@@ -14,8 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Team({ params }: Pick<Props, "params">) {
-  const [t] = await Promise.all([getExtracted(), getMyPlace({ params, place: "team" })]);
-  return <EmptyPlace icon={UsersIcon} title={t("Nobody in your team yet")} />;
+  const { address } = await getMyPlace({ params, place: "team" });
+  const seen = await getMyTeam(address);
+
+  if (seen.status !== "ready") {
+    notFound();
+  }
+
+  return <MyTeam company={address} {...seen.data} />;
 }
 
 export default async function TeamPage({ params }: Props) {
@@ -23,9 +31,10 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <CompanyRootPage
+      className="gap-10"
       title={t({ description: "The page of the team somebody leads.", message: "My team" })}
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<RowsSkeleton lead />}>
         <Team params={params} />
       </Suspense>
     </CompanyRootPage>

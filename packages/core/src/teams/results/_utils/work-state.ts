@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-/** All a page says of how somebody is doing. */
-export const workStateSchema = z.enum(["done", "notYet", "started"]);
+/** All a page says of how somebody is doing, in the order it says it. */
+export const WORK_STATES = ["done", "started", "notYet"] as const;
+
+export const workStateSchema = z.enum(WORK_STATES);
 
 export type WorkState = z.output<typeof workStateSchema>;
 
