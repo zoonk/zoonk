@@ -38,6 +38,8 @@ def main():
     parser.add_argument("--grid", action="store_true", help="draw the stage's coordinates over it (stills)")
     parser.add_argument("--out", type=Path, help="where to save it (stills, render)")
     given = parser.parse_args()
+    if given.vertical and given.command not in ("stills", "render", "check"):
+        parser.error(f"`{given.command}` has no vertical version. Use `--vertical` with stills, render or check.")
     scenes = [name for name in given.scenes.split(",") if name]
 
     import captions

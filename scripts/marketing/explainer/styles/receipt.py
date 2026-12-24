@@ -96,6 +96,8 @@ def _tearing(canvas, progress, name):
     canvas.translate(60, -y)
     background(canvas, name)
     canvas.restore()
+    edge.offset(-60, y)
+    return edge
 
 
 # Type

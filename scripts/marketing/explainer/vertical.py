@@ -4,6 +4,8 @@ It isn't a crop. A scene still draws on the stage, and the parts that matter are
 over the other. `VERTICAL`, in `scenes.py`, says which parts, and from when.
 """
 
+import sys
+
 import skia
 
 import draw
@@ -28,7 +30,6 @@ class Shot:
         self.start, self.end = start, end
         asked = asked if isinstance(asked, dict) else {"above": asked}
         self.above, self.below, self.look = (asked.get(name, []) for name in ("above", "below", "look"))
-        self.whole = not (self.above or self.below or self.look)
 
     def place(self, top):
         """Finds the room for every part, under headlines that end at `top`."""
@@ -126,11 +127,13 @@ def _ink(layer):
 class Vertical(Video):
     size = WIDE, TALL
     name = "vertical"
+    burnt = True
 
     def __init__(self, folder, recorded=True):
         super().__init__(folder, recorded)
         self.top = getattr(self.style, "TALL_TOP", ROOM[1])
-        self.words = getattr(self.style, "words", draw.text), getattr(self.style, "words_width", draw.text_width)
+        if unknown := set(self.drawn.get("VERTICAL", {})) - set(self.names):
+            sys.exit(f"VERTICAL in scenes.py names no scene of this video: {', '.join(sorted(unknown))}")
         self.shots, self.captions = {}, list(self._captions())
 
     def _layer(self, name, t, region=(0, 0, WIDTH, HEIGHT), zoom=0.1):
@@ -153,12 +156,11 @@ class Vertical(Video):
         shots = [Shot(shot, start, end) for (start, shot), end in zip(starts, ends)]
         for shot in shots:
             seen = [self._layer(name, draw.between(shot.start, shot.end, i / 6)) for i in range(1, 6)]
-            if shot.whole:
-                solid = any(kind == "solid" for layer in seen for kind, _ in layer.items)
+            if any(kind == "solid" for layer in seen for kind, _ in layer.items):
+                shot.look = shot.look or (0, 0, WIDTH, HEIGHT)
+            elif not shot.above:
                 inks = [ink for ink in map(_ink, seen) if ink]
-                if solid:
-                    shot.look = 260, 0, 1660, HEIGHT
-                elif inks:
+                if inks:
                     shot.above = [[tuple(pick(side) for pick, side in zip((min, min, max, max), zip(*inks)))]]
             shot.place(max(layer.headlines_end for layer in seen))
         self.shots[name] = shots
@@ -184,16 +186,21 @@ class Vertical(Video):
         self._push(canvas, name, moment)
         for kind, what in layer.items:
             if kind == "backdrop":
-                what(canvas)
+                arriving = what(canvas)
+                if arriving:
+                    canvas.clipPath(arriving, skia.ClipOp.kIntersect, True)
                 continue
-            if camera and (kind == "solid" or solid):
-                self._behind(canvas, camera, kind, what, boxes)
             if kind == "solid":
                 solid = True
+                self._behind(canvas, camera, lambda: canvas.drawImageRect(*what, draw.SMOOTH))
                 continue
+            shown = windows
             if kind == "moving":
                 what, point = what
-            for box, x, y, scale in _around(windows, point) if kind == "moving" else windows:
+                shown = _around(windows, point)
+            if solid and not (kind == "moving" and shown):
+                self._behind(canvas, camera, lambda: canvas.drawPicture(what), boxes)
+            for box, x, y, scale in shown:
                 canvas.save()
                 canvas.translate(x, y)
                 canvas.scale(scale, scale)
@@ -212,18 +219,15 @@ class Vertical(Video):
         canvas.restore()
         self._credits(canvas, layer.credits)
 
-    def _behind(self, canvas, camera, kind, what, boxes):
+    def _behind(self, canvas, camera, run, boxes=()):
         """The 3D picture, and the labels that point at it. The words in a box are left out, since they go elsewhere."""
         x, y, scale = camera
         canvas.save()
         canvas.translate(x, y)
         canvas.scale(scale, scale)
-        if kind == "solid":
-            canvas.drawImageRect(*what, draw.SMOOTH)
-        else:
-            for box in boxes:
-                canvas.clipRect(skia.Rect.MakeLTRB(*box), skia.ClipOp.kDifference)
-            canvas.drawPicture(what)
+        for box in boxes:
+            canvas.clipRect(skia.Rect.MakeLTRB(*box), skia.ClipOp.kDifference)
+        run()
         canvas.restore()
 
     def _credits(self, canvas, words):
@@ -269,7 +273,11 @@ class Vertical(Video):
                 self._caption(canvas, moment - start, moment, words)
 
     def _caption(self, canvas, shown, moment, words):
-        write, width = self.words
+        face = getattr(self.style, "CAPTION_FACE", "sans")
+        if not all(draw.knows(word, face) for word, _ in words):
+            face = "sans"
+        written = lambda word, size: draw.outline(word, size, 800, -0.02, face)
+        width = lambda word, size: written(word, size)[1]
         size, space, wide = 60, 0.25, 780
         widths = [width(word, size) for word, _ in words]
         half = (sum(widths) + space * size * (len(words) - 1)) / 2 + max(widths) / 2
@@ -289,6 +297,6 @@ class Vertical(Video):
             x, y = -line / 2, -height / 2 + 17 + size * (1.16 * number + 0.88)
             for i in row:
                 name = getattr(self.style, "SPOKEN", "yellow") if i == spoken else "white"
-                write(canvas, x, y, words[i][0], size, name)
+                draw.place(canvas, written(words[i][0], size)[0], x, y, draw.paint(name))
                 x += width(words[i][0], size) + space * size
         canvas.restore()

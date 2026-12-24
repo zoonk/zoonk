@@ -25,7 +25,7 @@ from draw import (
     shadow,
     share,
 )
-from layer import backdrop, frame_size
+from layer import backdrop, frame_size, on_the_way
 from paper import SLAP, SLIDE, twitch
 from paper import ring as ring
 from sounds import airport_chime, card_flip, metal_sign, paper_slap, paper_slide, phone_ring
@@ -73,6 +73,7 @@ SOUNDS = {
 }
 
 OPENING = 0.36
+CAPTION_FACE = "sign"
 
 
 def finish(canvas):
@@ -532,14 +533,15 @@ def stamped(canvas, t, x, y, line, at, name="green", size=120, turn=-9):
         return
     cue("stamp", at, line)
     scale, width = pose(t, at, SLAP), words_width(line, size) + 68
-    canvas.save()
-    canvas.translate(x, y)
-    canvas.rotate(turn)
-    canvas.scale(scale, scale)
-    rounded(canvas, -width / 2, -size * 0.62, width, size * 1.24, 18, "paper", 0.93)
-    rounded(canvas, -width / 2, -size * 0.62, width, size * 1.24, 18, name, 1, 12)
-    words(canvas, 0, size * 0.345, line, size, name, align="center")
-    canvas.restore()
+    with on_the_way(canvas, x, y, scale != 1):
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.rotate(turn)
+        canvas.scale(scale, scale)
+        rounded(canvas, -width / 2, -size * 0.62, width, size * 1.24, 18, "paper", 0.93)
+        rounded(canvas, -width / 2, -size * 0.62, width, size * 1.24, 18, name, 1, 12)
+        words(canvas, 0, size * 0.345, line, size, name, align="center")
+        canvas.restore()
 
 
 def clock(canvas, t, x, y, radius, hour, minute, at=0):

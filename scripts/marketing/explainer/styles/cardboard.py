@@ -82,6 +82,7 @@ SOUNDS = {
 # Stop motion: twelve poses a second, and the frames in between show the same one.
 STEPS = 12
 OPENING = 0.36
+CAPTION_FACE = "poster"
 
 
 def finish(canvas):

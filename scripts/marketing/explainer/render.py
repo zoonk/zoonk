@@ -87,7 +87,7 @@ def run(video, scenes=(), draft=False, out=None):
     if sound:
         command += ["-ss", str(first / FPS), "-t", str((last - first) / FPS), "-i", str(mixed)]
         maps += ["-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
-    if whole:
+    if whole and not video.burnt:
         command += ["-i", str(subtitles)]
         spoken = LANGUAGES.get(video.spec["lang"].split("-")[0], "und")
         maps += ["-map", "2", "-c:s", "mov_text", "-metadata:s:s:0", f"language={spoken}"]

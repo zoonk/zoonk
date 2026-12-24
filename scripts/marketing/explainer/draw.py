@@ -251,6 +251,12 @@ def _tracking(weight):
     return -0.045 if weight == 800 else -0.02
 
 
+def knows(words, face):
+    """If a face has every letter of a line."""
+    font = _font(800, face)
+    return all(font.get_nominal_glyph(ord(letter)) for letter in words)
+
+
 def text_width(words, size, weight=800):
     return outline(words, size, weight, _tracking(weight))[1]
 

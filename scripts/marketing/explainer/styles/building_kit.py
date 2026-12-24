@@ -246,6 +246,8 @@ def _turning(canvas, progress, name):
     canvas.clipPath(edge, skia.ClipOp.kIntersect, True)
     manual_page(canvas, name)
     canvas.restore()
+    edge.offset((width + 60) * (1 - progress) ** 2, 0)
+    return edge
 
 
 def step(canvas, t, number, title, at, part=None, until=None, count="1x"):

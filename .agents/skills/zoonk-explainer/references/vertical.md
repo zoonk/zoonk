@@ -2,12 +2,12 @@
 
 ![One frame of each style on a tall frame](vertical.jpg)
 
-`--vertical` draws the same video at 1080 by 1920, for Reels and TikTok, with the same voices, music and times. Nothing is recorded again. It isn't a crop: the scenes still draw on the 1920 by 1080 stage, and the parts that matter are cut out of it, enlarged and put one over the other. The backdrop is painted again for the tall frame, headlines are broken again to fill it, and the captions are in the picture, with the word being said in another color.
+`--vertical` draws the same video at 1080 by 1920, for Reels and TikTok, with the same voices, music and times. Nothing is recorded again. It isn't a crop: the scenes still draw on the 1920 by 1080 stage, and the parts that matter are cut out of it, enlarged and put one over the other. The backdrop is painted again for the tall frame, headlines are broken again to fill it, and the captions are in the picture, with the word being said in another color, so the file has no caption track.
 
 ## Steps
 
 1. **See the stage with its coordinates:** `stills <folder> --grid --count 6`.
-2. **Write `VERTICAL`** in `scenes.py`, beside `SCENES`. A scene that isn't in it shows everything it draws as one part, which is only good when there's little on the stage.
+2. **Write `VERTICAL`** in `scenes.py`, beside `SCENES`. A scene that isn't in it shows everything it draws, small, which is only good when there's little on the stage.
 3. **Look at every scene** with `stills <folder> --vertical --count 8`, then at one that moves with `render <folder> --vertical --draft --scenes intro`.
 4. **Finish** with `render <folder> --vertical`, which saves `out/vertical.mp4`, and `check <folder> --vertical`.
 
@@ -25,7 +25,9 @@ VERTICAL = {
 }
 ```
 
-**What's in no box isn't shown,** and a box shows everything in it, so leave a little air around a thing and none of its neighbor. A piece that's landing or leaving is shown whole, by the box where it rests. Headlines, `credit` and zoonk.com place themselves, so they need no box.
+**What's in no box isn't shown,** and a box shows everything in it, so leave a little air around a thing and none of its neighbor. Paper, screens and stamps that are landing or leaving are shown whole, by the box where they rest. For anything else that flies in, such as a building kit's blocks, put its way in inside the box.
+
+**Headlines place themselves,** at the top and in lines that fit: `slap_words` and `title` of 76 px or more, straight on the stage. So do `credit` and zoonk.com. None of them needs a box. Smaller words do, and so do big ones on a card, which have to be drawn inside a `Placed` or with `text`.
 
 In a 3D style, a shot is `{"look": box}`: the part of the stage that the camera fills the frame with. Words that lie flat over the picture go in `above` or `below`, in rows like the others. Labels that point at something stay with the picture.
 

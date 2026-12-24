@@ -53,6 +53,8 @@ class Video:
     size = WIDTH, HEIGHT
     # What this version of the video is called in `out/` and `work/`.
     name = "video"
+    # If the captions are part of the picture.
+    burnt = False
 
     def __init__(self, folder, recorded=True):
         """With `recorded` off, the times come from the script alone, even when its voice is already cut."""

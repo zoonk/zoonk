@@ -4,6 +4,7 @@ A scene always draws on the stage, 1920 by 1080. A horizontal video's frame is t
 a `Layer` instead of a canvas, which keeps the drawing in order, for `vertical.py` to lay out again on a tall frame.
 """
 
+import contextlib
 import functools
 import math
 
@@ -58,7 +59,7 @@ class Layer:
     def __init__(self, region, zoom, room):
         self.region, self.zoom, self.room = region, zoom, room
         self.items, self.credits, self.held = [], [], []
-        self.headlines_end, self._saved = room[1], []
+        self.headlines_end, self._saved, self._deep = room[1], [], 0
         self._titles = skia.PictureRecorder()
         self._title_canvas = self._titles.beginRecording(_EVERYWHERE)
         self._start()
@@ -100,12 +101,16 @@ class Layer:
         self.items += [("pieces", self._drawn()), (kind, what)]
 
     def moving(self, x, y):
-        """What's drawn from here to `moved` is on its way to this point."""
-        self.items.append(("pieces", self._drawn()))
-        self._going = self._canvas.getTotalMatrix().mapXY(x, y)
+        """What's drawn from here to `moved` is on its way to this point. What moves inside it goes along."""
+        self._deep += 1
+        if self._deep == 1:
+            self.items.append(("pieces", self._drawn()))
+            self._going = self._canvas.getTotalMatrix().mapXY(x, y)
 
     def moved(self):
-        self.items.append(("moving", (self._drawn(), self._going)))
+        self._deep -= 1
+        if self._deep == 0:
+            self.items.append(("moving", (self._drawn(), self._going)))
 
     def finish(self):
         self.items.append(("pieces", self._drawn()))
@@ -139,8 +144,22 @@ class Layer:
         return self._title_canvas, left, first, size, lines
 
 
+@contextlib.contextmanager
+def on_the_way(canvas, x, y, moving):
+    """Around a piece that isn't at rest yet, so a vertical video doesn't cut it."""
+    going = moving and isinstance(canvas, Layer)
+    if going:
+        canvas.moving(x, y)
+    yield
+    if going:
+        canvas.moved()
+
+
 def backdrop(run):
-    """Marks a function that covers the whole frame. It has to read `frame_size`, and paint nothing else."""
+    """Marks a function that covers the whole frame. It has to read `frame_size`, and paint nothing else.
+
+    One that arrives, such as a turning page, returns its outline, so nothing on it is seen before it's there.
+    """
 
     @functools.wraps(run)
     def paints(canvas, *args, **more):

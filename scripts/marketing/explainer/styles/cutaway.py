@@ -69,6 +69,7 @@ SOUNDS = {
 OPENING = 0.34
 # The caption's word being said, on a tall frame.
 SPOKEN = "sun"
+CAPTION_FACE = "display"
 
 
 def finish(canvas):
