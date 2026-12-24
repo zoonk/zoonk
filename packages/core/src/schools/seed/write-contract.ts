@@ -40,7 +40,7 @@ export async function writeContract({
     skipDuplicates: true,
   });
 
-  await prisma.organizationContract.createMany({
+  const { count } = await prisma.organizationContract.createMany({
     data: {
       ...facts,
       currency: price?.currency,
@@ -59,6 +59,11 @@ export async function writeContract({
     },
     skipDuplicates: true,
   });
+
+  // Its days count from today, so the same seed on another day would add every payment again.
+  if (count === 0) {
+    return;
+  }
 
   await prisma.contractPayment.createMany({
     data: listPayments({ endsOn, people, plan, price: price ?? null, startsOn }).map(
