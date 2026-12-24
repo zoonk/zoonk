@@ -19,6 +19,7 @@ import {
   type finishPractice,
   type startPractice,
 } from "@zoonk/core/schools/work/practice";
+import { type PhotoWords } from "@zoonk/core/schools/writing/read-photo";
 import { shrinkPhoto } from "@zoonk/learner-web/lib/goals/shrink-photo";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
@@ -95,10 +96,7 @@ export function sendPiece({
 }
 
 /** The words on a photo of their page. Null when it stays a photo, for the teacher to read. */
-export async function readPhotoText(photo: {
-  name: string;
-  workId: string;
-}): Promise<string | null> {
-  const answer = await postToApp<{ text: string | null }>({ body: photo, path: "/api/photo-text" });
-  return answer?.text ?? null;
+export async function readPhotoText(photo: { name: string; workId: string }): Promise<PhotoWords> {
+  const answer = await postToApp<PhotoWords>({ body: photo, path: "/api/photo-text" });
+  return answer ?? { status: "none" };
 }
