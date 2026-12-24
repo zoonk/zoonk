@@ -1,7 +1,7 @@
 "use client";
 
 import { useAwake } from "@/camera/use-awake";
-import { toBoardWish } from "@/lib/room/board-sender";
+import { toBoardWish } from "@/lib/room/board-wish";
 import {
   type AskedQuestion,
   type RoomMove,
