@@ -1,4 +1,11 @@
-import { type TeamsAssignment, type TeamsPerson, type TeamsWork } from "@zoonk/db";
+import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
+import {
+  type HeldRow,
+  type MonthRow,
+  type NewPerson,
+  findMonthStart,
+  findRowDay,
+} from "../../path/_utils/month-start";
 import { addDays, addMonths, daysBetween, latest } from "./days";
 
 /** A new round is there this many days before its own day. */
@@ -22,6 +29,8 @@ export type PlannedAssignment = Pick<
   /** The day it was given, where the company is. */
   givenOn: Date;
   groupIds: ReadonlySet<string>;
+  /** The row of a first month it gives. */
+  month: MonthRow | null;
   personIds: ReadonlySet<string>;
 };
 
@@ -41,15 +50,14 @@ export type PlannedWork = Pick<
 > & {
   /** The language given, for a work of that kind. */
   language: string | null;
+  /** The row of a first month it came from. */
+  row: HeldRow | null;
 };
 
 /** Something they did that isn't a work here, such as last year's training from another place. */
 type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
 
-export type PlannedPerson = Pick<TeamsPerson, "id"> & {
-  /** When they came back after being away, and since when they were. */
-  back: { awayFrom: Date; on: Date } | null;
-  groups: readonly { groupId: string; joinedOn: Date }[];
+export type PlannedPerson = NewPerson & {
   proofs: readonly PlannedProof[];
   /** Their first day there. */
   since: Date;
@@ -70,7 +78,15 @@ type Offer = { assignment: PlannedAssignment; dueOn: Date | null };
 
 /** The day something starts to count for somebody, or null when it isn't for them. */
 function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date | null {
-  const { forEveryone, givenOn, groupIds, personIds, whoeverJoins } = assignment;
+  const { forEveryone, givenOn, groupIds, month, personIds, whoeverJoins } = assignment;
+
+  if (month) {
+    return findMonthStart({ ...assignment, month }, person);
+  }
+
+  if (!person.stay) {
+    return null;
+  }
 
   const [group] = person.groups
     .filter(({ groupId }) => groupIds.has(groupId))
@@ -106,7 +122,7 @@ function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
 
 /** What of theirs answers this assignment. A course done for any reason does; a practice, only since it was given. */
 function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finish[] {
-  const { givenOn, id, kind, situationId, trainingId } = assignment;
+  const { givenOn, id, kind, month, situationId, trainingId } = assignment;
 
   if (kind === "training") {
     return [
@@ -124,7 +140,7 @@ function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finis
       kind === "situation"
         ? work.situationId === situationId &&
           (work.assignmentId === id || (work.doneOn !== null && work.doneOn >= givenOn))
-        : work.assignmentId === id,
+        : work.assignmentId === id || (month !== null && work.row?.rowId === month.rowId),
     )
     .flatMap((work) => toFinish(work));
 }
@@ -182,9 +198,16 @@ function toOffer(
     (a, b) => Number(b.doneOn) - Number(a.doneOn),
   );
 
-  return last
-    ? nextOffer({ assignment, finish: last, from, today })
-    : { assignment, dueOn: firstDue(assignment, from) };
+  if (last) {
+    return nextOffer({ assignment, finish: last, from, today });
+  }
+
+  if (assignment.month) {
+    const dueOn = findRowDay(assignment.month, { held: person.works, person, start: from, today });
+    return dueOn && { assignment, dueOn };
+  }
+
+  return { assignment, dueOn: firstDue(assignment, from) };
 }
 
 /** What two assignments can both give: one of each is open for a person, whoever gave it. */
@@ -192,16 +215,23 @@ function thingOf({
   assignmentId,
   kind,
   language,
+  row,
   situationId,
   trainingId,
-}: Pick<PlannedWork, "assignmentId" | "kind" | "language" | "situationId" | "trainingId">): string {
+}: Pick<PlannedWork, "assignmentId" | "kind" | "language" | "situationId" | "trainingId"> & {
+  row: Pick<HeldRow, "rowId"> | null;
+}): string {
   const shared = new Map<typeof kind, string | null>([
     ["language", language],
     ["situation", situationId],
     ["training", trainingId],
   ]);
 
-  return shared.has(kind) ? `${kind}:${shared.get(kind)}` : `given:${assignmentId}`;
+  if (shared.has(kind)) {
+    return `${kind}:${shared.get(kind)}`;
+  }
+
+  return row ? `row:${row.rowId}` : `given:${assignmentId}`;
 }
 
 function byDue(a: Offer, b: Offer): number {
@@ -243,13 +273,12 @@ function planOpen({
       (best.assignment.createdAt > work.createdAt && isSooner(best.dueOn, work.dueOn)));
 
   if (isBetter) {
-    const { id: assignmentId } = best.assignment;
+    const { id: assignmentId, month } = best.assignment;
+    // Both teams give the same month, so it goes on where it was.
+    const isSameRow = month !== null && month.rowId === work.row?.rowId;
+    const dueOn = isSameRow ? work.dueOn : best.dueOn;
 
-    return {
-      move: [
-        { assignmentId, dueOn: best.dueOn, id: work.id, round: nextRound(person, assignmentId) },
-      ],
-    };
+    return { move: [{ assignmentId, dueOn, id: work.id, round: nextRound(person, assignmentId) }] };
   }
 
   // What nobody gives them anymore leaves their list, unless they started it.
@@ -307,8 +336,8 @@ export function planWorks({
     .filter((offer) => offer !== null)
     .toSorted((a, b) => byDue(a, b));
 
-  const offersOf = Map.groupBy(offers, ({ assignment: { id, ...assignment } }) =>
-    thingOf({ ...assignment, assignmentId: id }),
+  const offersOf = Map.groupBy(offers, ({ assignment: { id, month, ...assignment } }) =>
+    thingOf({ ...assignment, assignmentId: id, row: month }),
   );
 
   const open = person.works.filter(({ doneOn }) => !doneOn);

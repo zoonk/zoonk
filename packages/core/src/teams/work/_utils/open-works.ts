@@ -3,6 +3,7 @@ import { type TeamsCompany, type TeamsPerson } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
+import { findPlaces } from "../../path/_utils/find-who";
 import { toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed } from "../work-facts";
 import { type FinishedWork, listNeeds } from "./list-needs";
@@ -35,7 +36,7 @@ export async function readOpenWorks(
     where: { id: { in: [...workIds] } },
   });
 
-  const [company, parts, proofs] = await Promise.all([
+  const [company, parts, proofs, places] = await Promise.all([
     db.teamsCompany.findFirstOrThrow(),
     db.teamsOwnPart.findMany({
       orderBy: { position: "asc" },
@@ -48,7 +49,19 @@ export async function readOpenWorks(
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
       },
     }),
+    findPlaces(db, works),
   ]);
+
+  /** Whoever says it's done in a first month may be another person for each. Either of two who meet says it. */
+  const checkerOf = ({ assignment, id }: (typeof works)[number]) => {
+    const place = places.get(id);
+
+    if (!place) {
+      return assignment.checkerId;
+    }
+
+    return place.given.row.thing.kind === "meet" ? null : (place.who?.id ?? null);
+  };
 
   return works.map((work) => ({
     card: work.training?.cardId ? findLawCard(work.training.cardId) : null,
@@ -61,7 +74,7 @@ export async function readOpenWorks(
     ),
     parts: parts.filter(({ workId }) => workId === work.id),
     today: getPersonDay({ company, now, person: work.person }),
-    work,
+    work: { ...work, assignment: { ...work.assignment, checkerId: checkerOf(work) } },
   }));
 }
 

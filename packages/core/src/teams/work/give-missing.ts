@@ -3,6 +3,9 @@ import { type TeamsWork, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
+import { pickWorkingHours } from "../messages/working-hours";
+import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
+import { type HeldRow } from "../path/_utils/month-start";
 import { lockPeople } from "./_utils/lock-people";
 import {
   type MovedWork,
@@ -15,6 +18,13 @@ type Returned = {
   /** Since when they were away, when this is about their coming back. */
   awayFrom: Date;
 };
+
+function toHeldRow(given: GivenRow): HeldRow;
+function toHeldRow(given: GivenRow | undefined): HeldRow | null;
+
+function toHeldRow(given: GivenRow | undefined): HeldRow | null {
+  return given ? { day: given.row.thing.day, pathId: given.pathId, rowId: given.row.id } : null;
+}
 
 async function listAssignments(
   db: SystemDb,
@@ -35,32 +45,45 @@ async function listAssignments(
     },
   });
 
+  const rows = await readGivenRows(db, live);
+
   return live
     .filter(({ training }) => !training || training.state === "ready")
-    .map(({ targets, ...assignment }) => ({
-      ...assignment,
-      givenOn: getDateInTimeZone({ date: assignment.createdAt, timeZone }),
-      groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
-      personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
-    }));
+    .map(({ targets, ...assignment }) => {
+      const given = rows.get(assignment.id);
+
+      return {
+        ...assignment,
+        givenOn: getDateInTimeZone({ date: assignment.createdAt, timeZone }),
+        groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
+        month: given ? { ...toHeldRow(given), from: given.from } : null,
+        personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
+      };
+    });
 }
 
-/** Only whoever works there and isn't away. Whoever is away gets it the day they're back. */
+/**
+ * Whoever works there and isn't away, and whoever starts on a day ahead, for what makes their place ready. Whoever
+ * is away gets it the day they're back.
+ */
 async function listPeople(
   db: SystemDb,
   { personIds, today }: { personIds: string[]; today: Date },
 ) {
   const people = await db.teamsPerson.findMany({
     include: {
-      groups: { select: { groupId: true, joinedOn: true } },
+      groups: {
+        include: { group: { select: { workingHours: true } } },
+        orderBy: [{ joinedOn: "asc" }, { groupId: "asc" }],
+      },
       stays: { orderBy: { fromDay: "asc" } },
-      works: { include: { assignment: { select: { language: true } } } },
+      works: { include: { assignment: { select: { language: true, pathId: true } } } },
     },
     where: {
+      OR: [{ firstDay: { gt: today } }, { stays: { some: { toDay: null } } }],
       approvedAt: { not: null },
       id: { in: personIds },
       leftOn: null,
-      stays: { some: { toDay: null } },
     },
   });
 
@@ -116,8 +139,8 @@ export async function giveMissing(
 
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, timeZone } = await db.teamsCompany.findFirstOrThrow({
-    select: { closedAt: true, timeZone: true },
+  const { closedAt, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
+    select: { closedAt: true, timeZone: true, workingHours: true },
   });
 
   const today = getDateInTimeZone({ date: now, timeZone });
@@ -129,6 +152,11 @@ export async function giveMissing(
     timeZone,
   });
 
+  const rows = await readGivenRows(
+    db,
+    people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
+  );
+
   const proofs = await db.teamsProof.findMany({
     where: {
       correctedBy: { none: {} },
@@ -139,17 +167,30 @@ export async function giveMissing(
   });
 
   const plans = people.map((person) => {
+    const stay = person.stays.find(({ toDay }) => toDay === null);
+
     const planned: PlannedPerson = {
       back: returned ? { awayFrom: returned.awayFrom, on: today } : null,
-      groups: person.groups,
+      firstDay: person.firstDay,
+      groups: person.groups.map(({ createdAt, groupId, joinedOn }) => ({
+        addedAt: createdAt,
+        groupId,
+        joinedOn,
+      })),
       id: person.id,
       proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
         personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
       ),
       since: person.firstDay ?? person.stays[0]?.fromDay ?? today,
+      stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
+      workingDays: pickWorkingHours([
+        ...person.groups.map(({ group }) => group.workingHours),
+        workingHours,
+      ]).days,
       works: person.works.map(({ assignment, ...work }) => ({
         ...work,
         language: assignment.language,
+        row: toHeldRow(rows.get(work.assignmentId)),
       })),
     };
 
