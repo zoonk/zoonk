@@ -14,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.testing.appString
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -96,6 +98,21 @@ class ShellNavigationTest {
         // Recreation kept every ViewModel; only the page back left was cleared.
         assertEquals(mapOf("today" to 1, "plan" to 1, "chapter:chapter-1" to 1), ShellTest.viewModelsCreated)
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
+    }
+
+    /** A learner who browses the courses from Plan and starts one finds its plan there afterwards. */
+    @Test
+    fun planDropsTheCatalogOpenedBeforeAGoalStarted() {
+        tab(appString(R.string.navigation_plan)).performClick()
+        open(AppRoute.Catalog())
+        rule.runOnIdle { ShellTest.summary = ShellTest.summary.copy(activeGoalId = UUID.randomUUID()) }
+        rule.waitForIdle()
+        scenario.recreate()
+
+        rule.runOnIdle { ShellTest.navigator.showRoot(AppTab.Today) }
+        tab(appString(R.string.navigation_plan)).performClick()
+
+        rule.onNodeWithTag("row:plan:0").assertIsDisplayed()
     }
 
     @Test
