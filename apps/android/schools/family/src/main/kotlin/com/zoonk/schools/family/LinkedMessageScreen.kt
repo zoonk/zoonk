@@ -27,7 +27,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.InlineFailure
-import com.zoonk.android.ui.components.LoadFailureRetry
+import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -99,7 +99,7 @@ fun LinkedMessageScreen(
     StepPage(title = null, onBack = onClose, school = message?.school?.let { ShownSchool(it.name, it.color, it.crestUrl) }) {
         when {
             message != null -> OpenedMessage(app, model, message, onSeeMore = { onSeeMore(message, it) })
-            state is LoadState.Failed -> LoadFailureRetry(onRetry = { scope.launch { linked.message.refresh() } })
+            state is LoadState.Failed -> LoadFailedMessage(onRetry = { scope.launch { linked.message.refresh() } }, inBar = false)
             else -> PageLoading(Modifier.padding(vertical = 48.dp))
         }
     }

@@ -55,6 +55,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -241,7 +242,7 @@ private fun FamilyAddressStep(
             OutlinedTextField(
                 state = model.address,
                 modifier =
-                    Modifier.fillMaxWidth().semantics {
+                    Modifier.fillMaxWidth().focusOnShow().semantics {
                         contentType = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress
                         if (problem != null) error(problem)
                     },

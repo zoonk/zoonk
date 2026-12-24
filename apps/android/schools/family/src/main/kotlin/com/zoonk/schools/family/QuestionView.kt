@@ -49,6 +49,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnswerChoice
 import com.zoonk.schools.api.models.SeeMessageOutput
@@ -137,7 +138,7 @@ private fun Asked(
                 style = MaterialTheme.typography.headlineMedium.writtenIn(message.language),
             )
             if (message.words.isNotEmpty() && message.kind != SeeMessageOutput.Kind.REPORT) {
-                Text(message.words, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge.writtenIn(message.writtenIn))
+                Text(message.words, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
             }
         }
         ReadAloudButton(

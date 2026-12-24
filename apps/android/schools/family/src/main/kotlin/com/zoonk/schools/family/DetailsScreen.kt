@@ -42,6 +42,7 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.joinSentences
@@ -436,7 +437,7 @@ private fun ContactSheet(
         if (sentTo == null) {
             OutlinedTextField(
                 state = model.address,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusOnShow(),
                 readOnly = model.busy != null,
                 label = stringResource(R.string.school_enter_address),
                 maxLength = MAX_ADDRESS,
@@ -478,7 +479,7 @@ private fun AdultSheet(
         val names = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
         OutlinedTextField(
             state = model.givenName,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusOnShow(),
             label = stringResource(R.string.school_family_first_name),
             maxLength = MAX_NAME,
             keyboardOptions = names,
@@ -520,7 +521,7 @@ private fun AlertSheet(
     ) {
         OutlinedTextField(
             state = model.alert,
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
+            modifier = Modifier.fillMaxWidth().focusOnShow().semantics { contentDescription = title },
             maxLength = MAX_WORDS,
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

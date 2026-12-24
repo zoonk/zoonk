@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.DetailRow
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -123,7 +124,7 @@ private fun DayPicked(
     onPick: () -> Unit,
 ) {
     val shown = formatDate(day, currentLocale(), DateStyle.WeekdayDayShort, today)
-    DetailRow(label, value = "", divided = divided, action = { TextButton(onClick = onPick) { Text(shown) } })
+    DetailRow(label, value = "", divided = divided, action = { TextButton(onClick = onPick, edge = ButtonEdge.End) { Text(shown) } })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -35,7 +35,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
-import com.zoonk.android.ui.components.LoadFailureRetry
+import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.SelectionChip
@@ -88,7 +88,7 @@ internal fun MeetingTimes(
         }
 
         is LoadState.Failed -> {
-            LoadFailureRetry(onRetry = { scope.launch { resource.refresh() } })
+            LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, inBar = false)
         }
 
         else -> {
