@@ -1,0 +1,327 @@
+import { randomUUID } from "node:crypto";
+import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
+import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
+import { toRun } from "../../brands/problems/_test-utils/company-requests";
+import { startPaying } from "../_test-utils/paying-team";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type TeamsCapability } from "../access/define-teams-capability";
+import { runTeamsCapability } from "../access/run-teams-capability";
+import { addLanguage, updateLanguage } from "../languages/add-language";
+import {
+  findUntold,
+  finishLanguage,
+  nameLanguage,
+  openStaleLessons,
+} from "../languages/write-language";
+import { listWaitingLessons } from "../writing/waiting-lessons";
+import { markLessonRead } from "./change-training";
+import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
+import { addPoints, settlePoints } from "./settle-points";
+import { findGivingProblem } from "./whats-left";
+
+const run = { workflowRunId: "test" };
+
+async function ask(
+  world: TeamsWorld,
+  capability: TeamsCapability,
+  sent: object,
+  persona: Persona = "victor",
+) {
+  const answer = await world.as(persona, () =>
+    runTeamsCapability({ capability, company: world.address, sent }),
+  );
+
+  return answer as { data?: Record<string, unknown>; reason?: string; status: string };
+}
+
+function say(lessonId: string, text: string) {
+  return libraryStepFixture({ content: { text, title: "Say" }, kind: "explanation", lessonId });
+}
+
+async function readScreens(lessonId: string) {
+  const steps = await prisma.step.findMany({
+    orderBy: { version: "asc" },
+    where: { lessonId, retiredAt: null },
+  });
+
+  return JSON.stringify(steps.map(({ content }) => content));
+}
+
+/** A course Carla finished and Nina never got, with one rule its document changed since. */
+async function takenCourse() {
+  const world = await makeTeamsWorld();
+  await startPaying(world);
+  const { draft, organizationId, people } = world;
+  const { lessonId, pointId, trainingId } = draft;
+
+  await Promise.all([
+    say(lessonId, "Above $2,000, a lead agrees."),
+    world.db.teamsTraining.updateMany({
+      data: { brief: {}, state: "ready" },
+      where: { id: trainingId },
+    }),
+    world.db.teamsEdition.updateMany({ data: { readyAt: new Date() }, where: { trainingId } }),
+    world.db.teamsWork.createMany({
+      data: [
+        {
+          assignmentId: world.refunds.assignmentId,
+          doneOn: new Date(),
+          kind: "training",
+          personId: people.carla.id,
+          trainingId,
+          trainingVersion: 1,
+        },
+      ],
+    }),
+  ]);
+
+  const waiting = async () => {
+    const [lesson] = await listWaitingLessons(prisma, { lessonIds: [lessonId], organizationId });
+    return lesson;
+  };
+
+  /** What the writing run leaves: the lesson's new words, beside the ones people have. */
+  const writeWaiting = async (text: string) => {
+    const lesson = await waiting();
+    const id = lesson?.id ?? "";
+    await say(id, text);
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id } });
+    return id;
+  };
+
+  await ask(world, addPoints, { pointIds: [pointId], trainingId });
+  return { ...draft, organizationId, waiting, world, writeWaiting };
+}
+
+describe("a new version of a course people take", () => {
+  beforeEach(() => {
+    setAiPrice();
+  });
+
+  it("reaches nobody until somebody opened it and said yes, and then only whoever took it hears", async () => {
+    const { lessonId, organizationId, pointId, trainingId, waiting, world, writeWaiting } =
+      await takenCourse();
+
+    const publish = (persona?: Persona) =>
+      ask(
+        world,
+        publishCourseChanges,
+        { news: "A lead agrees above $500 now.", trainingId },
+        persona,
+      );
+
+    await expect(publish()).resolves.toMatchObject({ reason: "unwritten" });
+
+    const waitingId = await writeWaiting("Above $500, a lead agrees.");
+
+    await expect(readScreens(lessonId)).resolves.not.toContain("$500");
+    await expect(publish()).resolves.toMatchObject({ reason: "unread" });
+
+    // Reading the lesson people have says nothing about the new one.
+    await ask(world, markLessonRead, { lessonId, trainingId });
+
+    await expect(publish()).resolves.toMatchObject({ reason: "unread" });
+
+    await ask(world, markLessonRead, { lessonId: waitingId, trainingId });
+
+    await expect(publish()).resolves.toMatchObject({ reason: "openPoints" });
+
+    await ask(world, settlePoints, { as: "taught", pointIds: [pointId], trainingId });
+
+    await expect(findGivingProblem(prisma, { organizationId, trainingId })).resolves.toBe(
+      "openPoints",
+    );
+
+    await expect(publish("writer")).resolves.toMatchObject({ reason: "keeperOnly" });
+    await expect(publish()).resolves.toMatchObject({ data: { lessons: 1 } });
+    await expect(findGivingProblem(prisma, { organizationId, trainingId })).resolves.toBeNull();
+    await expect(readScreens(lessonId)).resolves.toContain("$500");
+    await expect(waiting()).resolves.toBeUndefined();
+
+    const news = await world.db.teamsWork.findMany({
+      where: { assignment: { kind: "news", trainingId } },
+    });
+
+    expect(news.map(({ personId }) => personId)).toStrictEqual([world.people.carla.id]);
+
+    const editions = await world.db.teamsEdition.findMany({
+      orderBy: { language: "asc" },
+      where: { trainingId },
+    });
+
+    expect(editions).toMatchObject([
+      { behindSince: null, language: "en", readLessonIds: [lessonId] },
+      { behindSince: expect.any(Date), language: "es" },
+    ]);
+  });
+
+  it("goes away when nobody wants it, and what it was for stays open", async () => {
+    const { lessonId, trainingId, waiting, world, writeWaiting } = await takenCourse();
+    await writeWaiting("Above $500, a lead agrees.");
+
+    await expect(ask(world, dropCourseChanges, { trainingId })).resolves.toMatchObject({
+      data: { dropped: 1 },
+    });
+
+    await expect(waiting()).resolves.toBeUndefined();
+    await expect(readScreens(lessonId)).resolves.toContain("$2,000");
+
+    await expect(world.db.teamsPoint.count({ where: { state: "open", trainingId } })).resolves.toBe(
+      1,
+    );
+  });
+});
+
+function mockTold(state: "missing" | "taught") {
+  vi.mocked(placeDocumentPoints).mockImplementation(
+    async ({ rules }) =>
+      toRun({
+        points: rules.map((words) =>
+          state === "taught" ? { lesson: 0, state, words } : { lesson: null, state, why: null },
+        ),
+      }) as unknown as Awaited<ReturnType<typeof placeDocumentPoints>>,
+  );
+}
+
+/** The course said yes to, with its one rule taught. */
+async function readyCourse() {
+  const world = await makeTeamsWorld();
+  await startPaying(world);
+  const { draft, organizationId } = world;
+  const { trainingId } = draft;
+
+  await Promise.all([
+    say(draft.lessonId, "Above $2,000, a lead agrees."),
+    world.db.teamsTraining.updateMany({
+      data: { brief: {}, state: "ready" },
+      where: { id: trainingId },
+    }),
+    world.db.teamsPoint.updateMany({
+      data: { lessonId: draft.lessonId, state: "taught" },
+      where: { trainingId },
+    }),
+  ]);
+
+  return { ...draft, organizationId, world };
+}
+
+async function addPortuguese({
+  trainingId,
+  world,
+  organizationId,
+}: Awaited<ReturnType<typeof readyCourse>>) {
+  const requestId = randomUUID();
+  const sent = { language: "pt", requestId, trainingId };
+  const added = await ask(world, addLanguage, sent, "writer");
+  const course = { courseId: requestId, organizationId, trainingId };
+
+  const writeAll = async () => {
+    const lessons = await prisma.lesson.findMany({
+      where: { homeChapter: { homeCourseId: requestId } },
+    });
+
+    await Promise.all(lessons.map(({ id }) => say(id, "Acima de $2.000, um líder concorda.")));
+
+    await prisma.lesson.updateMany({
+      data: { contentStatus: "completed" },
+      where: { homeChapter: { homeCourseId: requestId } },
+    });
+  };
+
+  const readEdition = () => world.db.teamsEdition.findFirst({ where: { courseId: requestId } });
+  return { added, course, readEdition, sent, writeAll };
+}
+
+describe("a course in one more language", () => {
+  beforeEach(() => {
+    setAiPrice();
+
+    vi.mocked(translateCourseOutline).mockImplementation(
+      async ({ lessons, title }) =>
+        toRun({
+          description: `pt ${title}`,
+          lessons: lessons.map((lesson) => ({
+            canDo: `pt ${lesson.canDo}`,
+            description: `pt ${lesson.description}`,
+            title: `pt ${lesson.title}`,
+          })),
+          title: `pt ${title}`,
+        }) as unknown as Awaited<ReturnType<typeof translateCourseOutline>>,
+    );
+  });
+
+  it("isn't written for a course nobody said yes to", async () => {
+    const world = await makeTeamsWorld();
+    await startPaying(world);
+    const { trainingId } = world.draft;
+
+    await expect(
+      ask(world, addLanguage, { language: "pt", requestId: randomUUID(), trainingId }),
+    ).resolves.toMatchObject({ reason: "notReady" });
+  });
+
+  it("is given once every lesson is written and says every rule, however often it's asked for", async () => {
+    const ready = await readyCourse();
+    const { world } = ready;
+    mockTold("taught");
+    const { added, course, readEdition, sent, writeAll } = await addPortuguese(ready);
+
+    await expect(ask(world, addLanguage, sent, "writer")).resolves.toMatchObject({
+      data: added.data,
+    });
+
+    await nameLanguage({ ...run, course });
+    await nameLanguage({ ...run, course });
+    await finishLanguage({ course, untold: await findUntold({ ...run, course }) });
+
+    await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
+
+    await writeAll();
+    await finishLanguage({ course, untold: await findUntold({ ...run, course }) });
+
+    await expect(readEdition()).resolves.toMatchObject({ readyAt: expect.any(Date) });
+
+    await expect(
+      prisma.lesson.count({ where: { homeChapter: { homeCourseId: course.courseId } } }),
+    ).resolves.toBe(2);
+  });
+
+  it("waits for somebody who speaks it when a rule got lost on the way", async () => {
+    const ready = await readyCourse();
+    mockTold("missing");
+    const { course, readEdition, writeAll } = await addPortuguese(ready);
+    await nameLanguage({ ...run, course });
+    await writeAll();
+    const untold = await findUntold({ ...run, course });
+    await finishLanguage({ course, untold });
+
+    expect(untold).toStrictEqual(["big-orders"]);
+    await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
+  });
+
+  it("has only the lessons written again that changed in the first one", async () => {
+    const ready = await readyCourse();
+    const { lessonId, trainingId, world } = ready;
+    mockTold("taught");
+    const { added, course, writeAll } = await addPortuguese(ready);
+    await nameLanguage({ ...run, course });
+    await writeAll();
+
+    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
+
+    await prisma.step.updateMany({
+      data: { createdAt: new Date(Date.now() + 1000) },
+      where: { lessonId },
+    });
+
+    await expect(
+      ask(world, updateLanguage, { editionId: added.data?.editionId, trainingId }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(openStaleLessons(course)).resolves.toHaveLength(1);
+  });
+});

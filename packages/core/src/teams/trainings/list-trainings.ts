@@ -81,7 +81,7 @@ export const listTrainings = defineTeamsRead({
   needs: "writes",
   output: z.array(trainingSchema),
   reach: "company",
-  run: async ({ db }) => {
+  run: async ({ actor: { seesNames }, db }) => {
     const trainings = await db.teamsTraining.findMany({
       include: {
         _count: { select: { points: { where: { state: "open" } } } },
@@ -106,7 +106,7 @@ export const listTrainings = defineTeamsRead({
         documents: documentIds.length,
         id,
         isRequired: cardId !== null,
-        keeper,
+        keeper: seesNames ? keeper : null,
         languages: editions.map(({ language }) => language),
         lessons: size?.lessons ?? 0,
         open: _count.points + questions.filter(({ answer }) => answer === null).length,

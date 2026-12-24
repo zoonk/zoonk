@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
+import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { OWN_CASES, TEAMS_CASES } from "../_test-utils/capability-cases";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
@@ -37,6 +38,8 @@ describe("who can do what at a company", () => {
   let stranger: TeamsWorld;
 
   beforeAll(async () => {
+    signUploadPlaces();
+
     [world, stranger] = await Promise.all([
       makeTeamsWorld({ hasOwnThings: true }),
       makeTeamsWorld({ hasOwnThings: true }),

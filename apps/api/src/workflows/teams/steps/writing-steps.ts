@@ -1,11 +1,17 @@
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import { holdNamedLessons } from "@zoonk/core/teams/writing/hold-named-lessons";
+import { holdReading } from "@zoonk/core/teams/writing/hold-reading";
 import { openDraftLesson } from "@zoonk/core/teams/writing/open-draft-lesson";
 import { settleLibraryEditions } from "@zoonk/core/teams/writing/settle-editions";
 
 export async function holdNamedLessonsStep(input: Parameters<typeof holdNamedLessons>[0]) {
   "use step";
   return holdNamedLessons(input);
+}
+
+export async function holdReadingStep(input: Parameters<typeof holdReading>[0]) {
+  "use step";
+  return holdReading(input);
 }
 
 export async function settleLibraryEditionsStep(lessonIds: readonly string[]) {

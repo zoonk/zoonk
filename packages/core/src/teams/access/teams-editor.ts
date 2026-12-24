@@ -4,16 +4,11 @@ import { type BrandRole } from "../../brands/team/roles";
 import { type CompanyCaller, type CompanyRefusal } from "../../companies/company-caller";
 import { type CompanyEditor } from "../../companies/get-company-editor";
 import { hasLivePlan } from "../has-live-plan";
+import { isAlone } from "../is-alone";
 import { type TeamsNeed, findTeamsActor, holdsNeed } from "./teams-actor";
 
 /** What the shared editor calls each role, and what it takes here: whoever writes courses edits them. */
 const NEEDED: Record<BrandRole, TeamsNeed> = { admin: "runs", member: "writes", owner: "owns" };
-
-/** Somebody alone has one free course, which they change like any other. */
-async function isAlone(organizationId: string): Promise<boolean> {
-  const people = await prisma.teamsStay.count({ where: { organizationId, toDay: null } });
-  return people < 2;
-}
 
 async function mayPropose(organizationId: string): Promise<boolean> {
   const company = await prisma.teamsCompany.findUnique({
@@ -47,7 +42,7 @@ export async function findTeamsEditor(
 
   const subscribed = await hasLivePlan(organizationId);
 
-  if (needsPlan && !subscribed && !(await isAlone(organizationId))) {
+  if (needsPlan && !subscribed && !(await isAlone(prisma, organizationId))) {
     return { status: "subscriptionNeeded" };
   }
 

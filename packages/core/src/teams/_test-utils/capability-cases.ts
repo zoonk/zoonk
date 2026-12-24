@@ -237,6 +237,13 @@ function aboutLesson(more: More = () => ({})): OwnCase {
   return aboutCourse((world) => ({ ...more(world), lessonId: world.refunds.lessons[0]?.id }));
 }
 
+function aboutNote(more: More = () => ({})): OwnCase {
+  return {
+    input: (world, persona) => ({ ...more(world), noteId: world.askedOf(persona) }),
+    isAboutTheirs: true,
+  };
+}
+
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   answerLesson: aboutLesson(({ refunds }) => ({
     answer: { kind: "check", optionId: "a" },
@@ -245,6 +252,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     stepId: refunds.lessons[0]?.steps[1]?.id,
     version: 1,
   })),
+  answerNote: aboutNote(() => ({ answer: "You're right, I changed it." })),
   answerReturn: {
     input: ({ partOf, refunds }, persona) => ({
       answer: { kind: "check", optionId: "a" },
@@ -267,7 +275,9 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     round: 1,
     version: 1,
   })),
+  listNotes: { input: () => ({}), isAboutTheirs: false },
   openLesson: aboutLesson(() => ({ version: 1 })),
+  openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
   readPracticeForModel: aboutRun(),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
@@ -275,6 +285,11 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
   sayItHelped: aboutCourse(() => ({ helped: true })),
+  sayItsWrong: aboutLesson(() => ({
+    noteId: randomUUID(),
+    showsName: true,
+    words: "It's the paper tape now.",
+  })),
   seeAnswer: {
     input: ({ noteOf }, persona) => ({ id: noteOf(persona), kind: "note" }),
     isAboutTheirs: true,
@@ -288,9 +303,12 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
+  seeNote: aboutNote(),
+  seeNotePhoto: aboutNote(),
   seePractice: aboutRun(),
   seeReturns: { input: () => ({}), isAboutTheirs: false },
   seeToday: { input: () => ({}), isAboutTheirs: false },
+  seeWhoKeeps: aboutCourse(),
   settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
   startLanguage: {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),

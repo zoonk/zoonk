@@ -29,6 +29,8 @@ import { seeLesson } from "./lessons/see-lesson";
 import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
 import { seeAi, seeBill } from "./money/see-bill";
+import { answerNote, listNotes, seeNote, seeNotePhoto } from "./notes/answer-notes";
+import { openNotePhoto, sayItsWrong, seeWhoKeeps } from "./notes/say-its-wrong";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -118,6 +120,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   answerLesson,
+  answerNote,
   answerReturn,
   claimPracticeLine,
   claimPracticeReview,
@@ -128,16 +131,22 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   goBackInPractice,
   keepClock,
   keepPlace,
+  listNotes,
   openLesson,
+  openNotePhoto,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
   sayItHelped,
+  sayItsWrong,
   seeAnswer,
   seeCourse,
   seeLesson,
   seeMyCourses,
   seeMyPlace,
+  seeNote,
+  seeNotePhoto,
+  seeWhoKeeps,
   seeMyProofFolder,
   seeMyWork,
   seePractice,

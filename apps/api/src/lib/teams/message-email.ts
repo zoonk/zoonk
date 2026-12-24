@@ -1,7 +1,8 @@
 import { type TeamsEmail, getTeamsUrl } from "@zoonk/core/teams/messages/send-messages";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { MESSAGE_WRITERS, type MessageWords } from "./message-words";
+import { type MessageWords } from "./message-parts";
+import { MESSAGE_WRITERS } from "./message-words";
 
 const FONT = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const INK = "#18181b";
@@ -88,6 +89,12 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
 
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
+
+    case "note":
+      return MESSAGE_WRITERS.note(message);
+
+    case "noteAnswer":
+      return MESSAGE_WRITERS.noteAnswer(message);
 
     case "nudge":
       return MESSAGE_WRITERS.nudge(message);

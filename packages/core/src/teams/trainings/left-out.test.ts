@@ -188,13 +188,13 @@ async function writtenCourse() {
   }
 
   await linkPickedDocuments({ ...run, course });
-  const { batches, isWhole } = await listPointBatches(requestId);
+  const { batches, isWhole, unchanged } = await listPointBatches(course);
 
   const found = await Promise.all(
     batches.map((batch) => readPointBatch({ ...run, batch, course })),
   );
 
-  await savePoints({ course, found: found.flat(), isWhole });
+  await savePoints({ course, found: found.flat(), isWhole, unchanged });
   await askQuestions({ ...run, course });
   const lessonIds = await writeLessons(world, requestId);
 

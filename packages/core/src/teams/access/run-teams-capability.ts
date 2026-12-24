@@ -98,7 +98,8 @@ async function runRead({
   return { data: capability.output.parse(found), status: "ready" };
 }
 
-async function saveChange(
+/** A change inside somebody else's write, as this caller: a proposal's yes applies what their own page would. */
+export async function saveTeamsChange(
   tx: TransactionClient,
   { caller, capability, sent }: { caller: CompanyCaller; capability: TeamsChange; sent: unknown },
 ): Promise<Outcome> {
@@ -137,7 +138,7 @@ function run({
 }): Promise<Outcome> {
   return capability.kind === "read"
     ? runRead({ caller, capability, sent })
-    : prisma.$transaction((tx) => saveChange(tx, { caller, capability, sent }));
+    : prisma.$transaction((tx) => saveTeamsChange(tx, { caller, capability, sent }));
 }
 
 /**

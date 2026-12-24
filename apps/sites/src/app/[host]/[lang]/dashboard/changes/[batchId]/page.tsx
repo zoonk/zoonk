@@ -6,7 +6,7 @@ import {
   type BrandChangeReview,
   getBrandChangeReview,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
-import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
+import { getReviewUrl } from "@zoonk/core/brands/changes/review-url";
 import { UndoChange } from "@zoonk/editor/changes/undo-change";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
@@ -71,7 +71,15 @@ async function Review({ params }: Props) {
         isOpen &&
         (canApprove || isYours) && (
           <ChangeDecision
-            approveUrl={canApprove ? getBrandReviewUrl(batchId) : null}
+            approveUrl={
+              canApprove
+                ? getReviewUrl({
+                    batchId,
+                    organizationId: review.organizationId,
+                    product: "brands",
+                  })
+                : null
+            }
             batchId={batchId}
             canReject={canApprove}
             waiting={hold}

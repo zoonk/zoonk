@@ -1,0 +1,242 @@
+import "server-only";
+import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
+import { prisma } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
+import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "../../library/generation/content-analytics";
+import { systemDb } from "../access/system-db";
+import { changeBrief } from "../trainings/brief";
+import { type TeachableCourse, findTeachableCourse } from "../trainings/find-teachable-course";
+import { lockTraining } from "../trainings/lock-training";
+import { readLessonTexts } from "../trainings/points/lesson-text";
+import { type PointCourse } from "../trainings/points/read-points";
+import { publishWaitingLessons } from "../trainings/publish-waiting-lessons";
+import { listWaitingLessons, openWaitingLessons } from "../writing/waiting-lessons";
+import { findStaleLessons } from "./find-stale-lessons";
+
+type Run = { analytics?: ContentAnalytics; workflowRunId: string };
+type Pair = { first: TeachableCourse; other: TeachableCourse };
+
+/** The training's first language and this one, as they are now. */
+async function findPair({
+  courseId,
+  organizationId,
+  trainingId,
+}: PointCourse): Promise<Pair | null> {
+  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
+    where: { id: trainingId },
+  });
+
+  const [firstId] = training?.editions.map((edition) => edition.courseId) ?? [];
+
+  if (!firstId || firstId === courseId) {
+    return null;
+  }
+
+  const [first, other] = await Promise.all(
+    [firstId, courseId].map((id) => findTeachableCourse(prisma, { courseId: id, organizationId })),
+  );
+
+  return first && other ? { first, other } : null;
+}
+
+function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
+  return toContentAnalytics({
+    analytics,
+    scope: { ownerId: null, teamId: organizationId },
+    workflowRunId,
+  });
+}
+
+/** Internal workflow bridge, one model call: names the course's lessons in its language, once. */
+export async function nameLanguage({
+  course,
+  ...run
+}: Run & { course: PointCourse }): Promise<void> {
+  const pair = await findPair(course);
+
+  if (!pair || pair.other.lessons.length > 0) {
+    return;
+  }
+
+  const { courseId, organizationId } = course;
+  const { first, other } = pair;
+
+  const [{ description }, lessons] = await Promise.all([
+    prisma.course.findUniqueOrThrow({ where: { id: first.id } }),
+    prisma.lesson.findMany({
+      select: { canDo: true, description: true, id: true, title: true },
+      where: { id: { in: first.lessons.map(({ id }) => id) } },
+    }),
+  ]);
+
+  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+
+  const { data } = await translateCourseOutline({
+    analytics: toRun(run, organizationId),
+    description: description ?? first.title,
+    language: other.language,
+    lessons: first.lessons.map(({ id, title }) => ({
+      canDo: byId.get(id)?.canDo ?? title,
+      description: byId.get(id)?.description ?? title,
+      title,
+    })),
+    title: first.title,
+  });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`;
+
+    if ((await tx.chapter.count({ where: { homeCourseId: courseId } })) > 0) {
+      return;
+    }
+
+    await insertChapters(tx, {
+      chapters: [
+        {
+          description: data.description,
+          id: crypto.randomUUID(),
+          lessons: data.lessons.map((lesson) => ({
+            ...lesson,
+            id: crypto.randomUUID(),
+            skillId: crypto.randomUUID(),
+          })),
+          title: data.title,
+        },
+      ],
+      context: { fixId: run.workflowRunId, media: new Map(), now: new Date(), writer: "company" },
+      courseId,
+      home: {
+        language: other.language,
+        level: "beginner",
+        organizationId,
+        targetLanguage: null,
+        visibility: "private",
+      },
+    });
+
+    await tx.course.update({
+      data: {
+        description: data.description,
+        normalizedTitle: normalizeString(data.title),
+        outlineStatus: "completed",
+        title: data.title,
+      },
+      where: { id: courseId },
+    });
+  });
+}
+
+/** Internal workflow bridge: the lessons the first language changed since, each with room for its new version. */
+export async function openStaleLessons(course: PointCourse): Promise<string[]> {
+  const pair = await findPair(course);
+
+  const stale =
+    pair &&
+    (await findStaleLessons(prisma, { first: pair.first.lessons, other: pair.other.lessons }));
+
+  return stale
+    ? prisma.$transaction((tx) =>
+        openWaitingLessons(tx, { lessonIds: stale, organizationId: course.organizationId }),
+      )
+    : [];
+}
+
+/** The rules the first language teaches. What was left out there stays out here. */
+async function listTaughtRules({ organizationId, trainingId }: PointCourse) {
+  return systemDb(prisma, organizationId).teamsPoint.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { key: true, words: true },
+    where: { state: "taught", trainingId },
+  });
+}
+
+/** Internal workflow bridge, one model call: the rules this language doesn't say, though the first one does. */
+export async function findUntold({
+  course,
+  ...run
+}: Run & { course: PointCourse }): Promise<string[]> {
+  const { organizationId } = course;
+  const [pair, rules] = await Promise.all([findPair(course), listTaughtRules(course)]);
+
+  if (!pair || rules.length === 0) {
+    return [];
+  }
+
+  const lessonIds = pair.other.lessons.map(({ id }) => id);
+  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
+  const newer = new Map(waiting.map(({ id, lessonId }) => [lessonId, id]));
+
+  const { data } = await placeDocumentPoints({
+    analytics: toRun(run, organizationId),
+    language: pair.first.language,
+    lessons: await readLessonTexts(
+      prisma,
+      lessonIds.map((id) => newer.get(id) ?? id),
+    ),
+    rules: rules.map(({ words }) => words),
+  });
+
+  return rules.flatMap(({ key }, index) => (data.points[index]?.state === "missing" ? [key] : []));
+}
+
+/**
+ * Internal workflow bridge: gives this language to whoever reads it, when every lesson is written and says every
+ * rule. With a rule missing it waits for somebody who speaks it to read it.
+ */
+export async function finishLanguage({
+  course: { courseId, organizationId, trainingId },
+  untold,
+}: {
+  course: PointCourse;
+  untold: readonly string[];
+}): Promise<void> {
+  const course = await findTeachableCourse(prisma, { courseId, organizationId });
+
+  if (!course) {
+    return;
+  }
+
+  const waiting = await listWaitingLessons(prisma, {
+    lessonIds: course.lessons.map(({ id }) => id),
+    organizationId,
+  });
+
+  const isWhole =
+    course.lessons.length > 0 &&
+    course.lessons.every(({ isWritten }) => isWritten) &&
+    waiting.every(({ isWritten }) => isWritten);
+
+  await prisma.$transaction(async (tx) => {
+    const db = systemDb(tx, organizationId);
+    const training = await lockTraining(tx, { organizationId, trainingId });
+
+    await changeBrief(tx, {
+      change: (brief) => ({ untold: { ...brief.untold, [course.language]: [...untold] } }),
+      organizationId,
+      trainingId,
+    });
+
+    if (!isWhole || untold.length > 0 || training?.state !== "ready") {
+      return;
+    }
+
+    const edition = training.editions.find((one) => one.courseId === courseId);
+
+    if (!edition) {
+      return;
+    }
+
+    await publishWaitingLessons(tx, { edition, waiting });
+
+    await db.teamsEdition.updateMany({
+      data: { behindSince: null, readyAt: new Date() },
+      where: { courseId, trainingId },
+    });
+  });
+}

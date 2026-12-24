@@ -35,6 +35,7 @@ export const describeChanges = defineCapability({
     models: z.array(z.object({ model: z.string(), operations: z.array(operationSchema) })),
   }),
   path: "/change-options",
+  products: ["brands", "teams"],
   role: "member",
   run: async ({ product }, { guide, models }) => {
     const changeable = COMPANY_MODELS[product];

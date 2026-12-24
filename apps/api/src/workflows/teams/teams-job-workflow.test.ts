@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { type WritingPayer } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
@@ -13,6 +15,12 @@ import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { teamsJobWorkflow } from "./teams-job-workflow";
+
+vi.mock("@zoonk/ai/tasks/teams/place-document-points", () => ({ placeDocumentPoints: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/teams/translate-course-outline", () => ({
+  translateCourseOutline: vi.fn(),
+}));
 
 type Writing = { lessonId: string; payer: LessonPayer };
 
@@ -73,6 +81,49 @@ async function askedCourse(kind: "company" | "free") {
   };
 }
 
+/** A course of two lessons somebody said yes to, and one in Spanish that has none yet. */
+async function askedLanguage() {
+  const { organizationId } = await payingTeam();
+
+  const [first, spanish] = await Promise.all([
+    makeCourse({ organizationId }),
+    makeCourse({ chapters: [], language: "es", organizationId }),
+  ]);
+
+  const { id: trainingId } = await prisma.teamsTraining.create({
+    data: { organizationId, state: "ready", title: "Refunds" },
+  });
+
+  for (const [courseId, language] of [
+    [first.courseId, "en"],
+    [spanish.courseId, "es"],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- The first one made is the training's own language.
+    await prisma.teamsEdition.create({ data: { courseId, language, organizationId, trainingId } });
+  }
+
+  const requestId = randomUUID();
+
+  const held = await prisma.$transaction((tx) =>
+    placeHolds(tx, {
+      asks: [{ id: requestId, micros: 1000, work: "outline" }],
+      now: new Date(),
+      organizationId,
+    }),
+  );
+
+  return {
+    job: {
+      courseId: spanish.courseId,
+      holdId: held.status === "held" ? (held.ids[0] ?? null) : null,
+      job: "writeLanguage" as const,
+      payer: { kind: "company" as const, organizationId },
+      requestId,
+    },
+    organizationId,
+  };
+}
+
 describe(teamsJobWorkflow, () => {
   beforeEach(() => {
     getStartMock().mockResolvedValue({ runId: "writing-run" } as never);
@@ -115,6 +166,45 @@ describe(teamsJobWorkflow, () => {
     );
 
     await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+  });
+
+  it("says a course in another language, a lesson for each of the first one's, on the company's bill", async () => {
+    const { job, organizationId } = await askedLanguage();
+
+    vi.mocked(translateCourseOutline).mockImplementation(
+      async ({ lessons }) =>
+        ({
+          data: {
+            description: "Devuelve el dinero como lo hacemos.",
+            lessons: lessons.map(({ title }) => ({
+              canDo: `es ${title}`,
+              description: `es ${title}`,
+              title: `es ${title}`,
+            })),
+            title: "Reembolsos",
+          },
+        }) as unknown as Awaited<ReturnType<typeof translateCourseOutline>>,
+    );
+
+    await teamsJobWorkflow(job);
+
+    const lessons = await prisma.lesson.findMany({
+      where: { homeChapter: { homeCourseId: job.courseId } },
+    });
+
+    expect(lessons.map(({ title }) => title).toSorted()).toStrictEqual([
+      "es Say no and still help",
+      "es The day decides",
+    ]);
+
+    expect(new Set(listWritings().map(({ lessonId }) => lessonId))).toStrictEqual(
+      new Set(lessons.map(({ id }) => id)),
+    );
+
+    expect(listWritings().every(({ payer }) => payer.holdId !== null)).toBe(true);
+    // No rule to look for, so no model is asked about any.
+    expect(placeDocumentPoints).not.toHaveBeenCalled();
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 
   it("writes nothing when its lessons couldn't be named", async () => {

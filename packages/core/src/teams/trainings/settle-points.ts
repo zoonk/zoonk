@@ -7,6 +7,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
 import { openWaitingLessons } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
+import { isGiven, lockTraining } from "./lock-training";
 import { findClosestLesson } from "./points/closest-lesson";
 
 const MAX_POINTS = 500;
@@ -95,11 +96,11 @@ async function placeInLessons(
   }
 
   const placed = await Promise.all(
-    points.map(async ({ id, lessonId, words }) => ({
+    points.map(async ({ earlierWords, id, lessonId, words }) => ({
       id,
       lessonId:
         written.find((lesson) => lesson.id === lessonId)?.id ??
-        (await findClosestLesson(tx, { lessons: written, words })),
+        (await findClosestLesson(tx, { lessons: written, words: words || (earlierWords ?? "") })),
     })),
   );
 
@@ -110,7 +111,17 @@ async function placeInLessons(
 }
 
 /**
- * Has the lessons closest to some missing rules written again with them in. The press showed about what it costs.
+ * What a page stopped saying is out of the course once its lesson is written without it. It's kept until somebody
+ * says yes to that lesson, or drops it.
+ */
+function toWritten(point: TeamsPoint, personId: string) {
+  return point.words === ""
+    ? { settledById: personId, state: "leftOut" as const }
+    : { settledById: null, state: "open" as const, why: null };
+}
+
+/**
+ * Has the lessons closest to some missing rules written again with them in, or without what a page dropped. The press showed about what it costs.
  * What comes back is read again before anybody's yes, and people who take the course keep what they have until then.
  */
 export const addPoints = defineTeamsChange({
@@ -122,32 +133,47 @@ export const addPoints = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { pointIds, trainingId }) => {
     const { organizationId, userId } = actor;
     const points = await findPoints(db, { pointIds, trainingId });
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+    const training = await lockTraining(tx, { organizationId, trainingId });
+    const [edition] = training?.editions ?? [];
 
-    const edition = await db.teamsEdition.findFirst({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { trainingId },
-    });
+    if (!training || training.state === "retired" || !edition) {
+      return notThere();
+    }
 
-    if (!edition || points.some(({ state, words }) => !MISSING.has(state) || words === "")) {
+    if (
+      points.some(
+        ({ lessonId, state, words }) => !MISSING.has(state) || (words === "" && !lessonId),
+      )
+    ) {
       return notThere();
     }
 
     const { courseId } = edition;
     const lessons = await placeInLessons(tx, { courseId, organizationId, points });
 
+    const byId = new Map(points.map((point) => [point.id, point]));
+
     await Promise.all(
-      lessons.map((lesson) =>
-        db.teamsPoint.updateMany({
-          data: { lessonId: lesson.lessonId, settledById: null, state: "open", why: null },
-          where: { id: { in: lesson.pointIds } },
+      lessons.flatMap(({ lessonId, pointIds: ids }) =>
+        ids.flatMap((id) => {
+          const point = byId.get(id);
+
+          return point
+            ? [
+                db.teamsPoint.updateMany({
+                  data: { ...toWritten(point, actor.personId), lessonId },
+                  where: { id },
+                }),
+              ]
+            : [];
         }),
       ),
     );
 
     const lessonIds = lessons.map(({ lessonId }) => lessonId);
-    // Nobody took a draft, so it's written over. What people take waits for a yes.
-    const isTaken = training?.state === "ready";
+    // Nobody takes a draft, so it's written over. What somebody has waits for a yes.
+    const isTaken =
+      training.state !== "draft" || (await isGiven(tx, { organizationId, trainingId }));
 
     const asked = await requestWriting(tx, {
       again: !isTaken,
@@ -164,7 +190,11 @@ export const addPoints = defineTeamsChange({
 
     return {
       aboutId: trainingId,
-      after: { added: points.map(({ words }) => words).slice(0, SHOWN) },
+      after: {
+        added: points
+          .map(({ earlierWords, words }) => words || (earlierWords ?? ""))
+          .slice(0, SHOWN),
+      },
       before: null,
       output: { lessons: asked.lessonIds.length },
     };

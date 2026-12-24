@@ -45,6 +45,10 @@ export type TeamsMessageFacts = {
   };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
+  /** Somebody asked them something, or said a course they keep is wrong. */
+  note: { from: string | null; path: string; words: string };
+  /** Somebody answered what they wrote. */
+  noteAnswer: { from: string | null; words: string };
   /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
 };
@@ -175,6 +179,36 @@ export const MESSAGE_READERS: Readers = {
   },
 
   leadWeek: { read: readLeadWeek, to: "leads" },
+
+  note: {
+    read: async ({ db, message, person }) => {
+      const note = await db.teamsNote.findFirst({
+        include: { from: { select: { name: true } } },
+        where: { answeredAt: null, id: message.about, toId: person.id },
+      });
+
+      return (
+        note && {
+          from: note.showsName ? note.from.name : null,
+          path: `/notes/${note.id}`,
+          words: note.words,
+        }
+      );
+    },
+    to: "themselves",
+  },
+
+  noteAnswer: {
+    read: async ({ db, message, person }) => {
+      const note = await db.teamsNote.findFirst({
+        include: { to: { select: { name: true } } },
+        where: { answerSeenAt: null, fromId: person.id, id: message.about },
+      });
+
+      return note?.answer ? { from: note.to?.name ?? null, words: note.answer } : null;
+    },
+    to: "themselves",
+  },
 
   nudge: { read: readNudge, to: "themselves" },
 };

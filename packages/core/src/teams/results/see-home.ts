@@ -84,7 +84,10 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 }
 
-async function readDecisions(db: PeopleDb, today: Date): Promise<Decision[]> {
+async function readDecisions(
+  { db, personId }: { db: PeopleDb; personId: string },
+  today: Date,
+): Promise<Decision[]> {
   const [waiting, proposals, trainings, notes, due] = await Promise.all([
     db.teamsPerson.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -97,7 +100,10 @@ async function readDecisions(db: PeopleDb, today: Date): Promise<Decision[]> {
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
     }),
-    db.teamsNote.findMany({ orderBy: { createdAt: "asc" }, where: { answeredAt: null } }),
+    db.teamsNote.findMany({
+      orderBy: { createdAt: "asc" },
+      where: { answeredAt: null, toId: personId },
+    }),
     readDue(db, today),
   ]);
 
@@ -146,13 +152,13 @@ export const seeHome = defineTeamsRead({
     weeks: z.array(z.int()),
   }),
   reach: "people",
-  run: async ({ db, now }) => {
+  run: async ({ actor: { personId }, db, now }) => {
     const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
     const today = getDateInTimeZone({ date: now, timeZone });
     const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
-      readDecisions(db, today),
+      readDecisions({ db, personId }, today),
       db.teamsPerson.findMany({
         orderBy: [{ firstDay: "asc" }, { name: "asc" }],
         select: { firstDay: true, id: true, name: true },
