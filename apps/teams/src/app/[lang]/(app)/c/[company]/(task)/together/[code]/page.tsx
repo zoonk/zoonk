@@ -1,8 +1,8 @@
 import { CompanyGate } from "@/components/app/company-gate";
-import { JoinColleague, NoSuchCode } from "@/components/practice/join-screens";
+import { JoinColleague, NoSuchCode, TooManyCodes } from "@/components/practice/join-screens";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
-import { getColleagueInvite } from "@/lib/my-practice";
 import { getJoinPath } from "@/lib/practice-paths";
+import { openCode } from "@zoonk/core/practice/join-colleague";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -16,10 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Invite({ params }: Pick<Props, "params">) {
   const { code, company } = await params;
-  const invite = await getColleagueInvite({ code, company });
+  const opened = await openCode({ code, company });
 
-  return invite.status === "ready" ? (
-    <JoinColleague code={code} company={company} invite={invite.data} />
+  if (opened.status === "ready" && opened.data.isPaused) {
+    return <TooManyCodes company={company} />;
+  }
+
+  return opened.status === "ready" && opened.data.invite ? (
+    <JoinColleague code={code} company={company} invite={opened.data.invite} />
   ) : (
     <NoSuchCode company={company} />
   );

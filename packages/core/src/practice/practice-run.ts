@@ -48,6 +48,8 @@ const reviewSchema = z.object({
 });
 
 export const runResultSchema = z.object({
+  /** Whoever is having the other person's answer to a line written, and since when, so it's paid for once. */
+  answering: z.object({ at: z.number(), requestId: uuidSchema() }).nullable().default(null),
   /** Whether it counts as practiced, however it went. */
   counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),

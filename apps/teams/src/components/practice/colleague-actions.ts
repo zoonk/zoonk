@@ -19,7 +19,7 @@ export async function joinColleagueAction(sent: Unchecked<z.infer<typeof joinSch
   const { code, company } = parsed.data;
   const joined = await changeOwn(joinColleague, { company, input: { code } });
 
-  return joined.status === "ready"
+  return joined.status === "ready" && joined.data.runId
     ? { href: getCompanyPath(company, `/practice/run/${joined.data.runId}`) }
     : FAILED;
 }
