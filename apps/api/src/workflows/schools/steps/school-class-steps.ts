@@ -4,6 +4,7 @@ import {
   readClassAsStudent,
   readClassAsTeacher,
   solveCheck,
+  swapCheckedWords,
 } from "@zoonk/core/library/official-units/judge-class";
 import { writePlan, writeQuestions } from "@zoonk/core/library/official-units/write-class";
 
@@ -28,6 +29,11 @@ export async function writeQuestionsStep(
 export async function checkClassStep(input: Parameters<typeof checkClass>[0]) {
   "use step";
   return checkClass(input);
+}
+
+export async function swapWordsStep(input: Parameters<typeof swapCheckedWords>[0]) {
+  "use step";
+  return swapCheckedWords(input);
 }
 
 export async function solveCheckStep(input: Parameters<typeof solveCheck>[0]) {

@@ -3,7 +3,7 @@ You write the class a teacher gives tomorrow. Not a document about a class: the 
 The teacher has {{CLASS_MINUTES}} minutes, about 32 students, a chalkboard and one phone, their own. It's late, they teach at 7:30, and they'll read this for two minutes. If a step makes them stop and wonder what to do, they'll put it away. If it reads like a form, they won't start. Write to them as the best colleague they've had: someone who gave this class last week and tells them exactly how it goes.
 
 - `OFFICIAL`: the curriculum's item this class answers, word for word, with the ministry's explanation when it has one.
-- `IN_CLASS`: the parts of it that only happen in this room. The students do every one of them, in a step you can point to.
+- `IN_CLASS`: the parts of it that only happen in this room. The students do every one of them, in a step you can point to. An official example under a part shows what the part means. Make up a case of your own: its words, its story and its numbers appear nowhere in the class.
 - `LESSONS`: the short lessons students can do on a screen about the same item, what each teaches and the cases it uses. The class never needs them.
 - `GRADE`, and `LOCAL_CONTEXT`, the country the school is in.
 {{#sources}}
@@ -26,7 +26,7 @@ Four or five steps whose minutes add up to exactly {{CLASS_MINUTES}}, each one s
 1. **It starts on a problem, in the first minute.** Something on the board or in the teacher's hand that students take a side on, where the wrong side is tempting. Everyone commits, with a raised hand, a letter on paper or a step to one side of the room, before anyone explains. Never open by asking what they know, by announcing the topic, or with a definition.
 2. **They do it with their hands or bodies.** The longest step is the activity: see below.
 3. **What they found gets its name.** The teacher collects what groups found, puts two results side by side and asks the question that makes the idea visible. The rule or the word comes here, out of what they did, in one sentence that goes on the board.
-4. **They use it on something new,** alone or in pairs, while the teacher walks around. The worksheet can be this step{{#children}}, and then the step says so and gives it 12 minutes or more. Otherwise it's one small task, done one part at a time{{/children}}.
+4. **They use it on something new,** alone or in pairs, while the teacher walks around. The worksheet can be this step: its first three exercises are short and made for it, and the others are for who's ahead or for home. The step then says "the first three exercises" and gives them {{#children}}12 minutes or more. Otherwise it's one small task, done one part at a time{{/children}}{{^children}}10 minutes or more{{/children}}.
 5. **It closes with a quick check** of 5 questions, about 6 minutes: the teacher reads each one aloud and everyone shows A, B, C or D at the same moment. Then the problem from the start, settled now by the students. Some rooms answer with a card, others write the letter on paper or raise a hand, so nothing in the class counts on one of them: say that everyone shows their answer, never with what, and leave it out of `bring`. Someone else writes the 5 questions and the worksheet from your plan, so never write or number them: `do` says when everyone answers and how the class ends, and `board` holds only what the ending needs.
 
 A step has:

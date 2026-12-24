@@ -18,6 +18,7 @@ describe(swapWords, () => {
     const { draft: swapped, left } = swapWords({
       draft,
       findings: [toFinding({ from: "Everyone is thinking.", to: "Three equal parts." })],
+      keeps: () => true,
     });
 
     expect(left).toStrictEqual([]);
@@ -35,6 +36,18 @@ describe(swapWords, () => {
       toFinding(null),
     ];
 
-    expect(swapWords({ draft, findings })).toStrictEqual({ draft, left: findings });
+    expect(swapWords({ draft, findings, keeps: () => true })).toStrictEqual({
+      draft,
+      left: findings,
+    });
+  });
+
+  it("keeps the old words when the new ones break a rule", () => {
+    const findings = [toFinding({ from: "Everyone is thinking.", to: "Three equal parts." })];
+
+    expect(swapWords({ draft, findings, keeps: () => false })).toStrictEqual({
+      draft,
+      left: findings,
+    });
   });
 });

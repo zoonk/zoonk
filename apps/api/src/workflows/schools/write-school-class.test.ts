@@ -9,13 +9,22 @@ import { type PlanFinding } from "@zoonk/core/library/official-units/school-unit
 import { writePlan, writeQuestions } from "@zoonk/core/library/official-units/write-class";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeSchoolClass } from "./write-school-class";
+import type * as swapWordsModule from "@zoonk/core/library/official-units/swap-words";
 
-vi.mock("@zoonk/core/library/official-units/judge-class", () => ({
-  checkClass: vi.fn(),
-  readClassAsStudent: vi.fn(),
-  readClassAsTeacher: vi.fn(),
-  solveCheck: vi.fn(),
-}));
+vi.mock("@zoonk/core/library/official-units/judge-class", async () => {
+  const { swapWords } = await vi.importActual<typeof swapWordsModule>(
+    "@zoonk/core/library/official-units/swap-words",
+  );
+
+  return {
+    checkClass: vi.fn(),
+    readClassAsStudent: vi.fn(),
+    readClassAsTeacher: vi.fn(),
+    solveCheck: vi.fn(),
+    swapCheckedWords: ({ draft, findings }: Parameters<typeof swapWords>[0]) =>
+      swapWords({ draft, findings, keeps: () => true }),
+  };
+});
 
 vi.mock("@zoonk/core/library/official-units/write-class", () => ({
   writePlan: vi.fn(),
