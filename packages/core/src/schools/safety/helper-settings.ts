@@ -60,7 +60,7 @@ export const seeHelperSettings = defineSchoolRead({
 });
 
 export const changeHelpers = defineSchoolChange({
-  alsoChanges: ["people"],
+  alsoChanges: ["keys", "people"],
   area: "settings",
   input: inSchool.extend({
     helpers: z.array(helperSchema).max(MOST),

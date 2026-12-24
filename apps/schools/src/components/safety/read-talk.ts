@@ -1,6 +1,7 @@
 import "server-only";
 import { runSchoolCapability } from "@zoonk/core/schools/access/run-school-capability";
-import { countAsks, seeTalk } from "@zoonk/core/schools/safety/asks";
+import { seeTalk } from "@zoonk/core/schools/safety/asks";
+import { countAsks } from "@zoonk/core/schools/safety/see-asks";
 import { type z } from "zod";
 
 export type Talk = z.output<typeof seeTalk.output>;

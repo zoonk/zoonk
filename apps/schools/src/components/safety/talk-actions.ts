@@ -1,28 +1,30 @@
 "use server";
 
 import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
-import {
-  askForPersonNow,
-  goToStudent,
-  sayWeTalked,
-  seeAsks,
-} from "@zoonk/core/schools/safety/asks";
-import { getMe } from "@zoonk/core/schools/student/me";
+import { askForPersonNow, goToStudent, sayWeTalked } from "@zoonk/core/schools/safety/asks";
+import { seeAsks } from "@zoonk/core/schools/safety/see-asks";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
 import { type Talk, readAskCount, readTalk } from "./read-talk";
 
+/** The student signed in here. Nobody else has this page. */
+async function getStudentId(): Promise<string | null> {
+  const mine = await getMyName();
+  return mine?.isStudent ? mine.personId : null;
+}
+
 /** What the page shows after pressing. Null when it didn't get through. */
 export async function askForPersonAction(): Promise<Talk | null> {
-  const me = await getMe();
-  const answer = me && (await askForPersonNow({ personId: me.personId }));
-  return answer?.status === "ready" ? readTalk(me?.personId ?? "") : null;
+  const personId = await getStudentId();
+  const answer = personId && (await askForPersonNow({ personId }));
+  return answer && answer.status === "ready" ? readTalk(personId) : null;
 }
 
 export async function readTalkAction(): Promise<Talk | null> {
-  const me = await getMe();
-  return me && readTalk(me.personId);
+  const personId = await getStudentId();
+  return personId ? readTalk(personId) : null;
 }
 
 export async function countAsksAction(schoolId: Unchecked<string>): Promise<number> {

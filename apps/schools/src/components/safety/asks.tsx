@@ -1,7 +1,7 @@
 "use client";
 
 import { getStudentPath } from "@/lib/school-paths";
-import { type SeenAsk } from "@zoonk/core/schools/safety/asks";
+import { type SeenAsk } from "@zoonk/core/schools/safety/see-asks";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
@@ -16,18 +16,20 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { Face } from "../class/face";
+import { useNoteKindName } from "../notes/note-kind-name";
 import { goToStudentAction, openAsksAction, sayWeTalkedAction } from "./talk-actions";
 
 type Opened = { asks: SeenAsk[] };
 
 function AskRow({
-  ask: { askedAt, className, going, id, initials, name, personId, why, words },
+  ask: { askedAt, className, going, id, initials, name, notes, personId, why, words },
   onChanged,
 }: {
   ask: SeenAsk;
   onChanged: () => void;
 }) {
   const t = useExtracted();
+  const nameOf = useNoteKindName();
   const clock = useLearnerClock();
   const formatDate = useFormatMomentDate();
   const formatTime = useFormatMomentTime();
@@ -94,6 +96,17 @@ function AskRow({
             </blockquote>
           ))}
         </div>
+      )}
+      {notes.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {notes.map(({ id: noteId, kind, words: said, writtenBy }) => (
+            <li className="bg-muted/60 flex flex-col gap-1 rounded-xl p-4" key={noteId}>
+              <span className="text-base font-medium">{nameOf(kind)}</span>
+              {said && <span className="text-base wrap-anywhere">{said}</span>}
+              {writtenBy && <span className="text-muted-foreground text-sm">{writtenBy}</span>}
+            </li>
+          ))}
+        </ul>
       )}
       {going && !going.isMe && (
         <p className="flex items-center gap-2 text-sm">

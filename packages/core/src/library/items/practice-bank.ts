@@ -68,8 +68,8 @@ export async function listSkillsToPractice({
     select: { skillId: true },
     where: {
       ...askableWhere(),
-      format: { in: [...formats] },
       OR: stages.map((stage) => ({ stage })),
+      format: { in: [...formats] },
       skillId: { in: [...skillIds] },
     },
   });

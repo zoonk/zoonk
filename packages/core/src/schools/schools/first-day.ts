@@ -1,6 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { getFullName } from "../day/shown-name";
+import { listHelpers } from "../safety/helpers";
 
 const firstDaySchema = z.object({
   hasYear: z.boolean(),
@@ -9,12 +11,22 @@ const firstDaySchema = z.object({
   /** A teacher alone, whose class of first names needs nobody's signature. */
   isSolo: z.boolean(),
   needsAgreement: z.boolean(),
+  /** Someone students could ask for, who doesn't work here anymore. The others answer meanwhile. */
+  needsHelperFor: z.string().nullable(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
   students: z.number(),
 });
 
 export type FirstDay = z.output<typeof firstDaySchema>;
+
+async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise<string | null> {
+  const helpers = await listHelpers(about);
+  const here = new Set(helpers.map(({ personId }) => personId));
+  const gone = about.school.settings.helpers.find((id) => !here.has(id));
+  const person = gone ? await about.db.schoolPerson.findUnique({ where: { id: gone } }) : null;
+  return person && getFullName(person);
+}
 
 /** What's still to do before a school runs by itself, each gone once it's done. */
 export const seeFirstDay = defineSchoolRead({
@@ -23,7 +35,7 @@ export const seeFirstDay = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFirstDay",
   output: firstDaySchema,
-  run: async ({ db, school }) => {
+  run: async ({ db, now, school }) => {
     const { confirmedAt } = await db.school.findUniqueOrThrow({
       select: { confirmedAt: true },
       where: { id: school.id },
@@ -42,6 +54,7 @@ export const seeFirstDay = defineSchoolRead({
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",
       needsAgreement: !school.isConfirmed && !isAccepted,
+      needsHelperFor: await findGoneHelper({ db, now, school }),
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
