@@ -1965,7 +1965,7 @@ msgstr "Pantalla"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Preguntar a todos"
+msgstr "Preguntar"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -6313,7 +6313,7 @@ msgstr "Escrito con IA y revisado por otras dos IA. Léelo antes de usarlo."
 #: src/components/marks/calm-time.tsx
 msgctxt "dpPCOw"
 msgid "Students see them at"
-msgstr "Los estudiantes las ven a las"
+msgstr "Los estudiantes los ven a las"
 
 #: src/components/marks/calm-time.tsx
 msgctxt "MyVHeF"
@@ -7301,7 +7301,7 @@ msgstr "{name} ya está en el grupo"
 #: src/components/people/add-people.tsx
 msgctxt "Y8lhVt"
 msgid "Add people"
-msgstr "Agregar personas"
+msgstr "Agregar gente"
 
 #: src/components/people/add-people.tsx
 msgctxt "PJLXUR"
