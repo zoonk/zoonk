@@ -35,7 +35,10 @@ export function findNewer({
     corrects: plans
       .filter(
         ({ language, stage, version }) =>
-          language === mine.language && stage === mine.stage && version > from,
+          language === mine.language &&
+          stage === mine.stage &&
+          version > from &&
+          version <= latest.version,
       )
       .toReversed()
       .flatMap(({ corrects }) => corrects),

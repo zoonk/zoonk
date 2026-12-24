@@ -11,6 +11,7 @@ import { askOwnLessonAgain } from "@zoonk/core/schools/library/own-lessons";
 import { readTeacherFile, writeOwnLessons } from "@zoonk/core/schools/library/teacher-file";
 import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { startLesson } from "@zoonk/core/schools/work/play-lesson";
+import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { makeMathTeacher } from "../../../../../packages/core/src/schools/_test-utils/math-teacher";
@@ -113,6 +114,12 @@ describe("a lesson from a teacher's own file, the whole way", () => {
   it("goes from the file to a lesson its class does", async () => {
     const { classSubjectId, school } = await makeMathTeacher();
     const { schoolId } = school;
+
+    // An amount of its own, so what other tests spent of the trials' together can't stop it.
+    await prisma.organizationContract.updateMany({
+      data: { contentUsd: 10 },
+      where: { organizationId: schoolId },
+    });
 
     const read = await readTeacherFile({
       classSubjectId,

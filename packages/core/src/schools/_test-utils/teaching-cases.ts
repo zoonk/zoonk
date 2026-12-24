@@ -108,8 +108,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({ range: { days: 7, kind: "ahead" } }),
     shows: ({ schoolId }) => schoolId,
   },
-  movePlan: { ...onPlan, input: ({ sessionId }) => ({ sessionId, to: PLACE }) },
-  removePlan: { ...onPlan },
+  movePlan: {
+    ...onPlan,
+    input: ({ sessionId }) => ({ itemId: randomUUID(), sessionId, to: PLACE }),
+  },
+  removePlan: { ...onPlan, input: ({ sessionId }) => ({ itemId: randomUUID(), sessionId }) },
   savePlans: {
     can: PLANS,
     canElsewhere: LEADS,

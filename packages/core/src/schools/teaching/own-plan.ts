@@ -61,6 +61,16 @@ export function stepOwnPlan({
   };
 }
 
+/** The same copy with its count one further, so a change asked about it before is never saved over what's next. */
+export function moveOn(own: OwnPlan): OwnPlan {
+  return { ...own, revision: own.revision + 1 };
+}
+
+/** What's left of a copy when another plan takes its place. */
+export function clearOwnPlan({ revision }: OwnPlan): OwnPlan {
+  return { ...NOTHING, revision };
+}
+
 /** Back to the one before, and the version that was about. Null when there's nothing to go back to. */
 export function stepBack(own: OwnPlan): { own: OwnPlan; planId: string | null } | null {
   const last = own.was.at(-1);

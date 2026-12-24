@@ -297,6 +297,7 @@ describe("a teacher's plans", () => {
     await expect(owed()).resolves.toMatchObject([{ rowId: items.second }]);
 
     await changeSchool(removePlan, {
+      itemId: items.second,
       sessionId: saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "",
     });
 
@@ -308,7 +309,7 @@ describe("a teacher's plans", () => {
     const sessionId = await planOne(WEDNESDAY);
     await plan(FRIDAY, items.second, null);
 
-    await changeSchool(movePlan, { sessionId, to: { day: FRIDAY, slot: 1 } });
+    await changeSchool(movePlan, { itemId: items.first, sessionId, to: { day: FRIDAY, slot: 1 } });
     const { classes } = await readWeek(THIS_WEEK);
 
     expect(classes.map(({ time, title }) => [time.day, title])).toStrictEqual([
@@ -318,19 +319,114 @@ describe("a teacher's plans", () => {
     ]);
 
     await expect(
-      changeSchool(movePlan, { sessionId, to: { day: "2026-09-19", slot: 1 } }),
+      changeSchool(movePlan, {
+        itemId: items.first,
+        sessionId,
+        to: { day: "2026-09-19", slot: 1 },
+      }),
     ).resolves.toMatchObject({ reason: "notThere" });
 
     await expect(
-      changeSchool(movePlan, { sessionId, to: { day: LAST_WEDNESDAY, slot: 1 } }),
+      changeSchool(movePlan, {
+        itemId: items.first,
+        sessionId,
+        to: { day: LAST_WEDNESDAY, slot: 1 },
+      }),
     ).resolves.toMatchObject({ reason: "notThere" });
   });
 
-  it("puts a plan back with what its teacher changed", async () => {
-    const { plan, planOne } = await makeMathTeacher();
+  it("refuses a change asked about a plan another has replaced since", async () => {
+    const { items, plan, planOne } = await makeMathTeacher();
+    const sessionId = await planOne();
+    const { itemId, revision } = { itemId: items.first, revision: 0 };
+    await changeSchool(removePlan, { itemId, sessionId });
+    await plan(WEDNESDAY, items.third, null);
+
+    await writePlan({ itemId: items.third });
+
+    await expect(changeWords(sessionId, { goal: "Theirs", revision })).resolves.toMatchObject({
+      reason: "changedElsewhere",
+    });
+
+    // Neither does a late press on the old page take the new one away, or move it.
+    await expect(changeSchool(removePlan, { itemId, sessionId })).resolves.toMatchObject({
+      reason: "changedElsewhere",
+    });
+
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      item: { id: items.third },
+      seen: { own: null },
+    });
+  });
+
+  it("keeps what was taught when its plan was written after the class was planned", async () => {
+    const { classSubjectId, items, plan } = await makeMathTeacher();
+    const saved = await plan(MONDAY, items.third, null);
+    const sessionId = saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
+    const planId = await writePlan({ itemId: items.third });
+    const { content } = await readPlan(sessionId);
+    const goal = content?.plan.goal ?? "";
+
+    vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
+
+    await changeSchool(sayHowItWent, {
+      classSubjectId,
+      day: MONDAY,
+      note: "",
+      slot: 1,
+      state: "taught",
+    });
+
+    await changeSharedLibrary((db) =>
+      correctPlan({ db, planId, swap: { from: goal, to: "Another goal" } }),
+    );
+
+    // It stays as it was, and says what was wrong.
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      content: { plan: { goal } },
+      newer: { corrects: [{ from: goal, to: "Another goal" }] },
+    });
+  });
+
+  it("puts right every mistake found since the teacher's version, in order", async () => {
+    const { items, planOne } = await makeMathTeacher();
     const sessionId = await planOne();
     await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
-    await changeSchool(removePlan, { sessionId });
+    const { content } = await readPlan(sessionId);
+    const [title, minutes] = [content?.plan.title ?? "", content?.plan.activity.title ?? ""];
+
+    for (const swap of [
+      { from: title, to: "First fix" },
+      { from: minutes, to: "Second fix" },
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each is a version of the one before.
+      await changeSharedLibrary((db) => correctPlan({ db, planId: items.planId, swap }));
+    }
+
+    const { newer, seen } = await readPlan(sessionId);
+
+    expect(newer?.corrects.map(({ to }) => to)).toStrictEqual(["First fix", "Second fix"]);
+
+    await changeSchool(answerNewerPlan, {
+      planId: newer?.planId ?? "",
+      revision: seen.revision,
+      sessionId,
+      take: true,
+    });
+
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      content: {
+        plan: { activity: { title: "Second fix" }, goal: "Our own goal", title: "First fix" },
+      },
+      newer: null,
+    });
+  });
+
+  it("puts a plan back with what its teacher changed", async () => {
+    const { items, plan, planOne } = await makeMathTeacher();
+    const sessionId = await planOne();
+    await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
+    await changeSchool(removePlan, { itemId: items.first, sessionId });
 
     await expect(getPlan({ sessionId })).resolves.toStrictEqual({ status: "notFound" });
 
@@ -391,7 +487,7 @@ describe("a teacher's plans", () => {
 
     // Another item, just as unwritten, takes its time: nobody read that one.
     await signInTeacher();
-    await changeSchool(removePlan, { sessionId });
+    await changeSchool(removePlan, { itemId: items.second, sessionId });
     await plan(WEDNESDAY, items.third, null);
 
     await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { review: null } });

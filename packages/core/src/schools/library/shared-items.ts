@@ -271,21 +271,27 @@ export async function getSharedPlan(planId: string): Promise<SharedPlan | null> 
   return row && toSharedPlan(row);
 }
 
+/** The same inside a school's own transaction, which sees everyone's plans too. */
+export async function findItemPlans(
+  db: Pick<SchoolsDb, "teachingPlan">,
+  itemId: string,
+): Promise<SharedPlan[]> {
+  const rows = await db.teachingPlan.findMany({
+    orderBy: { version: "desc" },
+    select: PLAN_SELECT,
+    where: { ...READY_PLAN, itemIds: { has: itemId }, schoolId: SHARED_LIBRARY },
+  });
+
+  return rows.map((row) => toSharedPlan(row));
+}
+
 /** Every version of every plan for one item, the newest first. */
 export async function listItemPlans(itemId: string): Promise<SharedPlan[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
-  const rows = await readSharedLibrary((db) =>
-    db.teachingPlan.findMany({
-      orderBy: { version: "desc" },
-      select: PLAN_SELECT,
-      where: { ...READY_PLAN, itemIds: { has: itemId }, schoolId: SHARED_LIBRARY },
-    }),
-  );
-
-  return rows.map((row) => toSharedPlan(row));
+  return readSharedLibrary((db) => findItemPlans(db, itemId));
 }
 
 /** The newest plan these students are old enough for, in the class's language: their own age's first. */
