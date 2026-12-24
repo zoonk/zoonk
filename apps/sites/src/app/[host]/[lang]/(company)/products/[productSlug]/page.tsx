@@ -13,6 +13,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { SparklesIcon } from "lucide-react";
@@ -30,13 +31,13 @@ async function readProduct(params: Props["params"]) {
     getAppLocale(),
   ]);
 
-  const [product, { products }] = await Promise.all([
+  const [product, { page, products }] = await Promise.all([
     getSiteProduct({ language, organizationId: site.organizationId, productSlug }),
     readSitePage(site),
   ]);
 
   const line = products.find(({ id }) => id === product?.id)?.line ?? undefined;
-  return { language, line, product, site };
+  return { example: page?.example ?? "", language, line, product, site };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -77,25 +78,28 @@ async function Releases({ releases }: Pick<SiteProductPage, "releases">) {
 }
 
 async function Product({ params }: Pick<Props, "params">) {
-  const { language, line, product, site } = await readProduct(params);
+  const { example, language, line, product, site } = await readProduct(params);
 
   if (!product) {
     notFound();
   }
 
-  const { courses } = await getAcademy({ language, organizationId: site.organizationId });
+  const academy = await getAcademy({ language, organizationId: site.organizationId });
   const { id, imageUrl, name, releases } = product;
+  const courses = academy.courses.filter((course) => course.product.id === id);
 
   return (
     <CompanyPage
       line={line}
       mark={imageUrl && <ProductMark className="size-12 lg:size-14" image={imageUrl} name={name} />}
+      list={courses.length === 0}
       title={name}
     >
-      <ProductCourses
-        color={site.color}
-        courses={courses.filter((course) => course.product.id === id)}
-      />
+      {courses.length > 0 ? (
+        <ProductCourses color={site.color} courses={courses} />
+      ) : (
+        <ProblemStart companySlug={site.slug} example={example} />
+      )}
       {releases.length > 0 && <Releases releases={releases} />}
     </CompanyPage>
   );

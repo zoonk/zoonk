@@ -3,13 +3,12 @@ import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getFormatter } from "next-intl/server";
+import { ProductLeading } from "./product-leading";
 
 type News = Awaited<ReturnType<typeof listSiteNews>>[number];
 
@@ -40,11 +39,7 @@ async function NewsRow({
 }) {
   return (
     <ListRowLink current={current} href={`/products/${item.product.slug}`}>
-      {pictured && (
-        <ListRowLeading>
-          <ProductMark image={item.product.imageUrl} name={item.product.name} />
-        </ListRowLeading>
-      )}
+      {pictured && <ProductLeading image={item.product.imageUrl} name={item.product.name} />}
       <ListRowContent className="py-3">
         <ListRowTitle>{item.name}</ListRowTitle>
         <ListRowDescription>{item.product.name}</ListRowDescription>

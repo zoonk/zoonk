@@ -1,10 +1,14 @@
 import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { type AppRoute, Link } from "@zoonk/learner-web/i18n/navigation";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 
 type CardCourse = Pick<AcademyCourse, "imageUrl" | "line" | "title">;
 
-/** Its box is there before the picture is, in the company's own color, so nothing moves when it comes. */
+/**
+ * Its box is there before the picture is, lit like one on the company's own color, so a card looks
+ * finished and nothing moves when the picture comes.
+ */
 export function CoursePicture({
   className,
   color,
@@ -14,14 +18,19 @@ export function CoursePicture({
   color: string | null;
   imageUrl: string | null;
 }) {
+  const style: CSSPropertiesWithVariables = {
+    "--course-color": color ?? "var(--muted-foreground)",
+  };
+
   return (
     <span
-      className={cn("bg-muted relative block shrink-0 overflow-hidden rounded-xl", className)}
-      style={
-        color
-          ? { backgroundColor: `color-mix(in oklab, ${color} 14%, var(--background))` }
-          : undefined
-      }
+      className={cn(
+        "relative block shrink-0 overflow-hidden rounded-xl",
+        "bg-[color-mix(in_oklab,var(--course-color)_14%,var(--background))] dark:bg-[color-mix(in_oklab,var(--course-color)_38%,var(--background))]",
+        "bg-linear-to-br from-white/40 to-black/6 dark:from-white/8 dark:to-black/20",
+        className,
+      )}
+      style={style}
     >
       {imageUrl && (
         // oxlint-disable-next-line next/no-img-element -- This app has no image service; it's a picture we already store at its size.

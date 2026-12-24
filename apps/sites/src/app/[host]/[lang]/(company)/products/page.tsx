@@ -1,5 +1,6 @@
 import { CompanyPage } from "@/components/company-page";
 import { ProductCourses } from "@/components/product-courses";
+import { ProductLeading } from "@/components/product-leading";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
@@ -38,9 +39,10 @@ async function Products() {
   const byProduct = Map.groupBy(courses, ({ product }) => product.id);
   const taught = products.filter(({ id }) => byProduct.has(id));
   const others = products.filter(({ id }) => !byProduct.has(id));
+  const pictured = others.some(({ imageUrl }) => imageUrl !== null);
 
   return (
-    <CompanyPage title={t("Products")}>
+    <CompanyPage list={taught.length === 0} title={t("Products")}>
       {taught.map(({ id, imageUrl, line, name, slug }) => (
         <section aria-labelledby={id} className="flex flex-col gap-6" key={id}>
           <div className="flex items-center gap-4">
@@ -62,8 +64,9 @@ async function Products() {
       ))}
       {others.length > 0 && (
         <ListGroup>
-          {others.map(({ id, line, name, slug }) => (
+          {others.map(({ id, imageUrl, line, name, slug }) => (
             <ListRowLink href={`/products/${slug}`} key={id}>
+              {pictured && <ProductLeading image={imageUrl} name={name} />}
               <ListRowContent className="py-3">
                 <ListRowTitle>{name}</ListRowTitle>
                 {line && <ListRowDescription>{line}</ListRowDescription>}
