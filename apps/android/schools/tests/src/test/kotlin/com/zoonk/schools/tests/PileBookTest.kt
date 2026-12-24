@@ -21,7 +21,9 @@ private fun pile(rowsRead: Map<Int, List<Int>> = emptyMap()): SeePileOutput {
     val rows =
         QUESTIONS.joinToString {
             val hasCircles = it.startsWith("q")
-            """{"choices":${if (hasCircles) 4 else 0},"isNumber":false,"questionId":"${idOf(it)}","right":${if (hasCircles) 1 else null}}"""
+            """{"choices":${if (hasCircles) 4 else 0},"boxHeight":${if (hasCircles) null else 42},"questionId":"${idOf(
+                it,
+            )}","right":${if (hasCircles) 1 else null}}"""
         }
     val sheets =
         (NAMES + null).mapIndexed { index, name ->
@@ -32,7 +34,7 @@ private fun pile(rowsRead: Map<Int, List<Int>> = emptyMap()): SeePileOutput {
     val students =
         NAMES.map { """{"enrollmentId":"${idOf(it)}","name":{"full":"$it Full","initials":"${it[0]}","kept":"$it","short":"$it"}}""" }
     return ApiJson.decodeFromString(
-        """{"className":"6A","isFirst":false,"layouts":{"A":[$rows]},"number":1,"place":"BR","schoolId":"${idOf("school")}",
+        """{"className":"6A","isFirst":false,"layouts":{"A":[$rows]},"number":1,"paper":"a4","schoolId":"${idOf("school")}",
         "seenBy":"${idOf("teacher")}","sheets":$sheets,"students":$students}""",
     )
 }

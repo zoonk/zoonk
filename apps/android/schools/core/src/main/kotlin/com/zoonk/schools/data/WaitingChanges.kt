@@ -10,8 +10,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -77,6 +75,7 @@ abstract class WaitingKind<T : Any>(
 
 data class RefusedChange(
     val key: String,
+    val accountId: String,
     val place: String,
     val label: String,
     @param:StringRes val words: Int,
@@ -111,8 +110,10 @@ class WaitingChanges(
     /** What waits here of whoever's screens these are. Another person signed in on the same phone has theirs sent, and never shown. */
     val waiting: Flow<List<Waiting<*>>> = combine(all, sessions.state) { _, _ -> listOwn() }.distinctUntilChanged()
 
-    /** The ones the school turned down, until the screen has said so. */
-    val refused: StateFlow<List<RefusedChange>> = mutableRefused.asStateFlow()
+    /** The ones of whoever's screens these are that the school turned down, until the screen has said so. Another person's wait for them. */
+    val refused: Flow<List<RefusedChange>> =
+        combine(mutableRefused, sessions.state) { all, _ -> all.filter { it.accountId == sessions.current?.accountId } }
+            .distinctUntilChanged()
 
     @Suppress("UNCHECKED_CAST") // A kind's name is only ever put beside its own content.
     fun <T : Any> of(kind: WaitingKind<T>): Flow<List<Waiting<T>>> =
@@ -174,6 +175,7 @@ class WaitingChanges(
     /** They logged out: what they left goes with them. */
     fun forgetAllOf(accountId: String) {
         all.value = all.value.filter { it.accountId != accountId }
+        mutableRefused.value = mutableRefused.value.filter { it.accountId != accountId }
         if (all.value.isEmpty()) onWaiting(false)
         onDisk { kept.forgetAllOf(accountId) }
     }
@@ -228,7 +230,7 @@ class WaitingChanges(
 
             Sent.Refused -> {
                 remove(one)
-                mutableRefused.value += RefusedChange(one.key, one.place, one.label, kind.refusedWords)
+                mutableRefused.value += RefusedChange(one.key, one.accountId, one.place, one.label, kind.refusedWords)
             }
 
             Sent.NotYet -> {

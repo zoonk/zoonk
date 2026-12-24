@@ -9,13 +9,6 @@ import com.zoonk.schools.paper.SheetPage
 import com.zoonk.schools.paper.SheetQuestion
 import com.zoonk.schools.paper.layoutSheet
 
-/** Room to write in, in millimeters. Sheets printed last month are read with these, so they never change. */
-private const val NUMBER_BOX = 16.0
-private const val WORDS_BOX = 42.0
-
-/** Where a printer's tray holds Letter. Everywhere else it's A4, as the web's `getPaper` says. */
-private val LETTER_COUNTRIES = "BZ CA CL CO CR GT MX NI PA PH PR SV US VE".split(" ").toSet()
-
 /** Somebody in the class. */
 internal class Owner(
     val enrollmentId: String,
@@ -44,14 +37,16 @@ internal class PilePaper(
 ) {
     val pagesOf: Map<String, List<SheetPage>> =
         pile.layouts.mapValues { (_, rows) ->
-            val paper = if (pile.place.substringBefore('-') in LETTER_COUNTRIES) Paper.Letter else Paper.A4
             layoutSheet(
-                paper,
+                if (pile.paper == SeePileOutput.Paper.LETTER) Paper.Letter else Paper.A4,
                 rows.mapIndexed { index, row ->
-                    if (row.choices > 0) {
-                        SheetQuestion(index + 1, choices = row.choices.toInt())
+                    val height = row.boxHeight
+                    if (height ==
+                        null
+                    ) {
+                        SheetQuestion(index + 1, row.choices.toInt())
                     } else {
-                        SheetQuestion(index + 1, boxHeight = if (row.isNumber) NUMBER_BOX else WORDS_BOX)
+                        SheetQuestion(index + 1, boxHeight = height.toDouble())
                     }
                 },
             )

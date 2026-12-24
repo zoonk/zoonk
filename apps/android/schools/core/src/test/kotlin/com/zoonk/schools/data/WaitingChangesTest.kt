@@ -6,6 +6,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -198,11 +199,35 @@ class WaitingChangesTest {
             assertEquals(listOf("3A"), it.places)
             assertEquals(1, school.saved.size)
             val refused =
-                it.waiting.refused.value
+                it.waiting.refused
+                    .first()
                     .single()
             assertEquals("4B", refused.label)
             it.waiting.acknowledge(refused)
-            assertEquals(emptyList<RefusedChange>(), it.waiting.refused.value)
+            assertEquals(emptyList<RefusedChange>(), it.waiting.refused.first())
+        }
+
+    @Test
+    fun `what the school turns down is said to whoever did it, and never to another person on the same phone`() =
+        app {
+            it.sessions.open(GRACE)
+            val grace =
+                it.sessions.state.value
+                    .let { state -> (state as SchoolSessionState.SignedIn).person }
+            school.refusal = OFFLINE
+            it.take("6A")
+            it.sessions.open(MARA)
+            school.refusal = ApiException(ApiError.NotFound, status = 404)
+            it.waiting.sendAll()
+            assertEquals(emptyList<RefusedChange>(), it.waiting.refused.first())
+
+            it.sessions.switchTo(grace, "a")
+            assertEquals(
+                listOf("6A"),
+                it.waiting.refused
+                    .first()
+                    .map { one -> one.label },
+            )
         }
 
     @Test
