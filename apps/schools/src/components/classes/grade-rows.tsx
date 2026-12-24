@@ -15,11 +15,13 @@ type Grade = { key: string; name: string };
 export type PickedGrades = Readonly<Record<string, string>>;
 
 function GradePick({
+  disabled = false,
   grades,
   label,
   onPick,
   value,
 }: {
+  disabled?: boolean;
   grades: readonly Grade[];
   label: string;
   onPick: (key: string) => void;
@@ -28,7 +30,12 @@ function GradePick({
   const t = useExtracted();
 
   return (
-    <NativeSelect aria-label={label} onChange={(event) => onPick(event.target.value)} value={value}>
+    <NativeSelect
+      aria-label={label}
+      disabled={disabled}
+      onChange={(event) => onPick(event.target.value)}
+      value={value}
+    >
       <NativeSelectOption disabled value="">
         {t({ description: "An empty box where a school year is picked.", message: "Grade" })}
       </NativeSelectOption>
@@ -70,7 +77,8 @@ export function GradeRows({
             </ListRowTitle>
           </ListRowContent>
           <GradePick
-            grades={left.length > 0 ? grades : []}
+            disabled={left.length === 0}
+            grades={grades}
             label={t("One grade for everyone left")}
             onPick={(grade) =>
               onChange({ ...picked, ...Object.fromEntries(left.map(({ id }) => [id, grade])) })
