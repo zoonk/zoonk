@@ -2,6 +2,7 @@ import { activityContentSchema } from "@zoonk/core/library/activities/activity-t
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
+import { practiceStep } from "../_test-utils/practice-steps";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
   checkStep,
@@ -1102,6 +1103,26 @@ describe(lessonPlayerReducer, () => {
       secondTry: true,
       segments: ["wrong", "done", "current"],
       step: { id: "quiz" },
+    });
+  });
+
+  it("leaves a practice played in turns out of the lesson's count, right or missed", () => {
+    const answer: LessonPlayerAnswer = {
+      answer: { kind: "turns", turns: [{ id: "case:basil", presses: ["wait"], shown: false }] },
+      kind: "activity",
+    };
+
+    const state = play(
+      [practiceStep("plants", { id: "practice" }), summaryStep("end")],
+      [
+        { answer, stepId: "practice", type: "selectAnswer" },
+        { counts: true, result: stepResult(false), stepId: "practice", type: "checkResolved" },
+      ],
+    );
+
+    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
+      correctCount: 0,
+      incorrectCount: 0,
     });
   });
 

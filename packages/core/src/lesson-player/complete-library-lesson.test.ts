@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  writtenPracticeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -16,7 +19,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
@@ -24,6 +27,7 @@ import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
 import { trackServerEvent } from "../analytics/server";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
+import { validateWrittenActivity } from "../library/activities/validate-activity";
 import { ensureSecondTake } from "../library/second-takes/ensure-second-take";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { getLearningActivityTotals } from "../progress/get-learning-activity-totals";
@@ -651,6 +655,51 @@ describe(completeLibraryLesson, () => {
           total: 2,
         },
       },
+    });
+  });
+
+  it("leaves a practice played in turns out of the story's count and keeps it in the score", async () => {
+    const practice = validateWrittenActivity(writtenPracticeFixtures.plants);
+    assert(practice.ok);
+
+    const { lesson, steps } = await setupPlayableLesson({
+      steps: ["check", { content: practice.content, kind: "activity" }],
+    });
+
+    const runId = await startRun(lesson.id);
+    const turn = (id: string, presses: string[]) => ({ id, presses, shown: false });
+
+    await answer({
+      runId,
+      stepId: stepOfKind(steps, "check").id,
+      value: { kind: "check", optionId: "likely" },
+    });
+
+    await answer({
+      runId,
+      stepId: stepOfKind(steps, "activity").id,
+      value: {
+        answer: {
+          kind: "turns",
+          turns: [
+            turn("case:basil", ["wait", "water"]),
+            turn("case:fern", ["water", "wait"]),
+            turn("case:ivy", ["water"]),
+            turn("case:lily", ["wait"]),
+          ],
+        },
+        kind: "activity",
+      },
+    });
+
+    await complete({ lessonId: lesson.id, runId });
+
+    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+
+    expect(run).toMatchObject({
+      contentIds: { storyFacts: { opening: { correct: 1, total: 1 } } },
+      correctAnswers: 1,
+      incorrectAnswers: 1,
     });
   });
 

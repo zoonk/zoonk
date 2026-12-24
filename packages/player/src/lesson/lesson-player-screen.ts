@@ -1,3 +1,4 @@
+import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
@@ -212,7 +213,9 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const shown = isFirstCopy ? (state.firstAttempts[stepId]?.result ?? result) : result;
   const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
-  if (verdict === undefined || shown?.checked === false) {
+  const answer = state.firstAttempts[stepId]?.answer ?? state.answers[stepId];
+
+  if (verdict === undefined || shown?.checked === false || playedTurns(answer)) {
     return "done";
   }
 
