@@ -6,6 +6,8 @@ import { type AlarmTeam, listAlarmTeam } from "../absences/raise-alarm";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { unseal } from "../access/seal";
 import { getFullName } from "../day/shown-name";
+import { findPlace } from "../places/find-place";
+import { readName } from "../places/read-name";
 import { getFamilyWords } from "./family-words/family-words";
 import { readAnswer, readAsks } from "./message-asks";
 import { pickLanguage, readMessageFor } from "./read-message";
@@ -28,6 +30,9 @@ const seenMessageSchema = z.object({
   ]),
   /** The reader's. `writtenIn` is what the words are in, when nobody could translate them. */
   language: z.string(),
+  /** Whose report it is, for the page that shows all of it. */
+  reportOf: z.string().nullable(),
+  lines: z.array(z.object({ subject: z.string(), subjectKey: z.string(), words: z.string() })),
   schoolId: z.string(),
   /** The sender's own words, when these are a translation. */
   original: z.object({ language: z.string(), words: z.string() }).nullable(),
@@ -119,6 +124,7 @@ export const seeMessage = defineSchoolRead({
     const { absence } = message;
     const isAlarm = absence?.state === "alarm";
     const team = isAlarm ? await listAlarmTeam({ db, now, school }) : null;
+    const { languages } = findPlace({ changes: school.settings.place, code: school.place });
     const { calling, stop, thanks, write, yourChild } = getFamilyWords(language);
     const isTranslated = composed.language !== message.language && message.absenceId === null;
 
@@ -132,6 +138,12 @@ export const seeMessage = defineSchoolRead({
       id: deliveryId,
       kind: readAsks(message.asks)?.kind ?? ("tells" as const),
       language,
+      lines: composed.lines.map(({ name, subjectKey, words }) => ({
+        subject: readName({ language, languages, name }),
+        subjectKey,
+        words,
+      })),
+      reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
       original:
         isTranslated && message.words ? { language: message.language, words: message.words } : null,
       ours: { calling, stop, thanks, write, yourChild },

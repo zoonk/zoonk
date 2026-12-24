@@ -2,6 +2,7 @@ import { planAlarmToTell } from "../../absences/raise-alarm";
 import { ALARM_WORK } from "../../absences/settle-absence";
 import { TELL_WORK, tellAbsence } from "../../absences/tell-absence";
 import { workInSchool } from "../../access/work-in-school";
+import { REPORT_WORK, tellReport } from "../../families/tell-report";
 import { DELIVERY_WORK, deliverMessage } from "../deliver-message";
 import {
   PREPARE_WORK,
@@ -50,6 +51,7 @@ export async function runSchoolWork(schoolId: string) {
     ...(await runEach(await takeDue(schoolId, ALARM_WORK), async (row) => {
       alarms.push(...(await planAlarmToTell(row)));
     })),
+    ...(await runEach(await takeDue(schoolId, REPORT_WORK), (row) => tellReport(row))),
     ...(await runEach(await takeDue(schoolId, PREPARE_WORK), async (row) => {
       for (const language of await listLanguagesToWrite(row)) {
         // oxlint-disable-next-line no-await-in-loop -- As the workflow's own steps.

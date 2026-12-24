@@ -10,7 +10,7 @@ import { type TakenWork, finishSchoolWork, oweSchoolWorks } from "../due/school-
 import { toJson } from "../work/to-json";
 import { DELIVERY_WORK } from "./deliver-message";
 import { hideNames, showNames } from "./hide-names";
-import { type MessageText, readAsks, readTranslations } from "./message-asks";
+import { type MessageText, listOptions, readAsks, readTranslations } from "./message-asks";
 import { listNameWords } from "./names-of-school";
 import { pickLanguage } from "./read-message";
 
@@ -80,8 +80,7 @@ export async function translateMessage({
   }
 
   const { message, names } = asked;
-  const asks = readAsks(message.asks);
-  const options = asks?.kind === "choice" ? asks.options : [];
+  const options = listOptions(readAsks(message.asks));
   const hidden = hideNames([message.words, ...options].join("\n␞\n"), names);
   const [words = "", ...hiddenOptions] = hidden.text.split("\n␞\n");
 
@@ -129,5 +128,9 @@ export async function releaseMessage({ rowId, schoolId }: MessageWork): Promise<
     await finishSchoolWork(db, { kind: PREPARE_WORK, rowId });
   });
 
-  revalidateCacheTags([getSchoolTag({ area: "messages", schoolId })]);
+  // A report's words are read beside its marks.
+  revalidateCacheTags([
+    getSchoolTag({ area: "marks", schoolId }),
+    getSchoolTag({ area: "messages", schoolId }),
+  ]);
 }

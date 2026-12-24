@@ -2,6 +2,7 @@ import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { sendSchoolAlarm } from "@zoonk/auth/school-ask-email";
 import { planAlarmToTell } from "@zoonk/core/schools/absences/raise-alarm";
 import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
+import { tellReport } from "@zoonk/core/schools/families/tell-report";
 import { deliverMessage } from "@zoonk/core/schools/messages/deliver-message";
 import {
   listLanguagesToWrite,
@@ -56,6 +57,12 @@ export async function releaseSchoolMessageStep(message: DueRow): Promise<void> {
   "use step";
 
   await runWithAiClosed(() => releaseMessage(message));
+}
+
+export async function tellSchoolReportStep(report: DueRow): Promise<void> {
+  "use step";
+
+  await runWithAiClosed(() => tellReport(report));
 }
 
 type Person = { personId: string; schoolId: string };

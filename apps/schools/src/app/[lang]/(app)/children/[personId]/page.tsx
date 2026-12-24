@@ -4,8 +4,9 @@ import { TellAbsence } from "@/components/family/tell-absence";
 import { TheirTeachers } from "@/components/family/write-to-teacher";
 import { StudentDays } from "@/components/student/student-days";
 import { StudentNotes } from "@/components/student/student-notes";
-import { getChildPath } from "@/lib/school-paths";
+import { getChildPath, getReportPath } from "@/lib/school-paths";
 import { getChildren, getTeachers } from "@zoonk/core/schools/families/get-family";
+import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { getNotes } from "@zoonk/core/schools/notes/get-notes";
 import { findPlace } from "@zoonk/core/schools/places/find-place";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -21,7 +22,7 @@ import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
-import { ContactRoundIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, ContactRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -64,7 +65,12 @@ async function Child({ params }: Pick<Props, "params">) {
   }
 
   const school = mine?.schools.find(({ id }) => id === child.schoolId);
-  const teachers = await getTeachers({ personId });
+
+  const [teachers, report] = await Promise.all([
+    getTeachers({ personId }),
+    getSharedMarks({ personId }),
+  ]);
+
   const { languages } = findPlace({ code: school?.place ?? "default" });
 
   return (
@@ -100,6 +106,23 @@ async function Child({ params }: Pick<Props, "params">) {
         }
       />
       <ListGroup>
+        {report.status === "ready" && report.data && (
+          <ListRowLink href={getReportPath(personId)}>
+            <ListRowIcon>
+              <ChartNoAxesColumnIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "The title of a family's page with how their child is doing at school.",
+                  message: "How {name} is doing",
+                  values: { name: child.name },
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        )}
         <ListRowLink href={`${getChildPath(personId)}/family`}>
           <ListRowIcon>
             <ContactRoundIcon aria-hidden="true" />

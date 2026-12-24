@@ -6,6 +6,7 @@ import { askApi } from "../../follow-ups/ask-api";
 import { ALARM_WORK } from "../absences/settle-absence";
 import { TELL_WORK } from "../absences/tell-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
+import { REPORT_WORK } from "../families/tell-report";
 import { DELIVERY_WORK } from "./deliver-message";
 import { PREPARE_WORK } from "./prepare-message";
 
@@ -19,6 +20,7 @@ const KINDS = {
   alarms: ALARM_WORK,
   copies: DELIVERY_WORK,
   messages: PREPARE_WORK,
+  reports: REPORT_WORK,
 } as const;
 
 export type DueMessages = keyof typeof KINDS;

@@ -52,6 +52,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeCalmTime: grading,
+    changeQuietHours: t("Messages to families"),
     changeClass: setup,
     changeClosedMark: t({
       description: "[history] A mark changed after its term was closed.",

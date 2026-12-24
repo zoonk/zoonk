@@ -6,7 +6,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { oweSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { toJson } from "../work/to-json";
 import { DELIVERY_WORK } from "./deliver-message";
-import { type MessageAsks } from "./message-asks";
+import { type MessageAsks, listOptions } from "./message-asks";
 import { pickLanguage } from "./read-message";
 
 /** How long whoever wrote it can take it back. */
@@ -62,7 +62,7 @@ export async function listFamilies(
 
 /** Words that are ours already are in every family's language, and a report's or a meeting's note may be empty. */
 function needsNoTranslation({ asks, words }: Pick<NewMessage, "asks" | "words">): boolean {
-  return asks?.kind === "absence" || (words.trim() === "" && asks?.kind !== "choice");
+  return asks?.kind === "absence" || (words.trim() === "" && listOptions(asks).length === 0);
 }
 
 /** Whether someone it goes to reads another language, so it's put in theirs before it goes. */

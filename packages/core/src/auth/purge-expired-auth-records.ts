@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { forgetSent } from "../schools/messages/reply-keys";
 import { purgeEndedSchoolSessions } from "../schools/sessions/end-school-session";
 
 /**
@@ -36,6 +37,7 @@ export async function purgeExpiredAuthRecords(): Promise<{
       prisma.deviceCode.deleteMany({ where: { expiresAt: { lt: now } } }),
       purgeExpiredOauthTokens(now),
       purgeEndedSchoolSessions(now),
+      forgetSent(now),
     ]);
 
   return {

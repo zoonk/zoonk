@@ -8,6 +8,7 @@ import {
   sendSchoolAlarmStep,
   takeDueMessagesStep,
   tellSchoolAbsenceStep,
+  tellSchoolReportStep,
   translateSchoolMessageStep,
 } from "./steps/school-message-steps";
 
@@ -75,6 +76,13 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
   );
 
   const urgent = await deliverCopies();
+  const reports = await takeDueMessagesStep("reports");
+
+  await settle(
+    "tellSchoolReport",
+    reports.map((report) => tellSchoolReportStep(report)),
+  );
+
   const messages = await takeDueMessagesStep("messages");
 
   await settle(

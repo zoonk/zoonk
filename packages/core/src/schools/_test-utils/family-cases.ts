@@ -47,6 +47,16 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "",
     }),
   },
+  changeQuietHours: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ quietHours: { from: "20:00", to: "07:00" }, schoolId }),
+  },
+  seeQuietHours: {
+    can: ["finance", "office", "principal", "townOffice"],
+    canElsewhere: ["finance", "office", "principal", "townOffice"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   answerFamilyRequest: {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],
@@ -137,6 +147,7 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SCHOOL_WIDE,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeReportWords: { ...onOwnChild },
   seeRecipients: {
     can: WRITES_TO_FAMILIES,
     canElsewhere: SCHOOL_WIDE,

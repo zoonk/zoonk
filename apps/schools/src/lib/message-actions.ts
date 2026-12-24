@@ -4,6 +4,7 @@ import { callFamily, sayWhereTheyAre, seeAlarms } from "@zoonk/core/schools/abse
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { cancelMeeting, offerMeetings } from "@zoonk/core/schools/meetings/offer-times";
 import { openMessage } from "@zoonk/core/schools/messages/open-message";
+import { changeQuietHours } from "@zoonk/core/schools/messages/quiet-hours-settings";
 import { startSendingMessages } from "@zoonk/core/schools/messages/run-due-messages";
 import {
   sendMessage,
@@ -80,4 +81,10 @@ export async function sayWhereTheyAreAction(
 export async function lookForAlarmsAction(schoolId: Unchecked<string>) {
   const answer = isUuid(schoolId) ? await askSchoolNow(seeAlarms, { schoolId }) : null;
   return answer?.status === "ready" ? answer.data : null;
+}
+
+export async function changeQuietHoursAction(
+  sent: Unchecked<z.input<typeof changeQuietHours.input>>,
+) {
+  return runChange(changeQuietHours, sent);
 }

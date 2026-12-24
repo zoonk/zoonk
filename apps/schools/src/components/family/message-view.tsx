@@ -6,10 +6,12 @@ import {
   fetchVoice,
   sendAnswerFile,
 } from "@/lib/message-requests";
+import { getReportPath } from "@/lib/school-paths";
 import { type answerMessage } from "@zoonk/core/schools/messages/answer-message";
 import { type StoredFile } from "@zoonk/core/schools/messages/message-files";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { PageTitle } from "@zoonk/ui/components/page-top";
@@ -24,6 +26,7 @@ import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
 import { ReadAloudButton } from "./read-aloud-button";
+import { HomeIdea, ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
 
 /** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
@@ -202,7 +205,7 @@ export function MessageView({
           lang={language}
         >
           <PageTitle variant="headline">{title}</PageTitle>
-          {words && (
+          {words && kind !== "report" && (
             <p
               className="text-xl leading-snug wrap-anywhere whitespace-pre-wrap"
               dir={getTextDirection(writtenIn)}
@@ -215,9 +218,23 @@ export function MessageView({
         <ReadAloudButton
           fetchRecording={() => fetchVoice({ ...address, deliveryId: message.id })}
           language={writtenIn}
-          lines={[title, words, ...(isOver ? [] : choices.map(({ label }) => label))]}
+          lines={[
+            title,
+            ...message.lines.map(({ words: said }) => said),
+            words,
+            ...(isOver ? [] : choices.map(({ label }) => label)),
+          ]}
         />
       </div>
+      {message.lines.length > 0 && (
+        <ReportLines lines={message.lines.map((line) => ({ ...line, language: writtenIn }))} />
+      )}
+      {kind === "report" && words && <HomeIdea language={writtenIn} words={words} />}
+      {message.reportOf && !address.link && (
+        <EnterLink className="self-start" href={getReportPath(message.reportOf)} size="lg">
+          {t({ description: "[button] Opens a child's whole report.", message: "See it all" })}
+        </EnterLink>
+      )}
       <OriginalWords message={message} />
       {(isAnswered || state === "alarm") && (
         <AfterAnswer isCalling={state === "alarm"} message={message} />

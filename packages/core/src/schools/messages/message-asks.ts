@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { localizedSchema } from "../places/place-schema";
 
 export const MOST_OPTIONS = 6;
 export const MAX_OPTION = 60;
@@ -20,8 +21,13 @@ export const messageAsksSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("file") }),
   z.object({ kind: z.literal("choice"), options: z.array(z.string().min(1).max(MAX_OPTION)) }),
   z.object({ kind: z.literal("meeting"), teacherId: uuidSchema() }),
-  /** A term's report is there to read. */
-  z.object({ kind: z.literal("report"), termKey: z.string().nullable() }),
+  /** A term's report is there to read, with what each teacher wrote, to put in the family's language. */
+  z.object({
+    enrollmentId: uuidSchema(),
+    kind: z.literal("report"),
+    lines: z.array(z.object({ name: localizedSchema, subjectKey: z.string(), words: z.string() })),
+    termKey: z.string(),
+  }),
 ]);
 export type MessageAsks = z.output<typeof messageAsksSchema>;
 
@@ -44,6 +50,18 @@ export type MessageAnswer = z.output<typeof messageAnswerSchema>;
 
 export function readAnswer(stored: unknown): MessageAnswer | null {
   return messageAnswerSchema.nullable().parse(stored ?? null);
+}
+
+/** What goes with the words and is translated with them: the answers it offers, or each teacher's comment. */
+export function listOptions(asks: MessageAsks | null): string[] {
+  switch (asks?.kind) {
+    case "choice":
+      return asks.options;
+    case "report":
+      return asks.lines.map(({ words }) => words);
+    default:
+      return [];
+  }
 }
 
 /** What someone may tap for each kind. A message that asks nothing takes only words. */

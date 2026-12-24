@@ -18,6 +18,7 @@ import { answerMessage } from "../messages/answer-message";
 import { seeRecipients } from "../messages/find-recipients";
 import { listTalks } from "../messages/list-talks";
 import { openMessage, stopMessages } from "../messages/open-message";
+import { changeQuietHours, seeQuietHours } from "../messages/quiet-hours-settings";
 import { seeMessage } from "../messages/see-message";
 import { seeSentMessage, seeThread } from "../messages/see-thread";
 import { sendMessage, sendToSchool, takeBackMessage, writeInTalk } from "../messages/send-message";
@@ -31,6 +32,7 @@ import {
 } from "./family-people";
 import { listChildren, listQuestions } from "./list-children";
 import { addOwnContact, removeOwnContact } from "./own-contacts";
+import { seeReportWords } from "./see-report";
 
 /** Families: messages, absences, their own page and meetings. */
 export const FAMILY_CAPABILITIES = [
@@ -46,6 +48,7 @@ export const FAMILY_CAPABILITIES = [
   seeFamilyRequests,
   listChildren,
   listQuestions,
+  seeReportWords,
   addOwnContact,
   removeOwnContact,
   bookMeeting,
@@ -56,6 +59,8 @@ export const FAMILY_CAPABILITIES = [
   offerMeetings,
   seeMyMeetings,
   answerMessage,
+  changeQuietHours,
+  seeQuietHours,
   seeAnswerFile,
   seeRecipients,
   listTalks,

@@ -1,10 +1,11 @@
+import { type Localized } from "../places/place-schema";
 import {
   type FamilyWords,
   fillWords,
   getFamilyWords,
   joinNames,
 } from "./family-words/family-words";
-import { type MessageAsks, type MessageText } from "./message-asks";
+import { type MessageAsks, type MessageText, listOptions } from "./message-asks";
 
 export type ComposedMessage = {
   /** What a button that opens it says. */
@@ -12,6 +13,8 @@ export type ComposedMessage = {
   choices: { key: string; label: string }[];
   /** The language of `words`, which is the sender's while nobody translated them. */
   language: string;
+  /** What each teacher wrote for a report, by its subject. */
+  lines: { name: Localized; subjectKey: string; words: string }[];
   title: string;
   words: string;
 };
@@ -90,10 +93,7 @@ export function composeMessage({
   translations: Partial<Record<string, MessageText>>;
 }): ComposedMessage {
   const family = getFamilyWords(language);
-  const written: MessageText = {
-    options: asks?.kind === "choice" ? asks.options : [],
-    words: original.words,
-  };
+  const written: MessageText = { options: listOptions(asks), words: original.words };
 
   const translated = original.language === language ? undefined : translations[language];
   const text = translated ?? written;
@@ -102,6 +102,14 @@ export function composeMessage({
     action: asks && asks.kind !== "arrived" ? family.answer : family.open,
     choices: toChoices({ asks, family, options: text.options }),
     language: translated || asks?.kind === "absence" ? language : original.language,
+    lines:
+      asks?.kind === "report"
+        ? asks.lines.map(({ name, subjectKey, words }, index) => ({
+            name,
+            subjectKey,
+            words: text.options[index] ?? words,
+          }))
+        : [],
     title: toTitle({ asks, family, names: joinNames(children, language), teacher }),
     words: asks?.kind === "absence" ? family.what : text.words,
   };

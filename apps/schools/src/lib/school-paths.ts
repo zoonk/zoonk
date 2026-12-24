@@ -161,6 +161,11 @@ export function getChildPath(personId: string) {
   return `/children/${personId}` as const;
 }
 
+/** How a child is doing, once a term's marks were shared with their family. */
+export function getReportPath(personId: string) {
+  return `${getChildPath(personId)}/report` as const;
+}
+
 /** A talk, by a copy of its first message. */
 export function getTalkPath(deliveryId: string) {
   return `/messages/${deliveryId}` as const;
