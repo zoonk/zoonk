@@ -1,25 +1,13 @@
 import "server-only";
-import { sendSchoolInvitation } from "@zoonk/auth/school-emails";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { inviteStaff } from "./invite";
+import { sendInvitations } from "./send-invitations";
 
 type ToEmail = { email: string; personId: string };
 
-/** After the `#`, so the address book of no server ever holds what opens it. */
-function getInvitationUrl(link: string): string {
-  const url = new URL("/join", getBaseUrl());
-  url.hash = link;
-  return url.toString();
-}
-
-/**
- * Makes each person's invitation and emails it. The codes stay as they are when an email fails, so asking
- * again sends the same ones, and `unsent` says whose didn't go.
- */
+/** Makes each person's invitation and emails it. */
 export async function emailInvitations({
   people,
   school,
@@ -40,26 +28,7 @@ export async function emailInvitations({
   }
 
   const emails = new Map(people.map(({ email, personId }) => [personId, email]));
-
-  const results = await Promise.all(
-    answer.data.invited.map(async ({ link, name, personId }) => {
-      const { error } = await safeAsync(() =>
-        sendSchoolInvitation({
-          email: emails.get(personId) ?? "",
-          person: name,
-          school,
-          url: getInvitationUrl(link),
-        }),
-      );
-
-      if (error) {
-        reportFailure("A school's invitation wasn't emailed", { error, key: "schoolInvitation" });
-      }
-
-      return error ? name : null;
-    }),
-  );
-
-  const unsent = results.filter((name) => name !== null);
-  return { data: { sent: results.length - unsent.length, unsent }, status: "ready" };
+  const { invited } = answer.data;
+  const data = await sendInvitations({ app: getBaseUrl(), emails, invited, school });
+  return { data, status: "ready" };
 }

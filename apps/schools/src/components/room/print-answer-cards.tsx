@@ -6,11 +6,11 @@ import { CARD_COUNT, drawCard } from "@zoonk/paper-scan/draw-card";
 import { AnswerCards } from "@zoonk/print/documents/answer-cards";
 import { getPaper } from "@zoonk/print/paper";
 import { PrintArea } from "@zoonk/print/print-area";
+import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PrintNow } from "../app/print-now";
 
 /** As large as the paper takes: a phone reads it from the last row. */
 const CARD_MM = 190;

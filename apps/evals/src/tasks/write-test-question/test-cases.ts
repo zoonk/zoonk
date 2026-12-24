@@ -25,19 +25,22 @@ export const TEST_CASES: TestCase<QuestionExpected, WriteTestQuestionParams>[] =
     },
   },
   {
-    expectations: "It asks which fractions are equal, with fractions a student that age can check by hand.",
+    expectations:
+      "It asks which fractions are equal, with fractions a student that age can check by hand.",
     id: "pt-equal-fractions",
     userInput: {
       ...BRAZIL_GRADE_6,
       asked: [],
       skill: {
-        description: "Reconhecer e gerar frações que valem o mesmo, multiplicando ou simplificando.",
+        description:
+          "Reconhecer e gerar frações que valem o mesmo, multiplicando ou simplificando.",
         name: "Frações equivalentes",
       },
     },
   },
   {
-    expectations: "A child of eight understands it at the first reading, and it isn't about anyone's own data.",
+    expectations:
+      "A child of eight understands it at the first reading, and it isn't about anyone's own data.",
     id: "pt-children-sharing",
     userInput: {
       ...BRAZIL_GRADE_3,

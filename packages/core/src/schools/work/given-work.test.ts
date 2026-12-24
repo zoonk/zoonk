@@ -13,6 +13,8 @@ import { workInSchool } from "../access/work-in-school";
 import { listMyWork } from "../student/list-my-work";
 import { readAssignmentContent } from "./assignment-content";
 import { checkAnswer, checkWork, seeToCheck } from "./check-work";
+import { listClassLessons } from "./class-place";
+import { getToGive } from "./get-to-give";
 import { giveWork, takeBackWork } from "./give-work";
 import { addWorkFile, handIn, keepDraft, takeBackHandIn } from "./hand-in";
 import { handInFor } from "./hand-in-for";
@@ -57,6 +59,9 @@ const plants = {
   prompt: "Write what happened to your two plants.",
   title: "A plant in the dark",
 };
+
+const inOwnSchool = <T>(run: Parameters<typeof workInSchool<T>>[1]) =>
+  workInSchool(world.home.schoolId, run);
 
 const asAva = <T>(act: () => Promise<T>) => world.as("student", act);
 const asTeacher = <T>(act: () => Promise<T>) => world.as("mathTeacher", act);
@@ -106,6 +111,48 @@ describe("work a teacher gives", () => {
       reason: "notThere",
       status: "refused",
     });
+  });
+
+  it("offers a class of several grades what its oldest can do, and leaves the youngest out", async () => {
+    const { classId, classSubjectId, enrollmentId } = world.home;
+    const { lessonId } = world.home.given;
+
+    const see = () => asTeacher(() => ready(getToGive({ classSubjectId, lessonId })));
+
+    await expect(see()).resolves.toMatchObject({ isForAll: true, what: { lessonId } });
+
+    const setOthers = (gradeKey: string) =>
+      inOwnSchool(({ db }) =>
+        db.enrollment.updateMany({
+          data: { gradeKey },
+          where: { classId, id: { not: enrollmentId } },
+        }),
+      );
+
+    await setOthers("1");
+    const mixed = await see();
+    const nextFor = () => inOwnSchool(({ db }) => listClassLessons({ classSubjectId, db }));
+    const before = await nextFor();
+
+    const { assignmentId } = await ready(
+      give({ kind: "lesson", lessonId: world.home.given.nextLessonId }, { enrollmentIds: [] }),
+    );
+
+    const [saved, after] = [
+      await inOwnSchool(({ db }) =>
+        db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+      ),
+      await nextFor(),
+    ];
+
+    await setOthers("6");
+
+    // It's the class's lesson all the same, so the next one offered is the one after it.
+    expect(saved?.enrollmentIds).toStrictEqual([enrollmentId]);
+    expect(after).toStrictEqual([...(before ?? []), world.home.given.nextLessonId]);
+
+    expect(mixed).toMatchObject({ isForAll: false, what: { lessonId } });
+    expect(mixed?.students.map((student) => student.enrollmentId)).toStrictEqual([enrollmentId]);
   });
 
   it("is given once when it's sent twice", async () => {

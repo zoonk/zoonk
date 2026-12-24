@@ -1,6 +1,5 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyPractice } from "@/components/practice/lazy-practice";
-import { getPracticePath } from "@/lib/school-paths";
 import { getPractice } from "@zoonk/core/schools/work/get-own-work";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -22,7 +21,7 @@ async function OwnPractice({ params }: Props) {
   const answer = await getPractice({ assignmentId });
 
   if (answer.status === "signedOut") {
-    return <LessonSignIn next={getPracticePath(assignmentId)} />;
+    return <LessonSignIn next={null} />;
   }
 
   return answer.status === "ready" && answer.data ? (

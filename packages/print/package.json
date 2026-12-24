@@ -5,11 +5,12 @@
   "exports": {
     "./documents/answer-cards": "./src/documents/answer-cards.tsx",
     "./documents/answer-sheet": "./src/documents/answer-sheet.tsx",
-    "./documents/cut-cards": "./src/documents/cut-cards.tsx",
     "./documents/test-key": "./src/documents/test-key.tsx",
     "./documents/test-paper": "./src/documents/test-paper.tsx",
     "./paper": "./src/paper.ts",
     "./print-area": "./src/print-area.tsx",
+    "./print-cards": "./src/print-cards.tsx",
+    "./print-now": "./src/print-now.tsx",
     "./print.css": "./src/print.css",
     "./samples/samples": "./src/samples/samples.ts"
   },
@@ -21,6 +22,7 @@
   "dependencies": {
     "@sparticuz/chromium": "158.0.1",
     "@zoonk/learn": "workspace:*",
+    "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "pdf-lib": "1.17.1",
     "playwright-core": "catalog:",

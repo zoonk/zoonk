@@ -12,9 +12,12 @@ import { LetterCode } from "./letter-code";
 /** What's on the board. It opens the class's numbers, and nobody's name. */
 export function ClassCodeStep({
   onFound,
+  onLeft,
   start,
 }: {
   onFound: (found: SignInClass) => void;
+  /** The code is right, and its school left. */
+  onLeft: () => void;
   start?: React.ReactNode;
 }) {
   const t = useExtracted();
@@ -27,7 +30,9 @@ export function ClassCodeStep({
     startTransition(async () => {
       const { data, error } = await safeAsync(() => findClassAction(typed));
 
-      if (data) {
+      if (data === "schoolLeft") {
+        onLeft();
+      } else if (data) {
         onFound(data);
       } else {
         setProblem(error ? "failed" : "wrong");

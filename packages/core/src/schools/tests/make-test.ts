@@ -10,9 +10,8 @@ import { type PracticeCandidate, readTestCandidates } from "../../library/items/
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getCourseUnits } from "../student/get-my-day";
-import { getYoungest } from "../work/get-to-give";
 import { listQuestionTexts } from "../work/given-rows";
-import { STAGES, isOldEnough } from "../work/old-enough";
+import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { seeToGive } from "../work/see-to-give";

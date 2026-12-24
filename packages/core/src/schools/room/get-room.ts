@@ -14,7 +14,7 @@ import { getCourseUnits } from "../student/get-my-day";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
-import { STAGES, isOldEnough } from "../work/old-enough";
+import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { pickRoomItems } from "./pick-room-items";
@@ -51,10 +51,6 @@ export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
   } | null;
   skills: { id: string; name: string }[];
 };
-
-function getYoungest({ courses }: Seen): number | null {
-  return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
-}
 
 /** The lessons a class is at, its latest first, and then the next ones, to see what it already knows. */
 async function listLessonsNow(room: Seen): Promise<string[]> {

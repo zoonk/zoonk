@@ -62,7 +62,12 @@ export async function fixTestQuestion({
     return null;
   }
 
-  await correctQuestion({ assignmentId, db, question: { ...toRightKey(question, right), everyoneGetsPoints: true }, timeZone });
+  await correctQuestion({
+    assignmentId,
+    db,
+    question: { ...toRightKey(question, right), everyoneGetsPoints: true },
+    timeZone,
+  });
 
   const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
 

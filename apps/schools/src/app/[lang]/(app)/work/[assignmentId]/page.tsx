@@ -23,7 +23,7 @@ async function OwnWork({ back, params }: Props & { back: Back }) {
   const answer = await getOwnWork({ assignmentId });
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getOwnWorkPath(assignmentId)} />;
+    return <SignInGate isStudents next={getOwnWorkPath(assignmentId)} />;
   }
 
   const work = readyOrMissing(answer);

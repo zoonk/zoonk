@@ -9,7 +9,7 @@ import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
 import { listAskedItems } from "../work/class-place";
 import { toSchoolDay } from "../work/given-rows";
-import { readClassToGive } from "../work/given-to";
+import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
 import { toTallied } from "./tallied-answer";
@@ -246,7 +246,7 @@ export const seeTest = defineSchoolRead({
       tries: rules.tries,
       versions: rules.versions,
       way: rules.way,
-      youngest: getYoungest(given),
+      youngest: getYoungestInClass(given),
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
@@ -258,10 +258,4 @@ function getState(work: { state: string } | undefined): "done" | "notYet" | "sta
   }
 
   return work.state === "started" ? "started" : "done";
-}
-
-function getYoungest({ ageOf, enrollments }: Awaited<ReturnType<typeof readClassToGive>>) {
-  const ages = enrollments.map(({ gradeKey }) => ageOf(gradeKey));
-  const known = ages.filter((age) => age !== null);
-  return ages.length > 0 && known.length === ages.length ? Math.min(...known) : null;
 }

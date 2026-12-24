@@ -34,7 +34,7 @@ async function Subjects() {
   ]);
 
   if (answer.status === "signedOut") {
-    return <SignInGate next="/subjects" />;
+    return <SignInGate isStudents next="/subjects" />;
   }
 
   const { languages, subjects } = readyOrMissing(answer);

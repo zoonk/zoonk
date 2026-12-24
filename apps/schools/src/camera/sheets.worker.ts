@@ -42,7 +42,8 @@ export type SheetsReading = {
 export type SheetsToRead = { pages: Record<string, SheetPage[]>; test: number };
 
 const PICTURE_QUALITY = 0.7;
-const OPAQUE = 0xFF_00_00_00;
+/** The highest of a pixel's four bytes, full. */
+const OPAQUE = 255 * 2 ** 24;
 const GRAY = 0x01_01_01;
 /** The question's number, left of its bubbles, so a person knows which row they look at. */
 const NUMBER_WIDTH = 10;

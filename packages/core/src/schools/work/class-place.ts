@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { givenToWholeClass } from "./whole-class";
 
 type ClassSubjectOf = { classSubjectId: string; db: SchoolsDb };
 
@@ -45,7 +46,7 @@ export async function listClassLessons({
     select: { lessonId: true },
     where: {
       classSubjectId,
-      enrollmentIds: { isEmpty: true },
+      ...givenToWholeClass,
       givenById: { not: null },
       kind: "lesson",
       ...(since && { createdAt: { gt: since } }),

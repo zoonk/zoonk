@@ -33,15 +33,15 @@ export function TestPaper({
   ...document
 }: TestPaperProps) {
   return (
-    <PrintDocument {...document} footer={student ? `${title} · ${student}` : title} kind="test-paper">
+    <PrintDocument
+      {...document}
+      footer={student ? `${title} · ${student}` : title}
+      kind="test-paper"
+    >
       <div data-large={isLarge || undefined} data-slot="test">
         <SchoolHeader details={details} school={school} />
         <h1>{title}</h1>
-        {student ? (
-          <p data-slot="person">{student}</p>
-        ) : (
-          <WriteIn fields={[writeName]} />
-        )}
+        {student ? <p data-slot="person">{student}</p> : <WriteIn fields={[writeName]} />}
         <p data-slot="how-to">{howTo}</p>
         <Questions questions={questions} speakMath={speakMath} />
       </div>

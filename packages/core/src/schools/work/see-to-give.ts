@@ -31,7 +31,13 @@ const toGiveSchema = z.object({
   newLessonIds: z.array(z.string()),
   schoolId: z.string(),
   students: z.array(
-    z.object({ enrollmentId: z.string(), name: shownNameSchema, personId: z.string() }),
+    z.object({
+      /** How old their grade is. */
+      age: z.int().nullable(),
+      enrollmentId: z.string(),
+      name: shownNameSchema,
+      personId: z.string(),
+    }),
   ),
   subjectKey: z.string(),
   subjectName: localizedSchema,
@@ -62,7 +68,7 @@ export const seeToGive = defineSchoolRead({
       return null;
     }
 
-    const { ageOf, isYearOpen, rules, schoolClass, today } = await readClassToGive({
+    const { ageOf, enrollments, isYearOpen, rules, schoolClass, today } = await readClassToGive({
       classId,
       db,
       now,
@@ -119,7 +125,10 @@ export const seeToGive = defineSchoolRead({
       lessonIds: await listClassLessons({ classSubjectId, db }),
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
       schoolId: school.id,
-      students,
+      students: students.map((student) => {
+        const { gradeKey = "" } = enrollments.find(({ id }) => id === student.enrollmentId) ?? {};
+        return { ...student, age: ageOf(gradeKey) };
+      }),
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       testDrafts: tests

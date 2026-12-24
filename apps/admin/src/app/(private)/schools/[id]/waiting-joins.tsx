@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { Button } from "@zoonk/ui/components/button";
 import { refuseJoinAction } from "./_actions/refuse-join";
+import { InviteButton } from "./invite-sheet";
 import { OfficialContact } from "./official-contact";
 
 /** Someone found the school we opened, with nobody in it. We call the school before they get in. */
@@ -19,20 +20,32 @@ export async function WaitingJoins({ customer: { joins } }: { customer: SchoolCu
       <div className="rounded-xl border px-5 pt-5 pb-3" key={school.id}>
         <AdminSection
           action={
-            <AdminConfirmDialog
-              action={refuseJoinAction}
-              confirmLabel="Not them"
-              description="Nobody tells them. They can ask again."
-              title={`${person} doesn’t work at ${school.name}?`}
-              trigger={
-                <Button size="sm" variant="outline">
-                  Not them
-                </Button>
-              }
-            >
-              <input name="schoolId" type="hidden" value={school.id} />
-              <input name="userId" type="hidden" value={userId} />
-            </AdminConfirmDialog>
+            <div className="flex gap-2">
+              <AdminConfirmDialog
+                action={refuseJoinAction}
+                confirmLabel="Not them"
+                description="Nobody tells them. They can ask again."
+                title={`${person} doesn’t work at ${school.name}?`}
+                trigger={
+                  <Button size="sm" variant="outline">
+                    Not them
+                  </Button>
+                }
+              >
+                <input name="schoolId" type="hidden" value={school.id} />
+                <input name="userId" type="hidden" value={userId} />
+              </AdminConfirmDialog>
+              {name && (
+                <InviteButton
+                  people={[
+                    { email: email ?? "", name, place: { id: school.id, name: school.name } },
+                  ]}
+                  size="sm"
+                >
+                  Invite
+                </InviteButton>
+              )}
+            </div>
           }
           title={`${person} asked to get into ${school.name}`}
         >

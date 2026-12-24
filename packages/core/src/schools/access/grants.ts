@@ -200,13 +200,20 @@ function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller)
   return [...children, ...recipients];
 }
 
-/** A school that keeps records and has named two people to answer when a student asks for someone. */
-export function letsStudentsIn({
-  keepsRecords,
-  settings,
-}: Pick<SchoolFacts, "keepsRecords" | "settings">): boolean {
-  const [first, second] = settings.helpers;
-  return keepsRecords && Boolean(first && second);
+/** Its plan is over, and so are the days to read its records. A student is told, and nobody says why. */
+export function hasLeft({ plan }: Pick<SchoolFacts, "plan">): boolean {
+  return plan.state === "closed";
+}
+
+/**
+ * A school that keeps records, has named two people to answer when a student asks for someone, and hasn't
+ * left.
+ */
+export function letsStudentsIn(
+  school: Pick<SchoolFacts, "keepsRecords" | "plan" | "settings">,
+): boolean {
+  const [first, second] = school.settings.helpers;
+  return school.keepsRecords && Boolean(first && second) && !hasLeft(school);
 }
 
 /**

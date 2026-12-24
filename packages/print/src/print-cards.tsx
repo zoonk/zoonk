@@ -1,11 +1,10 @@
 "use client";
 
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { CutCards } from "@zoonk/print/documents/cut-cards";
-import { getPaper } from "@zoonk/print/paper";
-import { PrintArea } from "@zoonk/print/print-area";
 import { toInitials } from "@zoonk/ui/components/company-mark";
-import { PrintNow } from "../app/print-now";
+import { CutCards } from "./documents/cut-cards";
+import { getPaper } from "./paper";
+import { PrintArea } from "./print-area";
+import { PrintNow } from "./print-now";
 
 export type CardSchool = {
   color: string | null;
@@ -21,17 +20,18 @@ const LETTERS_IN_CREST = 2;
 /** Opens the print window on these cards once their pictures are here, and says when it closed. Drawn once for each time. */
 export function PrintCards({
   cards,
+  language,
   onDone,
   school,
   title,
 }: {
   cards: readonly CardToPrint[];
+  /** What its words are in. */
+  language: string;
   onDone: () => void;
   school: CardSchool;
   title: string;
 }) {
-  const language = useAppLocale();
-
   return (
     <div className="contents">
       <PrintArea>

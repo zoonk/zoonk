@@ -2,9 +2,9 @@ import "server-only";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { type OwnTest, seeOwnTest } from "./own-test";
 import { type TestOnPaper, seeTestPaper } from "./see-paper";
 import { type SeenTest, seeTest } from "./see-test";
-import { type OwnTest, seeOwnTest } from "./own-test";
 
 export type TestPage = Omit<SeenTest, "skills"> & {
   skills: (SeenTest["skills"][number] & { name: string })[];

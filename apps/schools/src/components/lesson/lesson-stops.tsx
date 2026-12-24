@@ -1,3 +1,5 @@
+import { HandUp } from "@/components/enter/hand-up";
+import { isStudentsSchoolGone } from "@zoonk/core/schools/access/reader";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
@@ -36,12 +38,31 @@ export async function LessonNotFound() {
   );
 }
 
-export async function LessonSignIn({ next }: { next: AppHref }) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+/** `next` is where an adult comes back to. A student's lesson opens again from their own Today. */
+export async function LessonSignIn({ next }: { next: AppHref | null }) {
+  const [t, locale, isGone] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    isStudentsSchoolGone(),
+  ]);
+
+  if (isGone) {
+    return (
+      <main className="flex min-h-dvh flex-col px-(--page-gutter)">
+        <HandUp>{t("Your school isn’t using Zoonk right now. Ask your teacher.")}</HandUp>
+      </main>
+    );
+  }
 
   return (
     <LessonStop icon={<LockIcon aria-hidden="true" />} title={t("Log in to continue")}>
-      <LearnerDocumentLink href={getLoginPath({ locale, next })}>{t("Log in")}</LearnerDocumentLink>
+      {next ? (
+        <LearnerDocumentLink href={getLoginPath({ locale, next })}>
+          {t("Log in")}
+        </LearnerDocumentLink>
+      ) : (
+        <EnterLink href="/student">{t("Log in")}</EnterLink>
+      )}
     </LessonStop>
   );
 }

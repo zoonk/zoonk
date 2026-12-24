@@ -28,7 +28,10 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
   beatTest: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
   changeTest: {
     ...MAKES,
-    input: ({ given: { assignmentId } }) => ({ assignmentId, change: { kind: "way", way: "cards" } }),
+    input: ({ given: { assignmentId } }) => ({
+      assignmentId,
+      change: { kind: "way", way: "cards" },
+    }),
   },
   draftTest: {
     ...MAKES,

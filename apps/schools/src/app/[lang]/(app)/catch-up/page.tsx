@@ -17,7 +17,7 @@ async function Missed() {
   const answer = await getMyDay();
 
   if (answer.status === "signedOut") {
-    return <SignInGate next="/catch-up" />;
+    return <SignInGate isStudents next="/catch-up" />;
   }
 
   const { catchUp, today } = readyOrMissing(answer);

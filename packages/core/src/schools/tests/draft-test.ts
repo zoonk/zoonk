@@ -5,7 +5,7 @@ import { z } from "zod";
 import { readTestSkill } from "../../library/items/practice-bank";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type GivenQuestion } from "../work/assignment-content";
-import { pickReceivers, readClassToGive } from "../work/given-to";
+import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
@@ -66,8 +66,7 @@ export const draftTest = defineSchoolChange({
       return refuse("yearClosed");
     }
 
-    const receivers = pickReceivers({ enrollmentIds: [], given });
-    refuseTooOld(copied, receivers?.youngest ?? null);
+    refuseTooOld(copied, getYoungestInClass(given));
 
     const id = randomUUIDv7();
     const questions = copied.map(({ question }) => question);
@@ -218,7 +217,7 @@ export const changeTest = defineSchoolChange({
         return refuse("noQuestions");
       }
 
-      refuseTooOld(copied, pickReceivers({ enrollmentIds: [], given })?.youngest ?? null);
+      refuseTooOld(copied, getYoungestInClass(given));
     }
 
     if (change.kind === "fit" && !given.enrollments.some(({ id }) => id === change.enrollmentId)) {

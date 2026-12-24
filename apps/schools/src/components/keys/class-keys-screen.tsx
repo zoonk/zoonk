@@ -17,7 +17,9 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { type CardToPrint, PrintCards } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, EyeIcon, EyeOffIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
@@ -25,7 +27,6 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { KeyPictureArt, usePictureNames } from "./key-picture";
-import { type CardToPrint, PrintCards } from "./print-cards";
 import { StudentKeysSheet } from "./student-keys-sheet";
 
 export type SeenClassKeys = z.output<typeof seeClassKeys.output>;
@@ -131,6 +132,7 @@ function StudentRow({
 
 export function ClassKeysScreen({ classId, keys }: { classId: string; keys: SeenClassKeys }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const router = useRouter();
   const { change, pending } = useChange();
   const [openedId, setOpenedId] = useState<string | null>(null);
@@ -217,6 +219,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
       )}
       {printing && (
         <PrintCards
+          language={locale}
           cards={printing}
           onDone={() => setPrinting(null)}
           school={school}

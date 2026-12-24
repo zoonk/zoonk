@@ -14,10 +14,11 @@ async function readCodes(): Promise<string[]> {
 }
 
 /** What a class that shares this device sees before anyone signs in. A code that stopped is gone. */
-export async function getDeviceClasses(): Promise<SignInClass[]> {
+export async function getDeviceClasses(): Promise<{ classes: SignInClass[]; hasLeft: boolean }> {
   const codes = await readCodes();
   const found = await Promise.all(codes.map((code) => findSignInClass(code)));
-  return found.filter((known) => known !== null);
+  const classes = found.filter((known) => known !== null && known !== "schoolLeft");
+  return { classes, hasLeft: classes.length === 0 && found.includes("schoolLeft") };
 }
 
 export async function hasDeviceClasses(): Promise<boolean> {

@@ -1,6 +1,6 @@
 import "server-only";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { letsStudentsIn } from "../access/grants";
+import { hasLeft, letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
 import { letsInOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -59,7 +59,7 @@ function listStudents({
 }
 
 /** What a class's code opens: whose class it is and its numbers. Null for a code that opens nothing. */
-export async function findSignInClass(code: string): Promise<SignInClass | null> {
+export async function findSignInClass(code: string): Promise<SignInClass | "schoolLeft" | null> {
   const found = await findClass(code);
 
   if (!found) {
@@ -68,7 +68,7 @@ export async function findSignInClass(code: string): Promise<SignInClass | null>
 
   return workInSchool(found.schoolId, async ({ db, school }) => {
     if (!letsStudentsIn(school)) {
-      return null;
+      return hasLeft(school) ? "schoolLeft" : null;
     }
 
     const { classId } = found;
@@ -172,7 +172,7 @@ async function stopForTries({
 
 type Tried =
   | { keyId: string; personId: string; status: "right"; way: SignInWay }
-  | { status: "notFound" | "stopped" | "wrong" };
+  | { status: "notFound" | "schoolLeft" | "stopped" | "wrong" };
 
 /** One child's pictures, or the code on their card, against that child's own key. A wrong one is the class's too. */
 async function tryKey({
@@ -188,7 +188,7 @@ async function tryKey({
     const now = new Date();
 
     if (!letsStudentsIn(school)) {
-      return { status: "notFound" };
+      return { status: hasLeft(school) ? "schoolLeft" : "notFound" };
     }
 
     const [student] = await listStudents({ classId, db, now, number, school });
@@ -228,7 +228,9 @@ async function tryKey({
 }
 
 /** `stopped`: only their teacher can let them in now. */
-export type StudentSignIn = StartedSchoolSession | { status: "askDevice" | "stopped" | "wrong" };
+export type StudentSignIn =
+  | StartedSchoolSession
+  | { status: "askDevice" | "schoolLeft" | "stopped" | "wrong" };
 
 /**
  * Whose device it is decides how long they stay in. A child who taps pictures is always on a shared one. An
@@ -299,6 +301,10 @@ export async function signInWithCard({
   const read =
     card &&
     (await workInSchool(card.schoolId, async ({ db, school }) => {
+      if (hasLeft(school)) {
+        return "schoolLeft" as const;
+      }
+
       const now = new Date();
 
       // A card of last year's, or of the class they left, in a drawer or on a street, isn't this child's.
@@ -323,6 +329,10 @@ export async function signInWithCard({
 
   if (!card || !read) {
     return { classCode: null, session: { status: "notFound" } };
+  }
+
+  if (read === "schoolLeft") {
+    return { classCode: null, session: { status: read } };
   }
 
   const { keyId, schoolId } = card;

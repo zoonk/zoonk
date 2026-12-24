@@ -15,7 +15,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { isAiToolOn } from "../ai/ai-tools";
 import { readName } from "../places/read-name";
 import { listQuestionTexts } from "../work/given-rows";
-import { pickReceivers, readClassToGive } from "../work/given-to";
+import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { STAGES, isOldEnough } from "../work/old-enough";
 import { toJson } from "../work/to-json";
 import { holdDraftTest } from "./hold-test";
@@ -54,7 +54,7 @@ export const askForQuestion = defineSchoolChange({
     }
 
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
-    const age = pickReceivers({ enrollmentIds: [], given })?.youngest ?? null;
+    const age = getYoungestInClass(given);
     const stage = STAGES.find((one) => age !== null && isOldEnough({ age, stage: one }));
     const [gradeKey] = given.schoolClass.gradeKeys;
 

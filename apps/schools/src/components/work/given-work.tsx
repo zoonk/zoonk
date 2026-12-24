@@ -33,7 +33,7 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
 
           return (
             <ListRow
-              className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:pb-0"
+              className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:py-2"
               key={id}
             >
               <ListRowContent>

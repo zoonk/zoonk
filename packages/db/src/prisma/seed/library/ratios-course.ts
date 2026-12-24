@@ -1,7 +1,7 @@
 import { en } from "../_utils/localize";
-import { beforeRatiosItems, recipeItems } from "./ratios-more-items";
 import { option } from "./content";
 import { ratiosItems } from "./ratios-items";
+import { beforeRatiosItems, recipeItems } from "./ratios-more-items";
 import { type SeedCourse, type SeedLesson } from "./types";
 
 const matchingPaint: SeedLesson = {

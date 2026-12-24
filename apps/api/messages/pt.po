@@ -178,6 +178,21 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>."
 
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "Q9On5Y"
+msgid "Other ways in"
+msgstr ""
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "D39lfg"
+msgid "I’m a student"
+msgstr ""
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "x3OaBC"
+msgid "I have an invitation"
+msgstr ""
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -187,6 +202,11 @@ msgstr "Continuar com o Google"
 msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Continuar com Apple"
+
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "VgqSST"
+msgid "Continue with Microsoft"
+msgstr ""
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"

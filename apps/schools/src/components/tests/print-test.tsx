@@ -15,10 +15,10 @@ import { TestKey } from "@zoonk/print/documents/test-key";
 import { TestPaper } from "@zoonk/print/documents/test-paper";
 import { getPaper } from "@zoonk/print/paper";
 import { PrintArea } from "@zoonk/print/print-area";
+import { PrintNow } from "@zoonk/print/print-now";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { PrintNow } from "../app/print-now";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 /** A picture beside a question, small enough to leave room for the next one. */

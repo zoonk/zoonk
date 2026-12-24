@@ -108,7 +108,7 @@ describe("whose sheet is whose", () => {
   });
 
   it("names a test in 48 bits", () => {
-    expect(getTestNumber("01a2a5ec-6763-7d10-a751-db9e918452a3")).toBe(0xDB_9E_91_84_52_A3);
+    expect(getTestNumber("01a2a5ec-6763-7d10-a751-db9e918452a3")).toBe(241_474_092_683_939);
   });
 });
 

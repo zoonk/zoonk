@@ -26,7 +26,7 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
   const answer = await getMySubject({ classSubjectId: subjectId });
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getSubjectPath(subjectId)} />;
+    return <SignInGate isStudents next={getSubjectPath(subjectId)} />;
   }
 
   const { languages, others, subject, units } = readyOrMissing(answer);

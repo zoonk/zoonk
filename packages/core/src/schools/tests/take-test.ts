@@ -9,12 +9,7 @@ import { holdWork } from "../work/hold-work";
 import { findOpenTry, openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
 import { readTest } from "./hold-test";
-import {
-  type ShownTestQuestion,
-  findNextFirst,
-  showOpen,
-  testAnswerSchema,
-} from "./own-questions";
+import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
 import { findOwnTest, getState, toVariant } from "./own-test";
 import {
   type TestClock,

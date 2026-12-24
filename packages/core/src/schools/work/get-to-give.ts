@@ -1,4 +1,5 @@
 import "server-only";
+import { type ContentStage } from "@zoonk/db/enums";
 import { type z } from "zod";
 import {
   getLessonNameRows,
@@ -41,9 +42,31 @@ function toRoom({
   return room;
 }
 
-/** The youngest of the class, whom everything given to all of it must suit. */
-export function getYoungest({ courses }: Pick<Room, "courses">): number | null {
-  return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
+type Student = Room["students"][number];
+
+/** A class of several grades is offered what suits its oldest: who's too young for it is left out later. */
+function getOldest({ students }: Room): number | null {
+  const ages = students.flatMap(({ age }) => age ?? []);
+  return ages.length > 0 ? Math.max(...ages) : null;
+}
+
+/** The youngest of the ones it's for, whom all of it must suit. Null for no one in particular. */
+function getYoungestOf({
+  personIds,
+  students,
+}: {
+  personIds: readonly string[];
+  students: Student[];
+}) {
+  const ages = students.flatMap(({ age, personId }) =>
+    personIds.includes(personId) ? (age ?? []) : [],
+  );
+
+  return ages.length > 0 ? Math.min(...ages) : null;
+}
+
+function keepOldEnough({ stage, students }: { stage: ContentStage | null; students: Student[] }) {
+  return students.filter(({ age }) => age !== null && isOldEnough({ age, stage }));
 }
 
 /** What a teacher could give next: the course's next lessons, and practice on what they did lately. */
@@ -62,7 +85,7 @@ export async function getGiveMenu({
 
   const room = await nameCourse(answer.data);
   const given = new Set(room.lessonIds);
-  const age = getYoungest(room);
+  const age = getOldest(room);
 
   const courses = await Promise.all(
     toIdKey(room.courses.map(({ courseId }) => courseId)).map((id) => getCourseUnits(id)),
@@ -106,12 +129,19 @@ export async function getGiveMenu({
 }
 
 export type ToGive = GiveRoom & {
+  /** False when some are too young for it: `students` then has only the others. */
+  isForAll: boolean;
   /** Null when what was asked for can't be given to this class. */
   what:
     | { kind: "lesson"; lessonId: string; minutes: number; title: string }
     | ({ kind: "practice" } & PracticeToGive)
     | null;
 };
+
+function toReceivers({ room, stage }: { room: Room; stage: ContentStage | null }) {
+  const students = keepOldEnough({ stage, students: room.students });
+  return { ...toRoom(room), isForAll: students.length === room.students.length, students };
+}
 
 /** Only what `giveWork` would take: a lesson someone keeps to themselves has no name here. */
 async function findLessonToGive({ age, lessonId }: { age: number; lessonId: string }) {
@@ -125,17 +155,20 @@ async function findLessonToGive({ age, lessonId }: { age: number; lessonId: stri
   }
 
   const [lesson] = await getLessonNameRows([lessonId]);
-  return lesson ?? null;
+  return lesson ? { ...lesson, stage } : null;
 }
 
 /** One lesson, or practice on one skill, ready to give with a press. */
 export async function getToGive({
   classSubjectId,
   lessonId,
+  personIds = [],
   skillId,
 }: {
   classSubjectId: string;
   lessonId?: string;
+  /** Whom the teacher has in mind. */
+  personIds?: string[];
   skillId?: string;
 }): Promise<SchoolAnswer<ToGive | null>> {
   "use cache: private";
@@ -147,14 +180,17 @@ export async function getToGive({
   }
 
   const room = await nameCourse(answer.data);
-  const age = getYoungest(room);
+  const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
   if (skillId && age !== null) {
     const { askedItemIds } = room;
     const practice = await getPracticeToGive({ age, askedItemIds, skillId });
 
     return {
-      data: { ...toRoom(room), what: practice && { kind: "practice", ...practice } },
+      data: {
+        ...toReceivers({ room, stage: practice?.stage ?? null }),
+        what: practice && { kind: "practice", ...practice },
+      },
       status: "ready",
     };
   }
@@ -163,7 +199,9 @@ export async function getToGive({
 
   return {
     data: {
-      ...toRoom(room),
+      ...(lesson
+        ? toReceivers({ room, stage: lesson.stage })
+        : { ...toRoom(room), isForAll: true }),
       what: lesson && {
         kind: "lesson",
         lessonId: lesson.id,

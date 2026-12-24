@@ -9,6 +9,25 @@ import {
 
 const FAR = new Date("2099-01-01");
 
+/** Two people answer when a student asks for someone, the teacher first, or no student gets in. */
+async function nameHelpers(schoolId: string): Promise<void> {
+  const helpers = await asSchool(schoolId, async (db) => {
+    const teacher = await db.schoolPerson.findFirstOrThrow({ where: { givenName: "Grace" } });
+
+    const counselor = await db.schoolPerson.create({
+      data: {
+        givenName: "Nadia",
+        roles: { create: { reach: "school", role: "counselor" } },
+        searchName: "nadia",
+      },
+    });
+
+    return [teacher.id, counselor.id];
+  });
+
+  await prisma.school.update({ data: { settings: { helpers } }, where: { id: schoolId } });
+}
+
 /** Signs a student in on this device, as their class's code, card or picture would. */
 export async function signInStudent({
   baseURL,
@@ -21,6 +40,7 @@ export async function signInStudent({
   personId: string;
   schoolId: string;
 }): Promise<void> {
+  await nameHelpers(schoolId);
   const token = randomUUID();
 
   const card = await asSchool(schoolId, async (db) => {

@@ -16,7 +16,9 @@ export function WorkTiles({
   className,
 }: React.PropsWithChildren<{ className?: string }>) {
   return (
-    <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", className)}>
+    <ul
+      className={cn("max-w-column grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", className)}
+    >
       {children}
     </ul>
   );
