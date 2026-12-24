@@ -2918,6 +2918,24 @@ msgctxt "c6IvRW"
 msgid "Finish later"
 msgstr "Finish later"
 
+#. The button that shows a company's academy to everyone.
+#: src/components/setup/go-live.tsx
+msgctxt "IHq0Pe"
+msgid "Go live"
+msgstr "Go live"
+
+#. Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.
+#: src/components/setup/go-live.tsx
+msgctxt "PJUC1X"
+msgid "Free. People learn on their own Zoonk plan."
+msgstr "Free. People learn on their own Zoonk plan."
+
+#. Title over the web address people will open a company's academy at.
+#: src/components/setup/go-live.tsx
+msgctxt "2XxLhT"
+msgid "Your academy’s address"
+msgstr "Your academy’s address"
+
 #: src/components/setup/is-this-you.tsx
 msgctxt "G5e8UX"
 msgid "Remove {title}"
@@ -3051,7 +3069,7 @@ msgctxt "scpz1-"
 msgid "Reading your website"
 msgstr "Reading your website"
 
-#: src/components/setup/setup-screen.tsx
+#: src/components/setup/setup-back.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Back"
