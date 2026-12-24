@@ -4236,7 +4236,7 @@ msgstr "Proszę wpisać kod"
 #: src/components/family/family-door.tsx
 msgctxt "LbbZ-u"
 msgid "If your school has {address}, a code is on its way there."
-msgstr "Jeśli szkoła ma {address}, kod jest już w drodze."
+msgstr "Jeśli {address} jest w danych szkoły, kod jest już w drodze."
 
 #: src/components/family/family-door.tsx
 msgctxt "VF3IAb"
@@ -4374,7 +4374,7 @@ msgstr "Wyślij zdjęcie lub plik"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "Odpowiedź dla szkoły"
+msgstr "Odpowiedz szkole"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -8439,7 +8439,7 @@ msgstr "To jest zamknięte. Dlaczego zmieniasz?"
 #: src/components/results/results-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
-msgstr "Według czego liczymy"
+msgstr "Liczone według"
 
 #. Over a column of school terms.
 #: src/components/results/results-view.tsx
@@ -11176,7 +11176,7 @@ msgstr "Z nauczycielem"
 #: src/components/work/teacher-reply.tsx
 msgctxt "R0c91V"
 msgid "Your teacher wrote"
-msgstr "Napisane przez nauczyciela"
+msgstr "Nauczyciel pisze"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
