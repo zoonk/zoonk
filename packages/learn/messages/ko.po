@@ -703,7 +703,6 @@ msgstr "내 계획에 포함"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -5905,12 +5904,6 @@ msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "내 대화"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "다시 연결하기"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5918,11 @@ msgstr "다시 연결하거나 대화를 끝내고 지금까지 말한 내용에
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "대화 나가기"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "다시 연결하기"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5983,6 @@ msgstr "이번 모의고사는 점수가 없어요"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "준비되면 다른 모의고사에 도전해 보세요."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "다른 모의고사 보기"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"

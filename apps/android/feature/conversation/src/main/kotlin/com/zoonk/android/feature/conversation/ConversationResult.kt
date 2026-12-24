@@ -85,9 +85,7 @@ internal fun ConversationResult(
         wayOn = stringResource(R.string.steps_continue),
         onWayOn = onContinue,
         ask = ask,
-        retry = actions.tryAgain,
         yourCalls = actions.yourCalls,
-        retryLabel = R.string.conversation_call_again,
     )
 }
 

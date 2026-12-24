@@ -703,7 +703,6 @@ msgstr "In your plan"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -5905,12 +5904,6 @@ msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "Your calls"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Call again"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5918,11 @@ msgstr "Call again, or end the call to get feedback on what you said."
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Leave call"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Call again"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5983,6 @@ msgstr "This mock has no score"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Try another one when you’re ready."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Try another mock"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"

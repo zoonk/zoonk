@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.conversation
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -25,9 +24,7 @@ internal fun CallResultSteps(
     wayOn: String,
     onWayOn: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    retry: (() -> Unit)? = null,
     yourCalls: (() -> Unit)? = null,
-    @StringRes retryLabel: Int = R.string.conversation_try_again,
     options: @Composable () -> Unit = {},
 ) {
     val pager = rememberResultSteps(steps, startAtEnd = page?.returned == true)
@@ -45,9 +42,6 @@ internal fun CallResultSteps(
             pager.Actions(ask = ask) { main ->
                 if (yourCalls != null) {
                     OutlinedButton(onClick = yourCalls) { Text(stringResource(R.string.speaking_your_calls)) }
-                }
-                if (retry != null) {
-                    OutlinedButton(onClick = retry) { Text(stringResource(retryLabel)) }
                 }
                 options()
                 if (earned != null) {

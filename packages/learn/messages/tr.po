@@ -703,7 +703,6 @@ msgstr "Planında"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -5905,12 +5904,6 @@ msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "Sohbetlerin"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Tekrar bağlan"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5918,11 @@ msgstr "Tekrar bağlan veya söylediklerin hakkında geri bildirim almak için s
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Sohbetten çık"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Tekrar bağlan"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5983,6 @@ msgstr "Bu deneme sınavının puanı yok"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Hazır olduğunda başka bir deneme sınavına gir."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Başka bir deneme sınavına gir"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"

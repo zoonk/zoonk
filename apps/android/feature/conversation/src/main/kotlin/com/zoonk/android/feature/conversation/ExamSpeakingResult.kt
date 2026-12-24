@@ -50,8 +50,6 @@ import kotlinx.serialization.Serializable
 internal class ResultActions(
     val onContinue: () -> Unit,
     val onClose: () -> Unit,
-    /** Null where there's no other try to start (a mock's own task). */
-    val tryAgain: (() -> Unit)?,
     val yourCalls: (() -> Unit)? = null,
     val nextTask: (() -> Unit)?,
 )
@@ -100,7 +98,6 @@ internal fun ExamSpeakingResult(
         wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
         onWayOn = nextTask ?: actions.onContinue,
         ask = ask,
-        retry = actions.tryAgain,
         yourCalls = actions.yourCalls,
     ) {
         if (feedback != null && graded.isNotEmpty()) {
@@ -373,9 +370,7 @@ internal fun SpeakingMockResult(
         wayOn = stringResource(R.string.steps_continue),
         onWayOn = actions.onContinue,
         ask = ask,
-        retry = actions.tryAgain,
         yourCalls = actions.yourCalls,
-        retryLabel = R.string.conversation_try_another_mock,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {
             EveryCriterion(

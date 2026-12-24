@@ -441,7 +441,6 @@ sealed interface AppRoute : NavKey {
         val scenarioId: String? = null,
         val task: String? = null,
         val from: String? = null,
-        val after: String? = null,
     ) : AppRoute
 
     @Serializable

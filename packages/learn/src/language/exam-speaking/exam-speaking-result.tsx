@@ -182,7 +182,6 @@ export function ExamSpeakingResult({
   feedback,
   nextHref,
   nextTaskHref,
-  replayHref,
   historyHref,
 }: {
   ask: React.ReactNode;
@@ -194,7 +193,6 @@ export function ExamSpeakingResult({
   feedback: ExamSpeakingFeedbackView | null;
   nextHref: string;
   nextTaskHref: string | null;
-  replayHref?: string;
   historyHref?: string;
 }) {
   const t = useExtracted();
@@ -226,7 +224,6 @@ export function ExamSpeakingResult({
       steps={steps}
     >
       {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
-      {replayHref && <CallResultLink href={replayHref}>{t("Try again")}</CallResultLink>}
       {graded.length > 0 && (
         <CriteriaDetails scale={scale} graded={graded} level={examTask.level} />
       )}

@@ -51,7 +51,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.CallPage
@@ -227,48 +226,10 @@ private fun Conversation(
 
     val examTask = conversation.examTask
     val goalId = conversation.goalId
-    val from = if (fromExam) FROM_EXAM else null
-    val again =
-        when {
-            conversation.locked || fromMock -> {
-                null
-            }
-
-            conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK && goalId != null -> {
-                AppRoute.Call("speakingMock", goalId.toString(), from = from)
-            }
-
-            examTask != null && examTask.sectionId == null && goalId != null -> {
-                AppRoute.Call("examSpeaking", goalId.toString(), task = examTask.task.key, from = from)
-            }
-
-            examTask != null -> {
-                null
-            }
-
-            conversation.scenarioId != null && goalId != null -> {
-                AppRoute.Call("personal", goalId.toString(), scenarioId = conversation.scenarioId.toString())
-            }
-
-            conversation.unit != null -> {
-                AppRoute.Call("practice", goalId?.toString(), chapterId = conversation.unit?.chapterId.toString())
-            }
-
-            else -> {
-                null
-            }
-        }
     val resultActions =
         ResultActions(
             onContinue = exits::close,
             onClose = exits::close,
-            tryAgain =
-                again?.let { route ->
-                    {
-                        exits.close()
-                        exits.open(route.copy(after = conversation.id.toString()))
-                    }
-                },
             yourCalls =
                 if (goalId == null || fromExam || fromMock || conversation.locked ||
                     examTask?.sectionId != null
@@ -322,14 +283,7 @@ private fun Conversation(
             live = completed != null,
             onClose = exits::close,
             navigate = exits::open,
-            lastActions = { main ->
-                if (examTask == null && conversation.exam == null) {
-                    resultActions.tryAgain?.let { retry ->
-                        OutlinedButton(onClick = retry) { Text(stringResource(R.string.conversation_call_again)) }
-                    }
-                }
-                Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) }
-            },
+            lastActions = { main -> Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) } },
             openingSound = SoundCue.Done,
             opening = { page ->
                 when {

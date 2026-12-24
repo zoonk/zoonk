@@ -39,7 +39,6 @@ export type ConversationActions = LiveCallActions & {
 };
 
 export type ConversationHrefs = {
-  replay?: string;
   history?: string;
   exit: string;
   next: string;
@@ -258,7 +257,6 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
           nextHref={hrefs.next}
-          replayHref={hrefs.replay}
           historyHref={hrefs.history}
         />
       </CelebrationScope>
@@ -279,7 +277,6 @@ export function ConversationScreen({
           nextTaskHref={
             view.examTask.nextTask && hrefs.nextTask ? hrefs.nextTask(view.examTask.nextTask) : null
           }
-          replayHref={hrefs.replay}
           historyHref={hrefs.history}
         />
       </CelebrationScope>
@@ -297,7 +294,6 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           nextHref={hrefs.next}
           result={result}
-          replayHref={hrefs.replay}
           historyHref={hrefs.history}
         />
       </CelebrationScope>

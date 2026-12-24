@@ -8,7 +8,7 @@ struct ConversationResultView: View {
   let activeGoalID: String?
   /// Nil for a call opened later, which shows only its own result.
   var day: DayResult?
-  let replay: (CallSource) -> Void
+  let openNextTask: (CallSource) -> Void
 
   /// The call's own result as main's steps for its kind, then what it earned, one screen each.
   var body: some View {
@@ -22,7 +22,6 @@ struct ConversationResultView: View {
         finalOptions
       }
     } wayOn: {
-      callOptions
       mainAction
     }
     .sheet(isPresented: $showsCriteria) {
@@ -98,7 +97,15 @@ struct ConversationResultView: View {
 
   @ViewBuilder
   private var finalOptions: some View {
-    callOptions
+    if offersHistory {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Your calls", table: "Voice", comment: "Past calls and feedback"), icon: nil
+      ) {
+        router.speakingShowsCalls = true
+        router.open(.speaking)
+      }
+    }
 
     if hasCriteriaDetails {
       PracticeSecondaryButton(
@@ -118,35 +125,6 @@ struct ConversationResultView: View {
     case .place(.exam, _), .stack(.exam, _): return false
     default: return true
     }
-  }
-
-  @ViewBuilder
-  private var callOptions: some View {
-    if offersHistory {
-      PracticeSecondaryButton(
-        title: LocalizedStringResource(
-          "Your calls", table: "Voice", comment: "Past calls and feedback"), icon: nil
-      ) {
-        router.speakingShowsCalls = true
-        router.open(.speaking)
-      }
-    }
-    if let source = replaySource {
-      PracticeSecondaryButton(title: replayTitle, icon: nil) {
-        replay(source)
-      }
-    }
-  }
-
-  private var replayTitle: LocalizedStringResource {
-    if conversation.kind == .speakingMock {
-      return LocalizedStringResource("Try another mock", table: "Voice")
-    }
-    if conversation.speakingTask != nil {
-      return LocalizedStringResource(
-        "Try again", table: "Voice", comment: "Starts the same exam task again with a new card")
-    }
-    return LocalizedStringResource("Call again", table: "Voice")
   }
 
   private var hasCriteriaDetails: Bool {
@@ -181,21 +159,6 @@ struct ConversationResultView: View {
     return (next, task.number + 1)
   }
 
-  private var replaySource: CallSource? {
-    guard !conversation.locked else { return nil }
-    if let goalId = conversation.goalId {
-      if conversation.kind == .speakingMock { return .speakingMock(goalId: goalId) }
-      if let task = conversation.speakingTask, task.sectionId == nil {
-        return .examSpeaking(goalId: goalId, task: task.task.key)
-      }
-      if let scenario = conversation.scenarioId {
-        return .personal(goalId: goalId, scenarioId: scenario)
-      }
-    }
-    guard let unit = conversation.unit, conversation.callsCharacter else { return nil }
-    return .practice(chapterId: unit.chapterId, goalId: conversation.goalId)
-  }
-
   private var mainAction: some View {
     PracticeMainButton(
       title: nextTask != nil
@@ -204,7 +167,7 @@ struct ConversationResultView: View {
         : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call’s result")
     ) {
       if let nextTask, let goalId = conversation.goalId {
-        replay(.examSpeaking(goalId: goalId, task: nextTask.key))
+        openNextTask(.examSpeaking(goalId: goalId, task: nextTask.key))
       } else {
         dismiss()
       }

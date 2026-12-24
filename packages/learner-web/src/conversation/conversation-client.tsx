@@ -14,7 +14,7 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo, useState } from "react";
 import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useRouter } from "../i18n/navigation";
-import { type CallOrigin, callHref } from "../lib/language/call-href";
+import { type CallOrigin } from "../lib/language/call-href";
 import { readLearnerSummaryAgain } from "../lib/learner/learner-store";
 import {
   checkObjectivesAction,
@@ -91,55 +91,19 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
-function resultLinks({
+function getHistoryHref({
   conversation,
   from,
 }: {
   conversation: LanguageConversationView;
   from?: CallOrigin;
-}) {
-  const { examTask, goalId, kind, scenarioId, unit } = conversation;
+}): string | undefined {
+  const { examTask, goalId, locked } = conversation;
+  const listed = goalId && !locked && from !== "exam" && !examTask?.sectionId;
 
-  if (conversation.locked) {
-    return {};
-  }
-
-  const origin = from ?? (unit ? "unit" : "speaking");
-  const history = goalId && from !== "exam" && !examTask?.sectionId ? "/speaking#calls" : undefined;
-
-  if (examTask && goalId && !examTask.sectionId) {
-    return {
-      history,
-      replay: callHref({
-        from: origin,
-        source: { goalId, kind: "examSpeaking", task: examTask.task.key },
-      }),
-    };
-  }
-
-  if (kind === "speakingMock" && goalId) {
-    return { history, replay: callHref({ from: origin, source: { goalId, kind } }) };
-  }
-
-  if (scenarioId && goalId) {
-    return {
-      history,
-      replay: callHref({ from: origin, source: { goalId, kind: "personal", scenarioId } }),
-    };
-  }
-
-  if (unit) {
-    return {
-      history,
-      replay: callHref({
-        from: origin,
-        source: { chapterId: unit.chapterId, goalId: goalId ?? undefined, kind: "practice" },
-      }),
-    };
-  }
-
-  return { history };
+  return listed ? "/speaking#calls" : undefined;
 }
+
 export function ConversationClient({
   callAudio,
   conversation,
@@ -192,7 +156,7 @@ export function ConversationClient({
       conversation={conversation}
       hrefs={{
         ...getHrefs({ conversation, from, fromMock }),
-        ...resultLinks({ conversation, from }),
+        history: getHistoryHref({ conversation, from }),
       }}
       openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />

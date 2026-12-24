@@ -171,7 +171,6 @@ export function SpeakingMockResult({
   exitHref,
   feedback,
   nextHref,
-  replayHref,
   historyHref,
 }: {
   ask: React.ReactNode;
@@ -182,7 +181,6 @@ export function SpeakingMockResult({
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
-  replayHref?: string;
   historyHref?: string;
 }) {
   const t = useExtracted();
@@ -220,7 +218,6 @@ export function SpeakingMockResult({
       steps={steps}
     >
       {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
-      {replayHref && <CallResultLink href={replayHref}>{t("Try another mock")}</CallResultLink>}
       {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
     </CallResultSteps>
   );

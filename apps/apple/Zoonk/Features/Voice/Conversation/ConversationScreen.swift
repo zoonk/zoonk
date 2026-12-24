@@ -187,7 +187,7 @@ private struct ConversationLoad: View {
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
   let onRunningMock: (String) -> Void
-  let replay: (CallSource) -> Void
+  let openNextTask: (CallSource) -> Void
 
   var body: some View {
     let conversation = voice.conversation(id: conversationId)
@@ -218,7 +218,7 @@ private struct ConversationLoad: View {
       } else if value.result != nil {
         ConversationResultView(
           conversation: value, activeGoalID: learner.summary.value?.activeGoalID, day: day,
-          replay: replay
+          openNextTask: openNextTask
         )
         .taskTitle(ConversationTitle(conversation: value).text)
       } else {

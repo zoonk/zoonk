@@ -182,7 +182,6 @@ function ReviewStep({
 }
 
 export function ConversationResult({
-  replayHref,
   historyHref,
   ask,
   buddy,
@@ -193,7 +192,6 @@ export function ConversationResult({
   result,
 }: {
   ask: React.ReactNode;
-  replayHref?: string;
   historyHref?: string;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
@@ -253,7 +251,6 @@ export function ConversationResult({
       steps={steps}
     >
       {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
-      {replayHref && <CallResultLink href={replayHref}>{t("Call again")}</CallResultLink>}
     </CallResultSteps>
   );
 }
