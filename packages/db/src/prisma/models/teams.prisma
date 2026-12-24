@@ -23,7 +23,7 @@ enum TeamsRole {
 }
 
 enum TeamsLinkKind {
-  /// Lets people ask to join, or lets one invited by a group chat start what it gives.
+  /// Lets people ask to join.
   join
   /// Shows an inspector the proofs it names, and nothing else.
   inspect
@@ -368,35 +368,31 @@ model TeamsGroupPerson {
 
 /// An address with a random code. Only its digest is kept.
 model TeamsLink {
-  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String           @map("organization_id") @db.Uuid
-  company        TeamsCompany     @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  company        TeamsCompany  @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
   kind           TeamsLinkKind
-  digest         String           @unique
-  endsAt         DateTime         @map("ends_at")
+  digest         String        @unique
+  endsAt         DateTime      @map("ends_at")
   /// When somebody ended it before its day.
-  stoppedAt      DateTime?        @map("stopped_at")
+  stoppedAt      DateTime?     @map("stopped_at")
   /// How many may join with it, as whoever made it said.
-  maxPeople      Int?             @map("max_people")
+  maxPeople      Int?          @map("max_people")
   /// The team whoever joins with it lands in.
-  groupId        String?          @map("group_id") @db.Uuid
-  group          TeamsGroup?      @relation(fields: [organizationId, groupId], references: [organizationId, id], onDelete: NoAction)
-  /// What whoever joins with it gets, before there's a list of people.
-  assignmentId   String?          @map("assignment_id") @db.Uuid
-  assignment     TeamsAssignment? @relation(fields: [organizationId, assignmentId], references: [organizationId, id], onDelete: NoAction)
+  groupId        String?       @map("group_id") @db.Uuid
+  group          TeamsGroup?   @relation(fields: [organizationId, groupId], references: [organizationId, id], onDelete: NoAction)
   /// Who made it: it stops when they leave.
-  madeById       String?          @map("made_by_id") @db.Uuid
-  madeBy         TeamsPerson?     @relation("LinkMaker", fields: [organizationId, madeById], references: [organizationId, id], onDelete: NoAction)
+  madeById       String?       @map("made_by_id") @db.Uuid
+  madeBy         TeamsPerson?  @relation("LinkMaker", fields: [organizationId, madeById], references: [organizationId, id], onDelete: NoAction)
   /// Which proofs an inspector sees: trainings, people and days, as core's required part types it.
   shows          Json?
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
-  brought        TeamsPerson[]    @relation("LinkBrought")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at")
+  brought        TeamsPerson[] @relation("LinkBrought")
 
   @@unique([organizationId, id])
   @@index([organizationId, kind])
   @@index([organizationId, groupId])
-  @@index([organizationId, assignmentId])
   @@index([organizationId, madeById])
   @@map("teams_links")
 }
@@ -615,7 +611,6 @@ model TeamsAssignment {
   updatedAt      DateTime                @default(now()) @updatedAt @map("updated_at")
   targets        TeamsAssignmentTarget[]
   works          TeamsWork[]
-  links          TeamsLink[]
   shownPractices TeamsShownPractice[]
 
   @@unique([organizationId, id])
