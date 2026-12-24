@@ -105,7 +105,6 @@ export const seeSchoolStart = defineSchoolRead({
     const official = findPlace({ code: school.place });
 
     const frameworks = await db.curriculumFramework.findMany({
-      orderBy: { name: "asc" },
       select: { name: true },
       where: { publisherId: { in: rules.curricula.map(({ framework }) => framework) } },
     });
@@ -117,7 +116,9 @@ export const seeSchoolStart = defineSchoolRead({
 
     return {
       allGrades: official.stages.flatMap(({ grades }) => grades),
-      curricula: [...new Set(frameworks.map(({ name }) => name))],
+      curricula: [...new Set(frameworks.map(({ name }) => name))].toSorted((a, b) =>
+        a.localeCompare(b),
+      ),
       ends: rules.ends,
       grades: rules.stages.flatMap(({ grades }) => grades),
       isDone,

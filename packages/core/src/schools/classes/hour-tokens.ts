@@ -35,7 +35,7 @@ const FIRST_LETTER = "a".codePointAt(0) ?? 0;
 
 /** What joins one day or time to the next, in the app's languages. */
 const JOINS = new Set(
-  "and e y et und i ve と 그리고 at as a las les um alle o os on em en am den im de del da do das dos la le lo el il the from every each".split(
+  "and e y et und i ve と 그리고 at as a las les um alle o os on em en am den im de del da do das dos la le lo el il the from every each days dias jours tage giorni".split(
     " ",
   ),
 );
@@ -52,7 +52,8 @@ const CYCLE_DAY = /^(?:day|dia|jour|tag|giorno|dzien|gun|日|일)$/u;
 
 const GAP = /^[\s,;&+/()]+/u;
 const DASH = /^[-–—〜~]/u;
-const ORDINAL_DAY = /^(?<day>[2-6])[ªº]/u;
+/** "2ª", and "2a" as it's typed on a phone, which isn't 2 a.m. */
+const ORDINAL_DAY = /^(?<day>[2-6])(?:[ªº]|a(?!\.?\s?m|\p{L}))/iu;
 const WORD = /^(?:\p{L}|\p{M}|-(?=\p{L}))+\.?|^./u;
 
 const TIME =

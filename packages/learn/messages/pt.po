@@ -1470,7 +1470,7 @@ msgstr "Correto!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Seu professor vai ler isso"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2276,6 +2276,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copiar link"
 
+#. A certificate's fact: the school that gave it to its teacher.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "Escola"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2447,6 +2453,16 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Por concluir este nível, estudando pelo menos metade das aulas."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "Por concluir todas as aulas deste curso. O tempo de estudo é o tempo que você passou nas aulas, e deixar uma página aberta não conta."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Um registro de conclusão no Zoonk, que não conta como crédito acadêmico."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "Por concluir todas as aulas e quizzes deste nível."
@@ -2455,11 +2471,6 @@ msgstr "Por concluir todas as aulas e quizzes deste nível."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "Por concluir todas as aulas e quizzes deste plano de estudos."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Um registro de conclusão no Zoonk, que não conta como crédito acadêmico."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -8822,7 +8833,7 @@ msgstr "Parcialmente certo"
 #: src/mock/mock-review-row.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
-msgstr "Certo"
+msgstr "Certa"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review-row.tsx
@@ -12625,12 +12636,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Abas de estudo"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Buscar"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12672,22 +12677,28 @@ msgstr "Assinar"
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "Sair"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "Conta de {name}"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "Pular para o conteúdo"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "Barra lateral"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Buscar"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

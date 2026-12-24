@@ -211,7 +211,7 @@ export function CurriculumChoices({
       <div className="flex flex-col gap-5">
         {stages.length > 1 && (
           <Tabs onValueChange={(value) => setShown(String(value))} value={stage.key}>
-            <TabsList aria-label={t("Grades")}>
+            <TabsList aria-label={t("Grade levels")}>
               {stages.map(({ key, name }) => (
                 <TabsTrigger key={key} value={key}>
                   {name}

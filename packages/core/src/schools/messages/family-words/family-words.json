@@ -433,7 +433,7 @@
     "newContact": "A partir de agora também escrevemos para {address}. Não foi você? Avise a escola.",
     "no": "Não",
     "open": "Abrir",
-    "report": "Como {child} está indo",
+    "report": "O boletim de {child} chegou",
     "sick": "Está doente",
     "signed": "Concordo e assino",
     "stop": "Parar as mensagens desta escola aqui",
@@ -445,7 +445,7 @@
     "year": "O resultado do ano de {child} chegou",
     "yearAgain": "O resultado do ano de {child} foi corrigido",
     "yes": "Sim",
-    "yourChild": "Sua criança"
+    "yourChild": "Seu filho ou filha"
   },
   "ro": {
     "about": "Despre {child}",

@@ -324,11 +324,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "Archive your {arg1} goal?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1} min"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -526,11 +521,6 @@ msgstr "Speaking: not in this test"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "Who it’s for"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -813,11 +803,6 @@ msgstr "{count, plural, one {{arg1} needs {arg2} point and isn’t in this mock 
 msgctxt "Bm_1kB"
 msgid "Build your plan and Zoonk gets this course’s lessons ready, starting from what you already know."
 msgstr "Build your plan and Zoonk gets this course’s lessons ready, starting from what you already know."
-
-#. The red belt's color, under it on the belt rack
-msgctxt "BqFECA"
-msgid "Red"
-msgstr "Red"
 
 #. A net-scored block with no right answers yet.
 msgctxt "By9Ofp"
@@ -1548,11 +1533,6 @@ msgctxt "P1xUeR"
 msgid "One reminder a day, if you haven’t studied yet."
 msgstr "One reminder a day, if you haven’t studied yet."
 
-#. Score chart axis: a week
-msgctxt "P6a1jp"
-msgid "Week"
-msgstr "Week"
-
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "The certificate didn’t load. Try again."
@@ -1632,11 +1612,6 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "Start today, at your level"
 
-#. The gray belt's color, under it on the belt rack
-msgctxt "QqhI5T"
-msgid "Gray"
-msgstr "Gray"
-
 msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "It takes a minute or two. Your first lessons open here as soon as they’re ready."
@@ -1674,10 +1649,6 @@ msgstr "Pause {arg1}"
 msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "Alphabet: {arg1}"
-
-msgctxt "Rk1lxz"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, one {# skill} other {# skills}}"
 
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
@@ -1994,11 +1965,6 @@ msgstr "Ask us"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "Day"
 
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
@@ -2762,11 +2728,6 @@ msgctxt "hfsjQ3"
 msgid "Start this lesson"
 msgstr "Start this lesson"
 
-#. The yellow belt's color, under it on the belt rack
-msgctxt "hhQZrN"
-msgid "Yellow"
-msgstr "Yellow"
-
 #. The buddy's second stage
 #. The buddy's second growth stage
 msgctxt "hkgIYC"
@@ -3344,11 +3305,6 @@ msgstr "Upload the official guide so your plan follows the real exam."
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
 msgstr "{arg1}, to study again"
-
-#. The purple belt's color, under it on the belt rack
-msgctxt "v2Hdvd"
-msgid "Purple"
-msgstr "Purple"
 
 #. Loading failed
 msgctxt "v9PEe5"

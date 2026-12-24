@@ -81,7 +81,7 @@ export const DEFAULT_PLACE: PlaceFile = {
           ja: "登校予定なし",
           ko: "등교 예정 없음",
           pl: "Dzień wolny ucznia",
-          pt: "Não era esperado",
+          pt: "Dispensa",
           tr: "Beklenmiyordu",
         },
         meaning: "not-expected",

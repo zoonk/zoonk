@@ -39,7 +39,7 @@ function useSharing({ assignmentId, test }: { assignmentId: string; test: TestPa
             busy,
             name: t({
               description: "Sends a class's results to students, then families.",
-              message: "Share",
+              message: "Share results",
             }),
             onClick: () => change(() => shareTestAction({ assignmentId })),
           }

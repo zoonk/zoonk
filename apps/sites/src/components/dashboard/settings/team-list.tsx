@@ -75,7 +75,11 @@ function MemberMenu({ member }: { member: Member }) {
               }
             >
               <span className="flex flex-col">
-                {t("Make {role}", { role: roles[role].name })}
+                {t({
+                  description: "[appoint] Gives a person on the team another role, such as admin.",
+                  message: "Make {role}",
+                  values: { role: roles[role].name },
+                })}
                 <span className="text-muted-foreground text-xs">{roles[role].can}</span>
               </span>
             </DropdownMenuItem>

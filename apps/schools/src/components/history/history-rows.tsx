@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoleName } from "@/components/people/role-name";
 import { useAreaNames } from "@/components/roles/use-area-names";
 import { getTimeOfDay } from "@/lib/school-clock";
 import { SCHOOL_AREAS, type SchoolArea } from "@zoonk/core/schools/access/areas";
@@ -15,6 +16,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { EyeIcon, PencilIcon } from "lucide-react";
@@ -30,11 +32,24 @@ function isArea(area: string): area is SchoolArea {
 
 /** What was there, struck, and what's there now. */
 function Changes({ changes }: Pick<HistoryRow, "changes">) {
-  return changes.map(({ after, before }) => (
-    <span className="font-mono text-xs wrap-anywhere" key={`${before} ${after}`}>
-      {before && <del className="text-muted-foreground">{before}</del>} {after}
-    </span>
-  ));
+  const nameRole = useRoleName();
+  const format = useFormatNumber();
+
+  return changes.map(({ after, before, isRole }) => {
+    const [was, is] = [before, after].map((value) => {
+      if (typeof value === "number") {
+        return format(value);
+      }
+
+      return isRole ? nameRole(value) : value;
+    });
+
+    return (
+      <span className="font-mono text-xs wrap-anywhere" key={`${before} ${after}`}>
+        {was && <del className="text-muted-foreground">{was}</del>} {is}
+      </span>
+    );
+  });
 }
 
 function Row({

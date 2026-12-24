@@ -1,5 +1,6 @@
 "use client";
 
+import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import {
   ListGroup,
   ListRow,
@@ -27,6 +28,9 @@ import { ScaleSheet } from "./scale-sheet";
 import { SkillReportsSwitch } from "./skill-reports";
 
 type Sheet = "attendance" | "passing" | "scale";
+
+/** What the school's place calls them. */
+type GradingWords = Pick<Words, "attendance" | "council" | "marks" | "recovery">;
 
 function RuleRow({
   icon: Icon,
@@ -84,7 +88,15 @@ function useToPassMark() {
   return toPassMark;
 }
 
-function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet: Sheet) => void }) {
+function PassingRules({
+  group,
+  onOpen,
+  words,
+}: {
+  group: GradingGroup;
+  onOpen?: (sheet: Sheet) => void;
+  words: GradingWords;
+}) {
   const t = useExtracted();
   const format = useFormatNumber();
   const formatShare = useFormatShare();
@@ -109,17 +121,13 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
   const secondChances =
     passing?.kind === "marks"
       ? [
-          passing.recovery && t("Second exam"),
+          passing.recovery && words.recovery,
           passing.carry > 0 &&
             t(
               "{count, plural, one {# failed subject goes along} other {# failed subjects go along}}",
               { count: passing.carry },
             ),
-          passing.council &&
-            t({
-              description: "Teachers decide a student's year together.",
-              message: "Teachers decide",
-            }),
+          passing.council && words.council,
         ].filter((chance) => typeof chance === "string")
       : [];
 
@@ -170,7 +178,7 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
         )}
         <RuleRow
           icon={ClipboardCheckIcon}
-          label={t("Attendance")}
+          label={words.attendance}
           onOpen={open("attendance")}
           value={toAttendanceWords(attendance)}
         />
@@ -189,13 +197,12 @@ function findWidest(groups: readonly GradingGroup[]): number {
 export function GradingScreen({
   canChange,
   groups,
-  marks,
+  words,
   yearId,
 }: {
   canChange: boolean;
   groups: GradingGroup[];
-  /** What this place calls them, such as "Grades". */
-  marks: string;
+  words: GradingWords;
   yearId: string;
 }) {
   const t = useExtracted();
@@ -215,7 +222,7 @@ export function GradingScreen({
     <div className="flex flex-col gap-9">
       <PageSection className="gap-4">
         <PageSectionHeader>
-          <PageSectionTitle>{marks}</PageSectionTitle>
+          <PageSectionTitle>{words.marks}</PageSectionTitle>
           {canChange && (
             <Button onClick={() => setSheet("scale")} size="sm" variant="outline">
               {t({
@@ -230,7 +237,7 @@ export function GradingScreen({
             onValueChange={(value) => setShown(Number(value))}
             value={String(groups.indexOf(group))}
           >
-            <TabsList aria-label={t("Grades")}>
+            <TabsList aria-label={t("Grade levels")}>
               {groups.map(({ name }, index) => (
                 <TabsTrigger key={name} value={String(index)}>
                   {name}
@@ -254,11 +261,11 @@ export function GradingScreen({
           yearId={yearId}
         />
       </PageSection>
-      <PassingRules group={group} onOpen={canChange ? setSheet : undefined} />
+      <PassingRules group={group} onOpen={canChange ? setSheet : undefined} words={words} />
       {sheet === "scale" && (
-        <ScaleSheet {...sheetProps} title={groups.length > 1 ? group.name : marks} />
+        <ScaleSheet {...sheetProps} title={groups.length > 1 ? group.name : words.marks} />
       )}
-      {sheet === "attendance" && <AttendanceSheet {...sheetProps} />}
+      {sheet === "attendance" && <AttendanceSheet {...sheetProps} title={words.attendance} />}
       {sheet === "passing" && <PassingSheet {...sheetProps} />}
     </div>
   );

@@ -194,7 +194,7 @@ export function InviteStaff({
               size="lg"
               type="button"
             >
-              {t("Email {count, plural, one {# person} other {# people}}", {
+              {t("{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}", {
                 count: toEmail.length,
               })}
             </Button>

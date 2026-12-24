@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    title: t({ description: "[noun] A few questions a teacher gave.", message: "Practice" }),
+    title: t({
+      description: "[class-exercises] A few questions a teacher gives a class.",
+      id: "schoolPractice",
+      message: "Practice",
+    }),
   };
 }
 

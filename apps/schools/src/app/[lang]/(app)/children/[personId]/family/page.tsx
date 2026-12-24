@@ -20,11 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Your family") };
 }
 
+/** What `Intl` can only name in English. */
+const OWN_NAMES: Partial<Record<string, string>> = { ht: "Kreyòl ayisyen" };
+
 /** Each language by its own name, so nobody looks for "Arabic" in a language they don't read. */
 function listLanguages() {
   return FAMILY_LANGUAGES.map((key) => ({
     key,
-    name: new Intl.DisplayNames([key], { type: "language" }).of(key) ?? key,
+    name: OWN_NAMES[key] ?? new Intl.DisplayNames([key], { type: "language" }).of(key) ?? key,
   })).toSorted((a, b) => a.name.localeCompare(b.name));
 }
 

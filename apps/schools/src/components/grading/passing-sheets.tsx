@@ -28,7 +28,7 @@ function toAttendance(saved: GradingGroup["attendance"]): Attendance {
 }
 
 /** The least attendance to pass, one somebody only watches, or that nobody counts it. */
-export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
+export function AttendanceSheet({ group, onClose, title, yearId }: SheetProps & { title: string }) {
   const t = useExtracted();
   const shareId = useId();
   const saved = group.attendance;
@@ -54,7 +54,7 @@ export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
       onSubmit={() =>
         submit({ attendance: picked === "none" ? null : { decides: picked === "decides", share } })
       }
-      title={t("Attendance")}
+      title={title}
     >
       <ChoiceRows
         choices={[
@@ -62,7 +62,7 @@ export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
           { label: t("Watched, but nobody fails for it"), value: "watched" },
           { label: t("Nobody counts it"), value: "none" },
         ]}
-        label={t("Attendance")}
+        label={title}
         onChange={setPicked}
         value={picked}
       />

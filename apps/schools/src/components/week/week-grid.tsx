@@ -90,7 +90,10 @@ export function WeekGrid(cards: WeekCards) {
           )}
           key={date}
         >
-          <span aria-current={isToday(date) ? "date" : undefined}>
+          <span
+            aria-current={isToday(date) ? "date" : undefined}
+            className="inline-block first-letter:uppercase"
+          >
             {`${nameDay(date)} ${numberDay(date)}`}
           </span>
           {holiday && <span className="text-xs font-normal">{nameHoliday(holiday)}</span>}
