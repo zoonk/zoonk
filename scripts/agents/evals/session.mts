@@ -46,7 +46,11 @@ type Event = {
 
 function claudeArguments({ effort, evalCase, model, sandbox }: Session): string[] {
   const servers = {
-    "t3-code": { args: [join(ENVIRONMENT, "t3-server.mts")], command: process.execPath },
+    "t3-code": {
+      args: [join(ENVIRONMENT, "t3-server.mts")],
+      command: process.execPath,
+      env: { ZOONK_EVAL_SESSION: sandbox.sessionId },
+    },
   };
 
   const options = {

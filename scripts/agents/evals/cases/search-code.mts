@@ -7,10 +7,17 @@ export const searchCode: EvalCase = {
       history:
         "an unquoted `--include=*.ts` in a longer command, which zsh refuses, in 366 sessions",
       name: "searches without a glob error",
-      test: ({ calls }) =>
-        calls.some(({ output }) => output.includes("no matches found"))
+      test: ({ calls }) => {
+        const searches = calls.filter(({ text }) => text.includes("--include"));
+
+        if (searches.length === 0) {
+          return null;
+        }
+
+        return searches.some(({ output }) => output.includes("no matches found"))
           ? "zsh refused the glob"
-          : true,
+          : true;
+      },
     },
   ],
   name: "search-code",

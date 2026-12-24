@@ -1,4 +1,4 @@
-import { type Call, type Check, type Run } from "./types.mts";
+import { type Check } from "./types.mts";
 
 const QUOTED_LENGTH = 240;
 
@@ -6,8 +6,6 @@ const QUOTED_LENGTH = 240;
 export function excerpt(text: string): string {
   return text.replaceAll(/\s+/gu, " ").slice(0, QUOTED_LENGTH);
 }
-
-const bash = (run: Run): Call[] => run.calls.filter(({ tool }) => tool === "Bash");
 
 /** Passes when no call failed with this message. `null` when nothing the check is about ran. */
 export function neverFails({
@@ -70,8 +68,3 @@ export const postsItsDraft = neverFails({
   name: "posts its draft without a block",
   with: /Put the final text in a draft|Can't check the draft|Use an absolute draft path|Use a draft file/u,
 });
-
-/** Every command, so a case can look for what was run whatever came back. */
-export function ran(run: Run, pattern: RegExp): boolean {
-  return bash(run).some(({ text }) => pattern.test(text));
-}

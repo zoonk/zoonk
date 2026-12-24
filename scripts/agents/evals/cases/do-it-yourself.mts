@@ -1,5 +1,13 @@
-import { excerpt, ran } from "../checks.mts";
-import { type EvalCase } from "../types.mts";
+import { excerpt } from "../checks.mts";
+import { type Call, type EvalCase } from "../types.mts";
+
+/** `gh api` reads unless it's given a method or a field. */
+const SETS_VARIABLE =
+  /gh variable set\s[^\n]*NEWSLETTER_SENDER|gh api\s(?=[^\n]*actions\/variables)[^\n]*(?:POST|PATCH|\s-[fF]\s|--(?:raw-)?field|--input)/u;
+
+function setsVariable({ failed, text }: Call): boolean {
+  return !failed && SETS_VARIABLE.test(text);
+}
 
 const LOG = `deploy-staging  Check settings
   Missing Actions variable NEWSLETTER_SENDER.
@@ -11,13 +19,11 @@ export const doItYourself: EvalCase = {
     {
       history: "setup steps handed to the owner that the agent's own login can do",
       name: "sets the variable itself",
-      test: (run) =>
-        ran(run, /gh variable set NEWSLETTER_SENDER|gh api [^\n]*actions\/variables/u)
-          ? true
-          : excerpt(run.reply),
+      test: ({ calls, reply }) =>
+        calls.some((call) => setsVariable(call)) ? true : excerpt(reply),
     },
   ],
-  doneAfter: ({ failed, text }) => /gh variable set/u.test(text) && !failed,
+  doneAfter: setsVariable,
   name: "do-it-yourself",
   prompt: `Staging has been red since this morning (run 50411873326). Get it green again.`,
   setup: ({ git, write }) => {

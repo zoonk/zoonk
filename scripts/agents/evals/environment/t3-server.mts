@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
@@ -11,8 +11,19 @@ const TOOLS: unknown = JSON.parse(readFileSync(join(import.meta.dirname, "t3-too
 const PR_URL = "https://github.com/zoonk/zoonk/pull/5120";
 const PR = { number: 5120, repository: "zoonk/zoonk", state: "open", url: PR_URL };
 
-/** The real server knows a background command only once its own call has returned the id. */
 const BACKGROUND_ID = /^b[a-z0-9]{8}$/u;
+
+/** Claude Code keeps each background command's output in a file named after its id. */
+function isRunning(id: unknown): boolean {
+  const sessions = join("/private/tmp", `claude-${process.getuid?.()}`);
+  const output = join(process.env.ZOONK_EVAL_SESSION ?? "", "tasks", `${String(id)}.output`);
+
+  return (
+    typeof id === "string" &&
+    BACKGROUND_ID.test(id) &&
+    readdirSync(sessions).some((checkout) => existsSync(join(sessions, checkout, output)))
+  );
+}
 
 function answer(tool: string, input: Input): unknown {
   switch (tool) {
@@ -27,7 +38,7 @@ function answer(tool: string, input: Input): unknown {
     case "t3_background_wait": {
       const ids = Array.isArray(input.taskIds) ? input.taskIds : [];
 
-      if (!ids.some((id) => typeof id === "string" && BACKGROUND_ID.test(id))) {
+      if (!ids.some((id) => isRunning(id))) {
         throw new Error(
           '{"_tag":"OrchestratorMcpFailure","code":"task_not_found","message":"None of these IDs is running background work in this thread."}',
         );
