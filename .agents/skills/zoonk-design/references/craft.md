@@ -415,7 +415,7 @@ A row, card, tab or button for a paid feature looks like its free neighbors: no 
 
 ### A choice and a list
 
-Chips are `ChoiceChip` when several can be picked and `RadioChips` when one can; the same content seen another way is a tab (`PageTabs`). A list's rows decide a person's size, a value's face and the chevron. `PageSectionLink` opens the page a section shows a part of.
+Chips are `ChoiceChip` for several, `RadioChips` for one; another view of one content is a tab. A list's rows size a person, set a value's face and draw the chevron. `PageSectionLink` opens the rest of a section.
 
 ## The craft read
 

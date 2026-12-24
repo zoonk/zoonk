@@ -76,7 +76,7 @@ async function placeWords(words: string[]) {
 }
 
 const feedback = page.getByRole("region", { name: "Answer feedback" });
-const explain = page.getByRole("region", { name: "Explain" });
+const explain = page.getByRole("dialog", { name: "Explain" });
 const check = page.getByRole("button", { name: /^Check/u });
 const tryAgain = page.getByRole("button", { name: /^Try again/u });
 
