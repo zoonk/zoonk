@@ -132,6 +132,7 @@ export async function anonymizeLearnerRecords({
   );
 
   await transaction.orm.public.Attempt.where((row) => row.userId.in([...userIds])).deleteAndCount();
+
   await transaction.orm.public.MockExam.where((row) =>
     row.userId.in([...userIds]),
   ).deleteAndCount();
