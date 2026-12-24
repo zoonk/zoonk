@@ -2205,7 +2205,6 @@ msgctxt "sPEM_n"
 msgid "Leave team"
 msgstr "Opuść zespół"
 
-#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "3yUC77"
 msgid "You lose access to this dashboard right away."
@@ -2238,6 +2237,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "Edytuj: {name}"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
