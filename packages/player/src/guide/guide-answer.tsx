@@ -164,8 +164,12 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
   const isAnswered = play.progress.isDone || play.isPast;
   const fieldRef = useRef<HTMLInputElement>(null);
 
-  // On a phone the keyboard would cover the drawing the answer is read from.
-  useEffect(() => focusOnPointer(fieldRef.current), []);
+  // A frame later, so it comes after the turn's own focus on the screen. On a phone the keyboard
+  // would cover the drawing the answer is read from.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => focusOnPointer(fieldRef.current));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <form
@@ -225,7 +229,7 @@ function Controls({ isNudged, play }: { isNudged: boolean; play: GuidePlay }) {
     case "build":
       return <BuildAnswer isNudged={isNudged} move={move} play={play} />;
     case "type":
-      return <TypeAnswer isNudged={isNudged} move={move} play={play} />;
+      return <TypeAnswer key={play.turn.id} isNudged={isNudged} move={move} play={play} />;
     case "look":
     case "set":
     case "tap":
