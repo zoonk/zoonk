@@ -134,7 +134,7 @@ export function ItsWrongSheet({
           </div>
         </DrawerContent>
         <DrawerFooter>
-          <EnterButton busy={isBusy} disabled={words.trim() === ""} onClick={send}>
+          <EnterButton busy={isBusy} disabled={words.trim() === ""} onClick={send} size="lg">
             {keeper
               ? t({
                   description:

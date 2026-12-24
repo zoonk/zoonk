@@ -118,12 +118,12 @@ function DeleteEverything({ company, name }: { company: string; name: string }) 
   );
 }
 
-export function OpenAgainButton({ company }: { company: string }) {
+export function OpenAgainButton({ company, size }: { company: string; size?: "lg" }) {
   const t = useExtracted();
   const { change, pending } = useChange();
 
   return (
-    <EnterButton busy={pending} onClick={() => change(() => openAgainAction(company))}>
+    <EnterButton busy={pending} onClick={() => change(() => openAgainAction(company))} size={size}>
       {t("Open it again")}
     </EnterButton>
   );

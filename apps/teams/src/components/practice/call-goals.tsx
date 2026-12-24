@@ -80,7 +80,7 @@ export function CallGoalsRow(props: Goals) {
           <SheetHeader>
             <DrawerTitle>{t("Call goals")}</DrawerTitle>
           </SheetHeader>
-          <DrawerContent>
+          <DrawerContent className="pt-2">
             <CallGoals {...props} />
           </DrawerContent>
         </DrawerPopup>

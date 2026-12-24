@@ -29,6 +29,14 @@ import { type PathRow, type PathThing, usePathRefusals, useRowTitle } from "./ro
 
 type Draft = { thing: PathThing; whoName: string | null };
 
+function holds(row: PathRow | null): { id: string; title: string } | null {
+  const id =
+    (row?.thing.kind === "learn" && row.thing.trainingId) ||
+    (row?.thing.kind === "practice" && row.thing.situationId);
+
+  return id && row?.picked ? { id, title: row.picked } : null;
+}
+
 const START = { at: null, day: 1 } as const;
 
 const FIRST: Record<Kind, PathThing> = {
@@ -45,19 +53,21 @@ function RowFields({
   onChange,
   onSomebody,
   people,
+  row,
 }: {
   choices: Choices;
   draft: Draft;
   onChange: (draft: Draft) => void;
   onSomebody: () => void;
   people: number;
+  row: PathRow | null;
 }) {
   const t = useExtracted();
   const { thing, whoName } = draft;
   const setThing = (next: PathThing) => onChange({ ...draft, thing: next });
 
   return (
-    <DrawerContent className="flex flex-col gap-6">
+    <DrawerContent className="flex flex-col gap-6 pt-2">
       {"words" in thing ? (
         <>
           <WordsField
@@ -77,7 +87,7 @@ function RowFields({
           />
         </>
       ) : (
-        <PickThing choices={choices} onChange={setThing} thing={thing} />
+        <PickThing choices={choices} held={holds(row)} onChange={setThing} thing={thing} />
       )}
       <PickWhen onChange={(when) => setThing({ ...thing, ...when })} thing={thing} />
       {people > 0 && (
@@ -172,6 +182,7 @@ export function RowSheet({
               onChange={setDraft}
               onSomebody={() => setIsPicking(true)}
               people={people}
+              row={row}
             />
             <DrawerFooter>
               {row && (
@@ -199,7 +210,6 @@ export function RowSheet({
               )}
               <EnterButton
                 busy={saving.pending}
-                className="flex-1"
                 disabled={
                   takingOut.pending || ("words" in draft.thing && draft.thing.words.trim() === "")
                 }

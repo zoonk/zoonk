@@ -156,7 +156,7 @@ function LeftSheet({
         </DrawerContent>
         {isOnlyPoints && (
           <DrawerFooter>
-            <EnterButton busy={busy} className="flex-1" onClick={onLeaveOut} size="lg">
+            <EnterButton busy={busy} onClick={onLeaveOut} size="lg">
               {t({
                 description:
                   "A button. Goes on with a course that doesn't say everything its documents do.",

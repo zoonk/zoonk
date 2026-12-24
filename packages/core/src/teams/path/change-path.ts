@@ -48,6 +48,18 @@ function thingOf(thing: PathThing): string {
   return thing.kind === "practice" ? `practice:${thing.situationId}` : thing.kind;
 }
 
+function namedIn(thing: PathThing | undefined): string | null {
+  if (thing?.kind === "learn") {
+    return thing.trainingId;
+  }
+
+  if (thing?.kind === "practice") {
+    return thing.situationId;
+  }
+
+  return thing?.who?.kind === "person" ? thing.who.personId : null;
+}
+
 /** Another course in a row's place is another row: what people did with the first one stays what it was. */
 function toChanged(old: SavedRow | undefined, thing: PathThing): SavedRow {
   return old && thingOf(old.thing) === thingOf(thing)
@@ -181,8 +193,13 @@ export const changePath = defineTeamsChange({
       };
     }
 
+    // A row moves to another day with what it holds, even a course whose document changed since.
     if (change.kind === "row") {
-      await checkThings({ db, organizationId, tx }, [change.thing]);
+      const held = readRows(path).find(({ id }) => id === change.rowId)?.thing;
+
+      if (namedIn(held) !== namedIn(change.thing)) {
+        await checkThings({ db, organizationId, tx }, [change.thing]);
+      }
     }
 
     const people = await changeRow(tx, { change, now, organizationId, path });

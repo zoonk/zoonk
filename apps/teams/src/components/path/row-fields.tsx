@@ -47,7 +47,7 @@ export function PickKind({ onPick }: { onPick: (kind: Kind) => void }) {
   };
 
   return (
-    <DrawerContent>
+    <DrawerContent className="pt-2">
       <ListGroup>
         {KINDS.map((kind) => (
           <ListRowButton key={kind} onClick={() => onPick(kind)}>
@@ -66,37 +66,57 @@ export function PickKind({ onPick }: { onPick: (kind: Kind) => void }) {
 
 export function PickThing({
   choices,
+  held,
   onChange,
   thing,
 }: {
   choices: Choices;
+  /** What the row holds already, which nobody new may get while something in it is open. */
+  held: Named | null;
   onChange: (thing: PathThing) => void;
   thing: Extract<PathThing, { kind: "learn" | "practice" }>;
 }) {
+  const t = useExtracted();
+  const selectId = useId();
   const titleOf = useRowTitle();
-  const label = titleOf({ picked: null, thing });
-  const options = thing.kind === "learn" ? choices.trainings : choices.situations;
+  const known = thing.kind === "learn" ? choices.trainings : choices.situations;
+  const options = held && !known.some(({ id }) => id === held.id) ? [held, ...known] : known;
   const value = thing.kind === "learn" ? thing.trainingId : thing.situationId;
 
   return (
-    <NativeSelect
-      aria-label={label}
-      onChange={({ target }) => {
-        const id = target.value || null;
+    <Field>
+      <FieldLabel htmlFor={selectId}>
+        {thing.kind === "learn"
+          ? t({
+              description: "[lesson-course] A company's course of lessons.",
+              id: "lessonCourse",
+              message: "Course",
+            })
+          : t({
+              description: "[one-practice] Label over a conversation to practice, to pick.",
+              id: "onePractice",
+              message: "Practice",
+            })}
+      </FieldLabel>
+      <NativeSelect
+        id={selectId}
+        onChange={({ target }) => {
+          const id = target.value || null;
 
-        onChange(
-          thing.kind === "learn" ? { ...thing, trainingId: id } : { ...thing, situationId: id },
-        );
-      }}
-      value={value ?? ""}
-    >
-      <NativeSelectOption value="">{label}</NativeSelectOption>
-      {options.map(({ id, title }) => (
-        <NativeSelectOption key={id} value={id}>
-          {title}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+          onChange(
+            thing.kind === "learn" ? { ...thing, trainingId: id } : { ...thing, situationId: id },
+          );
+        }}
+        value={value ?? ""}
+      >
+        <NativeSelectOption value="">{titleOf({ picked: null, thing })}</NativeSelectOption>
+        {options.map(({ id, title }) => (
+          <NativeSelectOption key={id} value={id}>
+            {title}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </Field>
   );
 }
 
@@ -119,7 +139,13 @@ export function PickWho({
       description: "Label over who says something a new person did is done.",
       message: "Who checks it",
     }),
-    meet: t({ description: "A field: somebody to meet at work.", message: "Who to meet" }),
+    meet:
+      thing.day === BEFORE_DAY_ONE
+        ? t({
+            description: "Label over who writes to a new person before their first day at work.",
+            message: "Who writes to them",
+          })
+        : t({ description: "A field: somebody to meet at work.", message: "Who to meet" }),
     say: t({
       description: "Label over who answers a question about a new person at work.",
       message: "Who says it",

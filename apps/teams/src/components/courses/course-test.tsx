@@ -3,6 +3,7 @@
 import { useChange } from "@/components/use-change";
 import { setCourseMarkAction, writeCourseTestAction } from "@/lib/actions/training-actions";
 import { getLessonEditPath } from "@/lib/training-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowContent,
   ListRowLeading,
@@ -17,6 +18,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
@@ -26,7 +28,7 @@ import { ListChecksIcon, SettingsIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type SeenTraining } from "./course-draft";
-import { AddPartRow, PartMark, TakeOutFooter } from "./course-part";
+import { AddPartRow, PartMark, TakeOutButton } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
@@ -115,36 +117,40 @@ function TestSheet({
             })}
           </DrawerDescription>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6 pt-2 pb-6">
-          {test && test.mark !== null && (
+        {test && test.mark !== null && (
+          <DrawerContent className="pt-2">
             <MarkField busy={busy} mark={test.mark} onChange={(mark) => setMark(mark)} />
-          )}
-          <div className="flex flex-col gap-2">
-            <Button
-              busy={writing.pending}
-              disabled={setting.pending}
-              onClick={write}
-              size="lg"
-              variant={test ? "outline" : "default"}
-            >
-              {test
-                ? t({
-                    description: "A button. Has a test's questions written again.",
-                    message: "Write it again",
-                  })
-                : t({ description: "A button. Has a course's test written.", message: "Write it" })}
-            </Button>
-            <p className="text-muted-foreground text-center text-xs">{toPrice(editions.length)}</p>
-          </div>
-        </DrawerContent>
-        {test && (
-          <TakeOutFooter
-            busy={setting.pending}
-            disabled={writing.pending}
-            onClick={() => setMark(null, onClose)}
-            variant="ghost"
-          />
+          </DrawerContent>
         )}
+        <DrawerFooter
+          note={<p className="text-muted-foreground text-sm">{toPrice(editions.length)}</p>}
+        >
+          {test ? (
+            <>
+              <TakeOutButton
+                busy={setting.pending}
+                disabled={writing.pending}
+                onClick={() => setMark(null, onClose)}
+              />
+              <Button
+                busy={writing.pending}
+                disabled={setting.pending}
+                onClick={write}
+                size="lg"
+                variant="outline"
+              >
+                {t({
+                  description: "A button. Has a test's questions written again.",
+                  message: "Write it again",
+                })}
+              </Button>
+            </>
+          ) : (
+            <EnterButton busy={writing.pending} onClick={write} size="lg">
+              {t({ description: "A button. Has a course's test written.", message: "Write it" })}
+            </EnterButton>
+          )}
+        </DrawerFooter>
       </DrawerPopup>
     </Drawer>
   );

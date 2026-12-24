@@ -54,7 +54,7 @@ function AwaySheet({
             })}
           </DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6">
+        <DrawerContent className="flex flex-col gap-6 pt-2">
           <Field>
             <FieldLabel htmlFor={`${id}-from`}>{t("From")}</FieldLabel>
             <Input
@@ -103,7 +103,6 @@ function AwaySheet({
         <DrawerFooter>
           <EnterButton
             busy={pending}
-            className="flex-1"
             disabled={!isSet}
             onClick={() =>
               change(() => sayAwayAction(company, { away: { from, until }, personId }), {

@@ -19,6 +19,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
@@ -27,7 +28,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { type SeenTraining } from "./course-draft";
-import { AddPartRow, PartMark, PickPartRow, TakeOutFooter } from "./course-part";
+import { AddPartRow, PartMark, PickPartRow, TakeOutButton } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
 export type Situations = Pick<z.output<typeof listSituations.output>, "ready" | "yours">;
@@ -109,7 +110,11 @@ function PracticeSheet({
             </PageSection>
           )}
         </DrawerContent>
-        {situation && <TakeOutFooter busy={pending} onClick={() => save(null)} />}
+        {situation && (
+          <DrawerFooter>
+            <TakeOutButton busy={pending} onClick={() => save(null)} />
+          </DrawerFooter>
+        )}
       </DrawerPopup>
     </Drawer>
   );

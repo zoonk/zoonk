@@ -85,9 +85,11 @@ export function AddCardButton({
   company,
   offer,
   page,
+  size,
 }: Pick<Paying, "company" | "offer"> & {
   /** Where they come back to, after the company's address. Its bill when left out. */
   page?: string;
+  size?: "lg";
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -106,7 +108,7 @@ export function AddCardButton({
   );
 
   return (
-    <EnterButton busy={pending} onClick={press}>
+    <EnterButton busy={pending} onClick={press} size={size}>
       {t("Add a card")}
     </EnterButton>
   );
@@ -161,7 +163,7 @@ function AskOwner({
         </form>
       </DrawerContent>
       <DrawerFooter>
-        <EnterButton busy={pending} disabled={!words.trim()} form={formId} type="submit">
+        <EnterButton busy={pending} disabled={!words.trim()} form={formId} size="lg" type="submit">
           {t("Send it to {name}", { name: owner })}
         </EnterButton>
       </DrawerFooter>
@@ -193,7 +195,7 @@ export function StartPaying({
         </DrawerHeader>
         {offer.isClosed && offer.isOwner && (
           <DrawerFooter>
-            <OpenAgainButton company={company} />
+            <OpenAgainButton company={company} size="lg" />
           </DrawerFooter>
         )}
         {!offer.isClosed && offer.isOwner && (
@@ -202,7 +204,7 @@ export function StartPaying({
               <OfferLines company={company} offer={offer} people={people} />
             </DrawerContent>
             <DrawerFooter>
-              <AddCardButton company={company} offer={offer} page={page} />
+              <AddCardButton company={company} offer={offer} page={page} size="lg" />
             </DrawerFooter>
           </>
         )}

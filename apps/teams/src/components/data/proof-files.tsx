@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { DownloadIcon, ShieldIcon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, SheetIcon, ShieldIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 export function ProofFiles({ pagesHref, tableHref }: { pagesHref: string; tableHref: string }) {
@@ -54,8 +54,14 @@ export function ProofFiles({ pagesHref, tableHref }: { pagesHref: string; tableH
       />
       <DropdownMenuContent align="end">
         {/* Links of the browser's own, so each downloads with nothing else running. */}
-        <DropdownMenuItem render={<a download href={pagesHref} />}>{pages}</DropdownMenuItem>
-        <DropdownMenuItem render={<a download href={tableHref} />}>{table}</DropdownMenuItem>
+        <DropdownMenuItem render={<a download href={pagesHref} />}>
+          <FileTextIcon aria-hidden="true" />
+          {pages}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<a download href={tableHref} />}>
+          <SheetIcon aria-hidden="true" />
+          {table}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

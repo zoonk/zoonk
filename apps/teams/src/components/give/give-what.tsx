@@ -2,6 +2,7 @@
 
 import { GivenIcon } from "@/components/given/given-icon";
 import { useLanguageName } from "@/components/given/given-title";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -11,7 +12,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -72,7 +72,7 @@ function GiveWords({ kind, onPick }: OnPick & { kind: "meeting" | "task" }) {
         }
       }}
     >
-      <DrawerContent className="flex flex-col gap-2">
+      <DrawerContent className="flex flex-col gap-2 pt-2">
         <label className="text-sm font-medium" htmlFor={id}>
           {label}
         </label>
@@ -90,9 +90,9 @@ function GiveWords({ kind, onPick }: OnPick & { kind: "meeting" | "task" }) {
         />
       </DrawerContent>
       <DrawerFooter>
-        <Button className="w-full" disabled={!words.trim()} size="lg" type="submit">
+        <EnterButton disabled={!words.trim()} size="lg" type="submit">
           {t("Continue")}
-        </Button>
+        </EnterButton>
       </DrawerFooter>
     </form>
   );
@@ -102,7 +102,7 @@ function GiveLanguage({ onPick }: OnPick) {
   const nameOf = useLanguageName();
 
   return (
-    <DrawerContent>
+    <DrawerContent className="pt-2">
       <ListGroup>
         {SUPPORTED_LOCALES.map((language) => (
           <Row
@@ -138,14 +138,14 @@ export function GiveWhat({
 
   if (!things) {
     return (
-      <DrawerContent>
+      <DrawerContent className="pt-2">
         <RowsSkeleton />
       </DrawerContent>
     );
   }
 
   return (
-    <DrawerContent className="flex flex-col gap-8">
+    <DrawerContent className="flex flex-col gap-8 pt-2">
       {things.trainings.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Courses")}</PageSectionTitle>

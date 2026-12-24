@@ -45,12 +45,14 @@ const todo = (words: string, { at, day, who = null }: Row) => ({
   words,
 });
 
+const learn = (trainingId: string, day: number) => ({ at: null, day, kind: "learn", trainingId });
+
 const LEAD = { kind: "lead" } as const;
 const BUDDY = { kind: "buddy" } as const;
 
-async function addCourse(world: TeamsWorld): Promise<string> {
+async function addCourse(world: TeamsWorld, title = "How we answer customers"): Promise<string> {
   const { id: trainingId } = await world.db.teamsTraining.create({
-    data: { state: "ready", title: "How we answer customers" },
+    data: { state: "ready", title },
   });
 
   await world.db.teamsEdition.create({
@@ -427,6 +429,39 @@ describe("somebody's first month", () => {
     });
 
     expect(veterans).toBe(0);
+  });
+
+  it("moves a course whose document changed to another day, and takes no other one like it", async () => {
+    const world = await makeTeamsWorld();
+    const [held, other] = [await addCourse(world), await addCourse(world, "Safe lifting")];
+
+    const pathId = await makeMonth(world, "First month", [learn(held, 1)]);
+
+    await world.db.teamsPoint.createMany({
+      data: [held, other].map((trainingId) => ({
+        key: trainingId,
+        state: "open" as const,
+        textHash: "changed",
+        trainingId,
+        words: "Write back the same day.",
+      })),
+    });
+
+    const { rows } = await get(world, { capability: seePath, sent: { pathId } });
+    const [row] = rows;
+
+    const change = (thing: object) => ({
+      as: "writer" as const,
+      capability: changePath,
+      sent: { change: { kind: "row", rowId: row?.id, thing }, pathId },
+    });
+
+    await expect(ask(world, change(learn(held, 3)))).resolves.toMatchObject({ status: "ready" });
+
+    await expect(ask(world, change(learn(other, 3)))).resolves.toMatchObject({
+      reason: "openPoints",
+      status: "refused",
+    });
   });
 
   it("goes on for whoever is in it once nobody new gets it", async () => {

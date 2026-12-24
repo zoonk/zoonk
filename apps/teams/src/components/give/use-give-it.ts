@@ -32,6 +32,12 @@ function useRefusals(): Record<string, string> {
         "A conversation to practice, or a course with one, can't be given until our test of it passed.",
       message: "Its practice has to pass its test first.",
     }),
+    openPoints: t({
+      description:
+        "Why a course can't be given now: its document changed, or a question about it has no answer yet.",
+      message: "Something in it has to be decided first. Open the course to see it.",
+    }),
+    unwritten: t("Some lessons aren’t ready yet."),
   };
 }
 

@@ -15,7 +15,7 @@ export function GiveLink({ path }: { path: string }) {
   const Icon = isCopied ? CheckIcon : CopyIcon;
 
   return (
-    <DrawerContent className="flex flex-col gap-4">
+    <DrawerContent className="flex flex-col gap-4 pt-2">
       <Input
         aria-label={t({ description: "A field with a link to share.", message: "Link" })}
         className="font-mono"

@@ -2,6 +2,7 @@
 
 import { useChange } from "@/components/use-change";
 import { askAboutTrainingAction } from "@/lib/actions/finish-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -12,7 +13,6 @@ import {
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -134,14 +134,14 @@ export function AskQuestion({
             />
           </DrawerContent>
           <DrawerFooter>
-            <Button
+            <EnterButton
               busy={pending}
               disabled={words.trim() === ""}
               onClick={() => asking && send(asking)}
               size="lg"
             >
               {t({ description: "A button. Sends a question.", message: "Send" })}
-            </Button>
+            </EnterButton>
           </DrawerFooter>
         </DrawerPopup>
       </Drawer>

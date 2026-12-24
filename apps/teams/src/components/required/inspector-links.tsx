@@ -4,6 +4,7 @@ import { useChange } from "@/components/use-change";
 import { makeInspectorLinkAction, stopInspectorLinkAction } from "@/lib/actions/required-actions";
 import { type ShownProof } from "@/lib/shown-proof";
 import { type listInspectorLinks } from "@zoonk/core/teams/proof/inspector";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -82,7 +83,7 @@ export function ShareProof({ company, shown }: { company: string; shown: ShownPr
               })}
             </DrawerTitle>
           </SheetHeader>
-          <DrawerContent className="flex flex-col gap-4 text-sm">
+          <DrawerContent className="flex flex-col gap-4 pt-2 text-sm">
             <p className="bg-muted rounded-lg px-3 py-2.5 font-mono text-xs break-all select-all">
               {made?.url}
             </p>
@@ -98,9 +99,9 @@ export function ShareProof({ company, shown }: { company: string; shown: ShownPr
             </p>
           </DrawerContent>
           <DrawerFooter>
-            <Button onClick={() => made && void copy(made.url)} size="lg">
+            <EnterButton onClick={() => made && void copy(made.url)} size="lg">
               {t({ description: "A button. Copies a link.", message: "Copy the link" })}
-            </Button>
+            </EnterButton>
           </DrawerFooter>
         </DrawerPopup>
       </Drawer>

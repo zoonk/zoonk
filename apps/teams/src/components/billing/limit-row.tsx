@@ -58,7 +58,7 @@ function LimitForm({
 
   return (
     <>
-      <DrawerContent className="flex flex-col gap-4 pt-1">
+      <DrawerContent className="flex flex-col gap-4 pt-2">
         <form
           id={formId}
           onSubmit={(event) => {
@@ -97,12 +97,19 @@ function LimitForm({
           <Button
             busy={pending}
             onClick={() => save(() => setLimitAction({ company, limitCents: null }), onDone)}
+            size="lg"
             variant="outline"
           >
             {t("No limit")}
           </Button>
         )}
-        <EnterButton busy={pending} disabled={!isAmount || isTooHigh} form={formId} type="submit">
+        <EnterButton
+          busy={pending}
+          disabled={!isAmount || isTooHigh}
+          form={formId}
+          size="lg"
+          type="submit"
+        >
           {t("Set limit")}
         </EnterButton>
       </DrawerFooter>

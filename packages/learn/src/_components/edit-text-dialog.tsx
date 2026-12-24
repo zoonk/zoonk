@@ -107,7 +107,7 @@ export function EditTextDialog({
               id={fieldId}
               maxLength={maxLength}
               onChange={(event) => setText(event.target.value)}
-              placeholder={placeholder}
+              placeholder={placeholder ?? (label === title ? undefined : label)}
               value={text}
             />
           </DrawerContent>

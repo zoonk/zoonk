@@ -164,6 +164,8 @@ async function readOpenWork(
 }
 
 const answerSchema = z.object({
+  /** Their own words, which the answer is to. Null for a practice they showed, which its page has. */
+  asked: z.string().nullable(),
   from: z.string().nullable(),
   id: uuidSchema(),
   kind: z.enum(["note", "practice"]),
@@ -180,19 +182,23 @@ async function readAnswersWaiting(db: OwnDb): Promise<z.output<typeof answerSche
     where: { id: { in: [...notes, ...shown].flatMap(({ toId }) => toId ?? []) } },
   });
 
-  const toAnswer = (
-    { answer, id, toId }: { answer: string | null; id: string; toId: string | null },
-    kind: "note" | "practice",
-  ) => ({
+  const toAnswer = ({
+    answer,
+    id,
+    toId,
+  }: {
+    answer: string | null;
+    id: string;
+    toId: string | null;
+  }) => ({
     from: names.find((person) => person.id === toId)?.name ?? null,
     id,
-    kind,
     words: answer ?? "",
   });
 
   return [
-    ...notes.map((note) => toAnswer(note, "note")),
-    ...shown.map((practice) => toAnswer(practice, "practice")),
+    ...notes.map((note) => ({ ...toAnswer(note), asked: note.words, kind: "note" as const })),
+    ...shown.map((practice) => ({ ...toAnswer(practice), asked: null, kind: "practice" as const })),
   ];
 }
 

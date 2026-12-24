@@ -207,7 +207,10 @@ export function DecisionBar({
               refusals: { notYours: toNotice("forbidden") },
             })
           }
-          title={t({ description: "[pass-option] Turns down what an AI asks for.", message: "No" })}
+          title={t({
+            description: "A field: what an AI is told when somebody turns down what it asked for.",
+            message: "Tell it why",
+          })}
           value=""
         />
       )}

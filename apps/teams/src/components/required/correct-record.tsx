@@ -140,7 +140,7 @@ function CorrectSheet({
               <Input
                 id={`${id}-${key}`}
                 max={type === "date" ? today : undefined}
-                maxLength={MAX_TEXT}
+                maxLength={type === "date" ? undefined : MAX_TEXT}
                 onChange={(event) => setSaid({ ...said, [key]: event.target.value })}
                 type={type}
                 value={said[key]}

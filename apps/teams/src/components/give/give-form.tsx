@@ -238,7 +238,7 @@ export function GiveForm({
 
   return (
     <>
-      <DrawerContent className="flex flex-col gap-7">
+      <DrawerContent className="flex flex-col gap-7 pt-2">
         <GiveTo
           draft={draft}
           from={from}

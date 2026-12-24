@@ -7,7 +7,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
-import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -79,17 +78,14 @@ export function PickPartRow({
   );
 }
 
-export function TakeOutFooter({
-  variant = "outline",
-  ...props
-}: Pick<React.ComponentProps<typeof Button>, "busy" | "disabled" | "onClick" | "variant">) {
+export function TakeOutButton(
+  props: Pick<React.ComponentProps<typeof Button>, "busy" | "disabled" | "onClick">,
+) {
   const t = useExtracted();
 
   return (
-    <DrawerFooter>
-      <Button {...props} className="flex-1" size="lg" variant={variant}>
-        {t({ description: "A button. Takes a part out of a course.", message: "Take it out" })}
-      </Button>
-    </DrawerFooter>
+    <Button {...props} size="lg" variant="outline">
+      {t({ description: "A button. Takes a part out of a course.", message: "Take it out" })}
+    </Button>
   );
 }

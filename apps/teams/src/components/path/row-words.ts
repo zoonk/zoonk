@@ -99,6 +99,11 @@ export function useRowWho(): (row: Pick<PathRow, "thing" | "whoName">) => string
 export function usePathRefusals(): Readonly<Record<string, string>> {
   const t = useExtracted();
 
+  const notReady = t({
+    description: "A course nobody said yes to can't be given.",
+    message: "One of its courses isn’t ready yet.",
+  });
+
   return {
     changedSince: t({
       description: "Two people changed the same page at once.",
@@ -125,18 +130,26 @@ export function usePathRefusals(): Readonly<Record<string, string>> {
       description: "A company with no plan can't give anything to its people.",
       message: "Your company needs a plan before it gives anything to a team.",
     }),
-    notReady: t({
-      description: "A course nobody said yes to can't be given.",
-      message: "One of its courses isn’t ready yet.",
+    notReady,
+    notTested: t({
+      description:
+        "Why a new person's first month can't be given: our test of one of its conversations to practice hasn't passed yet.",
+      message: "One of its practices isn’t ready yet.",
     }),
     nothingPicked: t({
       description:
         "Somebody gives a first month whose courses nobody picked, with nothing else in it.",
       message: "Pick a course or add something first.",
     }),
+    openPoints: t({
+      description:
+        "Why a new person's first month can't be given: the document of one of its courses changed, or a question about it has no answer yet.",
+      message: "Something in one of its courses has to be decided first.",
+    }),
     tooMany: t({
       description: "Somebody adds too many things to a first month.",
       message: "That’s a lot for one month. Take something out first.",
     }),
+    unwritten: notReady,
   };
 }

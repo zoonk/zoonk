@@ -12,12 +12,18 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { FileSignatureIcon, FileTextIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenTraining } from "./course-draft";
-import { PickPartRow, TakeOutFooter } from "./course-part";
+import { PickPartRow, TakeOutButton } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
 /** Only documents that were read whole can be signed. */
@@ -101,7 +107,11 @@ function SigningSheet({
             !policy && <p>{t("Add the document in Documents first.")}</p>
           )}
         </DrawerContent>
-        {policy && <TakeOutFooter busy={pending} onClick={() => save(null)} />}
+        {policy && (
+          <DrawerFooter>
+            <TakeOutButton busy={pending} onClick={() => save(null)} />
+          </DrawerFooter>
+        )}
       </DrawerPopup>
     </Drawer>
   );

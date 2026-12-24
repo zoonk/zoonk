@@ -94,7 +94,7 @@ export function LanguageSheet({ company, onClose }: { company: MyCompany; onClos
             })}
           </DrawerTitle>
         </SheetHeader>
-        <DrawerContent>
+        <DrawerContent className="pt-2">
           <Languages company={company} />
         </DrawerContent>
       </DrawerPopup>

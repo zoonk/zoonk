@@ -90,7 +90,7 @@ function ForPerson({
 
   return (
     <>
-      <DrawerContent className="flex flex-col gap-6">
+      <DrawerContent className="flex flex-col gap-6 pt-2">
         <div className="flex items-center gap-3 text-sm font-medium">
           <PersonAvatar person={person} size="default" />
           {person.name}
@@ -120,7 +120,6 @@ function ForPerson({
         )}
         <EnterButton
           busy={pending}
-          className="flex-1"
           onClick={() => give({ day, kind: "person", personId: person.id })}
           size="lg"
         >
@@ -144,7 +143,7 @@ function ForGroup({
 
   return (
     <>
-      <DrawerContent>
+      <DrawerContent className="pt-2">
         <p>
           {t({
             description:
@@ -157,7 +156,6 @@ function ForGroup({
       <DrawerFooter>
         <EnterButton
           busy={pending}
-          className="flex-1"
           onClick={() => give({ groupIds: [group.id], kind: "groups" })}
           size="lg"
         >
@@ -185,7 +183,7 @@ function ForWhoeverJoins({
 
   return (
     <>
-      <DrawerContent className="flex flex-col gap-6">
+      <DrawerContent className="flex flex-col gap-6 pt-2">
         <GiveWho
           draft={who}
           from={{}}
@@ -216,7 +214,6 @@ function ForWhoeverJoins({
       <DrawerFooter>
         <EnterButton
           busy={pending}
-          className="flex-1"
           disabled={!who.everyone && who.groupIds.length === 0}
           onClick={() =>
             give(

@@ -48,7 +48,6 @@ export function GiveFooter({
       )}
       <EnterButton
         busy={pending}
-        className="flex-1"
         disabled={!canGive || (people === 0 && !whoeverJoins)}
         onClick={onGive}
         size="lg"

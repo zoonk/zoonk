@@ -97,7 +97,7 @@ function BuddySheet({
             })}
           </DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6">
+        <DrawerContent className="flex flex-col gap-6 pt-2">
           <ListRowButton onClick={onAnother}>
             <ListRowLeading>
               <PersonAvatar person={picked} />
@@ -134,12 +134,7 @@ function BuddySheet({
               })}
             </Button>
           )}
-          <EnterButton
-            busy={pending}
-            className="flex-1"
-            onClick={() => save({ id: picked.id, until })}
-            size="lg"
-          >
+          <EnterButton busy={pending} onClick={() => save({ id: picked.id, until })} size="lg">
             {t("Save")}
           </EnterButton>
         </DrawerFooter>

@@ -94,6 +94,7 @@ msgstr "Was sich geändert hat"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/library/[chapter]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/learn/[given]/page.tsx
+#: src/components/path/row-fields.tsx
 msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Kurs"
@@ -2985,6 +2986,7 @@ msgid "Open every lesson first."
 msgstr "Öffne zuerst alle Lektionen."
 
 #: src/components/courses/use-refusals.ts
+#: src/components/give/use-give-it.ts
 msgctxt "DzVome"
 msgid "Some lessons aren’t ready yet."
 msgstr "Einige Lektionen sind noch nicht fertig."
@@ -3463,6 +3465,12 @@ msgstr "Das muss erst noch genehmigt werden."
 msgctxt "718KKz"
 msgid "Its practice has to pass its test first."
 msgstr "Die Übung darin muss erst unseren Test bestehen."
+
+#. Why a course can't be given now: its document changed, or a question about it has no answer yet.
+#: src/components/give/use-give-it.ts
+msgctxt "Ny-eZQ"
+msgid "Something in it has to be decided first. Open the course to see it."
+msgstr "In diesem Kurs ist noch etwas zu entscheiden. Öffne ihn, um es zu sehen."
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -5717,11 +5725,23 @@ msgctxt "UanWng"
 msgid "A question for their lead"
 msgstr "Eine Frage an die Teamleitung"
 
+#. [one-practice] Label over a conversation to practice, to pick.
+#: src/components/path/row-fields.tsx
+msgctxt "onePractice"
+msgid "Practice"
+msgstr "Übung"
+
 #. Label over who says something a new person did is done.
 #: src/components/path/row-fields.tsx
 msgctxt "a3sATu"
 msgid "Who checks it"
 msgstr "Wer prüft es"
+
+#. Label over who writes to a new person before their first day at work.
+#: src/components/path/row-fields.tsx
+msgctxt "Z-W57S"
+msgid "Who writes to them"
+msgstr "Wer schreibt"
 
 #. Label over who answers a question about a new person at work.
 #: src/components/path/row-fields.tsx
@@ -5850,6 +5870,12 @@ msgctxt "SsAHyz"
 msgid "{name} checks"
 msgstr "{name} prüft"
 
+#. A course nobody said yes to can't be given.
+#: src/components/path/row-words.ts
+msgctxt "QA14d1"
+msgid "One of its courses isn’t ready yet."
+msgstr "Einer der Kurse ist noch nicht fertig."
+
 #. Two people changed the same page at once.
 #: src/components/path/row-words.ts
 msgctxt "nnV5aZ"
@@ -5879,17 +5905,23 @@ msgctxt "HUb8oQ"
 msgid "You have one with that name."
 msgstr "Du hast schon einen Eintrag mit diesem Namen."
 
-#. A course nobody said yes to can't be given.
+#. Why a new person's first month can't be given: our test of one of its conversations to practice hasn't passed yet.
 #: src/components/path/row-words.ts
-msgctxt "QA14d1"
-msgid "One of its courses isn’t ready yet."
-msgstr "Einer der Kurse ist noch nicht fertig."
+msgctxt "DMB9R4"
+msgid "One of its practices isn’t ready yet."
+msgstr "Eine der Übungen ist noch nicht fertig."
 
 #. Somebody gives a first month whose courses nobody picked, with nothing else in it.
 #: src/components/path/row-words.ts
 msgctxt "awgaZz"
 msgid "Pick a course or add something first."
 msgstr "Wähle zuerst einen Kurs aus oder füge etwas hinzu."
+
+#. Why a new person's first month can't be given: the document of one of its courses changed, or a question about it has no answer yet.
+#: src/components/path/row-words.ts
+msgctxt "fvIn6o"
+msgid "Something in one of its courses has to be decided first."
+msgstr "In einem der Kurse ist noch etwas zu entscheiden."
 
 #. Somebody adds too many things to a first month.
 #: src/components/path/row-words.ts

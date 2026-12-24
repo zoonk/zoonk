@@ -6,6 +6,7 @@ import { useChange } from "@/components/use-change";
 import { tickDutyAction } from "@/lib/actions/required-actions";
 import { readWords } from "@/lib/laws";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -137,24 +138,23 @@ function SheetTick({
 
   return (
     <DrawerFooter>
-      <Button
-        busy={pending}
-        onClick={() => press(onClose)}
-        size="lg"
-        variant={given.done ? "outline" : "default"}
-      >
-        {given.done
-          ? t({
-              description:
-                "A button. Takes a check off something on a list: it isn't done after all.",
-              message: "Not done yet",
-            })
-          : t({
-              description: "[completion-status] Somebody did this.",
-              id: "studyItemDone",
-              message: "Done",
-            })}
-      </Button>
+      {given.done ? (
+        <Button busy={pending} onClick={() => press(onClose)} size="lg" variant="outline">
+          {t({
+            description:
+              "A button. Takes a check off something on a list: it isn't done after all.",
+            message: "Not done yet",
+          })}
+        </Button>
+      ) : (
+        <EnterButton busy={pending} onClick={() => press(onClose)} size="lg">
+          {t({
+            description: "[completion-status] Somebody did this.",
+            id: "studyItemDone",
+            message: "Done",
+          })}
+        </EnterButton>
+      )}
     </DrawerFooter>
   );
 }
