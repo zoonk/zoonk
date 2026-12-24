@@ -231,18 +231,22 @@ private fun Conversation(
             onContinue = exits::close,
             onClose = exits::close,
             nextTask =
-                examTask?.nextTask?.let { next ->
-                    {
-                        exits.close()
-                        exits.open(
-                            if (fromExam && goalId != null) {
-                                AppRoute.Call("examSpeaking", goalId.toString(), task = next, from = FROM_EXAM)
-                            } else {
-                                AppRoute.Speaking(task = next)
-                            },
-                        )
-                    }
-                },
+                // A mock's task goes back to its mock.
+                examTask
+                    ?.takeIf { it.sectionId == null }
+                    ?.nextTask
+                    ?.let { next ->
+                        {
+                            exits.close()
+                            exits.open(
+                                if (fromExam && goalId != null) {
+                                    AppRoute.Call("examSpeaking", goalId.toString(), task = next, from = FROM_EXAM)
+                                } else {
+                                    AppRoute.Speaking(task = next)
+                                },
+                            )
+                        }
+                    },
         )
 
     if (result != null) {

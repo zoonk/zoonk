@@ -2,8 +2,12 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,6 +46,18 @@ class ExamTaskTest {
         compose.waitForIdle()
 
         assertEquals(0, harness.closed)
+        assertEquals(emptyList<AppRoute>(), harness.opened)
+    }
+
+    @Test
+    fun aTaskOfAnEndedMockContinuesBackToItInsteadOfToThePapersNextTask() {
+        val stored = examConversation(harness.id, NO_ESTIMATE)
+        harness.api.stored = stored.copy(examTask = stored.examTask?.copy(sectionId = MOCK))
+        show()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, harness.closed)
         assertEquals(emptyList<AppRoute>(), harness.opened)
     }
 }

@@ -38,11 +38,7 @@ export type ConversationActions = LiveCallActions & {
   ) => Promise<ConversationCompletion>;
 };
 
-export type ConversationHrefs = {
-  exit: string;
-  next: string;
-  nextTask?: (task: string) => string;
-};
+export type ConversationHrefs = { exit: string; next: string; nextTask?: (task: string) => string };
 
 type RunStart = "call" | "intro";
 

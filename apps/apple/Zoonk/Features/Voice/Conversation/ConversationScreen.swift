@@ -216,7 +216,7 @@ private struct ConversationLoad: View {
           .taskTitle(ConversationTitle(conversation: value).text)
       } else if value.result != nil {
         ConversationResultView(conversation: value, day: day, openNextTask: openNextTask)
-        .taskTitle(ConversationTitle(conversation: value).text)
+          .taskTitle(ConversationTitle(conversation: value).text)
       } else {
         LiveCallRun(
           conversation: value, isInCall: $isInCall, intent: $intent,
