@@ -13,5 +13,8 @@ export function isPrivateSite({
   return claimed && state !== LIVE;
 }
 
+/** The same, as a condition on `BrandSite`. */
+export const IS_PRIVATE = { claimedAt: { not: null }, state: { not: LIVE } };
+
 /** The opposite, as a condition on `BrandSite` for a read that also finds pages nobody claimed. */
 export const NOT_PRIVATE = { OR: [{ claimedAt: null }, { state: LIVE }] };

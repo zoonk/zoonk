@@ -94,9 +94,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
 
   // Once its websites count as nobody's, so no proof leaves with them.
-  if (state !== "ready") {
-    await putSetupAway(tx, move);
-  }
+  const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
 
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
@@ -106,7 +104,13 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await putAgreementsAway(tx, { hiddenId, organizationId });
   const tags = await moveTeamContent(tx, { ...move, hides: true });
 
-  return { domain, emails: team.map(({ user }) => user.email), hiddenId, planEnded, tags };
+  return {
+    domain,
+    emails: team.map(({ user }) => user.email),
+    hiddenId,
+    planEnded,
+    tags: [...setupTags, ...tags],
+  };
 }
 
 type Kept = { hiddenId: string; organizationId: string };
@@ -161,8 +165,11 @@ export async function returnToTeam(
 ): Promise<string[]> {
   await tx.brandHandover.update({ data: { undoneAt: new Date() }, where: { hiddenId } });
   await bringAgreementsBack(tx, { hiddenId, organizationId });
-  await bringSetupBack(tx, { from: hiddenId, to: organizationId });
-  return moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
+  const setupTags = await bringSetupBack(tx, { from: hiddenId, to: organizationId });
+
+  const tags = await moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
+
+  return [...setupTags, ...tags];
 }
 
 /** Deletes for good what a hidden company still keeps. Its bills stay. */

@@ -1,9 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 
 type Move = { from: string; to: string };
 
-async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<void> {
+/** Returns the cache tags of what it moved, to expire once the transaction is saved. */
+async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
   const data = { organizationId: to };
   await tx.brandDocument.updateMany({ data, where: { isMain: false, organizationId: from } });
   await tx.academyShelf.updateMany({ data, where: { organizationId: from } });
@@ -16,6 +18,32 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
     FROM academy_courses listed
     WHERE listed.course_id = course.id AND course.organization_id = ${from}::uuid
   `;
+
+  // Whoever runs the page next would read, list and ask them.
+  const ofCourse = { homeCourse: { academyCourse: { isNot: null }, organizationId: to } };
+  const lessonsOf = { homeChapter: ofCourse, organizationId: from };
+
+  await tx.item.updateMany({
+    data,
+    where: { organizationId: from, skill: { lessons: { some: { lesson: lessonsOf } } } },
+  });
+
+  const lessons = await tx.lesson.updateManyAndReturn({
+    data,
+    select: { id: true },
+    where: lessonsOf,
+  });
+
+  const chapters = await tx.chapter.updateManyAndReturn({
+    data,
+    select: { id: true },
+    where: { ...ofCourse, organizationId: from },
+  });
+
+  return [
+    ...chapters.map(({ id }) => getLibraryChapterCacheTag(id)),
+    ...lessons.map(({ id }) => getLibraryLessonCacheTag(id)),
+  ];
 }
 
 /**
@@ -23,8 +51,8 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
  * there: what it gave us goes with it, files, other websites and the courses written from them. The
  * next team starts from what the website itself says.
  */
-export async function putSetupAway(tx: TransactionClient, { from, to }: Move): Promise<void> {
-  await moveMaterial(tx, { from, to });
+export async function putSetupAway(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
+  const tags = await moveMaterial(tx, { from, to });
 
   await tx.brandProblem.updateMany({
     data: { ticketCount: 0, typedCount: 0 },
@@ -37,13 +65,15 @@ export async function putSetupAway(tx: TransactionClient, { from, to }: Move): P
     data: { state: "found" },
     where: { organizationId: from, state: "draft" },
   });
+
+  return tags;
 }
 
 /**
  * When staff undo that, its academy is there to look over again. What customers ask isn't kept. A page
  * the other team took live stays live, so these courses wait, hidden, for their own team to show them.
  */
-export async function bringSetupBack(tx: TransactionClient, { from, to }: Move): Promise<void> {
+export async function bringSetupBack(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
   const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId: to } });
   const mine = { course: { organizationId: from } };
   const courses = await tx.academyCourse.count({ where: mine });
@@ -55,11 +85,13 @@ export async function bringSetupBack(tx: TransactionClient, { from, to }: Move):
     });
   }
 
-  await moveMaterial(tx, { from, to });
+  const tags = await moveMaterial(tx, { from, to });
 
   if (state === "found" && courses > 0) {
     await tx.brandSite.update({ data: { state: "draft" }, where: { organizationId: to } });
   }
+
+  return tags;
 }
 
 /**
@@ -84,6 +116,7 @@ export async function deleteSetup(
   await tx.lesson.deleteMany({ where: { homeChapter: { homeCourse: courses } } });
   await tx.chapter.deleteMany({ where: { homeCourse: courses } });
   await tx.course.deleteMany({ where: courses });
+  await tx.item.deleteMany({ where: { organizationId } });
   await tx.academyShelf.deleteMany({ where: { organizationId } });
   await tx.brandDocument.deleteMany({ where: { organizationId } });
 

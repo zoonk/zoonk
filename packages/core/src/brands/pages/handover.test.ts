@@ -15,6 +15,7 @@ import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { searchCatalog } from "../../catalog/search-catalog";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { getAcademy } from "../academy/get-academy";
 import { chargeHold } from "../billing/charges";
@@ -463,6 +464,10 @@ describe("a page given to someone else", () => {
 
     const organizationId = organization.id;
     const course = await academyCourseFixture({ organizationId, productId: product.id });
+    const { chapter, lessons } = await companyCourseFixture({ lessons: 1, organizationId });
+    const [written] = lessons;
+
+    await prisma.chapter.update({ data: { homeCourseId: course.id }, where: { id: chapter.id } });
 
     const [file] = await Promise.all([
       prisma.brandDocument.create({
@@ -480,7 +485,9 @@ describe("a page given to someone else", () => {
     ]);
 
     const read = async () => {
-      const [site, documents, courses, asked, writes] = await Promise.all([
+      const [lesson, question, site, documents, courses, asked, writes] = await Promise.all([
+        prisma.lesson.count({ where: { id: written?.lesson.id, organizationId } }),
+        prisma.item.count({ where: { id: written?.item.id, organizationId } }),
         prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
         prisma.brandDocument.findMany({ where: { organizationId } }),
         prisma.academyCourse.findMany({ where: { course: { organizationId } } }),
@@ -492,6 +499,8 @@ describe("a page given to someone else", () => {
         asked,
         courses: courses.map(({ courseId }) => courseId),
         files: documents.map(({ id }) => id),
+        lesson,
+        question,
         state: site.state,
         writes,
       };
@@ -503,15 +512,25 @@ describe("a page given to someone else", () => {
       asked: 0,
       courses: [],
       files: [],
+      lesson: 0,
+      question: 0,
       state: "found",
       writes: 0,
     });
+
+    await signInAs(winner);
+
+    await expect(
+      getPlayableLibraryLesson({ lessonId: written?.lesson.id ?? "" }),
+    ).resolves.toBeNull();
 
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
 
     await expect(read()).resolves.toMatchObject({
       courses: [course.id],
       files: [file.id],
+      lesson: 1,
+      question: 1,
       state: "draft",
     });
 
