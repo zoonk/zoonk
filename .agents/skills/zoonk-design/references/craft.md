@@ -47,7 +47,7 @@ Trailing things end on the column's end edge: a header's detail, a row's value o
 
 ### E4. One axis for marks, one edge for labels
 
-In a list, a menu or the sidebar, every leading mark (icon, avatar, dot, goal mark, logo) is centered on one vertical line and every label starts on one edge, the rows without a mark included ([E1](#e1-one-start-edge-per-column)).
+In a list, a menu or the sidebar, every leading mark (icon, avatar, dot, goal mark, logo) is centered on one vertical line and every label starts on one edge, the rows without a mark included ([E1](#e1-one-start-edge-per-column)). A person among icons is 24px and the icons take a box as wide, which `ListGroup` does by itself.
 
 - **Check.** Marks' horizontal centers within 1px of each other; labels' ink lefts within 1px (`mark-axis`, `label-start`).
 - **Usual break.** Marks of three sizes each given the same gap, so their labels start in three places.
@@ -412,6 +412,12 @@ A row, card, tab or button for a paid feature looks like its free neighbors: no 
 
 - **Check.** No row, chip or card says a feature is paid, and one gate shows (`zoonk/no-plus-badge`, `R4 one subscription gate`; `pnpm verify:catalog` fails the web's words). Whether a gate shows before the learner asked for the feature is the reader's to judge.
 - **Usual break.** A badge on the row and a notice on the page it opens. A card that announces the limit above a button that will show the gate anyway.
+
+### A choice and a list
+
+- A few choices as chips are `ChoiceChip` when several can be picked and `RadioChips` when one can (`@zoonk/learn/_components/choice-chips`). The same content seen another way is a tab (`PageTabs`).
+- `ListGroup` and its rows decide a person's size, a row's height, its value's face and its chevron: a row passes its value last and draws no `RowChevron` (`zoonk/row-draws-chevron`). Where a section shows part of a page, `PageSectionLink` opens the rest.
+- What stands in a bottom bar takes no `size`: the bar gives it its height, its label's size and its width (`zoonk/bar-decides-size`).
 
 ## The craft read
 
