@@ -135,6 +135,7 @@ export const seeSituationPage = defineTeamsRead({
     isOpen: z.boolean(),
     /** Only a tested page can be given: another one has to play itself again. */
     isTested: z.boolean(),
+    language: z.string(),
     page: practicePageSchema,
     test: practiceTestSchema.nullable(),
     today: z.date(),
@@ -147,7 +148,7 @@ export const seeSituationPage = defineTeamsRead({
       return notThere();
     }
 
-    const { channels, id, isOpen } = situation;
+    const { channels, id, isOpen, language } = situation;
     const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
     const page = practicePageSchema.parse(situation.page);
 
@@ -157,6 +158,7 @@ export const seeSituationPage = defineTeamsRead({
       id,
       isOpen,
       isTested: hasPassed({ ...situation, page }),
+      language,
       page,
       test: readTest({ ...situation, page }),
       today: getDateInTimeZone({ date: now, timeZone }),

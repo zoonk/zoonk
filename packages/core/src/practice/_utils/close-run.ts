@@ -16,7 +16,8 @@ export type InPractice = { db: OwnDb; now: Date; organizationId: string; tx: Tra
 
 /**
  * Ends a run once, however it ends, and tells the work it was given with that it was practiced. That's the one
- * thing the company hears. Somebody who said they were in danger never has to do it again.
+ * thing the company hears. Somebody who said they were in danger never has to do it again, and a try by whoever
+ * writes the situation never counts.
  */
 export async function closeRun({
   db,
@@ -34,16 +35,17 @@ export async function closeRun({
   const { run } = open;
 
   const counts =
-    ending === "danger" ||
-    ending === "theyLeft" ||
-    (run.channel === "colleague" && ending === "personLeft") ||
-    countsAsPracticed(lastState(playRun(open)));
+    !open.page.tryOf &&
+    (ending === "danger" ||
+      ending === "theyLeft" ||
+      (run.channel === "colleague" && ending === "personLeft") ||
+      countsAsPracticed(lastState(playRun(open))));
 
   const { count } = await db.practiceRun.updateMany({
     data: {
       endedAt: now,
       ending,
-      result: runResultSchema.parse({ ...open.result, ...result, counts }),
+      result: runResultSchema.parse({ ...open.result, ...result, counts, partner: null }),
     },
     where: { endedAt: null, id: run.id },
   });

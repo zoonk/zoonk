@@ -7,9 +7,11 @@ import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
 import { goBackInPractice } from "./go-back";
+import { joinColleague, seeColleagueInvite } from "./join-colleague";
 import { listMyPractices, seeSituation } from "./list-practices";
 import { claimOwnSituation, fillOwnSituation } from "./own-situation";
 import { seeColleaguePart } from "./play-colleague";
+import { seePracticeHint } from "./practice-hint";
 import { claimPracticeReview, savePracticeReview } from "./review-run";
 import { seePractice } from "./see-practice";
 import { readPracticeForModel } from "./see-run";
@@ -26,6 +28,7 @@ import {
 } from "./situations";
 import { startPractice } from "./start-practice";
 import { askSituationTest } from "./test-situation";
+import { openTry } from "./try-situation";
 
 export const PRACTICE_CAPABILITIES: readonly TeamsCapability[] = [
   addReadySituation,
@@ -51,13 +54,17 @@ export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
   endPractice,
   fillOwnSituation,
   goBackInPractice,
+  joinColleague,
   listMyPractices,
   listMyShown,
+  openTry,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  seeColleagueInvite,
   seeColleaguePart,
   seePractice,
+  seePracticeHint,
   seeSituation,
   seeWhatToShow,
   seeWhoToShow,
