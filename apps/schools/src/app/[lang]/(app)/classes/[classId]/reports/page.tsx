@@ -53,9 +53,14 @@ async function Reports({ params, searchParams }: Props) {
       key={`${subject.id}:${reports.termKey}`}
       reports={reports}
       title={
-        seen.subjects.length > 1
-          ? `${name(reports.subjectName)} · ${name(reports.termName)}`
-          : name(reports.termName)
+        seen.subjects.length > 1 ? (
+          <>
+            {name(reports.subjectName)}{" "}
+            <span className="text-muted-foreground inline-block">{name(reports.termName)}</span>
+          </>
+        ) : (
+          name(reports.termName)
+        )
       }
     />
   );

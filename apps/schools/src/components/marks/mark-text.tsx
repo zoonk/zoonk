@@ -3,6 +3,7 @@
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { isMarked, showMark, toNumber } from "@zoonk/core/schools/places/scale-values";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { cn } from "@zoonk/ui/lib/utils";
 
 const NOTHING = "–";
 
@@ -26,7 +27,16 @@ export function useMarkText(): (scale: Scale | null, value: number | string | nu
 }
 
 /** A result, with the letter that stands for its number where the place has them. */
-export function ResultText({ scale, value }: { scale: Scale | null; value: number | null }) {
+export function ResultText({
+  isInColumn = true,
+  scale,
+  value,
+}: {
+  /** Under others like it, where every letter starts at the same place. */
+  isInColumn?: boolean;
+  scale: Scale | null;
+  value: number | null;
+}) {
   const locale = useAppLocale();
 
   if (!isMarked(scale) || value === null) {
@@ -42,7 +52,7 @@ export function ResultText({ scale, value }: { scale: Scale | null; value: numbe
   return (
     <span className="inline-flex items-baseline gap-2.5">
       <span className="text-muted-foreground font-mono">{number}</span>
-      <span className="w-6 text-start font-semibold">{label}</span>
+      <span className={cn("font-semibold", isInColumn && "w-6 text-start")}>{label}</span>
     </span>
   );
 }

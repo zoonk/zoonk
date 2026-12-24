@@ -57,7 +57,7 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     );
 
     showErrorToast(t("Not saved yet. What you typed is still here."), {
-      label: t({ description: "[button] Sends what wasn't saved again.", message: "Try again" }),
+      label: t({ description: "Sends what wasn't saved again.", message: "Try again" }),
       onClick: () => void send(),
     });
   };

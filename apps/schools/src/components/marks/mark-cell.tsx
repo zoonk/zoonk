@@ -41,7 +41,11 @@ function useStateWords(): (cell: Cell) => string | null {
       given: null,
       missing: isAsked
         ? t({ description: "[state] The student was asked to hand it in.", message: "Asked for" })
-        : t({ description: "[state] A mark a student still owes.", message: "Missing" }),
+        : t({
+            description: "[state] A mark a student still owes.",
+            id: "markMissing",
+            message: "Missing",
+          }),
       notOwed: null,
       notYet: null,
       toCheck: t({

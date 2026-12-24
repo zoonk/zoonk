@@ -46,9 +46,7 @@ function ColumnFields({
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={ids.title}>
-          {t({ description: "[label] What a column of marks is called.", message: "Name" })}
-        </FieldLabel>
+        <FieldLabel htmlFor={ids.title}>{t("Name")}</FieldLabel>
         <Input
           autoComplete="off"
           id={ids.title}

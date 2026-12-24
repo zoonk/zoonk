@@ -37,7 +37,7 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
       description: "[history] What a teacher wrote for a student's report.",
       message: "Report comment",
     }),
-    saveMarks: t({ description: "[history] A student's mark.", message: "Grade" }),
+    saveMarks: t("Grades changed"),
     shareTerm: t({
       description: "[history] A class's results were shared with students and families.",
       message: "Results shared",

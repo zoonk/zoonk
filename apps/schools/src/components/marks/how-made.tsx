@@ -87,7 +87,7 @@ export function HowMade({
           </ListRowTitle>
         </ListRowContent>
         <ListRowTrailing className="text-foreground text-base">
-          <ResultText scale={scale} value={value} />
+          <ResultText isInColumn={false} scale={scale} value={value} />
         </ListRowTrailing>
       </ListRow>
     </ListGroup>

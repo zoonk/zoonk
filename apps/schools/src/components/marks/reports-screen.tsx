@@ -24,6 +24,7 @@ function ReportBar({
   canDraft,
   exit,
   isAsking,
+  isDraft,
   isKept,
   isSaving,
   isWriting,
@@ -36,6 +37,7 @@ function ReportBar({
   /** Where Done goes, once every student has their words. */
   exit: ReturnType<typeof getGradesPath> | null;
   isAsking: boolean;
+  isDraft: boolean;
   isKept: boolean;
   isSaving: boolean;
   isWriting: boolean;
@@ -45,6 +47,18 @@ function ReportBar({
   text: string;
 }) {
   const t = useExtracted();
+
+  // Their own words need no approval, only a draft does.
+  const ownLabel = isDraft
+    ? t({
+        description: "[button] A teacher keeps what AI drafted about a student.",
+        message: "Looks right",
+      })
+    : t("Save");
+
+  const keepLabel = isKept
+    ? t({ description: "[button] Goes to the next student.", id: "nextStudent", message: "Next" })
+    : ownLabel;
 
   if (canDraft && text === "" && !isWriting) {
     return (
@@ -76,12 +90,7 @@ function ReportBar({
           </EnterLink>
         ) : (
           <EnterButton busy={isSaving} disabled={isWriting || text === ""} onClick={onKeep}>
-            {isKept
-              ? t({ description: "[button] Goes to the next student.", message: "Next" })
-              : t({
-                  description: "[button] A teacher keeps what's written about a student.",
-                  message: "Looks right",
-                })}
+            {keepLabel}
           </EnterButton>
         )}
       </BottomBarActions>
@@ -93,7 +102,13 @@ function ReportBar({
  * What a teacher says of each student in a term's report, one at a time, beside what the record says. A draft
  * is only a draft: it's on no report until somebody read it, and there's no way to keep them all at once.
  */
-export function ReportsScreen({ reports, title }: { reports: ClassReports; title: string }) {
+export function ReportsScreen({
+  reports,
+  title,
+}: {
+  reports: ClassReports;
+  title: React.ReactNode;
+}) {
   const t = useExtracted();
   const { canDraft, classId, className, classSubjectId, mayWrite, students, termKey } = reports;
   const { ask, drafts, isAsking, keep } = useDrafts(reports);
@@ -172,6 +187,7 @@ export function ReportsScreen({ reports, title }: { reports: ClassReports; title
             canDraft={canDraft}
             exit={isEveryoneDone && isKept ? back.href : null}
             isAsking={isAsking}
+            isDraft={draft?.state === "draft"}
             isKept={isKept}
             isSaving={pending}
             isWriting={isWriting}
@@ -223,6 +239,7 @@ export function ReportsScreen({ reports, title }: { reports: ClassReports; title
             key={enrollmentId}
             maxLength={MAX_COMMENT}
             onChange={(event) => type(enrollmentId, event.target.value)}
+            placeholder={mayWrite ? t("Comment") : undefined}
             readOnly={!mayWrite}
             value={text}
           />

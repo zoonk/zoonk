@@ -83,7 +83,7 @@ function SharingBar({
   const reportsPath = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
 
   const reportsLabel = t({
-    description: "[button] Opens the comments a teacher writes.",
+    description: "Opens the comments a teacher writes.",
     message: "Comments",
   });
 
@@ -228,7 +228,7 @@ export function GradesBar({
       className={buttonVariants({ size: "xl", variant: "outline" })}
       href={getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key })}
     >
-      {t({ description: "[button] Opens the comments a teacher writes.", message: "Comments" })}
+      {t({ description: "Opens the comments a teacher writes.", message: "Comments" })}
     </LearnLink>
   );
 
@@ -243,7 +243,7 @@ export function GradesBar({
     return (
       <BottomBar>
         <EnterLink href={getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key })}>
-          {t({ description: "[button] Opens the comments a teacher writes.", message: "Comments" })}
+          {t({ description: "Opens the comments a teacher writes.", message: "Comments" })}
         </EnterLink>
       </BottomBar>
     );

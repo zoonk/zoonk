@@ -98,9 +98,8 @@ export function TeachersSaw({ languages, student }: { languages: string[]; stude
     const subject = readName({ language: locale, languages, name });
     const text = words ?? moved;
 
-    return text
-      ? [{ from: [teacher, subject].filter(Boolean).join(" · "), id, teacher, text }]
-      : [];
+    // The bars above already say how a subject nobody teaches yet went.
+    return text && teacher ? [{ from: `${teacher} · ${subject}`, id, teacher, text }] : [];
   });
 
   if (seen.length === 0) {
@@ -115,7 +114,7 @@ export function TeachersSaw({ languages, student }: { languages: string[]; stude
           <ListRow key={id}>
             <ListRowLeading>
               <Face
-                initials={(teacher ?? "")
+                initials={teacher
                   .split(/\s+/u)
                   .flatMap((word) => word.at(0) ?? [])
                   .slice(0, 2)

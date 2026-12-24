@@ -49,6 +49,7 @@ const councilSchema = z.object({
   mayDecide: z.boolean(),
   people: z.array(z.string()),
   place: z.string(),
+  schoolId: z.string(),
   schoolName: z.string(),
   students: z.array(
     z.object({
@@ -179,6 +180,7 @@ export const seeCouncil = defineSchoolRead({
       mayDecide: year.state !== "closed" && may("see", "results"),
       people: teachers.people,
       place: rules.place,
+      schoolId: school.id,
       schoolName: school.name,
       students: open.map(({ attendance, result, saved, student }) => ({
         attendance: attendance && getAttendanceShare(attendance),

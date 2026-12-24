@@ -50,6 +50,7 @@ export function GradeSheet({
   const picker = (
     <NativeSelect
       aria-label={words.term}
+      className="min-w-max"
       onChange={({ target: { value } }) => {
         setTermKey(value);
         rememberTerm(value);
