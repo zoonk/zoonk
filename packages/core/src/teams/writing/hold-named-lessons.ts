@@ -4,20 +4,27 @@ import { getLessonGenerationStates } from "../../library/generation/lesson-gener
 import { type HeldLesson, type WritingPayer } from "../jobs";
 import { type NotHeld, holdLessons } from "./hold-writing";
 
-type Named = { courseId: string; payer: WritingPayer; requestId: string };
+type Named = {
+  /** New versions that wait beside the course's own lessons. */
+  beside?: readonly string[];
+  courseId: string;
+  payer: WritingPayer;
+  requestId: string;
+};
 
-async function listUnwritten(courseId: string): Promise<string[]> {
+async function listUnwritten({
+  beside = [],
+  courseId,
+}: Pick<Named, "beside" | "courseId">): Promise<string[]> {
   const placed = await prisma.chapterLesson.findMany({
     orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
     select: { lessonId: true },
     where: { chapter: { homeCourseId: courseId } },
   });
 
-  const states = await getLessonGenerationStates(placed.map(({ lessonId }) => lessonId));
-
-  return placed.flatMap(({ lessonId }) =>
-    states.get(lessonId)?.status === "notStarted" ? [lessonId] : [],
-  );
+  const lessonIds = [...placed.map(({ lessonId }) => lessonId), ...beside];
+  const states = await getLessonGenerationStates(lessonIds);
+  return lessonIds.filter((id) => states.get(id)?.status === "notStarted");
 }
 
 /**
@@ -25,11 +32,12 @@ async function listUnwritten(courseId: string): Promise<string[]> {
  * a limit with room for three of five writes three. `waiting` ones ask again, and get the same hold.
  */
 export async function holdNamedLessons({
+  beside,
   courseId,
   payer,
   requestId,
 }: Named): Promise<{ held: HeldLesson[]; waiting: string[] }> {
-  const lessonIds = await listUnwritten(courseId);
+  const lessonIds = await listUnwritten({ beside, courseId });
   const now = new Date();
 
   const asked = await lessonIds.reduce<

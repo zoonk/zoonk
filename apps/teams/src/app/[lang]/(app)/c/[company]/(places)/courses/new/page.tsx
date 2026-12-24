@@ -1,0 +1,59 @@
+import { NewCourse } from "@/components/courses/new-course";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getDocuments, getWritingCost } from "@/lib/my-trainings";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/courses/new">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("New course") };
+}
+
+async function Start({ params }: Pick<Props, "params">) {
+  const { company } = await params;
+
+  const [cost, documents] = await Promise.all([
+    getWritingCost(company).then(readyOrMissing),
+    getDocuments(company).then(readyOrMissing),
+  ]);
+
+  return (
+    <NewCourse
+      company={company}
+      cost={cost}
+      documents={documents
+        .filter(({ problem }) => problem === null)
+        .map(({ id, title }) => ({ id, title }))}
+    />
+  );
+}
+
+async function NewCoursePart({ params }: Pick<Props, "params">) {
+  const [t, { company }] = await Promise.all([getExtracted(), params]);
+
+  return (
+    <PlaceChildPage
+      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+      className="gap-10"
+      title={t("New course")}
+    >
+      <Suspense fallback={<RowsSkeleton />}>
+        <Start params={params} />
+      </Suspense>
+    </PlaceChildPage>
+  );
+}
+
+export default function NewCoursePage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <NewCoursePart params={params} />
+    </Suspense>
+  );
+}

@@ -14,10 +14,13 @@ export function Faces({
 }) {
   return (
     <span className="flex shrink-0 items-center">
-      <span className="sr-only">{people.map(({ name }) => name).join(", ")}</span>
       {people.map((person) => (
         <PersonAvatar
-          className={cn("ring-background -ms-1 ring-2 first:ms-0", size === "lg" && "size-10")}
+          className={cn(
+            "ring-background -ms-1 ring-2 first:ms-0",
+            size === "lg" && "size-10",
+            size === "sm" && "-ms-0.5",
+          )}
           key={person.id}
           person={person}
           size={size === "sm" ? "sm" : "default"}
@@ -28,6 +31,7 @@ export function Faces({
           {`+${more}`}
         </span>
       )}
+      <span className="sr-only">{people.map(({ name }) => name).join(", ")}</span>
     </span>
   );
 }

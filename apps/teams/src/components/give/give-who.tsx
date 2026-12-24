@@ -1,7 +1,6 @@
 "use client";
 
 import { Faces } from "@/components/app/faces";
-import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Building2Icon, UsersIcon } from "lucide-react";
@@ -29,16 +28,17 @@ function WhoRow({
   return (
     <label
       className={cn(
-        "border-input flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+        "border-input has-focus-visible:ring-ring/50 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors has-focus-visible:ring-[3px]",
         checked && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
         disabled && "cursor-default opacity-50",
       )}
     >
-      <Checkbox
+      <input
         checked={checked}
         className="sr-only"
         disabled={disabled}
-        onCheckedChange={(next) => onChange(next)}
+        onChange={(event) => onChange(event.target.checked)}
+        type="checkbox"
       />
       <Icon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
       <span className="min-w-0 flex-1 text-balance">{children}</span>
@@ -76,7 +76,13 @@ export function GiveWho({
   }
 
   if (!targets) {
-    return <Skeleton className="h-11 w-full rounded-lg" />;
+    return (
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-11 w-full rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-lg" />
+      </div>
+    );
   }
 
   const groups = group ? targets.groups.filter(({ id }) => id === group.id) : targets.groups;

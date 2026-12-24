@@ -37,7 +37,7 @@ function ThingName({ company, thing }: InCompany & { thing: SeenTeam["things"][n
     </>
   );
 
-  const className = "flex flex-col items-center gap-1 text-center sm:flex-row sm:justify-center";
+  const className = "flex flex-col items-center gap-1 text-center";
 
   return kind === "training" ? (
     <LearnLink className={`${className} hover:text-foreground`} href={getTrainingPath(company, id)}>

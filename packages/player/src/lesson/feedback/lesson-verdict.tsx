@@ -28,7 +28,7 @@ import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
 import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
-import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
+import { LEARNER_RULES, useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -158,7 +158,7 @@ function getSave({
 
 function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
-  const { showsStreak = true } = useLessonPlayerConfig();
+  const { rules: { showsStreak = true } = LEARNER_RULES } = useLessonPlayerConfig();
   const countOf = useCountOf();
   const t = useExtracted();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });

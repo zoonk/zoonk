@@ -242,7 +242,18 @@ describe("an invitation", () => {
       status: "ended",
     });
 
+    const { userId } = await world.db.teamsPerson.findFirstOrThrow({ where: { id: person.id } });
     const forwarded = await userFixture();
+
+    // Their own email is how many people come back.
+    await expect(signedInAs(userId, () => readInvitation(token))).resolves.toStrictEqual({
+      address: world.address,
+      status: "in",
+    });
+
+    await expect(signedInAs(forwarded.id, () => readInvitation(token))).resolves.toStrictEqual({
+      status: "ended",
+    });
 
     await expect(signedInAs(forwarded.id, () => acceptInvitation(token))).resolves.toStrictEqual({
       status: "ended",

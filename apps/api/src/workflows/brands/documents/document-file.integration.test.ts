@@ -21,6 +21,7 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     deleteUploadedBlob: vi.fn(async (url: string) => files.delete(url)),
+    keepUploadedBlob: vi.fn(),
     readUploadedBlob: vi.fn(async (url: string) => {
       const file = files.get(url);
       return file ? { ...file, url } : null;

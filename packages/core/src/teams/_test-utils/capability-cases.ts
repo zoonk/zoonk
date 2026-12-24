@@ -193,6 +193,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
+  seeDayOne: { can: RUN, input: () => ({}) },
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),

@@ -12,6 +12,7 @@ import { closeProposed } from "../../content-fixes/_utils/close-proposed";
 import { type ContentFixOutcome, readOutcomes } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
+import { withdrawProposal } from "../../teams/proposals/propose";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import { companyScope } from "./_utils/submit-changes";
@@ -202,7 +203,13 @@ export async function withdrawBrandChanges({
     toolScope: BRAND_PROPOSE_SCOPE,
   });
 
-  return actor.status === "ready"
-    ? close({ action: "withdraw", actor, batchId, onlyOwn: true })
-    : actor;
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  if (actor.product === "teams" && isUuid(batchId)) {
+    await withdrawProposal({ ...actor, id: batchId });
+  }
+
+  return close({ action: "withdraw", actor, batchId, onlyOwn: true });
 }

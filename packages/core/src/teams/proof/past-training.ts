@@ -47,7 +47,7 @@ async function findList(db: PeopleDb, listId: string) {
 /** Everything on the company's list a past training can count for, by all the names it goes by. */
 async function readPlaces(db: PeopleDb): Promise<PastPlace[]> {
   const trainings = await db.teamsTraining.findMany({
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
     where: { state: { not: "retired" } },
   });
 

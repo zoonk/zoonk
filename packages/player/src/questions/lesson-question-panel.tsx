@@ -25,6 +25,7 @@ import { QuestionThread } from "./lesson-question-thread";
 import { THREAD_SIDE_CLASS } from "./lesson-question-thread-viewport";
 import { useModuleSubject } from "./module-subject";
 import { type LessonQuestionController } from "./use-lesson-questions";
+import { useTutorWords } from "./use-tutor-words";
 
 function LessonQuestionPanelDescription({
   context,
@@ -136,6 +137,7 @@ export function LessonQuestionDrawer({
   quote?: React.ReactNode;
 }) {
   const t = useExtracted();
+  const words = useTutorWords(identity);
   const controller = useLessonQuestionController();
   const { canAskQuestions } = controller;
 
@@ -164,7 +166,7 @@ export function LessonQuestionDrawer({
             <QuestionComposer
               className={FOOT_CLASS}
               controller={controller}
-              placeholder={t("Ask {name}", { name: identity.name })}
+              placeholder={words.ask}
             />
           ) : (
             <div className={FOOT_CLASS}>

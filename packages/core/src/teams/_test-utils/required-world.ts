@@ -5,6 +5,8 @@ import { type Persona } from "./teams-world";
 
 type Given = {
   db: SystemDb;
+  /** Whether the course given to Support has rules to sign, which every finish of it then waits for. */
+  hasPolicy: boolean;
   organizationId: string;
   people: Record<Persona, { id: string }>;
   refunds: { trainingId: string; workOf: (persona: Persona) => string };
@@ -60,7 +62,7 @@ async function addProofs({ db, organizationId, people: { noah } }: Given) {
 
 /** What a law's side of a company has: a training, a policy, questions and proofs from elsewhere. */
 export async function addRequired(given: Given) {
-  const { db, people, refunds } = given;
+  const { db, hasPolicy, people, refunds } = given;
 
   /** One only a person teaches, open to everybody and given to nobody. */
   const forklifts = await db.teamsTraining.create({
@@ -73,14 +75,16 @@ export async function addRequired(given: Given) {
     },
   });
 
-  await db.teamsText.create({
-    data: { hash: "how-we-refund", kind: "policy", language: "en", words: "Ask Elena first." },
-  });
+  if (hasPolicy) {
+    await db.teamsText.create({
+      data: { hash: "how-we-refund", kind: "policy", language: "en", words: "Ask Elena first." },
+    });
 
-  await db.teamsTraining.updateMany({
-    data: { policyHash: "how-we-refund" },
-    where: { id: refunds.trainingId },
-  });
+    await db.teamsTraining.updateMany({
+      data: { policyHash: "how-we-refund" },
+      where: { id: refunds.trainingId },
+    });
+  }
 
   const questions = await db.teamsNote.createManyAndReturn({
     data: Object.values(people).map(({ id }) => ({

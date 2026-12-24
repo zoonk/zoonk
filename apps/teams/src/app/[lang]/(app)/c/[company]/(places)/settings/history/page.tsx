@@ -6,6 +6,8 @@ import { getHistoryWords } from "@/lib/history-words";
 import { getMyPlace } from "@/lib/my-company";
 import { getHistory } from "@/lib/reads";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon, HistoryIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -20,9 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Entries({ after, company }: { after?: string; company: string }) {
+  const locale = await getAppLocale();
+
   const [t, words, { entries, next }] = await Promise.all([
     getExtracted(),
-    getHistoryWords(),
+    getHistoryWords(locale),
     getHistory(company, after),
   ]);
 
@@ -53,16 +57,19 @@ async function Entries({ after, company }: { after?: string; company: string }) 
 }
 
 async function Export({ params }: Pick<Props, "params">) {
-  const [t, { address }] = await Promise.all([
+  const [t, locale, { address }] = await Promise.all([
     getExtracted(),
+    getAppLocale(),
     getMyPlace({ params, place: "settings" }),
   ]);
 
-  return (
+  const { entries } = await getHistory(address);
+
+  return entries.length === 0 ? null : (
     <a
       className={buttonVariants({ size: "bar", variant: "outline" })}
       download
-      href={`/api/history/${address}`}
+      href={getPathname({ href: getCompanyPath(address, "/settings/history/export"), locale })}
     >
       <DownloadIcon aria-hidden="true" />
       {t({ description: "Downloads the history as a table.", message: "Export" })}

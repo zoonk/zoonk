@@ -11,7 +11,7 @@ import {
   proposeBrandChanges,
   proposeBrandUndo,
 } from "../changes/propose-brand-changes";
-import { getBrandReviewUrl } from "../changes/review-url";
+import { getReviewUrl } from "../changes/review-url";
 import { tellChange, tellReview } from "./_utils/told-changes";
 import { type CapabilityRefusal, defineCapability } from "./define-capability";
 
@@ -77,6 +77,7 @@ export const checkChanges = defineCapability({
     ),
   }),
   path: "/change-checks",
+  products: ["brands", "teams"],
   role: "member",
   run: async ({ organizationId }, input) => {
     const result = await checkBrandChanges({ input, organizationId });
@@ -109,6 +110,7 @@ export const proposeChanges = defineCapability({
   name: "propose_changes",
   output: proposedSchema,
   path: "/changes",
+  products: ["brands", "teams"],
   role: "member",
   run: async ({ organizationId }, input) =>
     toProposed(await proposeBrandChanges({ input, organizationId })),
@@ -126,6 +128,7 @@ export const undoChanges = defineCapability({
   name: "undo_changes",
   output: proposedSchema,
   path: "/changes/{batchId}/undo",
+  products: ["brands", "teams"],
   role: "member",
   run: async ({ organizationId }, input) =>
     toProposed(await proposeBrandUndo({ input, organizationId })),
@@ -144,6 +147,7 @@ export const withdrawChanges = defineCapability({
   name: "withdraw_changes",
   output: z.object({ statuses: z.array(statusSchema), withdrawn: z.int() }),
   path: "/changes/{batchId}/withdraw",
+  products: ["brands", "teams"],
   role: "member",
   run: async ({ organizationId }, { batchId }) => {
     const result = await withdrawBrandChanges({ batchId, organizationId });
@@ -200,8 +204,9 @@ export const listChanges = defineCapability({
       .meta({ description: "Send it as `after` for more; null when this is all" }),
   }),
   path: "/changes",
+  products: ["brands", "teams"],
   role: "member",
-  run: async ({ organizationId }, input) => {
+  run: async ({ organizationId, product }, input) => {
     const result = await listBrandChanges({ ...input, organizationId });
 
     return result.status === "ready"
@@ -211,7 +216,8 @@ export const listChanges = defineCapability({
               approveAt: change.reviewUrl,
               at: change.at.toISOString(),
               batchId: change.batchId,
-              by: change.proposer?.name ?? null,
+              // A team's AI is told who somebody is only where an owner allowed it.
+              by: product === "teams" ? null : (change.proposer?.name ?? null),
               changed: change.changed,
               reason: change.reason,
               statuses: change.statuses,
@@ -256,8 +262,9 @@ export const getChanges = defineCapability({
       }),
   }),
   path: "/changes/{batchId}",
+  products: ["brands", "teams"],
   role: "member",
-  run: async ({ organizationId }, { batchId }) => {
+  run: async ({ organizationId, product }, { batchId }) => {
     const review = await getBrandChangeReview({ batchId });
 
     if (review.status !== "ready" || review.organizationId !== organizationId) {
@@ -268,7 +275,7 @@ export const getChanges = defineCapability({
 
     return {
       data: {
-        approveAt: isWaiting ? getBrandReviewUrl(batchId) : null,
+        approveAt: isWaiting ? getReviewUrl({ batchId, organizationId, product }) : null,
         batchId,
         changes: review.changes.map(({ items, status, title, unit }) => ({
           items: z.json().parse(tellReview(items)),

@@ -97,7 +97,7 @@ async function Connect({ searchParams }: Pick<ConnectPageProps, "searchParams">)
     return (
       <AuthFrame appUrl={BRANDS_URL}>
         <AuthHeader>
-          <AuthTitle>{t("You have no company page yet")}</AuthTitle>
+          <AuthTitle>{t("You have no company here yet")}</AuthTitle>
           <AuthDescription>
             {t("Make one, or ask your company’s owner to invite you.")}
           </AuthDescription>

@@ -62,10 +62,18 @@ function useToGo({ dueOn, people, title }: Thing, today: Date): string {
   const t = useExtracted();
   const words = useDayWords(today);
 
-  return dueOn && dueOn >= today
+  if (dueOn && dueOn.getTime() === today.getTime()) {
+    return t({
+      description: "How many people still have a course on its last day. {title} is the course.",
+      message: "{count, number} to go today: {title}",
+      values: { count: people.length, title },
+    });
+  }
+
+  return dueOn && dueOn > today
     ? t({
         description:
-          "How many people still have a course. {day} is Today, a weekday or a date, and {title} the course.",
+          "How many people still have a course. {day} is a weekday or a date, and {title} the course.",
         message: "{count, number} to go by {day}: {title}",
         values: { count: people.length, day: words(dueOn, "sentence"), title },
       })

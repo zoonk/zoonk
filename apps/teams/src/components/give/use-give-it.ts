@@ -27,6 +27,11 @@ function useRefusals(): Record<string, string> {
       description: "A course or practice isn't approved yet.",
       message: "Somebody has to say yes to it first.",
     }),
+    notTested: t({
+      description:
+        "A conversation to practice, or a course with one, can't be given until our test of it passed.",
+      message: "Its practice has to pass its test first.",
+    }),
   };
 }
 

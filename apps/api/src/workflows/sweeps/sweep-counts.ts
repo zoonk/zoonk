@@ -26,5 +26,6 @@ export type SweepCounts = {
   skillLevels: number;
   spokenTakesCounted: number;
   spokenTakesDeleted: number;
+  teamListsForgotten: number;
   verificationsPurged: number;
 };

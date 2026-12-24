@@ -56,7 +56,7 @@ async function readPayroll(company: string, month: string): Promise<TeamsAnswer<
 }
 
 /** A table of a company's, for whoever may read each row of it: the same capability as the page's. */
-export async function GET(request: Request, { params }: RouteContext<"/api/files/[kind]">) {
+export async function GET(request: Request, { params }: RouteContext<"/api/tables/[kind]">) {
   const { kind } = await params;
   const asked = new URL(request.url).searchParams;
   const company = asked.get("company") ?? "";

@@ -4,16 +4,26 @@ import { acceptConnection, refuseConnection } from "@zoonk/auth/connect-company"
 import { isSignedConnectQuery } from "@zoonk/auth/connect-query";
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
+import { type CompanyProduct, getCompanyEditor } from "../../companies/get-company-editor";
+import { getMyCompanies as getMyTeams } from "../../teams/company/my-companies";
 import { getSession } from "../../users/get-session";
-import { getBrandActor } from "../_utils/brand-actor";
 import { getMyCompanies } from "../sites/companies";
 import { readToolAddresses } from "./_utils/tool-address";
+
+type ConnectCompany = {
+  color: string | null;
+  id: string;
+  logo: string | null;
+  name: string;
+  product: CompanyProduct;
+};
 
 type ConnectRequest =
   | { status: "expired" }
   | { status: "login" }
   | {
-      companies: { color: string | null; id: string; logo: string | null; name: string }[];
+      /** One company can have a public page and a team here, and a tool works for one of the two. */
+      companies: ConnectCompany[];
       status: "ready";
       tool: { addresses: string[]; name: string };
       user: { image?: string | null; name: string };
@@ -37,9 +47,10 @@ export async function getConnectRequest(oauthQuery: string): Promise<ConnectRequ
   const query = new URLSearchParams(oauthQuery);
   const clientId = query.get("client_id") ?? "";
 
-  const [client, mine] = await Promise.all([
+  const [client, mine, teams] = await Promise.all([
     prisma.oauthClient.findUnique({ where: { clientId } }),
     getMyCompanies(),
+    getMyTeams(),
   ]);
 
   if (!client || !client.scopes.some((scope) => isBrandScope(scope)) || !mine) {
@@ -53,7 +64,19 @@ export async function getConnectRequest(oauthQuery: string): Promise<ConnectRequ
   });
 
   return {
-    companies: mine.companies.map(({ color, id, logo, name }) => ({ color, id, logo, name })),
+    companies: [
+      ...mine.companies.map(({ color, id, logo, name }) => ({
+        color,
+        id,
+        logo,
+        name,
+        product: "brands" as const,
+      })),
+      // Whoever only learns there has nothing an AI could read for them.
+      ...(teams?.companies ?? [])
+        .filter(({ role }) => role !== "learns")
+        .map(({ color, id, logo, name }) => ({ color, id, logo, name, product: "teams" as const })),
+    ],
     status: "ready",
     tool: { addresses, name: client.name || addresses[0] || clientId },
     user: { image: account.user.image, name: account.user.name },
@@ -83,7 +106,7 @@ export async function decideConnection({
     return url ? { status: "done", url } : { status: "expired" };
   }
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return { status: actor.status === "unauthorized" ? "unauthorized" : "notFound" };

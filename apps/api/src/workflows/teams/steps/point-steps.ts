@@ -1,3 +1,4 @@
+import { openChangedCourses } from "@zoonk/core/teams/documents/changed-document";
 import { linkPickedDocuments } from "@zoonk/core/teams/documents/link-picked-documents";
 import { listPointsToPlace, placePoints } from "@zoonk/core/teams/trainings/points/place-points";
 import { countUnreadPicks, listPointBatches } from "@zoonk/core/teams/trainings/points/point-pages";
@@ -15,6 +16,11 @@ export async function findPointCourseStep(courseId: string) {
   return findPointCourse(courseId);
 }
 
+export async function openChangedCoursesStep(input: Parameters<typeof openChangedCourses>[0]) {
+  "use step";
+  return openChangedCourses(input);
+}
+
 export async function countUnreadPicksStep({ organizationId, trainingId }: PointCourse) {
   "use step";
   const documentIds = await listPickedDocuments({ organizationId, trainingId });
@@ -26,9 +32,9 @@ export async function linkPickedDocumentsStep(input: Parameters<typeof linkPicke
   return linkPickedDocuments(input);
 }
 
-export async function listPointBatchesStep(courseId: string) {
+export async function listPointBatchesStep(course: PointCourse) {
   "use step";
-  return listPointBatches(courseId);
+  return listPointBatches(course);
 }
 
 export async function readPointBatchStep(input: Parameters<typeof readPointBatch>[0]) {
