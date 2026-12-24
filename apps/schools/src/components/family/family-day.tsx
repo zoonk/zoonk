@@ -1,4 +1,4 @@
-import { showComingDay, showSchoolMoment } from "@/lib/school-clock";
+import { showComingDay, showTimeOfDay } from "@/lib/school-clock";
 import { getChildPath } from "@/lib/school-paths";
 import {
   getChildren,
@@ -45,7 +45,7 @@ async function TodayMark({
   today: FamilyChild["today"];
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const time = at && showSchoolMoment({ at, locale, timeZone }).time;
+  const time = at && showTimeOfDay({ at, locale, timeZone });
 
   const marks = {
     away: { icon: <HomeIcon aria-hidden="true" className="size-5" />, label: t("Not at school") },
