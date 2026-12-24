@@ -1,5 +1,5 @@
 import { getLessonMapIdeaKey } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
-import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type LessonMap, type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { findBareLatex } from "@zoonk/utils/bare-latex";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";
@@ -105,4 +105,21 @@ export function getLessonMapProblems({
   return problems
     .filter((problem) => problem !== false)
     .map((problem) => ({ ...problem, screen: null }));
+}
+
+/** The app counts the ideas above the screens that teach them, so more ideas than screens skips one. */
+export function getIdeaCountProblems({ screens, summary }: WrittenLesson): LessonCheckProblem[] {
+  const teaching = screens.filter(
+    ({ kind }) => kind === "explanation" || kind === "workedExample",
+  ).length;
+
+  return summary.ideas.length > teaching
+    ? [
+        {
+          code: "summary",
+          problem: `The summary lists ${summary.ideas.length} ideas, and only ${teaching} screens teach one. A word or a fact taught inside another idea's screen is part of that idea: put them together in one.`,
+          screen: null,
+        },
+      ]
+    : [];
 }

@@ -19,7 +19,7 @@ import { findArithmeticErrors } from "./_utils/arithmetic";
 import { findLongChoices } from "./_utils/choice-length";
 import { getCopiedProblems } from "./_utils/copied-problems";
 import { withDrawnSources } from "./_utils/drawn-sources";
-import { getLessonMapProblems } from "./_utils/lesson-map-checks";
+import { getIdeaCountProblems, getLessonMapProblems } from "./_utils/lesson-map-checks";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
 import { type findRepeatedExamples, getRepeatedExampleProblems } from "./_utils/repeated-examples";
@@ -326,6 +326,7 @@ export function checkWrittenLesson({
       ...getRepeatedQuestionProblems(drawn.screens),
       ...(stage && sources ? getCopiedProblems({ screens: drawn.screens, sources }) : []),
       ...getLessonMapProblems({ language, locale: numberLocale, map: drawn.summary }),
+      ...(stage ? getIdeaCountProblems(drawn) : []),
     ],
     screens,
   };
