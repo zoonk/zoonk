@@ -14,7 +14,7 @@ import {
 } from "../proof/sent-certificates";
 import { seeHome } from "../results/see-home";
 import { giveMissing } from "../work/give-missing";
-import { hashText } from "../work/texts";
+import { keepText } from "../work/texts";
 import { seeWhatsLeft, signPolicy } from "./finish-mine";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./questions";
 import { readRequired } from "./read-required";
@@ -26,15 +26,17 @@ const POLICY = "Tell Leo or Elena, in person or in writing. Nobody can punish yo
 async function makeChicago(minutes: number) {
   const world = await makeTeamsWorld();
   const { elena, leo, nina } = world.people;
-  const policyHash = hashText(POLICY);
 
   await world.db.teamsCompany.updateMany({
     data: { city: "Chicago", region: "IL", size: 40 },
     where: {},
   });
 
-  await world.db.teamsText.create({
-    data: { hash: policyHash, kind: "policy", language: "en", title: "Respect", words: POLICY },
+  const policyHash = await keepText(world.db, {
+    kind: "policy",
+    language: "en",
+    title: "Respect",
+    words: POLICY,
   });
 
   const { id: trainingId } = await world.db.teamsTraining.create({

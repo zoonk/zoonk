@@ -10,7 +10,7 @@ type Row<Table extends "teamsTraining" | "teamsWork"> = NonNullable<
   Awaited<ReturnType<OwnDb[Table]["findFirst"]>>
 >;
 
-export type ShownTraining = Row<"teamsTraining">;
+type ShownTraining = Row<"teamsTraining">;
 export type ShownWork = Row<"teamsWork">;
 
 /** A course somebody takes: given, or one of the company's open ones they picked, with no work. */

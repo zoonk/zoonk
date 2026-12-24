@@ -34,7 +34,7 @@ export type PlannedAssignment = Pick<
   personIds: ReadonlySet<string>;
 };
 
-export type PlannedWork = Pick<
+type PlannedWork = Pick<
   TeamsWork,
   | "assignmentId"
   | "createdAt"
