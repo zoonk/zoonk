@@ -306,7 +306,13 @@ private fun SayMore(
                 modifier = Modifier.weight(1f).semantics { contentDescription = message.ours.write },
                 readOnly = model.busy != null,
                 textStyle = MaterialTheme.typography.bodyLarge.writtenIn(message.language),
-                placeholder = { Text(message.ours.write) },
+                placeholder = {
+                    Text(
+                        message.ours.write,
+                        Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge.writtenIn(message.language),
+                    )
+                },
                 maxLength = MAX_WORDS,
                 lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MOST_LINES),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

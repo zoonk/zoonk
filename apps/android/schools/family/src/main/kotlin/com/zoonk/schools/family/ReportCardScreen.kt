@@ -26,9 +26,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -41,12 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
@@ -77,6 +79,9 @@ import com.zoonk.android.R as ZoonkR
 private const val DRAWN_WIDTH = 1800
 private const val CLOSEST = 4f
 private const val CLOSER = 2.5f
+
+/** A page of paper is about this wide at arm's length. */
+private val SHEET_WIDTH = 720.dp
 private const val PDF = "application/pdf"
 
 class ReportCard(
@@ -173,7 +178,7 @@ fun ReportCardScreen(
     }
 }
 
-/** As wide as the screen, and closer with two fingers or two taps, around where they are. */
+/** As wide as the screen or a sheet in the hand, and closer with two fingers or two taps, around where they are. */
 @Composable
 private fun Pages(
     pages: List<ImageBitmap>,
@@ -185,19 +190,28 @@ private fun Pages(
     val down = rememberScrollState()
     val scope = rememberCoroutineScope()
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        val sheet = minOf(maxWidth, SHEET_WIDTH)
+        val density = LocalDensity.current
+
+        /** What's left beside a page narrower than the screen, which stays in the middle. */
+        fun beside(scale: Float) = with(density) { ((maxWidth - sheet * scale) / 2).coerceAtLeast(0.dp).toPx() }
+
+        /** How far to scroll so that what's under [at] stays there. */
         fun zoom(
             to: Float,
-            around: Offset,
+            at: Offset,
         ): Offset {
             val next = to.coerceIn(1f, CLOSEST)
             val by = next / scale
+            val x = beside(next) + (across.value + at.x - beside(scale)) * by - at.x
+            val y = (down.value + at.y) * by - at.y
             scale = next
-            return Offset((across.value + around.x) * (by - 1), (down.value + around.y) * (by - 1))
+            return Offset(x - across.value, y - down.value)
         }
         val pinch =
-            rememberTransformableState { around, by, _, _ ->
-                val moved = zoom(scale * by, around)
+            rememberTransformableState { at, by, _, _ ->
+                val moved = zoom(scale * by, at)
                 across.dispatchRawDelta(moved.x)
                 down.dispatchRawDelta(moved.y)
             }
@@ -214,21 +228,20 @@ private fun Pages(
         Column(
             Modifier
                 .fillMaxSize()
-                // White paper needs a page that isn't.
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .transformable(pinch, canPan = { false })
                 .pointerInput(Unit) { detectTapGestures(onDoubleTap = toggle) }
                 .horizontalScroll(across)
                 .verticalScroll(down)
                 .padding(vertical = 8.dp)
-                .width(maxWidth * scale),
+                .widthIn(min = maxWidth),
             Arrangement.spacedBy(12.dp),
+            Alignment.CenterHorizontally,
         ) {
             pages.forEachIndexed { index, page ->
                 Image(
                     page,
                     contentDescription = name.takeIf { index == 0 },
-                    Modifier.fillMaxWidth().aspectRatio(page.width.toFloat() / page.height),
+                    Modifier.width(sheet * scale).aspectRatio(page.width.toFloat() / page.height),
                 )
             }
         }
