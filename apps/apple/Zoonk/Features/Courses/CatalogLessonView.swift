@@ -43,13 +43,12 @@ struct CatalogLessonView: View {
 
   private var shareURL: URL? {
     guard catalog.lesson(lesson.key).value != nil,
-      let chapter = catalog.chapter(lesson.chapter.key).value,
-      let chapterSlug = chapter.chapter?.slug,
-      let lessonSlug = chapter.lessons.first(where: { $0.id == lesson.id })?.slug
+      let slug = catalog.chapter(lesson.chapter.key).value?.lessons
+        .first(where: { $0.id == lesson.id })?.slug
     else { return nil }
 
-    return catalog.course(id: lesson.chapter.courseID).value?.course
-      .shareURL(chapterSlug: chapterSlug, lessonSlug: lessonSlug)
+    return catalog.course(id: lesson.chapter.courseID).value?
+      .shareURL(chapterID: lesson.chapter.id)?.appending(path: "l/\(slug)")
   }
 }
 

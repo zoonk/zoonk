@@ -33,7 +33,7 @@ struct ChapterView: View {
     }
     .loads(catalog.chapter(chapter.key), course)
     .toolbar {
-      CatalogShareItem(title: chapter.title, url: shareURL)
+      CatalogShareItem(title: chapter.title, url: course.value?.shareURL(chapterID: chapter.id))
       CatalogOptionsMenu(
         label: LocalizedStringResource(
           "Chapter options", table: "Courses", comment: "The chapter page's menu of options"),
@@ -42,11 +42,6 @@ struct ChapterView: View {
     .feedbackSheet(
       isPresented: $isFeedbackPresented,
       context: FeedbackContext(contentID: chapter.id, contentKind: .chapter))
-  }
-
-  private var shareURL: URL? {
-    guard let detail = catalog.chapter(chapter.key).value?.chapter else { return nil }
-    return catalog.course(id: chapter.courseID).value?.course.shareURL(chapterSlug: detail.slug)
   }
 }
 

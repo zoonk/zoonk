@@ -14,17 +14,15 @@ struct CatalogShareItem: ToolbarContent {
   }
 }
 
-extension Course {
-  /// Main's page for the course, or for a chapter or a lesson in it; nil for a learner's private
-  /// course, which has none.
-  func shareURL(chapterSlug: String? = nil, lessonSlug: String? = nil) -> URL? {
-    guard let organization else { return nil }
+extension CourseDetail {
+  /// Main's page for the course; nil for a learner's private course, which has none.
+  var shareURL: URL? {
+    course.organization.flatMap {
+      URL(string: "https://www.zoonk.com")?.appending(path: "b/\($0.slug)/c/\(course.slug)")
+    }
+  }
 
-    let path =
-      ["b", organization.slug, "c", slug]
-      + (chapterSlug.map { ["ch", $0] } ?? [])
-      + (lessonSlug.map { ["l", $0] } ?? [])
-
-    return URL(string: "https://www.zoonk.com")?.appending(path: path.joined(separator: "/"))
+  func shareURL(chapterID: String) -> URL? {
+    chapters.first { $0.id == chapterID }.flatMap { shareURL?.appending(path: "ch/\($0.slug)") }
   }
 }
