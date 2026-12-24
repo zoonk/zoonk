@@ -39,9 +39,15 @@ export function RoundTick({
   const { change, pending } = useChange();
   const press = () => change(() => tick(company, { by, workId }));
 
+  const label = t({
+    description: "[button] Says something on a list is done. {title} is that thing.",
+    message: "Done: {title}",
+    values: { title },
+  });
+
   if (withWord) {
     return (
-      <Button busy={pending} onClick={press} size="sm">
+      <Button aria-label={label} busy={pending} onClick={press} size="sm">
         {t("Done")}
       </Button>
     );
@@ -49,11 +55,7 @@ export function RoundTick({
 
   return (
     <Button
-      aria-label={t({
-        description: "[button] Says something on a list is done. {title} is that thing.",
-        message: "Done: {title}",
-        values: { title },
-      })}
+      aria-label={label}
       busy={pending}
       edge="end"
       onClick={press}

@@ -80,9 +80,20 @@ function Missing({ missing }: Pick<Training, "missing">) {
   );
 }
 
-function TrainingProof({ training: { law, missing, records, title } }: { training: Training }) {
+function NoRecords() {
   const t = useExtracted();
 
+  return (
+    <p className="text-muted-foreground text-sm">
+      {t({
+        description: "In proof of training, under one nobody took in the years asked for.",
+        message: "No records in this time",
+      })}
+    </p>
+  );
+}
+
+function TrainingProof({ training: { law, missing, records, title } }: { training: Training }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -94,16 +105,7 @@ function TrainingProof({ training: { law, missing, records, title } }: { trainin
         )}
       </div>
       <Missing missing={missing} />
-      {records.length > 0 ? (
-        <RecordsTable name={title} records={records} />
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description: "In proof of training, under one nobody took in the years asked for.",
-            message: "No records in this time",
-          })}
-        </p>
-      )}
+      {records.length > 0 ? <RecordsTable name={title} records={records} /> : <NoRecords />}
     </section>
   );
 }
@@ -159,6 +161,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
         </p>
         <p className="max-w-prose text-sm">{shows}</p>
       </header>
+      {trainings.length === 0 && <NoRecords />}
       {trainings.map((training) => (
         <TrainingProof key={training.id} training={training} />
       ))}
