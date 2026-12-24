@@ -61,14 +61,15 @@ export type BrandCourseDetail = {
 
 function toOutline(
   status: GenerationStatus | null,
-  { isPromised }: { isPromised: boolean },
+  { isBeingWritten, isPromised }: { isBeingWritten: boolean; isPromised: boolean },
 ): BrandCourseDetail["outline"] {
   if (status === null || status === "completed") {
     return "ready";
   }
 
+  // One that failed is promised still: the next person to start it has it written.
   if (isPromised) {
-    return "promised";
+    return isBeingWritten ? "writing" : "promised";
   }
 
   return status === "failed" ? "failed" : "writing";
@@ -203,7 +204,13 @@ export async function getBrandCourse({
       description: course.description ?? "",
       id: course.id,
       onPage,
-      outline: toOutline(course.outlineStatus, { isPromised: onPage !== null }),
+      outline: toOutline(course.outlineStatus, {
+        isBeingWritten: course.courseChapters.some(
+          ({ chapter }) =>
+            chapter.outlineStatus === "pending" || chapter.outlineStatus === "running",
+        ),
+        isPromised: onPage !== null,
+      }),
       problemId: course.brandProblems[0]?.id ?? null,
       teamOnly: course.visibility === "private",
       title: course.title,
