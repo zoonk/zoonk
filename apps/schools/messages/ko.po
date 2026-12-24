@@ -3020,6 +3020,7 @@ msgstr "목록에서 뺐어요"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -4419,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "이 휴대전화에서는 소리 내어 읽어 드릴 수 없습니다"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "학교에 전달되었습니다"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4457,11 +4464,6 @@ msgstr "학교에 못 갑니다"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "학교에 알리기"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "학교에 전달되었습니다"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -5246,6 +5248,11 @@ msgstr "학교 전체에 메시지 보냄"
 msgctxt "SAM7z1"
 msgid "Family stopped messages"
 msgstr "가정에서 메시지 중지"
+
+#: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "가정에서 결석 알림을 취소"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"

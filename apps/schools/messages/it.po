@@ -3020,6 +3020,7 @@ msgstr "Tolto dall’elenco"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -4419,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "Questo telefono non può leggerlo ad alta voce"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "La scuola lo sa"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4457,11 +4464,6 @@ msgstr "Non sarà a scuola"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "Avvisa la scuola"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "La scuola lo sa"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -5246,6 +5248,11 @@ msgstr "Messaggio a tutta la scuola"
 msgctxt "SAM7z1"
 msgid "Family stopped messages"
 msgstr "La famiglia ha interrotto i messaggi"
+
+#: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "La famiglia ha avvisato che verrà"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"

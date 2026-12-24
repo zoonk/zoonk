@@ -26,7 +26,7 @@ import { yearRulesSchema } from "../places/year-schema";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
-import { announceAbsence } from "./announce-absence";
+import { announceAbsence, takeBackAbsence } from "./announce-absence";
 import { seeAbsences } from "./list-absences";
 import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
 import { noteFamilyWords } from "./settle-absence";
@@ -1247,6 +1247,36 @@ describe("an absence nobody explained", () => {
       reason: "noClasses",
       status: "refused",
     });
+  });
+
+  it("shows a family the days it said, and takes back those no class has counted yet", async () => {
+    const { personId } = world.home;
+
+    const takeBack = (startsOn: string, endsOn: string) =>
+      world.as("mother", () => changeSchool(takeBackAbsence, { endsOn, personId, startsOn }));
+
+    const listSaid = async () => {
+      const children = await world.as("mother", () => askSchool(listChildren, {}));
+      const all = children.status === "ready" ? children.data : [];
+      return all.find(({ id }) => id === personId)?.saidAway;
+    };
+
+    await announce(TODAY, "2026-09-10");
+    wait(MINUTE);
+    await announce("2026-09-15", "2026-09-15");
+
+    await expect(listSaid()).resolves.toStrictEqual([
+      { canTakeBack: true, endsOn: "2026-09-10", startsOn: TODAY },
+      { canTakeBack: true, endsOn: "2026-09-15", startsOn: "2026-09-15" },
+    ]);
+
+    await takeBack("2026-09-15", "2026-09-15");
+    await sayAway("excused");
+    await takeBack(TODAY, "2026-09-10");
+
+    await expect(listSaid()).resolves.toStrictEqual([
+      { canTakeBack: false, endsOn: TODAY, startsOn: TODAY },
+    ]);
   });
 
   describe("on a link that went to an address of theirs", () => {

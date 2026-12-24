@@ -1,5 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Face } from "@/components/class/face";
+import { SaidAway } from "@/components/family/said-away";
 import { TellAbsence } from "@/components/family/tell-absence";
 import { TheirTeachers } from "@/components/family/write-to-teacher";
 import { StudentDays } from "@/components/student/student-days";
@@ -85,8 +86,9 @@ async function Child({ params }: Pick<Props, "params">) {
         </span>
       }
     >
-      <div>
+      <div className="flex flex-col items-start gap-4">
         <TellAbsence name={child.name} personId={personId} today={child.today.day} />
+        {child.saidAway.length > 0 && <SaidAway child={child} />}
       </div>
       <StudentDays personId={personId} />
       <Suspense fallback={null}>
