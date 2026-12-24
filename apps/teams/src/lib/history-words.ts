@@ -7,16 +7,18 @@ import { getMoneyWords } from "./history/money-words";
 import { getPeopleWords } from "./history/people-words";
 import { getPracticeWords } from "./history/practice-words";
 import { getRequiredWords } from "./history/required-words";
+import { getSourceWords } from "./history/source-words";
 
-/** What each change says, in a language the caller passes, since a file has no page to ask. A kind that none of the five has doesn't compile. */
+/** What each change says, in a language the caller passes, since a file has no page to ask. A kind that none of these has doesn't compile. */
 export async function getHistoryWords(locale: SupportedLocale) {
-  const [t, people, courses, practice, required, money] = await Promise.all([
+  const [t, people, courses, practice, required, money, sources] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),
     getPeopleWords(locale),
     getCourseWords(locale),
     getPracticeWords(locale),
     getRequiredWords(locale),
     getMoneyWords(locale),
+    getSourceWords(locale),
   ]);
 
   const words: Said<HistoryEntry["kind"]> = {
@@ -25,6 +27,7 @@ export async function getHistoryWords(locale: SupportedLocale) {
     ...practice,
     ...required,
     ...money,
+    ...sources,
   };
 
   /** A person, an AI and whose, or us. */

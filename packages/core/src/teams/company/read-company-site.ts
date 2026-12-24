@@ -3,19 +3,17 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
+import { type Logo } from "../../brands/logo/draw-logo";
+import { findBrandLogo } from "../../brands/logo/find-brand-logo";
+import { readIconColor, readThemeColor } from "../../brands/logo/logo-color";
 import { companyAddress } from "../../brands/pages/address";
 import { isSharedDomain } from "../../brands/pages/company-email";
-import { readBrandIcon } from "../../brands/pages/read-brand-icon";
 import { readBrandSite } from "../../brands/pages/read-brand-site";
-import { optimizeImage } from "../../images/optimize-image";
 import { uploadImage } from "../../images/upload-image";
 import { readAccount } from "../joining/_utils/read-account";
 
 /** Sites somebody may have us read in a day. Each is a few requests to a public website. */
 const MOST_SITES = 20;
-const LOGO_EDGE = 256;
-
-const HEX_COLOR = /^#[\da-f]{6}$/iu;
 
 export type CompanySite = {
   color: string | null;
@@ -40,19 +38,9 @@ function toName(domain: string): string {
     .join(" ");
 }
 
-async function storeLogo({
-  bytes,
-  domain,
-}: {
-  bytes: Uint8Array;
-  domain: string;
-}): Promise<string | null> {
-  const { data: image } = await optimizeImage({ image: bytes, maxEdge: LOGO_EDGE });
-
-  const stored =
-    image && (await uploadImage({ fileName: `teams/sites/${domain}/logo.webp`, image }));
-
-  return stored?.data ?? null;
+async function storeLogo({ image }: Logo, domain: string): Promise<string | null> {
+  const { data } = await uploadImage({ fileName: `teams/sites/${domain}/logo.webp`, image });
+  return data ?? null;
 }
 
 /** The website at an email's domain, or one somebody typed. Null when it isn't one company's. */
@@ -83,11 +71,10 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
     return { color: null, description: null, domain, logo: null, name: toName(domain) };
   }
 
-  const { description = null, iconUrl, siteName, themeColor, url } = reading.site;
-  const icon = await readBrandIcon({ iconUrl, url });
-  const logo = icon && (await storeLogo({ bytes: icon.bytes, domain }));
-
-  const theme = themeColor && HEX_COLOR.test(themeColor) ? themeColor.toLowerCase() : null;
+  const { description = null, siteName, url } = reading.site;
+  const { logo: found, themeColor } = await findBrandLogo(url);
+  const logo = found && (await storeLogo(found, domain));
+  const color = (found && (await readIconColor(found.image))) ?? readThemeColor(themeColor);
 
   // Only what we stored for them is ever shown as a logo, whatever they send when they open the company.
   await prisma.verification.create({
@@ -98,13 +85,7 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
     },
   });
 
-  return {
-    color: icon?.color ?? theme,
-    description,
-    domain,
-    logo,
-    name: siteName ?? toName(domain),
-  };
+  return { color, description, domain, logo, name: siteName ?? toName(domain) };
 }
 
 /** The logo we stored when this person had that site read. */

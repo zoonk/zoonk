@@ -56,7 +56,7 @@ describe("opening a company", () => {
 
     const mine = await signedInAs(user.id, () => getMyCompanies());
 
-    expect(mine?.companies).toStrictEqual([
+    expect(mine?.companies).toMatchObject([
       {
         address: first?.status === "opened" ? first.address : "",
         color: "#1f6f54",

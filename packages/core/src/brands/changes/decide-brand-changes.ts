@@ -6,6 +6,8 @@ import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party"
 import { type ContentFix, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { closeProposed } from "../../content-fixes/_utils/close-proposed";
@@ -170,6 +172,7 @@ async function close({
     return { status: "notFound" };
   }
 
+  revalidateCacheTags([brandTeamTag(actor.organizationId)]);
   logBrandChange({ action, actor, batchId, outcome: closed > 0 ? "closed" : "unchanged" });
   return { closed, fixes, status: "decided" };
 }

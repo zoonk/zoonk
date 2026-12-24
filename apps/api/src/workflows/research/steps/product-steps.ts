@@ -23,7 +23,7 @@ import {
   type GoalProductLink,
   linkGoalToProduct,
 } from "@zoonk/core/library/products/link-goal-product";
-import { copyBrandLogo, copyProductImage } from "@zoonk/core/library/products/product-media";
+import { copyProductImage } from "@zoonk/core/library/products/product-media";
 import {
   type ProductSites,
   type SiteInspection,
@@ -292,11 +292,6 @@ export async function saveProductResearchStep({
 export async function refreshProductReleasesStep(sourceId: string): Promise<void> {
   "use step";
   await failPermanently(() => refreshWebSource(sourceId));
-}
-
-export async function copyBrandLogoStep(input: { iconUrl: string; organizationId: string }) {
-  "use step";
-  await failPermanently(() => copyBrandLogo(input));
 }
 
 export async function copyProductImageStep(input: { imageUrl: string; productId: string }) {

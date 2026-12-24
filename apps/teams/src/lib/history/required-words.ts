@@ -65,8 +65,7 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
         { count: toNames(after.cardIds).length },
       ),
     stopInspectorLink: () => t("stopped an inspector’s link"),
-    tellLawChange: ({ about }) =>
-      t("told people what changed in the law of {course}", { course: about ?? "" }),
+    tellLawChange: ({ about }) => t("told people what’s new in {course}", { course: about ?? "" }),
     undoPastTraining: () => t("took back a list of courses from before Zoonk"),
   };
 }
