@@ -10,6 +10,7 @@ import {
   WRONG_CLASS,
   shownState,
 } from "./guide-block";
+import { Room } from "./room";
 
 type Row = BlockOf<"rows">["rows"][number];
 
@@ -21,10 +22,16 @@ const ROW_CLASS = {
   wrong: WRONG_CLASS,
 } as const;
 
-function RowText({ row }: { row: Row }) {
+function RowText({ later, row }: { later: readonly string[]; row: Row }) {
   return (
     <span className="min-w-0 flex-1">
-      {row.text !== null && <LessonRichText text={row.text} />}
+      <Room
+        others={later.map((text) => (
+          <LessonRichText key={text} text={text} />
+        ))}
+      >
+        {row.text !== null && <LessonRichText text={row.text} />}
+      </Room>
       {row.note && (
         <span className="text-muted-foreground block text-sm">
           <LessonRichText text={row.note} />
@@ -83,7 +90,15 @@ function LoneRow({ text }: { text: string }) {
 }
 
 /** Things one after another: a sequence being put together, a line of reasoning, lines to choose from. */
-export function RowsBlock({ block, taps }: { block: BlockOf<"rows">; taps: Tappable }) {
+export function RowsBlock({
+  block,
+  later,
+  taps,
+}: {
+  block: BlockOf<"rows">;
+  later: readonly BlockOf<"rows">[];
+  taps: Tappable;
+}) {
   const [first, ...others] = block.rows;
 
   if (block.join === "none" && first?.text && others.length === 0) {
@@ -109,7 +124,10 @@ export function RowsBlock({ block, taps }: { block: BlockOf<"rows">; taps: Tappa
               </span>
             )}
             <ProcessStepIcon icon={row.icon ?? undefined} />
-            <RowText row={row} />
+            <RowText
+              later={later.flatMap(({ rows }) => rows.find(({ id }) => id === row.id)?.text ?? [])}
+              row={row}
+            />
           </GuideRow>
         </li>
       ))}

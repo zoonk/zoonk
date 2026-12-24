@@ -1,9 +1,30 @@
 import {
   type GuideBlock,
   type GuidePartState,
+  type GuideTurn,
 } from "@zoonk/core/library/activities/guide/guide-contract";
 
 export type BlockOf<TKind extends GuideBlock["kind"]> = Extract<GuideBlock, { kind: TKind }>;
+
+/** Everything a turn can draw once it's pressed, scene by scene. */
+export function laterScenes({ move }: GuideTurn): GuideBlock[][] {
+  switch (move.kind) {
+    case "build":
+      return move.order.map(({ scene }) => scene);
+    case "look":
+    case "type":
+      return move.after ? [move.after] : [];
+    case "pick":
+      return move.options.flatMap(({ scene }) => (scene ? [scene] : []));
+    case "tap":
+      return move.places.flatMap(({ scene }) => (scene ? [scene] : []));
+    case "set":
+    case "tool":
+      return [];
+    default:
+      return move satisfies never;
+  }
+}
 
 /** The parts of a drawing the learner can press now, by their ids. */
 export type Tappable = {

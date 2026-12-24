@@ -22,7 +22,7 @@ import { LessonStepPicture } from "../lesson/_components/lesson-pictures";
 import { LessonBody } from "../lesson/_components/lesson-step-text";
 import { LESSON_PRIMARY_ID, focusLessonAfterTurn } from "../lesson/_utils/lesson-focus";
 import { LessonStepActions } from "../lesson/lesson-step-actions";
-import { NO_TAPS, type Tappable } from "./blocks/guide-block";
+import { NO_TAPS, type Tappable, laterScenes } from "./blocks/guide-block";
 import { type FreeWork, type ToolControl } from "./blocks/tool-block";
 import { GuideAnswer } from "./guide-answer";
 import { GuideScene } from "./guide-scene";
@@ -275,6 +275,7 @@ export function GuideScreen({
             control={control}
             free={turn.move.kind === "tool" ? freeWork : null}
             labelId={labelId}
+            later={laterScenes(turn)}
             picture={<LessonStepPicture asks hero step={step} />}
             scene={progress.scene}
             taps={taps}

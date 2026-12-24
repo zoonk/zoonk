@@ -9,6 +9,7 @@ import {
   WRONG_CLASS,
   shownState,
 } from "./guide-block";
+import { Room } from "./room";
 
 type Table = BlockOf<"table">;
 type Column = Table["columns"][number];
@@ -34,12 +35,14 @@ function TableColumn({
   column,
   isCode,
   isFirst,
+  laterText,
   taps,
 }: {
   cells: Cell[];
   column: Column;
   isCode: boolean;
   isFirst: boolean;
+  laterText: (cellId: string) => string[];
   taps: Tappable;
 }) {
   const canTap = taps.canTap(column.id);
@@ -77,7 +80,13 @@ function TableColumn({
             data-state={cellState}
             key={cell.id}
           >
-            {cell.text !== null && <Words isCode={isCode} text={cell.text} />}
+            <Room
+              others={laterText(cell.id).map((text) => (
+                <Words isCode={isCode} key={text} text={text} />
+              ))}
+            >
+              {cell.text !== null && <Words isCode={isCode} text={cell.text} />}
+            </Room>
           </span>
         );
       })}
@@ -99,11 +108,24 @@ function TableColumn({
 }
 
 /** A small table, drawn by column so a whole column can be the thing to press. */
-export function TableBlock({ block, taps }: { block: Table; taps: Tappable }) {
+export function TableBlock({
+  block,
+  later,
+  taps,
+}: {
+  block: Table;
+  later: readonly Table[];
+  taps: Tappable;
+}) {
   const { columns, id, isCode, rows, title } = block;
   const canTap = taps.canTap(id);
   const state = shownState(id, block.state, taps);
   const Frame = canTap ? "button" : "div";
+  const laterCells = later.flatMap((table) => table.rows.flat());
+
+  const laterText = (cellId: string) => [
+    ...new Set(laterCells.flatMap((cell) => (cell.id === cellId ? (cell.text ?? []) : []))),
+  ];
 
   return (
     <Frame
@@ -140,6 +162,7 @@ export function TableBlock({ block, taps }: { block: Table; taps: Tappable }) {
             isCode={isCode}
             isFirst={index === 0}
             key={column.id}
+            laterText={laterText}
             taps={taps}
           />
         ))}

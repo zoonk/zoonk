@@ -22,27 +22,32 @@ function around(rows: readonly Line[], now: Line | null): readonly Line[] {
   return rows.slice(last - LINES_SHOWN, last);
 }
 
-function answerState(isNow: boolean, isFilled: boolean): GuidePartState {
-  if (isNow) {
-    return "now";
+function answerState({ isFilled, isNow }: { isFilled: boolean; isNow: boolean }): GuidePartState {
+  if (isFilled) {
+    return "done";
   }
 
-  return isFilled ? "done" : "plain";
+  return isNow ? "now" : "plain";
 }
 
-function pattern(fields: Fields, filled: ReadonlySet<Line>, now: Line | null): GuideBlock[] {
+/** `line` is the one the turn is about, which looks the same around it before and after it's filled. */
+function pattern(
+  fields: Fields,
+  filled: ReadonlySet<Line>,
+  line: Line | null = null,
+): GuideBlock[] {
   const { modelMeaning, modelWord, newMeaning, newWord, rows } = fields;
 
   return [
     table(
       ["", gloss(modelWord, modelMeaning), gloss(newWord, newMeaning)],
-      around(rows, now).map((line) => [
-        cell(`${line.label}:label`, gloss(line.label, line.labelMeaning)),
-        cell(`${line.label}:model`, line.model),
+      around(rows, line).map((row) => [
+        cell(`${row.label}:label`, gloss(row.label, row.labelMeaning)),
+        cell(`${row.label}:model`, row.model),
         cell(
-          `${line.label}:answer`,
-          line.blank && !filled.has(line) ? null : line.answer,
-          answerState(line === now, filled.has(line)),
+          `${row.label}:answer`,
+          row.blank && !filled.has(row) ? null : row.answer,
+          answerState({ isFilled: filled.has(row), isNow: row === line }),
         ),
       ]),
     ),
@@ -54,7 +59,7 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
   const blanks = fields.rows.filter((line) => line.blank);
 
   return {
-    opening: pattern(fields, new Set(), null),
+    opening: pattern(fields, new Set()),
     turns: [
       ...blanks.map((line, index): GuideTurn => {
         const ending = patternEnding(fields.choices, line.answer) ?? "";
@@ -68,7 +73,7 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
             fields.choices.map((choice) => ({
               id: choice,
               isCorrect: choice === ending,
-              scene: choice === ending ? pattern(fields, new Set([...filled, line]), null) : null,
+              scene: choice === ending ? pattern(fields, new Set([...filled, line]), line) : null,
               text: `${stem}${choice}`,
             })),
           ),
@@ -76,7 +81,7 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
           tell: null,
         };
       }),
-      finish(content, pattern(fields, new Set(blanks), null)),
+      finish(content, pattern(fields, new Set(blanks))),
     ],
   };
 };

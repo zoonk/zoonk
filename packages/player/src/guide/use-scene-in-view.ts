@@ -11,7 +11,10 @@ function lessonScroller() {
 
 /** Keeps what a press lit in sight over the bar, which grows taller with the verdict. */
 function keepLitInView(scroller: Element) {
-  const lit = scroller.querySelector('[data-slot="guide-scene"] [data-state="now"]');
+  const lit = scroller.querySelector(
+    '[data-slot="guide-scene"] [data-state="now"]:not([data-later] *)',
+  );
+
   const bar = scroller.querySelector('[data-slot="bottom-bar"]');
 
   if (!lit || !bar) {

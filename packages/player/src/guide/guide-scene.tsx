@@ -1,9 +1,11 @@
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { type GuideBlock } from "@zoonk/core/library/activities/guide/guide-contract";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { cn } from "@zoonk/ui/lib/utils";
 import { AmountsBlock } from "./blocks/amounts-block";
 import { CodeBlock } from "./blocks/code-block";
 import { FactsBlock } from "./blocks/facts-block";
-import { type Tappable } from "./blocks/guide-block";
+import { NO_TAPS, type Tappable } from "./blocks/guide-block";
 import { PassageBlock } from "./blocks/passage-block";
 import { RowsBlock } from "./blocks/rows-block";
 import { ScreenBlock } from "./blocks/screen-block";
@@ -21,12 +23,17 @@ type SceneProps = {
   taps: Tappable;
 };
 
-function Block({ block, picture, ...tool }: SceneProps & { block: GuideBlock }) {
+function Block({
+  block,
+  later,
+  picture,
+  ...tool
+}: SceneProps & { block: GuideBlock; later: readonly GuideBlock[] }) {
   switch (block.kind) {
     case "amounts":
       return <AmountsBlock block={block} />;
     case "code":
-      return <CodeBlock block={block} />;
+      return <CodeBlock block={block} later={later.filter((next) => next.kind === "code")} />;
     case "facts":
       return <FactsBlock block={block} />;
     case "passage":
@@ -34,11 +41,23 @@ function Block({ block, picture, ...tool }: SceneProps & { block: GuideBlock }) 
     case "picture":
       return picture;
     case "rows":
-      return <RowsBlock block={block} taps={tool.taps} />;
+      return (
+        <RowsBlock
+          block={block}
+          later={later.filter((next) => next.kind === "rows")}
+          taps={tool.taps}
+        />
+      );
     case "screen":
       return <ScreenBlock block={block} />;
     case "table":
-      return <TableBlock block={block} taps={tool.taps} />;
+      return (
+        <TableBlock
+          block={block}
+          later={later.filter((next) => next.kind === "table")}
+          taps={tool.taps}
+        />
+      );
     case "tool":
       return <ToolBlock {...tool} block={block} />;
     default:
@@ -46,16 +65,75 @@ function Block({ block, picture, ...tool }: SceneProps & { block: GuideBlock }) 
   }
 }
 
-export function GuideScene({ scene, ...props }: SceneProps & { scene: readonly GuideBlock[] }) {
-  if (scene.length === 0) {
+/** A canvas keeps its own size, and two copies of a picture or a sound would load twice. */
+function canStandIn({ kind }: GuideBlock) {
+  return kind !== "tool" && kind !== "picture";
+}
+
+/**
+ * One place in the drawing, as tall as the tallest thing a press can put there, so the answers under
+ * it hold still. A place with nothing yet, such as a query's result, is an empty box.
+ */
+function Place({
+  block,
+  later,
+  ...props
+}: SceneProps & { block: GuideBlock | undefined; later: readonly GuideBlock[] }) {
+  const drawn = JSON.stringify(block);
+  const others = later.filter((next) => canStandIn(next) && JSON.stringify(next) !== drawn);
+
+  return (
+    <div
+      className={cn(
+        "grid w-full grid-cols-1 *:col-start-1 *:row-start-1",
+        !block && cn(SURFACE_CLASS, "bg-muted"),
+      )}
+    >
+      {block && (
+        <div className="flex min-w-0 flex-col items-center">
+          <Block {...props} block={block} later={later} />
+        </div>
+      )}
+      {others.map((next, index) => (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none invisible min-w-0"
+          data-later=""
+          inert
+          // oxlint-disable-next-line react/no-array-index-key -- What a turn can draw keeps its order.
+          key={index}
+        >
+          <Block {...props} block={next} later={later} taps={NO_TAPS} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function GuideScene({
+  later,
+  scene,
+  ...props
+}: SceneProps & {
+  /** Every scene a press can lead to. */
+  later: readonly (readonly GuideBlock[])[];
+  scene: readonly GuideBlock[];
+}) {
+  const places = Math.max(scene.length, ...later.map((next) => next.length));
+
+  if (places === 0) {
     return null;
   }
 
   return (
     <div className="flex w-full flex-col items-center gap-3" data-slot="guide-scene">
-      {scene.map((block, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- A turn's drawings keep their places while it's played.
-        <Block key={`${block.kind}-${index}`} {...props} block={block} />
+      {Array.from({ length: places }, (_, index) => (
+        <Place
+          {...props}
+          block={scene[index]}
+          key={`${scene[index]?.kind}-${index}`}
+          later={later.flatMap((next) => next[index] ?? [])}
+        />
       ))}
     </div>
   );
