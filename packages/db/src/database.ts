@@ -20,24 +20,10 @@ const waitForRequest: SqlMiddleware = {
   name: "wait-for-request",
 };
 
-declare global {
-  var zoonkDatabasePool: ReturnType<typeof createDatabasePool> | undefined;
-}
-
 function openPool() {
   const pool = createDatabasePool(databaseUrl());
   attachDatabasePool(pool);
   return pool;
-}
-
-/** Development reloads this file on each change, so its copies take one pool instead of a new one each. */
-function getPool() {
-  if (process.env.NODE_ENV === "production") {
-    return openPool();
-  }
-
-  globalThis.zoonkDatabasePool ??= openPool();
-  return globalThis.zoonkDatabasePool;
 }
 
 function createClient() {
@@ -45,7 +31,7 @@ function createClient() {
     contract: contractFromJson<Contract>(contractJson),
     extensions: [columnTypesForClient(enumNames)],
     middleware: [waitForRequest],
-    pg: getPool(),
+    pg: openPool(),
     // Two trips before a new server's first query, to log a warning. A release checks the schema itself, and stops.
     verifyContractSignature: false,
   });
@@ -58,7 +44,17 @@ function createClient() {
   return { ...client, transaction };
 }
 
-export const prisma = createClient();
+declare global {
+  var zoonkPrisma: ReturnType<typeof createClient> | undefined;
+}
+
+/**
+ * A server holds several copies of this file, and development reloads it. They all use the first one's
+ * client, so a server has one pool of connections and reads the contract once.
+ */
+globalThis.zoonkPrisma ??= createClient();
+
+export const prisma = globalThis.zoonkPrisma;
 
 /** What a query needs, so a function runs the same in a transaction or on its own. */
 export type Transaction = Pick<

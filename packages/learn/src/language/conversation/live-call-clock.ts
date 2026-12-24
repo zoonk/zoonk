@@ -5,13 +5,13 @@ import { type LiveCallScript } from "./live-call-script";
 /**
  * On this device's clock, from when the server's answer arrived: the time it said was left, so a
  * device whose clock is off still ends on time. `clockFrom` is when a continued call's talk time
- * began; a new call's begins as it goes live.
+ * began; a new call's begins as it goes live, so connecting takes none of it.
  */
 export type CallLength = {
   clockFrom: number | null;
   hardStopAt: number;
   script: LiveCallScript;
-  talkEndsAt: number;
+  talkMs: number;
 };
 
 export type TimedCue = { atSeconds: number; say: string };
@@ -32,7 +32,7 @@ export function getCallLength({
       : null,
     hardStopAt: answeredAt + setup.seconds * MS_PER_SECOND,
     script: setup.script,
-    talkEndsAt: answeredAt + setup.talkSeconds * MS_PER_SECOND,
+    talkMs: (setup.continuesCall ? callSeconds : setup.talkSeconds) * MS_PER_SECOND,
   };
 }
 

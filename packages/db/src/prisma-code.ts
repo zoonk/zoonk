@@ -1,5 +1,3 @@
-// oxlint-disable-next-line import/no-unassigned-import -- It has to run before Prisma loads.
-import "./interpret-schemas";
 import { CastExpr } from "@prisma/orm-family-sql/relational-core/ast";
 import { CodecImpl, renderTsLiteral } from "@prisma/orm-framework/components/codec";
 import { all, and, not, or } from "@prisma/orm-postgres/orm-client";

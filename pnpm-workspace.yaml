@@ -88,6 +88,11 @@ overrides:
   katex: "catalog:"
   # Better Auth's passkey plugin asks for SimpleWebAuthn 13, whose certificate library loads before its Reflect polyfill in a Turbopack build ("tsyringe requires a reflect polyfill") and fails every app that imports auth. 14 loads the polyfill itself, is what the approval check already verifies with, and keeps the four functions the plugin 1.7.29 calls. The plugin stays on 1.7.29 until 1.8 ships: 1.7.30 also imports supportedCOSEAlgorithmIdentifiers, which 14 removed, and 1.8 moves the plugin to 14 itself.
   "@better-auth/passkey>@simplewebauthn/server": 14.2.1
+  # Prisma 8.0.1 checks its contract with arktype 2, a third of the time a new server takes to load Prisma (prisma/orm#31601). Its server code gets the same result from arktype 3. Its command line (@prisma/cli-engine) still needs 2. Drop these when Prisma moves to 3 itself.
+  "@prisma/orm-family-sql>arktype": 3.0.11
+  "@prisma/orm-framework>arktype": 3.0.11
+  "@prisma/orm-postgres>arktype": 3.0.11
+  "@prisma/orm-target-postgres>arktype": 3.0.11
   # A process that loads two @swc/core versions crashes with SIGSEGV (swc-project/swc#12591), and Turbopack's loader workers load the copies Workflow's loader and next-intl's extractor bring, so every API build failed while Workflow pinned 1.16.30 and Eloqnt's packages took 1.16.31. Keep this on the version @workflow/builders pins, so each process loads one.
   "@swc/core": 1.16.30
   # Audit remediation (Neon CLI 9.22.2 pins 2.0.4): 2.1.6 covers the serveStatic double-decoding, backslash path, upgrade ECONNRESET crash, aborted-handshake memory leak and Windows path traversal advisories in 2.0.x and 2.1.0 to 2.1.5.

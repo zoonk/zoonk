@@ -12,6 +12,7 @@ import { createLanguageLearner } from "./language-learner";
 import {
   CHARACTER_CHECK_IN,
   CHARACTER_GOODBYE,
+  CHARACTER_REPLY,
   answerLiveCalls,
   blockMicrophone,
 } from "./live-peer";
@@ -244,6 +245,47 @@ test.describe("Language calls", () => {
     await page.goto("/settings/about-you/watch");
 
     await expect(page.getByRole("button", { exact: true, name: "Anime" })).toBeVisible();
+
+    await page.context().close();
+  });
+
+  test("a learner who keeps answering gets a goodbye as the last answer, before the time runs out", async ({
+    browser,
+  }) => {
+    const { goal, renting, user } = await createLanguageLearner();
+    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
+    const page = await openAs(browser, user);
+
+    await answerLiveCalls(page, "answers");
+    await page.clock.install();
+    await page.goto(`/conversation/${call.id}`);
+    await page.getByRole("button", { name: "Call Linda" }).click();
+
+    const transcript = page.getByRole("log", { name: "Conversation" });
+
+    await expect(transcript.getByText("Hi! Are you calling about the apartment?")).toBeVisible();
+
+    const answer = async () => {
+      await page.clock.fastForward("00:21");
+      await page.getByRole("textbox", { name: "Type your reply" }).fill("I'm not sure yet.");
+      await page.keyboard.press("Enter");
+      await page.clock.runFor(TURN_ENDS_MS);
+    };
+
+    await answer();
+    await answer();
+    await answer();
+
+    await expect(transcript.getByText(CHARACTER_REPLY)).toHaveCount(3);
+
+    // Over 90 s of the 120 are gone: too few for one more round like these, of 23 s, and a goodbye.
+    await answer();
+
+    await expect(transcript.getByText(CHARACTER_GOODBYE)).toBeVisible();
+
+    await page.clock.fastForward("00:04");
+
+    await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
     await page.context().close();
   });
