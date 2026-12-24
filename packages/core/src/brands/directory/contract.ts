@@ -55,11 +55,55 @@ const brandNewsSchema = z
 
 export type BrandNews = z.infer<typeof brandNewsSchema>;
 
+const brandCourseSchema = z
+  .object({
+    id: uuidSchema().meta({
+      description: "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes",
+    }),
+    imageUrl: z.string().nullable().meta({ description: "Null while its picture is being drawn" }),
+    lessons: z.array(z.string()).meta({ description: "The lessons it promises, in order" }),
+    line: z.string(),
+    product: z
+      .object({ id: uuidSchema(), name: z.string(), slug: z.string() })
+      .meta({ description: "What the course is about", id: "BrandCourseProduct" }),
+    slug: z
+      .string()
+      .meta({ description: "Its address on the company's page, `/courses/{slug}`, never changes" }),
+    title: z.string(),
+  })
+  .meta({ description: "A course on a company's page", id: "BrandCourse" });
+
+export type BrandCourse = z.infer<typeof brandCourseSchema>;
+
+const brandShelfSchema = z
+  .object({
+    courses: z.array(brandCourseSchema),
+    guides: z
+      .array(
+        z.object({ courses: z.array(brandCourseSchema), product: brandCourseSchema.shape.product }),
+      )
+      .meta({
+        description:
+          "How to use each product these customers have, its courses in the order someone needs them",
+      }),
+    id: uuidSchema(),
+    title: z
+      .string()
+      .nullable()
+      .meta({ description: "Who the courses are for, such as “Accountants”" }),
+  })
+  .meta({ description: "A company's courses for one kind of customer", id: "BrandShelf" });
+
+export type BrandShelf = z.infer<typeof brandShelfSchema>;
+
 export const brandProfileSchema = brandSummarySchema
   .extend({
     courses: z
       .array(z.object({ id: uuidSchema(), slug: z.string(), title: z.string() }))
-      .meta({ description: "Courses about its products in the language asked for, newest first" }),
+      .meta({
+        description:
+          "Public courses Zoonk wrote about its products in the language asked for, newest first. The company's own are in `shelves`",
+      }),
     example: z
       .string()
       .nullable()
@@ -67,19 +111,18 @@ export const brandProfileSchema = brandSummarySchema
         description:
           'The rest of a sentence that starts with "I want to": something its customers get done',
       }),
-    problems: z
-      .array(z.object({ id: uuidSchema(), title: z.string() }))
+    firstCourses: z
+      .array(brandCourseSchema)
       .meta({
         description:
-          "What the company's page suggests. Its `id` is the `problemId` POST /brands/{brandSlug}/requests takes",
+          "The first courses of the products with too few for a guide of their own, for someone who just got one",
       }),
     products: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-    question: z
-      .string()
-      .nullable()
+    shelves: z
+      .array(brandShelfSchema)
       .meta({
         description:
-          "The question the company's page opens with. Null for a `zoonk` brand, and when the page isn't in the language asked for",
+          "The courses on the company's page in its order. Empty for a `zoonk` brand, before the company has courses, and in a language its page isn't in",
       }),
     url: z
       .string()

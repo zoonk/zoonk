@@ -139,8 +139,6 @@ export async function getAcademy({
   };
 }
 
-export type Academy = Awaited<ReturnType<typeof getAcademy>>;
-
 /**
  * The course at an address, in the reader's language, or in the one it's written in when it has no
  * other. The address in any language finds it, since a printed one opens on every reader's phone.
