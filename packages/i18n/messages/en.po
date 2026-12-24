@@ -373,11 +373,6 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "Spot {arg1}: {arg2}, right"
 
-#. %1$s is one class or more, such as "3A and 4B".
-msgctxt "5Ff6JE"
-msgid "What you did with {arg1} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "What you did with {arg1} is only on this phone. Log in here again within two days and it’s sent."
-
 msgctxt "5JlTql"
 msgid "Ask your buddy"
 msgstr "Ask your buddy"
