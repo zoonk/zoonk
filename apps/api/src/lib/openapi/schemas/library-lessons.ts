@@ -14,6 +14,7 @@ import { CourseLevel } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { activityDetails } from "./activity-details";
+import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
 
 const stepBaseShape = {
@@ -178,7 +179,7 @@ const spokenAnswerStepSchema = teachingStepSchema("spokenAnswer").extend({
 export const playableStepSchema = z
   .union([
     activityStepSchema,
-    teachingStepSchema("check"),
+    teachingStepSchema("check").extend({ content: checkContentViewSchema }),
     explanationStepSchema,
     teachingStepSchema("hook"),
     spokenAnswerStepSchema,

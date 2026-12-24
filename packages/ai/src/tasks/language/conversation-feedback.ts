@@ -28,17 +28,18 @@ export type { ConversationTurn } from "./_utils/conversation-transcript";
 const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
- * Decided by the eval's code checks, which hold every planted mistake and every quote. On 22 cases
- * × 2 with the final prompt (19 Dec 2026), Luna passed 162/162 at $1.03/1k and 4.72/13.97 s
- * p50/p95, inside the 8/18 s budget the learner waits on; Flash Lite passed 156/162 at $3.03/1k
- * and 1.28/2.86 s. In comparison conversation-feedback/open-topic-luna, Haiku caught 102/106
- * planted errors and Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
+ * Decided by the eval's code checks, which hold every planted mistake, every quote and the line it
+ * names. On 22 cases × 2 with the final prompt (24 Dec 2026), Luna passed 196/196 at $1.06/1k and
+ * 3.98/13.15 s p50/p95 at flex, inside the 8/18 s budget the learner waits on; Flash Lite passed
+ * 187/197 at $3.28/1k and 1.54/2.64 s, its misses all planted mistakes it left out. In comparison
+ * conversation-feedback/open-topic-luna, on an earlier prompt, Haiku caught 102/106 planted errors
+ * and Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what came across comes before the corrections, and the count of understood answers comes last, after every sentence was read. */
-const occurrence = z.object({ said: z.string(), better: z.string() });
+const occurrence = z.object({ line: z.int(), said: z.string(), better: z.string() });
 
 const schema = z.object({
   communication: z.string(),

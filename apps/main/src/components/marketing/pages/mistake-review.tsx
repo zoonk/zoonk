@@ -124,7 +124,9 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         question: t("When does a mistake count as fixed?"),
       },
       {
-        answer: t("No. It’s saved when you check your answer, and it comes back on its own."),
+        answer: t(
+          "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own.",
+        ),
         id: "save",
         question: t("Do I have to do anything to save a mistake?"),
       },
