@@ -461,19 +461,25 @@ describe("a lesson given to a student", () => {
     const { lesson: loaded } = await loadGiven(given);
     const stepId = rows[0]?.id ?? "";
 
-    const seen = await Promise.all(
+    await Promise.all(
       schoolClass.enrollments.map(async ({ id: enrollmentId }, student) => {
         const { work } = await startAs(schoolClass, given, { student });
         const shown = showGivenLesson({ enrollmentId, lesson: loaded, round: work.try });
-        const { answer, moved } = toRodAnswer(shown.steps[0]);
+        const { answer } = toRodAnswer(shown.steps[0]);
 
         await expect(
           answerAs(schoolClass, { answer, stepId, workId: work.id }),
         ).resolves.toMatchObject({ result: { checked: true, isCorrect: true } });
-
-        return moved;
       }),
     );
+
+    // Enough works that chance alone never gives them all the same scene.
+    const seen = Array.from({ length: 64 }, () => {
+      const enrollmentId = randomUUID();
+
+      return toRodAnswer(showGivenLesson({ enrollmentId, lesson: loaded, round: 1 }).steps[0])
+        .moved;
+    });
 
     expect(new Set(seen).size).toBeGreaterThan(1);
   });
