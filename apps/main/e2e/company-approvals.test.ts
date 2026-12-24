@@ -26,6 +26,11 @@ async function company(owner: E2EUser) {
   const site = await brandSiteFixture({ name: "Papertrail Ledger" });
   const organizationId = site.organization.id;
 
+  const page = await prisma.brandPage.update({
+    data: { line: "Invoices for people who work for themselves." },
+    where: { id: site.page.id },
+  });
+
   await Promise.all([
     prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
     prisma.subscription.create({
@@ -38,7 +43,7 @@ async function company(owner: E2EUser) {
     }),
   ]);
 
-  return { ...site, organizationId };
+  return { ...site, organizationId, page };
 }
 
 async function proposeLine({ organizationId, owner, page }: Awaited<ReturnType<typeof company>>) {

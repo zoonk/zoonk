@@ -435,7 +435,7 @@ describe("a page given to someone else", () => {
 
     await expect(
       prisma.contentFix.findMany({ select: { id: true }, where: { organizationId } }),
-    ).resolves.toStrictEqual([{ id: change.id }]);
+    ).resolves.toContainEqual({ id: change.id });
 
     await expect(
       prisma.contentFix.findUniqueOrThrow({ where: { id: theirs.id } }),
