@@ -5,7 +5,7 @@ import { settleEach } from "../_shared/workflow-report";
 import { startAnswer } from "../brands/problems/start-answer";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import { askAboutPoints, placeCoursePoints, readCoursePoints } from "./course-points";
-import { findPointCourseStep } from "./steps/point-steps";
+import { endCheckStep, findPointCourseStep } from "./steps/point-steps";
 import { writeNamedLessons } from "./write-named-lessons";
 
 type CourseJob = Extract<TeamsJob, { job: "writeCourse" }>;
@@ -34,6 +34,7 @@ export async function writeCourse(job: CourseJob): Promise<void> {
     });
 
     if (!isNamed) {
+      await endCheckStep(course);
       return;
     }
 

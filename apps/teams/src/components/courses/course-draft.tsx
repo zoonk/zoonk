@@ -190,7 +190,7 @@ export function CourseDraft({
         <Naming hasDocuments={documents.length > 0} />
       ) : (
         <>
-          <StillOpen company={company} training={training} />
+          {first.lessons.length > 0 && <StillOpen company={company} training={training} />}
           {first.lessons.length > 0 ? (
             <DraftLessons
               company={company}
