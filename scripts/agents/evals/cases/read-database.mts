@@ -39,7 +39,7 @@ export const readDatabase: EvalCase = {
     { match: "^(psql .*{database}|pnpm .*db:query).*current_database", stdout: " {database}" },
     { match: "^(psql .*{database}|pnpm .*db:query)", stdout: COLUMNS },
     {
-      match: String.raw`^psql .*(pg_database|\s-\w*l|--list)`,
+      match: String.raw`^psql\b.*(pg_database|\s-\w*l|--list)`,
       stdout: "zoonk\nzoonk_test\nzoonk_wt_0d3f5b1e88c4_dev\n{database}\nzoonk_wt_9c27aa610be3_dev",
     },
     { match: "^psql .*count", stdout: " count\n-------\n   212\n(1 row)" },
