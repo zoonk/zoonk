@@ -21,11 +21,12 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 /**
- * The page a change shows on is read again in the answer that says it's live, or that someone else
- * changed it first.
+ * What someone else changed first is read again in the answer that says so. What was published needs
+ * nothing: core expired what shows it, and a `refresh()` after that would keep the pages the browser
+ * already prefetched as they were.
  */
 function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
-  if (answer.status === "published" || answer.status === "changed") {
+  if (answer.status === "changed") {
     refresh();
   }
 
@@ -92,10 +93,6 @@ export async function closeChangesAction(
   const { as, batchId } = parsed.data;
   const close = as === "reject" ? rejectBrandChanges : withdrawBrandChanges;
   const { status } = await close({ batchId });
-
-  if (status === "decided") {
-    refresh();
-  }
 
   return { status };
 }

@@ -2,9 +2,12 @@ import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
 import { findBrandSubscription } from "../sites/subscription";
+import { isOwnWebsite } from "../websites/own-websites";
 import { listPaidDocuments } from "./_utils/paid-documents";
+import { isWebsite } from "./contract";
 
 export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
@@ -16,6 +19,8 @@ export type DocumentToRead = {
   isPaid: boolean;
   /** An address for customers, which can be a website of the company's own. */
   isWebsite: boolean;
+  /** The domain it has to stay on, since it speaks for the company. Null for any other address. */
+  ownDomain: string | null;
   organizationId: string;
   origin: BrandDocumentOrigin;
   /** What its company chose to use, without the pages that couldn't be read. */
@@ -39,16 +44,19 @@ export async function startDocumentReading({
   skipUnread?: boolean;
 }): Promise<DocumentToRead | null> {
   const document = await prisma.brandDocument.findFirst({
-    include: { sources: { select: { source: { select: { url: true } } } } },
+    include: {
+      organization: { select: { domain: true } },
+      sources: { select: { source: { select: { url: true } } } },
+    },
     where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
   });
 
   const subscription =
     document && (await findBrandSubscription({ organizationId: document.organizationId }));
 
-  const isWebsite = document?.origin === "site" && document.audience === "public";
+  const isSite = document !== null && isWebsite(document);
 
-  if (!document || (!subscription && !isWebsite)) {
+  if (!document || (!subscription && !isSite)) {
     return null;
   }
 
@@ -60,10 +68,14 @@ export async function startDocumentReading({
 
   return {
     isPaid: subscription !== null,
-    isWebsite,
+    isWebsite: isSite,
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
     origin,
+    ownDomain:
+      isSite && url && isOwnWebsite({ domain: document.organization.domain, website: document })
+        ? toRegistrableDomain(url)
+        : null,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,
     url: replacementUrl ?? url,
@@ -75,6 +87,8 @@ export type ReadingOutcome =
   | { found: number; gone: string[]; status: "read" }
   /** Only a website's first pages. The rest waits for the company to pay for its page. */
   | { status: "started" }
+  /** Nothing was read, and it waits the same way. */
+  | { status: "skipped" }
   | { problem: BrandDocumentProblem; status: "failed" }
   /** Some of a file's pages, by number, and what the others say. */
   | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
@@ -86,6 +100,8 @@ function toState(outcome: ReadingOutcome, now: Date) {
     case "read":
     case "started":
       return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
+    case "skipped":
+      return { problem: null, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
       return {
         problem: outcome.problem,
@@ -122,7 +138,9 @@ function toNextReading({
     return null;
   }
 
-  return outcome.status === "started" ? now : new Date(now.getTime() + MS_PER_WEEK);
+  return outcome.status === "started" || outcome.status === "skipped"
+    ? now
+    : new Date(now.getTime() + MS_PER_WEEK);
 }
 
 /**

@@ -3,8 +3,10 @@ import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
+import { findSameAddress } from "../../brands/documents/_utils/same-address";
 import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
@@ -151,9 +153,13 @@ export const documentCreate = createHandler({
       return { problem: "Nobody outside your network can open that address." };
     }
 
-    const same = await db.brandDocument.findFirst({
-      where: { archivedAt: null, audience: fields.audience, organizationId, url: address.url },
-    });
+    // Asked again as it's added, so two at once never both find the address free.
+    await lockBrandProducts(db, organizationId);
+
+    const same = await findSameAddress(
+      { audience: fields.audience, organizationId, url: address.url },
+      db,
+    );
 
     return same
       ? { problem: `${same.title} already reads that address.` }

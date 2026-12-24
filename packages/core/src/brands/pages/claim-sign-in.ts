@@ -63,7 +63,7 @@ export async function mailVisitorCode({
   const row = await prisma.$transaction(async (tx) => {
     await lockNames(tx);
 
-    return (await countMailedCode(tx, { asker: "visitor", organizationId }))
+    return (await countMailedCode(tx, { asker: "visitor", domain }))
       ? tx.verification.create({ data: { ...code, expiresAt: codeExpiry() } })
       : null;
   });
@@ -109,7 +109,7 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
       return "gone" as const;
     }
 
-    if (!(await countMailedCode(tx, { asker: "visitor", organizationId }))) {
+    if (!(await countMailedCode(tx, { asker: "visitor", domain: page.domain }))) {
       return "limited" as const;
     }
 
@@ -209,6 +209,8 @@ export async function findProof(organizationId: string) {
 
 /** The work address this session has just proved for this company's page, or null. */
 export async function getProvenEmail(organizationId: string): Promise<string | null> {
+  "use cache: private";
+
   const proof = await findProof(organizationId);
   return proof?.email ?? null;
 }

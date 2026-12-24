@@ -15,7 +15,7 @@ export function TeamAccess({ allowed }: { allowed: boolean }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
       <span className="text-sm font-medium" id={labelId}>
-        {t("Let your tools see team-only courses and docs")}
+        {t("Let your tools see team-only courses and sources")}
       </span>
       <Switch
         aria-labelledby={labelId}

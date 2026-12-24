@@ -11,6 +11,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { DashboardBarAccount } from "./dashboard-account";
 import { DashboardBack } from "./dashboard-back";
 import { DashboardCompany } from "./dashboard-company";
+import { RowsSkeleton } from "./rows-skeleton";
 
 type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "className" | "measure">;
 
@@ -98,4 +99,23 @@ export function DashboardChildPage({
 /** The room of a title that names a record still being read. */
 export function PendingTitle() {
   return <Skeleton as="span" className="block h-7 w-56 max-w-full rounded-md" />;
+}
+
+/** The room of a page not known yet, under the bar its frame already has. */
+export function PageRoom() {
+  return (
+    <>
+      <RootBar />
+      <Page>
+        <PageHeader>
+          <PageHeaderContent>
+            <PageTitle>
+              <PendingTitle />
+            </PageTitle>
+          </PageHeaderContent>
+        </PageHeader>
+        <RowsSkeleton />
+      </Page>
+    </>
+  );
 }

@@ -7,7 +7,7 @@ import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
 import { lockTeam } from "../team/lock-team";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
-import { dropTeamProofs } from "../websites/drop-proofs";
+import { dropTeamWebsites } from "../websites/drop-proofs";
 
 /** Whoever ran the page before, what they lost with it, and where the rest is kept. */
 export type FormerTeam = {
@@ -65,7 +65,7 @@ async function hideTeam(
  * Everything a handover does to the team that had the page. A new thing a team can have goes here.
  *
  * Meant to stay with the page, for whoever runs it next: its public courses and products, documents
- * for customers with their files, job openings, what people asked for with how many asked, and
+ * for customers with their files but no website on another domain, job openings, what people asked for with how many asked, and
  * everyone's plans.
  */
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
@@ -87,7 +87,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   // What this team wrote on the page speaks for it, so the next one decides whether it shows.
   await hideTeamCourses(tx, organizationId);
 
-  await dropTeamProofs(tx, organizationId);
+  await dropTeamWebsites(tx, organizationId);
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });

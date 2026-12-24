@@ -8,6 +8,7 @@ import {
   readFindings,
   websiteFindingsSchema,
 } from "../../brands/websites/findings";
+import { addFoundLines, dropFoundLines } from "../../brands/websites/found-lines";
 import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { toNameKey } from "../../library/products/product-keys";
 import { type Resolution, refuse } from "../_utils/resolved-change";
@@ -23,7 +24,8 @@ const takenSchema = z.object({
   id: idSchema,
   model: z.literal(MODEL),
   organizationId: idSchema,
-  products: z.array(z.object({ id: idSchema, key: z.string() })).min(1),
+  /** None when the company leaves it all out of its page. */
+  products: z.array(z.object({ id: idSchema, key: z.string() })),
 });
 
 type Taken = z.infer<typeof takenSchema>;
@@ -35,68 +37,69 @@ function listTaken({ findings, products }: Taken): (FoundProduct & { id: string 
   });
 }
 
-/** Second in the page's order: the first stays what the company leads with, and a visitor sees it. */
-async function writeLines(
-  tx: TransactionClient,
-  {
-    organizationId,
-    products,
-    without,
-  }: { organizationId: string; products: ReturnType<typeof listTaken>; without: readonly string[] },
-): Promise<void> {
-  const pages = await tx.brandPage.findMany({ where: { organizationId } });
-
-  await Promise.all(
-    pages.map((page) => {
-      const [first, ...rest] = getProductLines(page).filter(
-        ({ productId }) => !without.includes(productId),
-      );
-
-      const added = products.flatMap(({ id, lines }) => {
-        const line = lines[page.language];
-        return line ? [{ line, productId: id }] : [];
-      });
-
-      return tx.brandPage.update({
-        data: { productLines: [...(first ? [first] : []), ...added, ...rest] },
-        where: { id: page.id },
-      });
-    }),
-  );
+function describeFound(
+  { customersKnow, lines, name, sourceId, website }: FoundProduct,
+  websiteDocumentId: string,
+) {
+  return {
+    customersKnow,
+    description: lines.en ?? Object.values(lines)[0] ?? name,
+    website,
+    websiteDocumentId,
+    websiteSourceId: sourceId,
+  };
 }
 
-/** One that left the page comes back as it was, with its courses. */
+/**
+ * One this website brought before comes back as it was, with its courses. One of the same name that
+ * left with another website comes back as this one describes it, since that one may not be theirs now.
+ */
 async function addProducts(
   tx: TransactionClient,
   taken: Taken,
   { fixId, now }: FixContext,
-): Promise<void> {
+): Promise<{ rewritten: Set<string> }> {
   const { id: websiteDocumentId, organizationId } = taken;
 
   const rows = await tx.product.findMany({
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, websiteDocumentId: true },
     where: { organizationId },
   });
 
   const slugs = rows.map(({ slug }) => slug);
-  const known = new Set(rows.map(({ id }) => id));
+  const former = new Map(rows.map((row) => [row.id, row]));
   const products = listTaken(taken);
 
-  await tx.product.updateMany({
-    data: { archivedAt: null, websiteDocumentId },
-    where: { id: { in: products.flatMap(({ id }) => (known.has(id) ? [id] : [])) } },
-  });
+  const back = products.filter(({ id }) => former.has(id));
 
-  const added = products.filter(({ id }) => !known.has(id));
+  const rewritten = new Set(
+    back
+      .filter(({ id }) => former.get(id)?.websiteDocumentId !== websiteDocumentId)
+      .map(({ id }) => id),
+  );
 
-  const data = added.map(({ customersKnow, id, lines, name, sourceId, website }) => {
+  await Promise.all(
+    back.map((product) =>
+      tx.product.update({
+        data: {
+          archivedAt: null,
+          ...(rewritten.has(product.id) && describeFound(product, websiteDocumentId)),
+        },
+        where: { id: product.id },
+      }),
+    ),
+  );
+
+  const added = products.filter(({ id }) => !former.has(id));
+
+  const data = added.map((product) => {
+    const { id, name } = product;
     const normalizedName = toNameKey(name);
     const slug = pickAvailableSlug({ base: toSlug(name) || normalizedName, taken: slugs });
     slugs.push(slug);
 
     return {
-      customersKnow,
-      description: lines.en ?? Object.values(lines)[0] ?? name,
+      ...describeFound(product, websiteDocumentId),
       generatedAt: now,
       id,
       model: "website",
@@ -106,13 +109,11 @@ async function addProducts(
       promptVersion: taken.findings.revision,
       runId: fixId,
       slug,
-      website,
-      websiteDocumentId,
-      websiteSourceId: sourceId,
     };
   });
 
   await tx.product.createMany({ data });
+  return { rewritten };
 }
 
 function findingsTargets({ id, products }: Taken) {
@@ -161,15 +162,7 @@ async function resolveTaking(
     ),
   );
 
-  const pages = await db.brandPage.findMany({ where: { organizationId } });
-
-  const isTranslated = pages.every(({ language }) =>
-    taken.every(({ lines }) => lines[language] !== undefined),
-  );
-
-  const problem =
-    problems.find((found) => found !== null) ??
-    (isTranslated ? null : "What was found isn't written in every language of the page yet.");
+  const problem = problems.find((found) => found !== null);
 
   return problem
     ? refuse(problem)
@@ -215,7 +208,7 @@ const takingSchema = z
   .strictObject({
     id: idSchema,
     model: z.literal(MODEL),
-    takeFindings: z.strictObject({ products: z.array(z.string()).min(1), revision: z.string() }),
+    takeFindings: z.strictObject({ products: z.array(z.string()), revision: z.string() }),
   })
   .transform(({ id, takeFindings: { products, revision } }) => ({
     id: idSchema.parse(id),
@@ -226,12 +219,12 @@ const takingSchema = z
 /** Adds what a website's reading found to the company's page: all that was picked, or nothing. */
 export const findingsTake = defineFixHandler({
   apply: async (tx, stored, context) => {
-    await addProducts(tx, stored, context);
+    const { rewritten } = await addProducts(tx, stored, context);
 
-    await writeLines(tx, {
+    await addFoundLines(tx, {
       organizationId: stored.organizationId,
       products: listTaken(stored),
-      without: stored.products.map(({ id }) => id),
+      rewritten,
     });
 
     await tx.brandDocument.update({ data: { findings: DbNull }, where: { id: stored.id } });
@@ -248,7 +241,7 @@ export const findingsTake = defineFixHandler({
   op: "takeFindings",
   proposal: {
     rules:
-      "takeFindings: { revision, products } adds what reading a connected site found to the company's page, by the keys list_sources gives in `found`. What's left out stops waiting. Reading the site again finds it again.",
+      "takeFindings: { revision, products } adds what reading a connected site found to the company's page, by the keys list_sources gives in `found`. What's left out stops waiting, and an empty list leaves out all of it. Reading the site again finds it again.",
     schema: takingSchema,
   },
   resolve: async (db, proposed) =>
@@ -273,7 +266,11 @@ export const findingsLeave = defineFixHandler({
   apply: async (tx, stored, { now }) => {
     const ids = stored.products.map(({ id }) => id);
     await tx.product.updateMany({ data: { archivedAt: now }, where: { id: { in: ids } } });
-    await writeLines(tx, { organizationId: stored.organizationId, products: [], without: ids });
+
+    await dropFoundLines(tx, {
+      organizationId: stored.organizationId,
+      products: listTaken(stored),
+    });
 
     await tx.brandDocument.update({
       data: { findings: stored.findings },
@@ -285,6 +282,12 @@ export const findingsLeave = defineFixHandler({
   named: ({ id }: Left) => id,
   op: "leaveFindings",
   resolve: async (db, stored: Left) => {
+    const website = await db.brandDocument.findUnique({ where: { id: stored.id } });
+
+    if (!website || website.findings !== null) {
+      return refuse("This website was read again since, and has something else to choose from.");
+    }
+
     const active = await db.product.count({
       where: { archivedAt: null, id: { in: stored.products.map(({ id }) => id) } },
     });

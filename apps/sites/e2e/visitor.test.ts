@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { instant } from "@next/playwright";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
 import { attachFile } from "@zoonk/e2e/attach-file";
+import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -218,6 +221,21 @@ test("someone with no account gets one code for their work address, and comes ba
   await expect
     .poll(() => prisma.member.findMany({ select: { userId: true }, where: { organizationId } }))
     .toStrictEqual([{ userId }]);
+});
+
+test("Make it yours shows the claim from its prefetch", async ({ page }) => {
+  const company = await visitedCompany({ name: "Moss Lamps", site: { claimedAt: null } });
+  const prefetched = waitForFullPrefetch(page, "/claim");
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+  const claim = page.getByRole("link", { name: "Make it yours" });
+  await expectHydrated(claim);
+  await prefetched;
+
+  await instant(page, async () => {
+    await claim.click();
+
+    await expect(page.getByRole("textbox", { name: "Your work email" })).toBeVisible();
+  });
 });
 
 test("someone logged in with another address sees who the page goes to, and can use the proved one instead", async ({

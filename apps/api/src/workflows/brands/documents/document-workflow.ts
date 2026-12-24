@@ -122,27 +122,20 @@ async function readFile({
 }
 
 /** A website's first pages and the products they show, which a person who just added it waits for. */
-async function startWebsite({ document, documentId, runId }: Reading): Promise<ReadingOutcome> {
-  if (!document.url) {
-    return NOT_FOUND;
-  }
+async function startWebsite({ documentId, runId }: Reading): Promise<ReadingOutcome> {
+  const website = await readWebsitePagesStep({ documentId, runId });
 
-  const website = await readWebsitePagesStep({ documentId, runId, url: document.url });
+  if (website.status === "skipped") {
+    return { status: "skipped" };
+  }
 
   if (website.status === "failed") {
     const problem = website.problem === "unavailable" ? "notFound" : website.problem;
     return { problem, status: "failed" };
   }
 
-  const products = await findWebsiteProductsStep({
-    documentId,
-    runId,
-    sourceIds: website.sourceIds,
-  });
-
-  if (products) {
-    await saveFindingsStep({ documentId, products, runId });
-  }
+  const products = await findWebsiteProductsStep({ documentId, read: website.pages, runId });
+  await saveFindingsStep({ documentId, products, runId });
 
   return { status: "started" };
 }

@@ -1,4 +1,5 @@
 import { FIRST_OPEN_COOKIE } from "@/lib/first-open/first-open-cookie";
+import { PRIVATE_PAGE_COOKIE } from "@/lib/private-page-hint";
 import {
   STAFF_VIEW_PARAM,
   checkBrandPreview,
@@ -60,6 +61,8 @@ export async function GET(
   } as const;
 
   response.cookies.set(PREVIEW_COOKIE, previewKey, cookie);
+
+  response.cookies.set(PRIVATE_PAGE_COOKIE, "1", { ...cookie, httpOnly: false });
 
   if (!isStaff) {
     response.cookies.set(FIRST_OPEN_COOKIE, "1", { ...cookie, maxAge: FIRST_OPEN_SECONDS });

@@ -1841,7 +1841,9 @@
     "Solid" : {
       "comment" : "A skill learned well"
     },
-    "Sources" : {},
+    "Sources" : {
+      "comment" : "[citations] Opens where an exam's numbers come from, for someone who wants to check."
+    },
     "Speaking" : {
       "comment" : "A language skill\nPractice activity"
     },

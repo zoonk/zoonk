@@ -18,6 +18,7 @@ import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
+import { isWebsite } from "../../documents/contract";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -166,9 +167,7 @@ function isFree(change: StoredChange): boolean {
     return false;
   }
 
-  return change.op === "create"
-    ? change.row.origin === "site" && change.row.audience === "public"
-    : FREE_WEBSITE_CHANGES.has(change.op);
+  return change.op === "create" ? isWebsite(change.row) : FREE_WEBSITE_CHANGES.has(change.op);
 }
 
 /** One change that takes a plan, and all it was sent with does. */

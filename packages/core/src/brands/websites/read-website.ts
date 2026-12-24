@@ -1,33 +1,36 @@
 import "server-only";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { DbNull, prisma } from "@zoonk/db";
-import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
-import { countOnceToday } from "../_utils/daily-count";
 import {
   type DocumentPage,
   type PageProblem,
   readDocumentPage,
 } from "../documents/_utils/document-page";
-import { isLinkedPageOf } from "../documents/_utils/site-addresses";
+import { getMainLanguage } from "../documents/_utils/main-language";
+import { isLinkedPageOf, toAddressKey } from "../documents/_utils/site-addresses";
+import { withoutTranslations } from "../documents/_utils/translations";
 import { saveDocumentPages } from "../documents/save-document-pages";
 import { holdsPassage, keepProductClaims } from "../pages/brand-page-claims";
 import { pickSiteLinks } from "../pages/pick-site-links";
 import { listCompanyProducts } from "../products/list-company-products";
-import { findBrandSubscription } from "../sites/subscription";
 import { type FoundProduct } from "./findings";
 import { isOwnWebsite } from "./own-websites";
+import { claimWebsiteSearch } from "./website-searches";
 
 const LINKED_PAGES = 4;
 /** What the model reads of each page. The whole page is kept. */
 const MAX_HOME_CHARACTERS = 14_000;
 const MAX_LINKED_CHARACTERS = 6000;
-/** Past what a company connects in a day. One that doesn't pay leads to more of our work for each. */
-const MAX_DAILY_SEARCHES = { paid: 30, unpaid: 3 };
 
 export type WebsiteReading =
   | { problem: PageProblem; status: "failed" }
-  | { sourceIds: string[]; status: "read" };
+  | { pages: ReadPage[]; status: "read" }
+  /** Nobody showed it's the company's, whose page its products would speak for, or it had enough today. */
+  | { status: "skipped" };
+
+/** A saved page, and what it calls itself outside its own words. */
+type ReadPage = { heading: string; sourceId: string };
 
 /**
  * The website's first page and the first ones its menu leads to, in seconds. Every page is under the
@@ -36,53 +39,92 @@ export type WebsiteReading =
 export async function readWebsitePages({
   documentId,
   runId,
-  url,
 }: {
   documentId: string;
   runId: string;
-  url: string;
 }): Promise<WebsiteReading> {
+  const document = await prisma.brandDocument.findFirst({
+    include: { organization: { select: { domain: true } } },
+    where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
+  });
+
+  const isOwn =
+    document && isOwnWebsite({ domain: document.organization.domain, website: document });
+
+  if (!document?.url || !isOwn || !(await claimWebsiteSearch(document.organizationId))) {
+    return { status: "skipped" };
+  }
+
+  const { organizationId, url } = document;
   const home = await readDocumentPage({ base: url, url });
 
   if (home.status !== "read") {
     return { problem: home.status, status: "failed" };
   }
 
+  const links = home.links.filter((link) => isLinkedPageOf({ base: url, url: link }));
+
   const picked = pickSiteLinks({
     count: LINKED_PAGES,
     home: home.page.url,
-    links: home.links.filter((link) => isLinkedPageOf({ base: url, url: link })),
+    links: withoutTranslations({
+      addresses: links,
+      among: [url, ...links],
+      base: url,
+      language: await getMainLanguage(organizationId),
+    }),
   });
 
   const linked = await Promise.all(
     picked.map((link) => readDocumentPage({ base: url, url: link })),
   );
 
-  const pages = [home, ...linked].flatMap((read) => (read.status === "read" ? read.page : []));
+  const reads = [home, ...linked].flatMap((read) => (read.status === "read" ? [read] : []));
 
-  return { sourceIds: await saveDocumentPages({ documentId, pages, runId }), status: "read" };
-}
+  // Two links can lead to one page, which is saved once.
+  const distinct = [...new Map(reads.map((read) => [toAddressKey(read.page.url), read])).values()];
 
-type SavedPage = Pick<DocumentPage, "text" | "title" | "url"> & { sourceId: string };
-
-async function loadPages(documentId: string, sourceIds: readonly string[]): Promise<SavedPage[]> {
-  const sources = await prisma.source.findMany({
-    select: { extractedText: true, id: true, title: true, url: true },
-    where: { brandDocuments: { some: { documentId } }, id: { in: [...sourceIds] } },
+  const sourceIds = await saveDocumentPages({
+    documentId,
+    pages: distinct.map((read) => read.page),
+    runId,
   });
 
-  return sources
-    .toSorted((one, other) => sourceIds.indexOf(one.id) - sourceIds.indexOf(other.id))
-    .flatMap(({ extractedText, id, title, url }) =>
-      extractedText && url ? [{ sourceId: id, text: extractedText, title, url }] : [],
-    );
+  return {
+    pages: sourceIds.map((sourceId, index) => ({
+      heading: distinct[index]?.heading ?? "",
+      sourceId,
+    })),
+    status: "read",
+  };
+}
+
+type SavedPage = Pick<DocumentPage, "text" | "title" | "url"> & ReadPage;
+
+async function loadPages(documentId: string, read: readonly ReadPage[]): Promise<SavedPage[]> {
+  const sources = await prisma.source.findMany({
+    select: { extractedText: true, id: true, title: true, url: true },
+    where: {
+      brandDocuments: { some: { documentId } },
+      id: { in: read.map((page) => page.sourceId) },
+    },
+  });
+
+  return read.flatMap((page) => {
+    const source = sources.find(({ id }) => id === page.sourceId);
+
+    return source?.extractedText && source.url
+      ? [{ ...page, text: source.extractedText, title: source.title, url: source.url }]
+      : [];
+  });
 }
 
 function toPrompt(pages: readonly SavedPage[]): string {
   return pages
-    .map(({ text, title, url }, index) =>
+    .map(({ heading, text, title, url }, index) =>
       [
         `# ${url}`,
+        heading,
         title,
         text.slice(0, index === 0 ? MAX_HOME_CHARACTERS : MAX_LINKED_CHARACTERS),
       ].join("\n"),
@@ -90,61 +132,42 @@ function toPrompt(pages: readonly SavedPage[]): string {
     .join("\n\n");
 }
 
-/** One search is claimed before its model call, under the lock everything about products takes. */
-async function claimSearch(organizationId: string): Promise<boolean> {
-  const subscription = await findBrandSubscription({ organizationId });
-
-  return prisma.$transaction(async (tx) => {
-    await lockBrandProducts(tx, organizationId);
-
-    return countOnceToday(tx, {
-      key: `brand-website-search:${organizationId}`,
-      limit: subscription ? MAX_DAILY_SEARCHES.paid : MAX_DAILY_SEARCHES.unpaid,
-    });
-  });
-}
-
-/**
- * What a website of the company's offers that its page doesn't show. Null for a website nobody showed
- * is the company's, whose products would then speak in its name.
- */
+/** What a website of the company's offers that its page doesn't show. */
 export async function findWebsiteProducts({
   documentId,
+  read,
   runId,
-  sourceIds,
 }: {
   documentId: string;
-  runId: string;
   /** What its reading saved, the website's own first page first. */
-  sourceIds: readonly string[];
-}): Promise<FoundProduct[] | null> {
+  read: readonly ReadPage[];
+  runId: string;
+}): Promise<FoundProduct[]> {
   const document = await prisma.brandDocument.findFirst({
     include: {
       organization: { select: { brandPages: { select: { language: true } }, domain: true } },
     },
-    where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
+    where: { archivedAt: null, id: documentId, runId },
   });
 
-  const { domain } = document?.organization ?? { domain: null };
-
-  if (!document || !domain || !isOwnWebsite({ domain, website: document })) {
-    return null;
+  if (!document?.organization.domain) {
+    return [];
   }
 
-  const { organizationId } = document;
-  const languages = document.organization.brandPages.map((page) => page.language);
+  const { organization, organizationId } = document;
+  const languages = organization.brandPages.map((page) => page.language);
   const [main = "en"] = languages;
 
   const [pages, products, everyName] = await Promise.all([
-    loadPages(documentId, sourceIds),
+    loadPages(documentId, read),
     listCompanyProducts({ language: main, organizationId }),
     prisma.product.findMany({
-      select: { aliases: true, normalizedName: true },
+      select: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
       where: { organizationId },
     }),
   ]);
 
-  if (pages.length === 0 || languages.length === 0 || !(await claimSearch(organizationId))) {
+  if (pages.length === 0 || languages.length === 0) {
     return [];
   }
 
@@ -152,14 +175,17 @@ export async function findWebsiteProducts({
 
   const { data } = await findOnBrandSite({
     analytics: { traceId: runId },
-    domain,
+    domain: document.organization.domain,
     known: products.map(({ description, line, name }) => ({ line: line ?? description, name })),
     languages,
     pages: text,
   });
 
+  // One that left with its website can come back, from this one or another.
   const taken = new Set(
-    everyName.flatMap(({ aliases, normalizedName }) => [normalizedName, ...aliases]),
+    everyName.flatMap(({ aliases, archivedAt, normalizedName, websiteDocumentId }) =>
+      archivedAt && websiteDocumentId ? aliases : [normalizedName, ...aliases],
+    ),
   );
 
   const kept = keepProductClaims({ pages: text, products: data.products }).filter(
@@ -167,7 +193,10 @@ export async function findWebsiteProducts({
   );
 
   return kept.flatMap(({ customersKnow, lines, name, quote }, index) => {
-    const page = pages.find(({ text: words, title }) => holdsPassage(`${title}\n${words}`, quote));
+    const page = pages.find(({ heading, text: words, title }) =>
+      holdsPassage([heading, title, words].join("\n"), quote),
+    );
+
     const source = page ?? pages[0];
 
     return source
@@ -185,7 +214,10 @@ export async function findWebsiteProducts({
   });
 }
 
-/** Internal workflow bridge. What was found before and nobody took gives way to what's there now. */
+/**
+ * Internal workflow bridge. What was found before and nobody took gives way to what's there now. It
+ * counts as read from here: a paying company's whole website takes minutes more.
+ */
 export async function saveFindings({
   documentId,
   products,
@@ -196,7 +228,10 @@ export async function saveFindings({
   runId: string;
 }): Promise<void> {
   await prisma.brandDocument.updateMany({
-    data: { findings: products.length > 0 ? { products, revision: runId } : DbNull },
+    data: {
+      findings: products.length > 0 ? { products, revision: runId } : DbNull,
+      readAt: new Date(),
+    },
     where: { archivedAt: null, id: documentId, runId },
   });
 }

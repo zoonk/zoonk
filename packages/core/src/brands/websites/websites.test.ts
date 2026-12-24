@@ -129,6 +129,89 @@ describe("taking what a website brings", () => {
     expect(after).toHaveLength(before.length + 1);
   });
 
+  it("keeps every line when two websites' products are added at once", async () => {
+    const world = await connected({ products: ["Tidewater Cards"] });
+    const revision = randomUUID();
+    const url = `https://store.${world.website.title.replace(/^shop\./u, "")}`;
+
+    const website = await prisma.brandDocument.create({
+      data: {
+        findings: { products: [await found("Tidewater Tiles", url)], revision },
+        organizationId: world.organizationId,
+        origin: "site",
+        title: url,
+        url,
+      },
+    });
+
+    const before = await readPage(world.organizationId);
+
+    await Promise.all([
+      take(world, ["Tidewater Cards"]),
+      take({ ...world, revision, website }, ["Tidewater Tiles"]),
+    ]);
+
+    const lines = await readPage(world.organizationId);
+
+    expect(lines).toHaveLength(before.length + 2);
+  });
+
+  it("keeps the company's own words about a product through an undo", async () => {
+    const world = await connected();
+    const taken = await take(world, ["Tidewater Cards"]);
+    const { organizationId } = world;
+    await subscribe(organizationId);
+
+    const page = await prisma.brandPage.findFirstOrThrow({
+      where: { language: "en", organizationId },
+    });
+
+    const line = "Cards our own printer makes.";
+    const lines = await readPage(organizationId);
+
+    const productLines = lines.map((entry) =>
+      entry.line === "Tidewater Cards in one line." ? { ...entry, line } : entry,
+    );
+
+    await publishBrandChanges({
+      input: { fixes: [{ changes: [{ id: page.id, model: "BrandPage", set: { productLines } }] }] },
+      organizationId,
+    });
+
+    await undoBrandChanges({
+      input: { batchId: taken.status === "published" ? taken.batchId : "" },
+      organizationId,
+    });
+
+    await expect(listFrom(world.website.id)).resolves.toStrictEqual([]);
+
+    await take(world, ["Tidewater Cards"]);
+
+    await expect(readPage(organizationId)).resolves.toStrictEqual(
+      expect.arrayContaining([expect.objectContaining({ line })]),
+    );
+  });
+
+  it("never undoes a choice over what a newer reading found", async () => {
+    const world = await connected();
+    const left = await take(world, []);
+    const newer = { products: [], revision: randomUUID() };
+
+    await prisma.brandDocument.update({
+      data: { findings: newer },
+      where: { id: world.website.id },
+    });
+
+    await undoBrandChanges({
+      input: { batchId: left.status === "published" ? left.batchId : "" },
+      organizationId: world.organizationId,
+    });
+
+    await expect(
+      prisma.brandDocument.findUnique({ where: { id: world.website.id } }),
+    ).resolves.toMatchObject({ findings: newer });
+  });
+
   it("refuses a choice made on an older reading", async () => {
     const world = await connected();
 
@@ -280,6 +363,48 @@ describe("a domain or a page that changes hands", () => {
     ).resolves.toMatchObject({ status: "published" });
 
     await expect(listFrom(world.website.id)).resolves.toStrictEqual([]);
+  });
+
+  it("brings a product back as another website of theirs describes it, never as the lost one did", async () => {
+    const domain = `tidewater-${randomUUID()}.example`;
+    const world = await connected({ products: ["Tidewater Cards"], provedDomain: domain });
+    const { organizationId, revision } = world;
+    await take(world, ["Tidewater Cards"]);
+    const owner = await brandSiteFixture();
+
+    await prisma.$transaction((tx) =>
+      takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
+    );
+
+    const own = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+    const url = `https://shop.${own.domain}`;
+    const again = await found("Tidewater Cards", url);
+
+    const website = await prisma.brandDocument.create({
+      data: {
+        findings: { products: [again], revision },
+        organizationId,
+        origin: "site",
+        state: "ready",
+        title: url,
+        url,
+      },
+    });
+
+    await expect(take({ ...world, website }, ["Tidewater Cards"])).resolves.toMatchObject({
+      status: "published",
+    });
+
+    await expect(
+      prisma.product.findMany({ where: { name: "Tidewater Cards", organizationId } }),
+    ).resolves.toMatchObject([
+      {
+        archivedAt: null,
+        website: url,
+        websiteDocumentId: website.id,
+        websiteSourceId: again.sourceId,
+      },
+    ]);
   });
 
   it("leaves the next team without the last one's other domains", async () => {

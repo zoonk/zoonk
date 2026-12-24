@@ -3,8 +3,8 @@
 import {
   BookOpenIcon,
   BriefcaseIcon,
-  FileTextIcon,
   HouseIcon,
+  LibraryIcon,
   type LucideIcon,
   MessageCircleQuestionIcon,
   SettingsIcon,
@@ -33,7 +33,17 @@ export function useDashboardPages(): DashboardPage[] {
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
-    { href: "/dashboard/docs", icon: FileTextIcon, label: t("Documents"), tab: false },
+    {
+      href: "/dashboard/sources",
+      icon: LibraryIcon,
+      label: t({
+        description:
+          "[company-sources] The websites, files and folders a company's page and lessons are made from.",
+        id: "companySources",
+        message: "Sources",
+      }),
+      tab: false,
+    },
     { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
     { href: "/dashboard/jobs", icon: BriefcaseIcon, label: t("Jobs"), tab: false },
   ];

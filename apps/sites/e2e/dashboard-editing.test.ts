@@ -452,3 +452,30 @@ test("tries the lesson without being a learner, and comes back to the edits left
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByText("Words nobody published").first()).toBeVisible();
 });
+
+test("a saved change shows on the page someone goes back to, which was ready before it", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, organization } = await ownCompany();
+  const { id: organizationId } = organization;
+
+  await prisma.brandSite.update({ data: { languages: ["en", "es"] }, where: { organizationId } });
+
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/settings`);
+  const languages = page.locator('a[href="/dashboard/settings/languages"]:visible');
+
+  await expect(languages).toContainText("2");
+
+  await languages.click();
+  await page.getByRole("switch", { name: "Spanish" }).click();
+
+  await expect
+    .poll(() => prisma.brandSite.findUnique({ where: { organizationId } }))
+    .toMatchObject({ languages: ["en"] });
+
+  await page.getByRole("link", { name: "Back to Settings" }).click();
+
+  await expect(languages).toContainText("1");
+});

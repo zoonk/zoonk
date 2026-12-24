@@ -231,6 +231,34 @@ describe("Page claims", () => {
     );
   });
 
+  it("goes to whoever runs the website, however many others a stranger connected to it", async () => {
+    const [page, stranger, owner] = await Promise.all([setup(), userFixture(), userFixture()]);
+
+    await expect(finishBrandClaim(await startEmail(page, stranger))).resolves.toMatchObject({
+      status: "claimed",
+    });
+
+    const { id } = await prisma.brandDocument.create({
+      data: {
+        organizationId: page.organizationId,
+        origin: "site",
+        title: "velocino.example",
+        url: "https://velocino.example",
+      },
+    });
+
+    await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
+
+    await expect(ownersOf(page.organizationId)).resolves.toStrictEqual([
+      { role: "owner", userId: owner.id },
+    ]);
+
+    // Its words would otherwise end up in the owner's lessons.
+    await expect(prisma.brandDocument.findUnique({ where: { id } })).resolves.toMatchObject({
+      archivedAt: expect.any(Date),
+    });
+  });
+
   it("gives a page only an address its proven website spells, and staff any other", async () => {
     const [page, owner] = await Promise.all([setup("get"), userFixture()]);
     const { organizationId } = page;
@@ -501,7 +529,7 @@ describe("Page claims", () => {
     ]);
 
     const { domain, organizationId } = page;
-    const key = `brand-claim-mail:${organizationId}`;
+    const key = `brand-claim-mail:${domain}`;
 
     const ask = async (user: User, email: string) => {
       await signInAs(user);

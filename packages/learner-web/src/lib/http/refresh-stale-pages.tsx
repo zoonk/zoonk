@@ -28,11 +28,13 @@ export function renameShownTask(url: string): void {
 /**
  * Next.js restores a Back or Forward page at any age, so a frame page shown again reads again after
  * five minutes or another tab's write. A task screen on screen is never read again under the learner.
+ * `everyPage` is for a layout with nothing but a frame's pages.
  */
-export function RefreshStalePages() {
+export function RefreshStalePages({ everyPage = false }: { everyPage?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
-  const inFrame = useSelectedLayoutSegment() === FRAME_SEGMENT;
+  const segment = useSelectedLayoutSegment();
+  const inFrame = everyPage || segment === FRAME_SEGMENT;
   const shown = useRef<{ inFrame: boolean; pathname: string } | null>(null);
   const readAt = useRef(0);
   const otherTabWrote = useRef(false);

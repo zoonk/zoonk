@@ -42,6 +42,7 @@
     "./lib/sounds": "./src/lib/sounds.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
+    "./patterns/company-page/company-page": "./src/patterns/company-page/company-page.tsx",
     "./patterns/links/pending-link": "./src/patterns/links/pending-link.tsx",
     "./sheet-sources": "./src/sheet-sources.ts",
     "./styles/globals.css": "./src/styles/globals.css",

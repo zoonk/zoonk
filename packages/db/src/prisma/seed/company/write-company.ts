@@ -95,6 +95,29 @@ async function writeSubscription({
   await prisma.subscription.upsert({ create: { id, ...data }, update: data, where: { id } });
 }
 
+/** The website the page was made from. The migration can have written one before this seed ran again. */
+async function writeWebsite(prisma: PrismaClient, organizationId: string): Promise<string> {
+  const main = await prisma.brandDocument.findFirst({ where: { isMain: true, organizationId } });
+
+  if (main) {
+    return main.id;
+  }
+
+  const { id } = await prisma.brandDocument.create({
+    data: {
+      id: companyId("website"),
+      isMain: true,
+      organizationId,
+      origin: "site",
+      state: "ready",
+      title: new URL(WEBSITE).hostname,
+      url: WEBSITE,
+    },
+  });
+
+  return id;
+}
+
 async function writeProduct(prisma: PrismaClient, organizationId: string): Promise<string> {
   const id = companyId("product");
   const name = "Marlowick Invoices";
@@ -107,6 +130,7 @@ async function writeProduct(prisma: PrismaClient, organizationId: string): Promi
     organizationId,
     slug: "marlowick-invoices",
     website: `${WEBSITE}/invoices`,
+    websiteDocumentId: await writeWebsite(prisma, organizationId),
     ...SEED_PROVENANCE,
   };
 

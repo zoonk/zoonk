@@ -5,16 +5,20 @@ import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
   SOURCE_UPLOAD_CONTENT_TYPES,
 } from "../../library/sources/source-limits";
 import { keepUploadedBlob } from "../../library/sources/upload-blob";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { hasWebsiteSearchLeft } from "../websites/website-searches";
 import { isCompanyFile } from "./_utils/company-file";
 import { toDocumentAddress } from "./_utils/document-address";
+import { findSameAddress } from "./_utils/same-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
 import { discardUnreadFile } from "./document-file";
 import { NOTHING_UNREAD } from "./document-reading";
@@ -192,6 +196,7 @@ export async function addDocumentFile({
     }
   }
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return documentId ? { documentId, status: "added" } : { status: "notFound" };
 }
 
@@ -206,11 +211,15 @@ export async function addDocumentAddress({
   input: unknown;
   organizationId?: string;
 }): Promise<
-  Added | EditorRefusal | { status: "alreadyAdded"; title: string } | { status: "invalid" }
+  | Added
+  | EditorRefusal
+  | { documentId: string; status: "alreadyAdded"; title: string }
+  /** `limited`: the company connected or read enough websites today. */
+  | { status: "invalid" | "limited" }
 > {
   const parsed = documentAddressSchema.safeParse(input);
   const address = parsed.success ? toDocumentAddress(parsed.data.url) : null;
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getBrandActor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -222,12 +231,20 @@ export async function addDocumentAddress({
 
   const { audience, topic } = DOCUMENT_USES[parsed.data.use];
 
-  const same = await prisma.brandDocument.findFirst({
-    where: { archivedAt: null, audience, organizationId: actor.organizationId, url: address.url },
+  const same = await findSameAddress({
+    audience,
+    organizationId: actor.organizationId,
+    url: address.url,
   });
 
   if (same) {
-    return { status: "alreadyAdded", title: same.title };
+    return { documentId: same.id, status: "alreadyAdded", title: same.title };
+  }
+
+  const isWebsite = address.origin === "site" && parsed.data.use === "product";
+
+  if (isWebsite && !(await hasWebsiteSearchLeft(actor.organizationId))) {
+    return { status: "limited" };
   }
 
   const published = await publishBrandChanges({
@@ -238,6 +255,10 @@ export async function addDocumentAddress({
     },
     organizationId: actor.organizationId,
   });
+
+  if (published.status === "subscriptionNeeded") {
+    return { status: "subscriptionNeeded" };
+  }
 
   if (published.status !== "published") {
     return { status: "invalid" };

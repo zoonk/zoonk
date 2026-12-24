@@ -616,9 +616,9 @@ msgid "Where does this screen come from?"
 msgstr "Woher stammt diese Seite?"
 
 #: src/lesson/source-picker.tsx
-msgctxt "7ksMcF"
-msgid "Search your documents"
-msgstr "Dokumente durchsuchen"
+msgctxt "eNfrcB"
+msgid "Search your sources"
+msgstr "Quellen durchsuchen"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -626,14 +626,14 @@ msgid "Search…"
 msgstr "Suchen…"
 
 #: src/lesson/source-picker.tsx
-msgctxt "15RlJT"
-msgid "Nothing in your documents has that name."
-msgstr "In deinen Dokumenten gibt es nichts mit diesem Namen."
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "In deinen Quellen gibt es nichts mit diesem Namen."
 
 #: src/lesson/source-picker.tsx
-msgctxt "cTm-GE"
-msgid "Add a document first, then type its name here."
-msgstr "Füge zuerst ein Dokument hinzu und gib dann hier seinen Namen ein."
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "Füg zuerst eine Quelle hinzu und gib dann hier ihren Namen ein."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

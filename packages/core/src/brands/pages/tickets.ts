@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { groupBrandTickets } from "@zoonk/ai/tasks/brands/group-brand-tickets";
 import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
@@ -153,7 +155,7 @@ export async function importBrandTickets({
 
   const counts = countProblems({ groups: data.groups, problems, tickets: sample.tickets });
 
-  return withTeamLocked(organizationId, async (tx) => {
+  const imported = await withTeamLocked(organizationId, async (tx) => {
     if ((await pageLanguage(tx, actor)) !== language) {
       return { status: "notFound" as const };
     }
@@ -203,4 +205,7 @@ export async function importBrandTickets({
       total: sample.total,
     };
   });
+
+  revalidateCacheTags([brandTeamTag(organizationId)]);
+  return imported;
 }

@@ -2,6 +2,7 @@ import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { prisma } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { productFixture } from "@zoonk/testing/fixtures/products";
 import { Response, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
@@ -113,6 +114,15 @@ describe("reading a company's document", () => {
       data: { organizationId: organization.id, origin: "site", title: host, url },
     });
 
+    // It left with this website once, so finding it again is the only way back.
+    await productFixture({
+      archivedAt: new Date(),
+      name: "Halden Rentals",
+      normalizedName: "haldenrentals",
+      organizationId: organization.id,
+      websiteDocumentId: id,
+    });
+
     const website = await read(id);
 
     expect(website).toMatchObject({
@@ -122,5 +132,31 @@ describe("reading a company's document", () => {
     });
 
     expect(website.nextReadAt?.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("reads nothing of a website nobody showed is the company's before it pays", async () => {
+    const { organization } = await brandSiteFixture();
+
+    const { id } = await prisma.brandDocument.create({
+      data: {
+        organizationId: organization.id,
+        origin: "site",
+        title: "velocino.example",
+        url: "https://velocino.example",
+      },
+    });
+
+    vi.mocked(fetch).mockImplementation(
+      async () =>
+        new Response(`<main>${WORDS}</main>`, { headers: { "content-type": "text/html" } }),
+    );
+
+    await expect(read(id)).resolves.toMatchObject({
+      _count: { sources: 0 },
+      findings: null,
+      problem: null,
+      readAt: null,
+      state: "ready",
+    });
   });
 });

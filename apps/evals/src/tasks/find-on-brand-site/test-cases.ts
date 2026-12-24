@@ -63,8 +63,8 @@ Film
 Color and monochrome film for every Pocketplate camera.
 Printers
 Print the photos on your phone on Pocketplate film.
-Pocketplate Album app
-Scan your prints and keep them on your phone. Free to download.
+Pocketplate Album
+An app that scans your prints and keeps them on your phone. Free to download.
 Find a store`,
 };
 
@@ -119,7 +119,7 @@ export const TEST_CASES: SiteCase[] = [
   },
   {
     expectations: "A maker's kinds of goods and its app, never the brand's own name alone.",
-    expected: { names: ["Cameras", "Film", "Printers", "Pocketplate Album app"] },
+    expected: { names: ["Cameras", "Film", "Printers", "Pocketplate Album"] },
     id: "en-maker-with-a-brand-site",
     userInput: { ...INSTANT_CAMERAS, known: [], languages: ["en", "ja"] },
   },

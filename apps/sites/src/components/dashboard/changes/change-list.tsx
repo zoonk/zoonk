@@ -22,18 +22,35 @@ import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 
+type ChangedWords = NonNullable<BrandChangeRow["firstWords"]>;
+
 const STAFF = { image: null, name: "Zoonk" };
+
+/** Comparing texts reads the clock, which a page drawn before its press can do only inside a cache. */
+async function readChangedSentence({ after, before }: ChangedWords): Promise<string> {
+  "use cache: private";
+
+  return findChangedSentence({ after: after ?? "", before: before ?? "" });
+}
 
 /** What changed comes first, then on what and by whom. */
 async function RowWords({ change }: { change: BrandChangeRow }) {
-  return <RowText change={change} words={await getReviewWords()} />;
+  const [words, sentence] = await Promise.all([
+    getReviewWords(),
+    change.firstWords && readChangedSentence(change.firstWords),
+  ]);
+
+  return <RowText change={change} sentence={sentence} words={words} />;
 }
 
 function RowText({
   change,
+  sentence,
   words,
 }: {
   change: BrandChangeRow;
+  /** The sentence that changed; null for one that changes no words. */
+  sentence: string | null;
   words: Awaited<ReturnType<typeof getReviewWords>>;
 }) {
   const t = useExtracted();
@@ -52,9 +69,7 @@ function RowText({
         })
       : thing;
 
-  const title = firstWords
-    ? findChangedSentence({ after: firstWords.after ?? "", before: firstWords.before ?? "" })
-    : things;
+  const title = sentence ?? things;
 
   const detail =
     setting && (words.values[setting.part]?.[setting.value ?? ""] ?? words.parts[setting.part]);

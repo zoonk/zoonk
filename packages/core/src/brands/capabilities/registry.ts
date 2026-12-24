@@ -16,7 +16,7 @@ import {
 import { getAcademyPage } from "./reads/academy";
 import { getChapterMap } from "./reads/chapter-map";
 import { getCompany, getPage } from "./reads/company";
-import { listDocuments, listOpenings, listProducts } from "./reads/content";
+import { listOpenings, listProducts, listSources } from "./reads/content";
 import { getCourse, getLesson, listCourses } from "./reads/courses";
 import { listLessonQuestions } from "./reads/lesson-parts";
 import { getBill, getNumbers } from "./reads/numbers";
@@ -42,7 +42,7 @@ export const BRAND_CAPABILITIES = [
   getLesson,
   listLessonQuestions,
   getChapterMap,
-  listDocuments,
+  listSources,
   listOpenings,
   listPeople,
   getPerson,

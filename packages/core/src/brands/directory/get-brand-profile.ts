@@ -21,7 +21,11 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
         take: MAX_COURSES,
         where: getProductCourseWhere(language),
       },
-      products: { orderBy: { id: "asc" }, select: { id: true, name: true } },
+      products: {
+        orderBy: { id: "asc" },
+        select: { id: true, name: true },
+        where: { archivedAt: null },
+      },
     },
     where: { kind: "brand", slug: { equals: brandSlug, not: AI_ORG_SLUG } },
   });

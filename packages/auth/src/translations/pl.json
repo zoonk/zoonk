@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "To nie Twoja prośba? Zignoruj tę wiadomość i nie udostępniaj kodu.",
+  "brandClaimCodeExpiry": "Wygasa za 10 minut.",
+  "brandClaimCodeIntro": "Twój kod do przejęcia strony {domain}",
+  "brandClaimCodeSignsIn": "Zaloguje Cię też do Zoonk.",
+  "brandClaimCodeSubject": "{code} to Twój kod dla {domain}",
+  "brandWebsiteCodeIntro": "Twój kod, który pokaże, że {domain} należy do Ciebie",
   "checkoutMonthlyRenewal": "Plus odnawia się automatycznie co miesiąc, dopóki nie anulujesz subskrypcji. Możesz ją anulować w dowolnej chwili w sekcji Ustawienia › Subskrypcja.",
   "checkoutYearlyRenewal": "Plus odnawia się automatycznie co rok, dopóki nie anulujesz subskrypcji. Możesz ją anulować w dowolnej chwili w sekcji Ustawienia › Subskrypcja.",
   "otpDisclaimer": "Jeśli to nie ty chcesz się zalogować, zignoruj tę wiadomość.",

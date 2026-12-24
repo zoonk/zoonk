@@ -19,6 +19,7 @@ Your AI sees names, emails and questions only from people who agreed that your c
 > - Write a course for the most common problem.
 > - Put the course on late deliveries first on our page.
 > - Hide the course about the summer sale.
+> - Our shop has its own website. Add what it sells to our page.
 > - Rename this product everywhere on our page.
 > - Fix the third screen of this lesson: the bag holds 4 liters, not 2.
 > - Close the support opening.
@@ -31,4 +32,4 @@ It prepares every change, and [a person approves it](/docs/approving). Your bill
 
 ## What it won't do
 
-Approving, subscribing, canceling, your card, inviting people, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.
+Approving, subscribing, canceling, your card, inviting people, showing that a website is yours, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.

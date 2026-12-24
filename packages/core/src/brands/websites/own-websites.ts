@@ -2,6 +2,7 @@ import "server-only";
 import { type BrandDocument, type TransactionClient, prisma } from "@zoonk/db";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { readPathUnder, toPath } from "../../library/products/site-addresses";
+import { DOCUMENT_USES } from "../documents/contract";
 
 type Address = Pick<BrandDocument, "provedDomain" | "url">;
 
@@ -29,7 +30,7 @@ export async function listOwnWebsites(
       brandDocuments: {
         orderBy: [{ isMain: "desc" }, { createdAt: "asc" }, { id: "asc" }],
         select: { id: true, isMain: true, provedDomain: true, title: true, url: true },
-        where: { archivedAt: null, audience: "public", origin: "site" },
+        where: { ...DOCUMENT_USES.product, archivedAt: null, origin: "site" },
       },
       domain: true,
     },

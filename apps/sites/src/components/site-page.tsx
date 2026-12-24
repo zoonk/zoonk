@@ -3,8 +3,7 @@ import { RecordFirstOpen } from "@/lib/first-open/record-first-open";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
-import { cn } from "@zoonk/ui/lib/utils";
+import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/company-page";
 import { ClaimBanner } from "./claim-banner";
 import { SiteFooter } from "./site-footer";
 import { SiteMenu, SiteNavigation } from "./site-menu";
@@ -23,14 +22,14 @@ export async function SitePageFrame({
   const name = await getAcademyName({ company: site.name, locale: await getAppLocale() });
 
   return (
-    <div className={cn("bg-background flex min-h-dvh flex-col", FRAME_GUTTER_CLASS)}>
+    <CompanyPage>
       {!site.claimed && (
         <>
           <RecordFirstOpen />
           <ClaimBanner />
         </>
       )}
-      <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-(--page-gutter) lg:px-8">
+      <CompanyPageHeader>
         {home ? <span /> : <CompanyHomeLink className="text-base" label={name} />}
         {site.claimed && (
           <>
@@ -38,9 +37,9 @@ export async function SitePageFrame({
             <SiteMenu />
           </>
         )}
-      </header>
+      </CompanyPageHeader>
       {children}
       <SiteFooter site={site} />
-    </div>
+    </CompanyPage>
   );
 }
