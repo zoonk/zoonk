@@ -8,14 +8,16 @@ import { keepProductClaims } from "@zoonk/core/brands/pages/brand-page-claims";
 import { TEST_CASES } from "./test-cases";
 
 export type FindOnBrandSiteExpected = {
+  /** What a first website has to call the company. */
+  company?: string;
   /** Every product that's new there, and no other. */
   names: string[];
 };
 
 const checkFindings: TaskCodeChecks<FindOnBrandSiteExpected> = ({ output, testCase }) => {
-  const { products } = JSON.parse(output) as BrandSiteFindings;
+  const { company, products } = JSON.parse(output) as BrandSiteFindings;
   const { languages, pages } = testCase.userInput as FindOnBrandSiteParams;
-  const { names = [] } = testCase.expected ?? {};
+  const { company: named, names = [] } = testCase.expected ?? {};
   const kept = keepProductClaims({ pages, products });
   const found = kept.map(({ name }) => name);
   const missing = names.filter((name) => !found.includes(name));
@@ -24,10 +26,17 @@ const checkFindings: TaskCodeChecks<FindOnBrandSiteExpected> = ({ output, testCa
   const checks = [
     { passed: missing.length === 0, problem: `Missed: ${missing.join(", ")}` },
     { passed: extra.length === 0, problem: `Not a new product: ${extra.join(", ")}` },
+    { passed: named === undefined || company === named, problem: `Named it ${company}` },
     { passed: kept.length === products.length, problem: "A claim the site doesn't make" },
     {
       passed: kept.every(({ lines }) => languages.every((language) => lines[language])),
       problem: "A line is missing in one of the page's languages",
+    },
+    {
+      passed: kept.every(({ lines, name }) =>
+        Object.values(lines).every((line) => !line.startsWith(name)),
+      ),
+      problem: "A line repeats the name it's read under",
     },
   ];
 

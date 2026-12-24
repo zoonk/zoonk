@@ -1,0 +1,172 @@
+import { type AcademyWork } from "@zoonk/core/brands/academy/owe-academy";
+import { getWorkflowMetadata } from "workflow";
+import { deliverCourseContent } from "../../_shared/course-content-notification";
+import { waitForRunToken } from "../../_shared/run-token";
+import { settleEach } from "../../_shared/workflow-report";
+import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
+import {
+  checkAcademyGroupStep,
+  draftAcademyStep,
+  drawCoursePictureStep,
+  endAcademyWorkStep,
+  placeAcademyStep,
+  publishAcademyGroupStep,
+  saveTranslatedAcademyStep,
+  takeAcademyWorkStep,
+  translateAcademyStep,
+} from "./steps";
+
+/** One writing, its checks, about 15 pictures and the page's other languages. */
+const ACADEMY_MICROS = 400_000;
+
+type Run = { holdId: string | null; organizationId: string; runId: string };
+type Draft = NonNullable<Awaited<ReturnType<typeof draftAcademyStep>>>;
+type Group = Parameters<typeof checkAcademyGroupStep>[0]["group"];
+
+/** A shelf, or one product's own list, shows as soon as its lines pass. Its pictures follow. */
+async function publishGroup({
+  draft,
+  group,
+  language,
+  run,
+}: {
+  draft: Draft;
+  group: Group;
+  language: string;
+  run: Run;
+}): Promise<void> {
+  const checked = await checkAcademyGroupStep({ ...run, draft, group });
+
+  const courses = await deliverCourseContent(
+    publishAcademyGroupStep({
+      draft,
+      group: checked,
+      language,
+      organizationId: run.organizationId,
+    }),
+  );
+
+  // A course without its picture is still a course, so a failed one is reported and stops nothing.
+  await settleEach(
+    Object.fromEntries(
+      courses.map((course, index) => [
+        `picture ${index + 1}`,
+        deliverCourseContent(drawCoursePictureStep({ ...run, course })),
+      ]),
+    ),
+  );
+}
+
+/** The products it wrote for: one taken off the page meanwhile isn't among them. */
+async function writeCourses(run: Run, work: AcademyWork): Promise<string[]> {
+  const draft = await draftAcademyStep({ ...run, work });
+
+  if (!draft) {
+    return [];
+  }
+
+  const { language } = work;
+  const { organizationId } = run;
+
+  const groups = await deliverCourseContent(placeAcademyStep({ draft, language, organizationId }));
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Every group gets its turn, then the first failure is thrown.
+  const results = await Promise.allSettled(
+    groups.map((group) => publishGroup({ draft, group, language, run })),
+  );
+
+  const failed = results.find((result) => result.status === "rejected");
+
+  if (failed) {
+    throw failed.reason;
+  }
+
+  return draft.products.map((product) => product.id);
+}
+
+async function translateCourses(run: Run, work: AcademyWork): Promise<string[]> {
+  const { productIds, translated } = await translateAcademyStep({ ...run, work });
+
+  if (translated) {
+    await deliverCourseContent(
+      saveTranslatedAcademyStep({
+        language: work.language,
+        organizationId: run.organizationId,
+        translated,
+      }),
+    );
+  }
+
+  return productIds;
+}
+
+/** What a run took is settled either way, so nobody pays for it again without asking. */
+async function settleWork({
+  run,
+  work,
+  write,
+}: {
+  run: Run;
+  work: AcademyWork;
+  write: (run: Run, work: AcademyWork) => Promise<string[]>;
+}): Promise<void> {
+  const end = { language: work.language, organizationId: run.organizationId, runId: run.runId };
+
+  const settle = (productIds: string[] | null) =>
+    deliverCourseContent(endAcademyWorkStep({ ...end, productIds }));
+
+  try {
+    await settle(await write(run, work));
+  } catch (error) {
+    await settle(null);
+    throw error;
+  }
+}
+
+/**
+ * Writes the courses a company's page is owed, from everything it has shared by now: its main
+ * language first, then the others from it. Runs for one company take turns, and one that finds
+ * nothing owed ends at once.
+ */
+export async function academyWorkflow(organizationId: string): Promise<void> {
+  "use workflow";
+
+  const { workflowRunId: runId } = getWorkflowMetadata();
+  await waitForRunToken(`brand-academy:${organizationId}`);
+
+  const take = (wants: "main" | "others") =>
+    deliverCourseContent(takeAcademyWorkStep({ organizationId, runId, wants }));
+
+  const [main] = await take("main");
+  const others = main ? [] : await take("others");
+
+  if (!main && others.length === 0) {
+    return;
+  }
+
+  const holdId = await holdPageWorkStep({
+    costMicros: ACADEMY_MICROS,
+    id: `academy:${runId}`,
+    organizationId,
+  });
+
+  const run = { holdId, organizationId, runId };
+
+  try {
+    if (main) {
+      await settleWork({ run, work: main, write: writeCourses });
+    }
+
+    const works = main ? await take("others") : others;
+
+    await settleEach(
+      Object.fromEntries(
+        works.map((work) => [work.language, settleWork({ run, work, write: translateCourses })]),
+      ),
+    );
+  } finally {
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
+  }
+}

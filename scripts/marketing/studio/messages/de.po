@@ -335,40 +335,156 @@ msgctxt "brandDemo.UTU-oM"
 msgid "Build my plan"
 msgstr "Meinen Plan erstellen"
 
+#. The title of an example page: the visitor's own academy.
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.a9Ylns"
-msgid "make iced coffee that isn’t watery…"
-msgstr "Eiskaffee zubereiten, der nicht wässrig wird…"
+msgctxt "brandDemo.8Q42cN"
+msgid "Your Academy"
+msgstr "Deine Akademie"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.1GvxNf"
+msgid "Brew it stronger. The ice is part of your water."
+msgstr "Brüh ihn stärker. Das Eis zählt zum Wasser."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.IwG5N0"
+msgid "Iced coffee that isn’t watery"
+msgstr "Eiskaffee, der nicht wässrig schmeckt"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.JIrnwP"
+msgid "Sour means it’s under-brewed. Grind finer first."
+msgstr "Sauer heißt zu kurz extrahiert. Mahl zuerst feiner."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.F9tk2m"
+msgid "Why today’s cup tastes sour"
+msgstr "Warum der Kaffee heute sauer schmeckt"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BG2-cG"
+msgid "Keep the bag shut and out of the fridge."
+msgstr "Halt die Tüte geschlossen und lass sie nicht im Kühlschrank."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.pYpuL8"
+msgid "Make a bag taste good to the end"
+msgstr "Guter Geschmack bis zur letzten Bohne"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.A9RIHF"
+msgid "Fresh coffee, and how to brew it at home."
+msgstr "Frischer Kaffee und wie du ihn zu Hause zubereitest."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ettKmz"
+msgid "One tray lasts minutes. Count how many a night needs."
+msgstr "Eine Palette reicht nur Minuten. Zähl, wie viele du pro Nacht brauchst."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.xIZJzJ"
+msgid "Keep a machine running all night"
+msgstr "Eine Maschine die ganze Nacht laufen lassen"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.1lFnf7"
+msgid "Move the base before you buy a longer arm."
+msgstr "Versetz erst den Sockel, bevor du einen längeren Arm kaufst."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.sJShii"
+msgid "The arm can’t reach the second box"
+msgstr "Der Arm kommt nicht an die zweite Kiste"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.6kPtKa"
+msgid "Rubber fingers hold with less force than steel ones."
+msgstr "Greifer aus Gummi halten mit weniger Kraft als welche aus Stahl."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.R_zPQe"
+msgid "Pick up a part without marking it"
+msgstr "Ein Teil greifen, ohne Spuren zu hinterlassen"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.eDpB3s"
+msgid "Robot arms for small factories, and how to put them to work."
+msgstr "Roboterarme für kleine Fabriken und wie du sie einsetzt."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.HlgEAK"
+msgid "Remind them the day before, while they can still move it."
+msgstr "Erinnere sie am Tag davor, solange sie noch verschieben können."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr "Kunden, die nicht erscheinen"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.XyrHly"
+msgid "Show your hours in their time, not yours."
+msgstr "Zeig deine Zeiten in ihrer Zeitzone, nicht in deiner."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.e1UrqY"
+msgid "Get booked by clients in other cities"
+msgstr "Kunden aus anderen Städten buchen dich"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.36rbMU"
+msgid "Block the break first, then open the rest of the day."
+msgstr "Block zuerst die Pause und gib dann den Rest des Tages frei."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.AWnM4b"
+msgid "Stop working through lunch"
+msgstr "Schluss mit Arbeiten in der Mittagspause"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.KqtelU"
+msgid "A booking page for people who work by the hour."
+msgstr "Eine Buchungsseite für alle, die nach Stunden arbeiten."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cqG62o"
+msgid "Ease off the pedals for one turn as you shift."
+msgstr "Tritt beim Schalten eine Umdrehung lang leichter."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.DyfdsT"
+msgid "Shift before the hill, not on it"
+msgstr "Schalte vor dem Berg, nicht am Berg"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.VEQN10"
+msgid "Find what’s in the tire first, or it goes flat again."
+msgstr "Such zuerst, was im Reifen steckt, sonst ist er gleich wieder platt."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.sw4MsJ"
+msgid "Fix a flat without a shop"
+msgstr "Einen Platten ohne Werkstatt flicken"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.hYmq2D"
+msgid "Clean the rim or the disc before you buy new pads."
+msgstr "Mach die Felge oder Scheibe sauber, bevor du neue Beläge kaufst."
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.W49SrD"
+msgid "Brakes that scream in the rain"
+msgstr "Bremsen, die im Regen quietschen"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.L-7uUM"
+msgid "Something else in mind?"
+msgstr "Hast du etwas anderes im Sinn?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
 msgstr "Ich möchte"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Lm22xE"
-msgid "What do you want your coffee to taste like?"
-msgstr "Wie soll dein Kaffee schmecken?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.E_LbZs"
-msgid "load a machine overnight…"
-msgstr "eine Maschine über Nacht beladen…"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cvr2V8"
-msgid "What do you want to automate?"
-msgstr "Was möchtest du automatisieren?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.9pb2fs"
-msgid "get paid before every call…"
-msgstr "vor jedem Gespräch bezahlt werden…"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.xAcgfq"
-msgid "What do you want to schedule?"
-msgstr "Was möchtest du planen?"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -380,11 +496,6 @@ msgstr "my-chain.jpg"
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
 msgstr "verhindern, dass meine Kette am Berg durchrutscht"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.qYRSfL"
-msgid "What do you want to fix?"
-msgstr "Was möchtest du reparieren?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
@@ -497,42 +608,6 @@ msgstr "Herausfinden, warum ein Kauf fehlgeschlagen ist"
 msgctxt "brandDemo.jhePPC"
 msgid "Turn answers into docs"
 msgstr "Antworten in Dokumentationen festhalten"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.RSYh_h"
-msgid "You, in Berlin"
-msgstr "Du, in Berlin"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.OT08i2"
-msgid "Your guest, in São Paulo"
-msgstr "Dein Gast, in São Paulo"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.-ACR1E"
-msgid "Find hours that work in both cities"
-msgstr "Finde Zeiten, die in beiden Städten passen"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.-khQS7"
-msgid "How strong do you like it?"
-msgstr "Wie kräftig magst du deinen Kaffee?"
-
-#. How strong a coffee is.
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.r0q_a1"
-msgid "Balanced"
-msgstr "Ausgewogen"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.79UOw1"
-msgid "20 g coffee, 320 g water"
-msgstr "20 g Kaffee, 320 g Wasser"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.M7KMFG"
-msgid "Move the robot until it reaches both boxes"
-msgstr "Bewege den Roboter, bis er beide Kisten erreicht"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"

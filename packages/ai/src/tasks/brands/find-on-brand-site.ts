@@ -8,6 +8,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { BRAND_PRODUCT_RULE } from "./brand-product-rule";
 import promptTemplate from "./find-on-brand-site.prompt.md";
 
@@ -21,8 +22,11 @@ const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
 
+/** What the prompt asks for at most. Each product gets courses of its own, which cost far more. */
+const MAX_PRODUCTS = 6;
+
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
-function buildSchema(languages: readonly string[]) {
+function buildSchema({ isFirst, languages }: { isFirst: boolean; languages: readonly string[] }) {
   const lines = Object.fromEntries(languages.map((language) => [language, z.string()]));
 
   const product = z.object({
@@ -32,14 +36,22 @@ function buildSchema(languages: readonly string[]) {
     customersKnow: z.string(),
   });
 
-  return z.object({ customersGet: z.string(), products: z.array(product) });
+  const found = { customersGet: z.string(), products: z.array(product) };
+  return isFirst ? z.object({ company: z.string(), ...found }) : z.object(found);
 }
 /* oxlint-enable sort-keys */
 
-export type BrandSiteFindings = z.infer<ReturnType<typeof buildSchema>>;
+type Found = z.infer<ReturnType<typeof buildSchema>>;
+
+export type BrandSiteFindings = Pick<Found, "customersGet" | "products"> & {
+  /** The company's own name. Null for another website of a company that has a page. */
+  company: string | null;
+};
 
 export type FindOnBrandSiteParams = {
   domain: string;
+  /** The company has no page yet, so its website names it too. */
+  isFirst?: boolean;
   /** The products the company's page has already. */
   known: readonly { line: string; name: string }[];
   /** The app languages the page is written in. */
@@ -52,10 +64,11 @@ export type FindOnBrandSiteParams = {
   analytics?: AiGenerationContext;
 };
 
-/** The products another website of a company's adds to its page. Each is a claim until core finds it on the site. */
+/** The products a website of a company's adds to its page, the first one included. Each is a claim until core finds it on the site. */
 export async function findOnBrandSite({
   analytics,
   domain,
+  isFirst = false,
   known,
   languages,
   model = defaultModel,
@@ -65,7 +78,10 @@ export async function findOnBrandSite({
 }: FindOnBrandSiteParams) {
   const names = languages.map((language) => `${language} (${getPromptLanguageName({ language })})`);
 
-  const systemPrompt = promptTemplate
+  const systemPrompt = selectPromptVariants({
+    template: promptTemplate,
+    variants: { first: isFirst },
+  })
     .replaceAll("{{LANGUAGES}}", () => names.join(", "))
     .replaceAll("{{PRODUCT_RULE}}", () => BRAND_PRODUCT_RULE);
 
@@ -89,7 +105,7 @@ export async function findOnBrandSite({
         generateText({
           instructions: systemPrompt,
           model,
-          output: Output.object({ schema: buildSchema(languages) }),
+          output: Output.object({ schema: buildSchema({ isFirst, languages }) }),
           prompt: userPrompt,
           providerOptions,
           reasoning,
@@ -102,16 +118,22 @@ export async function findOnBrandSite({
 
   failFilteredAnswer(result);
 
+  const { output } = result;
+  const company = "company" in output ? output.company : null;
+
   const data: BrandSiteFindings = {
-    customersGet: toPlainLine(result.output.customersGet),
-    products: result.output.products.map(({ customersKnow, lines, name, quote }) => ({
-      customersKnow: toPlainLine(customersKnow),
-      lines: Object.fromEntries(
-        Object.entries(lines).map(([language, line]) => [language, toPlainLine(line)]),
-      ),
-      name: toPlainLine(name),
-      quote,
-    })),
+    company: typeof company === "string" ? toPlainLine(company) : null,
+    customersGet: toPlainLine(output.customersGet),
+    products: output.products
+      .slice(0, MAX_PRODUCTS)
+      .map(({ customersKnow, lines, name, quote }) => ({
+        customersKnow: toPlainLine(customersKnow),
+        lines: Object.fromEntries(
+          Object.entries(lines).map(([language, line]) => [language, toPlainLine(line)]),
+        ),
+        name: toPlainLine(name),
+        quote,
+      })),
   };
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };

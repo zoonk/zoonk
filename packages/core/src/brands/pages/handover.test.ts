@@ -9,12 +9,14 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
+import { companyAcademy } from "../../_test-utils/company-academy";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
@@ -24,6 +26,7 @@ import {
   reconcileCompanyBill,
 } from "../billing/handle-company-event";
 import { placeHolds } from "../billing/holds";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
@@ -306,20 +309,107 @@ describe("a page given to someone else", () => {
     const [change, course] = await Promise.all([
       unpublished(organizationId, owner),
       companyCourseFixture({ organizationId, visibility: "private" }),
-      prisma.brandProblem.updateMany({
-        data: { publishedAt: new Date() },
-        where: { organizationId },
+    ]);
+
+    const product = await prisma.product.findFirstOrThrow({ where: { organizationId } });
+    const ours = await companyAcademy({ organizationId, productId: product.id });
+
+    const { last, lead, other } = ours.courses;
+
+    // They wrote one whole and changed another's translation. Zoonk wrote the third.
+    await Promise.all([
+      prisma.course.update({ data: { model: "company" }, where: { id: lead.id } }),
+      prisma.course.updateMany({
+        data: { model: "test" },
+        where: { id: { in: [last.id, other.id] } },
+      }),
+      prisma.course.create({
+        data: {
+          academyCourse: {
+            create: { language: "pt", line: "Deles", originalId: last.id, plan: [] },
+          },
+          language: "pt",
+          normalizedTitle: "deles",
+          organizationId,
+          slug: "deles",
+          title: "Deles",
+        },
       }),
     ]);
+
+    // Ones Zoonk wrote are theirs too once they reworded a lesson, or changed one question in it.
+    const place = { kind: "idea" as const, language: "en", line: "Ours.", plan: [] };
+
+    const [reworded, asked] = await Promise.all(
+      ["Their lesson in ours", "Their question in ours"].map(async (title, index) => {
+        const { course: taught, lessons } = await companyCourseFixture({ organizationId, title });
+
+        const at = { position: 9 + index, productId: product.id, shelfId: ours.shelves.first.id };
+
+        await prisma.course.update({
+          data: { academyCourse: { create: { ...place, ...at } }, model: "test" },
+          where: { id: taught.id },
+        });
+
+        return { itemId: lessons[0]?.item.id ?? "", lessonId: lessons[0]?.lesson.id ?? "" };
+      }),
+    );
+
+    await prisma.contentFix.create({
+      data: {
+        batchId: randomUUID(),
+        changes: [],
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "dashboard",
+        reason: "Our question.",
+        status: "applied",
+        unit: "item",
+        unitId: asked?.itemId ?? "",
+      },
+    });
+
+    await signInAs(owner);
+
+    await expect(
+      publishBrandChanges({
+        input: {
+          fixes: [
+            {
+              changes: [
+                { id: reworded?.lessonId, model: "Lesson", set: { title: "Call us first" } },
+              ],
+            },
+            {
+              changes: [
+                { id: ours.shelves.second.id, model: "AcademyShelf", set: { en: "Our friends" } },
+              ],
+            },
+          ],
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    await prisma.brandPage.updateMany({
+      data: { editedAt: new Date(), line: "Call us first." },
+      where: { organizationId },
+    });
 
     const { disputeId, hiddenId } = await givePage(organizationId, winner);
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
 
-    // What the last team chose to show speaks for them, not for whoever runs the page now.
+    // What the last team wrote speaks for them, not for whoever runs the page now.
     await expect(
-      prisma.brandProblem.count({ where: { organizationId, publishedAt: { not: null } } }),
-    ).resolves.toBe(0);
+      prisma.brandPage.findFirstOrThrow({ where: { organizationId } }),
+    ).resolves.toMatchObject({ example: "", line: null });
+
+    const { courses, shelves } = await getAcademy({ language: "en", organizationId });
+
+    expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
+    expect(shelves.map(({ title }) => title)).toStrictEqual([null]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });
@@ -344,7 +434,7 @@ describe("a page given to someone else", () => {
 
     await expect(
       prisma.contentFix.findMany({ select: { id: true }, where: { organizationId } }),
-    ).resolves.toStrictEqual([{ id: change.id }]);
+    ).resolves.toContainEqual({ id: change.id });
 
     await expect(
       prisma.contentFix.findUniqueOrThrow({ where: { id: theirs.id } }),

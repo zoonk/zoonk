@@ -2,18 +2,18 @@
 
 import { resumePageAction } from "@/lib/page-actions";
 import { usePageProgress } from "@/lib/use-page-progress";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
-import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
+  COMPANY_PAGE_MARK_CLASS,
   CompanyPageInProgress,
-  CompanyPageStep,
 } from "@zoonk/ui/patterns/company-page/company-page";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 import { noteWait } from "./arrives";
+import { MakingSteps } from "./making-steps";
 
 const CHECK_MS = 1500;
 /** Longer than a page usually takes to start, so asking again finds only a start that was lost. */
@@ -65,7 +65,7 @@ export function PageArriving({
   return (
     <CompanyPageInProgress
       bar={bar}
-      company={<CompanyHomeLink className="text-base" />}
+      mark={<CompanyMark className={COMPANY_PAGE_MARK_CLASS} name={website} />}
       notice={
         !isWaiting && (
           <GenerationFailureNotice
@@ -74,22 +74,9 @@ export function PageArriving({
           />
         )
       }
-      title={t("Making your page")}
+      title={t("Making your academy")}
     >
-      <CompanyPageStep
-        current={!siteRead}
-        mark={siteRead ? <DoneMark className="size-5" /> : undefined}
-      >
-        {website}
-      </CompanyPageStep>
-      <CompanyPageStep current={siteRead}>
-        {t({
-          description:
-            "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
-          message: "Your page’s question",
-        })}
-      </CompanyPageStep>
-      <CompanyPageStep>{t("Your first course")}</CompanyPageStep>
+      <MakingSteps now={siteRead ? "products" : "website"} website={website} />
     </CompanyPageInProgress>
   );
 }

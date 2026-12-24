@@ -2,6 +2,7 @@
 
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
+  COMPANY_PAGE_MARK_CLASS,
   CompanyPageInProgress,
   CompanyPageStep,
 } from "@zoonk/ui/patterns/company-page/company-page";
@@ -38,7 +39,7 @@ export function MakingPage({
 
   return createPortal(
     <dialog
-      aria-label={t("Making your page")}
+      aria-label={t("Making your academy")}
       className="duration-base m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain transition-opacity starting:opacity-0"
       // Esc would leave the page being made with nothing on screen saying so.
       onCancel={(event) => event.preventDefault()}
@@ -54,23 +55,12 @@ export function MakingPage({
             })}
           </span>
         }
-        company={
-          <span className="flex min-w-0 items-center gap-2.5 text-base font-semibold">
-            <CompanyMark className="size-7" name={website} />
-            <span className="truncate">{website}</span>
-          </span>
-        }
-        title={t("Making your page")}
+        mark={<CompanyMark className={COMPANY_PAGE_MARK_CLASS} name={website} />}
+        title={t("Making your academy")}
       >
         <CompanyPageStep current>{website}</CompanyPageStep>
-        <CompanyPageStep>
-          {t({
-            description:
-              "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
-            message: "Your page’s question",
-          })}
-        </CompanyPageStep>
-        <CompanyPageStep>{t("Your first course")}</CompanyPageStep>
+        <CompanyPageStep>{t("Your products")}</CompanyPageStep>
+        <CompanyPageStep>{t("Your first courses")}</CompanyPageStep>
       </CompanyPageInProgress>
     </dialog>,
     document.body,

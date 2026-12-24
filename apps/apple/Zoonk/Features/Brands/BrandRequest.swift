@@ -51,6 +51,8 @@ enum BrandPlanStart: Equatable, Sendable {
   /// The company sees who learns with it, and the person hasn't accepted that yet.
   case consentNeeded
   case started(goalID: String)
+  /// The company took the course off its page meanwhile.
+  case courseGone
   /// The company closed the job meanwhile.
   case jobClosed
   /// The company doesn't pay for this job's plans, so it takes the person's own subscription.

@@ -20,9 +20,9 @@ msgstr "Zoonk para empresas"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "jji4HO"
-msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "Escribe el sitio web de tu empresa y obtén una página donde tus clientes presentan un problema y aprenden a resolverlo con tus productos. Mírala antes de pagar."
+msgctxt "r2-YQ5"
+msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
+msgstr "Escribe el sitio web de tu empresa y obtén una academia: cursos sobre los problemas de tus clientes y sobre cómo usar tus productos. Descúbrela antes de pagar."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -221,53 +221,53 @@ msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
 msgstr "Repara <em>una cadena que patina</em>"
 
-#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#. On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "6L9cMk"
-msgid "People bring <em>their problem.</em>"
-msgstr "Las personas presentan <em>su problema.</em>"
+msgctxt "xKrvxf"
+msgid "Show what your product <em>can do.</em>"
+msgstr "Muestra lo que tu producto <em>puede hacer.</em>"
 
-#. Under “People bring their problem.”
+#. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
-msgctxt "-xNcgV"
-msgid "They type it or drop a file. Your page answers with a plan that uses your products."
-msgstr "Lo escriben o adjuntan un archivo. Tu página responde con un plan que usa tus productos."
+msgctxt "9h9tw8"
+msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
+msgstr "Cursos sobre los problemas de tus clientes, con tu producto como parte de la solución. Y cómo usarlo, paso a paso."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "IzsKWF"
-msgid "A bike shop’s page asks what you want to fix, with a photo attached."
-msgstr "La página de una tienda de bicicletas pregunta qué quieres reparar y muestra una foto adjunta."
+msgctxt "bh0M8B"
+msgid "A booking app’s academy, opening on a course about clients who don’t show up."
+msgstr "La academia de una app de reservaciones, abierta en un curso sobre clientes que no se presentan."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "81dqiR"
+msgid "A robot maker’s academy, opening on a course about running a machine all night."
+msgstr "La academia de un fabricante de robots, abierta en un curso sobre cómo operar una máquina toda la noche."
+
+#. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "mf149D"
+msgid "Or they bring <em>their own.</em>"
+msgstr "O traen <em>su propio problema.</em>"
+
+#. Under “Or they bring their own.”
+#: src/components/home-ideas.tsx
+msgctxt "-mxSxR"
+msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
+msgstr "Escriben un problema o adjuntan una foto. Tu academia responde con lecciones que usan tus productos."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "PqEqaF"
+msgid "The box at the end of a bike shop’s academy, with a photo attached."
+msgstr "El recuadro al final de la academia de una tienda de bicicletas, con una foto adjunta."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "tUwnK0"
 msgid "What the page understood, and three of the shop’s products that help."
 msgstr "Lo que entendió la página y tres productos de la tienda que pueden ayudar."
-
-#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "Nq_c2h"
-msgid "They learn it <em>by doing it.</em>"
-msgstr "Lo aprenden <em>al ponerlo en práctica.</em>"
-
-#. Under “They learn it by doing it.”
-#: src/components/home-ideas.tsx
-msgctxt "b8N9Yd"
-msgid "Every page has something to move, built from what your company does."
-msgstr "Cada página incluye algo que se puede mover y que está creado a partir de lo que hace tu empresa."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "kl-EvL"
-msgid "A booking app’s page, with hours to line up in two cities."
-msgstr "La página de una app de reservas, con horarios que hay que coordinar en dos ciudades."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "TV8uOb"
-msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "La página de un fabricante de robots, con un robot que hay que mover hasta que llegue a las dos cajas."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -354,9 +354,9 @@ msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "El plan para prepararse, que termina con una entrevista de práctica."
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.sGPi0j"
-msgid "Making your page"
-msgstr "Creando tu página"
+msgctxt "websiteBox.bI1QKi"
+msgid "Making your academy"
+msgstr "Creando tu academia"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/making-page.tsx
@@ -364,16 +364,15 @@ msgctxt "websiteBox.LBBI_l"
 msgid "Only people with this link can see this page"
 msgstr "Solo las personas que tienen este enlace pueden ver esta página"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/making-page.tsx
-msgctxt "websiteBox.l2xfg6"
-msgid "Your page’s question"
-msgstr "Pregunta de tu página"
+msgctxt "websiteBox.02JUKM"
+msgid "Your products"
+msgstr "Tus productos"
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.exNObQ"
-msgid "Your first course"
-msgstr "Tu primer curso"
+msgctxt "websiteBox.wNnnFa"
+msgid "Your first courses"
+msgstr "Tus primeros cursos"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx

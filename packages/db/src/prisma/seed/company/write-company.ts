@@ -5,6 +5,7 @@ import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
 import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
+import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 
 const LANGUAGE = "en";
@@ -25,26 +26,6 @@ const TEAM = [
     username: "tomas_reed",
   },
 ] as const;
-
-/** Levels and words only, as a page's writer returns them: core draws the piece. */
-const EXPLORER = {
-  bars: [
-    { label: "Money in your account", levels: [90, 55, 20] },
-    { label: "Time spent chasing", levels: [10, 45, 85] },
-  ],
-  control: {
-    label: "You send the invoice",
-    stops: ["The same day", "A week later", "At month end"],
-  },
-  says: [
-    "Your customer remembers the job and pays.",
-    "It lands among other bills and waits its turn.",
-    "Your customer has moved on, so you chase it.",
-  ],
-  start: 1,
-  subject: "What happens next",
-  title: "See what waiting does to an invoice",
-};
 
 function companyId(row: string): string {
   return seedId(`company:${SLUG}:${row}`);
@@ -179,9 +160,8 @@ async function writePage({
 
   const page = {
     example: "get paid by my customers on time",
-    explorer: EXPLORER,
+    line: "Invoices for people who work for themselves, and how to get them paid.",
     productLines: [{ line: "Sends the invoice and reminds your customer for you.", productId }],
-    question: "What’s keeping you from getting paid?",
     ...SEED_PROVENANCE,
   };
 
@@ -225,7 +205,6 @@ async function writeProblem({
     identityKey: normalizeString(PAID_ON_TIME.title),
     language: LANGUAGE,
     organizationId,
-    starterPosition: 0,
     // The dashboard lists what someone asked or a support ticket brought.
     ticketCount: 12,
     ...SEED_PROVENANCE,
@@ -239,6 +218,15 @@ async function writeProblem({
     create: { ...product, problemId: id, productId },
     update: product,
     where: { problemId_productId: { problemId: id, productId } },
+  });
+
+  await writeAcademy({
+    companyId,
+    language: LANGUAGE,
+    leadId: data.courseId,
+    organizationId,
+    prisma,
+    productId,
   });
 }
 

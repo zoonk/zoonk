@@ -51,7 +51,7 @@ export function CompanyPageMain({ className, ...props }: ComponentProps<"main">)
   return (
     <main
       className={cn(
-        "max-w-form mx-auto flex w-full flex-1 flex-col gap-10 px-(--page-gutter) pt-12 pb-10 sm:gap-14 sm:pt-20",
+        "mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-(--page-gutter) pb-10 lg:gap-16 lg:px-8",
         className,
       )}
       {...props}
@@ -59,33 +59,62 @@ export function CompanyPageMain({ className, ...props }: ComponentProps<"main">)
   );
 }
 
-/** The page's question and the box under it. */
-export function CompanyPageAsk({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-8 sm:gap-10", className)} {...props} />;
-}
+/** The size of the company's mark over its academy's name. */
+export const COMPANY_PAGE_MARK_CLASS = "size-12 lg:size-14";
 
-export function CompanyPageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-headline text-center text-balance wrap-anywhere">{children}</h1>;
-}
-
-/** The room of the box, at the size it has with nothing typed in it. */
-function BoxRoom({ children }: { children?: ReactNode }) {
+/** The company's mark over the academy's name, with what the company offers under it. */
+export function CompanyPageOpening({ children, mark }: { children: ReactNode; mark: ReactNode }) {
   return (
-    <div className="border-input flex min-h-40 flex-col justify-center rounded-2xl border p-4 sm:min-h-42 sm:p-5">
-      {children}
+    <div
+      className="flex flex-col items-center gap-3 text-center lg:-mb-6 lg:gap-4"
+      data-slot="poster-words"
+    >
+      {mark}
+      <div className="flex flex-col gap-1.5 lg:gap-2">{children}</div>
     </div>
   );
 }
 
-const ROWS = ["w-52", "w-40", "w-60"];
+export function CompanyPageTitle({ children }: { children: ReactNode }) {
+  return <h1 className="text-headline wrap-anywhere">{children}</h1>;
+}
 
-/** The room of what people learn to do with what the company makes. */
-function RowsRoom() {
+/** A group's courses, the first one large. */
+export const COURSE_GRID_CLASS = "grid gap-6 lg:grid-cols-3 lg:gap-y-10";
+export const LEAD_COURSE_CLASS = "lg:col-span-2 lg:row-span-2";
+
+const SMALL_COURSES = ["one", "two", "three", "four", "five"];
+
+function SmallCourseRoom() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-6">
-      <Skeleton className="h-4 w-24 rounded-sm" />
-      {ROWS.map((width) => (
-        <Skeleton className={cn("h-3.5 max-w-full rounded-sm", width)} key={width} />
+    <div className="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
+      <Skeleton className="size-24 shrink-0 rounded-xl lg:aspect-3/2 lg:h-auto lg:w-full" />
+      <div className="flex w-full flex-col gap-2.5">
+        <Skeleton className="h-4 w-4/5 rounded-sm" />
+        <Skeleton className="h-3.5 w-3/5 rounded-sm" />
+      </div>
+    </div>
+  );
+}
+
+/** The room of the first courses, with what's being made in the place of the one that leads. */
+export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
+  return (
+    <div className={COURSE_GRID_CLASS}>
+      <div className={cn("flex flex-col gap-4 lg:flex-col-reverse lg:gap-5", LEAD_COURSE_CLASS)}>
+        <div className="bg-muted flex aspect-3/2 flex-col items-center justify-center rounded-xl p-5 lg:grow">
+          {children && (
+            <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
+              {children}
+            </ol>
+          )}
+        </div>
+        <Skeleton className="h-7 w-3/5 rounded-md" />
+      </div>
+      {SMALL_COURSES.map((course) => (
+        <div aria-hidden="true" key={course}>
+          <SmallCourseRoom />
+        </div>
       ))}
     </div>
   );
@@ -115,19 +144,18 @@ export function CompanyPageStep({
   );
 }
 
-/** The page while it's being made: what it's made of shows in the box's place, and the words land over it. */
+/** The page while it's being made: what it's made of shows where its first course will be. */
 export function CompanyPageInProgress({
   bar,
   children,
-  company,
+  mark,
   notice,
   title,
   ...props
 }: Omit<ComponentProps<typeof CompanyPage>, "title"> & {
   /** Who can see the page. Its owner reads it with no bar. */
   bar?: ReactNode;
-  /** The company's mark and name. */
-  company: ReactNode;
+  mark: ReactNode;
   /** What stopped it, when something did. */
   notice?: ReactNode;
   title: ReactNode;
@@ -135,21 +163,13 @@ export function CompanyPageInProgress({
   return (
     <CompanyPage {...props}>
       {bar && <PrivatePageBar>{bar}</PrivatePageBar>}
-      <CompanyPageHeader>{company}</CompanyPageHeader>
+      <CompanyPageHeader aria-hidden="true" />
       <CompanyPageMain>
-        <CompanyPageAsk>
-          {/* Two lines, as most companies' questions take, so the box stays where it is. */}
-          <div className="text-headline flex min-h-[2lh] items-end justify-center">
-            <CompanyPageTitle>{title}</CompanyPageTitle>
-          </div>
-          <BoxRoom>
-            <ol aria-live="polite" className="flex flex-col gap-4 text-base">
-              {children}
-            </ol>
-          </BoxRoom>
-        </CompanyPageAsk>
+        <CompanyPageOpening mark={mark}>
+          <CompanyPageTitle>{title}</CompanyPageTitle>
+        </CompanyPageOpening>
         {notice}
-        <RowsRoom />
+        <CompanyPageCoursesRoom>{children}</CompanyPageCoursesRoom>
       </CompanyPageMain>
     </CompanyPage>
   );
@@ -160,20 +180,14 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
   return (
     <CompanyPage>
       {bar}
-      <CompanyPageHeader aria-hidden="true">
-        <span className="flex items-center gap-2.5">
-          <Skeleton className="size-7 rounded-[22%]" />
-          <Skeleton className="h-4 w-28 rounded-sm" />
-        </span>
-      </CompanyPageHeader>
+      <CompanyPageHeader aria-hidden="true" />
       <CompanyPageMain aria-hidden="true">
-        <CompanyPageAsk>
-          <div className="text-headline flex min-h-[2lh] items-end">
-            <Skeleton className="mx-auto h-lh w-4/5 rounded-lg" />
-          </div>
-          <BoxRoom />
-        </CompanyPageAsk>
-        <RowsRoom />
+        <CompanyPageOpening
+          mark={<Skeleton className={cn("rounded-[22%]", COMPANY_PAGE_MARK_CLASS)} />}
+        >
+          <Skeleton className="text-headline h-lh w-72 max-w-full rounded-lg" />
+        </CompanyPageOpening>
+        <CompanyPageCoursesRoom />
       </CompanyPageMain>
     </CompanyPage>
   );

@@ -20,9 +20,9 @@ msgstr "法人向けZoonk"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "jji4HO"
-msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "企業のウェブサイトを入力すると、お客さまが悩みを持ち込み、自社の商品を使って解決する方法を学べるページができます。料金を払う前に確認できます。"
+msgctxt "r2-YQ5"
+msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
+msgstr "企業のウェブサイトを入力すると、アカデミーを作成できます。顧客の課題や製品の使い方を学べるコースを用意し、お支払い前にご確認いただけます。"
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -221,53 +221,53 @@ msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
 msgstr "<em>歯飛びするチェーンを</em>直す"
 
-#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#. On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "6L9cMk"
-msgid "People bring <em>their problem.</em>"
-msgstr "お客さまが持ち込むのは、<em>解決したい悩み。</em>"
+msgctxt "xKrvxf"
+msgid "Show what your product <em>can do.</em>"
+msgstr "製品でできることを<em>伝えましょう。</em>"
 
-#. Under “People bring their problem.”
+#. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
-msgctxt "-xNcgV"
-msgid "They type it or drop a file. Your page answers with a plan that uses your products."
-msgstr "悩みを入力するか、ファイルを追加します。ページが自社の商品を使った解決方法を案内します。"
+msgctxt "9h9tw8"
+msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
+msgstr "顧客が抱える課題を解決するコースを、製品の活用方法とあわせて紹介します。使い方も、順を追って学べます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "IzsKWF"
-msgid "A bike shop’s page asks what you want to fix, with a photo attached."
-msgstr "自転車店のページで、写真を添えて直したいところを尋ねています。"
+msgctxt "bh0M8B"
+msgid "A booking app’s academy, opening on a course about clients who don’t show up."
+msgstr "予約アプリのアカデミー。予約したお客さまが来店しない場合のコースを開いた画面。"
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "81dqiR"
+msgid "A robot maker’s academy, opening on a course about running a machine all night."
+msgstr "ロボットメーカーのアカデミー。機械を一晩中稼働させる方法を扱うコースを開いた画面。"
+
+#. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "mf149D"
+msgid "Or they bring <em>their own.</em>"
+msgstr "または、利用者自身が<em>課題を入力できます。</em>"
+
+#. Under “Or they bring their own.”
+#: src/components/home-ideas.tsx
+msgctxt "-mxSxR"
+msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
+msgstr "利用者は課題を入力するか、写真を添付できます。アカデミーでは、製品を活用したレッスンで課題に答えます。"
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "PqEqaF"
+msgid "The box at the end of a bike shop’s academy, with a photo attached."
+msgstr "自転車店のアカデミーの最後にある入力欄。写真が添付されている。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "tUwnK0"
 msgid "What the page understood, and three of the shop’s products that help."
 msgstr "ページが理解した内容と、解決に役立つ店の商品3点。"
-
-#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "Nq_c2h"
-msgid "They learn it <em>by doing it.</em>"
-msgstr "<em>実際に試しながら</em>学べます。"
-
-#. Under “They learn it by doing it.”
-#: src/components/home-ideas.tsx
-msgctxt "b8N9Yd"
-msgid "Every page has something to move, built from what your company does."
-msgstr "どのページにも、企業の事業をもとにした、動かして学べるコンテンツがあります。"
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "kl-EvL"
-msgid "A booking app’s page, with hours to line up in two cities."
-msgstr "予約アプリのページで、2つの街の時間を合わせています。"
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "TV8uOb"
-msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "ロボットメーカーのページで、ロボットを動かして2つの箱に届けます。"
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -354,9 +354,9 @@ msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "模擬面接で締めくくる、準備用の学習計画。"
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.sGPi0j"
-msgid "Making your page"
-msgstr "ページを作成しています"
+msgctxt "websiteBox.bI1QKi"
+msgid "Making your academy"
+msgstr "アカデミーを作成しています"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/making-page.tsx
@@ -364,15 +364,14 @@ msgctxt "websiteBox.LBBI_l"
 msgid "Only people with this link can see this page"
 msgstr "このページを見られるのは、このリンクを知っている人だけです"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/making-page.tsx
-msgctxt "websiteBox.l2xfg6"
-msgid "Your page’s question"
-msgstr "ページの質問"
+msgctxt "websiteBox.02JUKM"
+msgid "Your products"
+msgstr "製品"
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.exNObQ"
-msgid "Your first course"
+msgctxt "websiteBox.wNnnFa"
+msgid "Your first courses"
 msgstr "最初のコース"
 
 #. Leads back to the site's first page.

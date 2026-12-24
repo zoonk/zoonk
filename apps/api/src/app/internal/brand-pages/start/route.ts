@@ -13,7 +13,13 @@ const MAX_BATCH = 50;
 
 const schema = z.strictObject({
   jobs: z
-    .array(z.strictObject({ language: z.enum(SUPPORTED_LOCALES), organizationId: uuidSchema() }))
+    .array(
+      z.strictObject({
+        again: z.boolean().optional(),
+        language: z.enum(SUPPORTED_LOCALES),
+        organizationId: uuidSchema(),
+      }),
+    )
     .min(1)
     .max(MAX_BATCH),
 });

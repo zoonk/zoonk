@@ -37,10 +37,12 @@ export async function publishEditAction(edit: Unchecked<SeenEdit>) {
   return refreshWhenNew(await publishEdits({ edits: [edit] }));
 }
 
-/** Adds or archives something, which replaces nobody's words. */
+/** Adds, archives, hides or shows something, which replaces nobody's words. */
 export async function publishChangeAction(
   change: Unchecked<
-    { archive: true; id: string; model: string } | { create: object; model: string }
+    | { archive: true; id: string; model: string }
+    | { create: object; model: string }
+    | { hide?: true; id: string; model: "AcademyCourse"; show?: true }
   >,
 ) {
   const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });

@@ -47,6 +47,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "追加"
 
+#. Taken off a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "非表示"
+
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
@@ -106,6 +112,12 @@ msgctxt "-cif1G"
 msgid "Separated"
 msgstr "分離済み"
 
+#. Put on a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "ページに掲載中"
+
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
 #: src/changes/use-change-kind-words.ts
@@ -135,9 +147,9 @@ msgid "This needs new pictures or audio. It goes live when they’re ready."
 msgstr "新しい画像または音声が必要です。準備ができると公開されます。"
 
 #: src/changes/use-publish.ts
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "ページやコースを変更するには、サブスクリプションに登録してください。"
+msgctxt "FjMYyL"
+msgid "This change takes a subscription."
+msgstr "この変更にはサブスクリプションが必要です。"
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"

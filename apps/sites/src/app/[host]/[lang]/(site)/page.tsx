@@ -1,6 +1,7 @@
 import { CompanyHome } from "@/components/company-home";
 import { HomeRoom } from "@/components/home-room";
 import { UnclaimedState } from "@/components/unclaimed-state";
+import { getAcademyName } from "@/lib/academy-name";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -8,7 +9,6 @@ import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 /** A page nobody has claimed is named by its company in the tab and nowhere else. */
@@ -19,20 +19,19 @@ export async function generateMetadata(): Promise<Metadata> {
     return {};
   }
 
-  const [t, { page }] = await Promise.all([getExtracted(), readSitePage(site)]);
+  const locale = await getAppLocale();
+
+  const [title, { page }] = await Promise.all([
+    getAcademyName({ company: site.name, locale }),
+    readSitePage(site),
+  ]);
 
   return getPublicPageMetadata({
-    description: t({
-      description:
-        "The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.",
-      message:
-        "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now.",
-      values: { company: site.name },
-    }),
+    description: page?.line ?? undefined,
     fullTitle: true,
     path: "/",
     site,
-    title: page ? `${page.question} | ${site.name}` : site.name,
+    title,
   });
 }
 

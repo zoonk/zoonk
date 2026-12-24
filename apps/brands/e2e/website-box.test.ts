@@ -34,7 +34,7 @@ test("a company types its website and its page opens", async ({ page }) => {
   await website.press("Enter");
 
   // The page being made shows from the press, before anything has answered.
-  await expect(page.getByRole("dialog", { name: "Making your page" })).toContainText(
+  await expect(page.getByRole("dialog", { name: "Making your academy" })).toContainText(
     "acme.example",
   );
 
@@ -78,7 +78,7 @@ test("someone who comes back from their page can try another website", async ({ 
   await make.click();
   await opening;
 
-  const wait = page.getByRole("dialog", { name: "Making your page" });
+  const wait = page.getByRole("dialog", { name: "Making your academy" });
 
   await expect(wait).toBeVisible();
   await expect(wait).toContainText("first.example");

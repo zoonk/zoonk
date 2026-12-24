@@ -7,11 +7,13 @@ import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type StartAttachment } from "@zoonk/learn/onboarding/entry/material-goal";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
-import { useRouter } from "../i18n/navigation";
+import { usePathname, useRouter } from "../i18n/navigation";
+import { getLoginPath } from "../lib/auth/login-href";
 import { GUEST_ATTACH_ACTIONS } from "../lib/goals/guest-attach-actions";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { type RequestOutcome, sendCompanyRequest } from "./company-request";
@@ -34,6 +36,8 @@ export function useSendProblem({
 }) {
   const language = useAppLocale();
   const router = useRouter();
+  const pathname = usePathname();
+  const { leave } = useLeavePage();
   const startError = useStartError();
   const t = useExtracted();
 
@@ -58,6 +62,8 @@ export function useSendProblem({
       // Read again, the page shows what it still has, or that it's not here anymore.
       router.refresh();
       setError({ message: goneText, needsAccount: false });
+    } else if (outcome.status === "loginNeeded") {
+      leave(getLoginPath({ locale: language, next: pathname }));
     } else {
       setError(startError(outcome));
     }

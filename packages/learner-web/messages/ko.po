@@ -190,6 +190,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "레슨"
 
+#. In a change to a company's page: the line under its name or a course's title.
+#: src/brands/review-words.ts
+msgctxt "YcUhLa"
+msgid "Line"
+msgstr "소개 문구"
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -224,6 +230,12 @@ msgstr "제품"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "페이지 질문"
+
+#. In a change to a company's page: the name of a group of courses.
+#: src/brands/review-words.ts
+msgctxt "TBCSFe"
+msgid "Group of courses"
+msgstr "코스 그룹"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -305,6 +317,12 @@ msgstr "이 레슨의 개념"
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "챕터"
+
+#: src/brands/review-words.ts
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -405,6 +423,11 @@ msgid "This is new."
 msgstr "새 항목이에요."
 
 #: src/brands/review-words.ts
+msgctxt "ERi5vN"
+msgid "Customers won’t see this on your page."
+msgstr "이 페이지에서 고객에게 보이지 않아요."
+
+#: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
 msgstr "삭제돼요."
@@ -413,6 +436,11 @@ msgstr "삭제돼요."
 msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr "복원돼요."
+
+#: src/brands/review-words.ts
+msgctxt "8ASzHe"
+msgid "Customers will see this on your page."
+msgstr "이 페이지에서 고객에게 보여요."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -671,6 +699,34 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
 
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/academy-parts.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "{product} 사용 방법"
+
+#. Names the links that jump to each group of courses on a company's page.
+#: src/company/academy-parts.tsx
+msgctxt "TM7OHi"
+msgid "On this page"
+msgstr "이 페이지에서"
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/company/academy-parts.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr "시작하기"
+
+#. [start-button] Starts a course from its page.
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
+
 #. Over the place a job is in.
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
@@ -697,6 +753,7 @@ msgstr "맡게 될 일"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "계획을 시작하지 못했어요. 다시 시도해 보세요."
@@ -1187,11 +1244,6 @@ msgid "Menu"
 msgstr "메뉴"
 
 #: src/frame/learn-sidebar-learner.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "코스"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"
 msgid "{belt}, level {level}"
 msgstr "{belt}, 레벨 {level}"
@@ -1308,14 +1360,6 @@ msgstr "이 레슨은 아직 준비되지 않았어요"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "레슨이 준비됐어요"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-wait-note.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
 
 #: src/lesson/lesson-wait-note.tsx
 msgctxt "x0ieQd"

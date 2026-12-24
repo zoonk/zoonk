@@ -1,29 +1,23 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
-import { judgeBrandExplorer } from "@zoonk/ai/tasks/brands/check-brand-explorer";
-import {
-  type BrandExplorer,
-  writeBrandExplorer,
-} from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { writeBrandPage } from "@zoonk/ai/tasks/brands/write-brand-page";
+import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type BrandSite as SiteRow, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { oweAcademy } from "../academy/owe-academy";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
-import { keepBrandPageClaims } from "./brand-page-claims";
+import { isTrueLine, keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
-import { buildExplorerActivity } from "./explorer-activity";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
 import { type PageJob } from "./request-page";
 import { saveProducts } from "./save-products";
 
 export type PageRun = PageJob & { runId: string };
 type Reading = PageRun & { site: BrandSite };
-/** Names the text a company's page was written from. */
+/** Names the text a company's page was made from. */
 export const sourceKey = (id: string) => `brand-site:${id}`;
 
 export async function beginPage(run: PageRun) {
@@ -38,32 +32,6 @@ export async function beginPage(run: PageRun) {
 
   if (!row || !domain) {
     return null;
-  }
-
-  if (row.state === "ready") {
-    if (
-      !row.claimedAt ||
-      (await prisma.brandPage.findUnique({
-        where: { organizationLanguage: { language, organizationId } },
-      }))
-    ) {
-      return null;
-    }
-
-    const source = await prisma.source.findFirst({
-      where: { identityKey: sourceKey(organizationId) },
-    });
-
-    if (!source?.extractedText || !source.url) {
-      return null;
-    }
-
-    return {
-      domain,
-      language,
-      site: { domain, pages: source.extractedText, siteName: null, url: source.url },
-      translation: true,
-    };
   }
 
   if (row.state !== "reading") {
@@ -89,7 +57,6 @@ export async function beginPage(run: PageRun) {
       domain,
       language,
       site: { domain, pages: described.extractedText, siteName: null, url: `https://${domain}/` },
-      translation: false,
     };
   }
 
@@ -100,7 +67,7 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
-  return { domain, language, site: read.status === "read" ? read.site : null, translation: false };
+  return { domain, language, site: read.status === "read" ? read.site : null };
 }
 
 /** Only a judged site keeps its kind: without one, the next ask reads the site again. */
@@ -161,54 +128,62 @@ export async function assessPage(input: Reading) {
   return { kind, language: target };
 }
 
-export async function writePage({ site, language, runId }: Reading) {
-  const { data, provenance } = await writeBrandPage({
+/** What the website offers: each product is a claim until the pages are found to say it. */
+export async function findPageProducts({ language, runId, site }: Reading) {
+  const { data, provenance } = await findOnBrandSite({
     analytics: { traceId: runId },
     domain: site.domain,
-    language,
+    isFirst: true,
+    known: [],
+    languages: [language],
     pages: site.pages,
   });
 
   return {
-    page: keepBrandPageClaims({ pages: site.pages, words: data }).page,
+    name: data.company || site.siteName || site.domain,
+    products: keepProductClaims({ pages: site.pages, products: data.products }).map(
+      ({ customersKnow, lines, name }) => ({
+        customersKnow: isTrueLine({ line: customersKnow, pages: site.pages }) ? customersKnow : "",
+        line: lines[language] ?? "",
+        name,
+      }),
+    ),
     provenance: toProvenanceData(provenance),
   };
 }
 
-type Written = Awaited<ReturnType<typeof writePage>>;
-export type Save = Reading & Written & { kind: string; translation: boolean };
+type FoundPage = Awaited<ReturnType<typeof findPageProducts>>;
+export type PageToPublish = FoundPage & Reading & { kind: string };
 
-export async function publishWords(input: Save) {
-  const { language, organizationId, page, provenance, runId, site, translation } = input;
+/**
+ * Puts the page up with its products, and owes their courses in the same write: its line and
+ * courses arrive after. False when it was closed or taken down meanwhile.
+ */
+export async function publishPage(input: PageToPublish): Promise<boolean> {
+  const { language, name, organizationId, products, provenance, runId, site } = input;
 
-  if (!page.name || !page.question || !page.problems[0]) {
+  if (products.length === 0) {
     await closePage({ ...input, state: "unreadable" });
-    return null;
+    return false;
   }
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const isUp = await prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
     const key = { language, organizationId };
     const written = await tx.brandPage.findUnique({ where: { organizationLanguage: key } });
 
-    // The step can run again after its words committed, and its piece and logo still follow.
+    // The step can run again after its page committed, and its logo and courses still follow.
     if (written) {
-      return written.runId === provenance.runId && !written.editedAt ? written.id : null;
+      return written.runId === provenance.runId;
     }
 
     const row = await tx.brandSite.findUnique({
-      where: {
-        organizationId,
-        removedAt: null,
-        ...(translation
-          ? { languages: { has: language }, state: "ready" }
-          : { runId, state: "reading" }),
-      },
+      where: { organizationId, removedAt: null, runId, state: "reading" },
     });
 
     if (!row) {
-      return null;
+      return false;
     }
 
     const source = await tx.source.upsert({
@@ -218,18 +193,13 @@ export async function publishWords(input: Save) {
         fetchedAt: new Date(),
         identityKey: sourceKey(organizationId),
         kind: "official",
-        language: translation ? (row.languages[0] ?? language) : language,
+        language,
         readState: "read",
-        title: page.name,
+        title: name,
         url: site.url,
       },
       update: {},
-      where: {
-        languageIdentity: {
-          identityKey: sourceKey(organizationId),
-          language: translation ? (row.languages[0] ?? language) : language,
-        },
-      },
+      where: { languageIdentity: { identityKey: sourceKey(organizationId), language } },
     });
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
@@ -239,82 +209,29 @@ export async function publishWords(input: Save) {
       websiteDocumentId: website.id,
     });
 
-    const stored = await tx.brandPage.create({
-      data: { ...key, ...provenance, example: page.example, productLines, question: page.question },
+    await tx.brandPage.create({ data: { ...key, ...provenance, example: "", productLines } });
+
+    await tx.organization.update({
+      data: { name, website: site.url },
+      where: { id: organizationId },
     });
 
-    await tx.brandProblem.createMany({
-      data: page.problems.map((title, starterPosition) => ({
-        ...key,
-        ...provenance,
-        answerable: true,
-        identityKey: getProblemIdentityKey(title),
-        starterPosition,
-        summary: title,
-        title,
-      })),
-      skipDuplicates: true,
+    await tx.brandSite.update({
+      data: { languages: [language], siteKind: input.kind, state: "ready" },
+      where: { organizationId },
     });
 
-    if (!translation) {
-      await tx.organization.update({
-        data: { name: page.name, website: site.url },
-        where: { id: organizationId },
-      });
+    await oweAcademy(tx, {
+      organizationId,
+      productIds: productLines.map((product) => product.productId),
+    });
 
-      await tx.brandSite.update({
-        data: { languages: [language], siteKind: input.kind, state: "ready" },
-        where: { organizationId },
-      });
-    }
-
-    return stored.id;
+    return true;
   });
 
-  if (saved) {
+  if (isUp) {
     revalidateCourseContent(sitePageTags(organizationId));
   }
 
-  return saved;
-}
-
-export async function writePiece({ site, runId, language }: Reading) {
-  const { data } = await writeBrandExplorer({
-    analytics: { traceId: runId },
-    domain: site.domain,
-    language,
-    pages: site.pages,
-  });
-
-  return buildExplorerActivity(data).ok ? data : null;
-}
-
-export async function checkPiece({
-  pageId,
-  explorer,
-  company,
-  organizationId,
-  runId,
-}: {
-  pageId: string;
-  explorer: BrandExplorer;
-  company: string;
-  organizationId: string;
-  runId: string;
-}) {
-  if ((await judgeBrandExplorer({ analytics: { traceId: runId }, company, explorer })) !== "fits") {
-    return;
-  }
-
-  await prisma.brandPage.updateMany({
-    data: { explorer },
-    where: {
-      editedAt: null,
-      id: pageId,
-      organization: { brandSite: { removedAt: null } },
-      organizationId,
-    },
-  });
-
-  revalidateCourseContent(sitePageTags(organizationId));
+  return isUp;
 }

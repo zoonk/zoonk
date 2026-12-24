@@ -9,10 +9,8 @@ import { isBotGuest } from "../lib/bot/is-bot-guest";
 import { logRefusedInput } from "../lib/refused-input";
 import { type PlanOutcome, readErrorDetails, readPlanOutcome } from "./plan-outcome";
 
-const UNAUTHORIZED = 401;
-
 export type JobPlanOutcome =
-  | PlanOutcome
+  | Exclude<PlanOutcome, { status: "loginNeeded" }>
   | { hasOpenJobs: boolean; status: "closed" }
   | { status: "subscriptionNeeded" };
 
@@ -57,8 +55,10 @@ export async function prepareForJobAction(
     return { status: "subscriptionNeeded" };
   }
 
+  const outcome = await readPlanOutcome(response);
+
   // Someone without a session yet needs an account, like a guest.
-  return response.status === UNAUTHORIZED
+  return outcome.status === "loginNeeded"
     ? { reason: "signUpRequired", status: "limitReached" }
-    : readPlanOutcome(response);
+    : outcome;
 }

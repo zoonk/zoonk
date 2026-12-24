@@ -38,6 +38,7 @@ class AppLinkTest {
             "/brands" to AppRoute.Brands,
             "/following" to AppRoute.Brands,
             "/pt/b/halden-bikes" to AppRoute.Brand("halden-bikes"),
+            "/b/halden-bikes/courses/quiet-chain" to AppRoute.BrandCourse("halden-bikes", "quiet-chain"),
             "/b/halden-bikes/jobs/workshop-mechanic" to AppRoute.Job("halden-bikes", "workshop-mechanic"),
             "/ask/request-1" to AppRoute.Ask("request-1"),
             "/mistakes" to AppRoute.Mistakes,

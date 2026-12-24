@@ -2,6 +2,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
+import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academy-course";
+import { academyShelfCourses, academyShelfSet } from "./academy-shelf";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
@@ -148,6 +150,11 @@ export const FIX_HANDLERS = [
   openingCreate,
   openingSet,
   problemSet,
+  academyCourseSet,
+  academyCourseHide,
+  academyCourseShow,
+  academyShelfSet,
+  academyShelfCourses,
   buddyAnswerCreate,
   buddyAnswerRemoval.remove,
   buddyAnswerRemoval.putBack,

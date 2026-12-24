@@ -7,14 +7,12 @@ import {
 import { BotIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export const OWN_AI_PATH = "/dashboard/courses/new/your-ai";
-
 /** The other way to a new course, for whoever already works with an AI. */
 export function OwnAIRow() {
   const t = useExtracted();
 
   return (
-    <ListRowLink href={OWN_AI_PATH}>
+    <ListRowLink href="/dashboard/courses/new/your-ai">
       <ListRowIcon>
         <BotIcon aria-hidden="true" />
       </ListRowIcon>

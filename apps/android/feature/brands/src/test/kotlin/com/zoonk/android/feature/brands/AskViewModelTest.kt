@@ -10,6 +10,7 @@ import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AcademyCoursePlanInput
 import com.zoonk.api.models.BrandRequest
 import com.zoonk.api.models.BrandRequestInput
 import com.zoonk.api.models.Generation
@@ -28,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import java.util.UUID
 
 private const val REQUEST = "00000000-0000-4000-8000-0000000000d1"
 
@@ -138,6 +140,13 @@ private class OneRequestApi(
         session: AuthenticatedSession,
         job: BrandJob,
         input: OpeningPlanInput,
+    ): Unit = error("Not asked for here")
+
+    override suspend fun startCourse(
+        session: AuthenticatedSession,
+        brandSlug: String,
+        courseId: UUID,
+        input: AcademyCoursePlanInput,
     ): Unit = error("Not asked for here")
 
     private fun request(

@@ -32,6 +32,18 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
+  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getBrandCourse(
+        path: .init(brandSlug: brandSlug, courseSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response): return BrandCourse(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func jobs(slug: String) async throws -> [BrandJobSummary] {
     try await clients.perform(token: nil) { client in
       switch try await client.listBrandOpenings(path: .init(brandSlug: slug)) {
@@ -215,9 +227,31 @@ extension FollowedBrand {
 extension BrandProfile {
   fileprivate init(_ profile: Components.Schemas.BrandProfile) {
     self.init(
-      brand: Brand(profile), question: profile.question, example: profile.example,
-      productNames: profile.products.map(\.name),
+      brand: Brand(profile), example: profile.example, productNames: profile.products.map(\.name),
+      shelves: profile.shelves.map(BrandShelf.init),
+      firstCourses: profile.firstCourses.map(BrandCourse.init),
       courses: profile.courses.map { Course(id: $0.id, title: $0.title) })
+  }
+}
+
+extension BrandShelf {
+  fileprivate init(_ shelf: Components.Schemas.BrandShelf) {
+    self.init(
+      id: shelf.id, title: shelf.title, courses: shelf.courses.map(BrandCourse.init),
+      guides: shelf.guides.map {
+        Guide(
+          id: $0.product.id, productName: $0.product.name, courses: $0.courses.map(BrandCourse.init)
+        )
+      })
+  }
+}
+
+extension BrandCourse {
+  fileprivate init(_ course: Components.Schemas.BrandCourse) {
+    self.init(
+      id: course.id, slug: course.slug, title: course.title, line: course.line,
+      imageURL: course.imageUrl.flatMap(URL.init(string:)), lessons: course.lessons,
+      productName: course.product.name)
   }
 }
 

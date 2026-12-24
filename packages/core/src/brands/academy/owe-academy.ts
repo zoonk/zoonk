@@ -1,0 +1,211 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lockBrandProducts } from "../../library/products/brand-lock";
+import { countOnceToday } from "../_utils/daily-count";
+import { sitePageTags } from "../sites/get-site";
+import { findBrandSubscription } from "../sites/subscription";
+
+/** Long enough for the run its press started to have begun. */
+const LOST_AFTER = 30 * MS_PER_MINUTE;
+/** Runs in a day, past what a company adds in one. Without a plan each is ours to pay for. */
+const MAX_DAILY_WRITINGS = { paid: 20, unpaid: 3 };
+
+/**
+ * Counts a run when it first takes work, however its products came to be owed: taken and undone one
+ * at a time, or failed and asked for again. What a day has no room for waits for the next.
+ */
+async function claimWriting(
+  tx: TransactionClient,
+  { isPaid, organizationId, runId }: { isPaid: boolean; organizationId: string; runId: string },
+): Promise<boolean> {
+  const isCounted = await tx.academyWrite.count({ where: { product: { organizationId }, runId } });
+
+  if (isCounted > 0) {
+    return true;
+  }
+
+  return countOnceToday(tx, {
+    key: `academy-writing:${organizationId}`,
+    limit: isPaid ? MAX_DAILY_WRITINGS.paid : MAX_DAILY_WRITINGS.unpaid,
+  });
+}
+
+/**
+ * Owes these products their courses, in every language the page has, in the write that puts them on
+ * it. One whose courses are written, or being written, owes nothing, however often it's taken and
+ * undone, and one whose writing failed is tried again. `userId` is who asked; without one, the run
+ * that saved the products starts the writing itself. Says whether anything is owed.
+ */
+export async function oweAcademy(
+  tx: TransactionClient,
+  {
+    organizationId,
+    productIds,
+    userId,
+  }: { organizationId: string; productIds: readonly string[]; userId?: string },
+): Promise<boolean> {
+  const site = await tx.brandSite.findUnique({
+    select: { languages: true },
+    where: { organizationId },
+  });
+
+  const writes = (site?.languages ?? []).flatMap((language) =>
+    productIds.map((productId) => ({ language, productId })),
+  );
+
+  const asked = { productId: { in: [...productIds] } };
+  await tx.academyWrite.createMany({ data: writes, skipDuplicates: true });
+
+  await tx.academyWrite.updateMany({
+    data: { runId: null, status: "pending" },
+    where: { ...asked, status: "failed" },
+  });
+
+  const owed = (await tx.academyWrite.count({ where: { ...asked, status: "pending" } })) > 0;
+
+  if (owed && userId) {
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { organizationId }, kind: "writeAcademy" }],
+      userId,
+    });
+  }
+
+  return owed;
+}
+
+/** Owes every language the page has now the courses of each product that has any. */
+export async function owePageAcademy(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId?: string },
+): Promise<void> {
+  const products = await tx.product.findMany({
+    select: { id: true },
+    where: { academyWrites: { some: {} }, archivedAt: null, organizationId },
+  });
+
+  await oweAcademy(tx, { organizationId, productIds: products.map(({ id }) => id), userId });
+}
+
+export type AcademyWork = { language: string; productIds: string[] };
+
+/**
+ * Internal workflow bridge. Takes everything the page is owed in one language, for this run alone:
+ * a retried step finds what it took. Null when nothing is.
+ */
+export async function takeAcademyWork({
+  organizationId,
+  runId,
+  wants,
+}: {
+  organizationId: string;
+  runId: string;
+  /** The page's main language is written, and any other is translated from it once it is. */
+  wants: "main" | "others";
+}): Promise<AcademyWork[]> {
+  const [site, subscription] = await Promise.all([
+    prisma.brandSite.findUnique({
+      select: { languages: true },
+      where: { organizationId, removedAt: null, state: "ready" },
+    }),
+    findBrandSubscription({ organizationId }),
+  ]);
+
+  const [main, ...others] = site?.languages ?? [];
+
+  if (!main) {
+    return [];
+  }
+
+  const where = {
+    OR: [{ status: "pending" as const }, { runId, status: "running" as const }],
+    language: wants === "main" ? main : { in: others },
+    product: {
+      archivedAt: null,
+      organizationId,
+      ...(wants === "others" && {
+        academyWrites: { some: { language: main, status: "completed" as const } },
+      }),
+    },
+  };
+
+  const taken = await prisma.$transaction(async (tx) => {
+    await lockBrandProducts(tx, organizationId);
+    const waits = (await tx.academyWrite.count({ where })) > 0;
+
+    return waits &&
+      (await claimWriting(tx, { isPaid: subscription !== null, organizationId, runId }))
+      ? tx.academyWrite.updateManyAndReturn({ data: { runId, status: "running" }, where })
+      : [];
+  });
+
+  // A page open now learns that its courses are on their way.
+  if (taken.length > 0) {
+    revalidateCourseContent(sitePageTags(organizationId));
+  }
+
+  return [...Map.groupBy(taken, (write) => write.language)].map(([language, writes]) => ({
+    language,
+    productIds: writes.map((write) => write.productId),
+  }));
+}
+
+/**
+ * Internal workflow bridge. A page open now stops waiting for more. A product taken off the page
+ * before its courses were written is owed them still, for when it comes back.
+ */
+export async function endAcademyWork({
+  language,
+  organizationId,
+  productIds,
+  runId,
+}: {
+  language: string;
+  organizationId: string;
+  /** The products it finished; null when it failed. */
+  productIds: readonly string[] | null;
+  runId: string;
+}): Promise<void> {
+  const mine = { language, runId, status: "running" as const };
+
+  await prisma.$transaction([
+    prisma.academyWrite.updateMany({
+      data: { status: productIds ? "completed" : "failed" },
+      where: { ...mine, ...(productIds && { productId: { in: [...productIds] } }) },
+    }),
+    prisma.academyWrite.updateMany({ data: { runId: null, status: "pending" }, where: mine }),
+  ]);
+
+  revalidateCourseContent(sitePageTags(organizationId));
+}
+
+/**
+ * Internal workflow bridge for the daily sweep: companies whose courses are still owed, because the
+ * start was lost or its run was cut off. One that failed waits until someone asks again.
+ */
+export async function listOwedAcademies(now = new Date()): Promise<string[]> {
+  await prisma.academyWrite.updateMany({
+    data: { runId: null, status: "pending" },
+    where: { status: "running", updatedAt: { lt: new Date(now.getTime() - MS_PER_DAY) } },
+  });
+
+  const owed = await prisma.organization.findMany({
+    select: { id: true },
+    where: {
+      brandSite: { removedAt: null, state: "ready" },
+      products: {
+        some: {
+          academyWrites: {
+            some: { status: "pending", updatedAt: { lt: new Date(now.getTime() - LOST_AFTER) } },
+          },
+          archivedAt: null,
+        },
+      },
+    },
+  });
+
+  return owed.map((organization) => organization.id);
+}

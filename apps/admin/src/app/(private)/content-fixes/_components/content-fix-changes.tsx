@@ -15,6 +15,8 @@ import { type FieldChange, FieldChanges, type Names } from "./content-fix-values
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
+  AcademyCourse: "Course on the page",
+  AcademyShelf: "Group of courses",
   AnswerExplanation: "Answer explanation",
   BrandDocument: "Document",
   BrandOpening: "Job opening",
@@ -55,6 +57,18 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   WordPronunciation: "Pronunciation guide",
 };
 
+const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
+
+const PICTURE_WORDS = {
+  attachPicture: "Puts the picture back on this screen.",
+  detachPicture: "Takes the picture off this screen. Other screens that show it keep it.",
+};
+
+const PRACTICE_WORDS = {
+  retire: "Takes this question out of new practice.",
+  unretire: "Puts this question back in new practice.",
+};
+
 function ChangeBody({
   change,
   compact,
@@ -73,6 +87,12 @@ function ChangeBody({
         merge is permanent.
       </p>
     );
+  }
+
+  if (change.op === "setCourses") {
+    return change.fields.map((field) => (
+      <CollectionChange field={field} isOrdered key={field.field} names={names} />
+    ));
   }
 
   if (isCompanyChange(change)) {
@@ -106,7 +126,10 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, CompanyChange | { model: "ItemSet" } | { op: "mergeInto" }>;
+  change: Exclude<
+    FieldsChange,
+    CompanyChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
+  >;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;
@@ -126,15 +149,13 @@ function OperationChange({
     case "setChapters":
     case "setLessons":
     case "setSkills":
-    case "setPrerequisites":
+    case "setPrerequisites": {
+      const isOrdered = ORDERED.has(change.op);
+
       return change.fields.map((field) => (
-        <CollectionChange
-          field={field}
-          isOrdered={change.op === "setChapters" || change.op === "setLessons"}
-          key={field.field}
-          names={names}
-        />
+        <CollectionChange field={field} isOrdered={isOrdered} key={field.field} names={names} />
       ));
+    }
     case "linkEdition":
     case "unlinkEdition":
     case "setCategories":
@@ -165,26 +186,17 @@ function OperationChange({
         </p>
       );
     case "retire":
-      return <p className="text-sm">Takes this question out of new practice.</p>;
     case "unretire":
-      return <p className="text-sm">Puts this question back in new practice.</p>;
+      return <p className="text-sm">{PRACTICE_WORDS[change.op]}</p>;
     case "revoice":
       return <p className="text-sm">Records a new clip of “{change.text}”.</p>;
     case "restoreClip":
       return <Restored change={change} />;
+    case "attachPicture":
     case "detachPicture":
       return (
         <>
-          <p className="text-sm">
-            Takes the picture off this screen. Other screens that show it keep it.
-          </p>
-          <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
-        </>
-      );
-    case "attachPicture":
-      return (
-        <>
-          <p className="text-sm">Puts the picture back on this screen.</p>
+          <p className="text-sm">{PICTURE_WORDS[change.op]}</p>
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );

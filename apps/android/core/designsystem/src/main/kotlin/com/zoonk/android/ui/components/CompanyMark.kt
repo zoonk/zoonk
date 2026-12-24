@@ -15,8 +15,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.feature.brands.BrandMark
+import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
  * Main's `CompanyMark`: a company's own icon in the app's tile shape, or its initials on its color when it has none. Its
@@ -65,6 +69,37 @@ fun CompanyMark(
         }
     val tiny = size < TINY
     MarkLetters(brand.initials(if (tiny) 1 else 2), size, if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE, ink, tile.background(fill))
+}
+
+/**
+ * Main's `CoursePicture`: its box is there before the picture is, lit like one on the company's own [color], so a course
+ * looks finished and nothing moves when the picture comes.
+ */
+@Composable
+fun BrandCoursePicture(
+    color: String?,
+    image: String?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < 0.5f
+    val own = color?.let(::hexColor) ?: colors.onSurfaceVariant
+    val light =
+        if (dark) {
+            listOf(Color.White.copy(alpha = 0.08f), Color.Black.copy(alpha = 0.2f))
+        } else {
+            listOf(Color.White.copy(alpha = 0.4f), Color.Black.copy(alpha = 0.06f))
+        }
+    Box(
+        modifier
+            .clip(RoundedCornerShape(ZoonkRadius.xl))
+            .background(lerp(colors.surface, own, if (dark) 0.38f else 0.14f))
+            .background(Brush.linearGradient(light))
+            .clearAndSetSemantics {},
+    ) {
+        // The pictures on a company's page are public, so their request carries no session.
+        AsyncImage(model = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
 }
 
 /** Main's `ProductMark`: what a company makes, by its own picture, or by the first letter of its name. */

@@ -3,8 +3,9 @@ import { getAddressWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
+import { getAcademy } from "../academy/get-academy";
 import { siteUrl } from "../sites/site-url";
-import { getPageLine } from "./_utils/page-line";
+import { toBrandCourse } from "./_utils/brand-course";
 import { type BrandProfile } from "./contract";
 import { getProductCourseWhere } from "./list-brands";
 
@@ -13,11 +14,8 @@ const MAX_COURSES = 24;
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
   return prisma.organization.findFirst({
     include: {
-      brandPages: { where: { language } },
-      brandProblems: {
-        orderBy: { starterPosition: "asc" },
-        select: { id: true, title: true },
-        where: { answerable: true, language, starterPosition: { not: null } },
+      brandPages: {
+        where: { language, organization: { brandSite: { languages: { has: language } } } },
       },
       brandSite: true,
       courses: {
@@ -34,6 +32,24 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
     },
     where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { not: AI_ORG_SLUG } },
   });
+}
+
+/** The company's courses, as its own page groups them. */
+async function readPageCourses(place: { language: string; organizationId: string }) {
+  const { firstCourses, shelves } = await getAcademy(place);
+
+  return {
+    firstCourses: firstCourses.map((course) => toBrandCourse(course)),
+    shelves: shelves.map(({ courses, guides, id, title }) => ({
+      courses: courses.map((course) => toBrandCourse(course)),
+      guides: guides.map((guide) => ({
+        courses: guide.courses.map((course) => toBrandCourse(course)),
+        product: guide.product,
+      })),
+      id,
+      title,
+    })),
+  };
 }
 
 /**
@@ -71,14 +87,13 @@ export async function getBrandProfile({
 
     return {
       ...shared,
+      ...(await readPageCourses({ language, organizationId: id })),
       color: brandSite.color,
       domain: brand.domain,
       example: page?.example ?? null,
       kind: "company",
-      line: getPageLine(page, products),
+      line: page?.line ?? null,
       logo: brand.logo,
-      problems: brand.brandProblems,
-      question: page?.question ?? null,
       url: siteUrl({ path: "/", slug }),
     };
   }
@@ -89,11 +104,11 @@ export async function getBrandProfile({
         color: null,
         domain: null,
         example: null,
+        firstCourses: [],
         kind: "zoonk",
         line: null,
         logo: null,
-        problems: [],
-        question: null,
+        shelves: [],
         url: null,
       }
     : null;

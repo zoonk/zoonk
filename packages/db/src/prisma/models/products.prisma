@@ -45,6 +45,8 @@ model Product {
   courses                Course[]
   goals                  Goal[]
   brandProblems          BrandProblemProduct[]
+  academyCourses         AcademyCourse[]
+  academyWrites          AcademyWrite[]
 
   @@unique([organizationId, normalizedName], name: "organizationName")
   @@unique([organizationId, slug], name: "organizationSlug")

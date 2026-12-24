@@ -12,7 +12,13 @@ export function isOwnWebsite({ domain, website }: { domain: string | null; websi
   return Boolean(asked) && (asked === domain || asked === website.provedDomain);
 }
 
-export type OwnWebsite = { id: string; isMain: boolean; url: string };
+export type OwnWebsite = {
+  id: string;
+  isMain: boolean;
+  /** What the company calls it, its address by default. */
+  name: string;
+  url: string;
+};
 
 /** The websites a company connected and showed are its own, the one its page was made from first. */
 export async function listOwnWebsites(
@@ -23,7 +29,7 @@ export async function listOwnWebsites(
     select: {
       brandDocuments: {
         orderBy: [{ isMain: "desc" }, { createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, isMain: true, provedDomain: true, url: true },
+        select: { id: true, isMain: true, provedDomain: true, title: true, url: true },
         where: { ...DOCUMENT_USES.product, archivedAt: null, origin: "site" },
       },
       domain: true,
@@ -35,7 +41,7 @@ export async function listOwnWebsites(
     domain,
     websites: brandDocuments.flatMap((website) =>
       website.url && isOwnWebsite({ domain, website })
-        ? [{ id: website.id, isMain: website.isMain, url: website.url }]
+        ? [{ id: website.id, isMain: website.isMain, name: website.title, url: website.url }]
         : [],
     ),
   };

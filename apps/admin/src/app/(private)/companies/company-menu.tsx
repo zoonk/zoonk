@@ -12,10 +12,13 @@ import {
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BanIcon, EllipsisIcon, PencilIcon } from "lucide-react";
+import { BanIcon, EllipsisIcon, PencilIcon, RefreshCwIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { changeAddressAction } from "./_actions/change-address";
+import { remakePageAction } from "./_actions/remake-page";
 import { takeDownPageAction } from "./_actions/take-down-page";
+
+type Dialog = "address" | "remake" | "takeDown";
 
 export function CompanyMenu({
   organizationId,
@@ -27,9 +30,9 @@ export function CompanyMenu({
   website: string;
 }) {
   const id = useId();
-  const [open, setOpen] = useState<"address" | "takeDown" | null>(null);
+  const [open, setOpen] = useState<Dialog | null>(null);
 
-  const dialogOf = (kind: "address" | "takeDown") => ({
+  const dialogOf = (kind: Dialog) => ({
     onOpenChange: (isOpen: boolean) => setOpen(isOpen ? kind : null),
     open: open === kind,
   });
@@ -53,6 +56,10 @@ export function CompanyMenu({
           <DropdownMenuItem onClick={() => setOpen("address")}>
             <PencilIcon aria-hidden="true" />
             Change address
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setOpen("remake")}>
+            <RefreshCwIcon aria-hidden="true" />
+            Make again
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen("takeDown")} variant="destructive">
             <BanIcon aria-hidden="true" />
@@ -82,6 +89,16 @@ export function CompanyMenu({
             spellCheck={false}
           />
         </div>
+      </AdminConfirmDialog>
+
+      <AdminConfirmDialog
+        {...dialogOf("remake")}
+        action={remakePageAction}
+        confirmLabel="Make again"
+        description="Reads the website again, finds its products and writes its courses, in a few minutes. Courses people started, and everything the company added or changed, stay."
+        title={`Make ${website}'s page again?`}
+      >
+        <input name="organizationId" type="hidden" value={organizationId} />
       </AdminConfirmDialog>
 
       <AdminConfirmDialog
