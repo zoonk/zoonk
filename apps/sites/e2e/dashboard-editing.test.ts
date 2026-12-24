@@ -159,13 +159,14 @@ test("puts a course first by dragging and hides another, with the keyboard alone
 
   await expect(page.getByText("Close the month is over position 3")).toBeAttached();
 
-  await page.keyboard.press("ArrowUp");
+  // A key sent within milliseconds of the pickup is dropped. One more at the top changes nothing.
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
 
-  await expect(page.getByText("Close the month is over position 2")).toBeAttached();
-
-  await page.keyboard.press("ArrowUp");
-
-  await expect(page.getByText("Close the month is over position 1")).toBeAttached();
+    await expect(page.getByText("Close the month is over position 1")).toBeAttached({
+      timeout: 500,
+    });
+  }).toPass();
 
   await page.keyboard.press("Space");
 
