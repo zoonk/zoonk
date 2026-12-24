@@ -126,7 +126,7 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeOwnTest: {
     can: ["student"],
     canElsewhere: [],
-    input: ({ given: { assignmentId } }) => ({ assignmentId }),
+    input: ({ given: { assignmentId }, personId }) => ({ assignmentId, personId }),
   },
   seePapers: {
     can: [...WHOLE_CLASS, "office"],

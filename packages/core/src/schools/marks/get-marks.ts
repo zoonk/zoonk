@@ -43,10 +43,10 @@ export async function getSharedMarks({ personId }: { personId: string }) {
   return askSchool(seeSharedMarks, { personId });
 }
 
-export async function getOwnTest({ assignmentId }: { assignmentId: string }) {
+export async function getOwnTest(asked: { assignmentId: string; personId: string }) {
   "use cache: private";
 
-  return askSchool(seeOwnTest, { assignmentId });
+  return askSchool(seeOwnTest, asked);
 }
 
 export async function getCalmTime({ schoolId }: { schoolId: string }) {

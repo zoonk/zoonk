@@ -95,7 +95,9 @@ describe("sharing what a test gave", () => {
     expect(markOf(BO)).toStrictEqual({ outOf: 3, points: handedIn?.got });
 
     const see = (name: typeof ANA) =>
-      school.asStudent(name, () => askSchool(seeOwnTest, { assignmentId }));
+      school.asStudent(name, () =>
+        askSchool(seeOwnTest, { assignmentId, personId: school.personId(name) }),
+      );
 
     const { studentSeesAt } = await ready(changeSchool(shareTest, { assignmentId }));
 
@@ -146,7 +148,12 @@ describe("sharing what a test gave", () => {
     );
 
     vi.setSystemTime(new Date(studentSeesAt));
-    const see = () => school.asStudent(BO, () => ready(askSchool(seeOwnTest, { assignmentId })));
+
+    const see = () =>
+      school.asStudent(BO, () =>
+        ready(askSchool(seeOwnTest, { assignmentId, personId: school.personId(BO) })),
+      );
+
     const early = await see();
 
     expect(early).toMatchObject({ mayTryAgain: true, outOf: 3, questions: [] });
