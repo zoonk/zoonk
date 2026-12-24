@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
-export const listCodeLanguageDemand = cacheAdminData(async () =>
-  prisma.orm.public.CodeLanguageDemand.orderBy([
+export async function listCodeLanguageDemand() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.orm.public.CodeLanguageDemand.orderBy([
     (row) => row.lessons.desc(),
     (row) => row.language.asc(),
-  ]).all(),
-);
+  ]).all();
+}

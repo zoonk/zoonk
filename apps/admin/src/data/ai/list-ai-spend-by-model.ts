@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 import { sortByCost } from "./_utils/sort-by-cost";
 
-export const listAiSpendByModel = cacheAdminData(async (days: number) => {
+export async function listAiSpendByModel(days: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendSince(days);
 
   const rows = await prisma.orm.public.AiCall.where((call) => call.createdAt.gte(since))
@@ -27,4 +30,4 @@ export const listAiSpendByModel = cacheAdminData(async (days: number) => {
     inputTokens: row.inputTokens ?? 0,
     outputTokens: row.outputTokens ?? 0,
   }));
-});
+}

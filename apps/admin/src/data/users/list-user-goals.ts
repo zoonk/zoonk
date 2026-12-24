@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type PlanItemStatus, and, prisma } from "@zoonk/db";
 
 const RECENT_PLAN_CHANGES = 20;
@@ -33,7 +33,10 @@ async function findCurrentStage(planId: string) {
   return { lessons, nextId: next.id, title: next.titleSnapshot };
 }
 
-export const listUserGoals = cacheAdminData(async (userId: string) => {
+export async function listUserGoals(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const goals = await prisma.orm.public.Goal.where({ userId })
     .orderBy((goal) => goal.createdAt.desc())
     .include("examBlueprint", (exam) => exam.select("id", "name"))
@@ -72,6 +75,6 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
     lessonsDone: goal.plan ? countItems(goal.plan.id, ["done", "testedOut"]) : 0,
     lessonsTotal: goal.plan ? countItems(goal.plan.id, PLANNED_STATUSES) : 0,
   }));
-});
+}
 
 export type UserGoal = Awaited<ReturnType<typeof listUserGoals>>[number];

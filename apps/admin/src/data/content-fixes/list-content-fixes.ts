@@ -1,7 +1,7 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
-import { loadContentFixLocations } from "./content-fix-locations";
+import { loadContentFixLocations } from "./_utils/content-fix-locations";
 
 const MAX_PENDING = 100;
 const MAX_DECIDED = 50;
@@ -27,7 +27,10 @@ const listedFix = prisma.orm.public.ContentFix.fragment((fixes) =>
 );
 
 /** Every staff fix waiting for a decision, then the latest decisions. A company reviews its own. */
-export const listContentFixes = cacheAdminData(async () => {
+export async function listContentFixes() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [pending, decided] = await Promise.all([
     prisma.orm.public.ContentFix.where({ organizationId: null, status: "proposed" })
       .orderBy([(fix) => fix.createdAt.desc(), (fix) => fix.id.desc()])
@@ -51,6 +54,6 @@ export const listContentFixes = cacheAdminData(async () => {
     decided: decided.map((fix) => withPlace(fix)),
     pending: pending.map((fix) => withPlace(fix)),
   };
-});
+}
 
 export type ContentFixListItem = Awaited<ReturnType<typeof listContentFixes>>["pending"][number];

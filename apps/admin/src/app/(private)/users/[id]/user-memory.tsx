@@ -100,8 +100,6 @@ function FactGroups({ facts, userId }: { facts: UserMemoryFact[]; userId: string
 }
 
 export async function UserMemorySection({ userId }: { userId: string }) {
-  "use cache: private";
-
   const facts = await listUserMemoryFacts(userId);
 
   return (

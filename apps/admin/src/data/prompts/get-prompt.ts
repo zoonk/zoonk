@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { queryRows, sql } from "@zoonk/db";
 import { PROMPT_OUTCOME_COLUMNS, loadPrompts, promptOutcomesSql } from "./_utils/prompt-outcomes";
 
-export const getPrompt = cacheAdminData(async (id: string) => {
+export async function getPrompt(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await queryRows(
     sql`
     SELECT id, outcome, goal_ids
@@ -14,6 +17,6 @@ export const getPrompt = cacheAdminData(async (id: string) => {
 
   const [prompt] = await loadPrompts(rows);
   return prompt ?? null;
-});
+}
 
 export type AdminPrompt = NonNullable<Awaited<ReturnType<typeof getPrompt>>>;

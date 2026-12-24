@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryVisibility, type SourceKind, countRows, likePattern, prisma } from "@zoonk/db";
 import { redactSourceTitle } from "./_utils/source-title";
 
@@ -46,43 +46,44 @@ async function countSourceRows(sourceIds: string[]) {
   });
 }
 
-const cachedListSources = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    kind?: SourceKind,
-    visibility?: LibraryVisibility,
-    search?: string,
-  ) => {
-    const matching = matchingSources({ kind, search, visibility });
+async function cachedListSources(
+  limit: number,
+  offset: number,
+  kind?: SourceKind,
+  visibility?: LibraryVisibility,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [sources, total] = await Promise.all([
-      matching
-        .orderBy([(source) => source.fetchedAt.desc(), (source) => source.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .select(
-          "fetchedAt",
-          "id",
-          "kind",
-          "language",
-          "publisher",
-          "title",
-          "validUntil",
-          "visibility",
-        )
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = matchingSources({ kind, search, visibility });
 
-    const counts = await countSourceRows(sources.map((source) => source.id));
+  const [sources, total] = await Promise.all([
+    matching
+      .orderBy([(source) => source.fetchedAt.desc(), (source) => source.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .select(
+        "fetchedAt",
+        "id",
+        "kind",
+        "language",
+        "publisher",
+        "title",
+        "validUntil",
+        "visibility",
+      )
+      .all(),
+    countRows(matching),
+  ]);
 
-    return {
-      sources: sources.map((source) => redactSourceTitle({ ...source, _count: counts(source.id) })),
-      total,
-    };
-  },
-);
+  const counts = await countSourceRows(sources.map((source) => source.id));
+
+  return {
+    sources: sources.map((source) => redactSourceTitle({ ...source, _count: counts(source.id) })),
+    total,
+  };
+}
 
 export type ListedSource = Awaited<ReturnType<typeof listSources>>["sources"][number];
 

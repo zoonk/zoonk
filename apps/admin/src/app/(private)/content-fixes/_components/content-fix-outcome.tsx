@@ -1,11 +1,11 @@
 import { AdminSection } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { type getContentFix } from "@/data/content-fixes/get-content-fix";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import Link from "next/link";
 import {
   contentFixState,
   contentFixStatusLabels,
@@ -68,7 +68,7 @@ export async function ContentFixOutcome({
         <ul className="flex flex-col gap-1 text-sm">
           {undoing.map((revert) => (
             <li key={revert.id}>
-              <Link className={LINK_CLASS} href={`/content-fixes/${revert.id}`} prefetch>
+              <Link className={LINK_CLASS} href={`/content-fixes/${revert.id}`}>
                 The fix that undoes it
               </Link>{" "}
               <span className="text-muted-foreground">

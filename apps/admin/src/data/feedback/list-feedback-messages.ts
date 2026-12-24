@@ -1,32 +1,33 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type FeedbackStatus, countRows, prisma } from "@zoonk/db";
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
-const cachedListFeedbackMessages = cacheAdminData(
-  async (limit: number, offset: number, status?: FeedbackStatus) => {
-    const matching = prisma.orm.public.Feedback.with(
-      (messages) => status !== undefined && messages.where({ status }),
-    );
+async function cachedListFeedbackMessages(limit: number, offset: number, status?: FeedbackStatus) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [rows, total] = await Promise.all([
-      matching
-        .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .include("user", (user) => user.select("email", "id", "isAnonymous", "name", "username"))
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = prisma.orm.public.Feedback.with(
+    (messages) => status !== undefined && messages.where({ status }),
+  );
 
-    const messages = rows.map((row) => ({
-      ...row,
-      context: parseFeedbackMessageContext(row.context),
-    }));
+  const [rows, total] = await Promise.all([
+    matching
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .include("user", (user) => user.select("email", "id", "isAnonymous", "name", "username"))
+      .all(),
+    countRows(matching),
+  ]);
 
-    return { messages, total };
-  },
-);
+  const messages = rows.map((row) => ({
+    ...row,
+    context: parseFeedbackMessageContext(row.context),
+  }));
+
+  return { messages, total };
+}
 
 export async function listFeedbackMessages({
   limit,

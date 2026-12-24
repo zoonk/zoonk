@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type User, and, countRows, prisma, queryRows, sql } from "@zoonk/db";
 
 export type BrainPowerLeader = {
@@ -15,52 +15,49 @@ export type BrainPowerLeader = {
 type BrainPowerByUser = Awaited<ReturnType<typeof listBrainPowerByUser>>[number];
 
 /** Positional arguments, since React's request memoization compares argument identity. */
-const cachedListBrainPowerLeaders = cacheAdminData(
-  async (startDateIso: string, endDateIso: string, limit: number, offset: number) => {
-    const days = { endDate: new Date(endDateIso), startDate: new Date(startDateIso) };
+async function cachedListBrainPowerLeaders(
+  startDateIso: string,
+  endDateIso: string,
+  limit: number,
+  offset: number,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [brainPowerByUser, total] = await Promise.all([
-      listBrainPowerByUser({ ...days, limit, offset }),
-      countRows(
-        prisma.orm.public.User.where((user) =>
-          user.dailyProgress.some((day) =>
-            and(
-              day.brainPowerEarned.gt(0),
-              day.date.gte(days.startDate),
-              day.date.lte(days.endDate),
-            ),
-          ),
+  const days = { endDate: new Date(endDateIso), startDate: new Date(startDateIso) };
+
+  const [brainPowerByUser, total] = await Promise.all([
+    listBrainPowerByUser({ ...days, limit, offset }),
+    countRows(
+      prisma.orm.public.User.where((user) =>
+        user.dailyProgress.some((day) =>
+          and(day.brainPowerEarned.gt(0), day.date.gte(days.startDate), day.date.lte(days.endDate)),
         ),
       ),
-    ]);
+    ),
+  ]);
 
-    const userIds = brainPowerByUser.map((row) => row.userId);
+  const userIds = brainPowerByUser.map((row) => row.userId);
 
-    const [users, lastActivityDays] = await Promise.all([
-      prisma.orm.public.User.where((row) => row.id.in(userIds)).all(),
-      queryRows(
-        sql`
+  const [users, lastActivityDays] = await Promise.all([
+    prisma.orm.public.User.where((row) => row.id.in(userIds)).all(),
+    queryRows(
+      sql`
           SELECT user_id AS "userId", MAX(date) AS "lastDay"
           FROM daily_progress
           WHERE lessons_completed > 0 AND user_id = ANY(${userIds}::uuid[])
           GROUP BY user_id
         `,
-        { lastDay: "zoonk/day@1", userId: "pg/text@1" },
-      ),
-    ]);
+      { lastDay: "zoonk/day@1", userId: "pg/text@1" },
+    ),
+  ]);
 
-    const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row.lastDay]));
+  const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row.lastDay]));
 
-    const leaders = mergeBrainPowerWithUsers({
-      brainPowerByUser,
-      lastActivityDates,
-      offset,
-      users,
-    });
+  const leaders = mergeBrainPowerWithUsers({ brainPowerByUser, lastActivityDates, offset, users });
 
-    return { leaders, total };
-  },
-);
+  return { leaders, total };
+}
 
 /**
  * `startDate` to `endDate` are calendar days. A learner far east can already be on the day after

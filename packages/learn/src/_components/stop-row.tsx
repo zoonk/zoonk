@@ -43,7 +43,7 @@ const BUSY_ONLY_CLASS = "hidden group-has-[[data-slot=stop-open][aria-busy=true]
 
 /** What a press on the row does: a page to open, or a start that resolves to false only for a failure to show. */
 export type StopOpen =
-  | { href: string; lessonWritten?: boolean; prefetch?: false }
+  | { href: string; lessonWritten?: boolean }
   | { practice?: () => Promise<boolean>; start: () => Promise<boolean> };
 
 export function StopRows({ className, ...props }: React.ComponentProps<"ol">) {
@@ -147,7 +147,6 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen })
       data-slot="stop-open"
       href={open.href}
       lessonWritten={open.lessonWritten}
-      prefetch={open.prefetch}
       ref={focus}
     >
       {children}

@@ -17,8 +17,6 @@ const columns: AdminTableColumn[] = [
 
 /** Which model and prompt version wrote what is in the Library and in learners' plans. */
 export async function ProvenanceSection({ days }: { days: number }) {
-  "use cache: private";
-
   const [rows, demand] = await Promise.all([listProvenanceCounts(days), listCodeLanguageDemand()]);
 
   return (

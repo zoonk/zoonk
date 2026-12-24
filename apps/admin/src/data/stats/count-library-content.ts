@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { countRows, prisma } from "@zoonk/db";
 
-export const countLibraryContent = cacheAdminData(async () => {
+export async function countLibraryContent() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [
     courses,
     chapters,
@@ -43,4 +46,4 @@ export const countLibraryContent = cacheAdminData(async () => {
     sources,
     steps,
   };
-});
+}

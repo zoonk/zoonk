@@ -1,11 +1,14 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { queryRows, sql } from "@zoonk/db";
 
-export const getDailySignups = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+export async function getDailySignups(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const range = getZonedRange({ end, start, timeZone });
   const createdAtSql = getZonedTimestampSql({ column: sql`created_at`, timeZone });
 
@@ -21,4 +24,4 @@ export const getDailySignups = cacheAdminData(async (start: Date, end: Date, tim
   );
 
   return results.map((row) => ({ count: Number(row.count), date: row.date }));
-});
+}

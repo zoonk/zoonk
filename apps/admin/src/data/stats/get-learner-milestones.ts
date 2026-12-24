@@ -1,11 +1,11 @@
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import "server-only";
 import {
   registeredAnalyticsUserSql,
   registeredAnalyticsUserWhere,
 } from "@/data/stats/_utils/analytics-user-filter";
+import "server-only";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
 import { type Sql, countRows, prisma, queryRows, sql } from "@zoonk/db";
 
@@ -38,44 +38,54 @@ export type LearnerMilestoneUser = {
   username: string | null;
 };
 
-export const getLearnerMilestoneSummary = cacheAdminData(
-  async (completedLessonsThreshold: number, learningDaysThreshold: number) => {
-    const [completedLessonsUsers, learningDaysUsers, totalUsers, lessonsPerLearner] =
-      await Promise.all([
-        countUsersByLearnerMilestone({
-          queryParts: getLearnerMilestoneQueryParts({
-            kind: "completedLessons",
-            threshold: completedLessonsThreshold,
-          }),
+export async function getLearnerMilestoneSummary(
+  completedLessonsThreshold: number,
+  learningDaysThreshold: number,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  const [completedLessonsUsers, learningDaysUsers, totalUsers, lessonsPerLearner] =
+    await Promise.all([
+      countUsersByLearnerMilestone({
+        queryParts: getLearnerMilestoneQueryParts({
+          kind: "completedLessons",
+          threshold: completedLessonsThreshold,
         }),
-        countUsersByLearnerMilestone({
-          queryParts: getLearnerMilestoneQueryParts({
-            kind: "learningDays",
-            threshold: learningDaysThreshold,
-          }),
+      }),
+      countUsersByLearnerMilestone({
+        queryParts: getLearnerMilestoneQueryParts({
+          kind: "learningDays",
+          threshold: learningDaysThreshold,
         }),
-        countRows(prisma.orm.public.User.where(registeredAnalyticsUserWhere)),
-        getLessonsPerLearner(),
-      ]);
-
-    return { completedLessonsUsers, learningDaysUsers, lessonsPerLearner, totalUsers };
-  },
-);
-
-export const listLearnerMilestoneUsers = cacheAdminData(
-  async (kind: LearnerMilestoneKind, threshold: number, limit: number, offset: number) => {
-    const queryParts = getLearnerMilestoneQueryParts({ kind, threshold });
-
-    const [rows, total] = await Promise.all([
-      listUsersByLearnerMilestone({ limit, offset, queryParts }),
-      countUsersByLearnerMilestone({ queryParts }),
+      }),
+      countRows(prisma.orm.public.User.where(registeredAnalyticsUserWhere)),
+      getLessonsPerLearner(),
     ]);
 
-    const users = rows.map((row) => serializeLearnerMilestoneUser({ row }));
+  return { completedLessonsUsers, learningDaysUsers, lessonsPerLearner, totalUsers };
+}
 
-    return { total, users };
-  },
-);
+export async function listLearnerMilestoneUsers(
+  kind: LearnerMilestoneKind,
+  threshold: number,
+  limit: number,
+  offset: number,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  const queryParts = getLearnerMilestoneQueryParts({ kind, threshold });
+
+  const [rows, total] = await Promise.all([
+    listUsersByLearnerMilestone({ limit, offset, queryParts }),
+    countUsersByLearnerMilestone({ queryParts }),
+  ]);
+
+  const users = rows.map((row) => serializeLearnerMilestoneUser({ row }));
+
+  return { total, users };
+}
 
 /**
  * Raw SQL can't parameterize aggregate expressions or order columns, so the supported rules are

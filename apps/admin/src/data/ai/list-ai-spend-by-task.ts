@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { queryRows, sql } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
-export const listAiSpendByTask = cacheAdminData(async (days: number) => {
+export async function listAiSpendByTask(days: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendSince(days);
 
   const rows = await queryRows(
@@ -44,4 +47,4 @@ export const listAiSpendByTask = cacheAdminData(async (days: number) => {
     personalCostUsd: row.personal_cost_usd ?? 0,
     task: row.task,
   }));
-});
+}

@@ -1,8 +1,11 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, related } from "@zoonk/db";
 
-const cachedGetUser = cacheAdminData(async (id: string) => {
+export async function getUser(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const user = await prisma.orm.public.User.where({ id })
     .include("accounts", (accounts) => accounts.select("providerId"))
     .include("members", (members) =>
@@ -27,10 +30,4 @@ const cachedGetUser = cacheAdminData(async (id: string) => {
         })),
       }
     : null;
-});
-
-export async function getUser(id: string) {
-  "use cache: private";
-
-  return cachedGetUser(id);
 }

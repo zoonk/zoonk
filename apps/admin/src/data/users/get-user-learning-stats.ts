@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LearningEvent, and, prisma, queryRows, sql } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 
@@ -17,7 +17,10 @@ export type UserLearningKindStat = {
   totalDurationSeconds: number;
 };
 
-export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
+export async function getUserLearningTotals(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [totals] = await queryRows(
     sql`
     SELECT COALESCE(SUM(lessons_completed), 0)::int AS "completedLessons",
@@ -30,15 +33,18 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   );
 
   return totals ?? { completedLessons: 0, learningDays: 0, totalLearningSeconds: 0 };
-});
+}
 
-export const listUserActivityKinds = cacheAdminData(async (userId: string) => {
+export async function listUserActivityKinds(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const completedActivities = await prisma.orm.public.LearningEvent.where((row) =>
     and(row.endedAt.isNotNull(), row.kind.neq("session"), row.userId.eq(userId)),
   ).all();
 
   return buildActivityKindStats(completedActivities);
-});
+}
 
 type Finish = { kind: string; seconds: number };
 

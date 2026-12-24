@@ -16,12 +16,12 @@ import { getLearnerLabel } from "@/lib/learner-label";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { TableCell } from "@zoonk/ui/components/table";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   DEFAULT_LEADERBOARD_PERIOD,
-  type LeaderboardPeriod,
   getLeaderboardPeriodDays,
   leaderboardPeriodDescriptions,
   parseLeaderboardPeriod,
@@ -44,27 +44,8 @@ export async function BrainPowerLeaderboard({
   const { limit, page } = parseSearchParams(params);
   const period = parseLeaderboardPeriod(params.period);
 
-  return (
-    <CachedBrainPowerLeaderboard limit={limit} page={page} period={period} timeZone={timeZone} />
-  );
-}
-
-/** Primitive props make each leaderboard state its own cache entry. */
-async function CachedBrainPowerLeaderboard({
-  limit,
-  page,
-  period,
-  timeZone,
-}: {
-  limit: number;
-  page: number;
-  period: LeaderboardPeriod;
-  timeZone: string;
-}) {
-  "use cache: private";
-
   // Progress rows are keyed by the learner's date; "today" is the one staff are living in.
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
 
   const { currentPeriodStart } = getRollingDateWindowStarts({
     days: getLeaderboardPeriodDays(period),
@@ -112,7 +93,6 @@ function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
         <AdminTableRowLink
           className="flex min-w-0 items-center gap-3"
           href={`/users/${leader.user.id}`}
-          prefetch
         >
           <span className="text-muted-foreground text-compact w-6 shrink-0 font-mono tabular-nums">
             {leader.rank.toLocaleString("en")}

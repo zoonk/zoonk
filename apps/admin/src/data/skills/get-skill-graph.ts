@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type Skill, prisma, related } from "@zoonk/db";
 
 /** Upper bound on skills per side, so a hub skill can't render hundreds of rows. */
@@ -9,7 +9,11 @@ const GRAPH_SKILL_COLUMNS = ["id", "level", "mergedIntoId", "name"] as const;
 
 export type GraphSkill = Pick<Skill, (typeof GRAPH_SKILL_COLUMNS)[number]>;
 
-const cachedGetSkillGraph = cacheAdminData(async (skillId: string) => {
+/** The skills learned right before this one and right after it. */
+export async function getSkillGraph(skillId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [prerequisiteEdges, dependentEdges] = await Promise.all([
     prisma.orm.public.SkillPrerequisite.where({ skillId })
       .orderBy((edge) => edge.prerequisite.name.asc())
@@ -29,9 +33,4 @@ const cachedGetSkillGraph = cacheAdminData(async (skillId: string) => {
     dependents: dependentEdges.map((edge) => related(edge.skill)),
     prerequisites: prerequisiteEdges.map((edge) => related(edge.prerequisite)),
   };
-});
-
-/** The skills learned right before this one and right after it. */
-export async function getSkillGraph(skillId: string) {
-  return cachedGetSkillGraph(skillId);
 }

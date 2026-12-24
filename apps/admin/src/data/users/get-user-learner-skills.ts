@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, related } from "@zoonk/db";
 
 const RECENT_SKILLS = 25;
 
-export const getUserLearnerSkills = cacheAdminData(async (userId: string) => {
+export async function getUserLearnerSkills(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [states, recent] = await Promise.all([
     prisma.orm.public.LearnerSkill.where({ userId })
       .groupBy("state")
@@ -21,4 +24,4 @@ export const getUserLearnerSkills = cacheAdminData(async (userId: string) => {
     states,
     total: states.reduce((total, row) => total + row.count, 0),
   };
-});
+}

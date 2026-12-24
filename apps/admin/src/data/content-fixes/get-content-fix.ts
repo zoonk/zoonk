@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { toWords } from "@/lib/format";
 import {
   type StoredChange,
@@ -10,7 +10,7 @@ import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
 import { type Filter, countRows, prisma, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { loadContentFixLocations } from "./content-fix-locations";
+import { loadContentFixLocations } from "./_utils/content-fix-locations";
 
 function idsOf(changes: readonly StoredChange[], model: StoredChange["model"]): string[] {
   return changes.filter((change) => change.model === model).map((change) => change.id);
@@ -246,7 +246,10 @@ async function toDetails(fixes: readonly FixRow[]) {
 
 export type ContentFixDetail = Awaited<ReturnType<typeof toDetails>>[number];
 
-export const getContentFix = cacheAdminData(async (id: string) => {
+export async function getContentFix(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [fix] = await findFixes((row) => row.id.eq(id));
 
   if (!fix) {
@@ -259,11 +262,14 @@ export const getContentFix = cacheAdminData(async (id: string) => {
   ]);
 
   return detail ? { ...detail, batchSize } : null;
-});
+}
 
 /** Every fix proposed together, in the order the proposal listed them. */
-export const getContentFixBatch = cacheAdminData(async (batchId: string) => {
+export async function getContentFixBatch(batchId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const fixes = await findFixes((fix) => fix.batchId.eq(batchId));
 
   return fixes.length > 0 ? toDetails(fixes) : null;
-});
+}

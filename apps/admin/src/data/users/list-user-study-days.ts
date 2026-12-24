@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { and, prisma, related } from "@zoonk/db";
 
 const RECENT_DAYS = 14;
@@ -8,7 +8,10 @@ const RECENT_DAYS = 14;
 const RECENT_BLOCKS = 400;
 
 /** What a learner finished, by the local day they finished it on and its goal, newest first. */
-export const listUserStudyDays = cacheAdminData(async (userId: string) => {
+export async function listUserStudyDays(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await prisma.orm.public.StudySessionBlock.where((row) =>
     and(row.finishedOn.isNotNull(), row.session.some({ userId }), row.status.eq("completed")),
   )
@@ -42,6 +45,6 @@ export const listUserStudyDays = cacheAdminData(async (userId: string) => {
           ]
         : [],
     );
-});
+}
 
 export type UserStudyDay = Awaited<ReturnType<typeof listUserStudyDays>>[number];

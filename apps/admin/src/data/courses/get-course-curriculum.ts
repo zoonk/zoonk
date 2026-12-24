@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, related } from "@zoonk/db";
 
 /** How many courses hold each chapter, and how many chapters each lesson. */
@@ -25,7 +25,10 @@ async function countPlaces({
   };
 }
 
-export const getCourseCurriculum = cacheAdminData(async (courseId: string) => {
+export async function getCourseCurriculum(courseId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await prisma.orm.public.CourseChapter.where({ courseId })
     .orderBy([(placement) => placement.level.asc(), (placement) => placement.position.asc()])
     .include("chapter", (chapter) =>
@@ -69,6 +72,6 @@ export const getCourseCurriculum = cacheAdminData(async (courseId: string) => {
       })),
     },
   }));
-});
+}
 
 export type CourseCurriculumChapter = Awaited<ReturnType<typeof getCourseCurriculum>>[number];

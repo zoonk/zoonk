@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
-export const getUserLearningProfile = cacheAdminData(async (userId: string) =>
-  prisma.orm.public.UserLearningProfile.where({ userId })
+export async function getUserLearningProfile(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.orm.public.UserLearningProfile.where({ userId })
     .include("activeGoal", (goal) => goal.select("id", "title"))
-    .first(),
-);
+    .first();
+}

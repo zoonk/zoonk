@@ -1,6 +1,9 @@
-import { type Page } from "@playwright/test";
+import { instant } from "@next/playwright";
+import { type Locator, type Page } from "@playwright/test";
 import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { countRows, listOf, prisma } from "@zoonk/db";
+import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 import {
@@ -67,7 +70,72 @@ async function openEditor(page: Page) {
   return { ...started, field: page.getByLabel("Your answer") };
 }
 
+/** Opens the written subject and presses its link to `path`, with nothing the server reads at the tap. */
+async function pressFromSubject(page: Page, { path, shown }: { path: string; shown: Locator }) {
+  const prefetched = waitForFullPrefetch(page, path);
+  await page.goto("/plan/short");
+  const link = page.getByRole("main").locator(`a[href="${path}"]`);
+  await expectHydrated(link);
+  await prefetched;
+
+  await instant(page, async () => {
+    await link.click();
+
+    await expect(shown).toBeVisible();
+  });
+}
+
 test.describe("Written answer drafts", () => {
+  test("an open answer and a graded one show from their links' prefetch", async ({ browser }) => {
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
+
+    try {
+      await page.goto("/plan/short");
+      const write = page.getByRole("button", { exact: true, name: "Write" });
+      await write.click();
+
+      await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
+
+      const blockId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+      await write.click();
+      const saved = isDraftSave(page, (code) => code === 200);
+      await page.getByLabel("Your answer").fill("A sentence to come back to");
+      await saved;
+
+      await pressFromSubject(page, {
+        path: `/essay/${blockId}`,
+        shown: page.getByRole("button", { exact: true, name: "Continue" }),
+      });
+
+      await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+      await expect(page.getByLabel("Your answer")).toHaveValue("A sentence to come back to");
+
+      const { sessionId } = await prisma.orm.public.StudySessionBlock.where({
+        id: blockId,
+      }).firstOrThrow();
+
+      await addGradedAnswer({
+        blockId,
+        itemId: learner.items[0]!.id,
+        sessionId,
+        userId: learner.user.id,
+      });
+
+      const attempt = await prisma.orm.public.Attempt.where({
+        userId: learner.user.id,
+      }).firstOrThrow();
+
+      await pressFromSubject(page, {
+        path: `/essay/answers/${attempt.id}`,
+        shown: page.getByRole("main").getByText(/of 30/u).first(),
+      });
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("a device with an older copy asks before replacing a newer draft, and replaces nothing until answered", async ({
     browser,
   }) => {

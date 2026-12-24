@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { queryRows, sql } from "@zoonk/db";
 
 const provenanceTables = [
@@ -18,7 +18,10 @@ const provenanceTables = [
 export type ProvenanceTable = (typeof provenanceTables)[number];
 
 /** Memory facts and plan changes only carry provenance when a model wrote them. */
-export const listProvenanceCounts = cacheAdminData(async (periodDays: number) => {
+export async function listProvenanceCounts(periodDays: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await queryRows(
     sql`
     WITH period AS (
@@ -55,4 +58,4 @@ export const listProvenanceCounts = cacheAdminData(async (periodDays: number) =>
       .map((row) => ({ ...row, rows: Number(row.rows), table }))
       .toSorted((a, b) => b.rows - a.rows),
   );
-});
+}

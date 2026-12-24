@@ -1,8 +1,11 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
-export const getRunAiUsage = cacheAdminData(async (runId: string) => {
+export async function getRunAiUsage(runId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const usage = await prisma.orm.public.AiCall.where({ runId }).aggregate((aggregate) => ({
     calls: aggregate.count(),
     costUsd: aggregate.sum("costUsd"),
@@ -19,4 +22,4 @@ export const getRunAiUsage = cacheAdminData(async (runId: string) => {
     inputTokens: usage.inputTokens ?? 0,
     outputTokens: usage.outputTokens ?? 0,
   };
-});
+}

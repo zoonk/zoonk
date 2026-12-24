@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { and, prisma } from "@zoonk/db";
 
-export const getUserSubscriptions = cacheAdminData(async (userId: string) => {
+export async function getUserSubscriptions(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [activeSubscriptions, canceled, incomplete] = await Promise.all([
     prisma.orm.public.Subscription.where((row) =>
       and(row.referenceId.eq(userId), row.status.in(["active", "trialing"])),
@@ -27,4 +30,4 @@ export const getUserSubscriptions = cacheAdminData(async (userId: string) => {
   ]);
 
   return { active: findUserActiveSubscription(activeSubscriptions), canceled, incomplete };
-});
+}

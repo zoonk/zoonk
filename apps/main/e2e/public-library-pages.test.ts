@@ -3,7 +3,7 @@ import { instant } from "@next/playwright";
 import { type Route } from "@playwright/test";
 import { found, prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
-import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
+import { waitForFullPrefetch, waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -238,6 +238,28 @@ test.describe("a tap inside the public Library", () => {
 
       await expect(page.getByRole("heading", { level: 1 })).toContainText(course.title);
       await expect(page.getByRole("link", { name: chapter.title }).first()).toBeVisible();
+    });
+  });
+
+  test("shows a course's first question from its Start course link's prefetch", async ({
+    page,
+  }) => {
+    const { course, coursePath } = await createLibraryCourse();
+    const prefetched = waitForFullPrefetch(page, `/start/course/${course.id}`);
+
+    await page.goto(coursePath);
+
+    const start = page.getByRole("main").getByRole("link", { name: "Start course" }).first();
+
+    await expectHydrated(start);
+    await prefetched;
+
+    await instant(page, async () => {
+      await start.click();
+
+      await expect(
+        page.getByRole("heading", { level: 1, name: "How much do you already know?" }),
+      ).toBeVisible();
     });
   });
 });

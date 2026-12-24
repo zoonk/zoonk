@@ -1,8 +1,8 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type Sql, queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -56,26 +56,34 @@ function getRhythmSeriesSql({
   `;
 }
 
-export const getActiveLearnerAverages = cacheAdminData(
-  async (start: Date, end: Date, timeZone: string) => {
-    const [averages] = await queryRows(
-      sql`
+export async function getActiveLearnerAverages(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  const [averages] = await queryRows(
+    sql`
     SELECT AVG(rhythm.daily)::float AS daily, AVG(rhythm.weekly)::float AS weekly
     FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
   `,
-      RHYTHM_COLUMNS,
-    );
+    RHYTHM_COLUMNS,
+  );
 
-    return { daily: averages?.daily ?? 0, weekly: averages?.weekly ?? 0 };
-  },
-);
+  return { daily: averages?.daily ?? 0, weekly: averages?.weekly ?? 0 };
+}
 
-export const getActiveLearnerRhythmTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
-    const dateBucketSql = getStatsDateBucketSql({ date: sql`rhythm.day`, period });
+export async function getActiveLearnerRhythmTrend(
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    return queryRows(
-      sql`
+  const dateBucketSql = getStatsDateBucketSql({ date: sql`rhythm.day`, period });
+
+  return queryRows(
+    sql`
       SELECT
         ${dateBucketSql} AS date,
         AVG(rhythm.daily)::float AS daily,
@@ -84,7 +92,6 @@ export const getActiveLearnerRhythmTrend = cacheAdminData(
       GROUP BY ${dateBucketSql}
       ORDER BY ${dateBucketSql} ASC
     `,
-      { ...RHYTHM_COLUMNS, date: "zoonk/day@1" },
-    );
-  },
-);
+    { ...RHYTHM_COLUMNS, date: "zoonk/day@1" },
+  );
+}

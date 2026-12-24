@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, queryRows, related, sql } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
@@ -17,7 +17,10 @@ function toSpend(row: SpenderRow) {
   return { calls: Number(row.calls), costUsd: row.cost_usd ?? 0, id: row.id };
 }
 
-export const listTopAiSpendingGoals = cacheAdminData(async (days: number) => {
+export async function listTopAiSpendingGoals(days: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendSince(days);
 
   const rows = await queryRows(
@@ -40,9 +43,12 @@ export const listTopAiSpendingGoals = cacheAdminData(async (days: number) => {
   const goalsById = new Map(goals.map((goal) => [goal.id, { ...goal, user: related(goal.user) }]));
 
   return rows.map((row) => ({ ...toSpend(row), goal: goalsById.get(row.id) ?? null }));
-});
+}
 
-export const listTopAiSpendingLearners = cacheAdminData(async (days: number) => {
+export async function listTopAiSpendingLearners(days: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendSince(days);
 
   const rows = await queryRows(
@@ -64,4 +70,4 @@ export const listTopAiSpendingLearners = cacheAdminData(async (days: number) => 
   const usersById = new Map(users.map((user) => [user.id, user]));
 
   return rows.map((row) => ({ ...toSpend(row), user: usersById.get(row.id) ?? null }));
-});
+}

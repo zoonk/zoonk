@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getStripePrices } from "@zoonk/auth/stripe/prices";
 import { prisma, queryRows, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -47,7 +47,10 @@ async function loadMonthlyPrices(): Promise<Record<PlusBilling, number> | null> 
   };
 }
 
-export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
+export async function listPlusLearnerCosts(timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendMonthStart(timeZone);
 
   const [rows, prices] = await Promise.all([
@@ -136,4 +139,4 @@ export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
   });
 
   return { learners, prices, since };
-});
+}

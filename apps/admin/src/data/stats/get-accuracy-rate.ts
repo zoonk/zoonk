@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getAnswerAccuracy, getAnswersSql } from "@/data/stats/_utils/answer-accuracy";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { queryRows, sql } from "@zoonk/db";
 
-export const getAccuracyRate = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+export async function getAccuracyRate(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const range = getZonedRange({ end, start, timeZone });
 
   const [sums] = await queryRows(
@@ -19,4 +22,4 @@ export const getAccuracyRate = cacheAdminData(async (start: Date, end: Date, tim
   );
 
   return sums ? getAnswerAccuracy(sums) : null;
-});
+}

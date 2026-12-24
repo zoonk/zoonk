@@ -1,12 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 const MAX_PENDING_DELETIONS = 200;
 
-export const listPendingAccountDeletions = cacheAdminData(async () =>
-  prisma.orm.public.AccountDeletion.where({ analyticsRemovedAt: null })
+export async function listPendingAccountDeletions() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.orm.public.AccountDeletion.where({ analyticsRemovedAt: null })
     .orderBy([(row) => row.deletedAt.desc(), (row) => row.id.asc()])
     .limit(MAX_PENDING_DELETIONS)
-    .all(),
-);
+    .all();
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countRows, likePattern, prisma } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
 
@@ -20,29 +20,30 @@ function activeSubscribers({ language, search, source }: NewsletterFilters) {
 
 const SUBSCRIBER_FIELDS = ["email", "id", "locale", "source", "subscribedAt"] as const;
 
-const cachedListNewsletterSubscribers = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    language?: string,
-    search?: string,
-    source?: NewsletterSource,
-  ) => {
-    const matching = activeSubscribers({ language, search, source });
+async function cachedListNewsletterSubscribers(
+  limit: number,
+  offset: number,
+  language?: string,
+  search?: string,
+  source?: NewsletterSource,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [subscribers, total] = await Promise.all([
-      matching
-        .orderBy([(row) => row.subscribedAt.desc(), (row) => row.id.asc()])
-        .offset(offset)
-        .limit(limit)
-        .select(...SUBSCRIBER_FIELDS)
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = activeSubscribers({ language, search, source });
 
-    return { subscribers, total };
-  },
-);
+  const [subscribers, total] = await Promise.all([
+    matching
+      .orderBy([(row) => row.subscribedAt.desc(), (row) => row.id.asc()])
+      .offset(offset)
+      .limit(limit)
+      .select(...SUBSCRIBER_FIELDS)
+      .all(),
+    countRows(matching),
+  ]);
+
+  return { subscribers, total };
+}
 
 export async function listNewsletterSubscribers({
   filters,

@@ -1,12 +1,12 @@
 import { AdminJson } from "@/components/admin-json";
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { type LibraryLessonDetail } from "@/data/lessons/get-library-lesson";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 import { LessonHeldBack } from "./lesson-held-back";
 
 type Lesson = LibraryLessonDetail["lesson"];

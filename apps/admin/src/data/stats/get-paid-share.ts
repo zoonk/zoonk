@@ -1,7 +1,7 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type Sql, queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
@@ -71,14 +71,21 @@ function getPaidShareBucketSeriesSql({
   `;
 }
 
-export const getPaidShare = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
-    const bucketSeriesSql = getPaidShareBucketSeriesSql({ end, period, start, timeZone });
+export async function getPaidShare(
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const activePaidSubscriptionSql = getActivePaidSubscriptionAtSql(sql`buckets.bucket_end`);
+  const bucketSeriesSql = getPaidShareBucketSeriesSql({ end, period, start, timeZone });
 
-    const results = await queryRows(
-      sql`
+  const activePaidSubscriptionSql = getActivePaidSubscriptionAtSql(sql`buckets.bucket_end`);
+
+  const results = await queryRows(
+    sql`
       WITH buckets AS (
         ${bucketSeriesSql}
       )
@@ -101,17 +108,16 @@ export const getPaidShare = cacheAdminData(
       FROM buckets
       ORDER BY buckets.bucket_start ASC
     `,
-      { date: "zoonk/day@1", denominator: "pg/int8@1", numerator: "pg/int8@1" },
-    );
+    { date: "zoonk/day@1", denominator: "pg/int8@1", numerator: "pg/int8@1" },
+  );
 
-    const trend = toRateTrendPoints(results);
-    const last = results.at(-1);
+  const trend = toRateTrendPoints(results);
+  const last = results.at(-1);
 
-    return {
-      paid: Number(last?.numerator ?? 0n),
-      rate: trend.at(-1)?.count ?? null,
-      total: Number(last?.denominator ?? 0n),
-      trend,
-    };
-  },
-);
+  return {
+    paid: Number(last?.numerator ?? 0n),
+    rate: trend.at(-1)?.count ?? null,
+    total: Number(last?.denominator ?? 0n),
+    trend,
+  };
+}

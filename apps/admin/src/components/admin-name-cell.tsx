@@ -45,7 +45,7 @@ export function AdminNameCell<Href extends string>({
   return (
     <TableCell>
       {href ? (
-        <AdminTableRowLink className={CELL_CLASS} href={href} prefetch>
+        <AdminTableRowLink className={CELL_CLASS} href={href}>
           {content}
         </AdminTableRowLink>
       ) : (

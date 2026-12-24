@@ -1,4 +1,6 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
+import adminRead from "./rules/admin-read.js";
+import appLink from "./rules/app-link.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
@@ -50,6 +52,8 @@ import visibleMistakes from "./rules/visible-mistakes.js";
 export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
+    "admin-read": adminRead,
+    "app-link": appLink,
     "buddy-in-ask": buddyInAsk,
     "caller-slot-wins": callerSlotWins,
     "disable-reason": disableReason,

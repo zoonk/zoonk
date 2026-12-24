@@ -1,6 +1,7 @@
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
+import { Link } from "@/components/link";
 import { getRunAiUsage } from "@/data/ai/get-run-ai-usage";
 import { type getLessonQuestion } from "@/data/questions/get-lesson-question";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -8,7 +9,6 @@ import { formatUsd } from "@/lib/ai-format";
 import { formatDateTime } from "@/lib/format";
 import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 
 type LessonQuestionDetail = NonNullable<Awaited<ReturnType<typeof getLessonQuestion>>>;
 
@@ -21,7 +21,7 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
       <DetailFields>
         <DetailField label={place.label}>
           {place.title && place.href ? (
-            <Link className={LINK_CLASS} href={place.href} prefetch>
+            <Link className={LINK_CLASS} href={place.href}>
               {place.goalKind ? (
                 <GoalKindIcon
                   className="me-1.5 inline-block align-[-0.15em]"
@@ -45,7 +45,7 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
         ) : null}
         {place.course ? (
           <DetailField label="Course">
-            <Link className={LINK_CLASS} href={`/courses/${place.course.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/courses/${place.course.id}`}>
               {place.course.title}
             </Link>
           </DetailField>

@@ -1,10 +1,10 @@
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { type AdminPrivateSource } from "@/data/sources/get-source";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 
 /** A private upload's metadata only: its title, text and file are personal data. */
 export async function SourcePrivateDetails({ source }: { source: AdminPrivateSource }) {
@@ -18,7 +18,7 @@ export async function SourcePrivateDetails({ source }: { source: AdminPrivateSou
       <DetailFields>
         <DetailField label="Owner">
           {source.owner ? (
-            <Link className={LINK_CLASS} href={`/users/${source.owner.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/users/${source.owner.id}`}>
               {source.owner.name || source.owner.email}
             </Link>
           ) : null}

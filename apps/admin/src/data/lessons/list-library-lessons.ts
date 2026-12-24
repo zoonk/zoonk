@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryLessonStatus } from "@/lib/library-lesson-filters";
 import { CURRENT_STEPS, isCurrentStep } from "@zoonk/core/library/lessons/lesson-versions";
 import { type Filter, and, countRows, likePattern, or, prisma } from "@zoonk/db";
@@ -81,53 +81,54 @@ async function countLessonRows(lessonIds: string[]) {
   });
 }
 
-const cachedListLibraryLessons = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    status: LibraryLessonStatus,
-    search?: string,
-    model?: string,
-    promptVersion?: string,
-  ) => {
-    const matching = matchingLessons({ model, promptVersion, search, status });
+async function cachedListLibraryLessons(
+  limit: number,
+  offset: number,
+  status: LibraryLessonStatus,
+  search?: string,
+  model?: string,
+  promptVersion?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [lessons, total] = await Promise.all([
-      matching
-        .orderBy([(lesson) => lesson.updatedAt.desc(), (lesson) => lesson.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .select(
-          "contentStatus",
-          "id",
-          "language",
-          "level",
-          "setAsideAt",
-          "title",
-          "updatedAt",
-          "visibility",
-        )
-        .include("homeChapter", (chapter) =>
-          chapter
-            .select("id", "title")
-            .include("homeCourse", (course) => course.select("id", "title")),
-        )
-        .include("steps", (steps) =>
-          steps
-            .where(CURRENT_STEPS)
-            .orderBy((step) => step.position.asc())
-            .limit(1)
-            .select("generatedAt", "model", "promptVersion", "runId"),
-        )
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = matchingLessons({ model, promptVersion, search, status });
 
-    const counts = await countLessonRows(lessons.map((lesson) => lesson.id));
+  const [lessons, total] = await Promise.all([
+    matching
+      .orderBy([(lesson) => lesson.updatedAt.desc(), (lesson) => lesson.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .select(
+        "contentStatus",
+        "id",
+        "language",
+        "level",
+        "setAsideAt",
+        "title",
+        "updatedAt",
+        "visibility",
+      )
+      .include("homeChapter", (chapter) =>
+        chapter
+          .select("id", "title")
+          .include("homeCourse", (course) => course.select("id", "title")),
+      )
+      .include("steps", (steps) =>
+        steps
+          .where(CURRENT_STEPS)
+          .orderBy((step) => step.position.asc())
+          .limit(1)
+          .select("generatedAt", "model", "promptVersion", "runId"),
+      )
+      .all(),
+    countRows(matching),
+  ]);
 
-    return { lessons: lessons.map((lesson) => ({ ...lesson, _count: counts(lesson.id) })), total };
-  },
-);
+  const counts = await countLessonRows(lessons.map((lesson) => lesson.id));
+
+  return { lessons: lessons.map((lesson) => ({ ...lesson, _count: counts(lesson.id) })), total };
+}
 
 export type ListedLibraryLesson = Awaited<ReturnType<typeof listLibraryLessons>>["lessons"][number];
 

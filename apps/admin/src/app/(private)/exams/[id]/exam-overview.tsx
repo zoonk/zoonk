@@ -1,6 +1,7 @@
 import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
@@ -10,17 +11,25 @@ import { countryName } from "@/lib/country-name";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { BrainCircuitIcon, CalendarIcon, ListChecksIcon, TargetIcon } from "lucide-react";
-import Link from "next/link";
 import { formatExamDate } from "../_utils/format-exam-date";
 
 /** How far the exam's day is from staff's today, in whole calendar days. */
-function daysAway({ examDate, timeZone }: { examDate: Date; timeZone: string }): string {
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+function daysAway({
+  examDate,
+  now,
+  timeZone,
+}: {
+  examDate: Date;
+  now: Date;
+  timeZone: string;
+}): string {
+  const today = getDateInTimeZone({ date: now, timeZone });
   const days = Math.round((examDate.getTime() - today.getTime()) / MS_PER_DAY);
 
   if (days === 0) {
@@ -32,7 +41,7 @@ function daysAway({ examDate, timeZone }: { examDate: Date; timeZone: string }):
 
 /** Who depends on the exam and when it is: the four numbers staff open it for. */
 export async function ExamTotals({ exam }: { exam: AdminExam }) {
-  const timeZone = await getAdminTimeZone();
+  const [now, timeZone] = await Promise.all([getRequestInstant(), getAdminTimeZone()]);
   const skills = exam.skillGraph ? parsePlanGraph(exam.skillGraph.graph).skills.length : 0;
 
   return (
@@ -56,7 +65,7 @@ export async function ExamTotals({ exam }: { exam: AdminExam }) {
       <StatTile
         detail={
           exam.examDate ? (
-            daysAway({ examDate: exam.examDate, timeZone })
+            daysAway({ examDate: exam.examDate, now, timeZone })
           ) : (
             <StateMark state="planned">No date</StateMark>
           )
@@ -111,7 +120,7 @@ export function ExamChecking({ exam }: { exam: AdminExam }) {
       <DetailFields>
         <DetailField label="Official notice">
           {exam.source ? (
-            <Link className={LINK_CLASS} href={`/sources/${exam.source.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/sources/${exam.source.id}`}>
               {exam.source.title ?? "Private upload"}
             </Link>
           ) : (

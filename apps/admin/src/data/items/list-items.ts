@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
 import {
   type Filter,
@@ -28,34 +28,35 @@ function matchesSearch(search: string): Filter<"Item"> {
     );
 }
 
-const cachedListItems = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    format?: ItemFormat,
-    language?: string,
-    search?: string,
-  ) => {
-    const matching = prisma.orm.public.Item.with(
-      (items) => format !== undefined && items.where({ format }),
-    )
-      .with((items) => language !== undefined && items.where({ language }))
-      .with((items) => search && items.where(matchesSearch(search)));
+async function cachedListItems(
+  limit: number,
+  offset: number,
+  format?: ItemFormat,
+  language?: string,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [items, total] = await Promise.all([
-      matching
-        .orderBy([(item) => item.createdAt.desc(), (item) => item.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .include("examBlueprint", (exam) => exam.select("id", "name"))
-        .include("skill", (skill) => skill.select("id", "name"))
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = prisma.orm.public.Item.with(
+    (items) => format !== undefined && items.where({ format }),
+  )
+    .with((items) => language !== undefined && items.where({ language }))
+    .with((items) => search && items.where(matchesSearch(search)));
 
-    return { items: items.map((item) => ({ ...item, skill: related(item.skill) })), total };
-  },
-);
+  const [items, total] = await Promise.all([
+    matching
+      .orderBy([(item) => item.createdAt.desc(), (item) => item.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .include("examBlueprint", (exam) => exam.select("id", "name"))
+      .include("skill", (skill) => skill.select("id", "name"))
+      .all(),
+    countRows(matching),
+  ]);
+
+  return { items: items.map((item) => ({ ...item, skill: related(item.skill) })), total };
+}
 
 export type ListedItem = Awaited<ReturnType<typeof listItems>>["items"][number];
 

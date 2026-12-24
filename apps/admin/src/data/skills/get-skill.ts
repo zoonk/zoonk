@@ -1,9 +1,14 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
-const cachedGetSkill = cacheAdminData(async (skillId: string) =>
-  prisma.orm.public.Skill.where({ id: skillId })
+export type AdminSkill = NonNullable<Awaited<ReturnType<typeof getSkill>>>;
+
+export async function getSkill(skillId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.orm.public.Skill.where({ id: skillId })
     .include("chapters", (chapters) => chapters.count())
     .include("items", (items) => items.count())
     .include("lessons", (lessons) => lessons.count())
@@ -12,11 +17,5 @@ const cachedGetSkill = cacheAdminData(async (skillId: string) =>
       skills.orderBy((skill) => skill.name.asc()).select("id", "language", "name"),
     )
     .include("owner", (owner) => owner.select("email", "id", "name"))
-    .first(),
-);
-
-export type AdminSkill = NonNullable<Awaited<ReturnType<typeof getSkill>>>;
-
-export async function getSkill(skillId: string) {
-  return cachedGetSkill(skillId);
+    .first();
 }

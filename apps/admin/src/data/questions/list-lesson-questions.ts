@@ -1,43 +1,49 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { type Filter, countRows, likePattern, or, prisma } from "@zoonk/db";
 import { reviewedQuestion, toReviewedQuestion } from "./_utils/question-review";
 
-const cachedListLessonQuestions = cacheAdminData(
-  async (limit: number, offset: number, includeExcluded: boolean, search?: string) => {
-    const matching = prisma.orm.public.LessonQuestion.with(
-      (questions) => search && questions.where(matchesSearch(search)),
-    ).with(
-      (questions) =>
-        !includeExcluded &&
-        questions.where((question) =>
-          question.thread.some((thread) => thread.user.some(trackedAnalyticsUserWhere)),
-        ),
-    );
+async function cachedListLessonQuestions(
+  limit: number,
+  offset: number,
+  includeExcluded: boolean,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [rows, total] = await Promise.all([
-      matching
-        .orderBy([(question) => question.createdAt.desc(), (question) => question.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .with(reviewedQuestion)
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = prisma.orm.public.LessonQuestion.with(
+    (questions) => search && questions.where(matchesSearch(search)),
+  ).with(
+    (questions) =>
+      !includeExcluded &&
+      questions.where((question) =>
+        question.thread.some((thread) => thread.user.some(trackedAnalyticsUserWhere)),
+      ),
+  );
 
-    const now = new Date();
+  const [rows, total] = await Promise.all([
+    matching
+      .orderBy([(question) => question.createdAt.desc(), (question) => question.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .with(reviewedQuestion)
+      .all(),
+    countRows(matching),
+  ]);
 
-    return {
-      questions: rows.map((row) => {
-        const question = toReviewedQuestion(row);
-        return { ...question, status: readAnswerStatus({ now, question }) };
-      }),
-      total,
-    };
-  },
-);
+  const now = new Date();
+
+  return {
+    questions: rows.map((row) => {
+      const question = toReviewedQuestion(row);
+      return { ...question, status: readAnswerStatus({ now, question }) };
+    }),
+    total,
+  };
+}
 
 export async function listLessonQuestions({
   includeExcluded,

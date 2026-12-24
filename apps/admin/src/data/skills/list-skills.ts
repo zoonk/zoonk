@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryVisibility, countRows, likePattern, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -36,42 +36,43 @@ async function countSkillRows(skillIds: string[]) {
   });
 }
 
-const cachedListSkills = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    includeMerged: boolean,
-    language?: string,
-    visibility?: LibraryVisibility,
-    search?: string,
-  ) => {
-    const matching = prisma.orm.public.Skill.with(
-      (skills) => language !== undefined && skills.where({ language }),
-    )
-      .with((skills) => visibility !== undefined && skills.where({ visibility }))
-      .with((skills) => !includeMerged && skills.where({ mergedIntoId: null }))
-      .with(
-        (skills) =>
-          search &&
-          skills.where((skill) =>
-            skill.normalizedName.like(likePattern.contains(normalizeString(search))),
-          ),
-      );
+async function cachedListSkills(
+  limit: number,
+  offset: number,
+  includeMerged: boolean,
+  language?: string,
+  visibility?: LibraryVisibility,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [skills, total] = await Promise.all([
-      matching
-        .orderBy([(skill) => skill.createdAt.desc(), (skill) => skill.id.desc()])
-        .offset(offset)
-        .limit(limit)
-        .all(),
-      countRows(matching),
-    ]);
+  const matching = prisma.orm.public.Skill.with(
+    (skills) => language !== undefined && skills.where({ language }),
+  )
+    .with((skills) => visibility !== undefined && skills.where({ visibility }))
+    .with((skills) => !includeMerged && skills.where({ mergedIntoId: null }))
+    .with(
+      (skills) =>
+        search &&
+        skills.where((skill) =>
+          skill.normalizedName.like(likePattern.contains(normalizeString(search))),
+        ),
+    );
 
-    const counts = await countSkillRows(skills.map((skill) => skill.id));
+  const [skills, total] = await Promise.all([
+    matching
+      .orderBy([(skill) => skill.createdAt.desc(), (skill) => skill.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .all(),
+    countRows(matching),
+  ]);
 
-    return { skills: skills.map((skill) => ({ ...skill, _count: counts(skill.id) })), total };
-  },
-);
+  const counts = await countSkillRows(skills.map((skill) => skill.id));
+
+  return { skills: skills.map((skill) => ({ ...skill, _count: counts(skill.id) })), total };
+}
 
 export type ListedSkill = Awaited<ReturnType<typeof listSkills>>["skills"][number];
 

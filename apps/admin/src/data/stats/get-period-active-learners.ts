@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { queryRows, sql } from "@zoonk/db";
 
-export const getPeriodActiveLearners = cacheAdminData(async (start: Date, end: Date) => {
+export async function getPeriodActiveLearners(start: Date, end: Date) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [learners] = await queryRows(
     sql`
     SELECT
@@ -23,4 +26,4 @@ export const getPeriodActiveLearners = cacheAdminData(async (start: Date, end: D
   );
 
   return learners ?? { active: 0, finishers: 0, repeat: 0 };
-});
+}

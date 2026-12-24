@@ -1,13 +1,13 @@
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { type AdminPrompt } from "@/data/prompts/get-prompt";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime, toWords } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import { TableCell } from "@zoonk/ui/components/table";
-import Link from "next/link";
 
 const columns: AdminTableColumn[] = [
   { label: "Goal", twoLines: true },
@@ -37,7 +37,6 @@ export async function PromptGoals({ prompt }: { prompt: AdminPrompt }) {
                   <Link
                     className={`${LINK_CLASS} text-xs`}
                     href={`/courses/${goal.primaryCourse.id}`}
-                    prefetch
                   >
                     {goal.primaryCourse.title}
                   </Link>

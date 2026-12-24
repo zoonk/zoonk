@@ -1,10 +1,10 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import {
   registeredAnalyticsUserRelationWhere,
   registeredAnalyticsUserSql,
 } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -13,18 +13,25 @@ import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
  * A learner skill keeps only its current state, so when it first reached a state comes from
  * PostHog's `Skill Level Changed`.
  */
-export const getMasteryTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
-    const range = getZonedRange({ end, start, timeZone });
+export async function getMasteryTrend(
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const dateBucketSql = getStatsTimestampBucketSql({
-      column: sql`learner_skills.last_reviewed_at`,
-      period,
-      timeZone,
-    });
+  const range = getZonedRange({ end, start, timeZone });
 
-    return queryRows(
-      sql`
+  const dateBucketSql = getStatsTimestampBucketSql({
+    column: sql`learner_skills.last_reviewed_at`,
+    period,
+    timeZone,
+  });
+
+  return queryRows(
+    sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (WHERE learner_skills.state = 'solid')::int AS solid,
@@ -39,14 +46,16 @@ export const getMasteryTrend = cacheAdminData(
       GROUP BY 1
       ORDER BY 1 ASC
     `,
-      { date: "zoonk/day@1", mastered: "pg/int4@1", solid: "pg/int4@1" },
-    );
-  },
-);
+    { date: "zoonk/day@1", mastered: "pg/int4@1", solid: "pg/int4@1" },
+  );
+}
 
-export const countLearnerSkillsByState = cacheAdminData(async () =>
-  prisma.orm.public.LearnerSkill.where(registeredAnalyticsUserRelationWhere)
+export async function countLearnerSkillsByState() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.orm.public.LearnerSkill.where(registeredAnalyticsUserRelationWhere)
     .groupBy("state")
     .orderBy((skill) => skill.state.asc())
-    .aggregate((aggregate) => ({ count: aggregate.count() })),
-);
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
+}

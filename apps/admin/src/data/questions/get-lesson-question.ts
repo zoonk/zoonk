@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma } from "@zoonk/db";
 import { reviewedQuestion, toReviewedQuestion } from "./_utils/question-review";
 
-export const getLessonQuestion = cacheAdminData(async (id: string) => {
+export async function getLessonQuestion(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const row = await prisma.orm.public.LessonQuestion.where({ id }).with(reviewedQuestion).first();
 
   if (!row) {
@@ -24,4 +27,4 @@ export const getLessonQuestion = cacheAdminData(async (id: string) => {
       : null;
 
   return { ...question, failureDismissedAt: dismissal?.dismissedAt ?? null, status };
-});
+}

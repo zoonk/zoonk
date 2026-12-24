@@ -1,10 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, related } from "@zoonk/db";
 
 export const MAX_MEDIA_USAGE_ROWS = 50;
 
-const cachedGetMedia = cacheAdminData(async (mediaAssetId: string) => {
+export type AdminMediaAsset = NonNullable<Awaited<ReturnType<typeof getMedia>>>;
+
+export async function getMedia(mediaAssetId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const asset = await prisma.orm.public.MediaAsset.where({ id: mediaAssetId })
     .include("owner", (owner) => owner.select("email", "id", "name"))
     .include("steps", (steps) =>
@@ -26,10 +31,4 @@ const cachedGetMedia = cacheAdminData(async (mediaAssetId: string) => {
         steps: asset.steps.shown.map((step) => ({ ...step, lesson: related(step.lesson) })),
       }
     : null;
-});
-
-export type AdminMediaAsset = NonNullable<Awaited<ReturnType<typeof getMedia>>>;
-
-export async function getMedia(mediaAssetId: string) {
-  return cachedGetMedia(mediaAssetId);
 }

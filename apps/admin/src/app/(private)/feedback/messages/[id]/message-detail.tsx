@@ -1,9 +1,9 @@
 import { AdminTechnicalDetails } from "@/components/admin-json";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { type getFeedbackMessage } from "@/data/feedback/get-feedback-message";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 import {
   getFeedbackLearnerLabel,
   getFeedbackOrigin,
@@ -19,7 +19,7 @@ function MessageSender({ message }: { message: FeedbackMessage }) {
 
   return (
     <>
-      <Link className={LINK_CLASS} href={`/users/${message.user.id}`} prefetch>
+      <Link className={LINK_CLASS} href={`/users/${message.user.id}`}>
         {getFeedbackLearnerLabel(message.user)}
       </Link>
       <span className="text-muted-foreground"> · {message.email ?? "no reply email"}</span>
@@ -35,7 +35,7 @@ function MessageSubject({ message }: { message: FeedbackMessage }) {
   }
 
   return (
-    <Link className={LINK_CLASS} href={message.contentHref} prefetch>
+    <Link className={LINK_CLASS} href={message.contentHref}>
       {subject}
     </Link>
   );

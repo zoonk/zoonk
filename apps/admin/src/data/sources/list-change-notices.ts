@@ -1,12 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { listOf, prisma } from "@zoonk/db";
 
 const MAX_CHANGE_NOTICES = 50;
 
 type ChangeNoticeOwner = "exam" | "source";
 
-const cachedListChangeNotices = cacheAdminData(async (owner: ChangeNoticeOwner, id: string) => {
+async function cachedListChangeNotices(owner: ChangeNoticeOwner, id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const notices = await prisma.orm.public.SourceChangeNotice.where(
     owner === "exam" ? { examBlueprintId: id } : { sourceId: id },
   )
@@ -16,7 +19,7 @@ const cachedListChangeNotices = cacheAdminData(async (owner: ChangeNoticeOwner, 
     .all();
 
   return notices.map((notice) => ({ ...notice, fields: listOf(notice.fields) }));
-});
+}
 
 export type AdminChangeNotice = Awaited<ReturnType<typeof listChangeNotices>>[number];
 

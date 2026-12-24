@@ -27,8 +27,6 @@ export async function EngagementMetrics({
   statsPeriod: StatsPeriod;
   view: EngagementAnalysisView;
 }) {
-  "use cache: private";
-
   if (view.id === "accuracy-rate") {
     return <AccuracyAnalysis statsPeriod={statsPeriod} />;
   }

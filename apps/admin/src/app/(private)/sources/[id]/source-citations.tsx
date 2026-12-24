@@ -28,8 +28,6 @@ const ITEM_COLUMNS: AdminTableColumn[] = [
 ];
 
 export async function SourceCitations({ sourceId }: { sourceId: string }) {
-  "use cache: private";
-
   const [source, { examBlueprints, items }] = await Promise.all([
     getSource(sourceId),
     listSourceCitations(sourceId),

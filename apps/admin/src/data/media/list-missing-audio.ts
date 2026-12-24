@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getSilentAudioWhere } from "@zoonk/core/library/language/silent-audio";
 import { type Lesson, countRows, prisma, related } from "@zoonk/db";
 
@@ -31,7 +31,10 @@ function toMissingAudioResource({
   };
 }
 
-export const countMissingAudio = cacheAdminData(async () => {
+export async function countMissingAudio() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const where = await getSilentAudioWhere();
 
   const [words, sentences] = await Promise.all([
@@ -40,9 +43,14 @@ export const countMissingAudio = cacheAdminData(async () => {
   ]);
 
   return words + sentences;
-});
+}
 
-const cachedListMissingAudio = cacheAdminData(async () => {
+export type MissingAudioResource = Awaited<ReturnType<typeof listMissingAudio>>["words"][number];
+
+export async function listMissingAudio() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const where = await getSilentAudioWhere();
 
   const [words, wordTotal, sentences, sentenceTotal] = await Promise.all([
@@ -109,10 +117,4 @@ const cachedListMissingAudio = cacheAdminData(async () => {
       }),
     ),
   };
-});
-
-export type MissingAudioResource = Awaited<ReturnType<typeof listMissingAudio>>["words"][number];
-
-export async function listMissingAudio() {
-  return cachedListMissingAudio();
 }

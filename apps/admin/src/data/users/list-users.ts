@@ -1,40 +1,41 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type UserSort } from "@/lib/user-sort";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
 import { type Subscription, countRows, prisma } from "@zoonk/db";
 
-const cachedListUsers = cacheAdminData(
-  async (limit: number, offset: number, sort: UserSort, search?: string) => {
-    const matching = signedUpUsers({ search });
+async function cachedListUsers(limit: number, offset: number, sort: UserSort, search?: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [users, total] = await Promise.all([
-      sort === "brain-power"
-        ? findUsersByBrainPower({ limit, matching, offset })
-        : matching
-            .orderBy([(user) => user.createdAt.desc(), (user) => user.id.asc()])
-            .offset(offset)
-            .limit(limit)
-            .include("progress")
-            .all(),
-      countRows(matching),
-    ]);
+  const matching = signedUpUsers({ search });
 
-    const userIds = users.map((user) => user.id);
+  const [users, total] = await Promise.all([
+    sort === "brain-power"
+      ? findUsersByBrainPower({ limit, matching, offset })
+      : matching
+          .orderBy([(user) => user.createdAt.desc(), (user) => user.id.asc()])
+          .offset(offset)
+          .limit(limit)
+          .include("progress")
+          .all(),
+    countRows(matching),
+  ]);
 
-    const subscriptions =
-      userIds.length > 0
-        ? await prisma.orm.public.Subscription.where((row) => row.referenceId.in(userIds)).all()
-        : [];
+  const userIds = users.map((user) => user.id);
 
-    const subscriptionsByUserId = groupSubscriptionsByUser({ subscriptions });
+  const subscriptions =
+    userIds.length > 0
+      ? await prisma.orm.public.Subscription.where((row) => row.referenceId.in(userIds)).all()
+      : [];
 
-    const usersWithPlan = users.map((user) => addUserPlan({ subscriptionsByUserId, user }));
+  const subscriptionsByUserId = groupSubscriptionsByUser({ subscriptions });
 
-    return { total, users: usersWithPlan };
-  },
-);
+  const usersWithPlan = users.map((user) => addUserPlan({ subscriptionsByUserId, user }));
+
+  return { total, users: usersWithPlan };
+}
 
 export async function listUsers(params: {
   limit: number;

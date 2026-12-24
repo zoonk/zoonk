@@ -1,10 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { redactSourceTitle } from "@/data/sources/_utils/source-title";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, related } from "@zoonk/db";
 
-const cachedGetItem = cacheAdminData(async (itemId: string) => {
+export type AdminItem = NonNullable<Awaited<ReturnType<typeof getItem>>>;
+
+export async function getItem(itemId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const item = await prisma.orm.public.Item.where({ id: itemId })
     .include("answerExplanations", (explanations) =>
       explanations.orderBy((explanation) => explanation.createdAt.desc()),
@@ -21,15 +26,12 @@ const cachedGetItem = cacheAdminData(async (itemId: string) => {
         source: item.source ? redactSourceTitle(item.source) : null,
       }
     : null;
-});
-
-export type AdminItem = NonNullable<Awaited<ReturnType<typeof getItem>>>;
-
-export async function getItem(itemId: string) {
-  return cachedGetItem(itemId);
 }
 
-const cachedCountItemMistakes = cacheAdminData(async (itemId: string) => {
+export async function countItemMistakes(itemId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await prisma.orm.public.Mistake.where({ itemId })
     .where(trackedAnalyticsUserRelationWhere)
     .groupBy("status")
@@ -39,8 +41,4 @@ const cachedCountItemMistakes = cacheAdminData(async (itemId: string) => {
     rows.find((row) => row.status === status)?.count ?? 0;
 
   return { fixed: countStatus("fixed"), open: countStatus("open") };
-});
-
-export async function countItemMistakes(itemId: string) {
-  return cachedCountItemMistakes(itemId);
 }

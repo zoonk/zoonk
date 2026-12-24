@@ -1,7 +1,7 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { PASS_SHARE } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { queryRows, sql } from "@zoonk/db";
@@ -18,24 +18,26 @@ export type CheckpointOutcomeRow = {
 };
 
 /** The pass mark is core's `getPassMark` rule, `CEIL(questions * PASS_SHARE)`, in SQL. */
-export const getCheckpointOutcomeTrend = cacheAdminData(
-  async (
-    kind: CheckpointOutcomeKind,
-    start: Date,
-    end: Date,
-    period: HistoryPeriod,
-    timeZone: string,
-  ) => {
-    const range = getZonedRange({ end, start, timeZone });
+export async function getCheckpointOutcomeTrend(
+  kind: CheckpointOutcomeKind,
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const dateBucketSql = getStatsTimestampBucketSql({
-      column: sql`learning_events.ended_at`,
-      period,
-      timeZone,
-    });
+  const range = getZonedRange({ end, start, timeZone });
 
-    return queryRows(
-      sql`
+  const dateBucketSql = getStatsTimestampBucketSql({
+    column: sql`learning_events.ended_at`,
+    period,
+    timeZone,
+  });
+
+  return queryRows(
+    sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*)::int AS finished,
@@ -57,13 +59,12 @@ export const getCheckpointOutcomeTrend = cacheAdminData(
       GROUP BY 1
       ORDER BY 1 ASC
     `,
-      {
-        answers: "pg/int4@1",
-        correct: "pg/int4@1",
-        date: "zoonk/day@1",
-        finished: "pg/int4@1",
-        passed: "pg/int4@1",
-      },
-    );
-  },
-);
+    {
+      answers: "pg/int4@1",
+      correct: "pg/int4@1",
+      date: "zoonk/day@1",
+      finished: "pg/int4@1",
+      passed: "pg/int4@1",
+    },
+  );
+}

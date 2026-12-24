@@ -1,13 +1,12 @@
 import { AdminSectionEmpty } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { AdminPagination } from "@/components/pagination";
 import { type ListedMediaAsset, listMedia } from "@/data/media/list-media";
 import { languageName } from "@/lib/language-filter";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { type LibraryVisibility, type MediaKind } from "@zoonk/db";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import Link from "next/link";
 import { formatMediaUsage } from "./_utils/media-format";
 import { parseMediaListFilters } from "./_utils/media-list-params";
 import { MediaPreview } from "./media-preview";
@@ -21,30 +20,7 @@ const SKELETON_CARDS = 12;
 export async function MediaList({ searchParams }: Pick<PageProps<"/media">, "searchParams">) {
   const params = await searchParams;
   const { limit, page } = parseSearchParams(params);
-  const filters = parseMediaListFilters(params);
-
-  return (
-    <CachedMediaList
-      kind={filters.kind}
-      limit={limit}
-      page={page}
-      visibility={filters.visibility}
-    />
-  );
-}
-
-async function CachedMediaList({
-  kind,
-  limit,
-  page,
-  visibility,
-}: {
-  kind?: MediaKind;
-  limit: number;
-  page: number;
-  visibility?: LibraryVisibility;
-}) {
-  "use cache: private";
+  const { kind, visibility } = parseMediaListFilters(params);
 
   const {
     assets,
@@ -87,7 +63,6 @@ function MediaCard({ asset }: { asset: ListedMediaAsset }) {
     <Link
       className="group focus-visible:ring-ring flex flex-col gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
       href={`/media/${asset.id}`}
-      prefetch
     >
       <span className="transition-opacity group-hover:opacity-80">
         <MediaPreview asset={asset} size="card" />

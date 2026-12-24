@@ -1,12 +1,12 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminSkill } from "@/data/skills/get-skill";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 
 /** The card learners review: its front, and the example on its back. */
 export function SkillCard({ skill }: { skill: AdminSkill }) {
@@ -38,7 +38,7 @@ export function SkillUsedIn({ skill }: { skill: AdminSkill }) {
       <DetailFields>
         {rows.map((row) => (
           <DetailField key={row.label} label={row.label}>
-            <Link className={LINK_CLASS} href={href} prefetch>
+            <Link className={LINK_CLASS} href={href}>
               {row.count.toLocaleString("en")}
             </Link>
           </DetailField>
@@ -57,7 +57,7 @@ export async function SkillDetails({ skill }: { skill: AdminSkill }) {
         <DetailField label="Identity key">{skill.identityKey}</DetailField>
         <DetailField label="Open to">
           {skill.owner ? (
-            <Link className={LINK_CLASS} href={`/users/${skill.owner.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/users/${skill.owner.id}`}>
               Only {skill.owner.name || skill.owner.email}
             </Link>
           ) : (
@@ -94,7 +94,7 @@ function SkillLinks({ skills }: { skills: AdminSkill["mergedSkills"] }) {
     <span className="flex flex-col gap-1">
       {skills.map((skill) => (
         <span key={skill.id}>
-          <Link className={LINK_CLASS} href={`/skills/${skill.id}`} prefetch>
+          <Link className={LINK_CLASS} href={`/skills/${skill.id}`}>
             {skill.name}
           </Link>{" "}
           <span className="text-muted-foreground text-xs">{languageName(skill.language)}</span>

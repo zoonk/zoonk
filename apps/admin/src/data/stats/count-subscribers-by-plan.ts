@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { queryRows, sql } from "@zoonk/db";
 
-export const countSubscribersByPlan = cacheAdminData(async () => {
+export async function countSubscribersByPlan() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const results = await queryRows(
     sql`
     WITH current_subscriptions AS (
@@ -29,4 +32,4 @@ export const countSubscribersByPlan = cacheAdminData(async () => {
   );
 
   return results.map((row) => ({ count: Number(row.count), plan: row.plan }));
-});
+}
