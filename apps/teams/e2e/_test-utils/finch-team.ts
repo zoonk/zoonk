@@ -65,3 +65,13 @@ export async function joinFinch({
 
   return { group, trainingId: training.id, worker: names.worker };
 }
+
+/** Puts what somebody answered two days back, once it's saved. Answers how many there were. */
+export async function moveAnswersBack(name: string): Promise<number> {
+  const { count } = await prisma.teamsOwnAnswer.updateMany({
+    data: { createdAt: new Date(Date.now() - 2 * MS_PER_DAY) },
+    where: { user: { name } },
+  });
+
+  return count;
+}

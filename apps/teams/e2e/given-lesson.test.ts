@@ -1,11 +1,12 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { FINCH, joinFinch } from "./_test-utils/finch-team";
+import { FINCH, joinFinch, moveAnswersBack } from "./_test-utils/finch-team";
 
 test.use({ viewport: { height: 844, width: 390 } });
 
 const QUESTION = /70-pound sofa/u;
 const RIGHT = "Ask Elena for a second person";
+const WRONG = "Take it alone, it’s only to the van";
 
 async function giveCourse(
   page: Page,
@@ -79,7 +80,7 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
 
   await leaveTab(lesson, "06:00");
 
-  // A page read again would put them back on a question they answered.
+  // The player's key keeps this, whether or not the page is read again.
   await expect(lesson.getByText("Weight decides, not distance.")).toBeVisible();
   await expect(lesson.getByRole("radio", { name: RIGHT })).toBeChecked();
 
@@ -122,4 +123,41 @@ test("an answer given with no connection is there when it comes back, and the le
   await finishLesson(lesson);
 
   await expect(lesson.getByRole("link", { name: "Next lesson" })).toBeVisible();
+});
+
+test("a question somebody missed comes back another day, and stays while they read why", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const { group, trainingId, worker } = await joinFinch({ baseURL, lead: context, worker: phone });
+
+  await giveCourse(page, { group, trainingId });
+
+  const lesson = await phone.newPage();
+  await openQuestion(lesson);
+  await answer(lesson, WRONG);
+
+  await expect.poll(() => moveAnswersBack(worker)).toBe(1);
+
+  await lesson.clock.install();
+  await lesson.goto(`/c/${FINCH}/again`);
+  await Promise.all([lesson.waitForResponse("**/api/lesson/returns"), answer(lesson, RIGHT)]);
+
+  const readAgain: string[] = [];
+
+  lesson.on("request", (request) => {
+    if (request.headers().rsc && request.url().includes("/again")) {
+      readAgain.push(request.url());
+    }
+  });
+
+  await leaveTab(lesson, "06:00");
+  await lesson.getByRole("button", { name: "Continue" }).click();
+
+  await expect(lesson.getByRole("heading", { name: "That’s all of them" })).toBeVisible();
+  // Nothing is left to answer, so reading the page again sends them away from what they're reading.
+  expect(readAgain).toStrictEqual([]);
 });
