@@ -27,6 +27,8 @@ const MAX_FILLED = 0.24;
 const ERASED_SHARE = 0.5;
 /** A second mark by the same hand is nearly as dark as the first, stain or not. */
 const SECOND_SHARE = 0.6;
+/** A mark can leave its circle a little. What's nearly as dark outside as in is a stain. */
+const MAX_OUTSIDE = 0.75;
 /** Clean paper isn't even either. A mark any darker than its unevenness is never called empty. */
 const NOISE_TIMES = 3;
 const MIN_EMPTY = 0.02;
@@ -81,20 +83,19 @@ export function readBubbles({
 
     const bubbles = seen.map(({ isHidden, isMarkedAround, place }, choice): ReadBubble => {
       const darkness = marks[row]![choice]!;
+      const all = everything[row]![choice]!;
 
       if (isLost || isHidden || isMarkedAround) {
         return { darkness, place, state: "doubtful" };
       }
 
       if (darkness >= filled) {
-        return { darkness, place, state: "filled" };
+        const runsOn = all - darkness > darkness * MAX_OUTSIDE;
+
+        return { darkness, place, state: runsOn ? "doubtful" : "filled" };
       }
 
-      return {
-        darkness,
-        place,
-        state: isEmpty(darkness, everything[row]![choice]!) ? "empty" : "doubtful",
-      };
+      return { darkness, place, state: isEmpty(darkness, all) ? "empty" : "doubtful" };
     });
 
     const marked = bubbles.flatMap((bubble, choice) => (bubble.state === "filled" ? [choice] : []));
