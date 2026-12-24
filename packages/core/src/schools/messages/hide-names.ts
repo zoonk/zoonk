@@ -73,6 +73,12 @@ export function hideNames(text: string, words: Iterable<string>): HiddenText {
   return { names, text: hidden };
 }
 
+/** Which of these a text uses, found the way they'd be taken out of it. */
+export function listNamesIn(text: string, words: readonly string[]): Set<string> {
+  const without = hideNames(text, []).text;
+  return new Set(words.filter((word) => hideNames(text, [word]).text !== without));
+}
+
 /** Puts the names back where a translation moved them. Null when it lost one or made one up. */
 export function showNames(text: string, { names, text: hidden }: HiddenText): string | null {
   const toCounts = (value: string) =>

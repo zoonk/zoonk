@@ -1,5 +1,6 @@
 import "server-only";
-import { put } from "@vercel/blob";
+import { head, put } from "@vercel/blob";
+import { safeAsync } from "@zoonk/utils/error";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { optimizeImage } from "../../images/optimize-image";
 import { findEnding } from "./find-ending";
@@ -35,13 +36,25 @@ export async function readUpload({ bytes, name }: Upload): Promise<Unusable | Us
   return ending ? { body: Buffer.from(bytes), ending, status: "ready" } : { status: "unreadable" };
 }
 
-/** Private: only a capability that says who may see it opens it. The same path again is the same file. */
+/** Private: only a capability that says who may see it opens it. One that's there is never written over. */
 export async function putFile(pathname: string, body: Buffer): Promise<void> {
   await put(pathname, body, {
     access: "private",
     addRandomSuffix: false,
-    allowOverwrite: true,
+    allowOverwrite: false,
     contentType: getWorkFileType(pathname) ?? undefined,
     ...getPrivateBlobStore(),
   });
+}
+
+/** For what may be sent twice, such as a sheet whose first answer got lost: the first one stays as it was. */
+export async function putFileOnce(pathname: string, body: Buffer): Promise<void> {
+  // One that isn't there yet is an error for the store.
+  const { data: stored, error: isMissing } = await safeAsync(() =>
+    head(pathname, getPrivateBlobStore()),
+  );
+
+  if (isMissing || !stored) {
+    await putFile(pathname, body);
+  }
 }

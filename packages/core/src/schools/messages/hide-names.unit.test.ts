@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hideNames, readNamesAs, showNames, toNameWords } from "./hide-names";
+import { hideNames, listNamesIn, readNamesAs, showNames, toNameWords } from "./hide-names";
 
 const SCHOOL = toNameWords([
   "Maria Eduarda",
@@ -44,6 +44,10 @@ describe(hideNames, () => {
     expect(showNames("⟦1⟧ was hit by ⟦0⟧", hidden)).toBe("Will was hit by Omar");
     expect(showNames("He hit ⟦1⟧", hidden)).toBeNull();
     expect(showNames("⟦0⟧ hit ⟦1⟧ and ⟦2⟧", hidden)).toBeNull();
+  });
+
+  it("finds a name a text uses only as a word of its own, however it's written", () => {
+    expect(listNamesIn("O joao e os animais de Omaro", SCHOOL)).toStrictEqual(new Set(["João"]));
   });
 
   it("can't be fooled by brackets somebody typed", () => {

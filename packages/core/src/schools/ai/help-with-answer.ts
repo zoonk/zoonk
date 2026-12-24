@@ -9,6 +9,7 @@ import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answ
 import { type LessonStepCheckResult } from "../../lesson-player/contract";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
+import { listNamesIn } from "../messages/hide-names";
 import { loadScreen } from "../work/answer-lesson";
 import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
@@ -79,11 +80,12 @@ function readNamelessAnswer({
   row,
   step,
 }: Claimed & { step: Parameters<typeof getStepQuestion>[0] }) {
-  const asked = `${getStepQuestion(step) ?? ""} ${getStepSampleAnswer(step) ?? ""}`.toLowerCase();
+  const asked = `${getStepQuestion(step) ?? ""}\n${getStepSampleAnswer(step) ?? ""}`;
+  const ofQuestion = listNamesIn(asked, names);
 
   const { putBack, texts } = takeNamesOut(
     row.words ? openWords(row.words) : [],
-    names.filter((name) => !asked.includes(name.toLowerCase())),
+    names.filter((name) => !ofQuestion.has(name)),
   );
 
   const words = row.words && sealWords(texts);

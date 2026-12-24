@@ -135,9 +135,20 @@ describe("a test on paper", () => {
 
     await expect(storeSheet({ pictures, sheet })).resolves.toMatchObject({ data: { isNew: true } });
 
-    await expect(storeSheet({ pictures, sheet })).resolves.toMatchObject({
+    const [kept] = [...blobs.values()];
+
+    // The same sheet with something else drawn in the box changes nothing.
+    const other = await sharp({ create: { background: "#000", channels: 3, height: 9, width: 60 } })
+      .webp()
+      .toBuffer();
+
+    const redrawn = new Map([[first?.questionId ?? "", { bytes: other, name: "answer.webp" }]]);
+
+    await expect(storeSheet({ pictures: redrawn, sheet })).resolves.toMatchObject({
       data: { isNew: false },
     });
+
+    expect([...blobs.values()]).toStrictEqual([kept]);
 
     // Read again by another phone, whose own pictures nobody needs.
     const again = await school.fill(assignmentId, ANA);

@@ -54,6 +54,8 @@ export async function oweWatch(
 }
 
 type Watched = {
+  /** When a text was handed in: another time is other words, which are owed their own look. */
+  at: number | null;
   enrollmentId: string;
   is: "answer" | "text";
   names: string[];
@@ -62,26 +64,31 @@ type Watched = {
   words: string;
 };
 
-/** Null for what isn't there anymore, was taken back or has no words. */
+/** The work these words are in, held until the change is saved. */
+async function holdWords(db: SchoolsDb, rowId: string) {
+  const answer = await db.workAnswer.findUnique({ where: { id: rowId } });
+  const workId = answer?.workId ?? rowId;
+  await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
+  const work = await db.work.findUnique({ include: { assignment: true }, where: { id: workId } });
+  return { answer, at: answer ? null : (work?.finishedAt?.getTime() ?? null), work };
+}
+
+/** Null for what isn't there anymore, was taken back or has no words, which owes nothing. */
 function loadWords({ rowId, schoolId }: Words): Promise<Watched | null> {
   return workInSchool(schoolId, async ({ db }) => {
-    const answer = await db.workAnswer.findUnique({ where: { id: rowId } });
-
-    const work = await db.work.findUnique({
-      include: { assignment: true },
-      where: { id: answer?.workId ?? rowId },
-    });
-
+    const { answer, at, work } = await holdWords(db, rowId);
     const sealed = answer ? answer.words : work?.words;
     const words = sealed ? openWords(sealed).filter(Boolean).join("\n") : "";
 
     if (!work || !words || (!answer && work.state === "started")) {
+      await finishSchoolWork(db, { kind: KIND, rowId });
       return null;
     }
 
     const { assignment, enrollmentId, personId } = work;
 
     return {
+      at,
       enrollmentId,
       is: answer ? "answer" : "text",
       names: await listNamesAround(db, enrollmentId),
@@ -126,18 +133,22 @@ async function look({ schoolId }: Words, watched: Watched) {
  * to wait for its teacher. What a person already read stays as it is.
  */
 async function leaveToTeacher({
+  at,
   is,
   isOff,
   rowId,
   schoolId,
-}: Pick<Watched, "is"> & Words & { isOff: boolean }): Promise<void> {
+}: Pick<Watched, "at" | "is"> & Words & { isOff: boolean }): Promise<void> {
   await workInSchool(schoolId, async ({ db, school }) => {
+    const { answer, at: atNow, work } = await holdWords(db, rowId);
+
+    if (atNow !== at) {
+      return;
+    }
+
     await finishSchoolWork(db, { kind: KIND, rowId });
 
     if (is === "text") {
-      await db.$queryRaw`SELECT id FROM works WHERE id = ${rowId}::uuid FOR UPDATE`;
-      const work = await db.work.findUnique({ where: { id: rowId } });
-
       // With the tool off nothing was suggested, and the teacher reads all of it as always.
       if (work?.state === "handedIn" && (work.firstRead || !isOff)) {
         const firstRead = toJson(toUnsureRead(null));
@@ -147,11 +158,7 @@ async function leaveToTeacher({
       return;
     }
 
-    const { markedById, verdict, workId } = await db.workAnswer.findUniqueOrThrow({
-      where: { id: rowId },
-    });
-
-    if (markedById || verdict === "waiting") {
+    if (!answer || answer.markedById || answer.verdict === "waiting") {
       return;
     }
 
@@ -166,7 +173,7 @@ async function leaveToTeacher({
 
     await db.work.updateMany({
       data: { state: "handedIn" },
-      where: { id: workId, state: { not: "started" } },
+      where: { id: answer.workId, state: { not: "started" } },
     });
   });
 }
@@ -186,7 +193,6 @@ export async function watchWords(owed: Words): Promise<void> {
   }
 
   if (!watched) {
-    await workInSchool(schoolId, ({ db }) => finishSchoolWork(db, { kind: KIND, rowId }));
     return;
   }
 
@@ -199,7 +205,7 @@ export async function watchWords(owed: Words): Promise<void> {
   }
 
   if (error ? tries >= MOST_TRIES : !said) {
-    await leaveToTeacher({ ...owed, is: watched.is, isOff: !error });
+    await leaveToTeacher({ ...owed, at: watched.at, is: watched.is, isOff: !error });
     return;
   }
 
@@ -207,10 +213,14 @@ export async function watchWords(owed: Words): Promise<void> {
     return;
   }
 
-  const { is, personId } = watched;
+  const { at, is, personId } = watched;
 
   await workInSchool(schoolId, async ({ db }) => {
-    await finishSchoolWork(db, { kind: KIND, rowId });
+    const { at: atNow } = await holdWords(db, rowId);
+
+    if (atNow === at) {
+      await finishSchoolWork(db, { kind: KIND, rowId });
+    }
 
     if (said.needsPerson) {
       const writtenIn = is === "text" ? { workId: rowId } : { answerId: rowId };

@@ -506,6 +506,29 @@ describe("a text a student hands in", () => {
     });
   });
 
+  it("still owes a look at words handed in again while the last ones were looked at", async () => {
+    const { assignmentId } = await give();
+    const { workId } = await send(assignmentId);
+
+    vi.mocked(checkStudentDanger).mockImplementationOnce(async () => {
+      ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+      await send(assignmentId, `${TEXT} Nobody would notice if I was gone.`);
+
+      return { data: { needsPerson: false } } as unknown as Awaited<
+        ReturnType<typeof checkStudentDanger>
+      >;
+    });
+
+    await watch(workId);
+
+    await expect(countOwed(workId, "watchWords")).resolves.toBe(1);
+
+    await watch(workId);
+
+    expect(vi.mocked(checkStudentDanger).mock.lastCall?.[0].words).toContain("Nobody would notice");
+    await expect(countOwed(workId, "watchWords")).resolves.toBe(0);
+  });
+
   it("keeps a text with its teacher when the first read ends after nobody could look for danger", async () => {
     const { assignmentId, ids } = await give();
     const { workId } = await send(assignmentId);

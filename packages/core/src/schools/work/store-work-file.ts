@@ -12,7 +12,7 @@ import { type SaveSheet, saveSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile } from "./hand-in-for";
 import { type ShownWorkFile, getWorkFileName } from "./hand-in-task";
-import { type Unusable, type Upload, putFile, readUpload } from "./keep-file";
+import { type Unusable, type Upload, putFile, putFileOnce, readUpload } from "./keep-file";
 
 type WithFiles = { files: ShownWorkFile[]; workId: string };
 type Claimed = { pathname: string; schoolId: string };
@@ -99,7 +99,8 @@ export async function storeWorkFileFor({
 
 /**
  * A sheet a phone read, with what the student wrote in its boxes, cut out of the page. The sheet is saved first
- * and names its pictures. A phone that got no answer sends all of it again, and they land in the same places.
+ * and names its pictures. A phone that got no answer sends all of it again, and what never arrived is stored
+ * then. What did is never written over.
  */
 export async function storeSheet({
   pictures,
@@ -148,7 +149,7 @@ export async function storeSheet({
   await Promise.all(
     saved.data.pictures.map(async (pathname) => {
       const body = bodies.get(getWorkFileName(pathname));
-      return body && putFile(pathname, body);
+      return body && putFileOnce(pathname, body);
     }),
   );
 
