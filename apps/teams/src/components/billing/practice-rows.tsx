@@ -98,7 +98,7 @@ export function PracticeRows({
         name={t("Practice calls")}
         note={t({
           description:
-            "Under “Practice calls”. {price} already says it's an estimate, such as About $0.40.",
+            "Under “Practice calls”. {price} already says it's an estimate, such as About $0.45.",
           message: "{price} for {minutes, plural, one {# minute} other {# minutes}}",
           values: { minutes: CALL_MINUTES, price: about(call) },
         })}

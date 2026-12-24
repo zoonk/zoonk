@@ -12,10 +12,10 @@ const GPT_MINUTE_COST_MICROS = 50_000;
 const GPT_LEAST_BILLED_SECONDS = 15;
 
 /**
- * GPT Realtime bills by the token. Measured (24 Dec 2026) on calls of one and two minutes: $0.10 a
- * minute of both sides talking, hearing included, rounded up.
+ * GPT Realtime bills by the token. Measured (24 Dec 2026) on whole calls: $0.11 a minute of both
+ * sides talking, hearing included.
  */
-const GPT_REALTIME_MINUTE_COST_MICROS = 105_000;
+const GPT_REALTIME_MINUTE_COST_MICROS = 110_000;
 
 const CALL_CHECKS_COST_MICROS = 10_000;
 

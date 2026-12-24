@@ -1638,7 +1638,7 @@ msgctxt "B5IWXh"
 msgid "Practice calls"
 msgstr "Rozmowy treningowe"
 
-#. Under “Practice calls”. {price} already says it's an estimate, such as About $0.40.
+#. Under “Practice calls”. {price} already says it's an estimate, such as About $0.45.
 #: src/components/billing/practice-rows.tsx
 msgctxt "KtBsUY"
 msgid "{price} for {minutes, plural, one {# minute} other {# minutes}}"
