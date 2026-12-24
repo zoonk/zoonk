@@ -153,7 +153,9 @@ async function runList({
   const outcome = await openSchools<Outcome>(
     { read, writes: isPrivate },
     async ({ db, narrow }) => {
-      const every = await listGrants({ caller: reader.caller, db, now, schools: reader.schools });
+      const every =
+        reader.pageGrants ??
+        (await listGrants({ caller: reader.caller, db, now, schools: reader.schools }));
 
       const listed = schools.map(({ id }) => id);
 

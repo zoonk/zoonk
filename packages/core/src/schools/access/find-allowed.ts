@@ -70,7 +70,7 @@ export async function findAllowed({
   db,
   endedAfter,
   now,
-  reader: { caller, schools },
+  reader: { caller, pageGrants, schools },
   target: wanted,
 }: {
   asked: Asked;
@@ -80,7 +80,7 @@ export async function findAllowed({
   reader: SchoolReader;
   target: SchoolTarget;
 }): Promise<Found | null> {
-  const every = await listGrants({ caller, db, endedAfter, now, schools });
+  const every = pageGrants ?? (await listGrants({ caller, db, endedAfter, now, schools }));
   const giving = every.filter((grant) => givesArea({ asked, grant, schools }));
 
   if (giving.length === 0) {

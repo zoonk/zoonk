@@ -1,11 +1,17 @@
 import "server-only";
 import { cacheTag } from "next/cache";
-import { hasLeft } from "./grants";
+import { type Grant, hasLeft, listGrants } from "./grants";
+import { openSchools } from "./in-schools";
 import { type SchoolFacts, readSchoolsAndTheirs } from "./school-facts";
 import { getSchoolTag } from "./school-tags";
 import { type SchoolCaller, getSchoolCaller } from "./who";
 
-export type SchoolReader = { caller: SchoolCaller; schools: SchoolFacts[] };
+export type SchoolReader = {
+  caller: SchoolCaller;
+  /** One render only. Actions and API calls read grants in their own transaction. */
+  pageGrants?: readonly Grant[];
+  schools: SchoolFacts[];
+};
 
 async function readCaller(): Promise<SchoolReader | null> {
   const caller = await getSchoolCaller();
@@ -40,17 +46,29 @@ export async function isStudentsSchoolGone(): Promise<boolean> {
 }
 
 /** The same, once for all the reads of a page. */
-export async function getSchoolReader(): Promise<SchoolReader | null> {
+export async function getSchoolReader() {
   "use cache: private";
 
   const reader = await readSchoolReader();
 
-  reader?.schools.forEach(({ id }) => {
+  if (!reader) {
+    return null;
+  }
+
+  const { caller, schools } = reader;
+
+  schools.forEach(({ id }) => {
     cacheTag(
       getSchoolTag({ area: "roles", schoolId: id }),
       getSchoolTag({ area: "settings", schoolId: id }),
     );
   });
 
-  return reader;
+  const read = schools.map(({ id }) => id);
+
+  const pageGrants = await openSchools({ read, writes: false }, ({ db }) =>
+    listGrants({ caller, db, now: new Date(), schools }),
+  );
+
+  return { caller, pageGrants, schools };
 }
