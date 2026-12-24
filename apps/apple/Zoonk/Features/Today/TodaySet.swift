@@ -301,6 +301,9 @@ struct TodayActions: View {
   @ViewBuilder
   private func stopActions(_ stop: GoalStop) -> some View {
     if let limit = stop.hold?.helpLimit {
+      LimitLogIn(limit: limit)
+        .disabled(busy != nil)
+
       LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)

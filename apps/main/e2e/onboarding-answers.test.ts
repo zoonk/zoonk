@@ -375,7 +375,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await reachProfileQuestion(page, "Do you work or study?");
 });
 
-test("a guest whose goal is still being set up is told a new goal needs an account, and Today leads back to it", async ({
+test("a guest whose goal is still being set up is offered an account or their own for a new goal, and closing leads back to it", async ({
   page,
 }) => {
   const userId = await ensureGuest(page);
@@ -394,13 +394,18 @@ test("a guest whose goal is still being set up is told a new goal needs an accou
   await page.goto("/start");
 
   await expect(
-    page.getByRole("heading", { name: "Create a free account to start another goal" }),
+    page.getByRole("heading", { name: "More goals at once come with a free account" }),
   ).toBeVisible();
 
   await expect(page).toHaveURL(/\/start$/u);
 
-  await page.getByRole("main").getByRole("link", { exact: true, name: "Today" }).click();
-  await page.getByRole("main").getByRole("link", { exact: true, name: "Continue" }).click();
+  const main = page.getByRole("main");
+
+  await expect(main.getByRole("link", { name: "Create a free account" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Log in" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Close" }).click();
+  await main.getByRole("link", { exact: true, name: "Continue" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
 

@@ -50,7 +50,7 @@ struct BrandsScreen: View {
       }
     }
     .loads(store.list)
-    .visitorLogIn()
+    .offersLogIn()
   }
 }
 

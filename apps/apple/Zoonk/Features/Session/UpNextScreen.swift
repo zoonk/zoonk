@@ -374,6 +374,10 @@ struct UpNextScreen: View {
       }
       .accessibilityFocused($isStartFocused)
     } else {
+      if let limit {
+        LimitLogIn(limit: limit)
+      }
+
       if let back = story?.back {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),

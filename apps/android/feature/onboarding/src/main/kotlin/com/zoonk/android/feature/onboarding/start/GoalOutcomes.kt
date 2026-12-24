@@ -118,11 +118,27 @@ internal fun ColumnScope.GoalFooter(
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     if (error?.needsAccount == true) {
-        OnboardingActions { GoalErrorAlert(error, onCreateAccount, onOpenPlan, onSubscribe) }
+        AccountErrorActions(error, onCreateAccount)
         return
     }
     val alert: (@Composable () -> Unit)? = error?.let { { GoalErrorAlert(it, onCreateAccount, onOpenPlan, onSubscribe) } }
     OnboardingActions(note = setupNotes(alert, note), content = actions)
+}
+
+/** In place of starting a goal that needs an account: what stopped it, over the ways into one. */
+@Composable
+internal fun AccountErrorActions(
+    error: GoalError,
+    onAccount: () -> Unit,
+) {
+    val words: @Composable () -> Unit = {
+        Text(
+            goalErrorMessage(error),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+    OnboardingActions(note = words) { AccountActions(onAccount) }
 }
 
 /** In place of confirming, when only subscribing makes room for the goal. */
@@ -361,23 +377,11 @@ private fun InstrumentPicks(
 private const val OFFERED_INSTRUMENTS = 8
 
 @Composable
-internal fun GuestGoalGate(
-    onCreateAccount: () -> Unit,
-    onBackToToday: () -> Unit,
-) {
+internal fun GuestGoalGate(onAccount: () -> Unit) {
     OutcomeIcon(R.drawable.ic_person_add)
-    OnboardingHeading(stringResource(R.string.onboarding_guest_gate_title), stringResource(R.string.onboarding_guest_gate_description))
-    OnboardingActions { GuestGoalBar(onCreateAccount, onBackToToday) }
-}
-
-/** As main's: back to Today before the free account, the main action. */
-@Composable
-private fun GuestGoalBar(
-    onCreateAccount: () -> Unit,
-    onBackToToday: () -> Unit,
-) {
-    TaskActions { main ->
-        QuietAction(onClick = onBackToToday) { Text(stringResource(R.string.onboarding_back_to_today)) }
-        Button(onClick = onCreateAccount, modifier = main) { Text(stringResource(R.string.onboarding_create_account)) }
-    }
+    OnboardingHeading(
+        stringResource(R.string.onboarding_understood_free_account_title),
+        stringResource(R.string.onboarding_guest_gate_description),
+    )
+    OnboardingActions { AccountActions(onAccount) }
 }

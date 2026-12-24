@@ -11,7 +11,7 @@ import { Suspense } from "react";
 import { getAppLocale } from "../i18n/locale";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { AppearancePage } from "./appearance-page";
-import { SettingsAccountRow } from "./settings-account-button";
+import { SettingsAccountRows } from "./settings-account-button";
 import { SettingsHubLists, type SettingsHubValues } from "./settings-links";
 import { getSettingsPagesShown } from "./settings-pages-shown";
 import { SettingsProfileRow } from "./settings-profile-row";
@@ -29,7 +29,7 @@ async function AccountRow() {
   }
 
   if (session.user.isAnonymous) {
-    return <SettingsAccountRow />;
+    return <SettingsAccountRows />;
   }
 
   return <SettingsProfileRow email={session.user.email} name={session.user.name} />;

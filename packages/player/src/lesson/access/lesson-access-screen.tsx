@@ -8,6 +8,7 @@ import {
   useLessonLimitWords,
 } from "@zoonk/learn/_components/help-limit-notice";
 import { LessonAllowance } from "@zoonk/learn/_components/lesson-allowance";
+import { LogInLink } from "@zoonk/learn/_components/subscribe-gate";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { TitleBuddy } from "@zoonk/learn/today/today-at-rest";
@@ -165,14 +166,12 @@ function GuestLimitReached({ limit }: { limit: ReachedLimit }) {
   return (
     <AccessLayout
       actions={
-        <div className="flex w-full flex-col items-center gap-2 *:first:w-full lg:w-auto">
+        <>
+          <LogInLink href={routes.signUp} />
           <EnterLink href={routes.signUp} link={PageLink}>
             {t("Create a free account")}
           </EnterLink>
-          <PageLink className={buttonVariants({ variant: "ghost" })} href={routes.signUp}>
-            {t("Log in")}
-          </PageLink>
-        </div>
+        </>
       }
       description={t("Everything you learned comes with you.")}
       icon={<UserRoundPlusIcon aria-hidden="true" />}

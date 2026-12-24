@@ -177,7 +177,13 @@ struct GoalErrorSection: View {
         Text(error.message)
           .announcesAlert(String(localized: error.message))
 
-        CreateAccountButton()
+        VStack(spacing: 8) {
+          CreateAccountButton()
+
+          LogInButton()
+            .buttonStyle(.ghost)
+        }
+        .rowInsets(.all, 0)
       }
     } else {
       Section {

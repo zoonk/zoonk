@@ -312,9 +312,6 @@
     "Create a free account" : {
       "comment" : "Opens sign-up from under a visitor's material\nOpens sign-up; a guest's plan and progress come with them"
     },
-    "Create a free account to start another goal" : {
-      "comment" : "Title when a guest with a goal opens the start flow"
-    },
     "Create an account to add your own material." : {
       "comment" : "Only accounts add material"
     },
@@ -1040,9 +1037,6 @@
     },
     "To be confirmed" : {
       "comment" : "An exam date that isn't out yet"
-    },
-    "Today" : {
-      "comment" : "Leaves the start flow for Today"
     },
     "Too much text" : {
       "comment" : "On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add."

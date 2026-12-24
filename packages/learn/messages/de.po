@@ -1296,6 +1296,11 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Abonnieren"
 
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Anmelden"
+
 #. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
 #: src/session/story/story-bar.tsx
@@ -3728,7 +3733,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {In # Tag} other {In # Tagen}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -9236,9 +9240,10 @@ msgid "We can’t teach {instrument} yet"
 msgstr "Wir können dir {instrument} noch nicht beibringen"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "Erstelle ein kostenloses Konto, um ein weiteres Ziel zu starten"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "Mehr Ziele gleichzeitig mit einem kostenlosen Konto"
 
 #. Creating an account keeps the plan and progress the learner made as a guest.
 #: src/onboarding/entry/guest-goal-gate.tsx
@@ -10196,11 +10201,6 @@ msgstr "Für mehr Ziele gleichzeitig brauchst du ein Abo"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, one {Pausiere ein anderes Ziel, um dieses zu starten.} other {Pausiere ein anderes Ziel, um eines davon zu starten.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "Mehr Ziele gleichzeitig mit einem kostenlosen Konto"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"

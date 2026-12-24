@@ -198,6 +198,8 @@ struct PlanLinkScreen: View {
         if let limit = error?.limit, GoalLimitGate(limit, at: now) != nil {
           LimitActions(limit: limit)
         } else if error?.needsAccount == true {
+          LogInButton()
+            .quietAction()
           CreateAccountButton()
         } else {
           BusyButton(isBusy: isStarting, action: { start(outline) }) {

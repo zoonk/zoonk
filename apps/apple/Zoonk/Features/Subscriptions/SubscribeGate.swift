@@ -245,6 +245,18 @@ struct LimitWayOn: View {
   }
 }
 
+/// `LimitWayOn`'s other action in a bar with no other: a guest may already have an account.
+struct LimitLogIn: View {
+  let limit: HelpLimit
+
+  var body: some View {
+    if limit.needsAccount {
+      LogInButton()
+        .quietAction()
+    }
+  }
+}
+
 extension HelpLimit {
   /// What ran out, which the gate's title names; without one it's the small help (speech, a
   /// writing check).

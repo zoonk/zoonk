@@ -32,9 +32,7 @@
     <string name="onboarding_new_goal_slot">New goal</string>
     <string name="onboarding_goals_at_once_line">Pause one in your Plan, or subscribe to study more at once.</string>
     <string name="onboarding_create_account">Create a free account</string>
-    <string name="onboarding_guest_gate_title">Create a free account to start another goal</string>
     <string name="onboarding_guest_gate_description">Without an account, you can follow one goal. Your plan and progress come with you.</string>
-    <string name="onboarding_back_to_today">Today</string>
 
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">Understanding your goal</string>

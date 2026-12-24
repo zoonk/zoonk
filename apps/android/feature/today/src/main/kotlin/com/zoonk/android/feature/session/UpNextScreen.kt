@@ -39,6 +39,7 @@ import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppNavigator
@@ -96,6 +97,7 @@ internal class ShownStop(
     val generationId: String? = null,
 )
 
+/** The way past the lesson limit, for a [TaskActions]. */
 @Composable
 internal fun LessonLimitAction(
     limit: Limit.Reached,
@@ -105,6 +107,7 @@ internal fun LessonLimitAction(
 ) {
     if (!limit.hasWayOn) return
     val account = limit.needsAccount
+    if (account) LogInAction(onClick = { navigate(AppRoute.Login) }, enabled = enabled)
     Button(
         onClick = { navigate(if (account) AppRoute.Login else AppRoute.Subscription) },
         modifier = modifier,

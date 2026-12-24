@@ -20,6 +20,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 
@@ -73,6 +74,15 @@ fun CreateAccountButton(
         size = size,
         leadingIcon = { ButtonIcon(R.drawable.ic_person_add) },
     ) { Text(stringResource(R.string.limit_create_account)) }
+}
+
+/** Beside a bar's "Create a free account", for a guest whose account is already made: logging in brings this plan into it. */
+@Composable
+fun LogInAction(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    QuietAction(onClick = onClick, enabled = enabled) { Text(stringResource(R.string.gate_log_in)) }
 }
 
 /**

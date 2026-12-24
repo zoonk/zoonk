@@ -54,7 +54,6 @@ extension PlanAllowance {
   }
 }
 
-/// Main's `GuestGoalGate`: Today, quiet, over the free account, the main action.
 private struct GuestGoalGate: View {
   @Environment(AppRouter.self) private var router
 
@@ -62,20 +61,14 @@ private struct GuestGoalGate: View {
     ZoonkList {
       OutcomeHeader(
         systemImage: "person.crop.circle.badge.plus",
-        title: Text(
-          "Create a free account to start another goal", tableName: "Onboarding",
-          comment: "Title when a guest with a goal opens the start flow"),
+        title: .moreGoalsWithAccount,
         description: Text(
           "Without an account, you can follow one goal. Your plan and progress come with you.",
           tableName: "Onboarding", comment: "Why a guest needs an account to start another goal"))
     }
     .bottomBar {
-      Button {
-        router.showRoot(of: .today)
-      } label: {
-        Text("Today", tableName: "Onboarding", comment: "Leaves the start flow for Today")
-      }
-      .quietAction()
+      LogInButton()
+        .quietAction()
 
       Button {
         router.present(.signIn)

@@ -24,6 +24,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -169,6 +170,7 @@ internal fun BrandCoursePage(
                     noteRoom = room,
                 ) {
                     TaskActions { main ->
+                        if (plan.stop.needsAccount) LogInAction(onClick = { navigate(AppRoute.Login) })
                         CompanyPlanAction(plan, stringResource(R.string.brands_course_start), navigate, main)
                     }
                 }
