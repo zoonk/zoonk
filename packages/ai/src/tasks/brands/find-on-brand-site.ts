@@ -11,9 +11,15 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { BRAND_PRODUCT_RULE } from "./brand-product-rule";
 import promptTemplate from "./find-on-brand-site.prompt.md";
 
-const defaultModel = "openai/gpt-6-luna";
+/**
+ * Chosen on 12 real websites, three runs each (23 Dec 2026): Terra and Sonnet named the right kind of
+ * thing every time, Terra in 3 s for 1.5 cents and Sonnet in 9 s for 3. Luna, at a tenth of the cost,
+ * listed one product's parts or a shop's own name on some runs, and with reasoning took 17 s or more.
+ * Haiku listed features as products.
+ */
+const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
 
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
 function buildSchema(languages: readonly string[]) {
@@ -26,7 +32,7 @@ function buildSchema(languages: readonly string[]) {
     customersKnow: z.string(),
   });
 
-  return z.object({ products: z.array(product) });
+  return z.object({ customersGet: z.string(), products: z.array(product) });
 }
 /* oxlint-enable sort-keys */
 
@@ -97,6 +103,7 @@ export async function findOnBrandSite({
   failFilteredAnswer(result);
 
   const data: BrandSiteFindings = {
+    customersGet: toPlainLine(result.output.customersGet),
     products: result.output.products.map(({ customersKnow, lines, name, quote }) => ({
       customersKnow: toPlainLine(customersKnow),
       lines: Object.fromEntries(

@@ -35,6 +35,39 @@ Works with Google Classroom and Canvas.
 Talk to us`,
 };
 
+const WORK_TOOL = {
+  domain: "tallyboard.example",
+  pages: `# https://tallyboard.example/
+Tallyboard | Where small teams run their work
+Start free
+Boards
+Plan the week and see who has what.
+Tally Docs
+Write next to the work it's about. Learn more about Tally Docs.
+Pulse
+Meet Pulse. It reads your team's updates and tells you what slipped.
+Tally Agent
+An assistant that writes tasks from your notes.
+Pricing
+Free, Team and Business. Every plan includes Boards, Tally Docs and Pulse.`,
+};
+
+const INSTANT_CAMERAS = {
+  domain: "pocketplate.example",
+  pages: `# https://pocketplate.example/
+Pocketplate | Global brand site
+Pocketplate is the instant camera brand of Orrin Optics.
+Cameras
+Point, press and hold the picture in your hand. See the P1, the P2 and the Wide.
+Film
+Color and monochrome film for every Pocketplate camera.
+Printers
+Print the photos on your phone on Pocketplate film.
+Pocketplate Album app
+Scan your prints and keep them on your phone. Free to download.
+Find a store`,
+};
+
 const QUILL = { line: "An app that plans what to study for an exam.", name: "Quill" };
 
 export const TEST_CASES: SiteCase[] = [
@@ -76,5 +109,27 @@ export const TEST_CASES: SiteCase[] = [
     expected: { names: ["Tide & Tinder", "The Quiet Heist", "Moth Market"] },
     id: "pt-game-studio-with-nothing-known",
     userInput: { ...BRAND_SITES.gameStudio, known: [], languages: ["pt"] },
+  },
+  {
+    expectations:
+      "One account opens all of it, so Tallyboard is the one product, however big its parts' own pages are.",
+    expected: { names: ["Tallyboard"] },
+    id: "en-one-account-with-named-parts",
+    userInput: { ...WORK_TOOL, known: [], languages: ["en", "pt"] },
+  },
+  {
+    expectations: "A maker's kinds of goods and its app, never the brand's own name alone.",
+    expected: { names: ["Cameras", "Film", "Printers", "Pocketplate Album app"] },
+    id: "en-maker-with-a-brand-site",
+    userInput: { ...INSTANT_CAMERAS, known: [], languages: ["en", "ja"] },
+  },
+  {
+    expectations:
+      "The clinic's services, never the clinic itself, in natural Brazilian Portuguese.",
+    expected: {
+      names: ["Limpeza e prevenção", "Aparelho e alinhadores", "Implantes", "Odontopediatria"],
+    },
+    id: "pt-clinic",
+    userInput: { ...BRAND_SITES.dentist, known: [], languages: ["pt"] },
   },
 ];

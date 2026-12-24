@@ -14,6 +14,7 @@ import { saveDocumentPages } from "../documents/save-document-pages";
 import { holdsPassage, keepProductClaims } from "../pages/brand-page-claims";
 import { pickSiteLinks } from "../pages/pick-site-links";
 import { listCompanyProducts } from "../products/list-company-products";
+import { findBrandSubscription } from "../sites/subscription";
 import { type FoundProduct } from "./findings";
 import { isOwnWebsite } from "./own-websites";
 
@@ -21,8 +22,8 @@ const LINKED_PAGES = 4;
 /** What the model reads of each page. The whole page is kept. */
 const MAX_HOME_CHARACTERS = 14_000;
 const MAX_LINKED_CHARACTERS = 6000;
-/** Far past what a company connects in a day, at well under a cent each. */
-const MAX_DAILY_SEARCHES = 30;
+/** Past what a company connects in a day. One that doesn't pay leads to more of our work for each. */
+const MAX_DAILY_SEARCHES = { paid: 30, unpaid: 3 };
 
 export type WebsiteReading =
   | { problem: PageProblem; status: "failed" }
@@ -90,13 +91,15 @@ function toPrompt(pages: readonly SavedPage[]): string {
 }
 
 /** One search is claimed before its model call, under the lock everything about products takes. */
-function claimSearch(organizationId: string): Promise<boolean> {
+async function claimSearch(organizationId: string): Promise<boolean> {
+  const subscription = await findBrandSubscription({ organizationId });
+
   return prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
     return countOnceToday(tx, {
       key: `brand-website-search:${organizationId}`,
-      limit: MAX_DAILY_SEARCHES,
+      limit: subscription ? MAX_DAILY_SEARCHES.paid : MAX_DAILY_SEARCHES.unpaid,
     });
   });
 }
