@@ -24,7 +24,7 @@ import basePrompt from "./check-sentence-orders.prompt.md";
  * (21 Dec 2026), Sonnet 5.6 tied Sonnet 5.5: it kept 14 wrong orders to 12 and dropped 50 right ones
  * to 72, at $8.30 to $8.47 per 1k and 4.4 s p50 to 5.9 s. Once a translation could be shorter than
  * the lesson's (24 Dec 2026, four runs a case), it judged the 4 new cases without a mistake and kept
- * 7 wrong orders on the other 19, the same rate as before.
+ * 9 wrong orders on the other 19 cases, against 14 in eight runs before.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

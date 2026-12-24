@@ -10,17 +10,17 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import basePrompt from "./language-sentence-orders.prompt.md";
 
 /**
- * Finds candidates generously, since `checkSentenceOrders` reviews each one. A wrong order a learner
- * is told is right counts three times a right one refused. On the eval's 13 lessons through that
- * review, with shorter translations asked for (24 Dec 2026), Haiku 5.5 at low kept 330 of 364 order
- * checks and 1 wrong order in 52 runs at $5.89 per 1k lessons, 10 s p50; GPT-6.1 Terra at medium
- * kept 337 and 4 wrong ones at $14.27; Gemini Helium at medium kept 171 of 182 and 4 wrong ones in
- * 26 runs at $18.29, 11 s p50. Terra at low, the default until then ($8.48), rarely listed a shorter
- * translation: it found "Qual é seu telefone?" for "Qual é seu número de telefone?" in 1 of 10 runs.
- * Helium at low missed twice as many right orders as at medium (21 Dec 2026).
+ * Finds candidates generously, since `checkSentenceOrders` reviews each one. On the eval's 13 lessons
+ * through that review, with shorter translations asked for (24 Dec 2026), Terra at medium passed 337
+ * of 364 order checks at $14.27 per 1k lessons, its 4 wrong orders all "É alta" for "Ela é alta";
+ * Haiku 5.5 at low passed 330 with 1 wrong order at $5.89; Gemini Helium at medium passed 171 of 182
+ * with 4 wrong ones at $18.29. On ten more runs of the two lessons with shorter translations, Terra
+ * found "Qual é seu telefone?" for "Qual é seu número de telefone?" in 9 and Haiku in 5, so Terra
+ * stays: refusing a right answer is what learners report. At low, its level until then ($8.48), Terra
+ * found it in none of 4. Helium at low missed twice as many right orders as at medium (21 Dec 2026).
  */
-const defaultModel = "anthropic/claude-haiku-5.5";
-const defaultReasoning: Reasoning = "low";
+const defaultModel = "openai/gpt-6.1-terra";
+const defaultReasoning: Reasoning = "medium";
 const fallbackModels = [{ model: "google/gemini-helium", reasoning: "medium" }] as const;
 
 const orders = z.array(z.string());
