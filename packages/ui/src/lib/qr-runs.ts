@@ -19,7 +19,6 @@ function addModule({ dark, runs, x, y }: { dark: boolean; runs: QrRun[]; x: numb
   return [...runs, { length: 1, start: x, y }];
 }
 
-/** How many modules a side has, and each row's dark ones as runs. */
 export function getQrCode(url: string): { modules: number; runs: QrRun[] } {
   const matrix = encodeQR(url, "raw", { border: BORDER, ecc: "medium" });
 

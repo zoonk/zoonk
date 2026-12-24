@@ -1,6 +1,5 @@
 import { DEFAULT_CURRENCY, countryToCurrency } from "@zoonk/utils/currency";
 
-/** What a company can be billed in, whatever it pays for. */
 export const BILL_CURRENCIES = ["usd", "brl", "eur", "gbp", "mxn"] as const;
 
 export type BillCurrency = (typeof BILL_CURRENCIES)[number];

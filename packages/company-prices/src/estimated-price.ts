@@ -1,7 +1,6 @@
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 
-/** An estimate in the words every one uses, for what a press would cost. */
 export function useEstimatedPrice(
   locale: string,
   currency: string = DEFAULT_CURRENCY,

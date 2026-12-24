@@ -7,7 +7,6 @@ import { useShortcut } from "./use-keyboard";
 
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 
-/** A palette's words, its answers, and what opens it: the key and every `openCommandPalette`. */
 export function useCommandPaletteSearch<TResults>(options: {
   debounceMs?: number;
   emptyResults: TResults;

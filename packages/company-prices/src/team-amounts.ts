@@ -1,8 +1,8 @@
 import { type BillCurrency } from "./bill-currencies";
 
 /**
- * What a company pays for Zoonk for Teams in each currency, in cents: `person` for each one it adds,
- * each month, and about what each use of AI adds. A bill holds the real amount of the AI.
+ * In cents: `person` for each one a company adds, each month, and about what each use of AI adds. A
+ * bill holds the real amount of the AI.
  */
 export const TEAM_PRICES = {
   brl: { call: 260, chat: 18, lesson: 370, person: 1900 },
@@ -15,7 +15,6 @@ export const TEAM_PRICES = {
   { call: number; chat: number; lesson: number; person: number }
 >;
 
-/** What AI counted in US cents reads as in each currency. */
 const PER_DOLLAR: Record<BillCurrency, number> = {
   brl: 5.68,
   eur: 0.94,
@@ -24,7 +23,6 @@ const PER_DOLLAR: Record<BillCurrency, number> = {
   usd: 1,
 };
 
-/** About what AI that costs this many US cents adds to a bill in its own currency, in cents. */
 export function toBillCents({ currency, usdCents }: { currency: BillCurrency; usdCents: number }) {
   return Math.ceil(usdCents * PER_DOLLAR[currency]);
 }
@@ -36,8 +34,8 @@ const EACH = { calls: 2, chats: 4, lessons: 2.9 };
 const UNIT = 100;
 
 /**
- * An example month for a team of this size, in cents. Each line is a count times the price the page says, so
- * anybody can check it by hand. One person alone pays nothing.
+ * Each line is a count times the price the page says, so anybody can check it by hand. One person
+ * alone pays nothing.
  */
 export function estimateTeamMonth({
   currency,

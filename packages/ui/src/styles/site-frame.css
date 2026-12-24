@@ -693,7 +693,6 @@
   --background: var(--st-band);
 }
 
-/* The logo with what the site is for beside it: “Zoonk for brands”. */
 .st-home {
   @apply hit-area;
   position: relative;
@@ -712,7 +711,6 @@
   }
 }
 
-/* A footer of one line, for a site with few pages. */
 .st-foot-line {
   padding-block: 40px 56px;
   font-size: 14px;
