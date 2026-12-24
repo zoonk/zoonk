@@ -14,6 +14,7 @@ import {
   listPlacedLessonsStep,
   pickAnswerPagesStep,
   planAnswerChapterStep,
+  saveAcademyLessonsStep,
   writeAnswerStep,
 } from "./steps/answer-steps";
 
@@ -56,6 +57,11 @@ async function saveAnswer({
   }
 
   const plan = await planAnswerChapterStep({ ...input, course, workflowRunId, written });
+
+  if (input.target.kind === "academy") {
+    await deliverCourseContent(saveAcademyLessonsStep({ course, plan, workflowRunId }));
+    return;
+  }
 
   const { chapterId, kept, lessons } = await deliverCourseContent(
     attachAnswerChapterStep({ chapterId: course.chapterId, plan }),

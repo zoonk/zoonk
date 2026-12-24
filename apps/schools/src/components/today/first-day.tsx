@@ -89,7 +89,7 @@ async function listTeamJobs({
       }),
       href: "/people/invite",
       icon: UserPlusIcon,
-      label: t("Invite your team"),
+      label: t("Invite your staff"),
     },
     needsHours && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
@@ -155,10 +155,7 @@ export async function FirstDay({
       label: t("Your school is confirmed. Bring your whole list."),
     },
     facts.needsAgreement && {
-      action: t({
-        description: "Opens the agreement on how a school's student records are kept.",
-        message: "Read it",
-      }),
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
       icon: ShieldCheckIcon,
       label: t("Say who answers for your students’ records"),

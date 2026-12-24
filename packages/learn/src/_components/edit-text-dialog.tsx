@@ -34,6 +34,7 @@ export function EditTextDialog({
   onClose,
   onSave,
   placeholder,
+  saveLabel,
   title,
   value,
 }: {
@@ -45,6 +46,8 @@ export function EditTextDialog({
   onClose: () => void;
   onSave: (text: string) => Promise<boolean>;
   placeholder?: string;
+  /** What saving does, where that isn't keeping an edit. */
+  saveLabel?: string;
   title: string;
   value: string;
 }) {
@@ -123,7 +126,7 @@ export function EditTextDialog({
               size="lg"
               type="submit"
             >
-              {t("Save")}
+              {saveLabel ?? t("Save")}
             </EnterButton>
           </DrawerFooter>
         </form>

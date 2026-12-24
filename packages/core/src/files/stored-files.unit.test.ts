@@ -18,6 +18,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "audio/upload-audio.ts": "a helper: its caller picks the access",
   "audio/voice-clip.ts":
     "words of the shared language library; a team's course teaches no language",
+  "brands/academy/draw-course-picture.ts": "a cover for a course on the company's public page",
   "brands/logo/save-brand-logo.ts": "the public logo of a company's own website",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
   "contracts/contract-file.ts": "always private: a customer's signed contract or invoice",

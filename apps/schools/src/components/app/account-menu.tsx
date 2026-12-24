@@ -1,14 +1,13 @@
 "use client";
 
-import { leaveSchool } from "@/lib/leave-device";
-import { forgetRooms, listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
-import { forgetPerson, listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
-import { forgetSheets, listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
+import { type SessionKind, leaveDevice } from "@/lib/leave-device";
+import { listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
+import { listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceBarAccount, PlaceSideAccount } from "@zoonk/learn/shell/place-account";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { logout } from "@zoonk/learner-web/lib/logout";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,21 +32,13 @@ import { SettingsMenuItem } from "./settings-link";
 type Props = {
   at: "bar" | "side";
   hasSettings: boolean;
-  /** A child's and a family's session is this app's own, and an adult's is Zoonk's. */
-  kind: "adult" | "family" | "student";
+  kind: SessionKind;
   /** `personId` is null for an adult, who is an account and no school's person. */
   person: ComponentProps<typeof PlaceSideAccount>["person"] & {
     buddy: SchoolBuddy | null;
     personId: string | null;
   };
 };
-
-async function leaveAdult() {
-  forgetRooms();
-  forgetSheets();
-  await forgetPerson();
-  await logout();
-}
 
 export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   const t = useExtracted();
@@ -59,9 +50,10 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
 
   const leave = async () => {
     const { error } = await safeAsync(() =>
-      kind === "adult"
-        ? leaveAdult()
-        : leaveSchool(getPathname({ href: kind === "student" ? "/student" : "/", locale })),
+      leaveDevice({
+        kind,
+        next: getPathname({ href: kind === "student" ? "/student" : "/", locale }),
+      }),
     );
 
     if (error) {
@@ -110,16 +102,15 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Not everything is sent yet")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("What you did with {names} is only on this phone. Logging out deletes it.", {
-                names: unsent.join(", "),
-              })}
+              {t(
+                "What you did with {names} is only on this phone. Log in here again within two days and it’s sent.",
+                { names: unsent.join(", ") },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Stay")}</AlertDialogCancel>
-            <AlertDialogAction enter="off" onClick={() => void leave()} variant="destructive">
-              {t("Log out")}
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => void leave()}>{t("Log out")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

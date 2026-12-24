@@ -1,6 +1,7 @@
 "use client";
 
 import { StepPage } from "@/components/setup/step-page";
+import { forgetRead } from "@/offline/kept-store";
 import { endSessionForNextPerson, findPersonOnDevice } from "@zoonk/auth/client";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -43,6 +44,7 @@ export function useEndSession({ name, onEnded }: { name: string; onEnded: () => 
       const { data: isEnded } = await safeAsync(endSessionForNextPerson);
 
       if (isEnded) {
+        await safeAsync(forgetRead);
         announceAuthChange();
         onEnded();
       } else {

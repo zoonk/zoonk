@@ -1,10 +1,8 @@
-import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../courses/course-landing-page";
-import { readSavedLessonMap } from "../../library/lessons/lesson-map";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
@@ -28,7 +26,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { clearedDescription, extraData } from "./text-row-fields";
+import { clearedDescription, extraData, summaryProblem } from "./text-row-fields";
 
 type TextModel = "Chapter" | "Course" | "Lesson";
 
@@ -48,40 +46,11 @@ const FIELDS = {
 
 const RULES = {
   Chapter: "Public chapters only. Its address keeps its slug.",
-  Course: "Public courses only. Its address keeps its slug.",
+  Course:
+    "Public courses only. Its address keeps its slug. One on a company's page changes its title and line with AcademyCourse instead.",
   Lesson:
     "A public lesson that isn't being written, with no new version waiting. Until it's written, only title, description and canDo, which its writer reads. summary keeps its shape and its ideas in order; each idea may change only its label and text.",
 } as const satisfies Record<TextModel, string>;
-
-function summaryProblem({ after, before }: { after: unknown; before: unknown }): string | null {
-  const current = readSavedLessonMap(before);
-  const next = readSavedLessonMap(after);
-
-  if (!current) {
-    return "This lesson has no map to fix.";
-  }
-
-  if (!next) {
-    return "summary must be a lesson map: { shape?, ideas: [{ text, label?, about?, iconId? }] }.";
-  }
-
-  if (next.ideas.length !== current.ideas.length || next.shape !== current.shape) {
-    return `summary must keep its shape and its ${String(current.ideas.length)} ideas in order, since screens point at ideas by position.`;
-  }
-
-  const moved = current.ideas.findIndex((idea, index) => {
-    const { label, text: _text, ...kept } = idea;
-    const { label: nextLabel, text: _nextText, ...nextKept } = next.ideas[index] ?? idea;
-
-    return (
-      (label === undefined) !== (nextLabel === undefined) || !isDeepStrictEqual(kept, nextKept)
-    );
-  });
-
-  return moved === -1
-    ? null
-    : `summary.ideas.${String(moved)} may change only its label and text; its icon, its "about" line and the rest stay.`;
-}
 
 /** A course may have no description, so reverting one added to it writes null again. */
 function isClearable({ field, model }: { field: string; model: TextModel }): boolean {
@@ -144,12 +113,23 @@ function toValue({ after, field }: { after: Json; field: string }): Json {
 async function loadTextRow(db: TransactionClient, { id, model }: { id: string; model: TextModel }) {
   if (model === "Course") {
     const course = await db.course.findUnique({
-      select: { description: true, landingPage: true, title: true, userId: true, visibility: true },
+      select: {
+        academyCourse: { select: { courseId: true } },
+        description: true,
+        landingPage: true,
+        title: true,
+        userId: true,
+        visibility: true,
+      },
       where: { id },
     });
 
     return (
-      course && { owned: { ownerId: course.userId, visibility: course.visibility }, row: course }
+      course && {
+        isOnPage: course.academyCourse !== null,
+        owned: { ownerId: course.userId, visibility: course.visibility },
+        row: course,
+      }
     );
   }
 
@@ -225,6 +205,12 @@ async function resolveTextRow<Model extends TextModel>(
 
   if (isPrivateTo(scope, loaded.owned)) {
     return refuse(PRIVATE_CONTENT);
+  }
+
+  if ("isOnPage" in loaded && loaded.isOnPage && ("title" in set || "description" in set)) {
+    return refuse(
+      "This course is on the company's page. Set its title and line with AcademyCourse.",
+    );
   }
 
   const row = z.record(z.string(), z.json()).parse(toJson(loaded.row));

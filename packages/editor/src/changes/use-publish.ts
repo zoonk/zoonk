@@ -42,7 +42,7 @@ function useProblemWords() {
     forbidden: t("Only an owner or an admin can do this."),
     limitReached: t("Your monthly limit is full. This goes live once it’s raised."),
     preparing: t("This needs new pictures or audio. It goes live when they’re ready."),
-    subscriptionNeeded: t("Subscribe to change your page and its courses."),
+    subscriptionNeeded: t("This change takes a subscription."),
   };
 
   return (status?: PublishAnswer["status"]) => (status && words[status]) ?? failed;

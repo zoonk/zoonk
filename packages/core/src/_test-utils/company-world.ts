@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Organization, prisma } from "@zoonk/db";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
@@ -8,8 +8,11 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { getAcademy } from "../brands/academy/get-academy";
 import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { companyAcademy } from "./company-academy";
 
 export function subscribe(organizationId: string) {
   return prisma.subscription.create({
@@ -29,6 +32,35 @@ const CHAPTER_MAP = {
   summary: "Ask early and kindly.",
   title: "Getting paid faster",
 };
+
+/** Another website of the company's, just read, with one product its page doesn't have. */
+async function secondWebsite({ domain, id }: Pick<Organization, "domain" | "id">) {
+  const source = await sourceFixture();
+  const url = `https://shop.${domain ?? ""}`;
+
+  return prisma.brandDocument.create({
+    data: {
+      findings: {
+        products: [
+          {
+            customersKnow: "They sell to other companies.",
+            key: "P1",
+            lines: { en: "Pays you back for a trip.", pt: "Devolve o que você gastou na viagem." },
+            name: "Papertrail Travel",
+            sourceId: source.id,
+            website: url,
+          },
+        ],
+        revision: "reading",
+      },
+      organizationId: id,
+      origin: "site",
+      state: "ready",
+      title: "Shop",
+      url,
+    },
+  });
+}
 
 /** A subscribed company with one of everything its team can change. */
 export async function companyWorld() {
@@ -90,8 +122,8 @@ export async function companyWorld() {
       data: {
         example: "receber dos clientes em dia",
         language: "pt",
+        line: "Faturas para quem trabalha por conta própria.",
         organizationId,
-        question: "O que atrasa suas faturas?",
       },
     }),
   ]);
@@ -150,8 +182,14 @@ export async function companyWorld() {
     }),
   ]);
 
+  const [website, page] = await Promise.all([
+    secondWebsite(site.organization),
+    companyAcademy({ organizationId, productId: site.product.id }),
+  ]);
+
   return {
     ...site,
+    academy: page,
     answerExplanation: answer,
     bankItem,
     buddyAnswer,
@@ -170,6 +208,7 @@ export async function companyWorld() {
     screens: { check, explanation, hook, worked },
     skillId: first.skillId,
     stepIds: steps.map((step) => step.id),
+    website,
   };
 }
 
@@ -177,13 +216,14 @@ export type CompanyWorld = Awaited<ReturnType<typeof companyWorld>>;
 
 /** What people can see of a company's content, without ids or dates, to compare before and after. */
 export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "organizationId">) {
-  const [organization, courses, products, documents, openings, items, problems] = await Promise.all(
-    [
+  const [shown, organization, courses, products, documents, openings, items, problems] =
+    await Promise.all([
+      getAcademy({ language: "en", organizationId }),
       prisma.organization.findUniqueOrThrow({
         select: {
           brandPages: {
             orderBy: { language: "asc" },
-            select: { example: true, productLines: true, question: true },
+            select: { example: true, line: true, productLines: true },
           },
           brandSite: { select: { color: true, languages: true } },
           name: true,
@@ -258,8 +298,12 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
         select: { mergedInto: { select: { title: true } }, title: true },
         where: { NOT: { course: { archivedAt: { not: null } } }, organizationId },
       }),
-    ],
-  );
+    ]);
 
-  return { courses, documents, items, openings, organization, problems, products };
+  const onPage = shown.shelves.map(({ courses: listed, title }) => ({
+    courses: listed.map((course) => [course.title, course.line, course.lessons]),
+    title,
+  }));
+
+  return { courses, documents, items, onPage, openings, organization, problems, products };
 }

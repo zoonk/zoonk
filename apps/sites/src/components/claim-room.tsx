@@ -1,32 +1,16 @@
-import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { useExtracted } from "next-intl";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 
-/** The claim before it's known whose page it is: its title, and the room of its fields. */
+/** The claim before it's known whose page it is: the room of its title, its line and its field. */
 export function ClaimRoom() {
-  const t = useExtracted();
-
   return (
     <StepScreen
-      mark={
-        <span aria-hidden="true" className="flex items-center gap-2.5">
-          <Skeleton className="size-7 rounded-[22%]" />
-          <Skeleton className="h-3.5 w-28 rounded-sm" />
-        </span>
-      }
-      title={t({
-        description:
-          "Title of the page where someone takes over the page we made for their company.",
-        message: "Make this page yours",
-      })}
+      aria-hidden="true"
+      line={<Skeleton as="span" className="h-lh w-64 max-w-full rounded-sm" />}
+      title={<Skeleton as="span" className="h-lh w-4/5 rounded-lg" />}
     >
-      <div aria-hidden="true" className="flex flex-col gap-6">
-        {["address", "email"].map((field) => (
-          <div className="flex flex-col gap-2" key={field}>
-            <Skeleton className="h-3.5 w-32 rounded-sm" />
-            <Skeleton className="h-control rounded-lg" />
-          </div>
-        ))}
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-3.5 w-32 rounded-sm" />
         <Skeleton className="h-control rounded-lg" />
       </div>
     </StepScreen>

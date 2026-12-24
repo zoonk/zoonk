@@ -20,8 +20,19 @@ import {
   saveDocumentFileStep,
   startDocumentReadingStep,
 } from "./steps";
+import { findWebsiteProductsStep, readWebsitePagesStep, saveFindingsStep } from "./website-steps";
 
-export type DocumentReadingInput = { documentId: string; skipUnread?: boolean };
+export type DocumentReadingInput = {
+  documentId: string;
+  /** Someone asked for it, so a website's new products are looked for too, not each week by itself. */
+  isAsked?: boolean;
+  skipUnread?: boolean;
+};
+
+type Reading = Pick<DocumentReadingInput, "documentId" | "isAsked"> & {
+  document: DocumentToRead;
+  runId: string;
+};
 
 export type DocumentReadingResult = { status: ReadingOutcome["status"] | "stopped" };
 
@@ -110,13 +121,44 @@ async function readFile({
   return hasText ? FILE_READ : UNREADABLE;
 }
 
-function read({
-  document,
-  documentId,
-}: DocumentReadingInput & { document: DocumentToRead }): Promise<ReadingOutcome> {
-  return document.origin === "upload"
-    ? readFile({ document, documentId })
-    : readDocumentAddressStep({ document, documentId });
+/** A website's first pages and the products they show, which a person who just added it waits for. */
+async function startWebsite({ documentId, runId }: Reading): Promise<ReadingOutcome> {
+  const website = await readWebsitePagesStep({ documentId, runId });
+
+  if (website.status === "skipped") {
+    return { status: "skipped" };
+  }
+
+  if (website.status === "failed") {
+    const problem = website.problem === "unavailable" ? "notFound" : website.problem;
+    return { problem, status: "failed" };
+  }
+
+  const products = await findWebsiteProductsStep({ documentId, read: website.pages, runId });
+  await saveFindingsStep({ documentId, products, runId });
+
+  return { status: "started" };
+}
+
+async function read(reading: Reading): Promise<ReadingOutcome> {
+  const { document, documentId, isAsked, runId } = reading;
+
+  if (document.origin === "upload") {
+    return readFile({ document, documentId });
+  }
+
+  const started =
+    document.isWebsite && (isAsked || document.maxPages === 0) ? await startWebsite(reading) : null;
+
+  // A website's first pages can show it's the company's, which opens the rest of it.
+  const open =
+    document.maxPages === 0 && started?.status === "started"
+      ? await startDocumentReadingStep({ documentId, runId })
+      : document;
+
+  return open && open.maxPages > 0
+    ? readDocumentAddressStep({ document: open, documentId, runId })
+    : (started ?? NOT_FOUND);
 }
 
 async function finishReading({
@@ -160,6 +202,7 @@ export async function brandDocumentCheckWorkflow({
  */
 export async function brandDocumentWorkflow({
   documentId,
+  isAsked,
   skipUnread,
 }: DocumentReadingInput): Promise<DocumentReadingResult> {
   "use workflow";
@@ -173,7 +216,7 @@ export async function brandDocumentWorkflow({
   }
 
   try {
-    const outcome = await read({ document, documentId });
+    const outcome = await read({ document, documentId, isAsked, runId });
     await finishReading({ document, documentId, outcome, runId });
 
     if (outcome.status === "read") {

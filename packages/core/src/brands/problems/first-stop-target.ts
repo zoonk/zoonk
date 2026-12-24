@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { readRequestOwner } from "./_utils/request-owner";
-import { findGoalAnswer } from "./answer-course";
+import { findGoalAnswer } from "./find-answer";
 
 const KEY_HASH_LENGTH = 16;
 

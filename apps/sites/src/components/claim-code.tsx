@@ -17,7 +17,8 @@ export function CodeForm({
   onCode,
   owner,
 }: {
-  back: React.ReactNode;
+  /** A way back of its own, where the screen has none. */
+  back?: React.ReactNode;
   busy: boolean;
   error: React.ReactNode;
   onCode: (code: string) => void;

@@ -1,12 +1,13 @@
 "use client";
 
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import {
   BookOpenIcon,
   BriefcaseIcon,
   ExternalLinkIcon,
-  FileTextIcon,
   HouseIcon,
+  LibraryIcon,
   MessageCircleQuestionIcon,
   SettingsIcon,
   UsersIcon,
@@ -26,7 +27,17 @@ export function useDashboardPages(): FramePlace[] {
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
-    { href: "/dashboard/docs", icon: FileTextIcon, label: t("Documents"), tab: false },
+    {
+      href: "/dashboard/sources",
+      icon: LibraryIcon,
+      label: t({
+        description:
+          "[company-sources] The websites, files and folders a company's page and lessons are made from.",
+        id: "companySources",
+        message: "Sources",
+      }),
+      tab: false,
+    },
     {
       href: "/dashboard/people",
       icon: UsersIcon,
@@ -57,7 +68,7 @@ export function useYourPage() {
   const t = useExtracted();
 
   return {
-    href: "/",
+    href: ACADEMY_PATH,
     icon: ExternalLinkIcon,
     label: t({ description: "Opens the company's own public page.", message: "Your page" }),
   };

@@ -33,7 +33,7 @@ export function WaitingCard({
         >
           {title}
         </h2>
-        {end && !quantity?.startsWith(end) && (
+        {end && !quantity?.includes(end) && (
           <p className="text-muted-foreground font-mono text-sm wrap-anywhere">{end}</p>
         )}
       </div>

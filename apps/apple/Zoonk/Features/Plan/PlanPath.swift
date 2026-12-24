@@ -746,7 +746,13 @@ private struct SyllabusSources: View {
 
   var body: some View {
     if syllabus.questionsSource != nil || syllabus.courseWeights?.source != nil {
-      QuietDisclosure(label: Text("Sources", tableName: "Plan")) {
+      QuietDisclosure(
+        label: Text(
+          "Sources", tableName: "Plan",
+          comment:
+            "[citations] Opens where an exam's numbers come from, for someone who wants to check."
+        )
+      ) {
         VStack(alignment: .leading, spacing: 8) {
           if let source = syllabus.questionsSource {
             QuestionsSourceText(edition: source.edition, url: source.url)

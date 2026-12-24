@@ -26,6 +26,11 @@ async function company(owner: E2EUser) {
   const site = await brandSiteFixture({ name: "Papertrail Ledger" });
   const organizationId = site.organization.id;
 
+  const page = await prisma.brandPage.update({
+    data: { line: "Invoices for people who work for themselves." },
+    where: { id: site.page.id },
+  });
+
   await Promise.all([
     prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
     prisma.subscription.create({
@@ -38,14 +43,10 @@ async function company(owner: E2EUser) {
     }),
   ]);
 
-  return { ...site, organizationId };
+  return { ...site, organizationId, page };
 }
 
-async function proposeQuestion({
-  organizationId,
-  owner,
-  page,
-}: Awaited<ReturnType<typeof company>>) {
+async function proposeLine({ organizationId, owner, page }: Awaited<ReturnType<typeof company>>) {
   const batchId = randomUUID();
   const clientId = `claude-${batchId}`;
 
@@ -58,9 +59,7 @@ async function proposeQuestion({
       batchId,
       changes: [
         {
-          fields: [
-            { after: "Who still owes you money?", before: page.question, field: "question" },
-          ],
+          fields: [{ after: "Invoices that get paid on time.", before: page.line, field: "line" }],
           id: page.id,
           model: "BrandPage",
           op: "set",
@@ -87,7 +86,7 @@ test.describe("Approving for a company", () => {
     withProgressUser: owner,
   }) => {
     const brand = await company(owner);
-    const batchId = await proposeQuestion(brand);
+    const batchId = await proposeLine(brand);
     const dashboard = `https://${brand.organization.slug}.zoonk.app/dashboard/changes/${batchId}`;
     await page.route(`${dashboard}**`, (route) => route.fulfill({ body: "Dashboard" }));
     await addAuthenticator(page);
@@ -111,7 +110,7 @@ test.describe("Approving for a company", () => {
 
     await expect(
       prisma.brandPage.findUniqueOrThrow({ where: { id: brand.page.id } }),
-    ).resolves.toMatchObject({ question: "Who still owes you money?" });
+    ).resolves.toMatchObject({ line: "Invoices that get paid on time." });
 
     await page.goto(`/approve/changes/${batchId}`);
 
@@ -125,7 +124,7 @@ test.describe("Approving for a company", () => {
     page,
   }) => {
     const brand = await company(owner);
-    const batchId = await proposeQuestion(brand);
+    const batchId = await proposeLine(brand);
     await addAuthenticator(page);
     const headers = { origin: new URL(baseURL ?? "").origin };
     const { email } = owner;

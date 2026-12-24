@@ -168,7 +168,7 @@ export function SourcePicker({
           ) : (
             <>
               <Input
-                aria-label={t("Search your documents")}
+                aria-label={t("Search your sources")}
                 onChange={(event) => setWords(event.target.value)}
                 placeholder={t("Search…")}
                 type="search"
@@ -178,8 +178,8 @@ export function SourcePicker({
               {found?.length === 0 && (
                 <p className="text-muted-foreground text-sm">
                   {words.trim()
-                    ? t("Nothing in your documents has that name.")
-                    : t("Add a document first, then type its name here.")}
+                    ? t("Nothing in your sources has that name.")
+                    : t("Add a source first, then type its name here.")}
                 </p>
               )}
               {found && found.length > 0 && (

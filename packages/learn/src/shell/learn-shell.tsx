@@ -1,4 +1,4 @@
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /**

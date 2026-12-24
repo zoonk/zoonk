@@ -5,14 +5,13 @@ import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
-import { PUBLIC_ANSWER, PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { getAcademy } from "../academy/get-academy";
+import { PUBLIC_ANSWER } from "../problems/_utils/answered-problem";
 import { listCompanyProducts } from "../products/list-company-products";
 
 type Place = { language: string; organizationId: string };
 
 const NEWS_LIMIT = 50;
-const PROBLEMS_LIMIT = 500;
-const USES_LIMIT = 50;
 
 function toRelease({ id, name, releasedAt, releasedMonthOnly }: ReleaseNews) {
   return {
@@ -34,56 +33,17 @@ export async function listSiteProducts({ language, organizationId }: Place) {
   return products.map(({ description: _description, ...product }) => product);
 }
 
-export type SiteProduct = Awaited<ReturnType<typeof listSiteProducts>>[number];
-
-const ANSWER_SELECT = {
-  course: {
-    select: {
-      courseChapters: {
-        select: { chapter: { select: { _count: { select: { lessons: true } } } } },
-      },
-    },
-  },
-  createdAt: true,
-  id: true,
-  title: true,
-} as const;
-
-/** Null until the answer's lessons are named. */
-function countLessons(
-  course: { courseChapters: { chapter: { _count: { lessons: number } } }[] } | null,
-): number | null {
-  const lessons = course?.courseChapters.reduce(
-    (total, { chapter }) => total + chapter._count.lessons,
-    0,
-  );
-
-  return lessons || null;
-}
-
-/** One product: what people learn to do with it, and what's new in it. */
+/** One product and what's new in it. */
 export async function getSiteProduct({
-  language,
   organizationId,
   productSlug,
-}: Place & { productSlug: string }) {
+}: Pick<Place, "organizationId"> & { productSlug: string }) {
   "use cache";
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
   const product = await prisma.product.findUnique({
-    select: {
-      brandProblems: {
-        orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
-        select: { problem: { select: ANSWER_SELECT } },
-        take: USES_LIMIT,
-        where: { problem: { ...PUBLIC_PROBLEM, language, organizationId } },
-      },
-      id: true,
-      imageUrl: true,
-      name: true,
-      slug: true,
-    },
+    select: { id: true, imageUrl: true, name: true, slug: true },
     where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
   });
 
@@ -103,26 +63,7 @@ export async function getSiteProduct({
     name: product.name,
     releases: releases.map((release) => toRelease(release)),
     slug: product.slug,
-    uses: product.brandProblems.map(({ problem }) => ({
-      id: problem.id,
-      lessons: countLessons(problem.course),
-      title: problem.title,
-    })),
   };
-}
-
-/** What a company says it can teach. */
-async function listSiteProblems({ language, organizationId }: Place) {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(siteTag(organizationId));
-
-  return prisma.brandProblem.findMany({
-    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
-    select: { id: true, title: true },
-    take: PROBLEMS_LIMIT,
-    where: { ...PUBLIC_PROBLEM, language, organizationId },
-  });
 }
 
 /** A company's releases, the newest first. */
@@ -147,17 +88,17 @@ export type SiteProductPage = NonNullable<Awaited<ReturnType<typeof getSiteProdu
 
 const SEARCH_LIMIT = 5;
 
-/** What a company makes, what people learn to do with it, and its written lessons, by name. */
+/** A company's products, its courses and its written lessons, by name. */
 export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
   const words = normalizeString(query);
 
   if (!words) {
-    return { lessons: [], problems: [], products: [] };
+    return { courses: [], lessons: [], products: [] };
   }
 
-  const [products, problems, lessons] = await Promise.all([
+  const [products, academy, lessons] = await Promise.all([
     listSiteProducts({ language, organizationId }),
-    listSiteProblems({ language, organizationId }),
+    getAcademy({ language, organizationId }),
     prisma.lesson.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: { id: true, title: true },
@@ -177,8 +118,10 @@ export async function searchSite({ language, organizationId, query }: Place & { 
     rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
 
   return {
+    courses: matches(academy.courses, (course) => `${course.title} ${course.line}`).map(
+      ({ id, slug, title }) => ({ id, slug, title }),
+    ),
     lessons,
-    problems: matches(problems, (problem) => problem.title),
     products: matches(products, (product) => `${product.name} ${product.line ?? ""}`),
   };
 }

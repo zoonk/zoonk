@@ -20,13 +20,13 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 
 /** What one request to our servers can carry. */
-const MAX_BYTES = 4_000_000;
+export const MAX_TICKET_BYTES = 4_000_000;
 
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
 
 /** Why nothing came of a file, in words that say what to do about it. */
-function useFailureWords() {
+export function useTicketFailureWords() {
   const t = useExtracted();
 
   return (status?: Exclude<Answer, Imported>["status"]): string => {
@@ -136,13 +136,13 @@ function TicketsFound({ result }: { result: Imported }) {
 /** Turns what a support team already gets asked into problems, before anyone comes to the page. */
 export function TicketImport() {
   const t = useExtracted();
-  const toWords = useFailureWords();
+  const toWords = useTicketFailureWords();
   const [result, setResult] = useState<Imported | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [reading, startTransition] = useTransition();
 
   function read(file: File) {
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_TICKET_BYTES) {
       setFailure(t("That file is over 4 MB. Export one month at a time."));
       return;
     }
