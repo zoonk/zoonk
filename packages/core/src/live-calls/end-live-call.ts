@@ -42,6 +42,25 @@ function getLiveUntil({
   return lastActiveAt ?? (backAtOnce ? now : (startedAt ?? now));
 }
 
+/**
+ * A practice whose browser vanished costs its company up to when we last heard from it. When that was is the
+ * browser's word, so it holds only there, where our own clock counts the minutes a day: any other call's cost is
+ * what a daily budget stops at. One never heard from pays until now, so silence is never free.
+ */
+function getBilledUntil({
+  closing,
+  connection: { lastActiveAt, purpose },
+  liveUntil,
+  now,
+}: {
+  closing: LiveCallClosing | null;
+  connection: LiveCallConnection;
+  liveUntil: Date;
+  now: Date;
+}): Date {
+  return purpose === "practice" && closing === "alreadyEnded" && lastActiveAt ? liveUntil : now;
+}
+
 /** What the call cost is saved in the write that ends it, so a failed save leaves the call to end again. */
 async function settle({
   closing,
@@ -68,8 +87,7 @@ async function settle({
 
     const now = new Date();
     const liveUntil = getLiveUntil({ closing, connection: current, now, reason });
-    // Over before we asked, its bill stopped with whoever was on it, not now.
-    const billedUntil = closing === "alreadyEnded" ? liveUntil : now;
+    const billedUntil = getBilledUntil({ closing, connection: current, liveUntil, now });
     const charge = getEndingCharge({ billedUntil, connection: current, liveUntil });
 
     const settled = await settleLiveCall({

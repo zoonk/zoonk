@@ -282,6 +282,16 @@ describe("a practice call", () => {
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
     ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(60), state: "ended" });
+
+    // One that never sent a line isn't free, or a changed browser would only have to keep quiet.
+    const silentId = await nina.open();
+    const silent = await nina.goLive(silentId);
+    vi.setSystemTime(Date.now() + 5 * MS_PER_MINUTE);
+    await endLiveCall({ connectionId: silent.connectionId, reason: "deadline" });
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: silent.connectionId } }),
+    ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(300) });
   });
 
   it("doesn't start a call whose end couldn't be arranged", async () => {
