@@ -23,9 +23,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -49,6 +51,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.study.ReadPage
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
+import kotlin.math.roundToInt
 import com.zoonk.android.R as ZoonkR
 
 /** A student's certificate as their school prints it. Whoever checks its code sees initials instead of the name. */
@@ -87,9 +90,13 @@ internal fun CertificateScreen(
             NotFoundMessage(onGoHome = { navigator.back() })
         } else {
             Box(
-                Modifier.drawWithContent {
-                    drawn.record { this@drawWithContent.drawContent() }
-                    drawLayer(drawn)
+                // The edge tells the paper from the page on a screen, so it stays out of what's printed.
+                Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant).drawWithContent {
+                    val print = PRINT_WIDTH / size.width
+                    drawn.record(IntSize(PRINT_WIDTH, (size.height * print).roundToInt())) {
+                        scale(print, pivot = Offset.Zero) { this@drawWithContent.drawContent() }
+                    }
+                    drawContent()
                 },
             ) { CertificatePaper(all.name, one, all.school.name) }
         }
@@ -100,6 +107,9 @@ internal fun CertificateScreen(
 private const val CHECK_AT = "zoonk.com/c/"
 
 private const val A4 = 210f / 297
+
+/** An A4 page's dots across at 300 an inch, whatever screen it was drawn on. */
+private const val PRINT_WIDTH = 2480
 private val INK = Color.Black
 private val PAPER = Color.White
 
@@ -115,8 +125,7 @@ private fun CertificatePaper(
         Modifier
             .fillMaxWidth()
             .aspectRatio(A4)
-            .background(PAPER)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            .background(PAPER),
     ) {
         val unit = maxWidth / 100
         val size = with(LocalDensity.current) { { share: Float -> (unit * share).toSp() } }
