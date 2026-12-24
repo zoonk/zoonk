@@ -19,6 +19,7 @@ import { physicsCourse } from "./library/physics/physics-course";
 import { ratiosCourse } from "./library/ratios-course";
 import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
+import { trainingCourses } from "./library/training-courses";
 import { writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
 
@@ -78,6 +79,35 @@ export async function writeSeedSchoolLibrary(
     lessonId: libraryIds.lesson(ratiosCourse.key, "matching-paint", "en"),
     skillName: ratiosCourse.skills[0]?.name.in("en") ?? "",
   };
+}
+
+/** The courses a school's teachers take, by key and in both languages. */
+export async function writeSeedTraining(
+  prisma: PrismaClient,
+): Promise<Map<string, { courseId: string; lessonIds: string[] }>> {
+  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+
+  for (const course of trainingCourses) {
+    // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
+    await writeLibraryCourse({ course, organizationId: id, prisma });
+  }
+
+  const written = trainingCourses.flatMap((course) =>
+    course.languages.map((language) => ({
+      courseId: libraryIds.course(course.key, language),
+      key: `${course.key}:${language}`,
+      lessonIds: course.chapters.flatMap(({ lessons }) =>
+        lessons.map((lesson) => libraryIds.lesson(course.key, lesson.key, language)),
+      ),
+    })),
+  );
+
+  await prisma.course.updateMany({
+    data: { isTraining: true },
+    where: { id: { in: written.map(({ courseId }) => courseId) } },
+  });
+
+  return new Map(written.map(({ key, ...course }) => [key, course]));
 }
 
 /**

@@ -11,14 +11,40 @@ import { pauseTiming } from "../../player/contracts/completion-duration";
 import { signLessonPictures } from "../library/lesson-pictures";
 import { type GivenScreens } from "./given-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
-import { restoreWorkAnswers } from "./lesson-answers";
+import { type LessonAnswerRow, type ReadsNext, restoreWorkAnswers } from "./lesson-answers";
 import { findOpenTry, openTry } from "./open-try";
 import { toJson } from "./to-json";
-import { readWorkPlace, toSavedPlace } from "./work-place";
+import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
 type WorkDb = Parameters<typeof holdLessonWork>[0];
 
 export type StartedLesson = { answers: WorkAnswer[]; clockId: string; work: Work };
+
+/** A sitting begins or goes on: its clock runs from now, by ours and not the device's. */
+export function openSitting({
+  now,
+  runId,
+  sitting,
+}: {
+  now: Date;
+  runId: string;
+  sitting: WorkPlace;
+}): { clockId: string; sitting: WorkPlace } {
+  const clockId = randomUUID();
+
+  return {
+    clockId,
+    sitting: {
+      ...sitting,
+      openedAt: now,
+      timing: {
+        ...pauseTiming({ lesson: true, now, timing: sitting.timing }),
+        activeAt: now.toISOString(),
+        clock: { id: clockId, runId, sequence: 0 },
+      },
+    },
+  };
+}
 
 /** Starts the lesson or goes on with it. Two tabs opening it at once share one try. */
 export async function startGivenLesson({
@@ -39,21 +65,10 @@ export async function startGivenLesson({
     return null;
   }
 
-  const sitting = readWorkPlace(held.work);
-  const clockId = randomUUID();
-
-  const place = {
-    ...sitting,
-    openedAt: now,
-    timing: {
-      ...pauseTiming({ lesson: true, now, timing: sitting.timing }),
-      activeAt: now.toISOString(),
-      clock: { id: clockId, runId: id, sequence: 0 },
-    },
-  };
+  const { clockId, sitting } = openSitting({ now, runId: id, sitting: readWorkPlace(held.work) });
 
   const work = await db.work.update({
-    data: { place: toJson(toSavedPlace(place)) },
+    data: { place: toJson(toSavedPlace(sitting)) },
     where: { id },
   });
 
@@ -80,7 +95,22 @@ export async function readGivenLesson({
   return { answers, round: next, work: latest };
 }
 
-/** The lesson's screens as this try shows them, with nothing a private screen keeps to itself. */
+/** The lesson's screens as one try shows them, with nothing a private screen keeps to itself. */
+export function showLessonTry({
+  lesson,
+  seed,
+}: {
+  lesson: PlayableLibraryLesson;
+  seed: string;
+}): PlayableLibraryLesson {
+  return {
+    ...lesson,
+    steps: signLessonPictures(
+      showLessonSteps({ lesson: { ...lesson, visibility: "private" }, seed, steps: lesson.steps }),
+    ),
+  };
+}
+
 export function showGivenLesson({
   enrollmentId,
   lesson,
@@ -90,16 +120,8 @@ export function showGivenLesson({
   lesson: PlayableLibraryLesson;
   round: number;
 }): PlayableLibraryLesson {
-  return {
-    ...lesson,
-    steps: signLessonPictures(
-      showLessonSteps({
-        lesson: { ...lesson, visibility: "private" },
-        seed: getWorkSeed({ enrollmentId, lessonId: lesson.id, round }),
-        steps: lesson.steps,
-      }),
-    ),
-  };
+  const seed = getWorkSeed({ enrollmentId, lessonId: lesson.id, round });
+  return showLessonTry({ lesson, seed });
 }
 
 export type GivenLessonRun = Pick<
@@ -107,29 +129,52 @@ export type GivenLessonRun = Pick<
   "answers" | "optionalStepIds" | "place" | "replay" | "runId" | "startedAt"
 >;
 
-/** What the shared player needs to go on from where this try stopped. */
-export async function toGivenRun({
+/** What the shared player needs to go on from where a try stopped. */
+export async function toLessonRun({
   answers,
   lesson,
+  readsNext,
+  replay,
+  runId,
   screens,
-  work,
+  sitting: { openedAt, place },
+  startedAt,
 }: {
-  answers: readonly WorkAnswer[];
+  answers: readonly LessonAnswerRow[];
   /** With its answers, not as it's shown. */
   lesson: PlayableLibraryLesson;
+  readsNext: ReadsNext;
+  replay: boolean;
+  runId: string;
   screens: GivenScreens;
-  work: Work;
+  sitting: WorkPlace;
+  startedAt: Date;
 }): Promise<GivenLessonRun> {
-  const { openedAt, place } = readWorkPlace(work);
   const stepIds = lesson.steps.map((step) => step.id);
   const places: LessonPlace[] = place ? [place] : [];
 
   return {
-    answers: await restoreWorkAnswers({ answers, lesson }),
+    answers: await restoreWorkAnswers({ answers, lesson, readsNext }),
     optionalStepIds: [...getLatePictureStepIds({ rows: screens.rows, runStartedAt: openedAt })],
     place: mergeLessonPlaces({ places, stepIds }),
+    replay,
+    runId,
+    startedAt: startedAt.toISOString(),
+  };
+}
+
+export function toGivenRun({
+  work,
+  ...played
+}: Pick<Parameters<typeof toLessonRun>[0], "answers" | "lesson" | "screens"> & {
+  work: Work;
+}): Promise<GivenLessonRun> {
+  return toLessonRun({
+    ...played,
+    readsNext: "teacher",
     replay: work.try > 1,
     runId: work.id,
-    startedAt: work.startedAt.toISOString(),
-  };
+    sitting: readWorkPlace(work),
+    startedAt: work.startedAt,
+  });
 }

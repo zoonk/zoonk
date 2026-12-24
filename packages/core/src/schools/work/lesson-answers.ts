@@ -20,6 +20,15 @@ import { openWords } from "./own-words";
 import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
+/** An answer to one screen, wherever it's kept: with a class's work, or sealed with a teacher's own training. */
+export type LessonAnswerRow = Pick<
+  WorkAnswer,
+  "answer" | "answeredAt" | "id" | "questionKey" | "round" | "submissionId" | "verdict" | "words"
+>;
+
+/** Who reads what code can't judge. Nobody does in a lesson someone takes for themselves. */
+export type ReadsNext = "nobody" | "teacher";
+
 /** Splits what a student wrote from the rest of their answer, so only the words are sealed. */
 export function splitWords({
   answer,
@@ -73,24 +82,34 @@ export function readLessonAnswer(row: Pick<WorkAnswer, "answer" | "words">) {
   return { answer: joinWords({ given: saved.given, words: row.words }), score: saved.score };
 }
 
-/** The teacher reads it next. The lesson's own answer shows at once, so nobody waits to learn. */
+/** What code can't judge. The lesson's own answer shows at once, so nobody waits to learn. */
 export function toWaitingResult({
   answerText,
+  readsNext,
   step,
 }: {
   answerText: string | null;
+  readsNext: ReadsNext;
   step: PlayableLibraryStep | undefined;
 }): LessonStepCheckResult & { answerText: string | null } {
   const correctAnswer = step ? getStepSampleAnswer(step) : null;
   const verdict: LessonAnswerVerdict = { ...NOT_CHECKED, answerText, correctAnswer };
+  const result = toCheckResult({ savedMistake: false, verdict });
 
-  return { ...toCheckResult({ savedMistake: false, verdict }), answerText, waitsForTeacher: true };
+  return readsNext === "teacher"
+    ? { ...result, answerText, waitsForTeacher: true }
+    : { ...result, answerText: null };
 }
 
-function toRestoredWaiting(
-  row: WorkAnswer,
-  steps: readonly PlayableLibraryStep[],
-): LibraryLessonRun["answers"][number] {
+function toRestoredWaiting({
+  readsNext,
+  row,
+  steps,
+}: {
+  readsNext: ReadsNext;
+  row: LessonAnswerRow;
+  steps: readonly PlayableLibraryStep[];
+}): LibraryLessonRun["answers"][number] {
   const { answer } = readLessonAnswer(row);
   const { picked } = readSavedAnswer(row.answer);
   const answerText = answer && "text" in answer ? answer.text : picked;
@@ -101,18 +120,22 @@ function toRestoredWaiting(
     isCorrect: false,
     result: toWaitingResult({
       answerText,
+      readsNext,
       step: steps.find((step) => step.id === row.questionKey),
     }),
     stepId: row.questionKey,
   };
 }
 
-function byArrival(a: WorkAnswer, b: WorkAnswer) {
+function byArrival(a: LessonAnswerRow, b: LessonAnswerRow) {
   return a.answeredAt.getTime() - b.answeredAt.getTime();
 }
 
 /** What a second go at a practice replaces on screen: the screen's first answer, whose verdict stands. */
-function findOriginal(rows: readonly WorkAnswer[], row: WorkAnswer): WorkAnswer | null {
+function findOriginal(
+  rows: readonly LessonAnswerRow[],
+  row: LessonAnswerRow,
+): LessonAnswerRow | null {
   const original = rows.find((other) => other.questionKey === row.questionKey);
   return original && original.id !== row.id ? original : null;
 }
@@ -121,13 +144,15 @@ export function isScored({ verdict }: Pick<WorkAnswer, "verdict">): boolean {
   return verdict === "right" || verdict === "wrong";
 }
 
-/** The work's answers as the shared player reads a lesson it resumes. `lesson` holds its answers. */
+/** A try's answers as the shared player reads a lesson it resumes. `lesson` holds its answers. */
 export async function restoreWorkAnswers({
   answers,
   lesson,
+  readsNext,
 }: {
-  answers: readonly WorkAnswer[];
+  answers: readonly LessonAnswerRow[];
   lesson: PlayableLibraryLesson;
+  readsNext: ReadsNext;
 }): Promise<LibraryLessonRun["answers"]> {
   const rows = answers.toSorted(byArrival);
 
@@ -166,6 +191,6 @@ export async function restoreWorkAnswers({
     ...restored,
     ...rows
       .filter((row) => row.verdict === "waiting")
-      .map((row) => toRestoredWaiting(row, lesson.steps)),
+      .map((row) => toRestoredWaiting({ readsNext, row, steps: lesson.steps })),
   ].toSorted((a, b) => a.answeredAt.localeCompare(b.answeredAt));
 }

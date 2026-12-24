@@ -306,6 +306,17 @@ export function getWeekPath(day?: string) {
   return `/week${toQuery({ day })}` as const;
 }
 
+/** A lesson of a course for teachers. */
+export function getTrainingLessonPath({
+  courseId,
+  lessonId,
+}: {
+  courseId: string;
+  lessonId: string;
+}) {
+  return `/library/training/${courseId}/${lessonId}` as const;
+}
+
 export function getLibraryPath(find?: string) {
   return `/library${toQuery({ find })}` as const;
 }

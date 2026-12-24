@@ -26,18 +26,27 @@ function roundStudyMinutes(minutes: number): number {
   return "hours" in duration ? duration.hours * MINUTES_PER_HOUR : duration.minutes;
 }
 
-/** "~41 hr": the one way a certificate writes its study time, in its facts and on its post. */
-export function formatStudyTime({ locale, minutes }: { locale: string; minutes: number }): string {
+type StudyTime = Pick<CertificateFacts, "school"> & { locale: string; minutes: number };
+
+/**
+ * "~41 hr": the one way a certificate writes its study time, in its facts and on its post. One a school gave
+ * counted it, so it says it whole.
+ */
+export function formatStudyTime({ locale, minutes, school }: StudyTime): string {
+  if (school) {
+    return formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE });
+  }
+
   return `~${formatDuration({ locale, totalSeconds: roundStudyMinutes(minutes) * SECONDS_PER_MINUTE })}`;
 }
 
 /** The post's study stat as a big number and a small unit: "~41" and "hr", as `formatStudyTime` writes it. */
-export function getStudyTimeStat({ locale, minutes }: { locale: string; minutes: number }): {
+export function getStudyTimeStat({ locale, minutes, school }: StudyTime): {
   unit: string;
   value: string;
 } {
-  const parts = /^(?<value>~\d+)\s*(?<unit>.*)$/u.exec(
-    formatStudyTime({ locale, minutes }),
+  const parts = /^(?<value>~?\d+)\s*(?<unit>.*)$/u.exec(
+    formatStudyTime({ locale, minutes, school }),
   )?.groups;
 
   return { unit: parts?.unit ?? "", value: parts?.value ?? "" };

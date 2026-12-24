@@ -1,6 +1,5 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type WorkAnswer } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { isFixedSince } from "../../content-fixes/fixed-since";
 import { checkSaved, toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -27,14 +26,38 @@ import {
 } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { toAskedQuestion } from "./asked-question";
-import { type HeldWork, getWorkSeed, holdLessonWork } from "./hold-work";
-import { isScored, readLessonAnswer, splitWords, toWaitingResult } from "./lesson-answers";
+import {
+  type LessonAnswerRow,
+  type ReadsNext,
+  isScored,
+  readLessonAnswer,
+  splitWords,
+  toWaitingResult,
+} from "./lesson-answers";
 import { playsInSchool } from "./plays-in-school";
-import { recordAnswers } from "./record-answers";
+import { type AnswerToRecord } from "./record-answers";
 import { toJson } from "./to-json";
-import { readWorkPlace, toSavedPlace } from "./work-place";
+import { type WorkPlace } from "./work-place";
 
-type RecorderDb = Parameters<typeof recordAnswers>[0]["db"] & Parameters<typeof holdLessonWork>[0];
+/** An answer as it's kept, whose it is aside. */
+type AnswerToKeep = Omit<AnswerToRecord, "markedById" | "points" | "round" | "via" | "work"> & {
+  round: number;
+};
+
+/** One try at a lesson, held until the transaction ends: a student's work, or a teacher's own training. */
+export type LessonTry = {
+  /** Oldest first. */
+  answers: readonly LessonAnswerRow[];
+  isOpen: boolean;
+  /** False when it isn't the one that stands. */
+  keepAnswer: (answer: AnswerToKeep) => Promise<boolean>;
+  keepSitting: (sitting: WorkPlace) => Promise<void>;
+  lesson: { id: string; version: number };
+  readsNext: ReadsNext;
+  /** Names the try, so its scenes and the order of its choices stay put until it ends. */
+  seed: string;
+  sitting: WorkPlace;
+};
 
 type LessonAnswerInput = Pick<
   LessonStepCheckInput,
@@ -69,8 +92,8 @@ type LoadedScreen = NonNullable<Awaited<ReturnType<typeof loadScreen>>>;
 type AnsweredScreen = {
   answer: LessonStepAnswer;
   /** To this screen, oldest first. */
-  earlier: WorkAnswer[];
-  held: HeldWork;
+  earlier: LessonAnswerRow[];
+  held: LessonTry;
   input: LessonAnswerInput;
   receivedAt: Date;
   screen: LoadedScreen;
@@ -79,7 +102,14 @@ type AnsweredScreen = {
 };
 
 /** The same submission again: what it said the first time stands. */
-function replay({ answer, earlier, input, step, verdict }: AnsweredScreen): LessonAnswerOutcome {
+function replay({
+  answer,
+  earlier,
+  held: { readsNext },
+  input,
+  step,
+  verdict,
+}: AnsweredScreen): LessonAnswerOutcome {
   const saved = earlier.find((row) => row.submissionId === input.attemptId);
 
   if (!saved) {
@@ -93,7 +123,8 @@ function replay({ answer, earlier, input, step, verdict }: AnsweredScreen): Less
   }
 
   if (saved.verdict === "waiting") {
-    return { result: toWaitingResult({ answerText: verdict.answerText, step }), status: "checked" };
+    const { answerText } = verdict;
+    return { result: toWaitingResult({ answerText, readsNext, step }), status: "checked" };
   }
 
   return {
@@ -125,7 +156,7 @@ function isClosed({ earlier, input, receivedAt, verdict }: AnsweredScreen): bool
   );
 }
 
-function decideVerdict({ input, step, verdict }: AnsweredScreen): WorkAnswer["verdict"] {
+function decideVerdict({ input, step, verdict }: AnsweredScreen): LessonAnswerRow["verdict"] {
   if (input.retryRound !== undefined || (!verdict.checked && step.kind === "activity")) {
     return "practice";
   }
@@ -137,10 +168,10 @@ function decideVerdict({ input, step, verdict }: AnsweredScreen): WorkAnswer["ve
   return verdict.isCorrect ? "right" : "wrong";
 }
 
-async function record(
+function keep(
   { answer, earlier, held, input, receivedAt, screen, step, verdict }: AnsweredScreen,
-  { db, timeZone, verdict: decided }: Given & { verdict: WorkAnswer["verdict"] },
-) {
+  decided: LessonAnswerRow["verdict"],
+): Promise<boolean> {
   const { row } = screen;
   const { given, words } = splitWords({ answer, step });
 
@@ -152,43 +183,31 @@ async function record(
     question: "",
   };
 
-  const [recorded] = await recordAnswers({
-    answers: [
-      {
-        answer: {
-          durationMs: input.durationMs,
-          expectedDurationMs: EXPECTED_ANSWER_MS[getAnsweredKind({ answer, kind: row.kind })],
-          given,
-          picked: words ? null : verdict.answerText,
-          score: verdict.score,
-          teaches: true,
-          usedHelp: input.usedHelp ?? false,
-        },
-        answeredAt: receivedAt,
-        points: null,
-        question,
-        round: Math.max(0, ...earlier.map((other) => other.round)) + 1,
-        skillId: getAnswerSkillId({
-          lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-          stepSkillId: row.skillId,
-        }),
-        submissionId: input.attemptId,
-        verdict: decided,
-        via: "screen",
-        words,
-        work: { assignmentId: held.assignment.id, id: held.work.id, personId: held.work.personId },
-      },
-    ],
-    db,
-    timeZone,
+  return held.keepAnswer({
+    answer: {
+      durationMs: input.durationMs,
+      expectedDurationMs: EXPECTED_ANSWER_MS[getAnsweredKind({ answer, kind: row.kind })],
+      given,
+      picked: words ? null : verdict.answerText,
+      score: verdict.score,
+      teaches: true,
+      usedHelp: input.usedHelp ?? false,
+    },
+    answeredAt: receivedAt,
+    question,
+    round: Math.max(0, ...earlier.map((other) => other.round)) + 1,
+    skillId: getAnswerSkillId({
+      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
+      stepSkillId: row.skillId,
+    }),
+    submissionId: input.attemptId,
+    verdict: decided,
+    words,
   });
-
-  return recorded?.status === "recorded";
 }
 
 /** A practice's unsent work goes once it's sent, and the screen opens on what came of it. */
-async function leaveExercise({ held: { work }, step }: AnsweredScreen, { db }: Given) {
-  const sitting = readWorkPlace(work);
+async function leaveExercise({ held: { keepSitting, sitting }, step }: AnsweredScreen) {
   const { place } = sitting;
 
   if (place?.stepId !== step.id || place.view !== "exercise") {
@@ -197,15 +216,10 @@ async function leaveExercise({ held: { work }, step }: AnsweredScreen, { db }: G
 
   const { draft: _draft, ...rest } = place;
 
-  await db.work.update({
-    data: { place: toJson(toSavedPlace({ ...sitting, place: { ...rest, view: "debrief" } })) },
-    where: { id: work.id },
-  });
+  await keepSitting({ ...sitting, place: { ...rest, view: "debrief" } });
 }
 
-type Given = { db: RecorderDb; timeZone: string };
-
-type Submission = {
+export type AnswerSubmission = {
   input: LessonAnswerInput;
   /** Taken before anything could reorder two answers sent together. */
   receivedAt: Date;
@@ -214,17 +228,17 @@ type Submission = {
 
 /** The screen as this try shows it. Null for one that isn't there to answer, or not a second time. */
 function findStep({
-  held: { work },
+  held: { seed },
   input,
   saved,
   screen: { loaded, row },
-}: Submission & { held: HeldWork; saved: WorkAnswer | undefined }): PlayableLibraryStep | null {
+}: AnswerSubmission & {
+  held: LessonTry;
+  saved: LessonAnswerRow | undefined;
+}): PlayableLibraryStep | null {
   if ("outcome" in loaded) {
     return null;
   }
-
-  const { enrollmentId, try: round } = work;
-  const seed = getWorkSeed({ enrollmentId, lessonId: row.lessonId, round });
 
   const step = assignScene({
     language: row.lesson.language,
@@ -239,58 +253,59 @@ function findStep({
   return mayAnswer && playsInSchool(step) ? step : null;
 }
 
-function isCorrectedSince({ held, input, screen: { fixedAt } }: Submission & { held: HeldWork }) {
+function isCorrectedSince({
+  held,
+  input,
+  screen: { fixedAt },
+}: AnswerSubmission & { held: LessonTry }) {
   return (
     input.retryRound === undefined &&
     fixedAt !== null &&
-    isFixedSince({ fixedAt, startedAt: readWorkPlace(held.work).openedAt })
+    isFixedSince({ fixedAt, startedAt: held.sitting.openedAt })
   );
 }
 
-async function save(answered: AnsweredScreen, given: Given): Promise<LessonAnswerOutcome> {
-  const { step, verdict } = answered;
+async function save(answered: AnsweredScreen): Promise<LessonAnswerOutcome> {
+  const { held, step, verdict } = answered;
   const decided = decideVerdict(answered);
-  const isKept = !isClosed(answered) && (await record(answered, { ...given, verdict: decided }));
+  const isKept = !isClosed(answered) && (await keep(answered, decided));
 
   if (!isKept && needsPrivateCheck(step)) {
     return { status: "invalid" };
   }
 
   if (isKept && step.kind === "activity" && step.content.practice) {
-    await leaveExercise(answered, given);
+    await leaveExercise(answered);
   }
 
   return {
     result:
       decided === "waiting"
-        ? toWaitingResult({ answerText: verdict.answerText, step })
+        ? toWaitingResult({ answerText: verdict.answerText, readsNext: held.readsNext, step })
         : toCheckResult({ savedMistake: false, verdict }),
     status: "checked",
   };
 }
 
 /**
- * A student's answer to a screen of a lesson they were given. Zoonk's own graders judge it by code alone.
- * What code can't judge waits for the teacher, and a screen corrected while they looked at it costs nothing.
+ * An answer to a screen of a lesson at school. Zoonk's own graders judge it by code alone, and a screen
+ * corrected while they looked at it costs nothing.
  */
-export async function answerLesson({
-  db,
+export async function answerLessonTry({
+  held,
   input,
   receivedAt,
   screen,
-  timeZone,
-  workId,
-}: Given & Submission & { workId: string }): Promise<LessonAnswerOutcome> {
-  const held = await holdLessonWork(db, workId);
+}: AnswerSubmission & { held: LessonTry | null }): Promise<LessonAnswerOutcome> {
   const { loaded, row } = screen;
 
-  if (held?.assignment.lessonId !== row.lessonId || held.assignment.version !== row.version) {
+  if (held?.lesson.id !== row.lessonId || held.lesson.version !== row.version) {
     return { status: "notFound" };
   }
 
   const saved = held.answers.find((answer) => answer.submissionId === input.attemptId);
 
-  if (!saved && held.work.state !== "started") {
+  if (!saved && !held.isOpen) {
     return { status: "runEnded" };
   }
 
@@ -329,5 +344,5 @@ export async function answerLesson({
 
   const earlier = held.answers.filter((other) => other.questionKey === row.id);
   const answered = { answer, earlier, held, input, receivedAt, screen, step, verdict };
-  return saved ? replay(answered) : save(answered, { db, timeZone });
+  return saved ? replay(answered) : save(answered);
 }

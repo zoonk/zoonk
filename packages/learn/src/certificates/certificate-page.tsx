@@ -107,29 +107,11 @@ export function CertificateIntro({
   );
 }
 
-/** Share leads; print and download take the print picture, which stays light whatever the theme. */
-export function CertificateOwnerActions({
-  facts,
-  links,
-  owner,
-}: {
-  facts: CertificateFacts;
-  links: CertificateLinks;
-  owner: CertificateOwner;
-}) {
+function PrintAndDownload({ links }: { links: CertificateLinks }) {
   const t = useExtracted();
 
-  if (!facts.recipientName) {
-    return <CertificateNameField current={null} save={owner.saveName} />;
-  }
-
   return (
-    <CertificateSharing
-      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
-      facts={facts}
-      links={links}
-    >
-      <ShareCertificateButton className="col-span-2" variant="default" />
+    <>
       <Button onClick={() => globalThis.print()} size="lg" variant="outline">
         <PrinterIcon aria-hidden="true" data-icon="inline-start" />
         {t("Print")}
@@ -142,6 +124,41 @@ export function CertificateOwnerActions({
         <DownloadIcon aria-hidden="true" data-icon="inline-start" />
         {t("Download")}
       </a>
+    </>
+  );
+}
+
+/** One a school gave is in no account, so whoever has its link prints it: its teacher, or who counts the hours. */
+export function SchoolCertificateActions({ links }: { links: CertificateLinks }) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <PrintAndDownload links={links} />
+    </div>
+  );
+}
+
+/** Share leads; print and download take the print picture, which stays light whatever the theme. */
+export function CertificateOwnerActions({
+  facts,
+  links,
+  owner,
+}: {
+  facts: CertificateFacts;
+  links: CertificateLinks;
+  owner: CertificateOwner;
+}) {
+  if (!facts.recipientName) {
+    return <CertificateNameField current={null} save={owner.saveName} />;
+  }
+
+  return (
+    <CertificateSharing
+      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+      facts={facts}
+      links={links}
+    >
+      <ShareCertificateButton className="col-span-2" variant="default" />
+      <PrintAndDownload links={links} />
       <AddToLinkedInButton className="col-span-2" />
     </CertificateSharing>
   );

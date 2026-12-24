@@ -5,7 +5,7 @@ import { PrintArea } from "@zoonk/print/print-area";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { SheetPages } from "./print-class";
+import { SheetPages } from "./sheet-pages";
 
 /** The students' page and its answers, shown as the paper they are. */
 export function SheetView({

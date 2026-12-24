@@ -1,5 +1,4 @@
 import "server-only";
-import { type WorkAnswer } from "@zoonk/db";
 import { findScreensToFinish, tallyCompletion } from "../../lesson-player/_utils/completion-steps";
 import { type LessonRunTally } from "../../lesson-player/lesson-run";
 import {
@@ -8,9 +7,9 @@ import {
 } from "../../player/contracts/completion-duration";
 import { type GivenScreens } from "./given-lesson";
 import { holdLessonWork } from "./hold-work";
-import { isScored } from "./lesson-answers";
+import { type LessonAnswerRow, isScored } from "./lesson-answers";
 import { toJson } from "./to-json";
-import { readWorkPlace, toSavedPlace } from "./work-place";
+import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
 type WorkDb = Parameters<typeof holdLessonWork>[0];
 
@@ -32,13 +31,62 @@ function toFinished({
   answers,
   tally,
 }: {
-  answers: readonly WorkAnswer[];
+  answers: readonly LessonAnswerRow[];
   tally: LessonRunTally;
 }): FinishedLesson {
   return {
     right: tally.correctCount,
     waiting: answers.filter((answer) => answer.verdict === "waiting").length,
     wrong: tally.incorrectCount,
+  };
+}
+
+/** What one try did, once every screen that asks something was answered. Null while one still waits. */
+export function tallyLessonTry({
+  answers,
+  openedAt,
+  screens,
+  skippedWritingStepIds,
+}: {
+  answers: readonly LessonAnswerRow[];
+  openedAt: Date;
+  screens: GivenScreens;
+  skippedWritingStepIds?: string[];
+}): { finished: FinishedLesson; isComplete: boolean } | null {
+  const toFinish = findScreensToFinish({ runStartedAt: openedAt, screens, skippedWritingStepIds });
+
+  if (!toFinish) {
+    return null;
+  }
+
+  const { tally } = tallyCompletion({
+    attempts: answers
+      .filter((answer) => isScored(answer))
+      .map((answer) => ({ isCorrect: answer.verdict === "right", stepId: answer.questionKey })),
+    completedStepIds: new Set(
+      answers.filter((answer) => !isScored(answer)).map((answer) => answer.questionKey),
+    ),
+    completionSteps: { ...toFinish, hasLanguagePlan: false },
+  });
+
+  return { finished: toFinished({ answers, tally }), isComplete: tally.isComplete };
+}
+
+/** The time in it, by our clock: paused while it's out of sight, and without what nobody was there for. */
+export function stopSitting({
+  answers,
+  now,
+  sitting,
+}: {
+  answers: readonly LessonAnswerRow[];
+  now: Date;
+  sitting: WorkPlace;
+}): { seconds: number; sitting: WorkPlace } {
+  const timing = pauseTiming({ lesson: true, now, timing: sitting.timing });
+
+  return {
+    seconds: getCappedLessonDurationSeconds({ answers, timing }),
+    sitting: { ...sitting, timing },
   };
 }
 
@@ -66,45 +114,31 @@ export async function finishGivenLesson({
   }
 
   const { answers, work } = held;
-  const { timing, ...sitting } = readWorkPlace(work);
+  const sitting = readWorkPlace(work);
+  const { openedAt } = sitting;
+  const tallied = tallyLessonTry({ answers, openedAt, screens, skippedWritingStepIds });
 
-  const toFinish = findScreensToFinish({
-    runStartedAt: sitting.openedAt,
-    screens,
-    skippedWritingStepIds,
-  });
-
-  if (!toFinish) {
+  if (!tallied) {
     return { status: "incomplete" };
   }
 
-  const { tally } = tallyCompletion({
-    attempts: answers
-      .filter((answer) => isScored(answer))
-      .map((answer) => ({ isCorrect: answer.verdict === "right", stepId: answer.questionKey })),
-    completedStepIds: new Set(
-      answers.filter((answer) => !isScored(answer)).map((answer) => answer.questionKey),
-    ),
-    completionSteps: { ...toFinish, hasLanguagePlan: false },
-  });
-
-  const finished = toFinished({ answers, tally });
+  const { finished, isComplete } = tallied;
 
   if (work.state !== "started") {
     return { finished, status: "finished" };
   }
 
-  if (!tally.isComplete) {
+  if (!isComplete) {
     return { status: "incomplete" };
   }
 
-  const stopped = pauseTiming({ lesson: true, now, timing });
+  const stopped = stopSitting({ answers, now, sitting });
 
   await db.work.update({
     data: {
       finishedAt: now,
-      place: toJson(toSavedPlace({ ...sitting, timing: stopped })),
-      seconds: getCappedLessonDurationSeconds({ answers, timing: stopped }),
+      place: toJson(toSavedPlace(stopped.sitting)),
+      seconds: stopped.seconds,
       state: finished.waiting > 0 ? "handedIn" : "finished",
     },
     where: { id: workId },

@@ -35,6 +35,7 @@ import { findPlanForSkill } from "../teaching/plan-for-skill";
 import { listPlanNews } from "../teaching/plan-news";
 import { makeTest, openTestBank, swapQuestion } from "../tests/make-test";
 import { askForTestQuestion } from "../tests/write-question";
+import { openTraining, openTrainingLesson } from "../training/get-training";
 import { listTextsToGive, openGiveMenu, openToGive } from "../work/get-to-give";
 import { handInForThem, sendTestSheet, sendWorkFile } from "../work/store-work-file";
 import { checkLessonAnswer } from "../work/student-lesson";
@@ -84,6 +85,8 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openTestBank,
   openTestRoom,
   openToGive,
+  openTraining,
+  openTrainingLesson,
   openWeek,
   proveNewContact,
   proveSecondStep,

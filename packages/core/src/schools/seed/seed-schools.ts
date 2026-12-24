@@ -10,6 +10,7 @@ import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
+import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seededId } from "./seeded-ids";
 import {
@@ -592,6 +593,13 @@ export async function seedSchools(): Promise<void> {
     school: RIVERBEND,
     teacher: ["Grace", "Lin"],
   });
+
+  await seedTraining([
+    { course: "teach-fractions:en", key: RIVERBEND.key, minutes: [11], who: ["Grace", "Lin"] },
+    { course: "check-in-class:en", key: RIVERBEND.key, minutes: [9], who: ["Grace", "Lin"] },
+    { course: "teach-fractions:pt", key: IPE.key, minutes: [12, 8], who: ["Marina", "Alves"] },
+    { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
+  ]);
 
   await payByCard(RIVERBEND);
   await seedCustomers();

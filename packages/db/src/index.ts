@@ -170,6 +170,7 @@ export type {
   TeachingPlan,
   TermResult,
   TestOut,
+  TrainingLesson,
   TutorFigure,
   TutorSharedAnswer,
   UsageRecord,
@@ -232,6 +233,7 @@ export type {
   BrandDocumentWhereInput,
 } from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
+export type { CourseWhereInput } from "./generated/prisma/models/Course";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
 export type { ContactWhereInput } from "./generated/prisma/models/Contact";
 export type { SchoolMessageWhereInput } from "./generated/prisma/models/SchoolMessage";

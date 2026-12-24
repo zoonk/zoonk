@@ -275,6 +275,7 @@ model SchoolPerson {
   slotsAbout           MeetingSlot[]     @relation("slotsAbout")
   holds                RecordHold[]
   receipts             SchoolReceipt[]
+  trainingLessons      TrainingLesson[]
 
   @@unique([schoolId, id])
   @@unique([schoolId, officialNumberDigest])
@@ -1335,6 +1336,31 @@ model OwnLesson {
 
   @@index([schoolId])
   @@map("own_lessons")
+}
+
+/// A lesson someone who works at the school takes for themselves. It says how long it took and never what they
+/// answered: their answers are sealed in `place` while the lesson is open and go when it ends.
+model TrainingLesson {
+  id         String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId   String       @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  personId   String       @map("person_id") @db.Uuid
+  person     SchoolPerson @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// Plain ids. The course is the one it was opened from.
+  courseId   String       @map("course_id") @db.Uuid
+  lessonId   String       @map("lesson_id") @db.Uuid
+  version    Int
+  /// Null when nothing is open.
+  place      Json?
+  startedAt  DateTime     @default(now()) @map("started_at")
+  /// The first time. Doing it again adds no time.
+  finishedAt DateTime?    @map("finished_at")
+  seconds    Int          @default(0)
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([personId, lessonId], name: "personLesson")
+  @@index([schoolId, personId])
+  @@map("training_lessons")
 }
 
 /// One class for one or more items. A row is one version and never changes, so what a teacher printed is

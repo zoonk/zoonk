@@ -1,4 +1,3 @@
-import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
@@ -10,6 +9,7 @@ import {
   type LessonCheckOutcome,
   type LessonPlayerAdapters,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { toCompletion } from "./to-completion";
 
 export type LessonEnd = { finished: FinishedLesson; next: { id: string; title: string } | null };
 
@@ -28,29 +28,6 @@ type StartAnswer =
   | { status: "notFound" };
 
 type FinishAnswer = (LessonEnd & { status: "finished" }) | { status: "failed" | "incomplete" };
-
-/**
- * What the shared player reads at a lesson's end. A school rewards nothing, so everything Zoonk would
- * celebrate is empty and its own end screen shows what was done.
- */
-function toCompletion({ right, waiting, wrong }: FinishedLesson): LibraryLessonCompletion {
-  return {
-    brainPower: 0,
-    ceremony: null,
-    certificates: [],
-    correctCount: right,
-    energyDelta: 0,
-    finishedChapter: null,
-    incorrectCount: wrong + waiting,
-    isFirstCompletion: true,
-    onboardingMissions: null,
-    planReveal: null,
-    reached: { energy: null, level: null },
-    seconds: 0,
-    studyBlock: null,
-    totalBrainPower: 0,
-  };
-}
 
 /** The shared player on a school's own record: no guest is made, and nothing here leads to an account. */
 export function createStudentAdapters({

@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { getFullName } from "../day/shown-name";
 import { enroll } from "./enroll";
 import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
 
@@ -131,6 +132,15 @@ export const changePerson = defineSchoolChange({
     }
 
     const after = await db.schoolPerson.update({ data: row, where: { id: personId } });
+
+    // A name put right is right on the certificates of their own training too.
+    if ((await db.trainingLesson.count({ where: { personId } })) > 0) {
+      await db.certificate.updateMany({
+        data: { publicName: getFullName(after) },
+        where: { holderId: personId },
+      });
+    }
+
     return { after: toFields(after), before: toFields(before), output: {} };
   },
   target: ({ personId }) => ({ person: personId }),
