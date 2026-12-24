@@ -259,7 +259,7 @@ export async function tellReport({ rowId, schoolId, tries }: ReportWork): Promis
     const report = await readReport({ db, now, rowId });
 
     if (report && !(await findReportMessage(db, report))) {
-      const { recipients } = await listFamilies(db, [report.aboutId]);
+      const { recipients } = await listFamilies(db, [report.aboutId], { whoSee: true });
 
       await writeMessage({
         db,

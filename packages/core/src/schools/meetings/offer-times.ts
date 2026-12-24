@@ -1,7 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
 import { readClassmates } from "../messages/find-recipients";
 import { pickLanguage } from "../messages/read-message";
@@ -112,72 +112,70 @@ export const offerMeetings = defineSchoolChange({
   timeout: 20_000,
 });
 
-/** A teacher's own times from now on, and who took each. */
-export const seeMyMeetings = defineSchoolRead({
+/** A teacher's own times from now on, in every school they're in, and who took each. */
+export const listMyMeetings = defineSchoolList({
   area: "messages",
-  input: z.strictObject({ schoolId: uuidSchema() }),
-  name: "seeMyMeetings",
-  output: z.object({
-    times: z.array(
-      z.object({
-        child: z.string().nullable(),
-        childId: z.string().nullable(),
-        endsAt: z.iso.datetime(),
-        how: z.enum(MEETING_WAYS),
-        id: z.string(),
-        place: z.string().nullable(),
-        startsAt: z.iso.datetime(),
-        takenBy: z.string().nullable(),
-      }),
-    ),
-    timeZone: z.string(),
-  }),
-  run: async ({ actor, db, now, school }) => {
-    const slots = await db.meetingSlot.findMany({
+  audiences: ["staff"],
+  from: () => "everySchool",
+  input: z.strictObject({}),
+  name: "listMyMeetings",
+  output: z.array(
+    z.object({
+      child: z.string().nullable(),
+      childId: z.string().nullable(),
+      endsAt: z.iso.datetime(),
+      how: z.enum(MEETING_WAYS),
+      id: z.string(),
+      place: z.string().nullable(),
+      schoolId: z.string(),
+      startsAt: z.iso.datetime(),
+      takenBy: z.string().nullable(),
+    }),
+  ),
+  run: async ({ now, personIds, reach }) => {
+    const mine = { in: [...personIds] };
+
+    const slots = await reach.meetingSlot.findMany({
       include: { child: true },
       orderBy: { startsAt: "asc" },
-      where: { endsAt: { gt: now }, teacherId: actor.personId },
+      where: { endsAt: { gt: now }, teacherId: mine },
     });
 
-    const adults = await db.schoolPerson.findMany({
-      where: { id: { in: slots.flatMap(({ takenById }) => takenById ?? []) } },
+    // Whoever took one answered this teacher's own message.
+    const copies = await reach.messageDelivery.findMany({
+      include: { person: true },
+      where: {
+        message: { senderId: mine },
+        personId: { in: slots.flatMap(({ takenById }) => takenById ?? []) },
+      },
     });
 
-    const nameOf = new Map(adults.map((adult) => [adult.id, getFullName(adult)]));
+    const nameOf = new Map(copies.map(({ person }) => [person.id, getFullName(person)]));
 
-    return {
-      times: slots.map(({ child, endsAt, how, id, place, startsAt, takenById }) => ({
+    return slots.map(
+      ({ child, childId, endsAt, how, id, place, schoolId, startsAt, takenById }) => ({
         child: child && getFullName(child),
-        childId: child?.id ?? null,
+        childId,
         endsAt: endsAt.toISOString(),
         how: z.enum(MEETING_WAYS).parse(how),
         id,
         place,
+        schoolId,
         startsAt: startsAt.toISOString(),
         takenBy: nameOf.get(takenById ?? "") ?? null,
-      })),
-      timeZone: school.timeZone,
-    };
+      }),
+    );
   },
-  target: ({ schoolId }) => ({ school: schoolId }),
 });
 
 /** Takes back a time. A family that had it hears so, and picks another from the same message. */
 export const cancelMeeting = defineSchoolChange({
   area: "messages",
-  input: z.strictObject({ schoolId: uuidSchema(), slotId: uuidSchema() }),
+  input: z.strictObject({ slotId: uuidSchema() }),
   name: "cancelMeeting",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { slotId }) => {
-    const slot = await db.meetingSlot.findFirst({
-      where: { id: slotId, teacherId: actor.personId },
-    });
-
-    if (!slot) {
-      return refuse("notFound");
-    }
-
-    await db.meetingSlot.delete({ where: { id: slotId } });
+    const slot = await db.meetingSlot.delete({ where: { id: slotId } });
 
     if (slot.takenById && slot.childId) {
       const me = await db.schoolPerson.findUniqueOrThrow({
@@ -208,5 +206,5 @@ export const cancelMeeting = defineSchoolChange({
       output: {},
     };
   },
-  target: ({ schoolId }) => ({ school: schoolId }),
+  target: ({ slotId }) => ({ slot: slotId }),
 });

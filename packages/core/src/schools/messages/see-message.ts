@@ -9,7 +9,7 @@ import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { readName } from "../places/read-name";
 import { getFamilyWords } from "./family-words/family-words";
-import { readAnswer, readAsks } from "./message-asks";
+import { readAnswer, readAsks, showsMarks } from "./message-asks";
 import { pickLanguage, readMessageFor } from "./read-message";
 
 const seenMessageSchema = z.object({
@@ -101,7 +101,7 @@ export const seeMessage = defineSchoolRead({
     const allowed = await db.guardian.findMany({
       select: { childId: true },
       where: {
-        OR: [{ maySee: true }, { getsMessages: true }],
+        OR: [{ maySee: true }, ...(showsMarks(message.asks) ? [] : [{ getsMessages: true }])],
         adultId: actor.personId,
         childId: { in: childIds },
       },

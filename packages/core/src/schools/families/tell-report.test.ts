@@ -5,11 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, writeColumns } from "../_test-utils/term-marks";
+import { askByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { closeTerm, shareTerm, takeBackTerm } from "../marks/close-term";
 import { saveComment } from "../marks/reports";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
+import { seeMessage } from "../messages/see-message";
+import { readDeliveryLink } from "../sessions/delivery-link";
 import { toJson } from "../work/to-json";
 import { seeReportWords } from "./see-report";
 
@@ -83,7 +86,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
       .mockImplementation(async (asked: Parameters<typeof translateSchoolMessage>[0]) => ({
         data: {
           options: asked.options.map((words) => `[${asked.to}] ${words}`),
-          words: `[${asked.to}] ${asked.words}`,
+          words: asked.words && `[${asked.to}] ${asked.words}`,
         },
       }));
 
@@ -97,6 +100,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
           relation: "mother",
         },
         {
+          // The school tells him about absences, and he may not see how she's doing.
           children: [{ maySee: false, name: AVA }],
           email: "father@example.com",
           name: ["Frank", "Moss"],
@@ -111,6 +115,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
       const settings = toJson({ aiTools: { comments: true } });
       await db.school.update({ data: { settings }, where: { id: school.schoolId } });
       await db.contact.updateMany({ data: { language: "es" } });
+      await db.guardian.updateMany({ data: { getsMessages: true } });
     });
   });
 
@@ -140,6 +145,27 @@ describe("a child's report", { timeout: 60_000 }, () => {
 
     expect(sentToModels).not.toContain("Ava");
     expect(ai.think).toHaveBeenCalledOnce();
+
+    // The link she got shows nothing the moment she may no longer see her, though she still gets notices.
+    const [sent] = mail.sent;
+    const link = sent?.url.slice(sent.url.indexOf("#") + 1) ?? "";
+    const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+    const open = () => askByLink(link, seeMessage, { deliveryId });
+    const letSee = (maySee: boolean) =>
+      school.within((db) =>
+        db.guardian.updateMany({
+          data: { maySee },
+          where: { adultId: school.personId(["Maya", "Moss"]) },
+        }),
+      );
+
+    await expect(open()).resolves.toMatchObject({ data: { lines: { length: 2 } } });
+
+    await letSee(false);
+
+    await expect(open()).resolves.toMatchObject({ status: "notFound" });
+
+    await letSee(true);
 
     await expect(readWords()).resolves.toMatchObject([
       {

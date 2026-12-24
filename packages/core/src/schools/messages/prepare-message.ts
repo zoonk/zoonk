@@ -101,7 +101,8 @@ export async function translateMessage({
     throw new Error("The translation lost a name or an answer");
   }
 
-  const text: MessageText = { options: translatedOptions, words: translated };
+  // A report may have nothing but its comments, and nothing stays nothing in any language.
+  const text: MessageText = { options: translatedOptions, words: message.words && translated };
 
   await workInSchool(schoolId, async ({ db }) => {
     await db.$executeRaw`

@@ -86,7 +86,9 @@ export function reaches({
       message !== null &&
       (message.recipientId === grant.personId || message.senderId === grant.personId) &&
       (grant.onlyDeliveryId === null || grant.onlyDeliveryId === target.id) &&
-      message.childIds.some((id) => grant.childIds.includes(id))
+      message.childIds.some((id) =>
+        (message.showsMarks ? grant.seenIds : grant.childIds).includes(id),
+      )
     );
   }
 
@@ -101,6 +103,10 @@ export function reaches({
     return target.personId === null
       ? isForOne({ enrollments: grant.enrollments, target })
       : isAbout(own);
+  }
+
+  if (target.ownerId !== null) {
+    return target.ownerId === grant.personId;
   }
 
   const { reach } = grant;

@@ -19,7 +19,7 @@ import { openChannels } from "./channels/open-channels";
 import { toReference } from "./delivery-reference";
 import { type DeliveryTry, readTries } from "./delivery-tries";
 import { getFamilyWords, joinNames } from "./family-words/family-words";
-import { readAsks } from "./message-asks";
+import { readAsks, showsMarks } from "./message-asks";
 import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "./plan-delivery";
 import { afterQuietHours } from "./quiet-hours";
 import { pickLanguage, readChildNames, readMessageFor } from "./read-message";
@@ -56,7 +56,12 @@ async function holdDelivery(db: SchoolsDb, id: string): Promise<DeliveryRow | nu
 async function listTheirChildren(db: SchoolsDb, delivery: DeliveryRow): Promise<string[]> {
   const guardians = await db.guardian.findMany({
     select: { childId: true },
-    where: { adultId: delivery.personId, childId: { in: delivery.childIds }, getsMessages: true },
+    where: {
+      adultId: delivery.personId,
+      childId: { in: delivery.childIds },
+      getsMessages: true,
+      ...(showsMarks(delivery.message.asks) && { maySee: true }),
+    },
   });
 
   return guardians.map(({ childId }) => childId);

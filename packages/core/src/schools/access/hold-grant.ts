@@ -33,7 +33,8 @@ export async function holdGrant({
   if (grant.audience === "recipient") {
     const guardians = await db.$queryRaw<unknown[]>`
       SELECT id FROM guardians WHERE adult_id = ${grant.personId}::uuid
-        AND child_id = ANY (${target.message?.childIds ?? []}::uuid[]) AND (may_see OR gets_messages)
+        AND child_id = ANY (${target.message?.childIds ?? []}::uuid[]) 
+        AND (may_see OR (gets_messages AND NOT ${target.message?.showsMarks ?? true}::boolean))
       ORDER BY id FOR NO KEY UPDATE`;
 
     return guardians.length > 0;

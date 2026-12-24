@@ -35,6 +35,11 @@ export function readAsks(stored: unknown): MessageAsks | null {
   return messageAsksSchema.nullable().parse(stored ?? null);
 }
 
+/** Whether it says how a child is doing, which is only for an adult who may see them. */
+export function showsMarks(stored: unknown): boolean {
+  return readAsks(stored)?.kind === "report";
+}
+
 /** `MessageDelivery.answer`. A choice is its place in the options, so it's the same in every language. */
 export const messageAnswerSchema = z.object({
   /** `sick`, `later` or `unknown`, `yes` or `no`, `signed`, `file`, or an option's place. */

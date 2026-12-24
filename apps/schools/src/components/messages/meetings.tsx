@@ -26,7 +26,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useId, useState } from "react";
 
 type Seen = Extract<Awaited<ReturnType<typeof getMyMeetings>>, { status: "ready" }>["data"];
-type Way = Seen["times"][number]["how"];
+type Way = Seen[number]["how"];
 
 const LENGTHS = [10, 15, 20, 30] as const;
 const WAYS = ["inPerson", "phone", "video"] as const satisfies Way[];
@@ -176,13 +176,13 @@ function OfferTimes({
 /** A teacher's talks with families: who comes when, and the times still free. */
 export function Meetings({
   classes,
-  schoolId,
-  seen: { times, timeZone },
+  times,
+  timeZone,
   tomorrow,
 }: {
   classes: readonly { id: string; name: string }[];
-  schoolId: string;
-  seen: Seen;
+  times: Seen;
+  timeZone: string;
   tomorrow: string;
 }) {
   const t = useExtracted();
@@ -234,7 +234,7 @@ export function Meetings({
                 <Button
                   aria-label={t("Take this time out")}
                   disabled={pending}
-                  onClick={() => change(() => cancelMeetingAction({ schoolId, slotId: id }))}
+                  onClick={() => change(() => cancelMeetingAction({ slotId: id }))}
                   size="icon-lg"
                   variant="ghost"
                 >

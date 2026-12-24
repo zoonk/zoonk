@@ -1,4 +1,5 @@
 import "server-only";
+import { DbNull } from "@zoonk/db";
 import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
@@ -130,6 +131,11 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
+/** Everything but a report. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
+const WITHOUT_MARKS = {
+  OR: [{ asks: { equals: DbNull } }, { NOT: { asks: { equals: "report", path: ["kind"] } } }],
+};
+
 /**
  * What a person got or wrote about a child they may hear about. For the staff, what the school itself said
  * about their students, and what they and a family wrote each other. Never another adult's or a colleague's.
@@ -146,9 +152,16 @@ function byMessage(scope: Scope): Where[] {
     { AND: [bySchool, isOwn] },
     ...rest.map((where) => ({ AND: [{ message: { about: where } }, isOwn] })),
     { message: { aboutId: null, senderId: own } },
-    ...scope.recipients.map(({ childIds, onlyDeliveryId, personId }) => ({
-      OR: [{ personId }, { message: { senderId: personId } }],
-      childIds: { hasSome: childIds },
+    ...scope.recipients.map(({ childIds, onlyDeliveryId, personId, seenIds }) => ({
+      AND: [
+        { OR: [{ personId }, { message: { senderId: personId } }] },
+        {
+          OR: [
+            { childIds: { hasSome: seenIds } },
+            { childIds: { hasSome: childIds }, message: WITHOUT_MARKS },
+          ],
+        },
+      ],
       ...(onlyDeliveryId && { id: onlyDeliveryId }),
     })),
   ];

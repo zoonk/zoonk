@@ -41,6 +41,8 @@ type NewMessage = {
 export async function listFamilies(
   db: SchoolsDb,
   children: readonly string[],
+  /** For marks, only the adults who may also see the child. */
+  { whoSee = false }: { whoSee?: boolean } = {},
 ): Promise<{ heard: ReadonlySet<string>; recipients: Recipient[] }> {
   const ids = [...children];
   const joined = await db.schoolPerson.findMany({ where: { mergedIntoId: { in: ids } } });
@@ -48,7 +50,11 @@ export async function listFamilies(
 
   const guardians = await db.guardian.findMany({
     orderBy: { createdAt: "asc" },
-    where: { childId: { in: [...ids, ...nowIs.keys()] }, getsMessages: true },
+    where: {
+      childId: { in: [...ids, ...nowIs.keys()] },
+      getsMessages: true,
+      ...(whoSee && { maySee: true }),
+    },
   });
 
   return {

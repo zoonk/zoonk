@@ -1,6 +1,6 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
-import { seeMyMeetings } from "../meetings/offer-times";
+import { listMyMeetings } from "../meetings/offer-times";
 import { seeRecipients } from "./find-recipients";
 import { listTalks } from "./list-talks";
 import { seeQuietHours } from "./quiet-hours-settings";
@@ -27,9 +27,9 @@ export async function getRecipients({ classId }: { classId: string }) {
   return askSchool(seeRecipients, { classId });
 }
 
-export async function getMyMeetings({ schoolId }: { schoolId: string }) {
+export async function getMyMeetings() {
   "use cache: private";
-  return askSchool(seeMyMeetings, { schoolId });
+  return askSchool(listMyMeetings, {});
 }
 
 export async function getQuietHours({ schoolId }: { schoolId: string }) {

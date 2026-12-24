@@ -4,10 +4,10 @@ import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getMyMeetings } from "@zoonk/core/schools/messages/get-messages";
+import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { connection } from "next/server";
@@ -22,28 +22,29 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function MyMeetings({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
-  const [{ school }, current] = await Promise.all([searchParams, getCurrentSchool()]);
-  const schoolId = isUuid(school) ? school : current?.school.id;
+  const [{ school: asked }, mine] = await Promise.all([searchParams, getMySchools()]);
+  const current = await getCurrentSchool();
+  const school = mine?.schools.find(({ id }) => id === asked) ?? current?.school;
 
-  if (!schoolId) {
+  if (!school) {
     return <SignInGate next="/messages" />;
   }
 
   const [answer, classes] = await Promise.all([
-    getMyMeetings({ schoolId }),
-    getClasses({ schoolId }),
+    getMyMeetings(),
+    getClasses({ schoolId: school.id }),
   ]);
 
-  const seen = readyOrMissing(answer);
-  const today = getIsoDay({ now: new Date(), timeZone: seen.timeZone });
+  const { id: schoolId, timeZone } = school;
+  const today = getIsoDay({ now: new Date(), timeZone });
 
   return (
     <Meetings
       classes={
         classes.status === "ready" ? classes.data.classes.map(({ id, name }) => ({ id, name })) : []
       }
-      schoolId={schoolId}
-      seen={seen}
+      times={readyOrMissing(answer).filter((time) => time.schoolId === schoolId)}
+      timeZone={timeZone}
       tomorrow={addIsoDays({ day: today, days: 1 })}
     />
   );

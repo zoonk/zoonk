@@ -223,6 +223,7 @@ function toPersonTarget({
     forEnrollmentIds: [],
     id: personId,
     message: null,
+    ownerId: null,
     personId,
     schoolId,
   };

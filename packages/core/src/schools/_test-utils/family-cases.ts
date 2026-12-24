@@ -83,14 +83,12 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["coordinator", "office", "principal"],
     input: ({ personId }) => ({ absenceId: randomUUID(), personId }),
   },
-  cancelMeeting: {
-    can: SCHOOL_WIDE,
-    canElsewhere: SCHOOL_WIDE,
-    input: ({ schoolId }) => ({ schoolId, slotId: randomUUID() }),
-  },
+  // Nobody in the world offered a time, so there's none to take back. `meetings.test.ts` has them.
+  cancelMeeting: { can: [], canElsewhere: [], input: () => ({ slotId: randomUUID() }) },
   chooseLanguage: { ...onOwnChild, input: ({ personId }) => ({ language: "en", personId }) },
   listChildren: ofFamily,
   listMeetingsTogether: { ...ofFamily, can: [], canElsewhere: [] },
+  listMyMeetings: { can: [], canElsewhere: [], input: () => ({}) },
   listQuestions: { ...ofFamily, can: [], canElsewhere: [] },
   // Through a link, the list holds that one message.
   listTalks: { ...ofFamily, can: RECIPIENT, canElsewhere: RECIPIENT },
@@ -142,11 +140,6 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeMeetingTimes: onOwnCopy,
   seeMessage: onOwnCopy,
-  seeMyMeetings: {
-    can: SCHOOL_WIDE,
-    canElsewhere: SCHOOL_WIDE,
-    input: ({ schoolId }) => ({ schoolId }),
-  },
   seeReportWords: { ...onOwnChild },
   seeRecipients: {
     can: WRITES_TO_FAMILIES,

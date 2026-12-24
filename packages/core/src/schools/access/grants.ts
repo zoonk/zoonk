@@ -20,6 +20,8 @@ export type Grant = { personId: string; schoolId: string } &
     | {
         audience: "recipient";
         childIds: string[];
+        /** Of those, the ones they may also see, which a message with marks in it asks for. */
+        seenIds: string[];
         /** The one a link opened. Null opens them all. */
         onlyDeliveryId: string | null;
       }
@@ -189,13 +191,18 @@ function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller)
         : [],
   );
 
-  const recipients = caller.places.map(({ deliveryId = null, personId, schoolId }): Grant => ({
-    audience: "recipient",
-    childIds: guardians.filter(({ adultId }) => adultId === personId).map(({ childId }) => childId),
-    onlyDeliveryId: deliveryId,
-    personId,
-    schoolId,
-  }));
+  const recipients = caller.places.map(({ deliveryId = null, personId, schoolId }): Grant => {
+    const own = guardians.filter(({ adultId }) => adultId === personId);
+
+    return {
+      audience: "recipient",
+      childIds: own.map(({ childId }) => childId),
+      onlyDeliveryId: deliveryId,
+      personId,
+      schoolId,
+      seenIds: own.flatMap(({ childId, maySee }) => (maySee ? [childId] : [])),
+    };
+  });
 
   return [...children, ...recipients];
 }
