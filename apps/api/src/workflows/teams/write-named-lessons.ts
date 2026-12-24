@@ -3,13 +3,12 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { holdNamedLessonsStep } from "./steps/writing-steps";
 import { writeLessons } from "./write-lessons";
 
-/** A company raises its limit, or a new month opens a bill with room. */
+/** Room comes when a company raises its limit, or a new month opens a bill. */
 export const ROOM_WAIT = "6h";
 export const MAX_ROOM_WAITS = 140;
 
 type Named = Parameters<typeof holdNamedLessonsStep>[0];
 
-/** Its lessons, each once there's room for it on whoever's bill it's on. */
 export async function writeNamedLessons({
   beside,
   courseId,

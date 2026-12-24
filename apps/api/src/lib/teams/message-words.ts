@@ -17,7 +17,6 @@ function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
 }
 
-/** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
   answer: writeAnswer,
 

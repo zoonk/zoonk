@@ -19,10 +19,6 @@ const MAX_READING_POLLS = 150;
 
 type PointsInput = { analytics?: ContentAnalytics; course: PointCourse };
 
-/**
- * Finds every rule in the documents picked for a course, before anything is written from them. Null documents, no
- * rules: a course from a sentence alone has nothing to leave out.
- */
 export async function readCoursePoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
   const run = { analytics, course, workflowRunId };
@@ -41,13 +37,11 @@ export async function readCoursePoints({ analytics, course }: PointsInput): Prom
   await savePointsStep({ course, found: found.flat(), isWhole, unchanged });
 }
 
-/** What the documents leave open, asked once the rules are known. */
 export async function askAboutPoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
   await askQuestionsStep({ analytics, course, workflowRunId });
 }
 
-/** Reads the course backwards: which lesson teaches each rule, or that none does. */
 export async function placeCoursePoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
   const lots = await listPointsToPlaceStep(course);

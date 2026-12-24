@@ -48,7 +48,6 @@ async function connected() {
   return { site, slug: site.organization.slug, token };
 }
 
-/** The page's owner opens a company for their team too, with no plan yet, and uses our command line. */
 async function openedTeam() {
   const { site, slug } = await connected();
   const address = `team-${randomUUID()}`;

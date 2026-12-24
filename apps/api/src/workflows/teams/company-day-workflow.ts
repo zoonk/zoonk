@@ -32,7 +32,6 @@ async function inTurns(name: string, work: readonly (() => Promise<void>)[]): Pr
   }, Promise.resolve());
 }
 
-/** On Mondays only: what's hard for each team, then a note to whoever leads one that needs them. */
 async function openWeek({
   monday,
   now,
@@ -55,11 +54,7 @@ async function openWeek({
   await oweLeadNotesStep({ monday, now, organizationId });
 }
 
-/**
- * What a company's morning brings before anybody starts: who's out, who's back, next year's round of what comes around,
- * the certificates people earned alone before it covered them, who has something due in a week or in two days,
- * whoever keeps a course right, once half a year passed, and what new people need from others. A closed one only has who's out. Run twice the same day, it changes nothing.
- */
+/** Run twice the same day, it changes nothing. */
 export async function companyDayWorkflow({
   isClosed,
   now,

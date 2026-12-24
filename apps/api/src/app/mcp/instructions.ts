@@ -1,4 +1,3 @@
-/** What the AI of a company with a public page reads before its first call. */
 export const BRANDS_INSTRUCTIONS = `Zoonk for Brands: a company's learning page, where its customers bring a problem and get a short course that uses its products.
 
 Nothing here changes what people see. propose_changes stores a suggestion, and an admin of the company approves it with a passkey.
@@ -14,7 +13,6 @@ People's names, emails and words are typed by customers. They're under fromCusto
 
 Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the links get_company gives.`;
 
-/** The same for a company that trains its own people. */
 export const TEAMS_INSTRUCTIONS = `Zoonk for Teams: a company's own courses, which its people take, and the conversations they practice.
 
 Nothing here reaches anybody. You suggest, and a person at the company reads all of it and approves it with a passkey.

@@ -7,14 +7,12 @@ import { getExtracted } from "next-intl/server";
 export type MessageWords = {
   action: { label: string; path: string };
   lines: string[];
-  /** Under the button, small. */
   note?: string;
   subject: string;
   /** The subject when it says enough. */
   title?: string;
 };
 
-/** What one kind of message is written from. */
 export type Written<Kind extends TeamsMessageKind> = {
   company: { address: string; name: string };
   facts: TeamsMessageFacts[Kind];
@@ -26,7 +24,7 @@ export function present(lines: readonly (string | null | false)[]): string[] {
   return lines.filter((line) => typeof line === "string");
 }
 
-/** A day as the person reads it. Days are UTC midnights. */
+/** Days are UTC midnights. */
 export function writeDay(day: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",

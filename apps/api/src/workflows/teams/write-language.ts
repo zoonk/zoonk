@@ -11,10 +11,7 @@ import {
 import { findPointCourseStep } from "./steps/point-steps";
 import { writeNamedLessons } from "./write-named-lessons";
 
-/**
- * Says a course in one more language, or writes again only the lessons its first language changed since. People
- * keep what they have until all of it is written and says every rule.
- */
+/** People keep what they have until all of it is written and says every rule. */
 export async function writeLanguage(
   job: Extract<TeamsJob, { job: "writeLanguage" }>,
 ): Promise<void> {

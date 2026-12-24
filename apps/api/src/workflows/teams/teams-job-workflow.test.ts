@@ -46,7 +46,6 @@ function everyRunEnds(status: "completed" | "failed"): void {
   } as unknown as ReturnType<typeof getRun>);
 }
 
-/** A course whose naming the company, or whoever else pays, has already set aside. */
 async function askedCourse(kind: "company" | "free") {
   const { organizationId } = await payingTeam();
   const course = await makeCourse({ contentStatus: "pending", organizationId });
@@ -86,7 +85,6 @@ async function askedCourse(kind: "company" | "free") {
   };
 }
 
-/** A course of two lessons somebody said yes to, and one in Spanish that has none yet. */
 async function askedLanguage() {
   const { organizationId } = await payingTeam();
 
@@ -129,7 +127,6 @@ async function askedLanguage() {
   };
 }
 
-/** A company's press on a course of ours, up to the job it leaves to do. */
 async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: string[] }) {
   const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
 
@@ -241,7 +238,6 @@ describe(teamsJobWorkflow, () => {
       expect.any(Date),
     ]);
 
-    // What the one that wrote it cost is on its company's bill, and the other has nothing on theirs.
     expect(
       holds.map(({ settledMicros }) => settledMicros ?? 0).toSorted((a, b) => a - b),
     ).toStrictEqual([0, 700]);
@@ -306,7 +302,6 @@ describe(teamsJobWorkflow, () => {
     );
 
     expect(listWritings().every(({ payer }) => payer.holdId !== null)).toBe(true);
-    // No rule to look for, so no model is asked about any.
     expect(placeDocumentPoints).not.toHaveBeenCalled();
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
@@ -328,7 +323,7 @@ describe(teamsJobWorkflow, () => {
       return hook.token;
     });
 
-    // The same token is one run, whoever asks again. Two are two, and each sees what changed before its turn.
+    // The same token is one run, whoever asks again.
     expect(new Set(tokens).size).toBe(5);
     expect(getTeamsJobTurn({ ...giving, isRedated: true })).toBe(getTeamsJobTurn(giving));
   });

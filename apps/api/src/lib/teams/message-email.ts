@@ -22,7 +22,6 @@ function getInitials(name: string): string {
 }
 
 const HEX_CHANNELS = /^#(?<red>[\da-f]{2})(?<green>[\da-f]{2})(?<blue>[\da-f]{2})$/iu;
-/** How bright each channel looks, and from where dark letters read better. */
 const BRIGHTNESS = { blue: 0.114, green: 0.587, red: 0.299 } as const;
 const BRIGHT = 150;
 const HEX = 16;
@@ -31,7 +30,6 @@ function read(channel: string): number {
   return Number.parseInt(channel, HEX);
 }
 
-/** White or dark letters, whichever reads on the company's own color. */
 function inkOn(color: string): string {
   const { blue = "0", green = "0", red = "0" } = HEX_CHANNELS.exec(color)?.groups ?? {};
 
@@ -69,7 +67,6 @@ function render({
   return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table><h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px">${escapeHtml(title)}</h1>${paragraphs}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
 }
 
-/** Its kind's own writer, which takes that kind's own facts. */
 function writeMessage<Kind extends TeamsMessageKind>(
   kind: Kind,
   message: Written<Kind>,
@@ -77,10 +74,7 @@ function writeMessage<Kind extends TeamsMessageKind>(
   return MESSAGE_WRITERS[kind](message);
 }
 
-/**
- * In the company's name and look. `refused`: nobody got it. An unknown answer may already be in an inbox, so it
- * counts as sent.
- */
+/** `refused`: nobody got it. An unknown answer may already be in an inbox, so it counts as sent. */
 export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "sent"> {
   const written = await writeMessage(message.kind, message);
   const words = message.words ? { ...written, lines: [message.words] } : written;

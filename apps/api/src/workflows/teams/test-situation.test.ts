@@ -17,7 +17,6 @@ vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLi
 
 const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday, free." };
 
-/** A trainee's line says who they are, and these are the marks each one's lines get. */
 function fakeModels({ lazyWins }: { lazyWins: boolean }) {
   const good = [{ asked: true }, { fits: true, offered: true }, { promised: true }];
 
@@ -45,7 +44,6 @@ function fakeModels({ lazyWins }: { lazyWins: boolean }) {
 
 const inUse = { ...page, title: "As people have it" };
 
-/** The page is new, or it's what somebody made of one that people already have. */
 async function askTest({ isEdit = false }: { isEdit?: boolean } = {}) {
   const { db, organizationId } = await payingTeam();
 

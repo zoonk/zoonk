@@ -13,7 +13,6 @@ export async function readLawPageStep(url: string): Promise<void> {
   await saveLawPage({ now: new Date(), url, words: await readLawPage(url) });
 }
 
-/** Our own courses on what laws ask: an outline for a new card, and those whose lessons are all written open. */
 export async function keepLawTrainingsStep(): Promise<void> {
   "use step";
 

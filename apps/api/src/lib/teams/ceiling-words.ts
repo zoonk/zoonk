@@ -3,7 +3,6 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written } from "./message-parts";
 
-/** What whoever runs a company reads when its AI is close to stopping until its first bill is paid, or stopped. */
 export async function writeCeiling({
   company,
   facts: { ceilingCents, currency, state, until, usedCents },
