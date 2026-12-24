@@ -1,5 +1,5 @@
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
-import { type ShapeName } from "@zoonk/core/schools/access/shaped";
+import { type Shapes } from "@zoonk/core/schools/access/shaped";
 import { z } from "zod";
 import {
   questionEntrySchema,
@@ -65,8 +65,24 @@ const testAnswerSchema = z.union([
   z.object({ text: z.string() }),
 ]);
 
+type Keys<Value> = Value extends unknown ? keyof Value : never;
+type LeftOut<Sent, Described> = Exclude<Keys<Sent>, Keys<Described>>;
+
+type Whole<All extends Record<keyof Shapes, z.ZodType>> = {
+  [Name in keyof Shapes]: [LeftOut<Shapes[Name], z.output<All[Name]>>] extends [never]
+    ? unknown
+    : { leavesOut: LeftOut<Shapes[Name], z.output<All[Name]>> };
+};
+
+/** An app refuses a whole answer for one key its contract doesn't have, so leaving one out doesn't compile. */
+function describeShapes<All extends Record<keyof Shapes, z.ZodType>>(
+  shapes: All & Whole<All>,
+): Record<keyof Shapes, z.ZodType> {
+  return shapes;
+}
+
 /** The whole shape of what core passes on as it is, by the name it gives it. */
-export const SCHOOL_SHAPES: Record<ShapeName, z.ZodType> = {
+export const SCHOOL_SHAPES = describeShapes({
   GivenLessonRun: libraryLessonRunSchema.pick({
     answers: true,
     optionalStepIds: true,
@@ -92,5 +108,6 @@ export const SCHOOL_SHAPES: Record<ShapeName, z.ZodType> = {
     own: testAnswerSchema
       .nullable()
       .meta({ description: "What they said so far. Never whether it was right" }),
+    saidAt: z.string().nullable().meta({ description: "When they said it, by the server's clock" }),
   }),
-};
+});

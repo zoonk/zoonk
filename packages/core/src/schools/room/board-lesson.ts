@@ -65,7 +65,7 @@ export async function readClassForLesson({
 const boardLessonSchema = z.object({
   classId: z.string(),
   className: z.string(),
-  lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
+  lesson: shaped("PlayableLesson"),
   version: z.int(),
 });
 

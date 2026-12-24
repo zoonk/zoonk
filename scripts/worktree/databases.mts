@@ -83,7 +83,16 @@ function readWrittenLibrary({ url }: { url: URL }): Promise<string> {
  */
 function analyzeDatabase({ url }: { url: URL }): Promise<string> {
   return run({
-    args: ["-X", "-w", "-v", "ON_ERROR_STOP=1", "-d", databaseName({ url }), "-c", "ANALYZE"],
+    args: [
+      "-X",
+      "-w",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-d",
+      databaseName({ url }),
+      "-c",
+      "ANALYZE (SKIP_LOCKED)",
+    ],
     command: "psql",
     env: postgresEnvironment(url),
   });

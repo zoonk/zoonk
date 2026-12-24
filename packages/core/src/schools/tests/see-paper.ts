@@ -21,7 +21,7 @@ const paperSchema = z.object({
   number: z.int(),
   place: z.string(),
   /** The whole questions, by version. */
-  printed: z.record(z.string(), z.array(shaped<PrintedQuestion>("ShownQuestion"))),
+  printed: z.record(z.string(), z.array(shaped("ShownQuestion"))),
   school: z.object({ crestUrl: z.string().nullable(), name: z.string() }),
   sheets: z.array(sheetSchema),
   students: z.array(z.object({ enrollmentId: z.string(), name: shownNameSchema })),
