@@ -4,7 +4,8 @@ import { type GuideTurn } from "@zoonk/core/library/activities/guide/guide-contr
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { practiceStep } from "../_test-utils/practice-steps";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
+import { stepResult } from "../lesson/_test-utils/lesson-steps";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -83,6 +84,59 @@ describe("a practice left half way", () => {
     );
   });
 
+  it("keeps the right answer in sight on a wide screen, beside the one struck out", async () => {
+    renderLessonPlayer({ lesson: buildLesson([practiceStep("plants")]) });
+
+    await button(/^Continue/u).click();
+    await button("Water it").click();
+    await button("Wait").click();
+
+    await expect.element(button("Wait")).toBeVisible();
+    await expect.element(button("Water it")).toBeVisible();
+  });
+
+  it("isn't gone back to once it's finished, when the lesson opens again", async () => {
+    const plants = practiceStep("plants");
+    const lesson = buildLesson([plants, teachingStep("check")]);
+
+    const answer = {
+      answer: {
+        kind: "turns" as const,
+        turns: [{ id: "case:basil", presses: ["wait", "water"], shown: false }],
+      },
+      kind: "activity" as const,
+    };
+
+    const resume = [
+      {
+        answer,
+        answeredAt: "2026-10-05T10:01:00.000Z",
+        isCorrect: false,
+        result: stepResult(false),
+        stepId: plants.id,
+      },
+    ];
+
+    const place = {
+      atMap: false,
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 0,
+      samples: [],
+      stepId: plants.id,
+      view: "debrief" as const,
+    };
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume });
+
+    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
+  });
+
   it("opens on its story from an app that left it on the screen before a practice", async () => {
     const plants = practiceStep("plants");
 
@@ -155,7 +209,16 @@ function drawnLines({ scene: { length } }: GuideTurn) {
     return found;
   });
 
-  return [...lines, `ends at ${Math.round(scene.getBoundingClientRect().bottom + scrolled)}`];
+  // On a wide screen the answers sit under the drawing; on a phone they're in the bar.
+  const answers = shown('[data-slot="interactive-step-layout"] [data-slot="guide-answer"]');
+
+  return [
+    ...lines,
+    `ends at ${Math.round(scene.getBoundingClientRect().bottom + scrolled)}`,
+    ...answers.map(
+      (item) => `answers at ${Math.round(item.getBoundingClientRect().top + scrolled)}`,
+    ),
+  ];
 }
 
 function pressPart(turn: GuideTurn, id: string) {
@@ -210,10 +273,14 @@ describe("what a turn draws, when it's answered", () => {
     await commands.emulateMedia({ reducedMotion: "no-preference" });
   });
 
-  describe.each(["100%", "200%"])("on a phone at %s text", (fontSize) => {
+  describe.each([
+    { fontSize: "100%", height: 844, screen: "a phone", width: 390 },
+    { fontSize: "200%", height: 844, screen: "a phone at 200% text", width: 390 },
+    { fontSize: "100%", height: 800, screen: "a laptop", width: 1280 },
+  ])("on $screen", ({ fontSize, height, width }) => {
     beforeAll(async () => {
       document.documentElement.style.fontSize = fontSize;
-      await page.viewport(390, 844);
+      await page.viewport(width, height);
     });
 
     it.each(DRAWN)("stays where it was: %s", async (name) => {

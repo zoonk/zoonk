@@ -56,6 +56,9 @@ export const TAPPABLE_CLASS =
 /** What can be pressed swells once when nothing has been pressed for a while. */
 export const NUDGE_CLASS = "animate-pop [--pop-to:1.04]";
 
+/** What to look at, on the highlighter that lessons mark their new terms with. */
+export const HIGHLIGHT_CLASS = "bg-warning/25";
+
 export const WRONG_CLASS = "ring-destructive bg-destructive/9";
 
 export function shownState(id: string, state: GuidePartState, taps: Tappable): GuidePartState {

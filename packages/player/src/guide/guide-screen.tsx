@@ -167,10 +167,22 @@ function Forward({ isBusy, play }: { isBusy: boolean; play: GuidePlay }) {
   );
 }
 
+/** With nothing drawn, the words are the whole screen, so they're set as large as a drawing's own. */
+function Told({ isAlone, text }: { isAlone: boolean; text: string }) {
+  return isAlone ? (
+    <p className="text-2xl leading-snug font-medium text-pretty">
+      <LessonRichText text={text} />
+    </p>
+  ) : (
+    <LessonBody>{text}</LessonBody>
+  );
+}
+
 /** The words over the drawing: what's told, and what's asked when the drawing itself answers it. */
 function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: GuideTurn }) {
   const t = useExtracted();
   const asksOnTop = turn.ask !== null && !ASKS_IN_BAR.has(turn.move.kind);
+  const isAlone = turn.scene.length === 0 && turn.move.kind === "look";
 
   if (!turn.tell && !asksOnTop) {
     return (
@@ -181,8 +193,8 @@ function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: Guid
   }
 
   return (
-    // Two lines' room, so a drawing stays put between a turn told in one line and in two.
-    <div className="flex min-h-13 flex-col gap-3" id={id}>
+    // Two lines' room on a phone, so a drawing stays put between a turn told in one line and in two.
+    <div className="flex flex-col gap-3 max-lg:min-h-13" id={id}>
       {opens && (
         <Eyebrow>
           {t({
@@ -191,7 +203,7 @@ function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: Guid
           })}
         </Eyebrow>
       )}
-      {turn.tell && <LessonBody>{turn.tell}</LessonBody>}
+      {turn.tell && <Told isAlone={isAlone} text={turn.tell} />}
       {asksOnTop && <QuestionTitle text={turn.ask ?? ""} />}
     </div>
   );
@@ -259,6 +271,16 @@ export function GuideScreen({
   const canShow = help === "show";
   const taps = useTaps(play, isNudged);
   const control = useControl(play);
+  const drawn = turn.scene.length;
+
+  const drawing = {
+    content: step.content,
+    control,
+    free: turn.move.kind === "tool" ? freeWork : null,
+    labelId,
+    picture: <LessonStepPicture asks hero={!ASKS_IN_BAR.has(turn.move.kind)} step={step} />,
+    taps,
+  };
 
   return (
     <>
@@ -271,20 +293,21 @@ export function GuideScreen({
           />
 
           <GuideScene
-            content={step.content}
-            control={control}
-            free={turn.move.kind === "tool" ? freeWork : null}
-            labelId={labelId}
+            {...drawing}
             later={laterScenes(turn)}
-            picture={<LessonStepPicture asks hero step={step} />}
-            scene={progress.scene}
-            taps={taps}
+            scene={progress.scene.slice(0, drawn)}
           />
 
           {ASKS_IN_BAR.has(turn.move.kind) && (
             <GuideAnswer className="max-lg:hidden" isNudged={isNudged} play={play} />
           )}
           {canShow && <ShowMe className="self-start max-lg:hidden" onPress={play.showMe} />}
+          {/* Under the answers, so they hold still when a press adds to the drawing. */}
+          <GuideScene
+            {...drawing}
+            className="animate-in fade-in-0 -mt-2 motion-reduce:animate-none lg:mt-0"
+            scene={progress.scene.slice(drawn)}
+          />
           {step.content.template === "keyboardFretboard" && <KeyboardSound play={play} />}
         </InteractiveStepLayout>
       </div>

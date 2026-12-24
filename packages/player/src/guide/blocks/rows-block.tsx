@@ -101,7 +101,9 @@ export function RowsBlock({
 }) {
   const [first, ...others] = block.rows;
 
-  if (block.join === "none" && first?.text && others.length === 0) {
+  const isLone = others.length === 0 && later.every(({ rows }) => rows.length <= 1);
+
+  if (block.join === "none" && first?.text && isLone) {
     return <LoneRow text={first.text} />;
   }
 

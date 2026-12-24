@@ -1,6 +1,5 @@
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { type GuideBlock } from "@zoonk/core/library/activities/guide/guide-contract";
-import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { cn } from "@zoonk/ui/lib/utils";
 import { AmountsBlock } from "./blocks/amounts-block";
 import { CodeBlock } from "./blocks/code-block";
@@ -72,28 +71,21 @@ function canStandIn({ kind }: GuideBlock) {
 
 /**
  * One place in the drawing, as tall as the tallest thing a press can put there, so the answers under
- * it hold still. A place with nothing yet, such as a query's result, is an empty box.
+ * it hold still.
  */
 function Place({
   block,
   later,
   ...props
-}: SceneProps & { block: GuideBlock | undefined; later: readonly GuideBlock[] }) {
+}: SceneProps & { block: GuideBlock; later: readonly GuideBlock[] }) {
   const drawn = JSON.stringify(block);
   const others = later.filter((next) => canStandIn(next) && JSON.stringify(next) !== drawn);
 
   return (
-    <div
-      className={cn(
-        "grid w-full grid-cols-1 *:col-start-1 *:row-start-1",
-        !block && cn(SURFACE_CLASS, "bg-muted"),
-      )}
-    >
-      {block && (
-        <div className="flex min-w-0 flex-col items-center">
-          <Block {...props} block={block} later={later} />
-        </div>
-      )}
+    <div className="grid w-full grid-cols-1 *:col-start-1 *:row-start-1">
+      <div className="flex min-w-0 flex-col items-center">
+        <Block {...props} block={block} later={later} />
+      </div>
       {others.map((next, index) => (
         <div
           aria-hidden="true"
@@ -110,28 +102,34 @@ function Place({
   );
 }
 
+const NOTHING_LATER: readonly GuideBlock[][] = [];
+
 export function GuideScene({
-  later,
+  className,
+  later = NOTHING_LATER,
   scene,
   ...props
 }: SceneProps & {
-  /** Every scene a press can lead to. */
-  later: readonly (readonly GuideBlock[])[];
+  className?: string;
+  /** Every scene a press can lead to, when this one keeps their room. */
+  later?: readonly (readonly GuideBlock[])[];
   scene: readonly GuideBlock[];
 }) {
-  const places = Math.max(scene.length, ...later.map((next) => next.length));
-
-  if (places === 0) {
+  if (scene.length === 0) {
     return null;
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-3" data-slot="guide-scene">
-      {Array.from({ length: places }, (_, index) => (
+    <div
+      className={cn("flex w-full flex-col items-center gap-3", className)}
+      data-slot="guide-scene"
+    >
+      {scene.map((block, index) => (
         <Place
           {...props}
-          block={scene[index]}
-          key={`${scene[index]?.kind}-${index}`}
+          block={block}
+          // oxlint-disable-next-line react/no-array-index-key -- A turn's drawings keep their places while it's played.
+          key={`${block.kind}-${index}`}
           later={later.flatMap((next) => next[index] ?? [])}
         />
       ))}
