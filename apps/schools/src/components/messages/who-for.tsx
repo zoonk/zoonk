@@ -1,9 +1,11 @@
 "use client";
 
 import { Choices } from "@/components/app/choices";
+import { FormSheet } from "@/components/app/form-sheet";
 import { type seeRecipients } from "@zoonk/core/schools/messages/find-recipients";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { type z } from "zod";
 
 export type Recipients = z.output<typeof seeRecipients.output>;
@@ -85,12 +87,12 @@ export function WhoFor({
   const t = useExtracted();
   const nameGroup = useGroupName();
 
-  const toggle = (personId: string) =>
-    onPick(
-      new Set(
-        picked.has(personId) ? [...picked].filter((id) => id !== personId) : [...picked, personId],
-      ),
-    );
+  const [draft, setDraft] = useState<ReadonlySet<string> | null>(null);
+
+  const title = t({
+    description: "Picks one or a few students whose families get a message.",
+    message: "Pick students",
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -108,15 +110,13 @@ export function WhoFor({
           </Toggle>
         ))}
         <Toggle
-          onPressedChange={() => onWho(SOME)}
+          aria-haspopup="dialog"
+          onPressedChange={() => setDraft(picked)}
           pressed={who === SOME}
           size="lg"
           variant="outline"
         >
-          {t({
-            description: "Picks one or a few students whose families get a message.",
-            message: "Pick students",
-          })}
+          {title}
         </Toggle>
         <Toggle
           onPressedChange={() => onWho(ALL)}
@@ -131,7 +131,35 @@ export function WhoFor({
           })}
         </Toggle>
       </Choices>
-      {who === SOME && <PickStudents onToggle={toggle} picked={picked} students={students} />}
+      {draft && (
+        <FormSheet
+          busy={false}
+          canSave={draft.size > 0}
+          onClose={() => setDraft(null)}
+          onSubmit={() => {
+            onPick(draft);
+            onWho(SOME);
+            setDraft(null);
+          }}
+          title={title}
+        >
+          <PickStudents
+            onToggle={(personId) => {
+              const next = new Set(draft);
+
+              if (next.has(personId)) {
+                next.delete(personId);
+              } else {
+                next.add(personId);
+              }
+
+              setDraft(next);
+            }}
+            picked={draft}
+            students={students}
+          />
+        </FormSheet>
+      )}
     </div>
   );
 }
