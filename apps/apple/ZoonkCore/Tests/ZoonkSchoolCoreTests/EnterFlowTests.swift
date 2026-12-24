@@ -84,8 +84,9 @@ struct EnterFlowTests {
     let flow = flow()
     flow.go(.familyAddress)
     flow.address = "(503) 555-0142"
+    ways.refusals = [SchoolRefusal(code: "REFUSED", reason: "cantReach")]
     flow.sendFamilyCode()
-    #expect(flow.problem == .phoneNotReached)
+    try await until { flow.problem == .phoneNotReached }
 
     flow.address = " Rosa@Example.com "
     flow.sendFamilyCode()
@@ -97,9 +98,9 @@ struct EnterFlowTests {
     try await until { flow.problem == .wrong }
 
     flow.sendAgain()
-    try await until { ways.codesSent.count == 2 }
-    // The same try at getting in, so the older code stops working.
-    #expect(ways.codesSent[0] == ways.codesSent[1])
+    try await until { ways.codesSent.count == 3 }
+    // The same try at getting in, so an earlier code still on its way works too.
+    #expect(ways.codesSent[1] == ways.codesSent[2])
     try await until { !flow.isBusy }
 
     flow.check("123456")
