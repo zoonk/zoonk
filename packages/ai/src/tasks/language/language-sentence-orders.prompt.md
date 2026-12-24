@@ -21,6 +21,9 @@ One entry for each sentence in `SENTENCES`, in the same order:
   - **A distractor that is also right**, in place of a word or added: a synonym or another correct form that says the same thing. Distractors are meant to be wrong, so most never fit; list one only when a native teacher would accept the result.
 {{#bilingual}}
 - `otherTranslationOrders`: the same for `translation`, in {{LEARNER_LANGUAGE}}, with its `translationDistractors`: every other correct translation of `sentence` its tiles can build.
+- `shorterTranslations`: `translation` again with fewer of its tiles. The learner hears `sentence` and builds what it means in their own language, so this checks that they understood it, never that they found the lesson's wording. Try leaving out each word and each phrase of `translation` in turn, and list every result a native speaker of {{LEARNER_LANGUAGE}} could say for `sentence`:
+  - without an article, a preposition or a noun people can skip there ("in the month of May" → "in May").
+  - with the plain noun or verb alone, when `translation` spells out one word of `sentence` with a whole phrase (for German "Pfand", "the deposit paid on the bottle" → "the deposit"), even though it says a little less.
 {{/bilingual}}
 
-Never write a word that isn't a tile, and never leave out one that carries meaning: a negation, a time, a place, an object or a subject nothing else shows.
+Never write a word that isn't a tile, and never leave out one that carries meaning: a negation, a number, a time, a place, an object or a subject nothing else shows.
