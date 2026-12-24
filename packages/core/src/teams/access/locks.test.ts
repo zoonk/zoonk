@@ -60,13 +60,14 @@ describe("a change on its way while somebody decides who may do what", () => {
     world = await makeTeamsWorld();
   });
 
+  // In capitals it's the same company, and it's held the same.
+  const written = () => world.organizationId.toUpperCase();
+
   const run = (capability: TeamsCapability, sent: object, persona: Persona) =>
-    world.as(persona, () =>
-      runTeamsCapability({ capability, company: world.organizationId, sent }),
-    );
+    world.as(persona, () => runTeamsCapability({ capability, company: written(), sent }));
 
   const runOwn = (capability: OwnCapability, sent: object, persona: Persona) =>
-    world.as(persona, () => runOwnCapability({ capability, company: world.organizationId, sent }));
+    world.as(persona, () => runOwnCapability({ capability, company: written(), sent }));
 
   /** `act` starts once `decide` is written and before it's saved, and what it answers after is returned. */
   const during = async <T>(

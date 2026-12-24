@@ -4,6 +4,8 @@ import { type TransactionClient } from "@zoonk/db";
 const COMPANY_LOCK_NAMESPACE = 51_887;
 const STAY_LOCK_NAMESPACE = 51_888;
 
+// Every key is made from the ids as Postgres writes them: one sent in capitals names the same company.
+
 /** Writes under way that hold their company with others, or only somebody's own stay there. */
 const ordinary = new WeakSet<TransactionClient>();
 
@@ -18,7 +20,8 @@ export async function lockCompany(tx: TransactionClient, organizationId: string)
   }
 
   await tx.$queryRaw`
-    SELECT pg_advisory_xact_lock(${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`;
+    SELECT pg_advisory_xact_lock(
+      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`;
 }
 
 /**
@@ -30,11 +33,7 @@ export async function shareCompany(tx: TransactionClient, organizationId: string
 
   await tx.$queryRaw`
     SELECT pg_advisory_xact_lock_shared(
-      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`;
-}
-
-function toStayKey({ organizationId, userId }: { organizationId: string; userId: string }) {
-  return `${organizationId}:${userId}`;
+      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`;
 }
 
 /**
@@ -43,13 +42,14 @@ function toStayKey({ organizationId, userId }: { organizationId: string; userId:
  */
 export async function shareOwnStay(
   tx: TransactionClient,
-  mine: { organizationId: string; userId: string },
+  { organizationId, userId }: { organizationId: string; userId: string },
 ): Promise<void> {
   ordinary.add(tx);
 
   await tx.$queryRaw`
     SELECT pg_advisory_xact_lock_shared(
-      ${STAY_LOCK_NAMESPACE}::int, hashtext(${toStayKey(mine)}))::text`;
+      ${STAY_LOCK_NAMESPACE}::int,
+      hashtext(${organizationId}::uuid::text || ${userId}::uuid::text))::text`;
 }
 
 /** Waits for what they're saving themselves, and lets them save nothing more. Under the company's lock. */
@@ -57,9 +57,8 @@ export async function lockStays(
   tx: TransactionClient,
   { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
 ): Promise<void> {
-  const keys = userIds.map((userId) => toStayKey({ organizationId, userId }));
-
   await tx.$queryRaw`
-    SELECT pg_advisory_xact_lock(${STAY_LOCK_NAMESPACE}::int, hashtext(key))::text
-    FROM unnest(${keys}::text[]) AS key`;
+    SELECT pg_advisory_xact_lock(
+      ${STAY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text || user_id::text))::text
+    FROM unnest(${[...userIds]}::uuid[]) AS user_id`;
 }
