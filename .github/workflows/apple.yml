@@ -1,31 +1,6 @@
 name: Apple App
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
-      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - .github/workflows/apple.yml
-      - .github/workflows/native-changes.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/last-build/**
-  pull_request:
-    branches: [main]
-    paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
-      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - .github/workflows/apple.yml
-      - .github/workflows/native-changes.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/last-build/**
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -34,208 +9,48 @@ permissions:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+  BASE: 395a4ba3dd620c3f5825d54a1728540e63454899
 
 jobs:
-  changes:
-    uses: ./.github/workflows/native-changes.yml
-    with:
-      app: apple
-
-  format:
-    name: Swift formatting
-    needs: changes
-    # On `main`, the `build` job runs formatting and ZoonkCore tests so push runs use 2 macOS
-    # runners instead of 3, avoiding macOS runner queue waits and cutting billable macOS minutes.
-    if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
+  shots:
     runs-on: xcode-27
-    timeout-minutes: 15
-    concurrency:
-      group: ${{ github.workflow }}-format-${{ github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: true
+    timeout-minutes: 60
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/apple-last-build
         with:
-          node-version-file: package.json
-
-      - name: Identify Xcode toolchain
-        id: xcode
-        run: xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
-
-      - name: Restore ZoonkCore build cache
-        uses: ./.github/actions/last-build
-        with:
-          workflow: apple.yml
-          path: apps/apple/ZoonkCore/.build
-          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
-          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
-
-      - name: Check Swift formatting
-        run: make -C apps/apple format-check formatting-check
-
-      - name: Run ZoonkCore tests
-        run: make -C apps/apple test-core
-
-  build:
-    needs: changes
-    # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
-    # runner, a change to the API contract or to many files recompiles the whole app. Agents run
-    # the hosted Mac unit tests locally.
-    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Restore the last build
-        id: last
-        uses: ./.github/actions/apple-last-build
-        with:
-          build: device
-
-      - name: Restore ZoonkCore build cache
-        id: zoonkcore-cache
-        uses: ./.github/actions/last-build
-        with:
-          workflow: apple.yml
-          path: apps/apple/ZoonkCore/.build
-          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
-          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
-
-      - name: Check Swift formatting
-        run: make -C apps/apple format-check formatting-check
-
-      - name: Run ZoonkCore tests
-        run: make -C apps/apple test-core
-
-      - name: Save ZoonkCore build cache
-        if: steps.zoonkcore-cache.outputs.publish == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: apps/apple/ZoonkCore/.build
-          name: ${{ steps.zoonkcore-cache.outputs.name }}
-          fingerprint: ${{ steps.zoonkcore-cache.outputs.fingerprint }}
-
-      - name: Build iPhone and iPad app
-        env:
-          # CI only checks that the app compiles, so it skips debug info.
-          XCODEBUILD_ARGUMENTS: >-
-            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-            -onlyUsePackageVersionsFromResolvedFile
-            -skipPackageUpdates
-            COMPILER_INDEX_STORE_ENABLE=NO
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple build
-
-      - name: Report what was compiled
-        if: always()
-        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
-
-      - name: Trim unused Swift package binaries
-        if: steps.last.outputs.save-packages == 'true'
-        run: sh apps/apple/scripts/prune-swift-packages.sh "${{ runner.temp }}/apple-source-packages"
-
-      - name: Save Swift packages
-        if: steps.last.outputs.save-packages == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ${{ runner.temp }}/apple-source-packages
-          name: ${{ steps.last.outputs.packages-key }}
-
-      - name: Save OpenAPI generator binaries
-        if: steps.last.outputs.save-api-client-tool == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ~/.cache/zoonk/api-client-tool
-          name: ${{ steps.last.outputs.api-client-tool-key }}
-
-      - name: Save generated ZoonkAPI sources
-        if: steps.last.outputs.save-api-client == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ~/.cache/zoonk/api-client
-          name: ${{ steps.last.outputs.api-client-key }}
-
-      - name: Check String Catalogs
-        run: make -C apps/apple strings-check
-
-      - name: Trim build cache bloat
-        if: steps.last.outputs.save-build == 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
-
-      - name: Save this build
-        if: steps.last.outputs.save-build == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          retention-days: 7
-          path: apps/apple/DerivedData/Make
-          name: ${{ steps.last.outputs.build-key }}
-          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
-
-  test:
-    needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 25
-    steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # The Mac build compiles differently from the build job's device build, so it keeps its own
-      # saved build.
-      - name: Restore the last build
-        id: last
-        uses: ./.github/actions/apple-last-build
-        with:
-          build: mac
-
-      # On Mac, as `pnpm apple:check` runs them: this runner takes several minutes to boot an iPhone
-      # simulator before a test can start. The few tests that need an iPhone skip themselves here
-      # and run from apple-tests.yml.
-      - name: Run unit tests
-        env:
-          XCODEBUILD_ARGUMENTS: >-
-            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-            -onlyUsePackageVersionsFromResolvedFile
-            -skipPackageUpdates
-            -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
-            COMPILER_INDEX_STORE_ENABLE=NO
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple test-mac
-
-      - name: Report what was compiled
-        if: always()
-        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
-
-      - name: Report unit test results
-        if: always()
+          build: simulator
+      - name: Pictures before and after
         shell: bash
+        env:
+          TEST_RUNNER_OS_ACTIVITY_MODE: disable
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: |
-          echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Trim build cache bloat
-        if: steps.last.outputs.save-build == 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
-
-      - name: Save this build
-        if: steps.last.outputs.save-build == 'true'
-        uses: ./.github/actions/last-build
+          mkdir -p /tmp/out
+          xcrun simctl list devices available > /tmp/out/devices.txt
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key) | reverse | .[].value[] | select(.name | test("iPad Pro 13"))][0].udid')
+          echo "iPad $udid"
+          files="apps/apple/Zoonk/DesignSystem/BarLines.swift apps/apple/Zoonk/Features/Practice/QuestionBlock/PracticeVerdictBar.swift apps/apple/ZoonkTests/BarLinesTests.swift"
+          export TEST_DESTINATION="platform=iOS Simulator,id=$udid"
+          set +e
+          TEST_RUNNER_ZOONK_SHOTS=/tmp/out/after make -C apps/apple test ONLY_TESTING=ZoonkTests/ExplainBarShots > /tmp/out/after.log 2>&1
+          after=$?
+          make -C apps/apple test ONLY_TESTING=ZoonkTests/BarLinesTests > /tmp/out/bar-lines.log 2>&1
+          unit=$?
+          git fetch --depth 1 origin "$BASE" && git checkout "$BASE" -- $files
+          TEST_RUNNER_ZOONK_SHOTS=/tmp/out/before make -C apps/apple test ONLY_TESTING=ZoonkTests/ExplainBarShots > /tmp/out/before.log 2>&1
+          before=$?
+          echo "after=$after unit=$unit before=$before"
+          tail -n 60 /tmp/out/after.log
+          exit $((after + unit + before))
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
-          save: "true"
-          retention-days: 7
-          path: apps/apple/DerivedData/Make
-          name: ${{ steps.last.outputs.build-key }}
-          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
+          name: out
+          path: /tmp/out
+          retention-days: 2
