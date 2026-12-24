@@ -426,7 +426,7 @@ describe("records whose time is over", () => {
       due.push(...(await prisma.schoolDue.findMany({ where: { kind: "forgetChild", schoolId } })));
 
       await expect(
-        world.as("principal", () => changeSchool(holdRecords, hold(personId))),
+        world.as("principal", () => changeSchool(holdRecords, hold(world.homeElsewhere.personId))),
       ).resolves.toMatchObject({ reason: "beingDeleted", status: "refused" });
 
       return store ? store(pathname, ...file) : storedAt({ pathname, url: pathname });

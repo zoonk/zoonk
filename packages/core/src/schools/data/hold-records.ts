@@ -4,7 +4,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { listWholePerson } from "../people/person-ids";
 
 /** The one lock of every hold and deletion of a school's records, held until the transaction ends. */
 export async function lockRecords(
@@ -45,7 +44,10 @@ export async function readHeld(
   };
 }
 
-/** Whether these records are on their way out already, theirs or some of everyone's. */
+/**
+ * Whether a deletion that began isn't over. What it takes is spread over other people's messages too, so nobody
+ * new is held in those seconds, but whoever the rest of a closed school goes around.
+ */
 async function isBeingDeleted(
   db: SchoolsDb,
   { now, personId, schoolId }: { now: Date; personId: string | null; schoolId: string },
@@ -54,28 +56,12 @@ async function isBeingDeleted(
     where: { begunAt: { not: null }, kind: { in: ["deleteSchool", "forgetChild"] }, schoolId },
   });
 
-  if (begun.length === 0 || personId === null) {
+  if (!personId || begun.some(({ kind }) => kind === "forgetChild")) {
     return begun.length > 0;
   }
 
-  const ids = await listWholePerson(db, personId);
-
-  // The rest of a school goes around whoever is held already.
-  if (begun.some(({ kind }) => kind === "deleteSchool")) {
-    const held = await readHeld(db, { now, schoolId });
-    return !ids.some((id) => held.ids.includes(id));
-  }
-
-  const childIds = begun.map(({ rowId }) => rowId);
-
-  const family = await db.guardian.count({
-    where: {
-      adultId: { in: ids },
-      child: { OR: [{ id: { in: childIds } }, { mergedIntoId: { in: childIds } }] },
-    },
-  });
-
-  return family > 0 || ids.some((id) => childIds.includes(id));
+  const held = begun.length > 0 ? await readHeld(db, { now, schoolId }) : null;
+  return held !== null && !held.ids.includes(personId);
 }
 
 const MAX_WHY = 300;

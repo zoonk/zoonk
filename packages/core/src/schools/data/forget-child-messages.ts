@@ -35,9 +35,10 @@ function listOthers({ childIds }: { childIds: string[] }, { ids }: Whose): strin
 }
 
 function isHeld({ deliveries, senderId }: About, { heldIds }: Whose): boolean {
-  return [senderId, ...deliveries.map(({ personId }) => personId)].some(
-    (id) => id !== null && heldIds.includes(id),
-  );
+  return [
+    senderId,
+    ...deliveries.flatMap(({ childIds, personId }) => [personId, ...childIds]),
+  ].some((id) => id !== null && heldIds.includes(id));
 }
 
 /** Whole messages only when they were about this student alone, and nobody else's answer hangs from them. */
@@ -77,11 +78,13 @@ async function findTheirs(db: SchoolsDb, whose: Whose) {
   return { deliveries: [...messages.flatMap(({ deliveries }) => deliveries), ...loose], messages };
 }
 
-/** What a brother or a sister was in too stays, and is only about them from now on. */
+/** What a brother or a sister was in too stays, and is only about them from now on. What's held stays as it is. */
 async function leaveToOthers(db: SchoolsDb, whose: Whose): Promise<void> {
   const ids = [...whose.ids];
+  const heldIds = [...whose.heldIds];
+  const about = await findAbout(db, whose);
 
-  for (const { deliveries, id } of await findAbout(db, whose)) {
+  for (const { deliveries, id } of about.filter((message) => !isHeld(message, whose))) {
     const [aboutId] = deliveries.flatMap((copy) => listOthers(copy, whose));
 
     if (aboutId) {
@@ -91,11 +94,15 @@ async function leaveToOthers(db: SchoolsDb, whose: Whose): Promise<void> {
   }
 
   await db.$executeRaw`
-    UPDATE message_deliveries SET child_ids = ARRAY(
-      SELECT child FROM unnest(child_ids) WITH ORDINALITY AS had(child, place)
+    UPDATE message_deliveries AS copy SET child_ids = ARRAY(
+      SELECT child FROM unnest(copy.child_ids) WITH ORDINALITY AS had(child, place)
       WHERE child <> ALL(${ids}::uuid[]) ORDER BY place
     )
-    WHERE child_ids && ${ids}::uuid[] AND NOT child_ids <@ ${ids}::uuid[]`;
+    FROM school_messages AS message
+    WHERE message.id = copy.message_id AND copy.child_ids && ${ids}::uuid[]
+      AND NOT copy.child_ids <@ ${ids}::uuid[] AND NOT copy.child_ids && ${heldIds}::uuid[]
+      AND copy.person_id <> ALL(${heldIds}::uuid[])
+      AND NOT COALESCE(message.sender_id = ANY(${heldIds}::uuid[]), false)`;
 }
 
 /**
