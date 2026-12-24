@@ -4,6 +4,7 @@ import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
+import { findLivePlan } from "../../companies/money/find-live-plan";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -27,6 +28,17 @@ function findLiveSubscription(organizationId: string): Promise<Subscription | nu
       status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
     },
   });
+}
+
+/** Our team agreed on the plan, so there's nothing to pay here. */
+async function hasContract(organizationId: string): Promise<boolean> {
+  const plan = await findLivePlan(prisma, {
+    now: new Date(),
+    organizationId,
+    planName: COMPANY_PLAN.name,
+  });
+
+  return plan?.provider === "zoonk";
 }
 
 function isEnding(subscription: Subscription): boolean {
@@ -111,7 +123,7 @@ export const subscribeCompany = defineBrandAction({
   async read({ organizationId }) {
     const live = await findLiveSubscription(organizationId);
 
-    if (live && !isEnding(live)) {
+    if ((live && !isEnding(live)) || (await hasContract(organizationId))) {
       return { problem: "alreadySubscribed", status: "refused" };
     }
 
@@ -126,6 +138,10 @@ export const subscribeCompany = defineBrandAction({
 
     if (live) {
       return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
+    }
+
+    if (await hasContract(actor.organizationId)) {
+      return { problem: "alreadySubscribed", status: "refused" };
     }
 
     if (readAiPrice() === null) {

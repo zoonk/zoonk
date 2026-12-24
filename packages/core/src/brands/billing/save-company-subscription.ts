@@ -14,6 +14,7 @@ import { sitePageTags } from "../sites/get-site";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
+import { refundMonth } from "./_utils/refund-month";
 import type Stripe from "stripe";
 
 /**
@@ -79,7 +80,8 @@ export async function saveCompanySubscription(
   }
 
   if (saved === "underContract") {
-    // Its first invoice was zero, so nobody paid anything to give back.
+    // The money first: a run that dies here finds the plan still going, and gives nothing back twice.
+    await refundMonth({ subscription: await stripeClient.subscriptions.retrieve(subscriptionId) });
     await stripeClient.subscriptions.cancel(subscriptionId, { prorate: false });
 
     reportFailure("A company with a contract paid by card too, so the card's plan was stopped", {
