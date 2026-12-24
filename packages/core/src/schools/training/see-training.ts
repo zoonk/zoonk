@@ -115,7 +115,7 @@ export const seeTrainingLesson = defineSchoolRead({
       where: { personLesson: { lessonId, personId } },
     });
 
-    const { lesson, screens } = played;
+    const { lesson, rows } = played;
     const open = row?.version === version && row.place !== null ? row : null;
 
     return {
@@ -129,8 +129,8 @@ export const seeTrainingLesson = defineSchoolRead({
             lesson,
             readsNext: "nobody",
             replay: open.finishedAt !== null,
+            rows,
             runId: open.id,
-            screens,
             startedAt: open.startedAt,
           })),
       },
@@ -214,4 +214,22 @@ export const listTrainingHours = defineSchoolList({
         .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     };
   },
+});
+
+export const seeTrainingStart = defineSchoolRead({
+  area: "teaching",
+  forChangers: true,
+  input: z.strictObject({ runId: uuidSchema(), schoolId: uuidSchema() }),
+  name: "seeTrainingStart",
+  notOnPhone: "step",
+  output: z.date().nullable(),
+  run: async ({ actor, db }, { runId }) => {
+    const row = await db.trainingLesson.findUnique({
+      select: { startedAt: true },
+      where: { id: runId, personId: actor.personId },
+    });
+
+    return row?.startedAt ?? null;
+  },
+  target: ({ schoolId }) => ({ ownAt: schoolId }),
 });
