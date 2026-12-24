@@ -13,9 +13,9 @@ msgstr "기업용 Zoonk"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "jji4HO"
-msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "기업 웹사이트를 입력하면 고객이 문제를 가져와 제품으로 해결하는 방법을 배우는 페이지를 만들 수 있어요. 결제 전에 미리 확인해 보세요."
+msgctxt "r2-YQ5"
+msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
+msgstr ""
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -220,53 +220,53 @@ msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
 msgstr "<em>헛도는 체인</em> 고치기"
 
-#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#. On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "6L9cMk"
-msgid "People bring <em>their problem.</em>"
-msgstr "사람들이 <em>문제를 가져와요.</em>"
+msgctxt "xKrvxf"
+msgid "Show what your product <em>can do.</em>"
+msgstr ""
 
-#. Under “People bring their problem.”
+#. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
-msgctxt "-xNcgV"
-msgid "They type it or drop a file. Your page answers with a plan that uses your products."
-msgstr "문제를 입력하거나 파일을 올리면, 페이지가 제품을 활용한 해결 계획을 알려 줘요."
+msgctxt "KLGRwz"
+msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, from the first day."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "IzsKWF"
-msgid "A bike shop’s page asks what you want to fix, with a photo attached."
-msgstr "자전거 가게 페이지에서 사진과 함께 어떤 문제를 고치고 싶은지 물어요."
+msgctxt "bh0M8B"
+msgid "A booking app’s academy, opening on a course about clients who don’t show up."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "81dqiR"
+msgid "A robot maker’s academy, opening on a course about running a machine all night."
+msgstr ""
+
+#. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "mf149D"
+msgid "Or they bring <em>their own.</em>"
+msgstr ""
+
+#. Under “Or they bring their own.”
+#: src/components/home-ideas.tsx
+msgctxt "-mxSxR"
+msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "PqEqaF"
+msgid "The box at the end of a bike shop’s academy, with a photo attached."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "tUwnK0"
 msgid "What the page understood, and three of the shop’s products that help."
 msgstr "페이지가 파악한 문제와 해결에 도움이 되는 가게의 제품 세 가지."
-
-#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "Nq_c2h"
-msgid "They learn it <em>by doing it.</em>"
-msgstr "직접 해 보며 <em>배워요.</em>"
-
-#. Under “They learn it by doing it.”
-#: src/components/home-ideas.tsx
-msgctxt "b8N9Yd"
-msgid "Every page has something to move, built from what your company does."
-msgstr "모든 페이지에는 기업이 하는 일을 바탕으로 만든, 직접 조작해 보는 활동이 있어요."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "kl-EvL"
-msgid "A booking app’s page, with hours to line up in two cities."
-msgstr "두 도시의 시간을 맞춰 보는 예약 앱 페이지."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "TV8uOb"
-msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "로봇 제조사 페이지에서 로봇을 움직여 두 상자에 모두 도달하게 해요."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
