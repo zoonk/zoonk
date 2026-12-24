@@ -1,9 +1,9 @@
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-async function getBuildLocales(environment: string) {
+async function getBuildLocales(environment: Record<string, string>) {
   vi.resetModules();
-  vi.stubEnv("VERCEL_ENV", environment);
+  Object.entries(environment).forEach(([name, value]) => vi.stubEnv(name, value));
   const { BUILD_LOCALES } = await import("./build-locales");
   return BUILD_LOCALES;
 }
@@ -13,14 +13,21 @@ describe("the languages a build draws", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["production", "preview", ""])(
-    "is every one when VERCEL_ENV is %j, so no deployment or CI build leaves one out",
+  it.each([
+    { E2E_TESTING: "", VERCEL_ENV: "production" },
+    { E2E_TESTING: "", VERCEL_ENV: "preview" },
+    { E2E_TESTING: "", VERCEL_ENV: "" },
+    { E2E_TESTING: "true", VERCEL_ENV: "development" },
+  ])(
+    "is every one with VERCEL_ENV=$VERCEL_ENV and E2E_TESTING=$E2E_TESTING, so no deployment leaves one out",
     async (environment) => {
       await expect(getBuildLocales(environment)).resolves.toStrictEqual(SUPPORTED_LOCALES);
     },
   );
 
   it("is the default one for pnpm start", async () => {
-    await expect(getBuildLocales("development")).resolves.toStrictEqual([DEFAULT_LOCALE]);
+    await expect(
+      getBuildLocales({ E2E_TESTING: "", VERCEL_ENV: "development" }),
+    ).resolves.toStrictEqual([DEFAULT_LOCALE]);
   });
 });
