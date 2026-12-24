@@ -1114,6 +1114,7 @@
     "./teams/messages/send-messages": "./src/teams/messages/send-messages.ts",
     "./teams/money/billing-paths": "./src/teams/money/billing-paths.ts",
     "./teams/money/owe-bill-notices": "./src/teams/money/owe-bill-notices.ts",
+    "./teams/work/finish-without-practice": "./src/teams/work/finish-without-practice.ts",
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
     "./users/current-user": "./src/users/current-user.ts",

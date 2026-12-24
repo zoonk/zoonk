@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "BrandChargeWork" AS ENUM ('new_lesson', 'practice', 'help');
+CREATE TYPE "BrandChargeWork" AS ENUM ('new_lesson', 'call', 'chat', 'help');
 
 -- CreateEnum
 CREATE TYPE "LiveCallPurpose" AS ENUM ('conversation', 'practice');

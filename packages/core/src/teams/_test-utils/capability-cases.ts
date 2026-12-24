@@ -54,6 +54,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  seeAi: { can: RUN, input: () => ({}) },
+  seeBill: { can: ["victor"], input: () => ({}) },
+  setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
+  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
