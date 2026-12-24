@@ -1,4 +1,4 @@
-import { BLOCKED_USERNAMES } from "./blocked-usernames";
+import { RESERVED_NAMES } from "@zoonk/utils/reserved-names";
 import { isUsernameSyntaxValid, normalizeUsername } from "./username-rules";
 
 export function isUsernameAllowed(username: string): boolean {
@@ -8,5 +8,5 @@ export function isUsernameAllowed(username: string): boolean {
     return false;
   }
 
-  return !BLOCKED_USERNAMES.has(normalizedUsername);
+  return !RESERVED_NAMES.has(normalizedUsername);
 }

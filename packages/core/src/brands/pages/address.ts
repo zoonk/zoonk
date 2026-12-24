@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { type Sql, type TransactionClient, getAddressWhere, prisma, sql } from "@zoonk/db";
+import { RESERVED_NAMES } from "@zoonk/utils/reserved-names";
 import { parse } from "tldts";
 import { COURSE_LIST_CACHE_TAG, companyNameTag } from "../../cache/tags";
 import { isPublicUrl } from "../../library/sources/_utils/public-url";
@@ -60,64 +61,7 @@ function skeleton(slug: string) {
     .replaceAll("vv", "w");
 }
 
-/** Words people read as Zoonk's own, such as `learn`, so only Zoonk's page may have one alone. */
-const ZOONKS_OWN = new Set(
-  [
-    "about",
-    "account",
-    "accounts",
-    "ask",
-    "billing",
-    "business",
-    "careers",
-    "certificates",
-    "chat",
-    "checkout",
-    "community",
-    "companies",
-    "company",
-    "contact",
-    "course",
-    "courses",
-    "demo",
-    "developers",
-    "download",
-    "exams",
-    "feedback",
-    "home",
-    "jobs",
-    "learn",
-    "learning",
-    "legal",
-    "lessons",
-    "me",
-    "my",
-    "news",
-    "official",
-    "pay",
-    "payments",
-    "press",
-    "pricing",
-    "privacy",
-    "school",
-    "schools",
-    "search",
-    "security",
-    "settings",
-    "shop",
-    "signin",
-    "signup",
-    "start",
-    "store",
-    "subscribe",
-    "team",
-    "teams",
-    "terms",
-    "test",
-    "today",
-    "verify",
-  ].map((word) => skeleton(word)),
-);
+const RESERVED_LOOKS = new Set([...RESERVED_NAMES].map((name) => skeleton(name)));
 
 export async function lockNames(tx: TransactionClient) {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(51885, 0)::text`;
@@ -171,7 +115,7 @@ export async function checkName({
     !siteAddress(`${slug}.zoonk.app`)?.slug ||
     slug !== siteAddress(`${slug}.zoonk.app`)?.slug ||
     !siteAddress(`${key}.zoonk.app`)?.slug ||
-    ((key.includes("zoonk") || ZOONKS_OWN.has(key)) && domain !== OWN_DOMAIN)
+    ((key.includes("zoonk") || RESERVED_LOOKS.has(key)) && domain !== OWN_DOMAIN)
   ) {
     return "reserved";
   }
