@@ -27,8 +27,9 @@ async function Names({ params, searchParams }: Props) {
   ]);
 
   const state = WORK_STATES.find((item) => item === asked.state);
+  const about = asked.about === "news" ? "news" : undefined;
   const after = typeof asked.after === "string" ? asked.after : undefined;
-  const seen = await getProgressNames({ after, company, state, trainingId });
+  const seen = await getProgressNames({ about, after, company, state, trainingId });
 
   if (seen.status !== "ready") {
     notFound();
@@ -54,16 +55,23 @@ async function Names({ params, searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getTrainingPath(company, trainingId), label: title }}
-      title={t("People")}
+      title={
+        about
+          ? t({
+              description: "Title over who read what changed in a course.",
+              message: "Who knows what changed",
+            })
+          : t("People")
+      }
     >
       <PageTabs label={t("People")}>
-        <PageTab current={!state} href={getProgressPath({ company, trainingId })}>
+        <PageTab current={!state} href={getProgressPath({ about, company, trainingId })}>
           {t({ description: "A tab: everybody who has a course.", message: "Everyone" })}
         </PageTab>
-        {WORK_STATES.map((item) => (
+        {WORK_STATES.filter((item) => !about || item !== "started").map((item) => (
           <PageTab
             current={item === state}
-            href={getProgressPath({ company, state: item, trainingId })}
+            href={getProgressPath({ about, company, state: item, trainingId })}
             key={item}
           >
             {names[item]}
@@ -78,7 +86,7 @@ async function Names({ params, searchParams }: Props) {
       {next && (
         <LearnLink
           className={buttonVariants({ className: "w-fit", variant: "outline" })}
-          href={getProgressPath({ after: next, company, state, trainingId })}
+          href={getProgressPath({ about, after: next, company, state, trainingId })}
         >
           {t({ description: "[navigation-action] Goes to a list's next page.", message: "Next" })}
         </LearnLink>

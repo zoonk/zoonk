@@ -80,12 +80,7 @@ async function Today({ params }: Pick<Props, "params">) {
   return (
     <>
       <Home company={address} {...home.data} />
-      <MyTodayAfterHome
-        company={address}
-        companyName={name}
-        isEmpty={home.data.decisions.length === 0 && !home.data.newPeople}
-        {...mine.data}
-      />
+      <MyTodayAfterHome company={address} {...mine.data} />
     </>
   );
 }

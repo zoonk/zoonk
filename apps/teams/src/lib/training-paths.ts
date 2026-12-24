@@ -11,6 +11,37 @@ export function getDraftPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/draft`);
 }
 
+/** A page of a document: by its number, or where a rule of a course is. */
+export function getDocumentPath({
+  company,
+  documentId,
+  page,
+  pointId,
+}: {
+  company: string;
+  documentId: string;
+  page?: number;
+  pointId?: string;
+}): string {
+  const query = new URLSearchParams({
+    ...(page && { page: String(page) }),
+    ...(pointId && { rule: pointId }),
+  }).toString();
+
+  return getCompanyPath(company, `${DOCUMENTS_PATH}/${documentId}${query ? `?${query}` : ""}`);
+}
+
+/** The file as somebody sent it. */
+export function getDocumentFilePath({
+  company,
+  documentId,
+}: {
+  company: string;
+  documentId: string;
+}): string {
+  return `/api/documents/${company}/${documentId}`;
+}
+
 /** What its documents say, and what became of each thing. */
 export function getPointsPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/left-out`);

@@ -1,4 +1,5 @@
 import { Faces } from "@/components/app/faces";
+import { CourseBox } from "@/components/courses/course-box";
 import { useDayWords } from "@/components/given/day";
 import { NowCard } from "@/components/given/now-card";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -51,7 +52,7 @@ function NewPeople({
   );
 }
 
-/** What needs a decision, then how many people learned something. */
+/** What needs a decision, or the box when nothing does, then how many people learned something. */
 export function Home({ company, ...home }: InCompany & SeenHome) {
   const { decisions, more, newPeople, today, weeks } = home;
   const hasLearned = weeks.some((people) => people > 0);
@@ -62,6 +63,7 @@ export function Home({ company, ...home }: InCompany & SeenHome) {
       {decisions.length > 0 && (
         <Decisions company={company} decisions={decisions} more={more} today={today} />
       )}
+      {!newPeople && decisions.length === 0 && <CourseBox company={company} />}
       {hasLearned && <LearnedWeeks weeks={weeks} />}
     </>
   );

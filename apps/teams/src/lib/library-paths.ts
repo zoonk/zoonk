@@ -13,3 +13,9 @@ export function getLibraryChapterPath({
 }): string {
   return getCompanyPath(company, `${LIBRARY_PATH}/${chapterId}`);
 }
+
+/** The same page with a course of a shelf already looked for. */
+export function getShelfCoursePath({ company, name }: { company: string; name: string }): string {
+  const query = new URLSearchParams({ subject: name }).toString();
+  return `${getCompanyPath(company, LIBRARY_PATH)}?${query}`;
+}

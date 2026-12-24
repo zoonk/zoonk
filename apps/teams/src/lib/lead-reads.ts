@@ -51,6 +51,7 @@ export async function getProgressNames({
   company,
   ...input
 }: {
+  about?: "news";
   after?: string;
   company: string;
   state?: WorkState;

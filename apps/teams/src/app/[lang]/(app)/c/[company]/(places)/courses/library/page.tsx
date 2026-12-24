@@ -3,6 +3,7 @@ import { WhoRow } from "@/components/library/who-row";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getWhoLearnsAlone } from "@/lib/my-library";
+import { leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -25,20 +26,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
-async function Library({ params }: Pick<Props, "params">) {
-  const { address, leads, role } = await getMyPlace({ params, place: "courses" });
+async function Library({ params, searchParams }: Props) {
+  const [{ address, leads, role }, { subject }] = await Promise.all([
+    getMyPlace({ params, place: "courses" }),
+    searchParams,
+  ]);
+
   const { today } = readyOrMissing(await getWhoLearnsAlone(address));
   const runs = role === "runs" || role === "owns";
 
   return (
     <>
-      <LibrarySearch company={address} mayGive={runs || leads} today={today} />
+      <LibrarySearch
+        company={address}
+        mayGive={leadsPeople({ leads, role })}
+        subject={typeof subject === "string" ? subject : undefined}
+        today={today}
+      />
       <WhoRow company={address} mayChange={runs} />
     </>
   );
 }
 
-async function LibraryFrame({ params }: Pick<Props, "params">) {
+async function LibraryFrame({ params, searchParams }: Props) {
   const [t, title, { company }] = await Promise.all([getExtracted(), getTitle(), params]);
 
   return (
@@ -48,16 +58,16 @@ async function LibraryFrame({ params }: Pick<Props, "params">) {
       title={title}
     >
       <Suspense fallback={<RowsSkeleton />}>
-        <Library params={params} />
+        <Library params={params} searchParams={searchParams} />
       </Suspense>
     </PlaceChildPage>
   );
 }
 
-export default function LibraryPage({ params }: Props) {
+export default function LibraryPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={null}>
-      <LibraryFrame params={params} />
+      <LibraryFrame params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
