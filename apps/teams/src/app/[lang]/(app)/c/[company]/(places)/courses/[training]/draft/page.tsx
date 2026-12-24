@@ -84,7 +84,7 @@ async function Draft({ params }: Pick<Props, "params">) {
       bar={<DraftBar company={company} cost={cost} training={training} />}
       className="gap-10"
       title={
-        hasPage
+        hasPage && training.editions.length > 0
           ? t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })
           : training.title
       }

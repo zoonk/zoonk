@@ -1147,7 +1147,6 @@
     "./teams/company/company-facts": "./src/teams/company/company-facts.ts",
     "./teams/company/company-start": "./src/teams/company/company-start.ts",
     "./teams/company/day-one": "./src/teams/company/day-one.ts",
-    "./teams/company/house-words": "./src/teams/company/house-words.ts",
     "./teams/company/my-companies": "./src/teams/company/my-companies.ts",
     "./teams/company/open-company": "./src/teams/company/open-company.ts",
     "./teams/company/read-company-site": "./src/teams/company/read-company-site.ts",

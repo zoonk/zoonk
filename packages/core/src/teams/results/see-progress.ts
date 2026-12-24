@@ -176,7 +176,11 @@ export const seeProgress = defineTeamsRead({
 
     return {
       ...countStates(works),
-      canTeach: training.state === "ready" && training.cardId === null,
+      // Nobody teaches a document people only sign.
+      canTeach:
+        training.state === "ready" &&
+        training.cardId === null &&
+        (training.editions.length > 0 || training.policyHash === null),
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,

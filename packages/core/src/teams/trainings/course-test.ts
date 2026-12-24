@@ -148,7 +148,7 @@ export async function makeCourseTest(
 }
 
 /** Takes the test out of a course. What somebody began with it, they finish. */
-export async function unplaceCourseTest(
+async function unplaceCourseTest(
   tx: TransactionClient,
   { courseId, organizationId }: OfCourse,
 ): Promise<void> {
