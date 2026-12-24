@@ -176,7 +176,10 @@ private fun AddTiles(
     }
     if (SeeHandInOutput.Accepts.VOICE in accepts) RecordTile(model, modifier)
     if (SeeHandInOutput.Accepts.FILE in accepts) {
-        AddFile(picker, takesFiles = true) { open -> AddTile(ZoonkR.drawable.ic_attach_file, R.string.school_work_add_file, modifier, open) }
+        AddFile(
+            picker,
+            takesFiles = true,
+        ) { open -> AddTile(ZoonkR.drawable.ic_attach_file, R.string.school_work_add_file, modifier, open) }
     }
 }
 
