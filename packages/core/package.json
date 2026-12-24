@@ -1171,6 +1171,7 @@
     "./schools/writing/read-photo": "./src/schools/writing/read-photo.ts",
     "./schools/writing/read-writing": "./src/schools/writing/read-writing.ts",
     "./schools/writing/rubric-point": "./src/schools/writing/rubric-point.ts",
+    "./schools/writing/rubrics": "./src/schools/writing/rubrics.ts",
     "./schools/writing/see-rubrics": "./src/schools/writing/see-rubrics.ts",
     "./schools/writing/writing-points": "./src/schools/writing/writing-points.ts",
     "./schools/writing/writing-to-check": "./src/schools/writing/writing-to-check.ts",

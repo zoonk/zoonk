@@ -120,6 +120,7 @@ import { readAsStudentTask } from "./read-as-student/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
@@ -169,6 +170,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeClassQuestionsTask,
       reviewSchoolClassTask,
       readAsStudentTask,
+      readStudentWritingTask,
     ],
   },
   {
