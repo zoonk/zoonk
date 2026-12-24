@@ -38,7 +38,21 @@ function readColumns(db: SchoolsDb, classSubjectIds: string[]) {
   });
 }
 
-export type ColumnRow = Awaited<ReturnType<typeof readColumns>>[number];
+type SavedColumn = Awaited<ReturnType<typeof readColumns>>[number];
+
+/** A column with its marks at hand by student, since every cell of the class asks for its own. */
+export type ColumnRow = Omit<SavedColumn, "marks"> & {
+  hasMarks: boolean;
+  markOf: ReadonlyMap<string, SavedColumn["marks"][number]>;
+};
+
+function toColumnRow({ marks, ...column }: SavedColumn): ColumnRow {
+  return {
+    ...column,
+    hasMarks: marks.some(({ level, number }) => (level ?? number) !== null),
+    markOf: new Map(marks.map((mark) => [mark.enrollmentId, mark])),
+  };
+}
 
 function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWork[]> {
   return db.assignment.findMany({
@@ -114,7 +128,8 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
   );
 
   const subjectIds = [...subjectKeyOf.keys()];
-  const columns = await readColumns(db, subjectIds);
+  const saved = await readColumns(db, subjectIds);
+  const columns = saved.map((column) => toColumnRow(column));
 
   const homework = columns.some((column) => isHomework(column))
     ? await readHomework(db, subjectIds)

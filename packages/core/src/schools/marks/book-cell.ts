@@ -58,11 +58,10 @@ export function readCell({
   place: Place;
   rows: BookRows;
 }): Cell {
-  const { assignment, createdAt, marks } = column;
+  const { assignment, createdAt, hasMarks: hasOthers, markOf } = column;
   const { rules, toDayHere, work } = rows;
   const scale = findScale(rules, place);
-  const mark = marks.find(({ enrollmentId }) => enrollmentId === place.id) ?? null;
-  const hasOthers = marks.some(({ level, number }) => (level ?? number) !== null);
+  const mark = markOf.get(place.id) ?? null;
 
   if (isHomework(column)) {
     return readHomeworkCell({ column, mark, place, rows, scale });

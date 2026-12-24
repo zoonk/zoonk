@@ -54,6 +54,8 @@ function listStudents({
 export async function readMarkBook(asked: BookAsked) {
   const rows = await readBookRows(asked);
   const { classId, columns, places, placesOf, resultOf, rules, subjects, year } = rows;
+  // A class's page asks for each term several times: for its table, its year and its report cards.
+  const terms = new Map<string, BookTerm>();
 
   return {
     cellOf: (enrollmentId: string, columnId: string): Cell | null => {
@@ -83,8 +85,12 @@ export async function readMarkBook(asked: BookAsked) {
     },
     students: listStudents({ now: asked.now, rows, school: asked.school }),
     subjects,
-    termOf: (personId: string, place: TermPlace): BookTerm =>
-      readTerm({ personId, rows, ...place }),
+    termOf: (personId: string, place: TermPlace): BookTerm => {
+      const key = `${personId}:${place.subjectKey}:${place.termKey}`;
+      const term = terms.get(key) ?? readTerm({ personId, rows, ...place });
+      terms.set(key, term);
+      return term;
+    },
     today: toDay(rows.toDayHere(asked.now)),
     year: { id: year.id, name: year.name, state: year.state },
   };
