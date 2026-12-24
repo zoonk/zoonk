@@ -38,8 +38,6 @@ const choiceTallySchema = z.object({
   text: z.string().nullable(),
 });
 
-type ShownQuestion = ReturnType<typeof showQuestion>;
-
 const questionSchema = z.object({
   /** Empty for one answered in writing. */
   choices: z.array(choiceTallySchema),
@@ -57,7 +55,7 @@ const questionSchema = z.object({
   right: z.int(),
   skillId: z.string().nullable(),
   /** What it's asked with, such as the text above it. */
-  support: shaped<Pick<ShownQuestion, "context" | "image" | "visual">>("QuestionSupport"),
+  support: shaped("QuestionSupport"),
   text: z.string(),
 });
 

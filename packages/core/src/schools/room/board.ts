@@ -61,10 +61,10 @@ export const boardSchema = z.object({
   length: z.int().min(1),
   of: countSchema,
   /** Null at the end of a race, and while a lesson is there. */
-  question: shaped<RoomQuestionView>("RoomQuestionView").nullable(),
+  question: shaped("RoomQuestionView").nullable(),
   race: raceSchema.nullable(),
   /** One screen of a lesson: the lesson, with only that one in it. */
-  screen: shaped<PlayableLibraryLesson>("PlayableLesson").nullable(),
+  screen: shaped("PlayableLesson").nullable(),
   step: boardStepSchema.nullable().default(null),
   /** Goes up with each change, so an older one that arrives late is dropped. */
   turn: z.int(),

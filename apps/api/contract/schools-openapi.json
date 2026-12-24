@@ -68986,6 +68986,11 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "saidAt": {
+            "nullable": true,
+            "description": "When they said it, by the server's clock",
+            "type": "string"
           }
         },
         "required": [
@@ -69006,7 +69011,8 @@
           "set",
           "skillId",
           "unit",
-          "own"
+          "own",
+          "saidAt"
         ],
         "additionalProperties": false
       },
