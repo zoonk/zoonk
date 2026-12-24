@@ -37,7 +37,7 @@ export function PlaceRootPage({
   account: React.ReactNode;
   action?: React.ReactNode;
   identity: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
 }) {
   return (
     <>

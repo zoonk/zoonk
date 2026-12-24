@@ -587,6 +587,7 @@
         "packages/core/src/teams/joining/_utils/add-lot.ts",
         "packages/core/src/teams/joining/_utils/undo-lot.ts",
         "packages/core/src/teams/joining/ask-to-join.ts",
+        "packages/core/src/teams/joining/forget-old-lists.ts",
         "packages/core/src/teams/joining/invitation.ts",
         "packages/core/src/teams/joining/let-in.ts",
         "packages/core/src/teams/joining/move-people.ts",

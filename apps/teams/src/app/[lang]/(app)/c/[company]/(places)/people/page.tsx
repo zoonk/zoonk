@@ -6,7 +6,9 @@ import { MovingList, UndoList } from "@/components/people/people-lists";
 import { PeopleSearch } from "@/components/people/people-search";
 import { PeopleTabs } from "@/components/people/people-tabs";
 import { PersonRows } from "@/components/people/person-rows";
+import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { WaitingRow } from "@/components/people/waiting-row";
+import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getGroups, getPeople, getWaitingPeople } from "@/lib/reads";
@@ -43,11 +45,12 @@ async function People({ params, searchParams }: Props) {
 
   const search = toText(query.search);
 
-  const [{ next, people, total }, groups, waiting, lists] = await Promise.all([
+  const [{ next, people, total }, groups, waiting, lists, offer] = await Promise.all([
     getPeople({ after: toText(query.after), company: address, search }),
     getGroups(address),
     getWaitingPeople(address),
     getPeopleLists({ company: address }),
+    getOffer(params),
   ]);
 
   const more = new URLSearchParams({ ...(search && { search }), ...(next && { after: next }) });
@@ -62,6 +65,7 @@ async function People({ params, searchParams }: Props) {
           state === "added" ? null : <MovingList key={list.id} list={{ ...list, state }} />,
         )}
         {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
+        <PlanWaitsRow company={address} offer={offer} />
         {(total > FEW || search) && <PeopleSearch company={address} search={search ?? ""} />}
         {people.length > 0 ? (
           <PersonRows company={address} people={people} />

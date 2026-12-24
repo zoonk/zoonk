@@ -46,7 +46,7 @@ function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZon
   return new Date(wall - getTimeZoneOffsetMs({ date: near, timeZone }));
 }
 
-export function isWorkingDay(day: Date, { days }: WorkingHours): boolean {
+function isWorkingDay(day: Date, { days }: WorkingHours): boolean {
   return days.includes(day.getUTCDay() || DAYS_IN_WEEK);
 }
 

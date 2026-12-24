@@ -49,6 +49,7 @@ import {
   countOpenReviewFlagsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
+  forgetOldListsStep,
   forgetOldPracticeStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
@@ -284,6 +285,7 @@ async function sweep(): Promise<SweepCounts> {
     speechClips: checkOwedSpeechClips(),
     spokenTakesCounted: countAbandonedSpokenTakes(),
     spokenTakesDeleted: deleteExpiredSpokenTakes(),
+    teamLists: forgetOldListsStep(),
     verifications: purgeExpiredVerificationsStep(),
   });
 
@@ -316,6 +318,7 @@ async function sweep(): Promise<SweepCounts> {
     speechClipChecks: countOf(swept.speechClips),
     spokenTakesCounted: countOf(swept.spokenTakesCounted),
     spokenTakesDeleted: countOf(swept.spokenTakesDeleted),
+    teamListsForgotten: countOf(swept.teamLists),
     verificationsPurged: countOf(swept.verifications),
   };
 }

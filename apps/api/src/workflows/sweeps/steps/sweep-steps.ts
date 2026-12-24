@@ -26,6 +26,7 @@ import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
 } from "@zoonk/core/spoken-takes/spoken-take-sweeps";
+import { forgetOldLists } from "@zoonk/core/teams/joining/forget-old-lists";
 
 export async function sweepHandoversStep(): Promise<number> {
   "use step";
@@ -80,6 +81,13 @@ export async function forgetOldPracticeStep(): Promise<number> {
   "use step";
 
   return forgetOldPractice({ now: new Date() });
+}
+
+/** The names and emails of a company's list go once it can't be undone. */
+export async function forgetOldListsStep(): Promise<number> {
+  "use step";
+
+  return forgetOldLists({ now: new Date() });
 }
 
 export async function purgeMemoryFactsStep(): Promise<number> {

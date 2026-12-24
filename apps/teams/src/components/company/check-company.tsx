@@ -22,11 +22,14 @@ const MAX_NAME = 80;
 /** What we read, each line one press from being put right. Nothing exists until "Looks right". */
 export function CheckCompany({
   found,
+  need,
   onBack,
   onOpened,
   personName,
 }: {
   found: Found;
+  /** What their team needs, typed before there was any account. The company's first day starts from it. */
+  need: string | null;
   onBack: () => void;
   onOpened: (address: string) => void;
   /** Empty for an account made with only an email. */
@@ -47,6 +50,7 @@ export function CheckCompany({
         openCompanyAction({
           ...facts,
           domain: found.domain,
+          need,
           pageId: found.pageId,
           personName: me.trim(),
         }),
