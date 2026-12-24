@@ -1,23 +1,25 @@
 import "server-only";
 import { type ContentPiece } from "@zoonk/db";
-import { findPlanContract } from "../../contracts/find-plans";
+import { findPlanSize } from "../../contracts/find-plans";
 import { type ContentPayment } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
-import { ALONE_MONTH_USD, ALONE_TEACHER_USD, getPlanLimit } from "./content-limits";
+import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./content-limits";
 
 /** Null while its plan is over: what's owed waits for the next one. */
 export async function findPayment({
-  id,
-  plan,
-}: Pick<SchoolFacts, "id" | "plan">): Promise<ContentPayment | null> {
+  now,
+  school: { id, plan },
+}: {
+  now: Date;
+  school: Pick<SchoolFacts, "id" | "plan">;
+}): Promise<ContentPayment | null> {
   const { isTrial, name, state, subscriptionId } = plan;
 
   if (name === null) {
     return {
-      limitUsd: ALONE_MONTH_USD,
+      limits: getAloneLimits({ now, organizationIds: await listSchoolsOfItsPeople(id) }),
       organizationId: id,
       payer: "alone",
-      share: { limitUsd: ALONE_TEACHER_USD, organizationIds: await listSchoolsOfItsPeople(id) },
       subscriptionId: null,
     };
   }
@@ -26,12 +28,13 @@ export async function findPayment({
     return null;
   }
 
-  return {
-    limitUsd: getPlanLimit({ contract: await findPlanContract(subscriptionId), isTrial }),
-    organizationId: id,
-    payer: isTrial ? "trial" : "contract",
-    subscriptionId,
-  };
+  const { contentUsd, students } = await findPlanSize(subscriptionId);
+  const terms = { contentUsd, isTrial, name, students, subscriptionId };
+  const own = getPlanLimit({ now, terms });
+
+  return isInTrialsPot(terms)
+    ? { limits: [own, getTrialsPot(now)], organizationId: id, payer: "trial", subscriptionId }
+    : { limits: [own], organizationId: id, payer: "contract", subscriptionId };
 }
 
 /** Lessons are for a plan that has them. Any other gets what a teacher gives without one. */

@@ -17,12 +17,19 @@ export async function ContentLimit({ id }: { id: string }) {
     return null;
   }
 
-  const { contractId, limitUsd, spentUsd } = use;
+  const { contractId, isTrial, limitUsd, spentUsd } = use;
 
   return (
     <AdminSection
-      action={<EditContentLimit contractId={contractId} key={limitUsd} limitUsd={limitUsd} />}
-      title="New classes and lessons"
+      action={
+        <EditContentLimit
+          contractId={contractId}
+          isTrial={isTrial}
+          key={limitUsd}
+          limitUsd={limitUsd}
+        />
+      }
+      title={isTrial ? "New classes and lessons" : "New classes and lessons in 12 months"}
     >
       <span className="flex max-w-xs items-center gap-4 text-sm">
         <span className="whitespace-nowrap">
