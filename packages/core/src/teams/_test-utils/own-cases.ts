@@ -86,6 +86,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   seeCourse: aboutCourse(),
   seeLesson: aboutLesson(),
+  seeLessonFile: { input: () => ({ pathname: "images/nobody/none.webp" }), isAboutTheirs: false },
   seeMyCertificates: { input: () => ({}), isAboutTheirs: false },
   seeMyCourses: { input: () => ({}), isAboutTheirs: false },
   seeMyPlace: { input: () => ({}), isAboutTheirs: false },
