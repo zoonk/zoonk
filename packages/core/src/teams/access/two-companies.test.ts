@@ -87,7 +87,7 @@ describe("somebody at two companies", () => {
     );
 
     expect(new Set(Object.values(answers))).toStrictEqual(
-      new Set([JSON.stringify({ status: "notFound" })]),
+      new Set([JSON.stringify({ status: "forbidden" })]),
     );
   }, 60_000);
 

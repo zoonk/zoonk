@@ -221,14 +221,21 @@ export const MESSAGE_READERS: Readers = {
 
       const token = newToken();
 
-      // Taken out or signed in since it was read, nobody gets a way in.
+      // Taken out, signed in or put right since it was read, nobody gets a way in.
       const { count } = await db.teamsPerson.updateMany({
         data: {
           inviteDigest: digestToken(token),
           inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
           inviteUsedAt: null,
         },
-        where: { approvedAt: { not: null }, id: person.id, leftOn: null, userId: null },
+        where: {
+          approvedAt: { not: null },
+          // The key goes to the address it was read with, or to nobody: a new one is invited by itself.
+          email: person.email,
+          id: person.id,
+          leftOn: null,
+          userId: null,
+        },
       });
 
       if (count === 0) {
