@@ -27,6 +27,7 @@ async function addPicture({
       reuseKey: randomUUID(),
       runId: randomUUID(),
       url: `https://files.private.blob.vercel-storage.com/${pathname}`,
+      visibility: "private",
     },
   });
 

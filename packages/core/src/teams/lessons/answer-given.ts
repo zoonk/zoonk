@@ -11,7 +11,7 @@ import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-play
 import { defineOwnChange } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { runOwnCapability } from "../access/run-own-capability";
-import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
+import { type TeamsAnswer, refuse } from "../access/teams-answer";
 import { holdForCompany } from "../money/hold-for-company";
 import { loadScreen } from "./_utils/given-content";
 import { readSavedAnswer, toSavedAnswer } from "./_utils/own-answers";
@@ -38,7 +38,12 @@ async function findUnmarked(
 export const startMark = defineOwnChange({
   input: markSchema,
   name: "startMark",
-  output: z.object({ answer: lessonStepAnswerSchema, holdId: uuidSchema(), userId: uuidSchema() }),
+  /** Null when there's nothing to mark, or it was asked about before. */
+  output: z.object({
+    asked: z
+      .object({ answer: lessonStepAnswerSchema, holdId: uuidSchema(), userId: uuidSchema() })
+      .nullable(),
+  }),
   run: async (asking, { attemptId, givenId, lessonId, stepId }) => {
     const { actor, db, now, tx } = asking;
     const { organizationId, userId } = actor;
@@ -48,7 +53,7 @@ export const startMark = defineOwnChange({
 
     // A check, and anything a law asks, is marked by code alone.
     if (!found || found.saved.isAsked || isStrict(opened)) {
-      return notThere();
+      return { asked: null };
     }
 
     const { answer } = found;
@@ -63,7 +68,7 @@ export const startMark = defineOwnChange({
       where: { id: attemptId, partId },
     });
 
-    return { answer, holdId: held.holdId, userId };
+    return { asked: { answer, holdId: held.holdId, userId } };
   },
 });
 
@@ -129,7 +134,12 @@ async function markAnswer({ company, marking }: { company: string; marking: Mark
     return null;
   }
 
-  const asked = startMark.output.parse(started.data);
+  const { asked } = startMark.output.parse(started.data);
+
+  if (!asked) {
+    return null;
+  }
+
   const { stepId } = marking;
   const { data: verdict, error } = await safeAsync(() => gradeWithModel({ ...asked, stepId }));
 

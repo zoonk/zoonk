@@ -51,7 +51,7 @@ describe("an answer only a reader could judge", () => {
     // The only lesson of a course with a mark is its check.
     const { start } = await answerInWords(world);
 
-    await expect(start()).resolves.toStrictEqual({ status: "notFound" });
+    await expect(start()).resolves.toStrictEqual({ data: { asked: null }, status: "ready" });
     await expect(countHolds(world)).resolves.toBe(0);
   });
 
@@ -65,7 +65,8 @@ describe("an answer only a reader could judge", () => {
     const { start } = await answerInWords(world);
     const answers = await Promise.all([start(), start()]);
 
-    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["notFound", "ready"]);
+    expect(answers).toHaveLength(2);
+    expect(answers).toContainEqual({ data: { asked: null }, status: "ready" });
     await expect(countHolds(world)).resolves.toBe(1);
   });
 });
