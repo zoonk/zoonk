@@ -2,6 +2,7 @@
 
 import { type BrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { logout } from "@zoonk/learner-web/lib/logout";
+import { BusyIcon } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { SIDEBAR_ACCOUNT_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { Building2Icon, LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useDashboard } from "./dashboard-context";
@@ -45,8 +47,10 @@ function AccountMenu({
         </span>
       </div>
       <DropdownMenuSeparator />
-      <DropdownMenuItem render={<a href={companiesUrl} />}>
-        <Building2Icon aria-hidden="true" />
+      <DropdownMenuItem closeOnClick={false} render={<DocumentLink href={companiesUrl} />}>
+        <BusyIcon>
+          <Building2Icon aria-hidden="true" />
+        </BusyIcon>
         {t("Your companies")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => void logout()}>

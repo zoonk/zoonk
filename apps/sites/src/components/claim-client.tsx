@@ -2,7 +2,6 @@
 
 import { type ClaimMethod } from "@/lib/claim-methods";
 import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
-import { forgetPrivatePage } from "@/lib/private-page-hint";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
@@ -22,7 +21,7 @@ import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 import { PageIsYours } from "./page-is-yours";
 
 type Step =
-  | { kind: "yours" }
+  | { href: string; kind: "yours" }
   | { id: string; kind: "code" }
   | { kind: "disputed" }
   | { kind: "form" }
@@ -148,8 +147,7 @@ function useClaim({
       );
 
       if (data?.status === "claimed") {
-        setStep({ kind: "yours" });
-        await safeAsync(forgetPrivatePage);
+        setStep({ href: data.url, kind: "yours" });
         leave(data.url);
         return;
       }
@@ -179,6 +177,7 @@ function useClaim({
     busy: asking || leaving,
     email,
     finish,
+    leaving,
     method,
     name,
     /** Who the page goes to, when that isn't who the address already says. */
@@ -252,7 +251,7 @@ export function ClaimClient({
   );
 
   if (step.kind === "yours") {
-    return <PageIsYours />;
+    return <PageIsYours href={step.href} leaving={claim.leaving} />;
   }
 
   if (step.kind === "disputed") {

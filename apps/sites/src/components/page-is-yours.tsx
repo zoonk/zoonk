@@ -1,15 +1,26 @@
 "use client";
 
+import { forgetPrivatePage } from "@/lib/private-page-hint";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { logWarning } from "@zoonk/utils/logger";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useEffect } from "react";
 
 /** The page just became theirs, while the browser signs in at its address and opens the dashboard. */
-export function PageIsYours() {
+export function PageIsYours({ href, leaving }: { href: string; leaving: boolean }) {
   const t = useExtracted();
   const { company } = useLearnerSite();
+
+  useEffect(() => {
+    forgetPrivatePage().catch((error: unknown) => {
+      logWarning("A claimed page is still marked private in this browser:", error);
+    });
+  }, []);
 
   return (
     <main
@@ -36,7 +47,16 @@ export function PageIsYours() {
           message: "This page is yours",
         })}
       </h1>
-      <Spinner className="size-5" />
+      {/* The room of the button, so nothing moves when Back restores this screen. */}
+      <div className="min-h-control flex items-center">
+        {leaving ? (
+          <Spinner className="size-5" />
+        ) : (
+          <PendingLink className={buttonVariants({ size: "lg" })} href={href}>
+            {t("Continue")}
+          </PendingLink>
+        )}
+      </div>
     </main>
   );
 }

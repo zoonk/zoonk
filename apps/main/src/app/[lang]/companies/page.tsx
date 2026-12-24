@@ -1,7 +1,10 @@
 import "@/app/utilities.css";
 import { AccountFrame } from "@/components/account/account-frame";
 import { getMyCompanies } from "@zoonk/core/brands/sites/companies";
+import { BusyIcon } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -25,14 +28,16 @@ function CompanyLink({
   logo: string | null;
 }) {
   return (
-    <a
+    <DocumentLink
       className="hover:bg-muted flex items-center gap-3 rounded-2xl border p-4 text-sm font-medium wrap-anywhere"
       href={dashboard(hostname)}
     >
       <CompanyMark className="size-8" color={color} logo={logo} name={company} />
       {company}
-      <ChevronRightIcon aria-hidden className="text-muted-foreground ms-auto size-4 shrink-0" />
-    </a>
+      <BusyIcon className="text-muted-foreground ms-auto size-4 shrink-0">
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
+      </BusyIcon>
+    </DocumentLink>
   );
 }
 
@@ -68,9 +73,19 @@ async function Companies() {
   );
 }
 
+/** Someone with one company goes straight on, so it asks nothing yet. */
+function CompaniesRoom() {
+  return (
+    <AccountFrame person={null}>
+      <Skeleton className="h-8 w-48 rounded-md" />
+      <Skeleton className="h-16 rounded-2xl" />
+    </AccountFrame>
+  );
+}
+
 export default function CompanyPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<CompaniesRoom />}>
       <Companies />
     </Suspense>
   );
