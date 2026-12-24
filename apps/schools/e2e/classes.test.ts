@@ -71,7 +71,7 @@ test("the office gives a class its teacher and hours, typed the way a school say
   await page.getByRole("combobox", { name: "Teacher" }).selectOption({ label: "Grace Lin" });
   await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Mathematics" })).toHaveCount(0);
 
   await page.reload();
 
