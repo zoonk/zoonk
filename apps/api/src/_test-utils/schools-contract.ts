@@ -33,7 +33,6 @@ function readCheck(operation: string): z.ZodType {
   const { data } = answerSchema.parse(answer).content["application/json"].schema.properties;
 
   const check = z.fromJSONSchema(
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Our own generator wrote the file.
     { ...data, definitions: contract.components.schemas },
     { defaultTarget: "openapi-3.0" },
   );

@@ -4,6 +4,7 @@
   "ignoreIssues": {
     "**/.next/**/types/routes.d.ts": ["types"],
     "packages/ai/src/**/_test-utils/**": ["exports"],
+    "packages/core/src/schools/_test-utils/**": ["exports", "types"],
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],

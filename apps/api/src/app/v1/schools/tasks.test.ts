@@ -85,7 +85,6 @@ const CASES: Record<string, TaskCase> = {
     ...STUDENT,
     input: ({ home }) => {
       const test = CAPABILITY_CASES.answerGivenLesson;
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its case reads only the place.
       return test?.input(home, {} as SchoolWorld);
     },
   },

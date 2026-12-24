@@ -8,6 +8,7 @@ import { createErrorResponse, errors, httpStatus } from "../api-errors";
 
 type Answer = Awaited<ReturnType<typeof runPhoneOperation>>;
 
+/** @lintignore Knip's production run doesn't see the script that writes the schools' contract from this. */
 export const schoolErrorCodes = {
   planEnded: "PLAN_ENDED",
   refused: "REFUSED",

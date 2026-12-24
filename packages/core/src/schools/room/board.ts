@@ -49,6 +49,7 @@ const answerSchema = z.strictObject({
 /**
  * `ClassSession.board`: what's on the wall, with no name, no score and no answer to a room's question before the
  * teacher shows it.
+ * @lintignore Knip's production run doesn't see the script that writes the schools' contract from this.
  */
 export const boardSchema = z.object({
   /** Null until the teacher shows it. */

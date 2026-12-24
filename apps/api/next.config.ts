@@ -162,8 +162,6 @@ const nextConfig: NextConfig = {
   // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
-    // A teacher's own file is read here, a page at a time.
-    "/v1/schools/[operation]": PDF_RENDER_FILES,
     "/.well-known/workflow/**": [
       ...PDF_RENDER_FILES,
       "../../packages/core/src/images/fonts/**/*",
@@ -177,6 +175,8 @@ const nextConfig: NextConfig = {
       "../../packages/print/src/print.css",
       "../../packages/ui/src/styles/math.css",
     ],
+    // A teacher's own file is read here, a page at a time. A route's brackets would be a glob's.
+    "/v1/schools/*": PDF_RENDER_FILES,
   },
   partialPrefetching: true,
   reactCompiler: true,

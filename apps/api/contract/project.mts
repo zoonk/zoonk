@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { withoutDeprecated, withoutEvents } from "./contract-parts.mts";
 import { prepareNativeEnums } from "./native-enum-tags.mts";
+import { openNestedIds } from "./native-nested-ids.mts";
 import { type NativeDocument } from "./native-union-names.mts";
 
 export type NativePlatform = "android" | "apple";
@@ -16,6 +17,11 @@ export const SCHOOLS_CONTRACT_PATH = path.join(import.meta.dirname, "schools-ope
 export function prepareContract(contract: object, platform: NativePlatform): NativeDocument {
   const document: NativeDocument = structuredClone(contract);
   prepareNativeEnums(document, platform);
+
+  if (platform === "android") {
+    openNestedIds(document);
+  }
+
   return document;
 }
 

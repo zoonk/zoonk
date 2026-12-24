@@ -17,7 +17,6 @@ const ofLearners = new Set(
 );
 
 function unwrap(schema: z.ZodType): z.ZodType {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Zod types what's inside as its core.
   return schema instanceof z.ZodNullable ? (schema.unwrap() as z.ZodType) : schema;
 }
 
@@ -45,7 +44,6 @@ function listUnnamed(schema: z.ZodType, io: "input" | "output"): z.core.$ZodType
     unrepresentable: "any",
   });
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- They came from `zodSchema` above.
   return found
     .filter(({ path }) => !named.some((name) => path.startsWith(name)))
     .map((part) => part.schema as z.core.$ZodType);
