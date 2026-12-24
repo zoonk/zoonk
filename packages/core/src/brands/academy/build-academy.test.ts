@@ -209,8 +209,15 @@ describe(findLeadCourse, () => {
       where: { courseId_chapterId: { chapterId: chapter.id, courseId: course.id } },
     });
 
-    await expect(findFirstLesson(lead.id)).resolves.toBe(lessons[0]?.lesson.id);
+    const lessonId = lessons[0]?.lesson.id ?? "";
+
+    await expect(findFirstLesson(lead.id)).resolves.toBe(lessonId);
     await expect(findLeadCourse(organizationId)).resolves.toBeNull();
+
+    // A run that was cut before the lesson was written is asked for again.
+    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lessonId } });
+
+    await expect(findLeadCourse(organizationId)).resolves.toBe(lead.id);
   });
 
   it("gives none to a page that's live", async () => {
