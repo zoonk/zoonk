@@ -30,12 +30,20 @@ import {
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { BanIcon, EyeIcon, FileTextIcon, MessageSquareTextIcon, MicIcon } from "lucide-react";
+import {
+  BanIcon,
+  EyeIcon,
+  FileTextIcon,
+  MessageSquareTextIcon,
+  MicIcon,
+  PenLineIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { groupGrades } from "./ai-grade-groups";
 import { changeAiAction } from "./safety-actions";
+import { TellFamilies } from "./tell-families";
 
 type Grade = Settings["stages"][number]["grades"][number];
 type Help = Grade["help"];
@@ -244,6 +252,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
   const failed = useChangeSaveFailed();
   const [shown, showChange] = useOptimistic(settings, applyChange);
   const [, startSaving] = useTransition();
+  const [isTelling, setIsTelling] = useState(false);
 
   const save = (change: Change) =>
     startSaving(async () => {
@@ -258,6 +267,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
   const tools: { icon: React.ReactNode; label: string; tool: Tool }[] = [
     { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
     { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
+    { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
     { icon: <EyeIcon />, label: t("Reads handwriting"), tool: "handwriting" },
     { icon: <MicIcon />, label: t("Listens to students read aloud"), tool: "readAloud" },
   ];
@@ -297,10 +307,17 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
               key={tool}
               label={label}
               leading={icon}
-              onCheckedChange={(isOn) => save({ isOn, tool })}
+              onCheckedChange={(isOn) =>
+                isOn && tool === "readAloud" ? setIsTelling(true) : save({ isOn, tool })
+              }
             />
           ))}
         </ListGroup>
+        <TellFamilies
+          onOpenChange={setIsTelling}
+          onTurnOn={() => save({ isOn: true, tool: "readAloud" })}
+          open={isTelling}
+        />
       </PageSection>
       <Never />
     </>

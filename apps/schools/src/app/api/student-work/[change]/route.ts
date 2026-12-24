@@ -1,5 +1,6 @@
 import { type ChangeCapability } from "@zoonk/core/schools/access/define-school-capability";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
+import { finishReading, startReading } from "@zoonk/core/schools/reading/read-aloud";
 import {
   handIn,
   keepDraft,
@@ -7,6 +8,7 @@ import {
   takeBackHandIn,
 } from "@zoonk/core/schools/work/hand-in";
 import { answerPractice, finishPractice, startPractice } from "@zoonk/core/schools/work/practice";
+import { startFirstRead } from "@zoonk/core/schools/writing/read-writing";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
@@ -15,10 +17,12 @@ const CHANGES = new Map<string, ChangeCapability>(
   [
     answerPractice,
     finishPractice,
+    finishReading,
     handIn,
     keepDraft,
     removeWorkFile,
     startPractice,
+    startReading,
     takeBackHandIn,
   ].map((change) => [change.name, change]),
 );
@@ -37,6 +41,12 @@ export const POST = appPostRoute<{ change: string }>(
       return { status: "invalid" };
     }
 
-    return changeSchool(capability, sent.data);
+    const answer = await changeSchool(capability, sent.data);
+
+    if (answer.status === "ready" && handIn.output.safeParse(answer.data).data?.isToRead) {
+      startFirstRead();
+    }
+
+    return answer;
   },
 );

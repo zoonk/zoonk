@@ -15,14 +15,14 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BookOpenIcon, CameraIcon, PenLineIcon, TargetIcon } from "lucide-react";
+import { BookOpenIcon, CameraIcon, MicIcon, PenLineIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What a teacher could give next: the course's next lessons, practice on what was just learned, or their own. */
 export function GiveMenu({
   classId,
   current,
-  menu: { languages, lessons, skills },
+  menu: { canListen, languages, lessons, skills },
   subjects,
 }: {
   classId: string;
@@ -109,6 +109,21 @@ export function GiveMenu({
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
+          {canListen && (
+            <ListRowLink href={to({ make: "readAloud" })}>
+              <ListRowIcon>
+                <MicIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>
+                  {t({
+                    description: "[noun] A text a child reads out loud.",
+                    message: "Reading aloud",
+                  })}
+                </ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          )}
         </ListGroup>
       </PageSection>
     </>

@@ -1,0 +1,148 @@
+"use client";
+
+import { type Span } from "@zoonk/core/schools/writing/writing-points";
+import { cn } from "@zoonk/ui/lib/utils";
+import { useEffect, useEffectEvent, useRef } from "react";
+
+export type Mark = { id: string; label: string; level: number | null; span: Span };
+
+type Piece = { end: number; mark: Mark | null; start: number };
+
+const WORKS_FROM = 3;
+
+/** Cuts a text where a passage begins or ends. Where two meet, the open one shows. */
+function cutText({
+  marks,
+  openId,
+  text,
+}: {
+  marks: readonly Mark[];
+  openId: string | null;
+  text: string;
+}) {
+  const inOrder = marks.toSorted((a, b) => Number(b.id === openId) - Number(a.id === openId));
+
+  const cuts = [
+    ...new Set([0, text.length, ...marks.flatMap(({ span }) => [span.start, span.end])]),
+  ]
+    .filter((cut) => cut <= text.length)
+    .toSorted((a, b) => a - b);
+
+  return cuts.slice(0, -1).map((start, index): Piece => {
+    const end = cuts[index + 1] ?? text.length;
+    const mark = inOrder.find(({ span }) => span.start <= start && end <= span.end) ?? null;
+    return { end, mark, start };
+  });
+}
+
+/** Where a selection is in the text, from the pieces it starts and ends in. */
+function readSelection(root: HTMLElement): Span | null {
+  const selection = globalThis.getSelection();
+  const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+  if (!range || range.collapsed || !root.contains(range.commonAncestorContainer)) {
+    return null;
+  }
+
+  const toOffset = (node: Node, offset: number): number | null => {
+    const piece = (node instanceof Element ? node : node.parentElement)?.closest("[data-start]");
+    const start = piece instanceof HTMLElement ? Number(piece.dataset.start) : 0;
+
+    return piece && root.contains(piece) && node.nodeType === Node.TEXT_NODE
+      ? start + offset
+      : null;
+  };
+
+  const start = toOffset(range.startContainer, range.startOffset);
+  const end = toOffset(range.endContainer, range.endOffset);
+  return start !== null && end !== null && start < end ? { end, start } : null;
+}
+
+/** A passage runs over lines, which a real button can't, so it takes a button's part and keys. */
+function pressable(onPress: () => void): React.ComponentProps<"mark"> {
+  return {
+    onClick: onPress,
+    onKeyDown: (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onPress();
+      }
+    },
+    role: "button",
+    tabIndex: 0,
+  };
+}
+
+/**
+ * A student's words with the passages someone pointed at. Blue does what was asked, amber is where to look
+ * again, and pressing one opens its point, so color never says it alone.
+ */
+export function MarkedText({
+  marks,
+  onOpen,
+  onSelect,
+  openId,
+  text,
+}: {
+  marks: readonly Mark[];
+  onOpen?: (id: string) => void;
+  /** Words picked in the text while a point is open. */
+  onSelect?: (span: Span) => void;
+  openId: string | null;
+  text: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const pick = useEffectEvent(() => {
+    const span = onSelect && ref.current && readSelection(ref.current);
+
+    if (span) {
+      onSelect(span);
+      globalThis.getSelection()?.removeAllRanges();
+    }
+  });
+
+  // Selecting is the browser's own. This only reads what was picked once the finger or the mouse lets go.
+  useEffect(() => {
+    const read = () => pick();
+    document.addEventListener("pointerup", read);
+    return () => document.removeEventListener("pointerup", read);
+  }, []);
+
+  return (
+    <div className="max-w-column text-lg leading-9 wrap-anywhere whitespace-pre-wrap" ref={ref}>
+      {cutText({ marks, openId, text }).map(({ end, mark, start }) => {
+        const words = text.slice(start, end);
+
+        if (!mark) {
+          return (
+            <span data-start={start} key={start}>
+              {words}
+            </span>
+          );
+        }
+
+        const works = mark.level !== null && mark.level >= WORKS_FROM;
+
+        return (
+          <mark
+            className={cn(
+              "text-foreground focus-visible:ring-ring/50 cursor-pointer rounded-md box-decoration-clone px-0.5 py-1 transition-shadow outline-none focus-visible:ring-[3px]",
+              works ? "bg-info/15" : "bg-warning/25",
+              mark.level === null && "bg-muted",
+              mark.id === openId && "ring-foreground/70 ring-2",
+              !onOpen && "cursor-auto",
+            )}
+            data-mark={mark.id}
+            data-start={start}
+            key={start}
+            {...(onOpen && pressable(() => onOpen(mark.id)))}
+          >
+            {words}
+            <span className="sr-only">{` (${mark.label})`}</span>
+          </mark>
+        );
+      })}
+    </div>
+  );
+}
