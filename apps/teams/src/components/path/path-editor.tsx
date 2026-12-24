@@ -147,7 +147,7 @@ export function PathEditor({
           return (
             <PageSection key={part}>
               <PageSectionTitle>{nameOf[part]}</PageSectionTitle>
-              <MovablePart ids={mine.map(({ id }) => id)} part={part}>
+              <MovablePart ids={mine.map(({ id }) => id)} label={nameOf[part]} part={part}>
                 {mine.map((row) => (
                   <EditorRow key={row.id} onOpen={() => setOpened(row)} row={row} />
                 ))}
