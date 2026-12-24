@@ -44,12 +44,12 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun speakingOpenedAtItsCallsFromACallIsTheSpeakingPageAlreadyOpen() {
+    fun speakingOpenedAtItsNextTaskFromACallIsTheSpeakingPageAlreadyOpen() {
         navigator.open(AppRoute.Speaking())
         navigator.open(AppRoute.Conversation("conversation-1"))
-        navigator.open(AppRoute.Speaking(history = true))
+        navigator.open(AppRoute.Speaking(task = "2"))
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Speaking(history = true)), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Today, AppRoute.Speaking(task = "2")), stack(AppTab.Today))
         assertFalse(navigator.isTaskOpen)
     }
 

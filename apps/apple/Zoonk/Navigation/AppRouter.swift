@@ -66,8 +66,6 @@ final class AppRouter {
   var showsUpdate = false
   /// The speaking paper's open task in this window, as main's `/speaking?task=`.
   var speakingTask: String?
-  /// Speaking opens at the learner's calls, as main's `/speaking#calls`.
-  var speakingShowsCalls = false
   /// The Buddy conversation open in this window, as main's `/buddy/{id}`.
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.

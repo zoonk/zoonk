@@ -5,17 +5,22 @@ import { OVERLAYS, OVERLAY_SELECTOR } from "./overlays.mts";
 
 /**
  * Whatever floats over the page and closes on Esc: a shared overlay, a dialog (a native `<dialog>`
- * has the role without the attribute), a menu or a list box.
+ * has the role without the attribute), a menu or a list box. A toast carries the dialog role too, but
+ * it only says how something went.
  */
 export const OVERLAY =
-  `${OVERLAY_SELECTOR}, dialog[open], [role=dialog], [role=alertdialog], [role=menu], [role=listbox]`
+  `${OVERLAY_SELECTOR}, dialog[open], [role=dialog]:not([data-slot=toast]), [role=alertdialog]:not([data-slot=toast]), [role=menu], [role=listbox]`
     .split(", ")
     .map((selector) => `${selector}:visible`)
     .join(", ");
 
+export async function overlayOpen(page: Page) {
+  return (await page.locator(OVERLAY).count()) > 0;
+}
+
 /** Closes what floats over the page with Esc, and says whether there was one. */
 export async function closeOverlay(page: Page) {
-  if ((await page.locator(OVERLAY).count()) > 0) {
+  if (await overlayOpen(page)) {
     await page.keyboard.press("Escape");
     return true;
   }
