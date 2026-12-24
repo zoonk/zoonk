@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -23,8 +23,8 @@ function findOpening({ brandSlug, openingSlug }: { brandSlug: string; openingSlu
     include: { organization: { include: { brandSite: true } } },
     where: {
       organization: {
+        ...getAddressWhere(brandSlug),
         brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-        slug: brandSlug,
       },
       slug: openingSlug,
     },

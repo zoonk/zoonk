@@ -11,6 +11,7 @@ const toDate = (day: string | null) => day && new Date(day);
 
 export function toFrameworkRow({
   id,
+  isExam = false,
   textUse,
   validFrom,
   validTo,
@@ -18,6 +19,7 @@ export function toFrameworkRow({
 }: CurriculumFramework) {
   return {
     ...framework,
+    isExam,
     publisherId: id,
     textUse: TEXT_USE[textUse],
     validFrom: toDate(validFrom),
@@ -39,9 +41,11 @@ export function toItemRow({
 }) {
   return {
     code: item.code,
+    covers: item.covers ?? [],
     frameworkId,
     gradeKeys: item.grades,
     isTeachable: item.teachable,
+    isWriting: item.isWriting ?? false,
     kind: item.kind,
     otherCodes: item.otherCodes,
     parentId: (item.parent && ids.get(item.parent)) || null,

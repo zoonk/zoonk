@@ -5,8 +5,9 @@ import {
   listQuietRuns,
   saveWriting,
 } from "@zoonk/core/library/official-units/writing-rows";
+import { type TakenContent } from "@zoonk/core/schools/content/claim-owed-content";
 import { type HomeTranslation } from "@zoonk/core/schools/content/home-idea";
-import { type TakenContent, takeContentWork } from "@zoonk/core/schools/content/take-content-work";
+import { takeContentWork } from "@zoonk/core/schools/content/take-content-work";
 import { translateHomeIdea } from "@zoonk/core/schools/content/translate-home-idea";
 import {
   type OwnLessonRun,

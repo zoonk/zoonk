@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
+import { openOn } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { toNumberKey } from "../imports/compare-people";
 import { toSchoolSearch } from "../official-schools/official-school";
@@ -67,8 +67,6 @@ export const findPeople = defineSchoolList({
   name: "findPeople",
   output: z.object({ people: z.array(foundPersonSchema) }),
   run: async ({ now, reach, schools }, { typed }) => {
-    const [{ timeZone } = { timeZone: "UTC" }] = schools;
-    const day = getSchoolDay({ now, timeZone });
     const words = toSchoolSearch(typed).split(" ").filter(Boolean).slice(0, MOST_WORDS);
     const [first] = words;
 
@@ -77,6 +75,7 @@ export const findPeople = defineSchoolList({
         orderBy: [{ searchName: "asc" }, { id: "asc" }],
         select: {
           ...NAMES,
+          _count: { select: { enrollments: true } },
           adults: {
             select: { adult: { select: NAMES } },
             take: 1,
@@ -85,7 +84,8 @@ export const findPeople = defineSchoolList({
           children: { select: { child: { select: NAMES } } },
           enrollments: {
             orderBy: { kind: "asc" },
-            select: { endsOn: true, schoolClass: { select: { id: true, name: true } } },
+            select: { schoolClass: { select: { id: true, name: true } } },
+            where: { AND: openOn({ now, schools }) },
           },
           roles: { select: { role: true }, where: { endsAt: null } },
           searchName: true,
@@ -153,17 +153,17 @@ export const findPeople = defineSchoolList({
 
     const people = found.map(({ named: own, row }): FoundPerson => {
       const { adults, children, enrollments, roles } = row;
-      const open = enrollments.filter(({ endsOn }) => endsOn === null || endsOn >= day);
+      const isStudent = row._count.enrollments > 0;
       const isByFamily = !words.every((word) => row.searchName.includes(word));
       const [adult] = byName.length > 0 && isByFamily ? adults : [];
 
       return {
         children: children.map(({ child }) => toShownName(child)),
-        classes: open.map(({ schoolClass }) => schoolClass),
+        classes: enrollments.map(({ schoolClass }) => schoolClass),
         family: adult ? toShownName(adult.adult) : null,
-        hasLeft: enrollments.length > 0 && open.length === 0,
+        hasLeft: isStudent && enrollments.length === 0,
         id: row.id,
-        isStudent: enrollments.length > 0,
+        isStudent,
         name: toShownName(row),
         named: own,
         roles: [...new Set(roles.map(({ role }) => role))],

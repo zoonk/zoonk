@@ -8,9 +8,11 @@ import { seedClassWork } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
+import { seedWritingTasks } from "./seed-writing-tasks";
 import { seededId } from "./seeded-ids";
 import {
   type SeededAdult,
@@ -177,6 +179,42 @@ const JARDIM: SeededSchool = {
       ],
       subjects: ["math", "portuguese", "science", "history", "computing"],
     },
+    {
+      grade: "9",
+      name: "9º A",
+      students: [
+        ["Ágata", "Brandão"],
+        ["Breno", "Cardim"],
+        ["Clara", "Duarte"],
+        ["Diogo", "Espíndola"],
+        ["Elisa", "Furtado"],
+        ["Fábio", "Guerra"],
+        ["Gabi", "Holanda"],
+        ["Hugo", "Itaparica"],
+        ["Isis", "Junqueira"],
+        ["João", "Lacerda"],
+        ["Kauê", "Magalhães"],
+        ["Lívia", "Neves"],
+      ],
+      subjects: ["math", "portuguese"],
+    },
+    {
+      grade: "EM3",
+      name: "3ª série A",
+      students: [
+        ["Aline", "Peixoto"],
+        ["Bruno", "Quintela"],
+        ["Cecília", "Ramalho"],
+        ["Danilo", "Saraiva"],
+        ["Emília", "Tavares"],
+        ["Felipe", "Uchoa"],
+        ["Giovana", "Vasques"],
+        ["Henrique", "Xavier"],
+        ["Ingrid", "Zanetti"],
+        ["Jonas", "Abrantes"],
+      ],
+      subjects: ["math"],
+    },
   ],
   color: "#0e7fb8",
   confirmed: true,
@@ -223,6 +261,19 @@ const JARDIM: SeededSchool = {
       email: at("marina"),
       name: ["Marina", "Alves"],
       place: { inClass: "6º A", subject: "math" },
+      role: "teacher",
+    },
+    // The classes that sit an official exam this year.
+    {
+      email: at("caetano"),
+      name: ["Caetano", "Mello"],
+      place: { inClass: "9º A" },
+      role: "teacher",
+    },
+    {
+      email: at("caetano"),
+      name: ["Caetano", "Mello"],
+      place: { inClass: "3ª série A", subject: "math" },
       role: "teacher",
     },
   ],
@@ -506,6 +557,7 @@ export async function seedSchools(): Promise<void> {
   });
 
   await seedCurricula();
+  await seedWritingTasks();
 
   // The town comes before the schools that name it.
   await writeSchool(TOWN);
@@ -529,6 +581,7 @@ export async function seedSchools(): Promise<void> {
   const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
   await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
   await seedClassYear(YEAR_AT_JARDIM);
+  await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 
   await seedFamilies({
     adults: [

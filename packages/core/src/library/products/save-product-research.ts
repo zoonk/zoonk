@@ -7,12 +7,14 @@ import {
   prisma,
 } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { lockNames } from "../../brands/pages/address";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
   toProvenanceData,
 } from "../_utils/library-rows";
 import { currentProduct, isManaged, lockBrandProducts } from "./brand-lock";
+import { pickOrganizationSlug } from "./organization-slug";
 import { toNameKey, whereProductNamed } from "./product-keys";
 import {
   type ReleaseRow,
@@ -57,29 +59,22 @@ type SavedReleases = {
   releases: ProductRelease[];
 };
 
-async function pickOrganizationSlug(brand: ResearchedBrand): Promise<string> {
-  const base = toSlug(brand.name) || toSlug(brand.domain);
-
-  const taken = await prisma.organization.findMany({
-    select: { slug: true },
-    where: { slug: { startsWith: base } },
-  });
-
-  return pickAvailableSlug({ base, taken: taken.map((organization) => organization.slug) });
-}
-
 async function saveBrand(brand: ResearchedBrand): Promise<Organization> {
   const { row } = await createOrFindByIdentity({
-    create: async () =>
-      prisma.organization.create({
-        data: {
-          description: brand.description,
-          domain: brand.domain,
-          kind: "brand",
-          name: brand.name,
-          slug: await pickOrganizationSlug(brand),
-          website: brand.website,
-        },
+    create: () =>
+      prisma.$transaction(async (tx) => {
+        await lockNames(tx);
+
+        return tx.organization.create({
+          data: {
+            description: brand.description,
+            domain: brand.domain,
+            kind: "brand",
+            name: brand.name,
+            slug: await pickOrganizationSlug(tx, brand),
+            website: brand.website,
+          },
+        });
       }),
     findExisting: () => prisma.organization.findUnique({ where: { domain: brand.domain } }),
   });

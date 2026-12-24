@@ -3,12 +3,25 @@ import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readSharedLibrary } from "../schools/access/shared-library";
 import { getSharedItem, listItemPlans } from "../schools/library/shared-items";
+import { listItemTasks } from "../schools/library/shared-tasks";
 import { getStaffActor } from "./get-staff-actor";
 import { type StaffResult } from "./read";
 
+/** The first of each language and age, since they come with the newest first. */
+function keepNewest<Version extends { language: string; stage: string | null }>(
+  versions: readonly Version[],
+): Version[] {
+  return versions.filter(
+    (one) =>
+      versions.find(({ language, stage }) => language === one.language && stage === one.stage) ===
+      one,
+  );
+}
+
 /**
  * What every school gets for one official item, with the ids a content fix names: the item's own for its short
- * title, a link's for a lesson that doesn't teach it, and a class's for words that are wrong in it.
+ * title, a link's for a lesson that doesn't teach it, and a class's or a writing task's for words that are wrong
+ * in it.
  */
 export async function findSchoolContent(
   itemId: string | null,
@@ -17,6 +30,7 @@ export async function findSchoolContent(
     classes: Awaited<ReturnType<typeof listItemPlans>>;
     item: NonNullable<Awaited<ReturnType<typeof getSharedItem>>>;
     lessons: { id: string; lessonId: string; parts: string[] }[];
+    writingTasks: Awaited<ReturnType<typeof listItemTasks>>;
   }>
 > {
   const actor = await getStaffActor();
@@ -31,8 +45,9 @@ export async function findSchoolContent(
     return { message: "No official item of ours with that id.", status: "notFound" };
   }
 
-  const [plans, lessons] = await Promise.all([
+  const [plans, tasks, lessons] = await Promise.all([
     listItemPlans(item.id),
+    listItemTasks(item.id),
     readSharedLibrary((db) =>
       db.curriculumItemLesson.findMany({
         orderBy: { createdAt: "asc" },
@@ -42,8 +57,11 @@ export async function findSchoolContent(
     ),
   ]);
 
-  const isNewest = (plan: (typeof plans)[number]) =>
-    plans.find((one) => one.language === plan.language && one.stage === plan.stage) === plan;
-
-  return { classes: plans.filter((plan) => isNewest(plan)), item, lessons, status: "ready" };
+  return {
+    classes: keepNewest(plans),
+    item,
+    lessons,
+    status: "ready",
+    writingTasks: keepNewest(tasks),
+  };
 }

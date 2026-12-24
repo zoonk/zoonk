@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -14,6 +15,10 @@ import { BRAND_CAPABILITIES } from "./registry";
 import { runBrandCapability } from "./run-capability";
 
 vi.mock("../pages/start-pages", () => ({ startPages: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({
+  checkBrandAddress: () => Promise.resolve({ data: { verdict: "fits" } }),
+}));
 
 type User = Parameters<typeof logInCommandLine>[0];
 
@@ -59,6 +64,20 @@ describe("what a company's own AI prepares for its person to sign", () => {
 
   it("does exactly what was asked, only after its own person's passkey", async () => {
     const { organizationId, owner } = await companyWorld();
+    const id = randomUUID();
+    const address = `days-${id.slice(0, 13)}`;
+
+    const { slug } = await prisma.organization.update({
+      data: { domain: `co${id.replaceAll("-", "")}.com` },
+      where: { id: organizationId },
+    });
+
+    const readSlug = () =>
+      prisma.organization.findUniqueOrThrow({
+        select: { slug: true },
+        where: { id: organizationId },
+      });
+
     const before = await readSite(organizationId);
 
     const prepared = [
@@ -75,10 +94,17 @@ describe("what a company's own AI prepares for its person to sign", () => {
         name: "prepare_page_language",
         user: owner,
       }),
+      await prepare({
+        company: organizationId,
+        input: { name: address },
+        name: "prepare_page_address",
+        user: owner,
+      }),
     ];
 
-    expect(prepared.map(({ result }) => result.status)).toStrictEqual(["ok", "ok", "ok"]);
+    expect(prepared.map(({ result }) => result.status)).toStrictEqual(["ok", "ok", "ok", "ok"]);
     await expect(readSite(organizationId)).resolves.toStrictEqual(before);
+    await expect(readSlug()).resolves.toStrictEqual({ slug });
 
     const [limit] = prepared;
     const requestId = limit?.requestId ?? "";
@@ -108,12 +134,13 @@ describe("what a company's own AI prepares for its person to sign", () => {
 
     const answers = [];
 
-    for (const { requestId: id } of prepared) {
+    for (const { requestId: asked } of prepared) {
       // oxlint-disable-next-line no-await-in-loop -- One person signs one after another.
-      answers.push(await approveBrandAction(await signBrandAction({ key, requestId: id })));
+      answers.push(await approveBrandAction(await signBrandAction({ key, requestId: asked })));
     }
 
-    expect(answers.map(({ status }) => status)).toStrictEqual(["done", "done", "done"]);
+    expect(answers.map(({ status }) => status)).toStrictEqual(["done", "done", "done", "done"]);
+    await expect(readSlug()).resolves.toStrictEqual({ slug: address });
 
     await expect(readSite(organizationId)).resolves.toStrictEqual({
       languages: [...before.languages, "es"],

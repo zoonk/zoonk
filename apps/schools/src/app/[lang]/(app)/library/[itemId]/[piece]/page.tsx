@@ -1,5 +1,6 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { WritingView } from "@/components/library/writing-view";
 import { WrittenWith } from "@/components/library/written-with";
 import { ActivityWords } from "@/components/plan/activity-words";
 import { CheckQuestions } from "@/components/plan/check-questions";
@@ -7,13 +8,15 @@ import { PrintPage, SheetView } from "@/components/plan/sheet-view";
 import { type CurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { type ItemPiece, getItemPath, getPiecePath } from "@/lib/school-paths";
-import { getLibraryPage } from "@zoonk/core/schools/library/get-library";
+import { type ItemPiece, getGivePath, getItemPath, getPiecePath } from "@/lib/school-paths";
+import { type LibraryPage, getLibraryPage } from "@zoonk/core/schools/library/get-library";
 import { type PlanContent } from "@zoonk/core/schools/library/plan-content";
 import { getSharedPlan } from "@zoonk/core/schools/library/shared-items";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -21,36 +24,98 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/library/[itemId]/[piece]">;
 
-const PIECES = ["activity", "check", "sheet"] as const satisfies readonly ItemPiece[];
+const PIECES = ["activity", "check", "sheet", "writing"] as const satisfies readonly ItemPiece[];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t({ description: "A school's official topics.", message: "Library" }) };
 }
 
-async function readPiece({
-  itemId,
-  planId,
-  school,
-  subjectId,
-}: Pick<CurrentSchool, "school"> & {
-  itemId: string;
-  planId: string | undefined;
-  subjectId: string | undefined;
-}) {
-  const language = await getAppLocale();
+type School = CurrentSchool["school"];
 
-  const page = readyOrMissing(
-    await getLibraryPage({ classSubjectId: subjectId, itemId, schoolId: school.id }),
-  );
-
-  // Another version is only shown for the item it's about.
-  const asked = planId ? await getSharedPlan(planId) : null;
-  const plan = asked?.itemIds.includes(itemId) ? asked : page.plan;
-  return { language, page, plan: plan ?? notFound() };
+/** What the paper says it's for: the class's grade, and the code or the topic. */
+function listDetails({
+  language,
+  page: { item, track },
+  written,
+}: {
+  language: string;
+  page: LibraryPage;
+  /** The language what's printed is in. */
+  written: string;
+}): string[] {
+  return [
+    track ? readName({ language, languages: [written], name: track.gradeName }) : "",
+    item.code ?? item.title,
+  ].filter(Boolean);
 }
 
-async function nameTitle({ content, piece }: { content: PlanContent; piece: ItemPiece }) {
+/** Something to write, and the way to give it to the class it's opened for. */
+async function Writing({
+  back,
+  language,
+  page,
+  school,
+}: {
+  back: { href: string; label: string };
+  language: string;
+  page: LibraryPage;
+  school: School;
+}) {
+  const t = await getExtracted();
+  const { task, track } = page;
+
+  if (!task) {
+    notFound();
+  }
+
+  return (
+    <PlaceChildPage
+      back={back}
+      bar={
+        track && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterLink
+                href={getGivePath({
+                  classId: track.classId,
+                  subjectId: track.classSubjectId,
+                  taskId: task.id,
+                })}
+              >
+                {t({
+                  description: "[button] Starts giving a class something to write.",
+                  message: "Give it to {name}",
+                  values: { name: track.className },
+                })}
+              </EnterLink>
+            </BottomBarActions>
+          </BottomBar>
+        )
+      }
+      readout={<PrintPage />}
+      title={task.content.title}
+    >
+      <div className="flex flex-col gap-10">
+        <WritingView
+          details={listDetails({ language, page, written: task.language })}
+          place={school.place}
+          school={{ crestUrl: school.crestUrl, name: school.name }}
+          task={task}
+        />
+        <WrittenWith sources={[]} />
+      </div>
+    </PlaceChildPage>
+  );
+}
+
+async function nameTitle({
+  content,
+  piece,
+}: {
+  content: PlanContent;
+  piece: Exclude<ItemPiece, "writing">;
+}) {
   const t = await getExtracted();
 
   return {
@@ -61,22 +126,38 @@ async function nameTitle({ content, piece }: { content: PlanContent; piece: Item
 }
 
 async function Piece({
+  itemId,
   piece,
+  planId,
   school,
-  ...asked
-}: Pick<CurrentSchool, "school"> & {
+  subjectId,
+}: {
   itemId: string;
   piece: ItemPiece;
   planId: string | undefined;
+  school: School;
   subjectId: string | undefined;
 }) {
-  const { language, page, plan } = await readPiece({ school, ...asked });
+  const language = await getAppLocale();
+
+  const page = readyOrMissing(
+    await getLibraryPage({ classSubjectId: subjectId, itemId, schoolId: school.id }),
+  );
+
+  const back = { href: getItemPath({ itemId, subjectId }), label: page.item.title };
+
+  if (piece === "writing") {
+    return <Writing back={back} language={language} page={page} school={school} />;
+  }
+
+  // Another version is only shown for the item it's about.
+  const asked = planId ? await getSharedPlan(planId) : null;
+  const plan = (asked?.itemIds.includes(itemId) ? asked : page.plan) ?? notFound();
   const { content } = plan;
-  const { item, track } = page;
 
   return (
     <PlaceChildPage
-      back={{ href: getItemPath(asked), label: item.title }}
+      back={back}
       readout={piece === "sheet" && <PrintPage />}
       title={await nameTitle({ content, piece })}
     >
@@ -87,12 +168,7 @@ async function Piece({
           {piece === "sheet" && (
             <SheetView
               content={content}
-              details={[
-                track
-                  ? readName({ language, languages: [plan.language], name: track.gradeName })
-                  : "",
-                item.code ?? item.title,
-              ].filter(Boolean)}
+              details={listDetails({ language, page, written: plan.language })}
               language={plan.language}
               place={school.place}
               school={{ crestUrl: school.crestUrl, name: school.name }}

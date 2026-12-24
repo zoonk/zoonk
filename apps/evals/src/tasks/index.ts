@@ -12,6 +12,7 @@ import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changeSchoolClassTask } from "./change-school-class/task";
 import { changingFactsTask } from "./changing-facts/task";
+import { checkBrandAddressTask } from "./check-brand-address/task";
 import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
@@ -123,11 +124,13 @@ import { readAsStudentTask } from "./read-as-student/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readSchoolQuestionTask } from "./read-school-question/task";
 import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { reviewSchoolClassTask } from "./review-school-class/task";
+import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
@@ -165,6 +168,7 @@ import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
 import { writeTestQuestionTask } from "./write-test-question/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
+import { writeWritingTaskTask } from "./write-writing-task/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
 export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTask[] }[] = [
@@ -175,6 +179,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeSchoolClassTask,
       writeClassQuestionsTask,
       reviewSchoolClassTask,
+      writeWritingTaskTask,
+      reviewWritingTaskTask,
       writeTestQuestionTask,
       readAsStudentTask,
       readStudentWritingTask,
@@ -194,9 +200,11 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandFirstStopTask,
       writeFirstStopPracticeTask,
       brandSiteKindTask,
+      checkBrandAddressTask,
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       matchListColumnsTask,
+      readSchoolQuestionTask,
       changeSchoolClassTask,
       findFileTopicsTask,
       findChangedLessonsTask,

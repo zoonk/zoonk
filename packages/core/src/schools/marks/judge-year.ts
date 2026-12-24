@@ -212,6 +212,11 @@ export function judgeYear({
   });
 }
 
+/** The place ends no year without a count of attendance, and there's none of this student. */
+export function waitsForAttendance({ because, subjects }: YearResult): boolean {
+  return subjects.length === 0 && because.some(({ rule }) => rule === "missing");
+}
+
 /** What keeps a student's year from being closed: a mark or a count, or people deciding together. */
 type Left = "decision" | "marks" | null;
 

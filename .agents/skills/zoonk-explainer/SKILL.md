@@ -1,6 +1,6 @@
 ---
 name: zoonk-explainer
-description: Use when asked for a narrated explainer or lesson video, such as one for a YouTube playlist, another language of one, a fix to one, or a new playlist's style.
+description: Use when asked for a narrated explainer or lesson video, such as one for a YouTube playlist, another language of one, its vertical version for Reels or TikTok, a fix to one, or a new playlist's style.
 ---
 
 # Zoonk explainers
@@ -26,7 +26,7 @@ Every playlist has a style of its own, so a viewer knows it from one frame. A ne
 
 ## Make one
 
-Follow [making an explainer](references/making.md), from the script to the finished files.
+Follow [making an explainer](references/making.md), from the script to the finished files. For Reels and TikTok, the same video has [a vertical version](references/vertical.md).
 
 ## Rules
 

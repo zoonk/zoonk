@@ -9,15 +9,15 @@ import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
 
 /** Their own age's questions on a skill, or an easier age's when theirs has none. */
-export function pickStage({
+export function pickStage<Candidate extends PracticeCandidate>({
   age,
   candidates,
   skillId,
 }: {
   age: number;
-  candidates: readonly PracticeCandidate[];
+  candidates: readonly Candidate[];
   skillId: string;
-}): PracticeCandidate[] {
+}): Candidate[] {
   const own = STAGES.find(
     (stage) =>
       isOldEnough({ age, stage }) &&

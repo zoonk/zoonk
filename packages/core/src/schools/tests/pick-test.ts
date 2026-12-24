@@ -10,8 +10,8 @@ function byLevel(a: TestCandidate, b: TestCandidate): number {
   return (a.difficulty ?? 0) - (b.difficulty ?? 0) || a.id.localeCompare(b.id);
 }
 
-/** One question of each skill in turn, so none is asked much more than another. */
-function takeInTurns(groups: readonly TestCandidate[][], most: number): TestCandidate[] {
+/** One of each group in turn, so none is asked much more than another. */
+export function takeInTurns<Item>(groups: readonly Item[][], most: number): Item[] {
   const longest = Math.max(0, ...groups.map((group) => group.length));
 
   return Array.from({ length: longest }, (_, turn) => groups.flatMap((group) => group[turn] ?? []))
@@ -39,7 +39,7 @@ export function pickTest({
     const own = candidates.filter((item) => item.skillId === skillId);
     const fresh = own.filter(({ id }) => !askedItemIds.has(id)).toSorted(byLevel);
     const met = own.filter(({ id }) => askedItemIds.has(id)).toSorted(byLevel);
-    return spread([...fresh, ...met]).slice(0, perSkill);
+    return spreadLevels([...fresh, ...met]).slice(0, perSkill);
   });
 
   const picked = takeInTurns(groups, DRAFT_LENGTH);
@@ -53,7 +53,7 @@ export function pickTest({
 }
 
 /** The levels in turn, so three questions of a skill aren't its three easiest. */
-function spread(items: readonly TestCandidate[]): TestCandidate[] {
+export function spreadLevels<Item extends TestCandidate>(items: readonly Item[]): Item[] {
   const levels = [...Map.groupBy(items, ({ difficulty }) => difficulty ?? 0)]
     .toSorted(([a], [b]) => a - b)
     .map(([, level]) => level);
@@ -71,7 +71,7 @@ export function pickFirstTest({
     .slice(0, FIRST_TEST_SKILLS);
 
   return asked.flatMap((skillId) =>
-    spread(candidates.filter((item) => item.skillId === skillId).toSorted(byLevel))
+    spreadLevels(candidates.filter((item) => item.skillId === skillId).toSorted(byLevel))
       .slice(0, FIRST_TEST_PER_SKILL)
       .toSorted(byLevel)
       .map(({ id }) => id),

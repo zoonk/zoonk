@@ -3,9 +3,10 @@ import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db"
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
-import { siteHostTag, sitePageTags } from "../sites/get-site";
+import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { checkName, isNameOfDomain, lockNames, makeWay } from "./address";
+import { type AddressOwner, checkAddress, lockNames, moveAddress } from "./address";
+import { checkPickedAddress } from "./check-picked-address";
 import { openClaimDispute } from "./claim-disputes";
 import { finishHandover, tellAboutClaim } from "./claim-news";
 import {
@@ -23,39 +24,22 @@ import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
 
-/**
- * What's wrong with the address they picked for a page nobody runs yet: `unrelated` doesn't come
- * from their website. The one we kept for the page, or staff gave it, is always theirs to take.
- */
-async function findNameProblem({
-  context,
-  tx,
-}: {
-  context: Pick<Context, "domain" | "row" | "slug">;
-  tx: TransactionClient;
-}) {
-  const { domain, row, slug } = context;
+type Picked = Pick<Context, "domain" | "row" | "slug">;
+
+function ownerOf({ domain, row }: Picked): AddressOwner {
+  return { domain, name: row.organization.name, organizationId: row.organizationId };
+}
+
+/** What's wrong with the address they picked for a page nobody runs yet, before anything is proved. */
+async function findAddressProblem(context: Picked) {
+  const { row, slug } = context;
 
   if (row.claimedAt) {
     return null;
   }
 
-  if (
-    slug !== row.organization.slug &&
-    !isNameOfDomain({ domain, name: row.organization.name, slug })
-  ) {
-    return "unrelated" as const;
-  }
-
-  const name = await checkName({
-    domain,
-    organizationId: row.organizationId,
-    proven: true,
-    slug,
-    tx,
-  });
-
-  return name === "available" ? null : name;
+  const status = await checkPickedAddress({ owner: ownerOf(context), slug });
+  return status === "available" ? null : status;
 }
 
 /** Someone with no account proves their address and makes the account with one code, on zoonk.com. */
@@ -67,7 +51,7 @@ async function beginVisitorClaim({ email: typed, organizationId, slug }: Claim) 
   }
 
   const { domain, email } = page;
-  const nameProblem = await findNameProblem({ context: { ...page, slug }, tx: prisma });
+  const nameProblem = await findAddressProblem({ ...page, slug });
   return nameProblem ? { status: nameProblem } : mailVisitorCode({ domain, email, organizationId });
 }
 
@@ -93,7 +77,7 @@ export async function beginBrandClaim(input: Claim) {
 
   const { domain, email } = context;
   const { method } = input;
-  const nameProblem = await findNameProblem({ context, tx: prisma });
+  const nameProblem = await findAddressProblem(context);
 
   if (nameProblem) {
     return { status: nameProblem };
@@ -156,12 +140,12 @@ async function settleClaimed({
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { former: null, job: null, moved: [], slug, status: "claimed" as const };
+    return { former: null, job: null, slug, status: "claimed" as const, tags: [] };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
-    return { former, job: null, moved: [], slug, status: "claimed" as const };
+    return { former, job: null, slug, status: "claimed" as const, tags: [] };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -195,10 +179,13 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       return { status: "changed" as const };
     }
 
-    const nameProblem = await findNameProblem({ context, tx });
+    // Someone may have taken it since they picked it.
+    const address = fresh.claimedAt
+      ? "available"
+      : await checkAddress({ owner: ownerOf(context), slug, tx });
 
-    if (nameProblem) {
-      return { status: nameProblem };
+    if (address !== "available") {
+      return { status: address === "unchecked" ? ("changed" as const) : address };
     }
 
     const used = await tx.verification.deleteMany({
@@ -214,8 +201,7 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
     }
 
     const needsPage = fresh.state === "needsProof";
-    const moved = await makeWay({ organizationId, slug, tx });
-    await tx.organization.update({ data: { slug }, where: { id: organizationId } });
+    const tags = await moveAddress({ organizationId, slug, tx });
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
     await tx.brandSite.update({
@@ -226,9 +212,9 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
     return {
       former,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
-      moved,
       slug,
       status: "claimed" as const,
+      tags,
     };
   }, HANDOVER_TIMEOUT);
 }
@@ -242,14 +228,9 @@ async function finishClaim(context: Context, proof: UsedProof) {
     return result;
   }
 
-  const { former, job, moved, slug } = result;
+  const { former, job, slug, tags } = result;
 
-  revalidateCourseContent([
-    ...sitePageTags(organizationId),
-    siteHostTag(`${slug}.zoonk.app`),
-    siteHostTag(`${row.organization.slug}.zoonk.app`),
-    ...moved.flatMap((page) => [...sitePageTags(page.id), siteHostTag(`${page.slug}.zoonk.app`)]),
-  ]);
+  revalidateCourseContent([...sitePageTags(organizationId), ...tags]);
 
   const news = {
     company: row.organization.name,
@@ -286,7 +267,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   }
 
   // Before the code is spent, so a name someone just took doesn't cost them another email.
-  const nameProblem = await findNameProblem({ context, tx: prisma });
+  const nameProblem = await findAddressProblem(context);
 
   if (nameProblem) {
     return { status: nameProblem };
@@ -322,7 +303,13 @@ export async function finishProvenClaim({
   const { claimant, email, id, identifier } = proof;
   const context = await claimContext({ email, method: "email", organizationId, slug }, claimant);
 
-  return context.status === "ready"
-    ? finishClaim(context, { id, identifier, method: "email" })
-    : context;
+  if (context.status !== "ready") {
+    return context;
+  }
+
+  const nameProblem = await findAddressProblem(context);
+
+  return nameProblem
+    ? { status: nameProblem }
+    : finishClaim(context, { id, identifier, method: "email" });
 }

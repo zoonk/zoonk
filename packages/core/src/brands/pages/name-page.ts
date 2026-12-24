@@ -3,12 +3,11 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { siteHostTag, sitePageTags } from "../sites/get-site";
-import { checkName, lockNames, makeWay } from "./address";
+import { checkName, lockNames, moveAddress } from "./address";
 
 /**
  * Gives a company's page an address its own website doesn't spell, after staff checked it's theirs.
- * The one it had opens nothing from then on.
+ * The one it had goes on opening it.
  */
 export async function nameBrandPage({
   approval,
@@ -32,7 +31,7 @@ export async function nameBrandPage({
     await lockNames(tx);
 
     const site = await tx.brandSite.findUnique({
-      include: { organization: { select: { domain: true, slug: true } } },
+      include: { organization: { select: { domain: true } } },
       where: { organizationId, removedAt: null },
     });
 
@@ -52,24 +51,13 @@ export async function nameBrandPage({
       return { status: name } as const;
     }
 
-    const moved = await makeWay({ organizationId, slug, tx });
-    await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    return { before: site.organization.slug, moved, status: "named" } as const;
+    return { status: "named", tags: await moveAddress({ organizationId, slug, tx }) } as const;
   });
 
   if (result.status !== "named") {
     return result;
   }
 
-  revalidateCourseContent([
-    ...sitePageTags(organizationId),
-    siteHostTag(`${result.before}.zoonk.app`),
-    siteHostTag(`${slug}.zoonk.app`),
-    ...result.moved.flatMap((page) => [
-      ...sitePageTags(page.id),
-      siteHostTag(`${page.slug}.zoonk.app`),
-    ]),
-  ]);
-
+  revalidateCourseContent(result.tags);
   return { status: "named" } as const;
 }

@@ -16,6 +16,7 @@ import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { AddPage } from "../writing/add-page";
 import { PageNote } from "../writing/page-note";
 import { ReadFor } from "../writing/read-for";
+import { TextsFirst } from "../writing/text-first";
 import { TextReply } from "../writing/text-reply";
 import { usePasted } from "../writing/use-pasted";
 import { usePhotoText } from "../writing/use-photo-text";
@@ -281,6 +282,7 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
           {task.prompt}
         </p>
       )}
+      <TextsFirst isOpen={isOpen && task.text === ""} texts={task.texts} />
       {isOpen && <ReadFor points={task.readFor ?? []} />}
       {state === "handedIn" && <WithTeacher />}
 

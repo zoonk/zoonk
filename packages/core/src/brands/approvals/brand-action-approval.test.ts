@@ -13,10 +13,10 @@ import {
 } from "../../_test-utils/brand-member";
 import { approveBrandAction, getBrandActionRequest } from "./brand-action-approval";
 import { type BrandActionInput } from "./brand-actions";
-import { requestBrandAction } from "./request-brand-action";
+import { runBrandAction } from "./run-brand-action";
 
-function makeAdmin(memberId: string): BrandActionInput {
-  return { input: { memberId, role: "admin" }, kind: "changeMemberRole" };
+function makeOwner(memberId: string): BrandActionInput {
+  return { input: { memberId }, kind: "makeOwner" };
 }
 
 async function teamFixture() {
@@ -39,10 +39,10 @@ describe(approveBrandAction, () => {
   it("runs only after the person's passkey signs what the page showed, then once", async () => {
     const { key, organization, organizationId, teammate } = await teamFixture();
     const memberId = teammate.member.id;
-    const requestId = await openBrandAction({ action: makeAdmin(memberId), organizationId });
+    const requestId = await openBrandAction({ action: makeOwner(memberId), organizationId });
 
     await expect(getBrandActionRequest(requestId)).resolves.toMatchObject({
-      action: { details: { email: teammate.user.email, role: "admin" }, kind: "changeMemberRole" },
+      action: { details: { email: teammate.user.email }, kind: "makeOwner" },
       company: { name: organization.name },
       status: "ready",
     });
@@ -54,7 +54,7 @@ describe(approveBrandAction, () => {
     const answers = await Promise.all([approveBrandAction(signed), approveBrandAction(signed)]);
 
     expect(answers.filter((answer) => answer.status === "done")).toHaveLength(1);
-    await expect(roleOf(memberId)).resolves.toStrictEqual({ role: "admin" });
+    await expect(roleOf(memberId)).resolves.toStrictEqual({ role: "owner" });
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({
       returnTo: `https://${organization.slug}.zoonk.app/dashboard/settings/team`,
@@ -64,7 +64,7 @@ describe(approveBrandAction, () => {
 
   it("refuses a signature for another request, another passkey or a changed screen", async () => {
     const { key, organizationId, owner, teammate } = await teamFixture();
-    const action = makeAdmin(teammate.member.id);
+    const action = makeOwner(teammate.member.id);
 
     const [requestId, other] = await Promise.all([
       openBrandAction({ action, organizationId }),
@@ -92,7 +92,7 @@ describe(approveBrandAction, () => {
 
   it("belongs to the person who asked, for as long as they hold the role", async () => {
     const { key, organizationId, owner, teammate } = await teamFixture();
-    const action = makeAdmin(teammate.member.id);
+    const action = makeOwner(teammate.member.id);
     const requestId = await openBrandAction({ action, organizationId });
     const signed = await signBrandAction({ key, requestId });
 
@@ -121,7 +121,7 @@ describe(approveBrandAction, () => {
     const [{ organizationId }, elsewhere] = await Promise.all([teamFixture(), brandSiteFixture()]);
 
     const ask = (memberId: string) =>
-      requestBrandAction({ action: makeAdmin(memberId), organizationId });
+      runBrandAction({ action: makeOwner(memberId), organizationId });
 
     const { user } = await brandMemberFixture({ organizationId, role: "owner" });
     await signInAs(user);
@@ -132,79 +132,17 @@ describe(approveBrandAction, () => {
     await expect(ask(randomUUID())).resolves.toStrictEqual(theirs);
 
     await expect(
-      requestBrandAction({
-        action: makeAdmin(elsewhere.member.id),
+      runBrandAction({
+        action: makeOwner(elsewhere.member.id),
         organizationId: elsewhere.organization.id,
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it.each([
-    null,
-    { input: {}, kind: "constructor" },
-    { input: {}, kind: "__proto__" },
-    { input: {}, kind: { not: "removeMember" } },
-  ])("refuses a member who asks for what isn't an action: %j", async (action) => {
-    const { organizationId } = await teamFixture();
-    const { user } = await brandMemberFixture({ organizationId, role: "member" });
-    await signInAs(user);
-
-    await expect(requestBrandAction({ action, organizationId })).resolves.toStrictEqual({
-      status: "invalid",
-    });
-  });
-
-  it("never leaves a company without an owner, even when both removals run at once", async () => {
-    const { key, organizationId, ownerMember } = await teamFixture();
-    const other = await brandMemberFixture({ organizationId, role: "owner" });
-
-    const signRemoval = async (memberId: string) =>
-      signBrandAction({
-        key,
-        requestId: await openBrandAction({
-          action: { input: { memberId }, kind: "removeMember" },
-          organizationId,
-        }),
-      });
-
-    const signed = [await signRemoval(ownerMember.id), await signRemoval(other.member.id)];
-    const answers = await Promise.all(signed.map((approval) => approveBrandAction(approval)));
-
-    expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
-    expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));
-
-    await expect(prisma.member.count({ where: { organizationId, role: "owner" } })).resolves.toBe(
-      1,
-    );
-  });
-
-  it("drops the invitations an owner sent when they stop being one", async () => {
-    const { key, organizationId, owner } = await teamFixture();
-    const other = await brandMemberFixture({ organizationId, role: "owner" });
-    const invitation = { expiresAt: new Date("2099-01-01"), organizationId, role: "owner" };
-
-    await prisma.invitation.createMany({
-      data: [
-        { ...invitation, email: "friend@example.test", inviterId: other.user.id },
-        { ...invitation, email: "colleague@example.test", inviterId: owner.id },
-      ],
-    });
-
-    const requestId = await openBrandAction({ action: makeAdmin(other.member.id), organizationId });
-
-    await expect(
-      approveBrandAction(await signBrandAction({ key, requestId })),
-    ).resolves.toMatchObject({ status: "done" });
-
-    await expect(
-      prisma.invitation.findMany({ select: { email: true }, where: { organizationId } }),
-    ).resolves.toStrictEqual([{ email: "colleague@example.test" }]);
-  });
-
   it("can be approved again when running it failed", async () => {
     const { key, organizationId } = await teamFixture();
     const email = `${randomUUID()}@example.test`;
-    const action: BrandActionInput = { input: { email, role: "member" }, kind: "inviteMember" };
+    const action: BrandActionInput = { input: { email }, kind: "inviteOwner" };
     const requestId = await openBrandAction({ action, organizationId });
 
     vi.mocked(sendEmail).mockResolvedValueOnce({ data: null, error: new Error("offline") });
@@ -220,5 +158,26 @@ describe(approveBrandAction, () => {
     await expect(
       prisma.invitation.count({ where: { email, organizationId, status: "pending" } }),
     ).resolves.toBe(1);
+  });
+
+  it("finds nothing in a link an earlier release made for what no longer needs a passkey", async () => {
+    const { organizationId, owner, teammate } = await teamFixture();
+    const requestId = randomUUID();
+    const input = { memberId: teammate.member.id, role: "owner" };
+
+    await prisma.verification.create({
+      data: {
+        expiresAt: new Date("2099-01-01"),
+        identifier: `brand-action:${requestId}`,
+        value: JSON.stringify({
+          action: { input, kind: "changeMemberRole" },
+          organizationId,
+          status: "waiting",
+          userId: owner.id,
+        }),
+      },
+    });
+
+    await expect(getBrandActionRequest(requestId)).resolves.toStrictEqual({ status: "notFound" });
   });
 });

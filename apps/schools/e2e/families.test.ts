@@ -193,6 +193,18 @@ test("a mother is told her child's year is there, and reads how it ended only on
     });
   });
 
+  // No teacher wrote a word about her, and the report is there all the same.
+  const [quarter] = await writeFamilyMessage({
+    asks: { enrollmentId, kind: "report", lines: [], termKey: "1" },
+    childId,
+    schoolId,
+    words: "",
+  });
+
+  if (!quarter) {
+    throw new Error("Nobody got the report");
+  }
+
   const [copy] = await writeFamilyMessage({
     asks: { enrollmentId, isAgain: false, kind: "year", sharedAt: anHourAgo.toISOString() },
     childId,
@@ -210,6 +222,12 @@ test("a mother is told her child's year is there, and reads how it ended only on
   // The link says that it's there, and the rest waits for a code.
   const phone = await browser.newContext({ baseURL });
   const linked = await phone.newPage();
+  await linked.goto(toLinkPath(quarter));
+  await linked.getByRole("button", { exact: true, name: "Open" }).click();
+
+  await expect(linked.getByRole("button", { name: "Send me a code" })).toBeVisible();
+
+  await linked.goto("about:blank");
   await linked.goto(toLinkPath(copy));
 
   await expect(linked.getByRole("heading", { name: title })).toBeVisible();

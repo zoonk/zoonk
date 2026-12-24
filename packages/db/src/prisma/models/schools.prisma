@@ -77,6 +77,7 @@ model School {
   years            SchoolYear[]
   imports          SchoolImport[]
   holds            RecordHold[]
+  joinAsks         SchoolJoinAsk[]
   messages         SchoolMessage[]
 
   @@unique([officialSchoolId], map: "schools_confirmed_official_school_key", where: raw("confirmed_at IS NOT NULL"))
@@ -1172,6 +1173,22 @@ model SchoolReceipt {
   @@map("school_receipts")
 }
 
+/// An account that says it works here. Their name and address stay the account's own, and are read from it.
+model SchoolJoinAsk {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String    @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  userId    String    @map("user_id") @db.Uuid
+  askedAt   DateTime  @default(now()) @map("asked_at")
+  /// They were invited, or somebody said they don't work here.
+  closedAt  DateTime? @map("closed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([schoolId, userId], name: "schoolUser")
+  @@map("school_join_asks")
+}
+
 enum SchoolAction {
   see
   change
@@ -1229,6 +1246,8 @@ model CurriculumFramework {
   license     String?
   credit      String?
   textUse     CurriculumTextUse @map("text_use")
+  /// What an official exam asks, by the codes of a curriculum. Nobody teaches from it.
+  isExam      Boolean           @default(false) @map("is_exam")
   validFrom   DateTime?         @map("valid_from") @db.Date
   validTo     DateTime?         @map("valid_to") @db.Date
   createdAt   DateTime          @default(now()) @map("created_at")
@@ -1250,6 +1269,8 @@ model CurriculumItem {
   publisherId String                 @map("publisher_id")
   code        String?
   otherCodes  String[]               @default([]) @map("other_codes")
+  /// For an exam's: the publisher's ids of the curriculum's items it asks about.
+  covers      String[]               @default([])
   text        String
   /// Ours, so it can always be shown.
   shortTitle  String?                @map("short_title")
@@ -1263,6 +1284,8 @@ model CurriculumItem {
   subjectKeys String[]               @default([]) @map("subject_keys")
   /// False for the headings items sit under.
   isTeachable Boolean                @map("is_teachable")
+  /// Its list puts it among what students write.
+  isWriting   Boolean                @default(false) @map("is_writing")
   /// The publisher's id of what took its place.
   replacedBy  String?                @map("replaced_by")
   createdAt   DateTime               @default(now()) @map("created_at")
@@ -1391,6 +1414,28 @@ model TeachingPlan {
   @@unique([schoolId, itemsKey, stage, language, version], map: "teaching_plans_version_key")
   @@index([itemIds], type: Gin)
   @@map("teaching_plans")
+}
+
+/// A text to give students to write, for an official item that's about writing. A version never changes: a
+/// better one is another.
+model WritingTask {
+  id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String        @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  /// A plain id.
+  itemId    String        @map("item_id") @db.Uuid
+  /// Null for the ages today's lessons are for.
+  stage     ContentStage?
+  language  String        @db.VarChar(10)
+  version   Int
+  content   Json
+  /// How it was checked, and what each check said.
+  checks    Json
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  /// The migration makes nulls equal here.
+  @@unique([schoolId, itemId, stage, language, version], map: "writing_tasks_version_key")
+  @@map("writing_tasks")
 }
 
 /// A text to read aloud, shared by every school. It says no grade: which texts fit a class comes from its

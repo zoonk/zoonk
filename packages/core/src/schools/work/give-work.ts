@@ -14,6 +14,7 @@ import { mayUseLesson } from "../library/own-lessons";
 import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
 import { readReadingText } from "../reading/reading-texts";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
+import { type GivenText, MOST_TEXTS, givenTextSchema } from "../writing/text-to-read-first";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
 import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
 import { pinLesson } from "./give-lesson";
@@ -48,6 +49,8 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
     kind: z.literal("writing"),
     /** What the teacher will read it for. Empty for a text read without points. */
     rubric: z.array(rubricPointSchema).max(MOST_POINTS).default([]),
+    /** What they read before they write. */
+    texts: z.array(givenTextSchema).max(MOST_TEXTS).default([]),
   }),
   z.strictObject({ kind: z.literal("readAloud"), textId: uuidSchema() }),
   z.strictObject({
@@ -81,6 +84,23 @@ async function loadPractice({ itemIds, skillId }: Extract<GivenWork, { kind: "pr
   return skill && isAsked ? { copied, kind: "practice" as const, title: skill.name } : null;
 }
 
+/** An author's words are the ones we have, whoever sends them. */
+async function loadText(given: GivenText) {
+  if (!("textId" in given)) {
+    return { ...given, author: null, source: null };
+  }
+
+  const text = await readReadingText(given.textId);
+  return text && { author: text.author, source: text.source, text: text.text, title: text.title };
+}
+
+/** Null when one of the texts to read first isn't there. */
+async function loadWriting(work: Extract<GivenWork, { kind: "writing" }>) {
+  const found = await Promise.all(work.texts.map((text) => loadText(text)));
+  const texts = found.filter((text) => text !== null);
+  return texts.length === found.length ? { ...work, texts } : null;
+}
+
 async function loadWork(work: GivenWork) {
   if (work.kind === "lesson") {
     return loadLesson(work.lessonId);
@@ -89,6 +109,10 @@ async function loadWork(work: GivenWork) {
   if (work.kind === "readAloud") {
     const text = await readReadingText(work.textId);
     return text && { ...text, kind: work.kind };
+  }
+
+  if (work.kind === "writing") {
+    return loadWriting(work);
   }
 
   return work.kind === "practice" ? loadPractice(work) : work;
@@ -128,10 +152,15 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
       };
     }
     case "writing": {
-      const { prompt, rubric, title } = loaded;
+      const { prompt, rubric, texts, title } = loaded;
 
       return {
-        content: { language, prompt, rubric: rubric.map((row) => ({ ...row, id: randomUUID() })) },
+        content: {
+          language,
+          prompt,
+          rubric: rubric.map((row) => ({ ...row, id: randomUUID() })),
+          texts,
+        },
         title,
       };
     }

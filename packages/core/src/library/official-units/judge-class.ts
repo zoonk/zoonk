@@ -9,6 +9,7 @@ import {
   findLateParts,
   findLongTexts,
   findQuestionsProblems,
+  findSizeWords,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { findKeyMismatch } from "../items/key-mismatch";
@@ -17,7 +18,7 @@ import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
 import { describeSetup, listClassTexts, listStudentPieces, withoutHeard } from "./class-texts";
 import { type PlanFinding, type TaughtProof } from "./school-unit-contract";
-import { type SwappedClass, swapWords } from "./swap-words";
+import { type Swapped, swapWords } from "./swap-words";
 
 type Judged = { draft: DraftedClass; input: ClassInput };
 
@@ -56,7 +57,10 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
 
   // Worth writing again once, and never a reason to keep a good class from its teacher.
   const better = [
-    ...findLongTexts(plan).map((problem) => ({ piece: "plan" as const, problem })),
+    ...[...findLongTexts(plan), ...findSizeWords(plan)].map((problem) => ({
+      piece: "plan" as const,
+      problem,
+    })),
     ...findLateParts(questions).map((problem) => ({ piece: "worksheet" as const, problem })),
   ].map((problem) => ({ ...problem, reviewer: "code" as const, stops: false, swap: null }));
 
@@ -72,7 +76,7 @@ export function swapCheckedWords({
   draft,
   findings,
   input,
-}: Judged & { findings: readonly PlanFinding[] }): SwappedClass {
+}: Judged & { findings: readonly PlanFinding[] }): Swapped<DraftedClass, PlanFinding> {
   return swapWords({
     draft,
     findings,

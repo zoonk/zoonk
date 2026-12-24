@@ -20,4 +20,6 @@ The narrated explainers' exam sheet style draws with the variable Caveat, copyri
 
 Brazil's national curriculum in `packages/core/src/schools/curricula/generated/bncc.json` is adapted from the open dataset of bncc.dev (mantido pela Profy), licensed under CC BY 4.0: its fields were renamed and some left out, and the official texts are unchanged. Source: https://github.com/bncc-dev/bncc-dados
 
+What Brazil's Saeb asks, in `packages/core/src/schools/curricula/sources/saeb-2001.json`, is Inep's text, unchanged. Inep allows its reproduction with the source named: https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb/matrizes-e-escalas. The curriculum codes beside each of its own are ours.
+
 The sample of US state standards in `packages/core/fixtures/learning-commons-sample/` comes from Knowledge Graph, provided by Learning Commons under the CC BY 4.0 license, with some fields left out. It includes Common Core and Texas Education Agency standards. Source: https://docs.learningcommons.org/knowledge-graph

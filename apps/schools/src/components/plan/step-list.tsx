@@ -85,12 +85,14 @@ function StepWords({
   language,
   links,
   step: { board, kind, say, watch },
+  students,
 }: {
   activity: Content["plan"]["activity"];
   change: string | null;
   language: string;
   links: React.ReactNode;
   step: Step;
+  students: number;
 }) {
   const t = useExtracted();
 
@@ -119,7 +121,7 @@ function StepWords({
         </b>{" "}
         {watch}
       </p>
-      {kind === "activity" && <ActivityWords activity={activity} />}
+      {kind === "activity" && <ActivityWords activity={activity} students={students} />}
       {links}
     </div>
   );
@@ -133,6 +135,7 @@ function StepCard({
   links,
   moved,
   step,
+  students,
 }: {
   change: string | null;
   content: Content;
@@ -141,6 +144,7 @@ function StepCard({
   links: React.ReactNode;
   moved: PlanChanges["steps"][number];
   step: Step;
+  students: number;
 }) {
   const t = useExtracted();
   const Icon = ICONS[step.kind];
@@ -184,6 +188,7 @@ function StepCard({
             language={language}
             links={links}
             step={step}
+            students={students}
           />
         </CollapsibleContent>
       </Collapsible>
@@ -198,6 +203,7 @@ export function StepList({
   language,
   links,
   room,
+  students,
 }: {
   /** What the last change moved. */
   changes: PlanChanges | null;
@@ -206,6 +212,8 @@ export function StepList({
   /** What opens from a step, by its kind. */
   links: Partial<Record<Step["kind"], React.ReactNode>>;
   room: readonly string[];
+  /** How many the class is given to. */
+  students: number;
 }) {
   const t = useExtracted();
   const { plan } = content;
@@ -223,6 +231,7 @@ export function StepList({
             links={links[step.kind]}
             moved={changes?.steps[index] ?? null}
             step={step}
+            students={students}
           />
         ))}
       </ol>

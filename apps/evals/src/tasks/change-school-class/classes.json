@@ -3,11 +3,19 @@
     "title": "Retas que nunca se encontram",
     "goal": "Com régua e esquadro, traçar retas paralelas e perpendiculares e construir quadriláteros com elas.",
     "bring": [
-      "16 réguas de 30 cm, uma por dupla",
-      "16 esquadros, um por dupla. Se faltar, dobre uma folha ao meio duas vezes: um canto dela serve de canto reto",
-      "48 folhas brancas: 32 para a atividade e 16 para a prática",
-      "32 cartões A, B, C, D, ou uma folha dobrada em quatro por aluno",
-      "Lápis dos alunos e giz"
+      { "who": "class", "thing": "Giz" },
+      { "who": "pair", "thing": "1 régua de 30 cm" },
+      {
+        "who": "pair",
+        "thing": "1 esquadro, ou uma folha dobrada ao meio duas vezes: um canto dela serve de canto reto"
+      },
+      { "who": "pair", "thing": "1 folha branca para a prática" },
+      { "who": "student", "thing": "1 folha branca para a atividade" },
+      {
+        "who": "student",
+        "thing": "1 conjunto de cartões A, B, C e D, ou uma folha dobrada em quatro"
+      },
+      { "who": "student", "thing": "Lápis" }
     ],
     "steps": [
       {
@@ -58,7 +66,8 @@
     ],
     "activity": {
       "title": "Deslizar sem girar",
-      "groups": "16 duplas. Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
+      "groupSize": 2,
+      "groups": "Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
       "prepare": "Trace o par de retas do início. Se faltar esquadro, dobre as folhas.",
       "steps": [
         "Cada um traça com a régua duas retas de 10 cm, a uns 6 cm uma da outra. A posição é no olho, tentando que nunca se encontrem.",
@@ -107,9 +116,10 @@
     "title": "Mixes that match",
     "goal": "Fill in a table of equal ratios and use it to tell whether two mixes are the same color.",
     "bring": [
-      "52 blue and 78 yellow counters, or two colors of paper squares",
-      "13 worksheets, one for each pair",
-      "Pencils and chalk"
+      { "who": "class", "thing": "Chalk" },
+      { "who": "pair", "thing": "4 blue and 6 yellow counters, or paper squares in two colors" },
+      { "who": "pair", "thing": "1 worksheet" },
+      { "who": "student", "thing": "A pencil" }
     ],
     "steps": [
       {
@@ -160,7 +170,8 @@
     ],
     "activity": {
       "title": "Mix it by hand",
-      "groups": "13 pairs. One lays out the counters, the other writes the table. They switch after each new mix.",
+      "groupSize": 2,
+      "groups": "One lays out the counters, the other writes the table. They switch after each new mix.",
       "prepare": "Count out 4 blue and 6 yellow counters for each pair.",
       "steps": [
         "Lay out one mix: 2 blue and 3 yellow. Write it in the first row of the table.",

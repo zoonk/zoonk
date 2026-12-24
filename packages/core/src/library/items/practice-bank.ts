@@ -1,11 +1,11 @@
 import "server-only";
 import { ContentStage, type Item, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { type ParsedItemContent, parseItemContent } from "./item-content";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
-import { lessonBank } from "./question-bank";
+import { getBankFilter, lessonBank } from "./question-bank";
 
 /** Code grades each of these alone, so practice never waits for a person. */
 const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
@@ -14,10 +14,21 @@ const MOST_CANDIDATES = 80;
 /** Null is zoonk.com's own, for teens and adults. */
 const EVERY_STAGE = [null, ...Object.values(ContentStage)];
 
+/** A question that's gone isn't copied, and one of a set would lose the text it shares. */
+const COPIED = { field: null, retiredAt: null, setId: null };
+
 /** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */
-function askableWhere(stages: readonly (ContentStage | null)[] = EVERY_STAGE) {
+function askableWhere(
+  stages: readonly (ContentStage | null)[] = EVERY_STAGE,
+  examBlueprintId: string | null = null,
+) {
   const byStage = stages.map((stage) =>
-    getItemAudienceFilter({ bank: lessonBank({ owner: LIBRARY_OWNER, stage }) }),
+    getItemAudienceFilter({
+      bank: lessonBank({ owner: LIBRARY_OWNER, stage }),
+      examBlueprintId,
+      // A mock's own questions are the ones with the exam's shape.
+      includeMockReserve: examBlueprintId !== null,
+    }),
   );
 
   return { AND: [{ OR: byStage }, getPublicItemFilter()], format: { in: [...FORMATS] } };
@@ -66,41 +77,90 @@ export async function readBankQuestion(itemId: string): Promise<ParsedItemConten
 
 /** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
 const TEST_FORMATS = ["multipleChoice", "numeric", "trueFalse"] as const;
-const MOST_IN_A_TEST = 400;
+/** The newest of each kind on a skill, and more than any test asks of one. */
+const MOST_OF_A_KIND = 40;
+
+const FORMAT_NAMES = {
+  multiple_choice: "multipleChoice",
+  numeric: "numeric",
+  true_false: "trueFalse",
+} as const;
+
+const candidateSchema = z.object({
+  difficulty: z.number().nullable(),
+  /** How its number is written, for one that asks for a number. */
+  entry: z.unknown(),
+  format: z
+    .enum(["multiple_choice", "numeric", "true_false"])
+    .transform((name) => FORMAT_NAMES[name]),
+  id: z.string(),
+  /** How many choices. Null for one with none to pick. */
+  options: z.number().nullable(),
+  skillId: z.string(),
+  stage: z.enum(ContentStage).nullable(),
+});
+
+/** What picking a test needs to know of a question: everything but its words. */
+export type BankCandidate = z.output<typeof candidateSchema>;
+
+type TestBank = {
+  /** An official exam whose own questions may be asked too. */
+  examBlueprintId: string | null;
+  skillIds: readonly string[];
+  stages: readonly (ContentStage | null)[];
+};
 
 /** Every question these skills could have in a test for these ages. */
 export async function readTestCandidates({
+  examBlueprintId,
   skillIds,
   stages,
-}: {
-  skillIds: readonly string[];
-  stages: readonly (ContentStage | null)[];
-}): Promise<PracticeCandidate[]> {
-  const rows = await prisma.item.findMany({
-    orderBy: { id: "asc" },
-    select: { content: true, difficulty: true, format: true, id: true, skillId: true, stage: true },
-    take: MOST_IN_A_TEST,
+}: TestBank): Promise<BankCandidate[]> {
+  const found = await prisma.item.findMany({
+    select: { id: true },
     where: {
-      ...askableWhere(stages),
+      ...askableWhere(stages, examBlueprintId),
       format: { in: [...TEST_FORMATS] },
       setId: null,
       skillId: { in: [...skillIds] },
     },
   });
 
-  return rows.flatMap(({ content, ...row }) => (hasOneRight(content) ? [row] : []));
+  // A question's words are nearly all of its row, and picking reads none of them. One with two right answers
+  // stays out: two marks on one row of a sheet would be a doubt.
+  const rows = await prisma.$queryRaw<unknown[]>`
+    SELECT id, skill_id AS "skillId", difficulty, format::text, stage::text, options, entry
+    FROM (
+      SELECT *, row_number() OVER (
+        PARTITION BY skill_id, format, options, stage ORDER BY id DESC) AS nth
+      FROM (
+        SELECT id, skill_id, difficulty, format, stage, content->'entry' AS entry,
+          CASE WHEN jsonb_typeof(content->'options') = 'array'
+            THEN jsonb_array_length(content->'options') END AS options
+        FROM items
+        WHERE id = ANY(${found.map(({ id }) => id)}::uuid[])
+          AND COALESCE(content->'select', '1'::jsonb) = '1'::jsonb
+      ) AS kinds
+    ) AS ranked
+    WHERE nth <= ${MOST_OF_A_KIND} ORDER BY id`;
+
+  return z.array(candidateSchema).parse(rows);
 }
 
-/** Most choices ask for one. Two marks on one row of a sheet would be a doubt, not an answer. */
-function hasOneRight(content: unknown): boolean {
-  return !isJsonObject(content) || !("select" in content) || content.select === 1;
-}
-
-/** The questions themselves, for a copy of their own. One that can't be asked anymore is left out. */
+/** The questions themselves, an exam's too, for a copy of their own. One that can't be asked anymore is left out. */
 export function readBankQuestions(itemIds: readonly string[]) {
+  const banks = EVERY_STAGE.map((stage) =>
+    getBankFilter(lessonBank({ owner: LIBRARY_OWNER, stage })),
+  );
+
   return prisma.item.findMany({
     include: ITEM_IMAGE_INCLUDE,
-    where: { ...askableWhere(), id: { in: [...itemIds] } },
+    where: {
+      ...COPIED,
+      AND: [{ OR: banks }, getPublicItemFilter()],
+      format: { in: [...FORMATS] },
+      id: { in: [...itemIds] },
+    },
   });
 }
 

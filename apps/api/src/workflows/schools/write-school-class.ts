@@ -7,13 +7,10 @@ import {
 import { listClassLooks } from "@zoonk/core/library/official-units/class-texts";
 import {
   type PlanFinding,
-  type TaughtProof,
   type TeachingPlan,
 } from "@zoonk/core/library/official-units/school-unit-contract";
-import { type SwappedClass } from "@zoonk/core/library/official-units/swap-words";
 import { getWorkflowMetadata } from "workflow";
 import { askModel } from "../_shared/ask-model";
-import { repeatUntil } from "../_shared/repeat-until";
 import { drawLooks } from "../icons/draw-looks";
 import { readClassIconsStep, toLookNeedsStep } from "../icons/steps/look-icon-steps";
 import { type KeepAnswer, askEachTime } from "./keep-answer";
@@ -26,21 +23,7 @@ import {
   writePlanStep,
   writeQuestionsStep,
 } from "./steps/school-class-steps";
-
-/** What two rewrites don't clear, a third rarely does. */
-const MAX_REWRITES = 2;
-/** Swapping words costs one more reading, so it gets a few more turns than writing again. */
-const MAX_ROUNDS = 5;
-
-type Round = {
-  draft: DraftedClass;
-  findings: PlanFinding[];
-  fixes: number;
-  proofs: TaughtProof[];
-  rewrites: number;
-  /** The same draft with its readers' own words in it, and what they leave for the writer. */
-  swapped: SwappedClass;
-};
+import { writeUntilSound } from "./write-until-sound";
 
 /** The input, whether its writer may answer hours later, how paid answers are kept, and its round, from 0. */
 type Turn = { canWait: boolean; input: ClassInput; keep: KeepAnswer; round: number };
@@ -53,7 +36,7 @@ async function judge({
   draft: DraftedClass;
   earlier?: PlanFinding[];
   turn: Turn;
-}): Promise<Pick<Round, "findings" | "proofs" | "swapped">> {
+}) {
   const judged = { draft, earlier, input };
 
   const [teacher, ...others] = await Promise.all([
@@ -72,9 +55,7 @@ async function judge({
   };
 }
 
-async function writeFirst(turn: Turn): Promise<Round> {
-  const { canWait, input, keep } = turn;
-
+async function writeFirst({ canWait, input, keep }: Omit<Turn, "round">): Promise<DraftedClass> {
   const written = await keep("plan:0", (at) =>
     askModel({ ask: (call) => writePlanStep({ input }, { at, turn: call }), canWait }),
   );
@@ -86,22 +67,12 @@ async function writeFirst(turn: Turn): Promise<Round> {
     }),
   );
 
-  const draft = {
+  return {
     atHome: written.atHome,
     models: [...new Set([written.model, asked.model])],
     plan: written.plan,
     questions: asked.questions,
   };
-
-  return { draft, fixes: 0, rewrites: 0, ...(await judge({ draft, turn })) };
-}
-
-const hasStop = (findings: readonly PlanFinding[]) =>
-  findings.some((finding) => stopsClass(finding));
-
-/** On the first draft everything found is worth writing again for; after it, only what stops it. */
-function needsRewrite({ fixes, left }: { fixes: number; left: readonly PlanFinding[] }): boolean {
-  return fixes === 0 ? left.length > 0 : hasStop(left);
 }
 
 async function rewrite({
@@ -160,39 +131,9 @@ async function rewrite({
   };
 }
 
-async function fix({ previous, turn }: { previous: Round; turn: Turn }): Promise<Round> {
-  const {
-    findings,
-    fixes,
-    swapped: { draft: swapped, left },
-  } = previous;
-
-  const rewrites = needsRewrite({ fixes, left });
-
-  const draft = rewrites ? await rewrite({ draft: swapped, findings: left, turn }) : swapped;
-
-  return {
-    draft,
-    fixes: fixes + 1,
-    rewrites: previous.rewrites + (rewrites ? 1 : 0),
-    ...(await judge({ draft, earlier: findings, turn })),
-  };
-}
-
-/** Whether another turn could still help: a class at its last rewrite only takes swapped words. */
-function isDone({ findings, fixes, rewrites, swapped }: Round): boolean {
-  if (fixes === 0) {
-    return findings.length === 0;
-  }
-
-  return !hasStop(findings) || (rewrites === MAX_REWRITES && hasStop(swapped.left));
-}
-
 /**
- * A class nobody would be left standing with. Words a reader gave are put in as they are, and only a
- * problem in the idea is written again. After the first draft, only what would stop a teacher sends
- * it back, since readers always find one more thing to like better. One that still can't be given is
- * kept with its reasons and shown to no one.
+ * A class nobody would be left standing with. One that still can't be given is kept with its reasons and shown
+ * to no one.
  */
 export async function writeSchoolClass(
   input: ClassInput,
@@ -200,13 +141,16 @@ export async function writeSchoolClass(
 ): Promise<TeachingPlan> {
   const { workflowRunId } = getWorkflowMetadata();
 
-  const { draft, findings, fixes, proofs } = await repeatUntil<Round>({
-    done: isDone,
-    run: (previous) =>
-      previous
-        ? fix({ previous, turn: { canWait, input, keep, round: previous.fixes + 1 } })
-        : writeFirst({ canWait, input, keep, round: 0 }),
-    times: MAX_ROUNDS,
+  const {
+    draft,
+    fixes,
+    reading: { findings, proofs },
+  } = await writeUntilSound({
+    judge: ({ draft: judged, earlier, round }) =>
+      judge({ draft: judged, earlier, turn: { canWait, input, keep, round } }),
+    rewrite: ({ round, ...fix }) => rewrite({ ...fix, turn: { canWait, input, keep, round } }),
+    stops: stopsClass,
+    writeFirst: () => writeFirst({ canWait, input, keep }),
   });
 
   const { analytics, language, minutes, stage } = input.unit;
@@ -235,7 +179,7 @@ export async function writeSchoolClass(
     proofs,
     sources: input.sourceNames,
     stage,
-    status: hasStop(findings) ? "stopped" : "ready",
+    status: findings.some((finding) => stopsClass(finding)) ? "stopped" : "ready",
     worksheet: draft.questions.worksheet,
   };
 }

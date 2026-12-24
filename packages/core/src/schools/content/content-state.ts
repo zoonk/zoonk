@@ -5,7 +5,7 @@ import { type ItemPiece } from "../../library/official-units/claim-writing";
 import { listReadyLessons } from "../../library/official-units/ready-lessons";
 import { listClaimed } from "../../library/official-units/writing-rows";
 import { readSharedLibrary } from "../access/shared-library";
-import { READY_PLAN } from "../library/plan-content";
+import { IS_READY } from "../library/plan-content";
 
 /** `none`: nobody has written it and nobody is. */
 type PieceState = ContentWritingState | "none";
@@ -15,7 +15,7 @@ export type AskedState = { itemIds: string[]; language: string; stage: ContentSt
 
 /** What was stored, whoever wrote it: our seeds and what our team brings have no `ContentWriting`. */
 async function listStored({ itemIds, language, stage }: AskedState) {
-  const { links, plans } = await readSharedLibrary(async (db) => ({
+  const { links, plans, tasks } = await readSharedLibrary(async (db) => ({
     links: await db.curriculumItemLesson.findMany({
       select: { itemId: true, lessonId: true },
       where: { checkedAt: { not: null }, itemId: { in: itemIds }, schoolId: SHARED_LIBRARY },
@@ -23,12 +23,16 @@ async function listStored({ itemIds, language, stage }: AskedState) {
     plans: await db.teachingPlan.findMany({
       select: { itemIds: true },
       where: {
-        ...READY_PLAN,
+        ...IS_READY,
         itemIds: { hasSome: itemIds },
         language,
         schoolId: SHARED_LIBRARY,
         stage,
       },
+    }),
+    tasks: await db.writingTask.findMany({
+      select: { itemId: true },
+      where: { ...IS_READY, itemId: { in: itemIds }, language, schoolId: SHARED_LIBRARY, stage },
     }),
   }));
 
@@ -39,6 +43,7 @@ async function listStored({ itemIds, language, stage }: AskedState) {
   return {
     classPlan: new Set(plans.flatMap((plan) => plan.itemIds)),
     lessons: new Set(links.flatMap((link) => (ready.has(link.lessonId) ? [link.itemId] : []))),
+    writingTask: new Set(tasks.map(({ itemId }) => itemId)),
   } satisfies Record<ItemPiece, Set<string>>;
 }
 
@@ -60,6 +65,7 @@ export async function readContentState(asked: AskedState): Promise<Map<string, I
           classPlan: has("classPlan") ?? claimed("classPlan") ?? "none",
           // One of its lessons can be opened before the others are done, so whoever writes them says when.
           lessons: claimed("lessons") ?? has("lessons") ?? "none",
+          writingTask: has("writingTask") ?? claimed("writingTask") ?? "none",
         },
       ];
     }),

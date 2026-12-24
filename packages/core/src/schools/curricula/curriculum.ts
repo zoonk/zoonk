@@ -10,6 +10,10 @@ const TEXT_USE = ["own-words", "show", "this-school"] as const;
 export const curriculumFrameworkSchema = z.strictObject({
   credit: z.string().nullable().describe("The line its license asks us to show"),
   id: z.string().min(1).describe("The publisher's own id"),
+  isExam: z
+    .boolean()
+    .optional()
+    .describe("What an official exam asks, by a curriculum's codes. Nobody teaches from it"),
   language: z.string().min(2),
   license: z.url().nullable(),
   name: z.string().min(1),
@@ -25,8 +29,13 @@ export type CurriculumFramework = z.infer<typeof curriculumFrameworkSchema>;
 
 export const curriculumItemSchema = z.strictObject({
   code: z.string().nullable().describe("Never unique alone: grades and subjects repeat them"),
+  covers: z
+    .array(z.string())
+    .optional()
+    .describe("For an exam's: the publisher's ids of the curriculum's items it asks about"),
   grades: z.array(z.string()).describe("Grade keys of the place"),
   id: z.string().min(1).describe("The publisher's own id, which stays the same when it's updated"),
+  isWriting: z.boolean().optional().describe("Its list puts it among what students write"),
   kind: z.string().describe("The publisher's word for this kind of item"),
   order: z.int().nonnegative(),
   otherCodes: z.array(z.string()),

@@ -1,6 +1,7 @@
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { describe, expect, it } from "vitest";
 import curricula from "../curricula/generated/bncc.json";
-import { WRITING_KINDS, listRubricPoints } from "./rubrics";
+import { listRubricPoints } from "./rubrics";
 
 const COMMON_CORE = /^(?:W|L)\.(?:[2-8]|9-10|11-12)\.[1-4]$/u;
 const items = curricula.flatMap((curriculum) => curriculum.items);

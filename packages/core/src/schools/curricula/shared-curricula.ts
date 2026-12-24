@@ -5,7 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
 import { type CurriculumCount } from "./curriculum-count";
 
-const CURRICULA_TAG = "school-curricula";
+export const CURRICULA_TAG = "school-curricula";
 
 export type ListedFramework = {
   counts: CurriculumCount[];

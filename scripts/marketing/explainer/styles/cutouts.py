@@ -8,7 +8,6 @@ import skia
 from draw import (
     COLORS,
     FPS,
-    HEIGHT,
     REPO,
     SMOOTH,
     WIDTH,
@@ -22,6 +21,7 @@ from draw import (
     text,
     text_width,
 )
+from layer import backdrop, frame_size
 from paper import cut, load_picture, picture, screen_path, torn, torn_paths
 from sounds import marker, paper_turn, pencil_scratch
 
@@ -67,8 +67,9 @@ def app_screen(canvas, name, lang, width, height, lift=16):
     canvas.restore()
 
 
+@backdrop
 def ground(canvas, name):
-    canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint(name))
+    canvas.drawRect(skia.Rect.MakeWH(*frame_size()), paint(name))
 
 
 def sheet(canvas, t, name, side="right", start=3):
@@ -76,31 +77,46 @@ def sheet(canvas, t, name, side="right", start=3):
     cue("turn", 0, "sheet")
     if t >= 5 / FPS:
         ground(canvas, name)
-        return
-    left = pose(t, 0, [0.62, 0.3, 0.1, 0.02, 0])
-    dx = {"left": -1, "right": 1}.get(side, 0) * left * WIDTH * 1.25
-    dy = {"top": -1, "bottom": 1}.get(side, 0) * left * HEIGHT * 1.25
+    else:
+        _sliding(canvas, pose(t, 0, [0.62, 0.3, 0.1, 0.02, 0]), name, side, start)
+
+
+@backdrop
+def _sliding(canvas, left, name, side, start):
+    width, height = frame_size()
+    dx = {"left": -1, "right": 1}.get(side, 0) * left * width * 1.25
+    dy = {"top": -1, "bottom": 1}.get(side, 0) * left * height * 1.25
     canvas.save()
-    canvas.translate(WIDTH / 2 + dx, HEIGHT / 2 + dy)
+    canvas.translate(width / 2 + dx, height / 2 + dy)
     canvas.rotate(left * 7)
-    canvas.translate(-WIDTH * 0.65, -HEIGHT * 0.65)
-    torn(canvas, WIDTH * 1.3, HEIGHT * 1.3, name, start, 40)
+    canvas.translate(-width * 0.65, -height * 0.65)
+    torn(canvas, width * 1.3, height * 1.3, name, start, 40)
     canvas.restore()
 
 
 @functools.lru_cache(50)
-def _half(x, side, start):
-    tear = [(x + (noise(start * 31 + i) - 0.5) * 22, i * HEIGHT / 52) for i in range(-1, 54)]
-    end, rim = (WIDTH + OFF, -13) if side == "right" else (-OFF, 13)
-    corners = [(end, HEIGHT + 40), (end, -40)]
+def _half(x, side, start, width, height):
+    tear = [(x + (noise(start * 31 + i) - 0.5) * 22, i * height / 52) for i in range(-1, 54)]
+    end, rim = (width + OFF, -13) if side == "right" else (-OFF, 13)
+    corners = [(end, height + 40), (end, -40)]
     return [polygon([(a + shift, b) for a, b in tear] + corners) for shift in (rim, 0)]
 
 
+@backdrop
 def half(canvas, x, name, side="right", start=3):
-    """One side of the table in another color, for two things compared."""
-    edge, face = _half(x, side, start)
+    """One side of the table in another color, for two things compared.
+
+    On a tall frame they're one over the other: the left is the top, and the right is the bottom.
+    """
+    width, height = frame_size()
+    canvas.save()
+    if height > width:
+        x, width, height = 262 + 982 * x / WIDTH, height, width
+        canvas.concat(skia.Matrix.MakeAll(0, 1, 0, 1, 0, 0, 0, 0, 1))
+    edge, face = _half(x, side, start, width, height)
     canvas.drawPath(edge, paint("white"))
     canvas.drawPath(face, paint(name))
+    canvas.restore()
 
 
 def _line_lengths(start, count):

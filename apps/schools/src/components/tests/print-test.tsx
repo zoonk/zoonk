@@ -42,7 +42,10 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
   const language = useAppLocale();
   const words = useMathWords();
   const toPrinted = useToPrinted();
-  const { className, languages, layouts, number, place, printed, school, sheets, title } = paper;
+
+  const { className, languages, layouts, minutes, number, place, printed, school, sheets, title } =
+    paper;
+
   const size = getPaper(place);
   const [lang = language] = languages;
   const crest = school.crestUrl ? { crest: school.crestUrl } : {};
@@ -61,11 +64,12 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
         const name = enrollmentId ? (names.get(enrollmentId) ?? "") : null;
         const id = `test-${student}`;
         const details = [className, versionName(variant)];
+        const clock = minutes ? [t("{minutes, number} min", { minutes })] : [];
 
         return (
           <div className="contents" key={id}>
             <TestPaper
-              details={details}
+              details={[...details, ...clock]}
               howTo={t("Mark your answers on the last page, the one with the circles.")}
               id={id}
               isInSet

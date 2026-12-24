@@ -8,6 +8,9 @@
  */
 export const LOCAL_AI_BUDGET = { dailyUsd: 10, monthlyUsd: 100 } as const;
 
+/** A run this small just runs, whatever was spent. The key's own budget in Vercel still stops it. */
+const SMALL_RUN_USD = 1;
+
 export const MISSING_LOCAL_KEY =
   "A model call from a contributor's machine uses the team's local AI Gateway key, whose budget covers every machine: set AI_GATEWAY_API_KEY in this app's .env (.agents/guides/local-app.md). The Vercel login isn't used for AI here, since its spend has no budget.";
 
@@ -140,7 +143,7 @@ function localBudgetMessage(spend: LocalSpend, needUsd: number): string | null {
 
 /**
  * Reads what every machine spent and says whether `needUsd` more fits, printing the line either
- * way. Work known to cost nothing skips the paid report.
+ * way. Work known to cost nothing, or no more than `SMALL_RUN_USD`, skips the paid report.
  */
 export async function checkLocalBudget({
   needUsd,
@@ -157,6 +160,10 @@ export async function checkLocalBudget({
 
   if (!key) {
     return MISSING_LOCAL_KEY;
+  }
+
+  if (!unknown && needUsd <= SMALL_RUN_USD) {
+    return null;
   }
 
   const spend = sumDays(await readSpendReport({ group: "day", key }));

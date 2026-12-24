@@ -15,6 +15,7 @@ import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Choices } from "../app/choices";
+import { useKindNames } from "./use-kind-names";
 
 type Kind = Rubrics["ready"][number]["kind"] | "none" | "own";
 
@@ -97,27 +98,22 @@ function PointList({ points }: { points: readonly RubricPoint[] }) {
 
 /** What a text will be read for: ours for its kind, the teacher's last one, or their own words. */
 export function RubricFields({
+  initialKind,
   onChange,
   points,
   rubrics: { own, ready },
 }: {
+  /** What it's already read for, when we wrote what to write. */
+  initialKind: Rubrics["ready"][number]["kind"] | null;
   onChange: (points: RubricPoint[]) => void;
   points: RubricPoint[];
   rubrics: Rubrics;
 }) {
   const t = useExtracted();
-  const [kind, setKind] = useState<Kind>("none");
+  const [kind, setKind] = useState<Kind>(initialKind ?? "none");
+  const names = useKindNames();
   // Ours are words to read until the teacher wants others.
   const [isChanging, setIsChanging] = useState(false);
-
-  const names = {
-    opinion: t({ description: "[noun] A text that argues for something.", message: "Opinion" }),
-    report: t({
-      description: "[noun] A text that explains something, such as a lab report.",
-      message: "Explanation",
-    }),
-    story: t({ description: "[noun] A made-up or true story a student writes.", message: "Story" }),
-  };
 
   const pick = (next: Kind, from: readonly RubricPoint[]) => {
     setKind(next);

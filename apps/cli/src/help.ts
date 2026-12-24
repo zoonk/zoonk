@@ -78,6 +78,7 @@ Lessons to try
 Official curricula
   staff load-curricula bncc                List every curriculum schools can follow, with its items.
   staff load-curricula bncc --apply        Load Brazil's, which comes with this release.
+  staff load-curricula saeb --apply        Load what Brazil's Saeb asks, after Brazil's own.
   staff load-curricula learning-commons <release> --apply
                                            Load the US states' from the publisher's own files, such
                                            as v1.18.0. Running it again changes nothing, and a newer

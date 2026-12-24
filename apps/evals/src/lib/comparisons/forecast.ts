@@ -240,8 +240,12 @@ export async function assertWithinForecast({
   unknown: boolean;
   usd: number;
 }): Promise<void> {
-  // The month's total prints before any approval is asked for, and `--confirm` never passes it.
-  const overBudget = await checkLocalBudget({ needUsd: usd, unknown });
+  // The month's total prints before any approval is asked for, and `--confirm` never passes it. A
+  // price nobody measured yet counts as the whole limit once whoever runs it confirms it fits.
+  const overBudget = await checkLocalBudget({
+    needUsd: unknown && confirm ? Math.max(usd, limit) : usd,
+    unknown: unknown && !confirm,
+  });
 
   if (overBudget) {
     throw new Error(overBudget);

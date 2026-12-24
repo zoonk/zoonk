@@ -15,17 +15,18 @@ import {
   type NamedItem,
   type SharedPlan,
 } from "./library-contract";
-import { READY_PLAN, planChecksSchema, planContentSchema } from "./plan-content";
+import { IS_READY, planChecksSchema, planContentSchema } from "./plan-content";
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
 
-const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
+export const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
 
 const ITEM_SELECT = {
   code: true,
   framework: {
     select: {
       credit: true,
+      isExam: true,
       language: true,
       license: true,
       name: true,
@@ -38,6 +39,7 @@ const ITEM_SELECT = {
   gradeKeys: true,
   id: true,
   isTeachable: true,
+  isWriting: true,
   parent: { select: { shortTitle: true, text: true } },
   shortTitle: true,
   subjectKeys: true,
@@ -48,6 +50,7 @@ type ItemRow = {
   code: string | null;
   framework: {
     credit: string | null;
+    isExam: boolean;
     language: string;
     license: string | null;
     name: string;
@@ -59,6 +62,7 @@ type ItemRow = {
   gradeKeys: string[];
   id: string;
   isTeachable: boolean;
+  isWriting: boolean;
   parent: { shortTitle: string | null; text: string } | null;
   shortTitle: string | null;
   subjectKeys: string[];
@@ -87,7 +91,7 @@ function toCredit({ credit, license }: Pick<ItemRow["framework"], "credit" | "li
 }
 
 export function toLibraryItem(row: ItemRow): LibraryItem {
-  const { framework, gradeKeys, id, isTeachable, parent, subjectKeys } = row;
+  const { framework, gradeKeys, id, isTeachable, isWriting, parent, subjectKeys } = row;
 
   return {
     ...toShown(row),
@@ -97,8 +101,10 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
     gradeKeys,
     heading: parent && (toShown({ ...parent, code: null, framework }).title || null),
     id,
-    isOffered: isTeachable,
+    isExam: framework.isExam,
+    isOffered: isTeachable || framework.isExam,
     isShared: framework.schoolId === SHARED_LIBRARY,
+    isWriting,
     language: framework.language,
     subjectKeys,
   };
@@ -120,6 +126,14 @@ export function getTitleCredit(
 ): Credit | null {
   const { text, title } = toShown(row);
   return text !== null && title === text ? toCredit(row.framework) : null;
+}
+
+/** An item's row as every list names it, with the credit its words owe there. */
+export function nameItem({
+  id,
+  ...row
+}: Parameters<typeof getTitleCredit>[0] & { id: string }): NamedItem & { credit: Credit | null } {
+  return { code: row.code, credit: getTitleCredit(row), id, title: toShown(row).title };
 }
 
 /** One of everyone's items. Null for a school's own, which only its people may read. */
@@ -145,6 +159,7 @@ function findGradeItems(
       code: true,
       framework: { select: NAMED_BY },
       id: true,
+      isWriting: true,
       parentId: true,
       shortTitle: true,
       skills: { select: { skillId: true } },
@@ -175,6 +190,7 @@ function toListedItems({
       code: row.code,
       credit: getTitleCredit(row),
       id: row.id,
+      isWriting: row.isWriting,
       isWritten: writtenIds.has(row.id),
       skillIds: skills.map(({ skillId }) => skillId),
       title: toShown(row).title,
@@ -187,7 +203,7 @@ async function listWritten(
 ): Promise<Set<string>> {
   const plans = await db.teachingPlan.findMany({
     select: { itemIds: true },
-    where: { ...READY_PLAN, itemIds: { hasSome: itemIds }, schoolId: SHARED_LIBRARY },
+    where: { ...IS_READY, itemIds: { hasSome: itemIds }, schoolId: SHARED_LIBRARY },
   });
 
   return new Set(plans.flatMap((plan) => plan.itemIds));
@@ -283,7 +299,7 @@ export async function getSharedPlan(planId: string): Promise<SharedPlan | null> 
   const row = await readSharedLibrary((db) =>
     db.teachingPlan.findFirst({
       select: PLAN_SELECT,
-      where: { ...READY_PLAN, id: planId, schoolId: SHARED_LIBRARY },
+      where: { ...IS_READY, id: planId, schoolId: SHARED_LIBRARY },
     }),
   );
 
@@ -298,7 +314,7 @@ export async function findItemPlans(
   const rows = await db.teachingPlan.findMany({
     orderBy: { version: "desc" },
     select: PLAN_SELECT,
-    where: { ...READY_PLAN, itemIds: { has: itemId }, schoolId: SHARED_LIBRARY },
+    where: { ...IS_READY, itemIds: { has: itemId }, schoolId: SHARED_LIBRARY },
   });
 
   return rows.map((row) => toSharedPlan(row));
@@ -313,16 +329,16 @@ export async function listItemPlans(itemId: string): Promise<SharedPlan[]> {
   return readSharedLibrary((db) => findItemPlans(db, itemId));
 }
 
-/** The newest plan these students are old enough for, in the class's language: their own age's first. */
-export function pickPlan({
+/** The newest these students are old enough for, in the class's language: their own age's first. */
+export function pickPlan<Plan extends Pick<SharedPlan, "language" | "stage">>({
   age,
   language,
   plans,
 }: {
   age: number | null;
   language: string;
-  plans: readonly SharedPlan[];
-}): SharedPlan | null {
+  plans: readonly Plan[];
+}): Plan | null {
   const fits = plans.filter((plan) => plan.language === language);
 
   // Someone with no class, such as a principal looking around, sees whatever there is.

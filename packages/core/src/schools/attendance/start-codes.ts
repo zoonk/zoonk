@@ -9,6 +9,8 @@ import { type SeenDay, readSeenDays } from "./read-seen";
 export type Start = {
   /** Null for whoever starts as here. */
   code: string | null;
+  /** Nobody knew where they were, and somebody at school wrote it since. */
+  found: { words: string | null } | null;
   /** What the family said about this day, when it says why. */
   told: { words: string | null } | null;
 };
@@ -27,6 +29,16 @@ function getMeaning({ own, seen }: { own: AbsenceCase | null; seen: SeenDay | un
   }
 
   return seen?.isAway === "unknown" || own?.state === "announced" ? "unexcused" : null;
+}
+
+/** What was written of where they are, until a class has them in the room. */
+function getFound(own: AbsenceCase | null): Start["found"] {
+  const last =
+    own?.isClosed && own.wasAlarm
+      ? own.story.findLast(({ step }) => step === "found" || step === "here")
+      : null;
+
+  return last?.step === "found" ? { words: last.words ? unseal(last.words) : null } : null;
 }
 
 /**
@@ -61,6 +73,7 @@ export async function readStarts({
 
     return {
       code: meaning && (findCode(rules, meaning)?.key ?? null),
+      found: getFound(own),
       told: own?.reason ? { words: said ? unseal(said) : null } : null,
     };
   };

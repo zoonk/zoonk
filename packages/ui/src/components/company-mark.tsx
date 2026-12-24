@@ -1,3 +1,4 @@
+import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const MARK_CLASS =
@@ -5,12 +6,6 @@ const MARK_CLASS =
 
 const LETTERS_CLASS = "text-[42cqw] leading-none";
 
-/** Black or white letters, whichever reads on the company's own color. */
-function inkOn(color: string) {
-  return `oklch(from ${color} clamp(0, (0.71 - l) * 1000, 1) 0 0)`;
-}
-
-/** For a mark drawn outside a page, such as on paper. */
 export function toInitials(name: string, count: number): string {
   return name
     .split(/[\s\-_/]+/u)
@@ -69,7 +64,7 @@ export function CompanyMark({
         className,
       )}
       data-slot="company-mark"
-      style={color ? { backgroundColor: color, color: inkOn(color) } : undefined}
+      style={color ? { backgroundColor: color, color: getCompanyInk(color) } : undefined}
     >
       <span className={isTiny ? "text-[66cqw] leading-none" : LETTERS_CLASS}>
         {toInitials(name, isTiny ? 1 : 2)}

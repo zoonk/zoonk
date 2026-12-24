@@ -1,7 +1,7 @@
 "use client";
 
 import { StepPage } from "@/components/setup/step-page";
-import { enterWithCardAction } from "@/lib/student-actions";
+import { sendCard } from "@/lib/enter/enter-requests";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { useExtracted } from "next-intl";
@@ -86,7 +86,7 @@ function CardFlow({ adult: signedIn }: { adult: string | null }) {
   useEffect(() => {
     if (link && adult === null && sentRef.current !== link) {
       sentRef.current = link;
-      enter(() => enterWithCardAction({ isSharedDevice: null, link }));
+      enter(() => sendCard({ isSharedDevice: null, link }));
     }
   }, [adult, enter, link]);
 
@@ -98,7 +98,7 @@ function CardFlow({ adult: signedIn }: { adult: string | null }) {
     return (
       <DeviceStep
         isEntering={false}
-        onPicked={(isSharedDevice) => enter(() => enterWithCardAction({ isSharedDevice, link }))}
+        onPicked={(isSharedDevice) => enter(() => sendCard({ isSharedDevice, link }))}
       />
     );
   }

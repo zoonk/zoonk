@@ -2,8 +2,10 @@ import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
+import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 import { openYear } from "../../../packages/core/src/schools/places/open-year";
 import { signInNewPerson } from "./account";
+import { runInCore } from "./school";
 
 const DAYS_AROUND_NOW = 30;
 
@@ -84,4 +86,41 @@ export async function signInTeacher({
   });
 
   return schoolClass;
+}
+
+/** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */
+export async function signInMathTeacher({
+  isWriting = false,
+  ...input
+}: {
+  baseURL: string | undefined;
+  context: BrowserContext;
+  /** The curriculum is about writing, and its first topic has something to write too. */
+  isWriting?: boolean;
+  students?: number;
+}) {
+  const [schoolClass, written] = await Promise.all([
+    signInTeacher(input),
+    runInCore("write-curriculum.ts", { isWriting }),
+  ]);
+
+  const { classSubjectId, schoolId } = schoolClass;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core's own script wrote it.
+  const { curriculum, first } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
+
+  await asSchool(schoolId, (db) =>
+    db.classSubject.update({
+      data: {
+        grades: [{ curriculum, grade: "6" }],
+        meets: Array.from({ length: DAYS_PER_WEEK }, (_, day) => ({
+          day: day + 1,
+          ends: "08:20",
+          starts: "07:30",
+        })),
+      },
+      where: { id: classSubjectId },
+    }),
+  );
+
+  return { ...schoolClass, itemId: first };
 }

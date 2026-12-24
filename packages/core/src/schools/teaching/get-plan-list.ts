@@ -6,37 +6,47 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { nameItems } from "../library/name-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import { defineSchoolTask } from "../phone/define-school-task";
-import { listTeaching, plannedSchema, teachingSchema, trackSchema } from "./list-teaching";
-import { listSuggestions, suggestionSchema } from "./teaching-days";
+import {
+  listTeaching,
+  plannedSchema,
+  teachingSchema,
+  timeSchema,
+  trackSchema,
+} from "./list-teaching";
+import { findFreeTime, listSuggestions, suggestionSchema } from "./teaching-days";
 
 const DAYS_AHEAD = 28;
 const MOST_NEXT = 3;
 
-const planTrackSchema = trackSchema.pick({
-  classId: true,
-  className: true,
-  classSubjectId: true,
-  gradeKey: true,
-  isOneOfSeveral: true,
-  subjectKey: true,
-  subjectName: true,
-});
+const planTrackSchema = trackSchema
+  .pick({
+    classId: true,
+    className: true,
+    classSubjectId: true,
+    gradeKey: true,
+    isOneOfSeveral: true,
+    subjectKey: true,
+    subjectName: true,
+  })
+  .meta({ id: "PlanTrack" });
 
-const listedPlanSchema = z.object({
-  plan: plannedSchema,
-  title: z.string(),
-  track: planTrackSchema,
-});
+const listedPlanSchema = z
+  .object({ plan: plannedSchema, title: z.string(), track: planTrackSchema })
+  .meta({ id: "ListedPlan" });
 export type ListedPlan = z.output<typeof listedPlanSchema>;
 
-const planListSchema = z.object({
+export const planListSchema = z.object({
   /** What's planned from today on, the soonest first. */
   coming: z.array(listedPlanSchema),
+  /** The next time each has with nothing planned. Only for one class. */
+  free: z.array(z.object({ time: timeSchema, track: planTrackSchema }).meta({ id: "FreeTime" })),
   /** The class diary: what was taught, or wasn't, the latest first. */
   past: z.array(listedPlanSchema),
   schools: teachingSchema.shape.schools,
   /** What would come next where nothing is planned. Only for one class. */
-  suggested: z.array(suggestionSchema.extend({ track: planTrackSchema })),
+  suggested: z.array(
+    suggestionSchema.extend({ track: planTrackSchema }).meta({ id: "SuggestedPlan" }),
+  ),
   today: z.string(),
 });
 export type PlanList = z.output<typeof planListSchema>;
@@ -88,6 +98,12 @@ export async function getPlanList({
   return {
     data: {
       coming: all.filter((one) => isComing(one)).toSorted((a, b) => byDay(a, b)),
+      free: (classId ? tracks : [])
+        .flatMap((track) => {
+          const time = findFreeTime(track);
+          return time ? [{ time, track }] : [];
+        })
+        .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
       past: all.filter((one) => !isComing(one)).toSorted((a, b) => byDay(b, a)),
       schools,
       suggested: items

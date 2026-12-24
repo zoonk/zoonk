@@ -53,7 +53,8 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **Ways in are `[lang]/(enter)`,** with nothing of anybody around them. What a card's square or an invitation's link holds comes after the address's `#`, so no server writes it down, and leaves the address as soon as it's read.
 - **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
 - **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down. An action answers with the change's own status (`run-change.ts`).
-- **A Server Action can't read the page's language.** It returns where to go, and the client opens it.
+- **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
+- **Never leave a page right after a Server Action.** One that changed something, a cookie included, has the whole page drawn again in its answer, and Safari and Firefox show an error page when leaving cuts that off. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open on a tablet through a release can still save.

@@ -24,6 +24,7 @@ const TEXAS_SAMPLE = resolve(import.meta.dirname, "../../../fixtures/learning-co
  */
 export async function seedCurricula(): Promise<void> {
   await loadOfficialCurricula({ release: null, source: "bncc" });
+  await loadOfficialCurricula({ release: null, source: "saeb" });
   await loadReadingTexts();
 
   for (const curriculum of PLACE_CURRICULA) {

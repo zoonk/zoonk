@@ -4,8 +4,9 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { GiveMenu } from "@/components/work/give-menu";
 import { GiveWork } from "@/components/work/give-work";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
+import { getClassWorkPath, getGivePath, getPiecePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getSharedTask } from "@zoonk/core/schools/library/shared-tasks";
 import {
   getGiveMenu,
   getRubrics,
@@ -38,6 +39,69 @@ function readId(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" && isUuid(value) ? value : undefined;
 }
 
+/** One thing about to be given, with whom it's for and by when. */
+async function GiveOne({
+  classId,
+  classSubjectId,
+  forIds,
+  lessonId,
+  make,
+  skillId,
+  taskId,
+  textId,
+}: {
+  classId: string;
+  classSubjectId: string;
+  /** Whom the teacher came here for, by person. */
+  forIds: string[];
+  lessonId: string | undefined;
+  make: (typeof MAKES)[number] | undefined;
+  skillId: string | undefined;
+  /** Something of the library's to write. */
+  taskId: string | undefined;
+  /** Something to read aloud. */
+  textId: string | undefined;
+}) {
+  const task = taskId ? ((await getSharedTask(taskId)) ?? notFound()) : null;
+  const makes = task ? "writing" : (make ?? null);
+
+  const [t, toGive, rubrics] = await Promise.all([
+    getExtracted(),
+    getToGive({ classSubjectId, lessonId, personIds: forIds, skillId, textId }),
+    makes === "writing" ? getRubrics({ classSubjectId }) : null,
+  ]);
+
+  const readAloud = textId && {
+    href: getGivePath({ classId, make: "readAloud", subjectId: classSubjectId }),
+    label: t({ description: "[noun] A text a child reads out loud.", message: "Reading aloud" }),
+  };
+
+  const fromLibrary = task && {
+    href: getPiecePath({ itemId: task.itemId, piece: "writing", subjectId: classSubjectId }),
+    label: task.content.title,
+  };
+
+  return (
+    <GiveWork
+      back={
+        readAloud ||
+        fromLibrary || {
+          href: getGivePath({ classId, subjectId: classSubjectId }),
+          label: t("Give work"),
+        }
+      }
+      classId={classId}
+      classSubjectId={classSubjectId}
+      forIds={forIds}
+      given={readyOrMissing(toGive) ?? notFound()}
+      key={`${lessonId}:${skillId}:${textId}:${taskId}:${make}`}
+      make={makes}
+      rubrics={rubrics && readyOrMissing(rubrics)}
+      task={task?.content ?? null}
+    />
+  );
+}
+
 async function Give({ params, searchParams }: Props) {
   const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
   const seen = await getClass({ classId });
@@ -57,6 +121,7 @@ async function Give({ params, searchParams }: Props) {
   const classSubjectId = subject.id;
   const [lessonId, skillId] = [readId(query.lesson), readId(query.skill)];
   const textId = readId(query.text);
+  const taskId = readId(query.task);
   const make = MAKES.find((one) => one === query.make);
 
   if (query.make === "readAloud" && !textId) {
@@ -75,7 +140,7 @@ async function Give({ params, searchParams }: Props) {
     );
   }
 
-  if (!lessonId && !skillId && !make && !textId) {
+  if (!(lessonId || skillId || make || taskId || textId)) {
     const menu = readyOrMissing(await getGiveMenu({ classSubjectId })) ?? notFound();
 
     return (
@@ -91,34 +156,8 @@ async function Give({ params, searchParams }: Props) {
   const forIds =
     typeof query.for === "string" ? query.for.split(",").filter((id) => isUuid(id)) : [];
 
-  const [toGive, rubrics] = await Promise.all([
-    getToGive({ classSubjectId, lessonId, personIds: forIds, skillId, textId }),
-    make === "writing" ? getRubrics({ classSubjectId }) : null,
-  ]);
-
-  const given = readyOrMissing(toGive) ?? notFound();
-
   return (
-    <GiveWork
-      back={
-        textId
-          ? {
-              href: getGivePath({ classId, make: "readAloud", subjectId: classSubjectId }),
-              label: t({
-                description: "[noun] A text a child reads out loud.",
-                message: "Reading aloud",
-              }),
-            }
-          : { href: getGivePath({ classId, subjectId: classSubjectId }), label: t("Give work") }
-      }
-      classId={classId}
-      classSubjectId={classSubjectId}
-      forIds={forIds}
-      given={given}
-      key={`${lessonId}:${skillId}:${textId}:${make}`}
-      make={make ?? null}
-      rubrics={rubrics && readyOrMissing(rubrics)}
-    />
+    <GiveOne {...{ classId, classSubjectId, forIds, lessonId, make, skillId, taskId, textId }} />
   );
 }
 

@@ -63,20 +63,29 @@ async function findUnit({ curriculum, from, grade, subject }: SchoolContentReque
   const language = getTeachingLanguage([framework.language]);
   const itemIds = items.map(({ id }) => id);
   const state = await readContentState({ itemIds, language, stage });
-  const isOpen = (id: string) => Object.values(state.get(id) ?? {}).includes("none");
 
-  const start = items.findIndex(({ code, id }) => (from ? code === from : isOpen(id)));
+  /** What nobody has of one. Something to write is only for what's about writing. */
+  const listOpen = ({ id, isWriting }: Pick<(typeof items)[number], "id" | "isWriting">) => {
+    const pieces = [
+      "classPlan",
+      "lessons",
+      ...(isWriting ? ["writingTask" as const] : []),
+    ] as const;
+
+    return pieces.filter((piece) => state.get(id)?.[piece] === "none");
+  };
+
+  const start = items.findIndex((item) => (from ? item.code === from : listOpen(item).length > 0));
   const unit = start === -1 ? [] : items.slice(start, start + UNIT_ITEMS);
 
-  const wanted = unit.flatMap(({ id }): WantedItem[] => {
-    const own = state.get(id);
-    const pieces = (["classPlan", "lessons"] as const).filter((piece) => own?.[piece] === "none");
+  const wanted = unit.flatMap((item): WantedItem[] => {
+    const pieces = listOpen(item);
 
     return pieces.length > 0
       ? [
           {
             gradeKey: grade,
-            itemId: id,
+            itemId: item.id,
             language,
             minutes: MINUTES,
             pieces,
@@ -88,7 +97,11 @@ async function findUnit({ curriculum, from, grade, subject }: SchoolContentReque
   });
 
   return {
-    items: unit.map(({ code, id, title }) => ({ code, isWritten: !isOpen(id), title })),
+    items: unit.map((item) => ({
+      code: item.code,
+      isWritten: listOpen(item).length === 0,
+      title: item.title,
+    })),
     wanted,
   };
 }

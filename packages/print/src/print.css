@@ -238,6 +238,11 @@
     gap: 2.5mm;
     min-width: 38mm;
   }
+
+  /* Five short ones share a line, or the last of each question takes one of its own. */
+  &:has(li:nth-child(5)) li {
+    min-width: 29mm;
+  }
 }
 
 /* A class on one sheet: the front to glance at from arm's length, the back to read once. */
@@ -273,13 +278,25 @@
     }
   }
 
-  [data-slot="tick-list"] {
+  /* Who each thing is for, side by side, with its own things under it. */
+  [data-slot="plan-sets"] {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.8mm 6mm;
-    margin-block: 0 3mm !important;
+    gap: 1.5mm 6mm;
+    margin-bottom: 3mm;
     font-size: 9.5pt;
     line-height: 1.3;
+
+    p {
+      margin-bottom: 0.6mm;
+      font-weight: 600;
+    }
+  }
+
+  [data-slot="tick-list"] {
+    display: grid;
+    gap: 0.8mm;
+    margin-block: 0 !important;
 
     li {
       align-items: baseline;
@@ -542,6 +559,31 @@
 
   section {
     margin-top: 6mm;
+  }
+}
+
+/* What a class writes about, and what it reads first. The words of a line are few, so a slow reader keeps the place. */
+[data-kind="writing-sheet"] {
+  font-size: 12pt;
+
+  [data-slot="writing-request"] {
+    font-size: 13pt;
+  }
+
+  p {
+    max-width: 150mm;
+    white-space: pre-line;
+  }
+
+  [data-slot="writing-text"] {
+    margin-top: 7mm;
+    border-inline-start: 0.8mm solid black;
+    padding-inline-start: 5mm;
+  }
+
+  [data-slot="writing-author"] {
+    margin-top: 2mm;
+    font-size: 10pt;
   }
 }
 

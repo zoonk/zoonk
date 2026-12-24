@@ -6,7 +6,8 @@ export const TEST_WAYS = ["paper", "screens", "cards"] as const;
 export type TestWay = (typeof TEST_WAYS)[number];
 
 export const MOST_VERSIONS = 4;
-export const MOST_QUESTIONS = 40;
+/** An official exam asks up to 54 in one subject. */
+export const MOST_QUESTIONS = 60;
 export const MOST_TRIES = 3;
 export const MOST_MINUTES = 300;
 /** Questions a model writes for one test, whether the teacher takes them or not. */
@@ -33,8 +34,20 @@ export const sheetSchema = z.object({
 
 export type TestSheet = z.infer<typeof sheetSchema>;
 
+/** The official exam a test was drafted from. */
+export const madeFromExamSchema = z.object({
+  /** Set for one learners prepare for on Zoonk, whose own questions it asks. */
+  examBlueprintId: uuidSchema().nullable(),
+  /** The list of what it asks, by the publisher's id. Null for one whose notice says it. */
+  framework: z.string().nullable(),
+  name: z.string(),
+  /** How many the real one asks. */
+  questions: z.int().min(1),
+});
+
 /** `Assignment.rules` of a test. */
 const testRulesSchema = z.object({
+  exam: madeFromExamSchema.nullable().default(null),
   /** What students need changed to show what they know, by enrollment. */
   fit: z.record(z.string(), fitSchema).default({}),
   /** Keys that were wrong, by question, with when everyone got the points. */

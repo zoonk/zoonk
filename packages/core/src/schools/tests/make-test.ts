@@ -7,18 +7,18 @@ import {
   getSkillsBefore,
   toIdKey,
 } from "../../library/_utils/shared-rows";
-import { type PracticeCandidate, readTestCandidates } from "../../library/items/practice-bank";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { getCourseUnits } from "../student/get-my-day";
 import { listQuestionTexts } from "../work/given-rows";
-import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
+import { getYoungest } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
-import { pickStage } from "../work/practice-to-give";
 import { seeToGive } from "../work/see-to-give";
 import { toJson } from "../work/to-json";
 import { changeTest, draftTest } from "./draft-test";
+import { listCandidates } from "./list-candidates";
+import { draftExam } from "./official-exams";
 import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -28,24 +28,6 @@ const NEXT_LESSONS = 4;
 const MOST_TO_PICK = 12;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
-
-/** The questions of each skill this class can be asked: its own age's, or an easier age's when there's none. */
-async function listCandidates({
-  age,
-  skillIds,
-}: {
-  age: number;
-  skillIds: readonly string[];
-}): Promise<PracticeCandidate[]> {
-  const candidates = await readTestCandidates({
-    skillIds,
-    stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
-  });
-
-  return skillIds.flatMap((skillId) =>
-    pickStage({ age, candidates: candidates.filter((item) => item.skillId === skillId), skillId }),
-  );
-}
 
 async function listCourseLessons({ courses }: Room): Promise<string[]> {
   const units = await Promise.all(
@@ -108,13 +90,32 @@ async function listFirstSkills(room: Room): Promise<string[]> {
   return askable.length > 0 ? askable : own;
 }
 
+/** The questions a test starts with, by rules: what was taught, or what the class brings from before. */
+async function pickItems({ isFirst, room }: { isFirst: boolean; room: Room }): Promise<string[]> {
+  const age = getYoungest(room);
+
+  if (age === null) {
+    return [];
+  }
+
+  const skillIds = await (isFirst ? listFirstSkills : listTaughtSkills)(room);
+  const candidates = await listCandidates({ age, skillIds });
+
+  return isFirst
+    ? pickFirstTest({ candidates, skillIds })
+    : pickTest({ askedItemIds: new Set(room.askedItemIds), candidates, skillIds });
+}
+
 /** A test drafted by rules, ready for its teacher to change. With no question in the bank it starts empty. */
 export async function makeTestDraft({
   classSubjectId,
+  examKey,
   isFirst,
   title,
 }: {
   classSubjectId: string;
+  /** An official exam the class sits, which decides its questions and its clock. */
+  examKey?: string;
   isFirst: boolean;
   title: string;
 }): Promise<SchoolAnswer<z.output<typeof draftTest.output>>> {
@@ -130,14 +131,25 @@ export async function makeTestDraft({
     return { reason: "yearClosed", status: "refused" };
   }
 
-  const age = getYoungest(room);
-  const skillIds = age === null ? [] : await (isFirst ? listFirstSkills : listTaughtSkills)(room);
-  const candidates = age === null ? [] : await listCandidates({ age, skillIds });
+  if (examKey !== undefined) {
+    const exam = await draftExam({ examKey, room });
 
-  const itemIds = isFirst
-    ? pickFirstTest({ candidates, skillIds })
-    : pickTest({ askedItemIds: new Set(room.askedItemIds), candidates, skillIds });
+    if (!exam) {
+      return { reason: "noQuestions", status: "refused" };
+    }
 
+    const { examBlueprintId, framework, itemIds, minutes, name, realQuestions: questions } = exam;
+
+    return changeSchool(draftTest, {
+      classSubjectId,
+      exam: { examBlueprintId, framework, minutes, name, questions },
+      isFirst: false,
+      itemIds,
+      title,
+    });
+  }
+
+  const itemIds = await pickItems({ isFirst, room });
   return changeSchool(draftTest, { classSubjectId, isFirst, itemIds, title });
 }
 
@@ -158,14 +170,25 @@ export async function swapTestQuestion({
   }
 
   const question = answer.data?.questions.find(({ id }) => id === questionId);
-  const { questions = [], youngest: age = null } = answer.data ?? {};
+  const { exam = null, questions = [], youngest: age = null } = answer.data ?? {};
 
   if (!question?.skillId || age === null) {
     return NOTHING_ELSE;
   }
 
   const { itemId: id, skillId } = question;
-  const candidates = await listCandidates({ age, skillIds: [skillId] });
+
+  const found = await listCandidates({
+    age,
+    examBlueprintId: exam?.examBlueprintId,
+    skillIds: [skillId],
+  });
+
+  // An exam's questions keep the exam's number of choices.
+  const candidates = exam
+    ? found.filter(({ options }) => (options ?? 0) === question.choices.length)
+    : found;
+
   const from = candidates.find((item) => item.id === id) ?? { difficulty: 0, id: "", skillId };
   const used = new Set(questions.flatMap(({ itemId }) => itemId ?? []));
   const itemId = pickSwap({ candidates, from, used });
@@ -223,7 +246,11 @@ export async function readTestBank({
     getSkillNameRows(toIdKey(skillIds)),
     test.youngest === null || skillId === null
       ? []
-      : listCandidates({ age: test.youngest, skillIds: [skillId] }),
+      : listCandidates({
+          age: test.youngest,
+          examBlueprintId: test.exam?.examBlueprintId,
+          skillIds: [skillId],
+        }),
   ]);
 
   const free = candidates.filter(({ id }) => !used.has(id));
@@ -262,6 +289,8 @@ const inTest = z.strictObject({ assignmentId: uuidSchema() });
 export const makeTest = defineSchoolTask({
   input: z.strictObject({
     classSubjectId: uuidSchema(),
+    /** An official exam `openGiveMenu` offers. */
+    examKey: z.string().optional(),
     /** The year's first, which finds out what each student brings. */
     isFirst: z.boolean(),
     title: z.string(),

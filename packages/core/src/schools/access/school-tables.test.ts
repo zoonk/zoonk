@@ -34,6 +34,7 @@ const LIBRARY = new Set([
   "curriculum_items",
   "reading_texts",
   "teaching_plans",
+  "writing_tasks",
 ]);
 
 /** History only grows. */

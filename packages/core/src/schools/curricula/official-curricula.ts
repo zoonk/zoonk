@@ -6,8 +6,9 @@ import { z } from "zod";
 import { curriculumFrameworkSchema, curriculumItemSchema } from "./curriculum";
 import { type LoadedCurriculum, loadCurriculum } from "./load-curriculum";
 import { readLearningCommons } from "./sources/learning-commons";
+import { readSaeb } from "./sources/saeb";
 
-export const CURRICULUM_SOURCES = ["bncc", "learning-commons"] as const;
+export const CURRICULUM_SOURCES = ["bncc", "saeb", "learning-commons"] as const;
 export type CurriculumSource = (typeof CURRICULUM_SOURCES)[number];
 
 /** The publisher's release, as its download page names it: https://docs.learningcommons.org/knowledge-graph/using-knowledge-graph/local-files */
@@ -49,6 +50,8 @@ async function* readSource({
   if (source === "bncc") {
     const { default: curricula } = await import("./generated/bncc.json");
     yield* curriculaSchema.parse(curricula);
+  } else if (source === "saeb") {
+    yield readSaeb();
   } else if (openLines) {
     yield* readLearningCommons({ openLines });
   }

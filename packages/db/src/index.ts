@@ -179,6 +179,7 @@ export type {
   UserProgress,
   Work,
   WorkAnswer,
+  WritingTask,
 } from "./generated/prisma/client";
 
 export {
@@ -291,6 +292,7 @@ export {
 } from "./prisma-errors";
 
 export {
+  getAddressWhere,
   getCourseRouteWhere,
   getListedCourseWhere,
   getOpenCourseWhere,

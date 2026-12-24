@@ -1,4 +1,4 @@
-import { type WritingKind } from "@zoonk/core/schools/writing/rubrics";
+import { type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
 
 export type StudentText = {
   age: number;

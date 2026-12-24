@@ -1,5 +1,5 @@
 import { type ErrorEvent, type EventHint, httpClientIntegration, init } from "@sentry/nextjs";
-import { getSentryPrivacyOptions } from "@zoonk/utils/sentry";
+import { getSentryPrivacyOptions, withSiteHost } from "@zoonk/utils/sentry";
 
 export { captureException, captureMessage } from "@sentry/nextjs";
 
@@ -50,7 +50,7 @@ export function startSentry() {
     ...privacy,
     beforeSend: (event: ErrorEvent, hint: EventHint) => {
       const kept = keepFirewallStoppedWrites(event);
-      return kept && privacy.beforeSend(kept, hint);
+      return kept && withSiteHost(privacy.beforeSend(kept, hint));
     },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     integrations: (defaults) => [
