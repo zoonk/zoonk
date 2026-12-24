@@ -1,8 +1,11 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
 import { describe, expect, it } from "vitest";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { systemDb } from "../access/system-db";
 import { forgetOldLists } from "./forget-old-lists";
 import {
   addPeopleFromList,
@@ -19,17 +22,22 @@ const GIVEN = ["Ana", "Bruno", "Clara", "Dario", "Elif", "Femi", "Greta", "Hugo"
 const TEAMS = ["Support", "Shops", "Drivers", "Finance", "Sales", "Studio"];
 const PEOPLE = 148;
 const WITHOUT_EMAIL = 52;
+const LAST = "Ruth Adler";
+/** Where the last hundred of a long list work, and nobody before them. */
+const LATE_TEAM = "Night shift";
+const LATE_TEAM_FROM = 1100;
 
 /**
  * A payroll file as they come: a title, a row of groups over the headers, headers in three languages, a total at
  * the end, one person on two lines and two who may be one.
  */
-function payroll(): string {
-  const people = Array.from({ length: PEOPLE - 1 }, (_, index) => {
+function payroll({ count = PEOPLE, withoutEmail = WITHOUT_EMAIL } = {}): string {
+  const people = Array.from({ length: count - 1 }, (_, index) => {
     const given = GIVEN[index % GIVEN.length] ?? "";
-    const family = `${FAMILIES[index % FAMILIES.length]}${String.fromCodePoint(97 + (index % 26))}${String.fromCodePoint(97 + Math.floor(index / 26))}`;
-    const email = index < PEOPLE - WITHOUT_EMAIL ? `p${index}@finch.example` : "";
-    return `${1000 + index};${family.toUpperCase()};${given};${email};${TEAMS[index % TEAMS.length]};Leo Martins`;
+    const family = `${FAMILIES[index % FAMILIES.length]}${letters(index)}`;
+    const email = index < count - withoutEmail ? `p${index}@finch.example` : "";
+    const team = index >= LATE_TEAM_FROM ? LATE_TEAM : TEAMS[index % TEAMS.length];
+    return `${1000 + index};${family.toUpperCase()};${given};${email};${team};Leo Martins`;
   });
 
   return [
@@ -37,14 +45,12 @@ function payroll(): string {
     "Person;;;Work;;",
     "ID / Matrícula;Last name / Apellido / Sobrenome;First name / Nombre de pila;Email / Correo;Team / Equipo;Manager",
     ...people,
-    "1000;SILVAAA;Ana;p0@finch.example;Finance;Leo Martins",
+    "1000;SILVAAAA;Ana;p0@finch.example;Finance;Leo Martins",
     ";Cho;Daniel;;Drivers;Elena Petrova",
     ";;;;;",
-    "Total;148;;;;",
+    `Total;${count};;;;`,
   ].join("\r\n");
 }
-
-const LAST = "Ruth Adler";
 
 /** A last name of its own for each, since two alike would be asked about. */
 function letters(index: number): string {
@@ -101,6 +107,44 @@ async function snapshot(world: TeamsWorld) {
   ]);
 
   return { groups, members, people, stays };
+}
+
+/** One after another, each in a write of its own. */
+async function times(count: number, act: () => Promise<unknown>): Promise<void> {
+  if (count > 0) {
+    await act();
+    await times(count - 1, act);
+  }
+}
+
+/**
+ * Has a lot wait for a team somebody else is making, with its people already written, and its connection cut there.
+ * The team is never made.
+ */
+async function dieMakingTeam(
+  world: TeamsWorld,
+  { act, name }: { act: () => Promise<unknown>; name: string },
+) {
+  const making = holdLock({
+    beforeCommit: () => Promise.reject(new Error("Never made")),
+    lock: (tx) => systemDb(tx, world.organizationId).teamsGroup.create({ data: { name } }),
+  });
+
+  const holder = await making.pid;
+  const dying = safeAsync(act);
+  await waitForBlockedStatement(holder, /teams_groups/u);
+
+  await prisma.$queryRaw`
+    SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE ${holder}::int = ANY(pg_blocking_pids(pid))
+  `;
+
+  const { error } = await dying;
+
+  expect(error?.message).toMatch(/terminat|closed/iu);
+
+  making.release();
+
+  await expect(making.done).rejects.toThrow("Never made");
 }
 
 describe("bringing people from a list", () => {
@@ -351,65 +395,101 @@ describe("bringing people from a list", () => {
     ]);
   });
 
-  it("adds 1,200 a lot at a time, goes on where it stopped, and undoes them from the middle", async () => {
+  it("adds a messy 1,200 a lot at a time, once each when a lot dies halfway, and undoes them from the middle", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
     const company = world.address;
     const { organizationId } = world;
+
+    await world.db.teamsPerson.updateMany({
+      data: { name: "Dan Cho" },
+      where: { id: world.people.carla.id },
+    });
+
     const before = await snapshot(world);
 
-    const lines = Array.from(
-      { length: 1200 },
-      (_, index) => `Person ${letters(index)},long${index}@finch.example,Shops,${LAST}`,
-    );
-
     await world.as("maya", async () => {
-      const { listId, plan } = await readAs(
-        world,
-        ["Name,Email,Team,Manager", ...lines, `${LAST},boss@finch.example,Shops,`].join("\n"),
-      );
+      const { listId, plan } = await readAs(world, payroll({ count: 1200, withoutEmail: 400 }));
 
-      expect(plan).toMatchObject({ added: 1201, doubts: [] });
-
-      await addPeopleFromList({ answers: {}, company, left: [], listId });
-
-      await expect(getPeopleLists({ company })).resolves.toMatchObject({
-        data: expect.arrayContaining([
-          expect.objectContaining({ done: 400, id: listId, state: "adding", total: 1201 }),
-        ]),
+      expect(plan).toMatchObject({
+        added: 1200,
+        doubts: [{ first: { name: "Dan Cho" }, second: { name: "Daniel Cho" } }],
+        people: 1200,
+        teams: 7,
+        withoutEmail: 400,
       });
+
+      const press = () => addPeopleFromList({ answers: {}, company, left: [], listId });
+      const pressed = await Promise.all([press(), press()]);
+
+      expect(pressed.filter(({ status }) => status === "ready")).toHaveLength(1);
+      await expect(press()).resolves.toStrictEqual({ reason: "alreadyAdded", status: "refused" });
+
+      const added = { importId: listId };
+      const inside = { ...added, stays: { some: { toDay: null } } };
+
+      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(400);
+
+      const move = () => movePeople({ listId, organizationId });
 
       // Two runs of the same job take turns, and neither does the other's lot again.
       const finish = async (): Promise<void> => {
-        const [one, two] = await Promise.all(
-          [1, 2].map(() => movePeople({ listId, organizationId })),
-        );
+        const [one, two] = await Promise.all([move(), move()]);
 
-        if (!one?.isDone || !two?.isDone) {
+        if (!one.isDone || !two.isDone) {
           await finish();
         }
       };
 
+      await times(7, move);
+
+      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(1100);
+
+      await dieMakingTeam(world, { act: move, name: LATE_TEAM });
+
+      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(1100);
+
       await finish();
 
-      const inside = { importId: listId, stays: { some: { toDay: null } } };
+      const people = await world.db.teamsPerson.findMany({ where: inside });
 
-      await expect(world.db.teamsPerson.count({ where: inside })).resolves.toBe(1201);
-
-      await expect(
-        world.db.teamsGroupPerson.findMany({
-          select: { person: { select: { name: true } } },
-          where: { group: { name: "Shops" }, leads: true },
-        }),
-      ).resolves.toStrictEqual([{ person: { name: LAST } }]);
+      expect(people).toHaveLength(1200);
+      expect(new Set(people.map(({ name }) => name)).size).toBe(1200);
 
       await undoPeopleFromList({ company, listId });
 
-      await expect(world.db.teamsPerson.count({ where: inside })).resolves.toBe(801);
+      await expect(world.db.teamsPerson.count({ where: inside })).resolves.toBe(800);
 
       await finish();
     });
 
     await expect(snapshot(world)).resolves.toStrictEqual(before);
   }, 110_000);
+
+  it("has who leads a team lead it once everybody on a long list is in", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+
+    const lines = Array.from(
+      { length: 120 },
+      (_, index) => `Person ${letters(index)},long${index}@finch.example,Shops,${LAST}`,
+    );
+
+    await world.as("maya", async () => {
+      const { listId } = await readAs(
+        world,
+        ["Name,Email,Team,Manager", ...lines, `${LAST},boss@finch.example,Shops,`].join("\n"),
+      );
+
+      await addPeopleFromList({ answers: {}, company, left: [], listId });
+    });
+
+    await expect(
+      world.db.teamsGroupPerson.findMany({
+        select: { person: { select: { name: true } } },
+        where: { group: { name: "Shops" }, leads: true },
+      }),
+    ).resolves.toStrictEqual([{ person: { name: LAST } }]);
+  });
 });
