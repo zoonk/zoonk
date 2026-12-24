@@ -5,6 +5,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type MessageGiven } from "../messages/message-facts";
 import { CLOCK, oweMessage, readClock } from "../messages/owe-message";
+import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
 import { addDays, daysBetween } from "../work/_utils/days";
@@ -77,13 +78,16 @@ async function findWhoToTell({ now, organizationId }: OneCompany): Promise<strin
 
 /** Buddies on the first day of a week they work, until the day somebody said. */
 async function findMeetings({ now, organizationId }: OneCompany) {
-  const people = await systemDb(prisma, organizationId).teamsPerson.findMany({
+  const db = systemDb(prisma, organizationId);
+  const { today: companyDay } = await readToday(db, now);
+
+  const people = await db.teamsPerson.findMany({
     include: { ...CLOCK, buddy: { include: CLOCK } },
     where: {
-      awayFrom: null,
       buddyId: { not: null },
       leftOn: null,
       stays: { some: { toDay: null } },
+      ...hereOn(companyDay),
     },
   });
 
@@ -173,10 +177,13 @@ export async function readNewPeople({
 export async function readBuddy({
   db,
   message: { about },
+  now,
   person,
 }: MessageGiven<SystemDb>): Promise<BuddyFacts | null> {
+  const { today } = await readToday(db, now);
+
   const found = await db.teamsPerson.findFirst({
-    where: { awayFrom: null, buddyId: person.id, id: about, leftOn: null },
+    where: { buddyId: person.id, id: about, leftOn: null, ...hereOn(today) },
   });
 
   return found && { name: found.name };

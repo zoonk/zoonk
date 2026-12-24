@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
+import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { type MessageGiven } from "./message-facts";
@@ -144,13 +145,18 @@ export async function readNudge({
   return sender && found ? { from: sender.name, title: found.title } : null;
 }
 
-async function listLedPeople(db: PeopleDb, personId: string): Promise<string[]> {
+async function listLedPeople(
+  db: PeopleDb,
+  { now, personId }: { now: Date; personId: string },
+): Promise<string[]> {
+  const { today } = await readToday(db, now);
+
   const people = await db.teamsGroupPerson.findMany({
     distinct: ["personId"],
     select: { personId: true },
     where: {
       group: { people: { some: { leads: true, personId } } },
-      person: { awayFrom: null, leftOn: null },
+      person: { leftOn: null, ...hereOn(today) },
       personId: { not: personId },
     },
   });
@@ -165,6 +171,7 @@ async function listLedPeople(db: PeopleDb, personId: string): Promise<string[]> 
 export async function readLeadWeek({
   db,
   message: { about },
+  now,
   person,
 }: MessageGiven<PeopleDb>): Promise<LeadWeekFacts | null> {
   const monday = new Date(about);
@@ -177,7 +184,7 @@ export async function readLeadWeek({
       assignment: { pathId: null },
       doneOn: null,
       dueOn: { lt: new Date(monday.getTime() + WEEK_DAYS * MS_PER_DAY) },
-      personId: { in: await listLedPeople(db, person.id) },
+      personId: { in: await listLedPeople(db, { now, personId: person.id }) },
       ...notExcusedOn(monday),
     },
   });

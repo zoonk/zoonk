@@ -10,6 +10,7 @@ import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
+import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { daysBetween } from "../work/_utils/days";
 import { signatureSchema } from "../work/work-facts";
@@ -59,10 +60,13 @@ async function isStillGoing(
         personIds: targets.flatMap(({ personId }) => personId ?? []),
       };
 
+  const { today } = await readToday(db, now);
+
   const without = await db.teamsPerson.count({
     where: {
       ...reachedWhere(to),
-      awayFrom: null,
+      // Both name people by an `OR` of their own.
+      AND: [hereOn(today)],
       works: { none: { kind: "training", trainingId } },
     },
   });
