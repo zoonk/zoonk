@@ -135,7 +135,7 @@ export async function runSession(session: Session): Promise<SessionResult> {
 
   const child = spawn(
     "/usr/bin/sandbox-exec",
-    ["-f", sandbox.profile, "claude", ...claudeArguments(session)],
+    ["-p", sandbox.profile, "claude", ...claudeArguments(session)],
     { cwd: sandbox.repo, env: sandbox.env, stdio: ["ignore", "pipe", "pipe"] },
   );
 

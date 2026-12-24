@@ -213,9 +213,8 @@ const SECRETS = [
   "Library/Application Support/com.vercel.cli",
 ];
 
-/** What later sessions load from an account's folder, outside this sandbox. */
-const ACCOUNT_CONFIGURATION =
-  "(settings[^/]*[.]json|CLAUDE[.]md|hooks|skills|plugins|agents|commands|projects)(/|$)";
+/** What a session writes in its account's folder. The rest is what later sessions load and trust. */
+const ACCOUNT_STATE = ["session-env", "sessions", "tasks", "telemetry", "debug"];
 
 function quoted(path: string): string {
   return JSON.stringify(path);
@@ -238,9 +237,10 @@ function seatbelt(run: string, account: string): string {
 (allow default)
 (deny file-write*)
 (allow file-write* (subpath ${quoted(run)}) (subpath ${quoted(realpathSync(tmpdir()))})
-  (subpath ${quoted(config)}) (subpath ${quoted(join(home, "Library/Keychains"))})
+  ${ACCOUNT_STATE.map((name) => `(subpath ${quoted(join(config, name))})`).join(" ")}
+  ; A login refreshed during a session is saved here, or the account would be signed out.
+  (subpath ${quoted(join(home, "Library/Keychains"))})
   (regex #"^/private/tmp/(claude-|zsh)") (regex #"^/dev/"))
-(deny file-write* (regex #"^${pattern(config)}/${ACCOUNT_CONFIGURATION}"))
 (deny signal)
 (allow signal (target same-sandbox))
 (deny process-exec (regex #"/(gh|vercel|psql|dropdb|createdb|pg_restore|docker|pkill|killall)$"))
@@ -305,7 +305,17 @@ export async function openSandbox({
     GIT_TERMINAL_PROMPT: "0",
   };
 
-  const runGit = (...args: string[]) => git(repo, args, gitEnv);
+  // Git runs what a repository's own config names, and a session can edit that, so git stays inside.
+  const profile = seatbelt(realpathSync(run), account);
+
+  const runGit = (...args: string[]) =>
+    execFileSync("/usr/bin/sandbox-exec", ["-p", profile, "git", "-C", repo, ...args], {
+      encoding: "utf8",
+      env: { ...process.env, ...gitEnv },
+      maxBuffer: MAX_OUTPUT_BYTES,
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+
   runGit("remote", "add", "origin", "https://github.com/zoonk/zoonk.git");
   runGit("fetch", "-q", "origin");
   runGit("switch", "-q", "-c", BRANCH);
@@ -324,8 +334,6 @@ export async function openSandbox({
   };
 
   await evalCase.setup?.(checkout);
-  const profile = join(run, "session.sb");
-  writeFileSync(profile, seatbelt(realpathSync(run), account));
 
   return {
     checkout,
