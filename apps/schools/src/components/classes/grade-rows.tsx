@@ -61,6 +61,13 @@ export function GradeRows({
   students: readonly { id: string; name: string }[];
 }) {
   const t = useExtracted();
+
+  const everyone = t({
+    description:
+      "First line of a list of students, beside a box that gives one grade to all who have none yet.",
+    message: "Everyone with no grade yet",
+  });
+
   const left = students.filter(({ id }) => !picked[id]);
 
   return (
@@ -68,18 +75,12 @@ export function GradeRows({
       {students.length > 1 && (
         <ListRow className="items-center">
           <ListRowContent className="py-2.5">
-            <ListRowTitle className="text-muted-foreground">
-              {t({
-                description:
-                  "First line of a list of students, beside a box that gives one grade to all who have none yet.",
-                message: "Everyone left",
-              })}
-            </ListRowTitle>
+            <ListRowTitle className="text-muted-foreground">{everyone}</ListRowTitle>
           </ListRowContent>
           <GradePick
             disabled={left.length === 0}
             grades={grades}
-            label={t("One grade for everyone left")}
+            label={everyone}
             onPick={(grade) =>
               onChange({ ...picked, ...Object.fromEntries(left.map(({ id }) => [id, grade])) })
             }

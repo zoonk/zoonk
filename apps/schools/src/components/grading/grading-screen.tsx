@@ -108,7 +108,7 @@ function PassingRules({
 
   const toAttendanceWords = (minimum: GradingGroup["attendance"]) => {
     if (!minimum) {
-      return t("Nobody counts it");
+      return t("Doesn’t count");
     }
 
     const share = formatShare(minimum.share);

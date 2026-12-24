@@ -3295,14 +3295,9 @@ msgstr "Someone in this class is in the grade you took out."
 
 #. First line of a list of students, beside a box that gives one grade to all who have none yet.
 #: src/components/classes/grade-rows.tsx
-msgctxt "rCL2RC"
-msgid "Everyone left"
-msgstr "Everyone left"
-
-#: src/components/classes/grade-rows.tsx
-msgctxt "pFJ8a_"
-msgid "One grade for everyone left"
-msgstr "One grade for everyone left"
+msgctxt "m0BWRB"
+msgid "Everyone with no grade yet"
+msgstr "Everyone with no grade yet"
 
 #: src/components/classes/grade-rows.tsx
 #: src/components/setup/class-doubts.tsx
@@ -4591,11 +4586,15 @@ msgctxt "CJPR2C"
 msgid "{mark} or less"
 msgstr "{mark} or less"
 
+#. A mark this student doesn't owe.
 #: src/components/grading/grading-screen.tsx
 #: src/components/grading/passing-sheets.tsx
-msgctxt "PA2-tS"
-msgid "Nobody counts it"
-msgstr "Nobody counts it"
+#: src/components/marks/closed-mark-sheet.tsx
+#: src/components/marks/how-made.tsx
+#: src/components/marks/mark-cell.tsx
+msgctxt "fwHwmL"
+msgid "Doesn’t count"
+msgstr "Doesn’t count"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "W-AUZb"
@@ -5626,9 +5625,9 @@ msgid "Grades closed"
 msgstr "Grades closed"
 
 #: src/components/history/use-marks-history-words.ts
-msgctxt "BitYwE"
-msgid "Test that came in late counted"
-msgstr "Test that came in late counted"
+msgctxt "_OmO6j"
+msgid "Late test counted"
+msgstr "Late test counted"
 
 #. [history] Teachers decided together about a student's year.
 #: src/components/history/use-marks-history-words.ts
@@ -6198,9 +6197,9 @@ msgstr "Something to write"
 
 #. What students write about this topic is still being written by us.
 #: src/components/library/ready-list.tsx
-msgctxt "vr7CYL"
-msgid "Something to write on the way"
-msgstr "Something to write on the way"
+msgctxt "q-mwlq"
+msgid "Writing task on the way"
+msgstr "Writing task on the way"
 
 #: src/components/library/teacher-file.tsx
 msgctxt "s6rd8Z"
@@ -6305,14 +6304,6 @@ msgstr "Someone else just changed it. Open it again."
 msgctxt "EohIkt"
 msgid "This school year is closed."
 msgstr "This school year is closed."
-
-#. A mark this student doesn't owe.
-#: src/components/marks/closed-mark-sheet.tsx
-#: src/components/marks/how-made.tsx
-#: src/components/marks/mark-cell.tsx
-msgctxt "fwHwmL"
-msgid "Doesn’t count"
-msgstr "Doesn’t count"
 
 #. Everything a class was given to do.
 #: src/components/marks/column-sheets.tsx
@@ -10307,9 +10298,9 @@ msgid "More than one"
 msgstr "More than one"
 
 #: src/components/setup/class-doubts.tsx
-msgctxt "oKjUbd"
-msgid "The grades of {name}"
-msgstr "The grades of {name}"
+msgctxt "crI1wA"
+msgid "Grades in {name}"
+msgstr "Grades in {name}"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "WHDGwP"

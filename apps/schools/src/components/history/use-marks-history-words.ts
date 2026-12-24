@@ -30,7 +30,7 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
       message: "Class’s year closed",
     }),
     closeTerm: t("Grades closed"),
-    countLateTest: t("Test that came in late counted"),
+    countLateTest: t("Late test counted"),
     decideYear: t({
       description: "[history] Teachers decided together about a student's year.",
       message: "Teachers’ decision",

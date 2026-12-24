@@ -3295,14 +3295,9 @@ msgstr "Alguém desta turma está no ano que você removeu."
 
 #. First line of a list of students, beside a box that gives one grade to all who have none yet.
 #: src/components/classes/grade-rows.tsx
-msgctxt "rCL2RC"
-msgid "Everyone left"
-msgstr "Todas as que faltam"
-
-#: src/components/classes/grade-rows.tsx
-msgctxt "pFJ8a_"
-msgid "One grade for everyone left"
-msgstr "Um só ano para todas as que faltam"
+msgctxt "m0BWRB"
+msgid "Everyone with no grade yet"
+msgstr "Quem ainda não tem ano"
 
 #: src/components/classes/grade-rows.tsx
 #: src/components/setup/class-doubts.tsx
@@ -4591,10 +4586,14 @@ msgctxt "CJPR2C"
 msgid "{mark} or less"
 msgstr "{mark} ou menos"
 
+#. A mark this student doesn't owe.
 #: src/components/grading/grading-screen.tsx
 #: src/components/grading/passing-sheets.tsx
-msgctxt "PA2-tS"
-msgid "Nobody counts it"
+#: src/components/marks/closed-mark-sheet.tsx
+#: src/components/marks/how-made.tsx
+#: src/components/marks/mark-cell.tsx
+msgctxt "fwHwmL"
+msgid "Doesn’t count"
 msgstr "Não conta"
 
 #: src/components/grading/grading-screen.tsx
@@ -5626,9 +5625,9 @@ msgid "Grades closed"
 msgstr "Notas fechadas"
 
 #: src/components/history/use-marks-history-words.ts
-msgctxt "BitYwE"
-msgid "Test that came in late counted"
-msgstr "Prova entregue depois do prazo contou"
+msgctxt "_OmO6j"
+msgid "Late test counted"
+msgstr "Prova atrasada contada"
 
 #. [history] Teachers decided together about a student's year.
 #: src/components/history/use-marks-history-words.ts
@@ -6198,9 +6197,9 @@ msgstr "Produção de texto"
 
 #. What students write about this topic is still being written by us.
 #: src/components/library/ready-list.tsx
-msgctxt "vr7CYL"
-msgid "Something to write on the way"
-msgstr "Uma proposta de escrita a caminho"
+msgctxt "q-mwlq"
+msgid "Writing task on the way"
+msgstr "Produção de texto a caminho"
 
 #: src/components/library/teacher-file.tsx
 msgctxt "s6rd8Z"
@@ -6305,14 +6304,6 @@ msgstr "Outra pessoa acabou de mudar isso. Abra de novo."
 msgctxt "EohIkt"
 msgid "This school year is closed."
 msgstr "Este ano letivo está fechado."
-
-#. A mark this student doesn't owe.
-#: src/components/marks/closed-mark-sheet.tsx
-#: src/components/marks/how-made.tsx
-#: src/components/marks/mark-cell.tsx
-msgctxt "fwHwmL"
-msgid "Doesn’t count"
-msgstr "Não conta"
 
 #. Everything a class was given to do.
 #: src/components/marks/column-sheets.tsx
@@ -9631,7 +9622,7 @@ msgstr "{count, plural, =0 {{price} pelos {amount} alunos de hoje} one {{price} 
 #: src/components/settings/card-plan.tsx
 msgctxt "UFuvoc"
 msgid "Your trial goes until then."
-msgstr "Seu teste grátis vai até esse dia."
+msgstr "Seu teste vai até esse dia."
 
 #: src/components/settings/card-plan.tsx
 msgctxt "D6XFia"
@@ -9765,7 +9756,7 @@ msgstr "{count, plural, one {# dia} many {# dias} other {# dias}}"
 #: src/components/settings/contract-view.tsx
 msgctxt "CfWBwi"
 msgid "left in your trial, until {day}"
-msgstr "de teste grátis, até {day}"
+msgstr "de teste, até {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "2iJ3jX"
@@ -9957,13 +9948,13 @@ msgstr "Planos"
 #: src/components/settings/plan-offers.tsx
 msgctxt "VC6WsG"
 msgid "Your trial goes on. The first payment is on {day}."
-msgstr "Seu teste grátis continua. O primeiro pagamento é em {day}."
+msgstr "Seu teste continua. O primeiro pagamento é em {day}."
 
 #. Under the prices, in the last two days of a trial: a plan bought now is paid at once.
 #: src/components/settings/plan-offers.tsx
 msgctxt "cIdQ3k"
 msgid "Your trial ends on {day}, so you pay today."
-msgstr "Seu teste grátis termina em {day}, então você paga hoje."
+msgstr "Seu teste termina em {day}, então você paga hoje."
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/settings/plan-words.ts
@@ -10096,7 +10087,7 @@ msgstr "O cartão foi recusado. Troque e tente de novo."
 #: src/components/settings/use-plan-change.ts
 msgctxt "QjpEnG"
 msgid "Your school already has a plan or had its trial."
-msgstr "Sua escola já tem um plano ou já teve o teste grátis."
+msgstr "Sua escola já tem um plano ou já fez o teste."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "UpeyCy"
@@ -10307,9 +10298,9 @@ msgid "More than one"
 msgstr "Mais de um ano"
 
 #: src/components/setup/class-doubts.tsx
-msgctxt "oKjUbd"
-msgid "The grades of {name}"
-msgstr "Os anos de {name}"
+msgctxt "crI1wA"
+msgid "Grades in {name}"
+msgstr "Anos da turma {name}"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "WHDGwP"

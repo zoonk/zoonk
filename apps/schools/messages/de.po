@@ -3295,13 +3295,8 @@ msgstr ""
 
 #. First line of a list of students, beside a box that gives one grade to all who have none yet.
 #: src/components/classes/grade-rows.tsx
-msgctxt "rCL2RC"
-msgid "Everyone left"
-msgstr ""
-
-#: src/components/classes/grade-rows.tsx
-msgctxt "pFJ8a_"
-msgid "One grade for everyone left"
+msgctxt "m0BWRB"
+msgid "Everyone with no grade yet"
 msgstr ""
 
 #: src/components/classes/grade-rows.tsx
@@ -4591,10 +4586,14 @@ msgctxt "CJPR2C"
 msgid "{mark} or less"
 msgstr ""
 
+#. A mark this student doesn't owe.
 #: src/components/grading/grading-screen.tsx
 #: src/components/grading/passing-sheets.tsx
-msgctxt "PA2-tS"
-msgid "Nobody counts it"
+#: src/components/marks/closed-mark-sheet.tsx
+#: src/components/marks/how-made.tsx
+#: src/components/marks/mark-cell.tsx
+msgctxt "fwHwmL"
+msgid "Doesn’t count"
 msgstr ""
 
 #: src/components/grading/grading-screen.tsx
@@ -5626,8 +5625,8 @@ msgid "Grades closed"
 msgstr ""
 
 #: src/components/history/use-marks-history-words.ts
-msgctxt "BitYwE"
-msgid "Test that came in late counted"
+msgctxt "_OmO6j"
+msgid "Late test counted"
 msgstr ""
 
 #. [history] Teachers decided together about a student's year.
@@ -6198,8 +6197,8 @@ msgstr ""
 
 #. What students write about this topic is still being written by us.
 #: src/components/library/ready-list.tsx
-msgctxt "vr7CYL"
-msgid "Something to write on the way"
+msgctxt "q-mwlq"
+msgid "Writing task on the way"
 msgstr ""
 
 #: src/components/library/teacher-file.tsx
@@ -6304,14 +6303,6 @@ msgstr ""
 #: src/components/marks/reports-screen.tsx
 msgctxt "EohIkt"
 msgid "This school year is closed."
-msgstr ""
-
-#. A mark this student doesn't owe.
-#: src/components/marks/closed-mark-sheet.tsx
-#: src/components/marks/how-made.tsx
-#: src/components/marks/mark-cell.tsx
-msgctxt "fwHwmL"
-msgid "Doesn’t count"
 msgstr ""
 
 #. Everything a class was given to do.
@@ -10307,8 +10298,8 @@ msgid "More than one"
 msgstr ""
 
 #: src/components/setup/class-doubts.tsx
-msgctxt "oKjUbd"
-msgid "The grades of {name}"
+msgctxt "crI1wA"
+msgid "Grades in {name}"
 msgstr ""
 
 #: src/components/setup/class-doubts.tsx
