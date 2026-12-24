@@ -1,3 +1,4 @@
+
 import { normalizeHeader } from "./column-words";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { type ListedPerson } from "./read-people";
@@ -165,39 +166,40 @@ function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
 
 type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
 
-/** Puts one more person beside the ones before: joined to whom they surely are, or to whom somebody said. */
-function addPerson({ doubts, people }: Joined, person: PlannedPerson, answers: Answers): Joined {
-  const sure = people.findIndex((other) => isSureSame(other, person));
-  const maybe = sure === -1 ? people.findIndex((other) => mayBeSame(other, person)) : -1;
-  const other = people[sure === -1 ? maybe : sure];
+/**
+ * Puts one more person beside the ones before: joined to whom they surely are, or to whom somebody said. `near` is
+ * where the ones they could be are. It answers where they went, and as whom.
+ */
+function addPerson(
+  { doubts, people }: Joined,
+  { answers, near, person }: { answers: Answers; near: readonly number[]; person: PlannedPerson },
+): { index: number; person: PlannedPerson } {
+  const find = (isSame: (a: Named, b: Named) => boolean) =>
+    near.find((index) => people[index] && isSame(people[index], person));
 
-  if (!other) {
-    return { doubts, people: [...people, person] };
+  const sure = find(isSureSame);
+  const index = sure ?? find(mayBeSame);
+  const other = index === undefined ? undefined : people[index];
+
+  if (index === undefined || !other) {
+    return { index: people.length, person };
   }
 
   const id = lineDoubtId(other, person);
 
-  const asked =
-    sure === -1
-      ? [
-          {
-            first: toSide(other),
-            id,
-            knownId: null,
-            row: firstRowOf(person),
-            second: toSide(person),
-          },
-        ]
-      : [];
-
-  if (sure !== -1 || answers[id] === true) {
-    return {
-      doubts: [...doubts, ...asked],
-      people: people.map((one) => (one === other ? merge(one, person) : one)),
-    };
+  if (sure === undefined) {
+    doubts.push({
+      first: toSide(other),
+      id,
+      knownId: null,
+      row: firstRowOf(person),
+      second: toSide(person),
+    });
   }
 
-  return { doubts: [...doubts, ...asked], people: [...people, withoutIdsOf(person, [other])] };
+  return sure !== undefined || answers[id] === true
+    ? { index, person: merge(other, person) }
+    : { index: people.length, person: withoutIdsOf(person, [other]) };
 }
 
 function toPlanned({ row, team, ...person }: ListedPerson): PlannedPerson {
@@ -211,43 +213,54 @@ function keysOf({ email, name, number }: Named): string[] {
 }
 
 /** Many lines, so each is compared only with the ones that share an email, a number or a last name. */
-function joinLines(listed: readonly ListedPerson[], answers: Answers): Joined {
-  const near = Map.groupBy(
-    listed.flatMap((person) => keysOf(person).map((key) => ({ key, person }))),
+function joinLines(lines: readonly ListedPerson[], answers: Answers): Joined {
+  const joined: Joined = { doubts: [], people: [] };
+  const placesOf = new Map<string, Set<number>>();
+
+  for (const line of lines) {
+    const listed = toPlanned(line);
+    const places = new Set(keysOf(listed).flatMap((key) => [...(placesOf.get(key) ?? [])]));
+    const near = [...places].toSorted((a, b) => a - b);
+    const { index, person } = addPerson(joined, { answers, near, person: listed });
+    joined.people[index] = person;
+
+    for (const key of keysOf(person)) {
+      placesOf.set(key, (placesOf.get(key) ?? new Set()).add(index));
+    }
+  }
+
+  return joined;
+}
+
+/** Whoever shares an email, a number or a last name with somebody, and so could be them, in the company's order. */
+function indexKnown(known: readonly KnownPerson[]): (person: Named) => KnownPerson[] {
+  const byKey = Map.groupBy(
+    known.flatMap((other, index) => keysOf(other).map((key) => ({ index, key, other }))),
     ({ key }) => key,
   );
 
-  const alone = listed.filter((person) =>
-    keysOf(person).every((key) => (near.get(key)?.length ?? 0) === 1),
-  );
-
-  const isAlone = new Set(alone);
-  const compared = listed.filter((person) => !isAlone.has(person));
-
-  const joined = compared.reduce<Joined>(
-    (before, person) => addPerson(before, toPlanned(person), answers),
-    { doubts: [], people: [] },
-  );
-
-  return {
-    doubts: joined.doubts,
-    people: [...alone.map((person) => toPlanned(person)), ...joined.people].toSorted(
-      (a, b) => firstRowOf(a) - firstRowOf(b),
-    ),
+  return (person) => {
+    const near = keysOf(person).flatMap((key) => byKey.get(key) ?? []);
+    return near.toSorted((a, b) => a.index - b.index).map(({ other }) => other);
   };
 }
 
 type Match = { doubt: Doubt | null; known: KnownPerson | null };
 
+function findSure(person: Named, known: readonly KnownPerson[]): KnownPerson | undefined {
+  return known.find((other) => isSureSame(person, other));
+}
+
+/** `known` is only whoever could be them, and `taken` whoever another line surely is. */
 function findKnown(
   person: PlannedPerson,
   {
     answers,
     known,
-    people,
-  }: { answers: Answers; known: readonly KnownPerson[]; people: readonly PlannedPerson[] },
+    taken,
+  }: { answers: Answers; known: readonly KnownPerson[]; taken: ReadonlySet<string> },
 ): Match {
-  const sure = known.find((other) => isSureSame(person, other));
+  const sure = findSure(person, known);
 
   if (sure) {
     return { doubt: null, known: sure };
@@ -255,9 +268,7 @@ function findKnown(
 
   const maybe =
     known.find((other) => mayBeSame(person, other)) ??
-    known.find(
-      (other) => hasOneName(person, other) && !people.some((listed) => isSureSame(listed, other)),
-    );
+    known.find((other) => !taken.has(other.id) && hasOneName(person, other));
 
   if (!maybe) {
     return { doubt: null, known: null };
@@ -329,9 +340,14 @@ export function planList({
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
   const lines = joinTeams(listed, { answers, doubts: teamDoubts });
   const { doubts, people } = joinLines(lines, answers);
+  const listNear = indexKnown(known);
+
+  const taken = new Set(
+    people.flatMap((person) => findSure(person, listNear(person))?.id ?? []),
+  );
 
   const matched = people.map((person) => ({
-    ...findKnown(person, { answers, known, people }),
+    ...findKnown(person, { answers, known: listNear(person), taken }),
     person,
   }));
 

@@ -229,9 +229,19 @@ describe("somebody who comes and goes", () => {
     ]);
   });
 
-  it("is back the same day as one day on the bill, with their list as it was", async () => {
-    const { db, people } = world;
+  it("is back the same day as one day on the bill, with their list and their last day as they were", async () => {
+    const { db, people, refunds } = world;
     const { id: personId } = people.noah;
+
+    const theirs = {
+      dueOn: new Date("2099-02-02"),
+      excusedUntil: new Date("2099-01-12"),
+      excusedWhy: "Took it at another job",
+    };
+
+    const leavesOn = new Date("2099-03-31");
+    await db.teamsWork.updateMany({ data: theirs, where: { id: refunds.workOf("noah") } });
+    await db.teamsPerson.updateMany({ data: { leavesOn }, where: { id: personId } });
 
     await run(takeOutPerson, { personId });
 
@@ -243,7 +253,11 @@ describe("somebody who comes and goes", () => {
       { toDay: null },
     ]);
 
-    await expect(worksOf("noah")).resolves.toHaveLength(1);
+    await expect(worksOf("noah")).resolves.toMatchObject([theirs]);
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leavesOn,
+    });
   });
 
   it("is on nobody's list twice, and is back as they were when they were only waiting to start", async () => {

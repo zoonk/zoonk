@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+
 import { matchColumns } from "./match-columns";
 import { type KnownPerson, planList } from "./plan-list";
 import { readPeople } from "./read-people";
 import { readPastedRows } from "./read-rows";
+import { describe, expect, it } from "vitest";
 
 async function readList(text: string, country = "US") {
   const matched = matchColumns(await readPastedRows(text));
@@ -359,6 +360,27 @@ describe("what a list would do", () => {
 
     expect(joined.added.map(({ email }) => email)).toStrictEqual(["maria2@finch.example"]);
   });
+
+  it("reads names alone of 5,000 people against 5,000 more before the write that adds them gives up", () => {
+    const names = Array.from({ length: 5000 }, (_, index) => `First${index} Last${index % 700}`);
+
+    const plan = planList({
+      known: names.map((name, index) => known({ email: `p${index}@a.example`, id: name, name })),
+      listed: names.map((name, row) => ({
+        email: null,
+        firstDay: null,
+        language: null,
+        lead: null,
+        name,
+        number: null,
+        place: null,
+        row,
+        team: null,
+      })),
+    });
+
+    expect(plan.doubts.filter(({ knownId }) => knownId)).toHaveLength(5000);
+  }, 5000);
 
   it("changes nothing of somebody only an owner may change", async () => {
     const listed = await readList("Name,Email\nVictor Hale,mine@a.example");

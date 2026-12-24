@@ -78,8 +78,18 @@ function isShortOf(short: string, whole: string): boolean {
 
 type Match = { doubt?: PastPerson; person?: PastPerson };
 
-/** The same email or number is the same person, and so is a whole name only one of them has. */
-function match(line: PastLine, people: readonly PastPerson[]): Match {
+function getLastName(name: string): string {
+  return normalizeHeader(name).split(" ").at(-1) ?? "";
+}
+
+/**
+ * The same email or number is the same person, and so is a whole name only one of them has. `namesakes` are the
+ * people with the line's last name: nobody else's name is compared, or a big company's list would never end.
+ */
+function match(
+  line: PastLine,
+  { namesakes, people }: { namesakes: readonly PastPerson[]; people: readonly PastPerson[] },
+): Match {
   const byId = people.find(
     ({ email, number }) =>
       (email !== null && email === line.email) || (number !== null && number === line.number),
@@ -90,14 +100,14 @@ function match(line: PastLine, people: readonly PastPerson[]): Match {
   }
 
   const name = normalizeHeader(line.name);
-  const named = people.filter((person) => normalizeHeader(person.name) === name);
+  const named = namesakes.filter((person) => normalizeHeader(person.name) === name);
   const [only] = named;
 
   if (only && named.length === 1 && name.includes(" ")) {
     return { person: only };
   }
 
-  const near = people.filter((person) => {
+  const near = namesakes.filter((person) => {
     const other = normalizeHeader(person.name);
     return other === name || isShortOf(name, other);
   });
@@ -126,7 +136,12 @@ export function planPast({
   places: readonly PastPlace[];
 }): PastPlan {
   const dated = lines.filter(({ doneOn }) => doneOn !== null);
-  const matches = dated.map((line) => ({ line, ...match(line, people) }));
+  const byLastName = Map.groupBy(people, ({ name }) => getLastName(name));
+
+  const matches = dated.map((line) => ({
+    line,
+    ...match(line, { namesakes: byLastName.get(getLastName(line.name)) ?? [], people }),
+  }));
 
   const doubts = new Map(
     matches.flatMap(({ doubt, line }): [string, PastDoubt][] => {
