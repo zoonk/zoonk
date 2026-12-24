@@ -4,25 +4,23 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
 import {
-  ListGroup,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
-import { FlameIcon, LockIcon, MessageCircleOffIcon, UsersIcon } from "lucide-react";
+import { EyeOffIcon, FlameIcon, MessageCircleOffIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { startCallAction, startChatAction } from "./practice-actions";
-import { GoalRow, OtherPerson, QuietLine } from "./practice-parts";
+import { Goals, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
 
@@ -115,16 +113,7 @@ export function SituationScreen({
         {story} {offer}
       </p>
 
-      {!isHard && (
-        <section className="flex flex-col gap-1">
-          <PageSectionTitle>{t("What good looks like")}</PageSectionTitle>
-          <ListGroup as="ul">
-            {goals.map((goal) => (
-              <GoalRow goal={goal} key={goal} />
-            ))}
-          </ListGroup>
-        </section>
-      )}
+      {!isHard && <Goals goals={goals.map((goal) => ({ goal }))} />}
 
       {canCall || canChat ? (
         <>
@@ -148,7 +137,7 @@ export function SituationScreen({
             leading={<FlameIcon aria-hidden="true" />}
             onCheckedChange={setIsHard}
           />
-          <QuietLine icon={<LockIcon aria-hidden="true" />}>
+          <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
             {canCall
               ? t("Only you hear this. {name} is an AI.", { name })
               : t("Only you see this. {name} is an AI.", { name })}

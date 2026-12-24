@@ -21,8 +21,6 @@ const MAX_WORDS = 1000;
 
 export const ownSituationInput = z.strictObject({
   description: z.string().trim().min(1).max(MAX_WORDS),
-  offer: z.string().trim().max(MAX_WORDS),
-  reaction: z.string().trim().max(MAX_WORDS),
   /** Made by the device, so a press sent twice writes one. */
   runId: uuidSchema(),
 });
@@ -122,7 +120,7 @@ export async function startOwnSituation({
 }: z.output<typeof ownSituationInput> & { company: string }): Promise<
   TeamsAnswer<{ runId: string; stop: PracticeStop | null }>
 > {
-  const { description, offer, reaction, runId } = sent;
+  const { description, runId } = sent;
   const claimed = await runOwn({ capability: claimOwnSituation, company, sent: { runId } });
 
   if (claimed.status !== "ready") {
@@ -137,8 +135,8 @@ export async function startOwnSituation({
   const { data } = await writePracticeSituation({
     analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
     description,
+    isOwn: true,
     language,
-    own: { offer, reaction },
   }).catch(async (error: unknown) => {
     await fill(null);
     throw error;

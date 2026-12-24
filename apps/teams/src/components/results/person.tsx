@@ -21,7 +21,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import { AwardIcon, LockIcon, MessagesSquareIcon } from "lucide-react";
+import { AwardIcon, EyeOffIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StateMark } from "./state-mark";
@@ -309,7 +309,7 @@ export function Person({
         </PageSection>
       )}
       <p className="text-muted-foreground flex items-center gap-3 text-sm">
-        <LockIcon aria-hidden="true" className="size-4 shrink-0" />
+        <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
         {t({
           description:
             "At the end of a person's page, for whoever leads them. {name} is that person's first name.",

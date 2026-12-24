@@ -5,7 +5,7 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { ExternalLinkIcon, LockIcon, PhoneIcon } from "lucide-react";
+import { ExternalLinkIcon, EyeOffIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { QuietLine } from "./practice-parts";
 
@@ -87,7 +87,7 @@ export function PracticeHelp({
         </ListGroup>
       </section>
 
-      <QuietLine icon={<LockIcon aria-hidden="true" />}>
+      <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
         {t("We didn’t keep what you said, and nobody is told")}
       </QuietLine>
     </TaskFrame>

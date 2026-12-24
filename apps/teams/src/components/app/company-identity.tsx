@@ -82,13 +82,14 @@ export function CompanyIdentity({ className }: { className?: string }) {
       ))}
       <PlaceItem
         line={t({
-          description: "Under “Your own Zoonk”: no company sees anything in it.",
-          message: "Only yours",
+          description: "Under something at work that no company sees.",
+          message: "Only you see it",
         })}
         mark={<PersonAvatar person={account} size="default" />}
         name={t({
-          description: "Opens what somebody learns by themselves on zoonk.com, apart from work.",
-          message: "Your own Zoonk",
+          description:
+            "Row that opens somebody's private learning on zoonk.com, apart from their company's.",
+          message: "Learn anything you want",
         })}
         render={<a href={ownZoonkUrl} />}
       />

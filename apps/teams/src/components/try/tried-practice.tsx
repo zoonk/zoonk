@@ -1,14 +1,13 @@
 "use client";
 
-import { GoalRow } from "@/components/practice/practice-parts";
+import { Goals, QuietLine } from "@/components/practice/practice-parts";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { getFirstName } from "@/lib/first-name";
 import { type SeenTry } from "@zoonk/core/teams/try/see-tried";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { answerThemAction } from "./try-actions";
 
@@ -57,17 +56,12 @@ export function TriedPractice({
           })}
         </Button>
       </section>
-      <PageSection>
-        <PageSectionTitle>{t("What good looks like")}</PageSectionTitle>
-        <ListGroup as="ul">
-          {goals.map((goal) => (
-            <GoalRow goal={goal} key={goal} />
-          ))}
-        </ListGroup>
-        <p className="text-muted-foreground text-sm">
+      <div className="flex flex-col gap-7">
+        <Goals goals={goals.map((goal) => ({ goal }))} />
+        <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
           {t("Only you see this. {name} is an AI.", { name })}
-        </p>
-      </PageSection>
+        </QuietLine>
+      </div>
     </div>
   );
 }

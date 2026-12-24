@@ -17,12 +17,14 @@ import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
+import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
+import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
 
 type Input<Capability extends { input: z.ZodObject }> = z.input<Capability["input"]>;
@@ -202,7 +204,13 @@ export async function markNoticeReadAction(
     return NOT_FOUND;
   }
 
-  const words = await writeNotice({ company, locale });
+  const mine = await getMyCompany(Promise.resolve({ company }));
+
+  if (!mine) {
+    return NOT_FOUND;
+  }
+
+  const words = await writeNotice({ company, companyName: mine.name, locale });
   return changeOwn(markNoticeRead, { company, input: { language: locale, version, words } });
 }
 
@@ -255,4 +263,13 @@ export async function findPeopleAction(
 
   const found = await readTeams(listPeople, { company, input: { search } });
   return found.status === "ready" ? found.data.people.map(({ id, name }) => ({ id, name })) : null;
+}
+
+export async function pickLanguageAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof pickLanguage>>,
+) {
+  return typeof company === "string"
+    ? changeOwn(pickLanguage, { company, input: trust(input) })
+    : NOT_FOUND;
 }

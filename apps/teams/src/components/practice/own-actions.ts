@@ -17,8 +17,8 @@ export async function startOwnAction(sent: Unchecked<z.infer<typeof ownSchema>>)
     return FAILED;
   }
 
-  const { company, description, offer, reaction, runId } = parsed.data;
-  const made = await startOwnSituation({ company, description, offer, reaction, runId });
+  const { company, description, runId } = parsed.data;
+  const made = await startOwnSituation({ company, description, runId });
 
   if (made.status !== "ready") {
     return { ...FAILED, reason: made.status === "refused" ? made.reason : undefined };

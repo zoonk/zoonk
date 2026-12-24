@@ -5,7 +5,12 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
 /** Any browser turns the page into a PDF or paper by itself. */
-export function PrintBar() {
+export function PrintBar({
+  label,
+}: {
+  /** What it saves, when that isn't the page on the screen. */
+  label?: string;
+}) {
   const t = useExtracted();
 
   return (
@@ -13,11 +18,12 @@ export function PrintBar() {
       <BottomBar>
         <BottomBarActions>
           <EnterButton onClick={() => globalThis.print()}>
-            {t({
-              description:
-                "[button] Opens the browser's own way to print a page or save it as a PDF.",
-              message: "Print or save as PDF",
-            })}
+            {label ??
+              t({
+                description:
+                  "[button] Opens the browser's own way to print a page or save it as a PDF.",
+                message: "Print or save as PDF",
+              })}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>

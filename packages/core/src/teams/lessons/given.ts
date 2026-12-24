@@ -81,6 +81,8 @@ export type OutlinedCourse = Given & {
   language: string;
   /** What they take, in order: the lessons they started with, or the course's as it is now. */
   lessons: OutlinedLesson[];
+  /** In the language of its lessons. */
+  title: string;
 };
 
 export type OpenedCourse = Omit<OutlinedCourse, "lessons"> & { lessons: GivenLesson[] };
@@ -221,19 +223,26 @@ export async function outlineCourses(
 
   return begun.map((one) => {
     const { edition, parts, training, work } = one;
+    const title = edition?.title ?? training.title;
 
     if (parts.length > 0) {
       const lessons = toStarted(one, left);
-      return { language: startedIn(one) ?? "", lessons, training, work };
+      return { language: startedIn(one) ?? "", lessons, title, training, work };
     }
 
     if (edition) {
-      return { language: edition.language, lessons: toFresh(edition, training), training, work };
+      return {
+        language: edition.language,
+        lessons: toFresh(edition, training),
+        title,
+        training,
+        work,
+      };
     }
 
     // A document to read and sign has no lessons.
     return training.policyHash && !training.cardId
-      ? { language: "", lessons: [], training, work }
+      ? { language: "", lessons: [], title, training, work }
       : null;
   });
 }

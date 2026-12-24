@@ -8,6 +8,7 @@ import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
+import { getEdition } from "../trainings/get-edition";
 import { countSeconds, leastSeconds } from "../work/_utils/list-needs";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { finishWork } from "../work/finish-work";
@@ -97,9 +98,15 @@ export const seeWhatsLeft = defineOwnRead({
       (id) => typeof id === "string",
     );
 
-    const [answerers, proof] = await Promise.all([
+    const [answerers, proof, edition] = await Promise.all([
       db.names.findMany({ where: { id: { in: answererIds } } }),
       db.teamsProof.findFirst({ orderBy: [{ id: "desc" }], where: { workId } }),
+      training &&
+        getEdition({
+          language: work.language,
+          organizationId: actor.organizationId,
+          trainingId: training.id,
+        }),
     ]);
 
     return {
@@ -120,7 +127,7 @@ export const seeWhatsLeft = defineOwnRead({
               ),
               least: least / SECONDS_PER_MINUTE,
             },
-      title: training?.title ?? "",
+      title: edition?.title ?? training?.title ?? "",
       trainingId: work.trainingId,
       waitsFor: work.doneOn ? [] : listWorkNeeds(open),
     };

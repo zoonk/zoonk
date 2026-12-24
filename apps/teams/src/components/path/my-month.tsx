@@ -14,6 +14,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { type z } from "zod";
 import { MonthIcon } from "./month-icon";
+import { toState } from "./month-state";
 import { usePartNames } from "./part-names";
 import { useWhoWords } from "./who-words";
 
@@ -40,11 +41,10 @@ export function MyMonth({ items, today }: z.output<typeof seeMyMonth.output>) {
                 {words && <ListRowDescription>{words}</ListRowDescription>}
               </ListRowContent>
               <ListRowTrailing>
-                {item.doneOn ? (
-                  <StateMark state="done" />
-                ) : (
-                  item.dueOn && item.dueOn >= today && <Day day={item.dueOn} today={today} />
+                {!item.doneOn && item.dueOn && item.dueOn >= today && (
+                  <Day day={item.dueOn} today={today} />
                 )}
+                <StateMark state={toState(item)} />
               </ListRowTrailing>
             </ListRow>
           );

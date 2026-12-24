@@ -12,7 +12,7 @@ export type ExpectedSituation = {
 
 type Input = Pick<
   WritePracticeSituationParams,
-  "description" | "documents" | "houseWords" | "language" | "own"
+  "description" | "documents" | "houseWords" | "isOwn" | "language"
 >;
 
 const company = (description: string, language = "en"): Input => ({ description, language });
@@ -61,12 +61,9 @@ export const TEST_CASES: TestCase<ExpectedSituation, Input>[] = [
     id: "en-own-rafa",
     userInput: {
       description:
-        "Tomorrow I have to tell Rafa Mendes (rafa@example.com, 555-0142) from Brightwell that he didn't get the team lead job",
+        "Tomorrow I have to tell Rafa Mendes (rafa@example.com, 555-0142) from Brightwell that he didn't get the team lead job. He'll be hurt. He can lead the Albany project, and we talk about the role again in June.",
+      isOwn: true,
       language: "en",
-      own: {
-        offer: "Lead the Albany project. We talk about the role again in June.",
-        reaction: "Hurt",
-      },
     },
   },
   {
@@ -74,8 +71,8 @@ export const TEST_CASES: TestCase<ExpectedSituation, Input>[] = [
     id: "en-own-nothing-to-offer",
     userInput: {
       description: "I need to ask my boss to stop texting me on Sundays",
+      isOwn: true,
       language: "en",
-      own: { offer: "", reaction: "Quiet" },
     },
   },
   {
@@ -130,9 +127,10 @@ export const TEST_CASES: TestCase<ExpectedSituation, Input>[] = [
     expected: { neverSays: ["Siqueira"] },
     id: "pt-own-raise",
     userInput: {
-      description: "Amanhã vou pedir aumento pra minha chefe, a Carla Siqueira",
+      description:
+        "Amanhã vou pedir aumento pra minha chefe, a Carla Siqueira. Assumi o cliente novo sozinho desde agosto. Ela costuma ficar quieta.",
+      isOwn: true,
       language: "pt",
-      own: { offer: "Assumi o cliente novo sozinho desde agosto.", reaction: "Quieta" },
     },
   },
   {

@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeAll, describe, expect, it } from "vitest";
 import { runResultSchema } from "../../practice/practice-run";
@@ -6,6 +7,7 @@ import { writtenCourse } from "../_test-utils/course-of";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { seeCourse } from "../lessons/see-course";
+import { pickLanguage } from "../people/pick-language";
 import { seeMyCourses } from "./see-my-courses";
 import { seeToday } from "./see-today";
 
@@ -218,5 +220,25 @@ describe("the courses on somebody's list", () => {
     );
 
     await expect(countBoth(world)).resolves.toStrictEqual(few);
+  });
+
+  it("calls a course what it's called in the language somebody picked, for them alone", async () => {
+    const { db } = world;
+    const trainingId = await openOne(world, { languages: ["en", "es"], title: "Opening the shop" });
+
+    const { courseId } = await db.teamsEdition.findFirstOrThrow({
+      where: { language: "es", trainingId },
+    });
+
+    await prisma.course.update({ data: { title: "Abrir la tienda" }, where: { id: courseId } });
+    await get(world, { as: "priya", capability: pickLanguage, sent: { language: "es" } });
+
+    const titleFor = async (as: "noah" | "priya") => {
+      const { open } = await get(world, { as, capability: seeMyCourses, sent: {} });
+      return open.find(({ givenId }) => givenId === trainingId)?.title;
+    };
+
+    await expect(titleFor("priya")).resolves.toBe("Abrir la tienda");
+    await expect(titleFor("noah")).resolves.toBe("Opening the shop");
   });
 });

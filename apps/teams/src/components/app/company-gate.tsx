@@ -1,6 +1,7 @@
 import { getOwnNotice } from "@/lib/reads";
 import { type MyCompany, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { WhatTheySee } from "../settings/what-they-see";
 import { CompanyName } from "../steps/company-name";
 import { StepPage } from "../steps/step-page";
 import { CompanyProvider } from "./company-context";
+import { OpenInTheirs } from "./my-language";
 import { RememberCompany } from "./remember-company";
 import { SignInGate } from "./sign-in-gate";
 
@@ -19,10 +21,10 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
     <StepPage
       bar={<NoticeRead company={company.address} version={version} />}
       mark={<CompanyName {...company} />}
-      title={t("What {company} sees", { company: company.name })}
+      title={t("Who sees what")}
       wide
     >
-      <WhatTheySee line={line} />
+      <WhatTheySee companyName={company.name} line={line} />
     </StepPage>
   );
 }
@@ -52,6 +54,10 @@ export async function CompanyGate({
 
   if (!current) {
     notFound();
+  }
+
+  if (current.language && current.language !== (await getAppLocale())) {
+    return <OpenInTheirs language={current.language} />;
   }
 
   if (isTask && !current.hasReadNotice) {

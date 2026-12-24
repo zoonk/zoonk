@@ -51,7 +51,7 @@ export const seeLesson = defineOwnRead({
     const { part } = lesson;
 
     return {
-      courseTitle: training.title,
+      courseTitle: opened.title,
       givenId: getGivenId(opened),
       isCheck: lesson.isCheck,
       isHelpOn: company?.helpOn === true && !lesson.isCheck,

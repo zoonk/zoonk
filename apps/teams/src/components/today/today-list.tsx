@@ -26,14 +26,14 @@ import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
 
-/** What's left of it, in one line of data. */
+/** What's left of it. */
 function ItemLeft({ item: { lessons, minutes } }: Pick<OnToday, "item">) {
   const t = useExtracted();
   const left = lessons ? lessons.total - lessons.done : 0;
 
   if (left > 0 && minutes) {
     return (
-      <span className="font-mono text-xs">
+      <span>
         {t({
           description: "What's left of a course.",
           message: "{count, plural, one {# lesson} other {# lessons}}, {minutes} min",

@@ -1,6 +1,7 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
 import { type TeamsPerson, prisma } from "@zoonk/db";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -9,7 +10,9 @@ import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { lockCompany } from "../people/_utils/lock-company";
 import { openStay } from "../people/stays";
+import { findInviter } from "./_utils/find-inviter";
 import { readAccount } from "./_utils/read-account";
+import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
 import { digestToken } from "./tokens";
 
 /** What an invitation shows whoever opens it. A mail scanner opens links too, so opening it changes nothing. */
@@ -20,6 +23,9 @@ export type Invitation =
       /** Whose account a press would use, when it isn't the one the invitation went to. */
       signedInAs: string | null;
       status: "ready";
+      /** What they find inside, or who asked them in while there's nothing yet. */
+      waits: Waiting[];
+      who: { by: string | null; team: string | null } | null;
     }
   /** Whoever used it opens it again, as people do with the email that brought them. */
   | { address: string; status: "in" }
@@ -34,7 +40,14 @@ export type UsedInvitation =
 
 async function findInvited(token: string, now: Date) {
   return everyCompanyDb(prisma).teamsPerson.findFirst({
-    include: { company: { select: { address: true, color: true } } },
+    include: {
+      company: { select: { address: true, color: true } },
+      groups: {
+        include: { group: { select: { name: true } } },
+        orderBy: [{ joinedOn: "asc" }, { groupId: "asc" }],
+        take: 1,
+      },
+    },
     where: {
       approvedAt: { not: null },
       company: { closedAt: null },
@@ -46,6 +59,8 @@ async function findInvited(token: string, now: Date) {
     },
   });
 }
+
+type Invited = NonNullable<Awaited<ReturnType<typeof findInvited>>>;
 
 /** The company of whoever is signed in, when this is the invitation they came in with. */
 async function findOwn(token: string): Promise<string | null> {
@@ -61,6 +76,21 @@ async function findOwn(token: string): Promise<string | null> {
   return person?.company.address ?? null;
 }
 
+/** Who asked them in and to which team, by the invitation we sent. */
+async function findWho({ groups, id: personId, organizationId }: Invited) {
+  const db = systemDb(prisma, organizationId);
+
+  const sent = await db.teamsMessage.findFirst({
+    orderBy: { createdAt: "desc" },
+    where: { kind: "invite", personId },
+  });
+
+  return {
+    by: await findInviter(db, { about: sent?.about ?? "", invitedId: personId }),
+    team: groups[0]?.group.name ?? null,
+  };
+}
+
 export async function readInvitation(token: string): Promise<Invitation> {
   await io();
   const person = await findInvited(token, new Date());
@@ -70,8 +100,9 @@ export async function readInvitation(token: string): Promise<Invitation> {
     return address ? { address, status: "in" } : { status: "ended" };
   }
 
-  const [account, { logo, name }] = await Promise.all([
+  const [account, waits, { logo, name }] = await Promise.all([
     readAccount(),
+    readWhatWaits(systemDb(prisma, person.organizationId), person),
     prisma.organization.findUniqueOrThrow({
       select: { logo: true, name: true },
       where: { id: person.organizationId },
@@ -83,6 +114,8 @@ export async function readInvitation(token: string): Promise<Invitation> {
     name: person.name,
     signedInAs: account && account.email !== person.email?.toLowerCase() ? account.email : null,
     status: "ready",
+    waits,
+    who: waits.length > 0 ? null : await findWho(person),
   };
 }
 
@@ -114,8 +147,11 @@ async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<
   return userId;
 }
 
-/** Lets one person in, once, by a press. */
-export async function acceptInvitation(token: string): Promise<UsedInvitation> {
+/** Lets one person in, once, by a press. They read what the page was in, unless whoever brought them said. */
+export async function acceptInvitation(
+  token: string,
+  locale: SupportedLocale,
+): Promise<UsedInvitation> {
   const invited = await findInvited(token, new Date());
 
   if (!invited) {
@@ -142,7 +178,7 @@ export async function acceptInvitation(token: string): Promise<UsedInvitation> {
     }
 
     const { count } = await db.teamsPerson.updateMany({
-      data: { inviteUsedAt: now, userId },
+      data: { inviteUsedAt: now, language: invited.language ?? locale, userId },
       where: {
         id: personId,
         inviteDigest: digestToken(token),

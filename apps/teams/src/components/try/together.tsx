@@ -48,7 +48,7 @@ export function Together({
     <PickSide
       exitHref={START_PATH}
       onPick={(picked) => router.push(getOtherPhonePath(readyId, picked))}
-      person={plays.name}
+      person={answers.person}
       title={answers.title}
     />
   );

@@ -42,7 +42,7 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   await page.getByRole("link", { name: "Practice with a colleague" }).click();
   await readNotice(page);
   await page.getByRole("link", { name: title }).click();
-  await page.getByRole("button", { name: /^Me/u }).click();
+  await page.getByRole("button", { name: "Yourself" }).click();
 
   await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
 
@@ -56,7 +56,9 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   await other.getByRole("button", { name: "I have a code" }).click();
   await other.getByRole("textbox").fill(code);
 
+  // What Diane wants and hides is there to read before anybody starts.
   await expect(other.getByRole("heading", { name: "You’re Diane" })).toBeVisible();
+  await expect(other.getByText("You say it only if they ask")).toBeVisible();
 
   await other.getByRole("button", { name: "Start" }).click();
 

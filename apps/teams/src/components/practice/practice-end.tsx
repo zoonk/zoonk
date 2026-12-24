@@ -67,9 +67,8 @@ export function PracticeEndScreen({
 
     return end.counts
       ? t({
-          description:
-            "After a practice somebody was given: it's done, and nobody sees the result.",
-          message: "It counts. Only you see how it went",
+          description: "After a practice: nobody else sees the result.",
+          message: "Only you see how it went",
         })
       : t({
           description: "After a practice somebody left too soon for it to be done.",

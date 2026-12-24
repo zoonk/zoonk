@@ -95,7 +95,7 @@ export const seeMyCourses = defineOwnRead({
     const rows = courses
       .filter((course) => course !== null)
       .map((course) => {
-        const { lessons, training, work } = course;
+        const { lessons, title, training, work } = course;
         const left = work ? listLeft(course) : lessons;
 
         const isAllDone = lessons.length > 0 && lessons.every(({ part }) => part?.doneAt);
@@ -110,7 +110,7 @@ export const seeMyCourses = defineOwnRead({
           isRequired: training.cardId !== null,
           lessons: left.length,
           minutes: countMinutes(left),
-          title: training.title,
+          title,
         };
       });
 

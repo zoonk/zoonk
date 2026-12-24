@@ -17,13 +17,7 @@ import {
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import {
-  ClockIcon,
-  FileSignatureIcon,
-  type LucideIcon,
-  MessagesSquareIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ClockIcon, FileSignatureIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CountIt } from "./count-it";
@@ -64,11 +58,7 @@ export function CourseFacts({
       ) : (
         <ByDay day={dueOn} today={today} />
       )}
-      {lessons.length > 0 && (
-        <span className="font-mono text-xs">
-          {t("{minutes} min", { minutes: String(minutes) })}
-        </span>
-      )}
+      {lessons.length > 0 && <span>{t("{minutes} min", { minutes: String(minutes) })}</span>}
     </>
   );
 }
@@ -221,16 +211,13 @@ function AskedRows({
 
 function PracticeRow({
   company,
+  isNext,
   practice: { isDone, situationId, title, workId },
-}: InCompany & { practice: NonNullable<SeenCourse["practice"]> }) {
+}: InCompany & { isNext: boolean; practice: NonNullable<SeenCourse["practice"]> }) {
   return (
     <ListRowLink href={getPracticePath({ company, situationId, workId: workId ?? undefined })}>
       <ListRowLeading>
-        {isDone ? (
-          <LessonMark isDone isNext={false} />
-        ) : (
-          <MessagesSquareIcon aria-hidden="true" className="text-muted-foreground size-4" />
-        )}
+        <LessonMark isDone={isDone} isNext={isNext} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
@@ -244,21 +231,27 @@ function findNext(lessons: readonly Lesson[]) {
   return lessons.find(({ isDone, isKnown }) => !isDone && !isKnown);
 }
 
+function isBegun(lessons: readonly Lesson[]): boolean {
+  return lessons.some(({ isDone, isStarted }) => isDone || isStarted);
+}
+
 /** Its lessons in order, and what it asks for besides. */
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
   const { canCountAlone, givenId, lessons, practice, title, waitsFor } = course;
   const next = findNext(lessons);
+  // It opens the course, until somebody goes on with the lessons first.
+  const isPracticeNext = practice !== null && !practice.isDone && (!next || !isBegun(lessons));
 
   return (
     <>
       {canCountAlone && <CountIt company={company} givenId={givenId} title={title} />}
       <ListGroup>
-        {practice && <PracticeRow company={company} practice={practice} />}
+        {practice && <PracticeRow company={company} isNext={isPracticeNext} practice={practice} />}
         {lessons.map((lesson) => (
           <LessonRow
             company={company}
             givenId={givenId}
-            isNext={lesson.id === next?.id}
+            isNext={!isPracticeNext && lesson.id === next?.id}
             key={lesson.id}
             lesson={lesson}
           />
@@ -279,7 +272,7 @@ export function CourseBar({
 }: InCompany & Pick<SeenCourse, "givenId" | "lessons" | "practice" | "waitsFor">) {
   const t = useExtracted();
   const next = findNext(lessons);
-  const isStarted = lessons.some(({ isDone, isStarted: begun }) => isDone || begun);
+  const isStarted = isBegun(lessons);
 
   const href = getNextPath({
     company,

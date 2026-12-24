@@ -11,6 +11,8 @@ export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "lan
   /** Whose rows hold it: ours for a law's course the company didn't change. */
   organizationId: string;
   lessons: TeachableCourse["lessons"];
+  /** What the course is called in this language. Null in the company's main one, which the training is named in. */
+  title: string | null;
 };
 
 type Asked = {
@@ -165,6 +167,7 @@ export async function getEditions(
           language: one.edition.language,
           lessons: course.lessons,
           organizationId: one.organizationId,
+          title: one.edition.language === company.languages[0] ? null : course.title,
         }
       : null;
   });
