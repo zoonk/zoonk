@@ -32,7 +32,9 @@ final class VoiceRecorder {
     }
   }
 
-  /// A longer recording is a microphone left on. A spoken answer is one sentence.
+  /// A spoken answer is one sentence; a longer recording is a microphone left on.
+  static let maxDuration: TimeInterval = 30
+  /// Longer where somebody tells more than a sentence.
   let maxDuration: TimeInterval
   private static let meterInterval = Duration.milliseconds(100)
   private static let levelHistory = 160
@@ -49,7 +51,7 @@ final class VoiceRecorder {
   @ObservationIgnored private var onRecorded: (@MainActor (VoiceRecording) -> Void)?
   @ObservationIgnored private var acquisition = 0
 
-  init(maxDuration: TimeInterval = 30) {
+  init(maxDuration: TimeInterval = VoiceRecorder.maxDuration) {
     self.maxDuration = maxDuration
   }
 

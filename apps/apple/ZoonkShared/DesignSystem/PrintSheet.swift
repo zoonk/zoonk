@@ -2,11 +2,12 @@ import SwiftUI
 import UIKit
 
 @MainActor
-enum SystemPrinting {
+enum PrintSheet {
   /// The system's print sheet, which also saves a PDF, pointing at `anchor` where it's a popover.
-  /// `data` is a picture or a PDF, printed scaled to fit any paper.
+  /// `data` is a picture or a PDF, and prints scaled to fit any paper.
   static func print(
-    _ data: Data, jobName: String, orientation: UIPrintInfo.Orientation, from anchor: UIView?
+    _ data: Data, jobName: String, orientation: UIPrintInfo.Orientation = .portrait,
+    from anchor: UIView?
   ) {
     let info = UIPrintInfo.printInfo()
     info.jobName = jobName

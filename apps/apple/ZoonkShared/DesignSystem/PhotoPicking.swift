@@ -69,3 +69,23 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
   }
 }
+
+extension UIImage {
+  /// A JPEG at most `longSide` pixels on its long side, small enough to send on a slow connection.
+  nonisolated func jpeg(longSide: CGFloat, quality: CGFloat = 0.8) -> Data? {
+    let scale = min(1, longSide / max(size.width, size.height, 1))
+    return redrawn(to: CGSize(width: size.width * scale, height: size.height * scale))
+      .jpegData(compressionQuality: quality)
+  }
+
+  /// Drawn upright at `size` points, one pixel each.
+  nonisolated func redrawn(to size: CGSize) -> UIImage {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    format.opaque = true
+
+    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      draw(in: CGRect(origin: .zero, size: size))
+    }
+  }
+}

@@ -65,7 +65,7 @@ private struct CertificateScreen: View {
 
   private func print(_ paper: CertificatePaper) {
     guard let document = paper.document() else { return }
-    SystemPrinting.print(
+    PrintSheet.print(
       document, jobName: String(localized: Self.title), orientation: .portrait, from: anchor.view)
   }
 }
