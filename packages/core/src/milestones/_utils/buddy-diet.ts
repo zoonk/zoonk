@@ -5,22 +5,28 @@ import { CAPSULE_LEDGER_KIND } from "../award-milestones";
 
 export type BuddyDiet = { fixes: number; newIdeas: number; reviews: number };
 
+/** A goal with the skills of its plan counts only what was studied in it; without one, everything. */
 export async function loadBuddyDiet({
   from,
+  goal,
   to,
   userId,
 }: {
   from: Date;
+  goal?: { id: string; skillIds: string[] } | null;
   to: Date;
   userId: string;
 }): Promise<BuddyDiet> {
+  const skill = goal && { skillId: { in: goal.skillIds } };
+
   const [newIdeas, reviews, fixes] = await Promise.all([
     prisma.learnerSkill.count({
-      where: { createdAt: { gte: from, lt: to }, reps: { gt: 0 }, userId },
+      where: { ...skill, createdAt: { gte: from, lt: to }, reps: { gt: 0 }, userId },
     }),
     prisma.learningEvent.aggregate({
       _sum: { correctAnswers: true, incorrectAnswers: true },
       where: {
+        ...(goal && { goalId: goal.id }),
         endedAt: { gte: from, lt: to },
         kind: "review",
         lessonKind: CAPSULE_LEDGER_KIND,
@@ -28,7 +34,13 @@ export async function loadBuddyDiet({
       },
     }),
     prisma.mistake.count({
-      where: { ...visibleMistakeWhere, fixedAt: { gte: from, lt: to }, status: "fixed", userId },
+      where: {
+        ...visibleMistakeWhere,
+        ...skill,
+        fixedAt: { gte: from, lt: to },
+        status: "fixed",
+        userId,
+      },
     }),
   ]);
 

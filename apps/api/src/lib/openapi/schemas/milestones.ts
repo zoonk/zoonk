@@ -43,7 +43,7 @@ export const weeklyRecapResponseSchema = z
     buddyAte: buddyDietSchema,
     challengeWins: countSchema.meta({
       description:
-        "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then",
+        "Every challenge won by the week's end, in any goal, so the week shows the Challenge wins trophy's tier it had then",
     }),
     comparison: z.object({ days: z.int(), minutes: z.int(), questions: z.int() }),
     days: z.array(studiedDaySchema),
