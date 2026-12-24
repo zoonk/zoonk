@@ -2,7 +2,7 @@ import { FreshVisit } from "@/components/app/fresh-visit";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { SendToChat } from "@/components/send/send-to-chat";
 import { type Sending } from "@/components/send/sending";
-import { StepPage } from "@/components/steps/step-page";
+import { StepSkeleton } from "@/components/steps/step-page";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
@@ -127,7 +127,7 @@ async function Send({ params, searchParams }: Props) {
 
 export default function SendPage(props: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<StepSkeleton />}>
       <Send {...props} />
     </Suspense>
   );
