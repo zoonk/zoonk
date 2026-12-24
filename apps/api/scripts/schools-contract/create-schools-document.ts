@@ -3,7 +3,6 @@ import {
   type PhoneOperation,
   needsKey,
 } from "@zoonk/core/schools/phone/run-phone-operation";
-import { SCHOOL_SESSION_HEADER } from "@zoonk/core/schools/sessions/school-session-token";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -21,14 +20,9 @@ import {
 } from "../../src/lib/openapi/schemas/responses";
 import { schoolErrorCodes } from "../../src/lib/schools/school-responses";
 import { schoolFilePaths } from "./file-paths";
+import { ANYONE_SIGNED_IN, SECURITY_SCHEMES, getSecurity } from "./security";
 import { SCHOOL_SHAPES } from "./shapes";
 import { ANSWERED, tidyTypes } from "./tidy-types";
-
-type Requirement = Record<string, string[]>;
-
-/** An adult's Zoonk account, or the session a child or a family got in with. Never both in one request. */
-const ACCOUNT: Requirement = { bearerAuth: [] };
-const SCHOOL_SESSION: Requirement = { schoolSession: [] };
 
 /** How an adult signs in, which is every Zoonk app's. */
 const ADULT_SIGN_IN = {
@@ -161,19 +155,6 @@ function nameTypes(): Types {
   );
 }
 
-function getSecurity(operation: PhoneOperation): Requirement[] {
-  if (operation.kind === "task") {
-    return [...(operation.beforeSignIn ? [{}] : []), ACCOUNT, SCHOOL_SESSION];
-  }
-
-  const { audiences } = operation;
-
-  return [
-    ...(audiences.includes("staff") || audiences.includes("family") ? [ACCOUNT] : []),
-    ...(audiences.includes("student") || audiences.includes("family") ? [SCHOOL_SESSION] : []),
-  ];
-}
-
 function toBody(operation: PhoneOperation, input: z.ZodType) {
   const files = operation.kind === "task" ? operation.files : null;
   const file = z.string().meta({ format: "binary", type: "string" });
@@ -270,7 +251,7 @@ function withErrors(paths: ZodOpenApiPathsObject): ZodOpenApiPathsObject {
 
         if (operation) {
           kept[method] = {
-            security: [ACCOUNT, SCHOOL_SESSION],
+            security: ANYONE_SIGNED_IN,
             ...operation,
             responses: { ...operation.responses, "500": ERRORS["500"] },
           };
@@ -305,19 +286,7 @@ export function createSchoolsOpenAPIDocument() {
             schema.meta({ ...schema.meta(), id }),
           ]),
         ),
-        securitySchemes: {
-          bearerAuth: {
-            description: "An adult's Zoonk session, in the Authorization header",
-            scheme: "bearer",
-            type: "http",
-          },
-          schoolSession: {
-            description: "What a child or a family got when they signed in",
-            in: "header",
-            name: SCHOOL_SESSION_HEADER,
-            type: "apiKey",
-          },
-        },
+        securitySchemes: SECURITY_SCHEMES,
       },
       info: {
         description:

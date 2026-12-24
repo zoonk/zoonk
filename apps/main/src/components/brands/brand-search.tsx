@@ -6,7 +6,7 @@ import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use, useDeferredValue, useState } from "react";
 
@@ -122,7 +122,7 @@ export function BrandList({
 }) {
   const t = useExtracted();
   const query = useDeferredValue(use(SearchContext).query).trim();
-  const words = normalizeString(query);
+  const words = normalizeForSearch(query);
   const shown = words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 
   return (

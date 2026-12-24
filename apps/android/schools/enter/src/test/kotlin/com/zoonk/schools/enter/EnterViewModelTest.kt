@@ -85,7 +85,7 @@ class EnterViewModelTest {
     fun resetMain() = Dispatchers.resetMain()
 
     private suspend fun TestScope.sessions() =
-        SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
+        SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}, onSignedOut = {}).apply { restore() }
 
     private fun enter(sessions: SchoolSessions) = EnterViewModel(cards, sessions, SchoolLink.Card("ava"), SavedStateHandle())
 

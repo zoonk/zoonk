@@ -32,7 +32,7 @@ function BoardAddress({ code, hasFailed }: { code: string | null; hasFailed: boo
       {!code && !hasFailed && <Skeleton className="h-10 w-44" />}
       {hasFailed && (
         <span className="text-base" role="alert">
-          {t("It needs the internet. Your questions don’t.")}
+          {t("The big screen needs the internet. Your questions don’t.")}
         </span>
       )}
     </div>

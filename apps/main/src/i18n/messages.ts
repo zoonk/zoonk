@@ -1,7 +1,7 @@
 import "server-only";
 import { brandPriceMessages } from "@zoonk/brand-prices/messages";
 import { learnMessages } from "@zoonk/learn/messages";
-import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
+import { createMessageCache, mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { learnerWebMessages } from "@zoonk/learner-web/messages";
 import { playerMessages } from "@zoonk/player/messages";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -49,30 +49,7 @@ async function loadClientMessages(locale: string, scope: ClientMessageScope): Pr
   return Object.fromEntries(namespaces.map((namespace) => [namespace, messages[namespace]]));
 }
 
-/**
- * A production build's catalogs never change, so each locale is merged once per server. In
- * development they change whenever `eloqnt extract` or a translation run rewrites them, so each
- * render merges them again.
- */
-const merged = new Map<string, Promise<Messages>>();
-
-function mergeOnce(key: string, load: () => Promise<Messages>): Promise<Messages> {
-  if (process.env.NODE_ENV !== "production") {
-    return load();
-  }
-
-  const cached = merged.get(key);
-
-  if (cached) {
-    return cached;
-  }
-
-  const loading = load();
-  merged.set(key, loading);
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Only drops the failed load so the next render tries again; the caller awaits the same promise and gets the failure.
-  loading.catch(() => merged.delete(key));
-  return loading;
-}
+const mergeOnce = createMessageCache();
 
 export function getAllMessages(locale: string): Promise<Messages> {
   return mergeOnce(`all:${locale}`, () => loadAllMessages(locale));

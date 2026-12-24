@@ -2,7 +2,7 @@
 
 ## Voice and locale
 
-- Use German for Germany and informal “du”.
+- Use German for Germany and informal “du”; a school's app says “Sie” to adults ([Zoonk for Schools](#zoonk-for-schools)).
 - Localize illustrative exam examples for Germany, such as the Abitur.
 - Treat “Brain Power” as a product name without an article in short labels and headings.
 - Lines saying what Zoonk is doing while it works speak as “wir” (“Wir erstellen Seite 3…”), never as an infinitive or an imperative to the learner. The buddy speaks as “ich”.
@@ -89,16 +89,19 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Every adult is “Sie” (staff, principals, families, prices, the public site); a student is “du”. A line both read, such as an error, addresses nobody: “Bitte noch einmal versuchen.”
 - “Zoonk for Schools”: “Zoonk für Schulen”; beside the logo, “for schools”: “für Schulen”
 - “class”: the group (“6A”): “Klasse”; the hour a teacher teaches: “Stunde”; our own “lesson”: “Lektion”
 - “lesson plan”: “Unterrichtsentwurf”, never “Stundenplan”, which is the “timetable”
 - “grade”: a year of school: “Klassenstufe”; a result: “Note”
 - “term”: “Abschnitt”; “close” a term or a year: “abschließen”
 - “take attendance”: “Anwesenheit erfassen”; “attendance”: “Anwesenheit”; “absence”: “Fehltag”; “late”: “verspätet”; “excused”: “entschuldigt”
-- “work” a teacher gives: “Aufgabe”; “homework”: “Hausaufgaben”; “give”: “aufgeben”; “hand in”: “abgeben”; “check” (a student's work): “korrigieren”
+- “work” a teacher gives: “Aufgabe”; “homework”: “Hausaufgaben”; “give”: “stellen” or “geben”, never “aufgeben”, which is also “give up”; “hand in”: “abgeben”; “check” (a student's work): “korrigieren”
 - “test”: “Test”; “answer sheet”: “Antwortbogen”; “answer key”: “Lösungsschlüssel”; “answer cards”: “Antwortkarten”
-- “report card”: “Zeugnis”; a teacher's “comment” in it: “Beurteilung”; “teachers' council”: “Klassenkonferenz”; “second exam”: “Nachprüfung”
-- People without a gender: “teacher”: “Lehrkraft”; “students”: “Schülerinnen und Schüler”, or “die Klasse” where it's short; “principal”: “Schulleitung”; “office”: “Sekretariat”; “coordinator”: “Koordination”; “counselor”: “Beratung”; “substitute”: “Vertretung”; “guardian”: “Elternteil oder Vormund”; “families”: “Familien”
+- “report card”: “Zeugnis”; a teacher's “comment” in it: “Bemerkung”; the “report” a family reads or hears: “Bericht”; “teachers' council”: “Klassenkonferenz”; “second exam”: “Nachprüfung”
+- People without a gender: “teacher”: “Lehrkraft”; “students”: “Schülerinnen und Schüler”; “Kind” for one, “Lernende” in a count or a label, or no noun (“3 fehlen”); “principal”: “Schulleitung”; “office”: “Sekretariat”; “coordinator”: “Koordination”; “counselor”: “Beratung”; “substitute”: “Vertretung”; “guardian”: “Elternteil oder Vormund”; “families”: “Familien”
+- “curriculum”: “Lehrplan”; “skill”: “Kompetenz”; “quick check”: “Schnelle Fragen”; “students' records”: “Schülerdaten”
+- “share” results: “freigeben”; “throw away”: “verwerfen”
 - “board”: “Tafel”; “big screen”: “großer Bildschirm”; “network” (of schools): “Schulverbund”; “town”: “Kommune”
 
 ## Buddy names

@@ -8,6 +8,7 @@ import com.zoonk.api.models.LiveCallCues
 import com.zoonk.api.models.LiveCallScript
 import com.zoonk.api.models.LiveCallSdpResponse
 import com.zoonk.api.models.LiveCallTiming
+import com.zoonk.api.models.LiveCallWrapUp
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 import kotlin.time.Instant
@@ -23,6 +24,7 @@ val SCRIPT =
             LiveCallCues(
                 checkIn = "Check in",
                 goodbye = "Say goodbye",
+                lastReply = "Say goodbye next",
                 opening = "Open the call",
                 typedReply = "They typed: ",
             ),
@@ -36,6 +38,7 @@ val SCRIPT =
                 quietGoodbyeMs = 50_000,
                 quietHintMs = 12_000,
             ),
+        wrapUp = LiveCallWrapUp(goodbyeMs = 8000, roundMs = 22_000),
     )
 
 /** [talkSeconds] of talk, then the hard stop [seconds] after the answer; [continuesCall] when the call dropped and was called again. */
@@ -58,14 +61,14 @@ fun setup(
 fun learnerSays(
     text: String,
     transcriptId: String = "learner",
-    startMs: Long? = null,
-) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, startMs)
+    order: Long = 0,
+) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, order)
 
 fun characterSays(
     text: String,
     transcriptId: String = "character",
-    startMs: Long? = null,
-) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, startMs)
+    order: Long = 0,
+) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, order)
 
 class FakeTransport(
     val microphone: Boolean,
@@ -101,6 +104,14 @@ class FakeTransport(
         if (refusing) return false
         sent += text
         return true
+    }
+
+    override fun reply(text: String) {
+        say(text)
+    }
+
+    override fun lastReply(text: String) {
+        say(text)
     }
 
     override fun instruct(text: String): Boolean {

@@ -7,9 +7,11 @@ import com.zoonk.android.data.Resource
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
+import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.minutes
 
 /** A family's day: their children, and whether a school waits for an answer. */
@@ -33,7 +35,8 @@ class TodayStore(
     api: TodayApi,
     cache: AppCache,
 ) {
-    val teacher: Resource<ListTodayOutput> = cache.resource(Audience.SignedIn, maxAge = FRESH) { api.teacher(it!!) }
+    val teacher: Resource<ListTodayOutput> =
+        cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.teacher(it!!) }
 
     val student: Resource<OpenMyDayOutput> = cache.resource(Audience.SignedIn, maxAge = FRESH) { api.student(it!!) }
 
@@ -44,6 +47,23 @@ class TodayStore(
                 FamilyDay(api.children(session!!), questions.await())
             }
         }
+
+    /** A class's attendance was just saved, so its day says how many are here with nothing asked again. */
+    fun settle(
+        classId: String,
+        day: LocalDate,
+        slot: Long,
+        here: Long,
+        of: Long,
+    ) = teacher.update { today ->
+        today.copy(
+            meetings =
+                today.meetings.map { meeting ->
+                    val roll = meeting.roll?.takeIf { meeting.classId == classId && meeting.day == day && it.slot == slot }
+                    if (roll == null) meeting else meeting.copy(roll = roll.copy(taken = ListTodayOutputMeetingsInnerRollTaken(here, of)))
+                },
+        )
+    }
 
     private companion object {
         /** A class begins and a child arrives while the phone is in a pocket. */

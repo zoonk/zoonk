@@ -1,0 +1,57 @@
+package com.zoonk.schools.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.zoonk.android.data.AuthenticatedSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/** Logging out sends what waits first, and asks before it deletes what can't be sent. */
+@Stable
+internal class Leaving(
+    private val app: SchoolsContainer,
+    private val session: AuthenticatedSession,
+    private val scope: CoroutineScope,
+) {
+    /** The classes whose work is only on this phone, while somebody is being asked. */
+    var unsent by mutableStateOf(emptyList<String>())
+        private set
+
+    fun sendThenLeave() {
+        if (waiting().isEmpty()) return leave()
+        scope.launch {
+            app.waiting.sendAll()
+            unsent = waiting()
+            if (unsent.isEmpty()) leave()
+        }
+    }
+
+    fun leave() {
+        unsent = emptyList()
+        app.sessions.signOut(session)
+    }
+
+    fun stay() {
+        unsent = emptyList()
+    }
+
+    private fun waiting() =
+        app.waiting
+            .leftBy(session.accountId)
+            .map { it.label }
+            .distinct()
+}
+
+@Composable
+internal fun rememberLeaving(
+    app: SchoolsContainer,
+    session: AuthenticatedSession,
+): Leaving {
+    val scope = rememberCoroutineScope()
+    return remember(app, session) { Leaving(app, session, scope) }
+}

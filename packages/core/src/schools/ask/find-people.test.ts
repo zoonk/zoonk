@@ -34,6 +34,7 @@ describe("finding somebody by what's typed", () => {
             ["Maria", "Costa"],
             ["Rosemarie", "Klein"],
             ["João", "Conceição"],
+            ["Łucja", "O’Brien"],
           ],
           subjects: ["math"],
         },
@@ -71,6 +72,7 @@ describe("finding somebody by what's typed", () => {
 
   it("doesn't mind accents, case or half a last name", async () => {
     await expect(names("JOAO conc")).resolves.toStrictEqual(["João Conceição"]);
+    await expect(names("lucja o'brien")).resolves.toStrictEqual(["Łucja O’Brien"]);
   });
 
   it("finds a student by an adult's name, and says whose", async () => {

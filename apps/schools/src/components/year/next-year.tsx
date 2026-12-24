@@ -100,7 +100,7 @@ function GroupRow({
             })}
           </NativeSelectOption>
         )}
-        <NativeSelectOption value={LEAVES}>{t("Finish here")}</NativeSelectOption>
+        <NativeSelectOption value={LEAVES}>{t("Finish school here")}</NativeSelectOption>
       </NativeSelect>
     </ListRow>
   );

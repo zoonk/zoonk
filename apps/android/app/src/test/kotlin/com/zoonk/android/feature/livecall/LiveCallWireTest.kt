@@ -1,12 +1,15 @@
 package com.zoonk.android.feature.livecall
 
+import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
 import com.zoonk.api.models.LiveCallSdpResponse.Protocol
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The timelines and results of main's `live-call-wire.test.ts`. */
@@ -31,19 +34,53 @@ class LiveCallWireTest {
         listOf(
             LiveCallEvent.Connected,
             LiveCallEvent.TurnStarted,
-            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?", startMs = null),
-            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is ", startMs = null),
-            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available.", startMs = null),
+            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?", order = 0),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is ", order = 1),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available.", order = 1),
             LiveCallEvent.TurnEnded,
         )
 
     @Test
     fun geminiLiveIsReadOneEventAMessageOrMany() {
-        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+        val many = liveCallWire(Protocol.GEMINI_LIVE)
+        val single = liveCallWire(Protocol.GEMINI_LIVE)
 
-        assertEquals(heard, wire.read("""{"events":[${exchange.joinToString(",")}]}""", 0).events)
-        assertEquals(heard, exchange.flatMap { wire.read(it, 0).events })
+        assertEquals(heard, many.read("""{"events":[${exchange.joinToString(",")}]}""", 0).events)
+        assertEquals(heard, exchange.flatMap { single.read(it, 0).events })
     }
+
+    @Test
+    fun geminiLivesAnswerStaysWholeWhenItsFirstWordsComeBeforeTheLearnersEvenAllAtOnce() {
+        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+        // The order recorded on a call.
+        val recorded =
+            listOf(
+                """{"event_type":"output.transcript.start","source":"user","transcript_id":"tr_7"}""",
+                """{"event_type":"output.transcript.start","source":"model","transcript_id":"tr_8"}""",
+                delta("The rent is ", "tr_8"),
+                delta("How much is the rent?", "tr_7"),
+                delta("two thousand four", "tr_8"),
+            )
+
+        val turns =
+            recorded
+                .flatMap { wire.read(it, 0).events }
+                .filterIsInstance<LiveCallEvent.Words>()
+                .fold(emptyList<TranscriptTurn>()) { said, words -> said.adding(words) }
+
+        assertEquals(
+            listOf(
+                LanguageConversationTurn(Speaker.LEARNER, "How much is the rent?"),
+                LanguageConversationTurn(Speaker.CHARACTER, "The rent is two thousand four"),
+            ),
+            turns.conversationTurns,
+        )
+    }
+
+    private fun delta(
+        text: String,
+        id: String,
+    ) = """{"event_type":"output.transcript.delta","text":"$text","transcript_id":"$id","transcription_type":"final"}"""
 
     @Test
     fun geminiLiveSaysWhenItEnds() {
@@ -62,6 +99,66 @@ class LiveCallWireTest {
         assertEquals(input, Json.parseToJsonElement(wire.instruct("Say \"hi\"")))
     }
 
+    private fun speaks(source: String) = """{"event_type":"output.transcript.start","source":"$source","transcript_id":"$source"}"""
+
+    private fun texts(message: String) =
+        Json
+            .parseToJsonElement(message)
+            .jsonObject
+            .getValue("content")
+            .jsonArray
+            .map {
+                it.jsonObject
+                    .getValue("text")
+                    .jsonPrimitive.content
+            }
+
+    @Test
+    fun geminiLiveGetsTheLastReplyNoteOnlyWithWhatTheLearnerSaysOrTypes() {
+        val note = "Say goodbye next."
+        val spoken = liveCallWire(Protocol.GEMINI_LIVE)
+        spoken.read(speaks("model"), 0)
+
+        assertEquals(WireStep(), spoken.lastReply(note))
+        assertTrue(spoken.read(speaks("model"), 1000).replies.isEmpty())
+        // An exchange that came whole was answered without the note.
+        assertTrue(spoken.read("""{"events":[${exchange.joinToString(",")}]}""", 2000).replies.isEmpty())
+
+        val heard = spoken.read(speaks("user"), 5000)
+        assertEquals(listOf(LiveCallEvent.LastReplyNext), heard.events)
+        assertEquals(listOf(listOf(note)), heard.replies.map(::texts))
+        assertTrue(spoken.read(speaks("user"), 9000).replies.isEmpty())
+
+        val typed = liveCallWire(Protocol.GEMINI_LIVE)
+        typed.lastReply(note)
+        assertEquals(listOf("Are they there?"), texts(typed.say("Are they there?")))
+        assertEquals(listOf(listOf(note, "They typed: hello")), typed.reply("They typed: hello").replies.map(::texts))
+
+        val answering = liveCallWire(Protocol.GEMINI_LIVE)
+        answering.read(speaks("user"), 0)
+        assertEquals(listOf(listOf(note)), answering.lastReply(note).replies.map(::texts))
+
+        val answered = liveCallWire(Protocol.GEMINI_LIVE)
+        answered.read(speaks("user"), 0)
+        answered.read("""{"event_type":"output.transcript.stop"}""", 0)
+        assertEquals(WireStep(), answered.lastReply(note))
+    }
+
+    @Test
+    fun gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedEvenWhenAReplyIsTypedOverIt() {
+        val speaking = arrayOf(character(1000, 800, "Do you cook?"), Step(1500, lastReply = "Last one."))
+        val sent = "sent session.instructions.append | Last one."
+
+        assertEquals(
+            listOf("3000 $sent", "3000 TurnEnded", "3000 LastReplyNext"),
+            runGptLive(*speaking, until = 5000).takeLast(3),
+        )
+        assertEquals(
+            listOf("2000 sent session.commentary.append | They typed: yes", "3000 $sent", "3000 TurnEnded", "3000 LastReplyNext"),
+            runGptLive(*speaking, Step(2000, reply = "They typed: yes"), until = 5000).takeLast(4),
+        )
+    }
+
     @Test
     fun unknownAndBrokenMessagesAreIgnored() {
         listOf(Protocol.GEMINI_LIVE, Protocol.GPT_LIVE).forEach { protocol ->
@@ -77,6 +174,8 @@ class LiveCallWireTest {
         val at: Long,
         val message: String? = null,
         val say: String? = null,
+        val reply: String? = null,
+        val lastReply: String? = null,
     )
 
     /** Runs a call on the clock, ticking as the transport does, and lists what came out and when. */
@@ -89,6 +188,8 @@ class LiveCallWireTest {
             val now = steps.filter { it.at == at }
             now.flatMap { step ->
                 listOfNotNull(step.say?.let { "$at sent ${line(wire.say(it))}" }) +
+                    step.reply?.let { lines(at, wire.reply(it)) }.orEmpty() +
+                    step.lastReply?.let { lines(at, wire.lastReply(it)) }.orEmpty() +
                     step.message?.let { lines(at, wire.read(it, at)) }.orEmpty()
             } + lines(at, wire.tick(at))
         }

@@ -198,9 +198,10 @@ class LiveCall(
         unread = true
         val cues = setup?.script?.cues
         if (phase == LiveCallPhase.Live && cues != null) {
-            transport?.say(cues.replying(trimmed))
-            gaps.cueSent()
+            // First, so a reply too late for another question goes with the note that says so.
             now()?.let { dispatch(CallEndingEvent.Sent(it)) }
+            transport?.reply(cues.replying(trimmed))
+            gaps.cueSent()
         } else {
             waitingReplies += trimmed
         }
@@ -369,6 +370,10 @@ class LiveCall(
                 }
             }
 
+            LiveCallEvent.LastReplyNext -> {
+                dispatch(CallEndingEvent.LastReplyNext(now))
+            }
+
             LiveCallEvent.TurnEnded -> {
                 dispatch(CallEndingEvent.TurnEnded(now))
                 checkExchange()
@@ -410,13 +415,16 @@ class LiveCall(
         advance(
             LiveCallEnding.start(
                 at = now,
-                talkEndsAt = setup.talkSeconds * 1000,
+                // A new call's talk time begins as it goes live, so connecting takes none of it.
+                talkEndsAt = clockZeroAt?.let { it + task.talkSeconds * 1000 } ?: (now + setup.talkSeconds * 1000),
                 hardStopAt = setup.seconds * 1000,
                 timing = setup.script.timing,
+                wrapUp = setup.script.wrapUp,
             ),
             now,
         )
-        waitingReplies.forEach { transport?.say(setup.script.cues.replying(it)) }
+        dispatch(CallEndingEvent.Tick(now))
+        waitingReplies.forEach { transport?.reply(setup.script.cues.replying(it)) }
         waitingReplies.clear()
         startClock(zeroAt)
     }
@@ -473,8 +481,8 @@ class LiveCall(
                 learnerSpeaking = machine.learnerSpeaking,
                 learnerSpoke = machine.spokeOutLoud,
                 answered = machine.greeted,
-                ending = machine.reason,
-                sayingGoodbye = machine.saidGoodbye,
+                ending = machine.wrapUpReason,
+                sayingGoodbye = machine.sayingGoodbye,
                 quietHint = machine.quietHint(now),
             )
         }
@@ -483,6 +491,8 @@ class LiveCall(
                 CallEndingCommand.Open -> sendCue(cues.opening)
                 CallEndingCommand.CheckIn -> sendCue(cues.checkIn)
                 CallEndingCommand.SayGoodbye -> sendCue(cues.goodbye)
+                CallEndingCommand.LastReply -> transport?.lastReply(cues.lastReply)
+                CallEndingCommand.StopListening -> transport?.setMuted(true)
                 is CallEndingCommand.HangUp -> end(command.reason?.let(CallEnd::of) ?: CallEnd.HardStop)
             }
         }
