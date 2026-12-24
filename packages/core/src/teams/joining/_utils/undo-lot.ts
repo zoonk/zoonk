@@ -4,6 +4,7 @@ import { toUTCMidnight } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
+import { inviteNewEmails } from "./invite-new-email";
 import { toDay } from "./known-people";
 import { type Made } from "./list-contract";
 import { setLeads } from "./list-teams";
@@ -114,6 +115,12 @@ async function restorePeople(
         }),
       ),
   );
+
+  await inviteNewEmails(tx, {
+    about: "email",
+    organizationId,
+    personIds: lot.flatMap(({ before, id }) => ("email" in before && !split.has(id) ? [id] : [])),
+  });
 
   return { ...made, changed: made.changed.slice(lot.length) };
 }

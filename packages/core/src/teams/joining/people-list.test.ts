@@ -294,6 +294,50 @@ describe("bringing people from a list", () => {
     });
   });
 
+  it("writes again to whoever was invited at an email a list puts right, and to nobody who came", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+    const { marcus, noah } = world.people;
+
+    await world.db.teamsPerson.updateMany({
+      data: { number: "101", userId: null },
+      where: { id: noah.id },
+    });
+
+    await world.db.teamsPerson.updateMany({ data: { number: "102" }, where: { id: marcus.id } });
+
+    await world.db.teamsMessage.createMany({
+      data: [noah, marcus].map(({ id: personId }) => ({
+        about: "start",
+        day: new Date("2026-03-02"),
+        kind: "invite",
+        notBefore: new Date("2026-03-02"),
+        personId,
+        sentAt: new Date("2026-03-02"),
+      })),
+    });
+
+    const owed = () =>
+      world.db.teamsMessage.findMany({
+        select: { personId: true },
+        where: { kind: "invite", sentAt: null },
+      });
+
+    await world.as("maya", async () => {
+      const read = await readAs(
+        world,
+        "Employee number,Name,Email\n101,Noah Fischer,noah.right@finch.example\n102,Marcus Lee,marcus.right@finch.example",
+      );
+
+      expect(read.plan).toMatchObject({ doubts: [] });
+
+      await addPeopleFromList({ answers: {}, company, left: [], listId: read.listId });
+    });
+
+    await expect(owed()).resolves.toStrictEqual([{ personId: noah.id }]);
+  });
+
   it("keeps the names of a list only while it can be undone", async () => {
     const world = await makeTeamsWorld();
     const company = world.address;

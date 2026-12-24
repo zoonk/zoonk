@@ -17,6 +17,8 @@ export type Invitation =
   | {
       company: { color: string | null; logo: string | null; name: string };
       name: string;
+      /** Whose account a press would use, when it isn't the one the invitation went to. */
+      signedInAs: string | null;
       status: "ready";
     }
   /** Whoever used it opens it again, as people do with the email that brought them. */
@@ -68,14 +70,18 @@ export async function readInvitation(token: string): Promise<Invitation> {
     return address ? { address, status: "in" } : { status: "ended" };
   }
 
-  const { logo, name } = await prisma.organization.findUniqueOrThrow({
-    select: { logo: true, name: true },
-    where: { id: person.organizationId },
-  });
+  const [account, { logo, name }] = await Promise.all([
+    readAccount(),
+    prisma.organization.findUniqueOrThrow({
+      select: { logo: true, name: true },
+      where: { id: person.organizationId },
+    }),
+  ]);
 
   return {
     company: { color: person.company.color, logo, name },
     name: person.name,
+    signedInAs: account && account.email !== person.email?.toLowerCase() ? account.email : null,
     status: "ready",
   };
 }
