@@ -152,7 +152,8 @@ describe("what’s left after the lessons", () => {
 
     const seen = await get(world, { capability: readRequired, sent: { trainingId } });
 
-    expect(JSON.stringify([seen, proof])).not.toMatch(/171|10260/u);
+    // On its own, since a random code or id can hold the same digits.
+    expect(JSON.stringify([seen, proof])).not.toMatch(/\b(?:171|10260)\b/u);
   });
 });
 
