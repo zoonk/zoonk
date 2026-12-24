@@ -216,12 +216,12 @@ msgstr "Continuar com o Google"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "BmecBA"
 msgid "Continue with Apple"
-msgstr "Continuar com Apple"
+msgstr "Continuar com a Apple"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr "Continuar com Microsoft"
+msgstr "Continuar com a Microsoft"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
