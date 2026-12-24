@@ -1,6 +1,5 @@
 import CoreTransferable
 import SwiftUI
-import UIKit
 import UniformTypeIdentifiers
 
 /// One of a certificate's pictures as a PNG file, downloaded only when the share sheet asks for
@@ -121,47 +120,4 @@ func studyTime(_ minutes: Int) -> String {
     : Measurement(value: Double(rounded / 60), unit: UnitDuration.hours)
 
   return measurement.formatted(.measurement(width: .wide, usage: .asProvided).locale(.appLanguage))
-}
-
-@MainActor
-enum CertificatePrinting {
-  /// The system's print sheet, which also saves a PDF, pointing at `anchor` where it's a popover.
-  /// The picture is A4 landscape and prints scaled to fit any paper.
-  static func print(_ data: Data, jobName: String, from anchor: UIView?) {
-    let info = UIPrintInfo.printInfo()
-    info.jobName = jobName
-    info.orientation = .landscape
-    info.outputType = .general
-
-    let controller = UIPrintInteractionController.shared
-    controller.printInfo = info
-    controller.printingItem = data
-
-    if let anchor {
-      controller.present(from: anchor.bounds, in: anchor, animated: true)
-    } else {
-      controller.present(animated: true)
-    }
-  }
-}
-
-/// The view the print popover points at.
-@MainActor
-final class PrintAnchor {
-  weak var view: UIView?
-}
-
-struct PrintAnchorView: UIViewRepresentable {
-  let anchor: PrintAnchor
-
-  func makeUIView(context: Context) -> UIView {
-    let view = UIView()
-    view.isUserInteractionEnabled = false
-    anchor.view = view
-    return view
-  }
-
-  func updateUIView(_ view: UIView, context: Context) {
-    anchor.view = view
-  }
 }
