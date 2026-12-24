@@ -1,4 +1,5 @@
 import { type Cell, addUpCells } from "@zoonk/core/schools/marks/cell";
+import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { type TermResult } from "@zoonk/core/schools/places/term-result";
@@ -84,6 +85,27 @@ export function getTermScale({
   termKey,
 }: Pick<SeenGrades, "scales"> & { student: GradeStudent; termKey: string }) {
   return scales[student.terms[termKey]?.gradeKey ?? student.gradeKey] ?? null;
+}
+
+/** What one of their marks in that term is on: a habit of work has levels of its own. */
+export function getCellScale({
+  grades: { habitScales, scales },
+  kind,
+  student,
+  termKey,
+}: {
+  grades: Pick<SeenGrades, "habitScales" | "scales">;
+  kind: GradeColumn["kind"];
+  student: GradeStudent;
+  termKey: string;
+}) {
+  const gradeKey = student.terms[termKey]?.gradeKey ?? student.gradeKey;
+  return pickScale({ gradeKey, habitScales, kind, scales });
+}
+
+/** Whether any of the class gets a level for each habit of work. */
+export function marksHabits({ habitScales, students }: SeenGrades): boolean {
+  return students.some(({ gradeKey }) => habitScales[gradeKey]);
 }
 
 /** What a student's term adds up to on screen. A closed one, or one from another school, is as it was saved. */

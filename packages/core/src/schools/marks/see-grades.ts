@@ -37,6 +37,7 @@ const partSchema = z.object({
   cell: cellSchema,
   /** The column it's in. */
   id: z.string(),
+  kind: z.enum(COLUMN_KINDS),
   title: z.string(),
   weight: z.number(),
 });
@@ -66,6 +67,8 @@ const gradesSchema = z.object({
   couldCount: z.array(
     z.object({ id: z.string(), kind: assignmentKindSchema, title: z.string().nullable() }),
   ),
+  /** By grade: what its habits of work are marked on. Empty where nobody marks any. */
+  habitScales: z.record(z.string(), scaleSchema),
   /** A report here has the teacher's own words. */
   hasComments: z.boolean(),
   /** The class was given work, so how much of it each student did can be a column. */
@@ -181,7 +184,13 @@ function toStudentTerms({
         {
           fromBefore: term.parts
             .filter(({ columnId }) => !ownIds.has(columnId))
-            .map(({ cell, columnId, title, weight }) => ({ cell, id: columnId, title, weight })),
+            .map(({ cell, columnId, kind, title, weight }) => ({
+              cell,
+              id: columnId,
+              kind,
+              title,
+              weight,
+            })),
           gradeKey: term.gradeKey,
           hasComment: term.comment !== null,
           isClosed: term.closedAt !== null,
@@ -255,6 +264,7 @@ export const seeGrades = defineSchoolRead({
       );
 
     return {
+      ...listScales(book),
       classId: book.classId,
       className: book.className,
       classSubjectId,
@@ -279,7 +289,6 @@ export const seeGrades = defineSchoolRead({
           !years.get(student.enrollmentId)?.calculated &&
           waitsForAttendance(judgeYear({ attendance, book, student })),
       ),
-      scales: listScales(book),
       shownTerm: findTermToFinish({ book, subjectKey: subject.key })?.key ?? "",
       students: students.map((student) => {
         const saved = years

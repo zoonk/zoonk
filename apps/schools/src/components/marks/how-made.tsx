@@ -19,6 +19,8 @@ export type ResultPart = {
   action?: React.ReactNode;
   cell: Cell;
   key: string;
+  /** What it's on, which for a habit of work isn't the result's own. */
+  scale: Scale | null;
   title: string;
   /** 0 for a skill or a habit, whose level is its own. */
   weight: number;
@@ -34,6 +36,7 @@ export function HowMade({
   value,
 }: {
   parts: readonly ResultPart[];
+  /** What they add up to is on. */
   scale: Scale | null;
   value: number | null;
 }) {
@@ -45,7 +48,7 @@ export function HowMade({
 
   return (
     <ListGroup>
-      {parts.map(({ action, cell, key, title, weight }) => (
+      {parts.map(({ action, cell, key, scale: own, title, weight }) => (
         <ListRow className="items-center" key={key}>
           <ListRowContent>
             <ListRowTitle className="font-normal">{title}</ListRowTitle>
@@ -75,8 +78,8 @@ export function HowMade({
                 {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
               </span>
             ) : (
-              <span className={cn("text-foreground", scale?.kind === "levels" && "font-sans")}>
-                {toText(scale, cell.value) || "–"}
+              <span className={cn("text-foreground", own?.kind === "levels" && "font-sans")}>
+                {toText(own, cell.value) || "–"}
               </span>
             )}
           </ListRowTrailing>

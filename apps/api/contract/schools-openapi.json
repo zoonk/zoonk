@@ -40579,6 +40579,12 @@
             "nullable": true,
             "type": "string"
           },
+          "habitScales": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MarkScale"
+            }
+          },
           "language": {
             "type": "string"
           },
@@ -40838,6 +40844,80 @@
                   "year"
                 ]
               },
+              "habits": {
+                "default": [],
+                "description": "Grades whose students get a level for each habit of work beside any kind of grade, and those levels. Nothing is made of them",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "for": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "string"
+                        },
+                        "readOn": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "readOn",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "levels": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "label": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "From the lowest to the highest"
+                    }
+                  },
+                  "required": [
+                    "levels"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "shows": {
                 "type": "array",
                 "items": {
@@ -40879,6 +40959,7 @@
             "required": [
               "bySkill",
               "every",
+              "habits",
               "shows"
             ],
             "additionalProperties": false
@@ -40916,6 +40997,7 @@
         "required": [
           "className",
           "crestUrl",
+          "habitScales",
           "language",
           "languages",
           "place",
@@ -64113,6 +64195,12 @@
               "additionalProperties": false
             }
           },
+          "habitScales": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MarkScale"
+            }
+          },
           "hasComments": {
             "type": "boolean"
           },
@@ -64209,6 +64297,17 @@
                             "id": {
                               "type": "string"
                             },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "byHand",
+                                "habit",
+                                "handIn",
+                                "homework",
+                                "skill",
+                                "test"
+                              ]
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -64219,6 +64318,7 @@
                           "required": [
                             "cell",
                             "id",
+                            "kind",
                             "title",
                             "weight"
                           ],
@@ -64381,6 +64481,7 @@
           "classSubjectId",
           "columns",
           "couldCount",
+          "habitScales",
           "hasComments",
           "hasHomework",
           "hasRecovery",
@@ -66586,6 +66687,12 @@
           "classSubjectId": {
             "type": "string"
           },
+          "habitScales": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MarkScale"
+            }
+          },
           "languages": {
             "type": "array",
             "items": {
@@ -66791,6 +66898,7 @@
           "classId",
           "className",
           "classSubjectId",
+          "habitScales",
           "languages",
           "mayWrite",
           "scales",
@@ -70729,6 +70837,17 @@
                 "id": {
                   "type": "string"
                 },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "byHand",
+                    "habit",
+                    "handIn",
+                    "homework",
+                    "skill",
+                    "test"
+                  ]
+                },
                 "title": {
                   "type": "string"
                 },
@@ -70739,6 +70858,7 @@
               "required": [
                 "cell",
                 "id",
+                "kind",
                 "title",
                 "weight"
               ],

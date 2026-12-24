@@ -1,6 +1,7 @@
 "use client";
 
 import { type getReport } from "@zoonk/core/schools/families/get-family";
+import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import { saysYear } from "@zoonk/core/schools/marks/report-card";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -54,17 +55,18 @@ function useSaid({ paper, words }: Report, term: Term | undefined) {
 
 function SubjectReport({
   name,
+  paper: { habitScales, scales },
   said,
-  scale,
-  subject: { key, parts, value },
+  subject: { gradeKey, key, parts, value },
 }: {
   name: string;
+  paper: Report["paper"];
   said: Said | null;
-  scale: Report["scale"];
   subject: Subject;
 }) {
   const toText = useMarkText();
-  // Where each skill has its own level, those are what there is to read.
+  const scale = scales[gradeKey] ?? null;
+  // Each skill and habit has a level of its own, which no result says.
   const levels = parts.filter(({ cell, weight }) => weight === 0 && cell.value !== null);
   const share = isMarked(scale) && value !== null ? toShare({ scale, value }) : null;
 
@@ -94,13 +96,13 @@ function SubjectReport({
       </span>
       {levels.length > 0 && (
         <ListGroup>
-          {levels.map(({ cell, id, title }) => (
+          {levels.map(({ cell, id, kind, title }) => (
             <ListRow key={id}>
               <ListRowContent>
                 <ListRowTitle className="font-normal">{title}</ListRowTitle>
               </ListRowContent>
               <ListRowTrailing className="text-foreground font-sans">
-                {toText(scale, cell.value)}
+                {toText(pickScale({ gradeKey, habitScales, kind, scales }), cell.value)}
               </ListRowTrailing>
             </ListRow>
           ))}
@@ -179,7 +181,7 @@ export function ChildReport({
                 key={subject.id}
                 name={nameOf(subject.name)}
                 said={say(subject)}
-                scale={scale}
+                paper={report.paper}
                 subject={subject}
               />
             ))}

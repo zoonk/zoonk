@@ -34,6 +34,8 @@ export const gradingChangeSchema = z.strictObject({
   attendance: z.strictObject({ decides: z.boolean(), share }).nullable().optional(),
   /** A level for each official skill in their reports, instead of one for each subject. It takes levels. */
   bySkill: z.boolean().optional(),
+  /** What each habit of work is marked on, beside any scale. Null when they aren't marked. */
+  habits: z.strictObject({ levels: levelScaleSchema.shape.levels }).nullable().optional(),
   passing: z
     .discriminatedUnion("kind", [
       z.strictObject({ kind: z.literal("always") }),
@@ -57,6 +59,7 @@ export const gradingChangeSchema = z.strictObject({
 export type GradingChange = z.infer<typeof gradingChangeSchema>;
 
 export type GradingRules = Pick<YearRules, "attendance" | "passing" | "reportCard" | "scales">;
+type HabitRule = YearRules["reportCard"]["habits"][number];
 type GradedRules = GradingRules & Pick<YearRules, "stages">;
 
 /** A key nobody uses yet: marks never name their scale, so it only tells two of them apart. */
@@ -112,7 +115,7 @@ function changeMinimum({
 
 /** The year's rules with the change on them, for the given grades alone. */
 export function applyGradingChange({
-  change: { attendance, bySkill, passing, scale },
+  change: { attendance, bySkill, habits, passing, scale },
   grades,
   rules,
 }: {
@@ -156,14 +159,24 @@ export function applyGradingChange({
         stages,
       }),
     }),
-    ...(isBySkill !== undefined && {
+    ...((isBySkill !== undefined || habits !== undefined) && {
       reportCard: {
         ...rules.reportCard,
-        bySkill: setRuleForGrades({
-          grades,
-          rule: isBySkill ? {} : null,
-          rules: rules.reportCard.bySkill,
-          stages,
+        ...(isBySkill !== undefined && {
+          bySkill: setRuleForGrades({
+            grades,
+            rule: isBySkill ? {} : null,
+            rules: rules.reportCard.bySkill,
+            stages,
+          }),
+        }),
+        ...(habits !== undefined && {
+          habits: setRuleForGrades<HabitRule>({
+            grades,
+            rule: habits,
+            rules: rules.reportCard.habits,
+            stages,
+          }),
         }),
       },
     }),

@@ -1,5 +1,5 @@
 import "server-only";
-import { findScale } from "../marks/book-cell";
+import { findColumnScale, findScale } from "../marks/book-cell";
 import { type Cell } from "../marks/cell";
 import { type MarkBook } from "../marks/read-mark-book";
 import { type Scale } from "../places/place-schema";
@@ -83,7 +83,10 @@ export function toDiaryMarks({
         : [],
   );
 
-  const marked = terms.filter(({ term }) => isMarked(findScale(rules, term)));
+  const marked = terms.filter(
+    ({ term }) => term.parts.length > 0 || isMarked(findScale(rules, term)),
+  );
+
   const hasResult = marked.some(({ term: { value } }) => value !== null);
 
   if (comments.length === 0 && listed.length === 0 && !hasResult) {
@@ -94,25 +97,23 @@ export function toDiaryMarks({
     classSubjectId,
     columns: listed,
     comments,
-    rows: marked.map(({ student: { enrollmentId, name, number }, term }) => {
-      const scale = findScale(rules, term);
+    rows: marked.map(({ student: { enrollmentId, name, number }, term }) => ({
+      cells: listed.map(({ id }) => {
+        const part = term.parts.find(({ columnId }) => columnId === id);
 
-      return {
-        cells: listed.map(({ id }) =>
-          sayCell({
-            cell: term.parts.find(({ columnId }) => columnId === id)?.cell ?? null,
-            language,
-            scale,
-          }),
-        ),
-        enrollmentId,
-        name,
-        number,
-        result:
-          term.closedAt !== null || term.where === "brought"
-            ? sayMark({ language, scale, value: term.value })
-            : "",
-      };
-    }),
+        return sayCell({
+          cell: part?.cell ?? null,
+          language,
+          scale: part ? findColumnScale(rules, term, part.kind) : null,
+        });
+      }),
+      enrollmentId,
+      name,
+      number,
+      result:
+        term.closedAt !== null || term.where === "brought"
+          ? sayMark({ language, scale: findScale(rules, term), value: term.value })
+          : "",
+    })),
   };
 }

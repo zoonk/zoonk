@@ -7,8 +7,10 @@ import { toItemName } from "../library/shared-items";
 import { findCurriculum } from "../places/curricula-for";
 import { ruleFor } from "../places/rule-for";
 import { yearRulesSchema } from "../places/year-schema";
+import { findColumnScale } from "./book-cell";
+import { COUNTS_FOR_NOTHING } from "./cell";
 import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
-import { COUNTS_FOR_NOTHING, toLineColumnKey } from "./mark-columns";
+import { toLineColumnKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
 
 const ITEM = {
@@ -30,6 +32,11 @@ export function isBySkill({ rules, students }: Pick<MarkBook, "rules" | "student
   return students.some(
     ({ gradeKey }) => ruleFor({ grade: gradeKey, rules: reportCard.bySkill, stages }) !== null,
   );
+}
+
+/** Whether some of a class's students get a level for each habit of work. */
+function marksHabits({ rules, students }: Pick<MarkBook, "rules" | "students">): boolean {
+  return students.some((student) => findColumnScale(rules, student, "habit") !== null);
 }
 
 /**
@@ -55,8 +62,12 @@ export const addSkillColumns = defineSchoolChange({
       return refuse("termClosed");
     }
 
-    if (!isBySkill(book)) {
+    if (itemIds.length > 0 && !isBySkill(book)) {
       return refuse("notBySkill");
+    }
+
+    if (habits.length > 0 && !marksHabits(book)) {
+      return refuse("noHabits");
     }
 
     const grades = [...new Set(book.students.map(({ gradeKey }) => gradeKey))];

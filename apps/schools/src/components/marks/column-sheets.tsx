@@ -1,7 +1,12 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { addColumnAction, changeColumnAction, removeColumnAction } from "@/lib/marks-actions";
+import {
+  addColumnAction,
+  addSkillColumnsAction,
+  changeColumnAction,
+  removeColumnAction,
+} from "@/lib/marks-actions";
 import { getGivenPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
@@ -12,17 +17,24 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { type GradeColumn } from "./sheet-view";
+import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
+import { type GradeColumn, marksHabits } from "./sheet-view";
 
 const MAX_TITLE = 60;
 const MAX_WEIGHT = 100;
 const BY_HAND = "byHand";
 const HOMEWORK = "homework";
+const HABITS = "habits";
 
 function useColumnWords() {
   const t = useExtracted();
 
   return {
+    habits: t({
+      description:
+        "[switch] How students work, such as listening to others: each habit gets its own level, apart from the grade.",
+      message: "Habits of work",
+    }),
     homework: t({ description: "Everything a class was given to do.", message: "Homework" }),
     recovery: t("Second exam"),
     why: { termClosed: t("This term is closed.") },
@@ -87,7 +99,7 @@ function readWeight(text: string): number | null {
 
 /** A new column: a test or work that's already there, everything done at home, or one filled by hand. */
 export function AddColumnSheet({
-  grades: { classSubjectId, columns, couldCount, hasHomework },
+  grades,
   onClose,
   termKey,
 }: {
@@ -98,6 +110,7 @@ export function AddColumnSheet({
   const t = useExtracted();
   const words = useColumnWords();
   const { change, pending } = useChange(words.why);
+  const { classSubjectId, columns, couldCount, hasHomework, terms } = grades;
 
   const offersHomework =
     hasHomework && !columns.some((one) => one.kind === "homework" && one.termKey === termKey);
@@ -105,38 +118,57 @@ export function AddColumnSheet({
   const choices = [
     ...couldCount.map(({ id, title }) => ({ label: title ?? "", value: id })),
     ...(offersHomework ? [{ label: words.homework, value: HOMEWORK }] : []),
+    ...(marksHabits(grades) ? [{ label: words.habits, value: HABITS }] : []),
     { label: t("Something else"), value: BY_HAND },
   ];
 
   const [source, setSource] = useState(choices[0]?.value ?? BY_HAND);
   const [ownTitle, setOwnTitle] = useState("");
   const [weight, setWeight] = useState("1");
+
+  const [habits, setHabits] = useState(() => {
+    const isNew = listTitles({ columns, kind: "habit", termKey }).length === 0;
+    const before = isNew ? findTermBefore({ termKey, terms }) : undefined;
+    return listTitles({ columns, kind: "habit", termKey: before }).join("\n");
+  });
+
   const picked = choices.find(({ value }) => value === source);
   const title = source === BY_HAND ? ownTitle.trim() : (picked?.label ?? "").slice(0, MAX_TITLE);
   const read = readWeight(weight);
+  const ways = readHabits(habits);
+
+  const add = () => {
+    if (source === HABITS) {
+      change(() => addSkillColumnsAction({ classSubjectId, habits: ways, itemIds: [], termKey }), {
+        onDone: onClose,
+      });
+
+      return;
+    }
+
+    change(
+      () =>
+        addColumnAction({
+          classSubjectId,
+          source:
+            source === BY_HAND || source === HOMEWORK
+              ? { is: source }
+              : { assignmentId: source, is: "work" },
+          termKey,
+          title,
+          weight: read ?? 1,
+        }),
+      { onDone: onClose },
+    );
+  };
 
   return (
     <FormSheet
       action={t({ description: "Saves a new column of marks.", message: "Add" })}
       busy={pending}
-      canSave={title !== "" && read !== null}
+      canSave={source === HABITS ? ways.length > 0 : title !== "" && read !== null}
       onClose={onClose}
-      onSubmit={() =>
-        change(
-          () =>
-            addColumnAction({
-              classSubjectId,
-              source:
-                source === BY_HAND || source === HOMEWORK
-                  ? { is: source }
-                  : { assignmentId: source, is: "work" },
-              termKey,
-              title,
-              weight: read ?? 1,
-            }),
-          { onDone: onClose },
-        )
-      }
+      onSubmit={add}
       title={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
     >
       {choices.length > 1 && (
@@ -147,6 +179,7 @@ export function AddColumnSheet({
           value={source}
         />
       )}
+      {source === HABITS && <HabitsField onChange={setHabits} text={habits} />}
       {source === BY_HAND && (
         <ColumnFields onTitle={setOwnTitle} onWeight={setWeight} title={ownTitle} weight={weight} />
       )}

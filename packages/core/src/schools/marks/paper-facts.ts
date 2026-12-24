@@ -3,13 +3,14 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getAttendanceShare } from "../places/attendance";
-import { localizedSchema, reportCardSchema, scaleSchema } from "../places/place-schema";
+import { type Scale, localizedSchema, reportCardSchema, scaleSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
 import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
-import { findScale } from "./book-cell";
+import { findColumnScale } from "./book-cell";
 import { type BookTerm } from "./book-term";
+import { type ColumnKind } from "./cell";
 import { type Contribution } from "./closed-term";
 import {
   DECISIONS,
@@ -67,6 +68,8 @@ export const paperFactsSchema = z
   .object({
     className: z.string(),
     crestUrl: z.string().nullable(),
+    /** By grade: what its habits of work are marked on. Empty where nobody marks any. */
+    habitScales: z.record(z.string(), scaleSchema),
     language: z.string(),
     languages: z.array(z.string()),
     place: z.string(),
@@ -91,8 +94,11 @@ function listLines(parts: readonly Contribution[]): z.output<typeof lineSchema>[
   );
 }
 
-/** The scale of every grade these students are in, or earned a term in this year. */
-export function listScales({ rules, students, subjects, termOf }: MarkBook) {
+/** What every grade these students are in, or earned a term in this year, is marked on. */
+export function listScales({ rules, students, subjects, termOf }: MarkBook): {
+  habitScales: Record<string, Scale>;
+  scales: Record<string, Scale>;
+} {
   const gradeKeys = students.flatMap(({ gradeKey, personId }) => [
     gradeKey,
     ...subjects.flatMap(({ key: subjectKey }) =>
@@ -100,12 +106,15 @@ export function listScales({ rules, students, subjects, termOf }: MarkBook) {
     ),
   ]);
 
-  return Object.fromEntries(
-    [...new Set(gradeKeys)].flatMap((gradeKey) => {
-      const scale = findScale(rules, { gradeKey });
-      return scale ? [[gradeKey, scale]] : [];
-    }),
-  );
+  const listOf = (kind: ColumnKind) =>
+    Object.fromEntries(
+      [...new Set(gradeKeys)].flatMap((gradeKey) => {
+        const scale = findColumnScale(rules, { gradeKey }, kind);
+        return scale ? [[gradeKey, scale]] : [];
+      }),
+    );
+
+  return { habitScales: listOf("habit"), scales: listOf("byHand") };
 }
 
 /**
@@ -144,12 +153,12 @@ export async function readPaperFacts({
   );
 
   return {
+    ...listScales(book),
     className,
     crestUrl: school.crestUrl,
     language,
     languages: rules.languages,
     place: rules.place,
-    scales: listScales(book),
     schoolName: school.name,
     students: students.map((student) => {
       const { enrollmentId, gradeKey, hasLeft, name, personId, scale } = student;

@@ -96,9 +96,15 @@ export function toCell({
   };
 }
 
+/** What a skill or a habit weighs: it's owed like any other mark, and nothing is made of it. */
+export const COUNTS_FOR_NOTHING = 0;
+
 type Weighed = { cell: Pick<Cell, "state" | "value">; weight: number };
 
-/** A term's result as its cells stand. The screen adds it up with this very function as a teacher types. */
+/**
+ * A term's result as its cells stand. The screen adds it up with this very function as a teacher types. What
+ * counts for nothing may be on levels of its own, so it's never read here: it's there, or still owed.
+ */
 export function addUpCells({
   cells,
   scale,
@@ -106,9 +112,11 @@ export function addUpCells({
   cells: readonly Weighed[];
   scale: Scale | null;
 }): TermResult {
-  return addUpMarks({
-    marks: cells
-      .filter(({ cell }) => cell.state !== "notOwed" && cell.state !== "notYet")
+  const owed = cells.filter(({ cell }) => cell.state !== "notOwed" && cell.state !== "notYet");
+
+  const { missing, value } = addUpMarks({
+    marks: owed
+      .filter(({ weight }) => weight !== COUNTS_FOR_NOTHING)
       .map(({ cell, weight }) => ({
         excused: cell.state === "excused",
         value: cell.value,
@@ -116,4 +124,11 @@ export function addUpCells({
       })),
     scale,
   });
+
+  const others = owed.filter(
+    ({ cell, weight }) =>
+      weight === COUNTS_FOR_NOTHING && cell.state !== "excused" && cell.value === null,
+  );
+
+  return { missing: missing + others.length, value };
 }

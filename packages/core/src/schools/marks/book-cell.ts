@@ -5,7 +5,7 @@ import { ruleFor } from "../places/rule-for";
 import { isSameScale } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
-import { type Cell, toCell } from "./cell";
+import { type Cell, type ColumnKind, toCell } from "./cell";
 import { type Contribution } from "./closed-term";
 import { getKind, isByHand, isHomework, toLine } from "./mark-columns";
 
@@ -16,12 +16,33 @@ export function findScale(
   return ruleFor({ grade: gradeKey, rules: scales, stages });
 }
 
-/** Whether two grades mark on the same scale, so what was earned in one can be added up in the other. */
+type ScaleRules = Pick<YearRules, "reportCard" | "scales" | "stages">;
+
+/** What a column of this kind is marked on in a grade: a habit's own levels, and the grade's scale for the rest. */
+export function findColumnScale(
+  rules: ScaleRules,
+  { gradeKey }: Pick<Place, "gradeKey">,
+  kind: ColumnKind,
+): Scale | null {
+  if (kind !== "habit") {
+    return findScale(rules, { gradeKey });
+  }
+
+  const { reportCard, stages } = rules;
+  const habits = ruleFor({ grade: gradeKey, rules: reportCard.habits, stages });
+  return habits && { key: "habits", kind: "levels", levels: habits.levels };
+}
+
+/**
+ * Whether two grades mark this kind of column on the same scale, so what was earned in one can be read, and
+ * added up, in the other.
+ */
 export function haveOneScale(
-  rules: Pick<YearRules, "scales" | "stages">,
+  rules: ScaleRules,
   [one, other]: readonly [Pick<Place, "gradeKey">, Pick<Place, "gradeKey">],
+  kind: ColumnKind = "byHand",
 ): boolean {
-  return isSameScale(findScale(rules, one), findScale(rules, other));
+  return isSameScale(findColumnScale(rules, one, kind), findColumnScale(rules, other, kind));
 }
 
 function wasIn(day: Date, { endsOn, startsOn }: Pick<Place, "endsOn" | "startsOn">): boolean {
@@ -80,7 +101,7 @@ function readCell({
 }): Cell {
   const { assignment, createdAt, hasMarks: hasOthers, markOf } = column;
   const { rules, toDayHere, work } = rows;
-  const scale = findScale(rules, place);
+  const scale = findColumnScale(rules, place, getKind(column));
   const mark = markOf.get(place.id) ?? null;
 
   const says = assignment && work.says(place.id, assignment);

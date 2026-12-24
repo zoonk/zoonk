@@ -85,6 +85,24 @@ export const UNITED_STATES: PlaceFile = {
       },
     },
   ],
+  // Used as they are in many districts, beside marks out of 100. A school picks its own.
+  habitLevels: {
+    levels: [
+      { key: "unsatisfactory", label: { en: "Unsatisfactory", es: "Insatisfactorio" }, value: 1 },
+      {
+        key: "needs-improvement",
+        label: { en: "Needs improvement", es: "Debe mejorar" },
+        value: 2,
+      },
+      { key: "satisfactory", label: { en: "Satisfactory", es: "Satisfactorio" }, value: 3 },
+      { key: "excellent", label: { en: "Excellent", es: "Excelente" }, value: 4 },
+    ],
+    source: {
+      at: "Guidelines for Report Cards, Grades 1-6, Work Habits and Behavior",
+      readOn: "2026-12-24",
+      url: "https://clintoncstn.sites.thrillshare.com/page/grading-system",
+    },
+  },
   help: [
     {
       allDay: true,

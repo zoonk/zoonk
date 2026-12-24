@@ -205,6 +205,12 @@ export const reportCardSchema = z.strictObject({
       "Grades whose report has a level for each official skill, and no number for a subject",
     ),
   every: z.enum(["term", "year"]),
+  habits: z
+    .array(z.strictObject({ ...reach, levels: levelScaleSchema.shape.levels }))
+    .default([])
+    .describe(
+      "Grades whose students get a level for each habit of work beside any kind of grade, and those levels. Nothing is made of them",
+    ),
   shows: z.array(
     z.enum(["absences", "attendance", "bands", "comment", "meeting", "pass-mark", "terms"]),
   ),

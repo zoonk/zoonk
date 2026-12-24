@@ -1,5 +1,7 @@
+import { type Scale } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { getPassMark, isMarked, showMark, toNumber } from "../places/scale-values";
+import { pickScale } from "./kind-scale";
 import { type PaperFacts, type PaperStudent } from "./paper-facts";
 
 const NOTHING = "–";
@@ -45,19 +47,36 @@ type Sheet = Asked & {
   term: Term | null;
 };
 
+function sayMark({
+  facts: { language },
+  scale,
+  value,
+}: {
+  facts: PaperFacts;
+  scale: Scale | null;
+  value: number | string | null;
+}): { label: string; whole: string } {
+  if (!isMarked(scale) || value === null) {
+    return { label: NOTHING, whole: NOTHING };
+  }
+
+  const { label, number } = showMark({ language, scale, value: toNumber({ scale, value }) });
+  return { label: label ?? NOTHING, whole: number ?? label ?? NOTHING };
+}
+
 function sayValue(
-  { facts: { language, scales }, student }: Sheet,
+  { facts, student }: Sheet,
   value: number | null | undefined,
   /** The grade it was earned in, when it isn't the year's. */
   gradeKey?: string,
 ): { label: string; whole: string } {
-  const scale = gradeKey === undefined ? student.scale : (scales[gradeKey] ?? null);
+  const scale = gradeKey === undefined ? student.scale : (facts.scales[gradeKey] ?? null);
 
   if (!isMarked(scale) || value === null || value === undefined) {
     return { label: NOTHING, whole: NOTHING };
   }
 
-  const { label, number } = showMark({ language, scale, value });
+  const { label, number } = showMark({ language: facts.language, scale, value });
   return { label: label ?? NOTHING, whole: number ?? label ?? NOTHING };
 }
 
@@ -188,12 +207,11 @@ function toSkillRows(sheet: Sheet, { terms }: Subject, isOne: (line: Line) => bo
     label: title,
     values: listed.map(({ key }) => {
       const term = terms[key];
-      const scale = facts.scales[term?.gradeKey ?? ""] ?? null;
-      const value = term?.lines.find((one) => one.line === line)?.value ?? null;
+      const own = term?.lines.find((one) => one.line === line);
+      const kind = own?.isHabit ? "habit" : "skill";
+      const scale = pickScale({ ...facts, gradeKey: term?.gradeKey ?? "", kind });
 
-      return isMarked(scale) && value !== null
-        ? sayValue(sheet, toNumber({ scale, value }), term?.gradeKey).whole
-        : NOTHING;
+      return sayMark({ facts, scale, value: own?.value ?? null }).whole;
     }),
   }));
 }

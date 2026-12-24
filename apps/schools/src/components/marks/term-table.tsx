@@ -12,7 +12,14 @@ import { useExtracted } from "next-intl";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksHead, MarksTable } from "./marks-table";
-import { type GradeColumn, type GradeStudent, getTermScale, toResult, toSaved } from "./sheet-view";
+import {
+  type GradeColumn,
+  type GradeStudent,
+  getCellScale,
+  getTermScale,
+  toResult,
+  toSaved,
+} from "./sheet-view";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
 import { usePasteMarks } from "./use-paste-marks";
 
@@ -151,7 +158,12 @@ export function TermTable({
   const mayChangeColumns = may.changeMarks && !term.hasClosed;
   // Where each skill has its own level, there's nothing for them to add up to.
   const hasResult = !grades.isBySkill || columns.some(({ weight }) => weight > 0);
-  const isWide = Object.values(scales).some(({ kind }) => kind === "levels");
+
+  /** Words take more room than a number. */
+  const isWide = ({ kind }: GradeColumn) =>
+    Object.values(kind === "habit" ? grades.habitScales : scales).some(
+      (scale) => scale.kind === "levels",
+    );
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
     columnId,
@@ -162,7 +174,7 @@ export function TermTable({
     ),
   });
 
-  const paste = usePasteMarks({ columns, save, scales, students, termKey: term.key, toTyped });
+  const paste = usePasteMarks({ columns, grades, save, students, termKey: term.key, toTyped });
 
   /** To the next box there is that way: whoever left, or doesn't owe a mark, has none. */
   const move = (from: MarkPlace, to: CellMove) => {
@@ -185,7 +197,7 @@ export function TermTable({
 
   const drawCell = (student: GradeStudent, column: GradeColumn) => {
     const cell = student.cells[column.id];
-    const scale = getTermScale({ scales, student, termKey: term.key });
+    const scale = getCellScale({ grades, kind: column.kind, student, termKey: term.key });
     const isClosed = student.terms[term.key]?.isClosed ?? false;
     const place = { columnId: column.id, enrollmentId: student.enrollmentId };
     const label = `${student.name.full}, ${column.title}`;
@@ -228,7 +240,7 @@ export function TermTable({
           {columns.map((column) => (
             <ColumnHead
               column={column}
-              isWide={isWide}
+              isWide={isWide(column)}
               key={column.id}
               onOpen={mayChangeColumns ? () => onOpen({ column, is: "column" }) : null}
             />

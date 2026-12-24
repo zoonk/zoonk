@@ -37,6 +37,11 @@ export const skillReportsSchema = z.strictObject({
   source: sourceSchema,
 });
 
+export const habitLevelsSchema = z.strictObject({
+  levels: levelScaleSchema.shape.levels,
+  source: sourceSchema,
+});
+
 export const diarySchema = z.strictObject({
   certifies: localizedSchema.optional().describe("What the law has whoever signs it state"),
   here: z.array(z.string().min(1)).min(1).describe("Someone who was there, by the day's session"),
@@ -87,6 +92,9 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .describe(
       "Official exams its students sit, by the grades that sit them. Added to the parent's, by key",
     ),
+  habitLevels: habitLevelsSchema
+    .optional()
+    .describe("Levels to start from, for a school that turns habits of work on"),
   help: z
     .array(
       z.strictObject({

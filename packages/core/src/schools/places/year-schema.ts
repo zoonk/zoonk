@@ -110,6 +110,7 @@ function findUnknownGrades(year: z.infer<typeof yearShape>): Issue[] {
     dayLength: year.dayLength,
     minimums: year.minimums,
     passing: year.passing,
+    reportCard: [...year.reportCard.bySkill, ...year.reportCard.habits],
     scales: year.scales,
     subjects: year.subjects,
   };

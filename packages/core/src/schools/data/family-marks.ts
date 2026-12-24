@@ -10,7 +10,7 @@ export type FamilyMarks = { marks: RecordMark[]; results: RecordResult[] };
 const NOTHING: FamilyMarks = { marks: [], results: [] };
 
 function toMarks({ terms, tests }: Shared, writers: Writers): RecordMark[] {
-  const { toCell, toSubject, toTerm } = writers;
+  const { toMark, toSubject, toTerm } = writers;
 
   const parts = terms
     .toReversed()
@@ -23,11 +23,11 @@ function toMarks({ terms, tests }: Shared, writers: Writers): RecordMark[] {
   const inTerms = new Set(parts.map(({ assignmentId }) => assignmentId));
 
   return [
-    ...parts.map(({ cell, gradeKey, key, termKey, title }) => ({
+    ...parts.map(({ cell, gradeKey, key, kind, termKey, title }) => ({
       subject: toSubject(key),
       term: toTerm(termKey),
       title,
-      value: toCell(cell, gradeKey),
+      value: toMark({ gradeKey, kind, value: cell.value }),
     })),
     // A test's results are out before its term is.
     ...tests

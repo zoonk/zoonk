@@ -6,13 +6,10 @@ import { useChange } from "@/lib/use-change";
 import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { Checkbox } from "@zoonk/ui/components/checkbox";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-
-const MOST_HABITS = 12;
-const MOST_NAME = 60;
+import { useState } from "react";
+import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
+import { marksHabits } from "./sheet-view";
 
 function SkillRow({
   isOn,
@@ -38,17 +35,12 @@ function SkillRow({
   );
 }
 
-function readLines(text: string): string[] {
-  const lines = text.split("\n").map((line) => line.trim().slice(0, MOST_NAME));
-  return [...new Set(lines.filter(Boolean))].slice(0, MOST_HABITS);
-}
-
 /**
  * What a term is reported on where each skill has its own level: the official ones, and how the students work.
  * Another term starts from what the one before had, since a report sets them side by side.
  */
 export function SkillSheet({
-  grades: { classSubjectId, columns, terms },
+  grades,
   onClose,
   skills,
   termKey,
@@ -59,15 +51,13 @@ export function SkillSheet({
   termKey: string;
 }) {
   const t = useExtracted();
-  const id = useId();
+  const { classSubjectId, columns, terms } = grades;
   const { change, pending } = useChange({ termClosed: t("This term is closed.") });
 
   const titlesIn = (key: string | undefined, kind: "habit" | "skill") =>
-    columns
-      .filter((column) => column.termKey === key && column.kind === kind)
-      .map(({ title }) => title);
+    listTitles({ columns, kind, termKey: key });
 
-  const before = terms[terms.findIndex(({ key }) => key === termKey) - 1]?.key;
+  const before = findTermBefore({ termKey, terms });
   const isNew = titlesIn(termKey, "skill").length + titlesIn(termKey, "habit").length === 0;
   const there = new Set(titlesIn(termKey, "skill"));
   const offered = skills.filter(({ title }) => !there.has(title));
@@ -79,7 +69,7 @@ export function SkillSheet({
 
   const [habits, setHabits] = useState(() => (isNew ? titlesIn(before, "habit") : []).join("\n"));
 
-  const ways = readLines(habits);
+  const ways = marksHabits(grades) ? readHabits(habits) : [];
 
   const pick = (skillId: string, isOn: boolean) => {
     const next = new Set(picked);
@@ -120,21 +110,7 @@ export function SkillSheet({
           ))}
         </ul>
       )}
-      <Field>
-        <FieldLabel htmlFor={id}>
-          {t({
-            description:
-              "How students work, such as listening to others: each habit gets its own level in a report.",
-            message: "Habits of work, one on each line",
-          })}
-        </FieldLabel>
-        <Textarea
-          id={id}
-          onChange={(event) => setHabits(event.target.value)}
-          placeholder={t("Works well with others")}
-          value={habits}
-        />
-      </Field>
+      {marksHabits(grades) && <HabitsField onChange={setHabits} text={habits} />}
     </FormSheet>
   );
 }

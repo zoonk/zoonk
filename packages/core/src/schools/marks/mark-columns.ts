@@ -4,8 +4,6 @@ import { toColumnKind } from "./read-work-says";
 
 const HOMEWORK = "homework:";
 const LINE = /^(?<kind>habit|skill):(?<termKey>[^:]*):(?<what>.+)$/u;
-/** It's owed like any other, and nothing is made of it. */
-export const COUNTS_FOR_NOTHING = 0;
 
 /** Every piece of work a class is given counts in its homework, but for what has a column of its own. */
 export const HOMEWORK_KINDS = ["file", "lesson", "practice", "readAloud", "writing"] as const;
@@ -40,6 +38,13 @@ export function toLineColumnKey({
   what: string;
 }): string {
   return `${kind}:${termKey}:${what.toLowerCase()}`;
+}
+
+/** The same for a query. */
+export const HABIT_COLUMN = { key: { startsWith: "habit:" } } as const;
+
+export function isHabit({ key }: Pick<KeyedColumn, "key">): boolean {
+  return LINE.exec(key)?.groups?.kind === "habit";
 }
 
 /** What puts a skill's or a habit's levels on one line of a report, a term beside another. */

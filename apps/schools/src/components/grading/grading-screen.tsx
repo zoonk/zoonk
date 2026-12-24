@@ -20,6 +20,7 @@ import { ClipboardCheckIcon, FlagIcon, type LucideIcon, RotateCcwIcon } from "lu
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GradingGroup, type GradingScale } from "./grading-view";
+import { HabitsOfWork } from "./habits-of-work";
 import { AttendanceSheet, PassingSheet } from "./passing-sheets";
 import { ScaleBar } from "./scale-bar";
 import { ScaleSheet } from "./scale-sheet";
@@ -246,6 +247,12 @@ export function GradingScreen({
           group.scale && <ScaleBar scale={group.scale} />
         )}
         <SkillReportsSwitch canChange={canChange} group={group} key={group.name} yearId={yearId} />
+        <HabitsOfWork
+          canChange={canChange}
+          group={group}
+          key={`${group.name} habits`}
+          yearId={yearId}
+        />
       </PageSection>
       <PassingRules group={group} onOpen={canChange ? setSheet : undefined} />
       {sheet === "scale" && (
