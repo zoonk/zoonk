@@ -28,6 +28,7 @@ const RATIOS_CLASS = {
   minutes: 50,
   room: ["projector", "tablets"],
   stage: "youngTeens",
+  students: 26,
   subject: "Mathematics",
 } satisfies Base;
 
@@ -44,6 +45,7 @@ const LINES_CLASS = {
   minutes: 50,
   room: [],
   stage: "youngTeens",
+  students: 33,
   subject: "Matemática",
 } satisfies Base;
 

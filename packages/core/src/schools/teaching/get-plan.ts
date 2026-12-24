@@ -97,6 +97,7 @@ function readWait({
         age,
         isAsked,
         isShared: item.isShared,
+        isWriting: item.isWriting,
         itemId: item.id,
         language: getTeachingLanguage(languages),
         schoolId: school.id,

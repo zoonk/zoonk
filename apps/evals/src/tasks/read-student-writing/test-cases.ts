@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type StudentWritingParams } from "@zoonk/ai/tasks/schools/read-student-writing";
-import { type WritingKind, listRubricPoints } from "@zoonk/core/schools/writing/rubrics";
+import { type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
+import { listRubricPoints } from "@zoonk/core/schools/writing/rubrics";
 import ellipse from "../grade-essay/cases/ellipse-answers.json";
 import { STUDENT_TEXTS } from "./student-texts";
 import { type StudentWritingExpected } from "./task";

@@ -1,5 +1,4 @@
 import "server-only";
-import { type ContentStage } from "@zoonk/db/enums";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import {
@@ -9,8 +8,8 @@ import {
   type UnitLesson,
 } from "../../library/official-units/school-unit-contract";
 import { changeSharedLibrary } from "../access/shared-library";
-import { toJson } from "../work/to-json";
-import { READY_PLAN, planChecksSchema, planContentSchema, toItemsKey } from "./plan-content";
+import { addPlanVersion } from "./add-plan-version";
+import { IS_READY, planChecksSchema, planContentSchema, toItemsKey } from "./plan-content";
 
 type LibraryDb = Parameters<Parameters<typeof changeSharedLibrary>[0]>[0];
 
@@ -130,51 +129,6 @@ async function linkSkills({
   });
 }
 
-type PlanPlace = { itemIds: string[]; language: string; stage: ContentStage | null };
-type PlanWritten = { model: string | null; promptVersion: string | null; runId: string | null };
-
-/** One plan's next version. A version never changes: whoever printed one keeps what they printed. */
-export async function addPlanVersion({
-  checks,
-  content,
-  db,
-  place: { itemIds, language, stage },
-  written,
-}: {
-  checks: unknown;
-  content: unknown;
-  db: LibraryDb;
-  place: PlanPlace;
-  written: PlanWritten;
-}): Promise<string> {
-  const itemsKey = toItemsKey(itemIds);
-  const versions = { itemsKey, language, schoolId: SHARED_LIBRARY, stage };
-  await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${itemsKey}, 0))::text`;
-
-  const last = await db.teachingPlan.findFirst({
-    orderBy: { version: "desc" },
-    select: { version: true },
-    where: versions,
-  });
-
-  const { id } = await db.teachingPlan.create({
-    data: {
-      ...written,
-      checks: toJson(planChecksSchema.parse(checks)),
-      content: toJson(planContentSchema.parse(content)),
-      generatedAt: new Date(),
-      itemIds: itemIds.toSorted(),
-      itemsKey,
-      language,
-      stage,
-      version: (last?.version ?? 0) + 1,
-    },
-    select: { id: true },
-  });
-
-  return id;
-}
-
 /**
  * The one way a written unit reaches schools: its plans, what each lesson was proven to teach, and the skills
  * behind each item. A run that saves twice saves once. Pass `tags` to `revalidateCourseContent`.
@@ -229,7 +183,7 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
 /** The newest version of a plan, whichever one somebody had open. Null when it isn't one of ours. */
 export async function findNewestPlan(db: LibraryDb, planId: string) {
   const plan = await db.teachingPlan.findFirst({
-    where: { ...READY_PLAN, id: planId, schoolId: SHARED_LIBRARY },
+    where: { ...IS_READY, id: planId, schoolId: SHARED_LIBRARY },
   });
 
   return (
@@ -237,7 +191,7 @@ export async function findNewestPlan(db: LibraryDb, planId: string) {
     db.teachingPlan.findFirst({
       orderBy: { version: "desc" },
       where: {
-        ...READY_PLAN,
+        ...IS_READY,
         itemsKey: plan.itemsKey,
         language: plan.language,
         schoolId: SHARED_LIBRARY,

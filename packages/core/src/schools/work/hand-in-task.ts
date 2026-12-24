@@ -4,6 +4,7 @@ import { type Work } from "@zoonk/db";
 import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type TextToReadFirst } from "../writing/text-to-read-first";
 import { type RubricRow, readAssignmentContent } from "./assignment-content";
 import { type FileAnswer } from "./file-answers";
 import { holdWork } from "./hold-work";
@@ -84,6 +85,8 @@ export async function readHandInTask(
   prompt: string;
   /** What a text is read for. Null for something that isn't one. */
   rubric: RubricRow[] | null;
+  /** What to read before writing one. */
+  texts: TextToReadFirst[];
   title: string;
 } | null> {
   const { content, kind, title } = await db.assignment.findUniqueOrThrow({
@@ -91,13 +94,18 @@ export async function readHandInTask(
   });
 
   if (kind === "writing") {
-    const { prompt, rubric } = readAssignmentContent({ content, kind });
+    const { prompt, rubric, texts } = readAssignmentContent({ content, kind });
     // On a screen, or on paper with a photo of the page.
-    return { accepts: ["text", "photo"], prompt, rubric, title: title ?? "" };
+    return { accepts: ["text", "photo"], prompt, rubric, texts, title: title ?? "" };
   }
 
   if (kind === "file") {
-    return { ...readAssignmentContent({ content, kind }), rubric: null, title: title ?? "" };
+    return {
+      ...readAssignmentContent({ content, kind }),
+      rubric: null,
+      texts: [],
+      title: title ?? "",
+    };
   }
 
   return null;

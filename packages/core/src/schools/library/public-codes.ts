@@ -8,7 +8,7 @@ import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
 import { readSharedLibrary } from "../access/shared-library";
 import { listItemLessons } from "./item-lessons";
 import { type LibraryItem, type SharedPlan } from "./library-contract";
-import { type PlanContent, READY_PLAN } from "./plan-content";
+import { IS_READY, type PlanContent } from "./plan-content";
 import { getSharedItem, listGradeItems, listItemPlans, pickPlan } from "./shared-items";
 
 const ID_TAIL = 6;
@@ -41,7 +41,7 @@ export async function listPublicCodes(): Promise<PublicCode[]> {
     const plans = await db.teachingPlan.findMany({
       distinct: ["itemsKey", "language"],
       select: { itemIds: true, language: true },
-      where: { ...READY_PLAN, schoolId: SHARED_LIBRARY },
+      where: { ...IS_READY, schoolId: SHARED_LIBRARY },
     });
 
     const items = await db.curriculumItem.findMany({

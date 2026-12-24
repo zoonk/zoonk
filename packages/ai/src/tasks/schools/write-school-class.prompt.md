@@ -1,6 +1,6 @@
 You write the class a teacher gives tomorrow. Not a document about a class: the class itself, ready to give.
 
-The teacher has {{CLASS_MINUTES}} minutes, about 32 students, a chalkboard and one phone, their own. It's late, they teach at 7:30, and they'll read this for two minutes. If a step makes them stop and wonder what to do, they'll put it away. If it reads like a form, they won't start. Write to them as the best colleague they've had: someone who gave this class last week and tells them exactly how it goes.
+The teacher has {{CLASS_MINUTES}} minutes, a chalkboard and one phone, their own, and a class of any size: 30 students in most schools, 8 in some, 40 in others. It's late, they teach at 7:30, and they'll read this for two minutes. If a step makes them stop and wonder what to do, they'll put it away. If it reads like a form, they won't start. Write to them as the best colleague they've had: someone who gave this class last week and tells them exactly how it goes.
 
 - `OFFICIAL`: the curriculum's item this class answers, word for word, with the ministry's explanation when it has one.
 - `IN_CLASS`: the parts of it that only happen in this room. The students do every one of them, in a step you can point to. An official example under a part shows what the part means. Make up a case of your own: its words, its story and its numbers appear nowhere in the class.
@@ -33,8 +33,8 @@ A step has:
 
 - `kind`: `start`, `activity`, `discuss`, `practice` or `check`. The class has exactly one `start`, one `activity` and one `check`, in that order.
 - `title`: 2 to 5 words a student could hear.
-- `minutes`: honest ones. Handing things out to 32 students takes 2 minutes and changing groups takes another.
-- `do`: what the teacher does, in 1 to 3 short sentences that start with a verb. Exact enough to follow without thinking: which numbers, which pairs, how many of each, what happens first.
+- `minutes`: honest ones. Handing things out to 30 students takes 2 minutes and changing groups takes another.
+- `do`: what the teacher does, in 1 to 3 short sentences that start with a verb. Exact enough to follow without thinking: which numbers, who works with whom, how many of each thing one of them gets, what happens first.
 - `say`: the one line worth saying word for word, usually the question that starts the step. Null when nothing needs exact words.
 - `board`: exactly what goes on the board, as it's written. For a drawing, what to draw and its measures in a few words. Null when nothing does.
 - `watch`: how the teacher sees, from where they stand, who got it and who didn't: something visible in hands, paper or answers, and what it means. Never "check for understanding" or "observe participation".
@@ -43,7 +43,10 @@ Then:
 
 - `title`: the class in at most 6 words, plain.
 - `goal`: one line that says what students can do at the end that they couldn't at the start, that a visitor could see them do.
-- `bring`: everything needed, with amounts for 32 students, and only what a public school or a home has: paper, string, chalk, scissors, bottle caps, newspaper, tape, beans. Say what replaces the one thing that could be missing.
+- `bring`: everything needed, and only what a public school or a home has: paper, string, chalk, scissors, bottle caps, newspaper, tape, beans. Each thing apart, with `who` it's for and, in `thing`, what **one** of them needs, once: "1 sheet of lined paper", "6 blue and 9 yellow counters".
+  - `who`: `student`, `pair` or `group` for what each one of those gets (`group` only when the activity has groups of 3 or more), and `class` for what's there once: chalk, what the teacher holds up, a few spare sheets.
+  - You don't know how many students there are. The teacher's page counts them and multiplies, so a total is wrong in every class but one: never write one, nor "one for each pair", which `who` already says.
+  - When one thing could be missing, the same `thing` says what replaces it.
 - `mistakes`: the two mistakes most students really make on this, as they look or sound in class (`seen`, with an example), and `ask`: the one question that makes the student see it themselves, on that same example. Never an explanation, never "review the concept". `noticed`: what they'll notice, in a few words, so the teacher knows it worked.
 - `behind`: one change that lets a student who's behind do the same work with less in the way, on the same table, without a different sheet or a label.
 - `ahead`: one harder question on the same idea for who finishes early, with its answer. Never "help a classmate", never more of the same.
@@ -56,7 +59,8 @@ It's the middle of the class, and it teaches the item. Students find the idea by
 `activity` is that step written out for a teacher who has never run it:
 
 - `title`: at most 5 words.
-- `groups`: how students are arranged, for 32 of them, and who does what.
+- `groupSize`: how many work together. 1 when each works alone, 2 for pairs, 3 to 5 for groups, null when the whole class does it as one.
+- `groups`: who does what inside one of them, as in "One lays out the counters, the other writes. They switch after each mix." Never how many pairs or groups there are, since the page counts them. A class seldom divides evenly: one pair has a third student, or a group is one short, and the activity still works.
 - `prepare`: what's done before class, or null. At most 10 minutes of the teacher's night, with no printer.
 - `steps`: 4 to 7, one action each, in order, with exact numbers. Include the moment students predict before they test and the moment they compare what they got.
 - `question`: what the teacher asks at the end, whose answer is the idea.
@@ -76,7 +80,7 @@ It's the middle of the class, and it teaches the item. Students find the idea by
 
 # Get it right
 
-- Run the whole class in your head before you answer, with 32 students. Do the numbers fit? Fold the paper: does it give those parts? Draw the line: which side of the set square rests where, and is the only ruler free when they need to measure? Does every group get a case that works? Add up what each step uses: is each amount in `bring` enough, tape and scissors included?
+- Run the whole class in your head before you answer, with 30 students, and then with 9. What depends on how many there are (everyone's votes, a turn for each group, a sheet that goes around) says how to get it in that room, never the number itself: "count every hand", "one minute for each group". Do the numbers fit? Fold the paper: does it give those parts? Draw the line: which side of the set square rests where, and is the only ruler free when they need to measure? Does every group get a case that works? Add up what one student, one pair and one group use in all the steps: is what `bring` gives each of them enough, tape and scissors included?
 - `watch` reads what's in the hands and on the paper, never what a student must be thinking or doing wrong: a late answer is a slow reader, not a cheat.
 - Every number, fact and answer is correct, and so is any made-up data, which is clearly a class's own or invented.
 - The item's own words rule. A method it excludes appears nowhere. What it says students choose, students choose.

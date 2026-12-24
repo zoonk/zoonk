@@ -6,6 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { nameCourse } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { studentPointSchema, toStudentPoints } from "../writing/student-points";
+import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { FILE_ANSWERS } from "./file-answers";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { findStudentInClass } from "./student-in-class";
@@ -36,6 +37,8 @@ const handInSchema = z.object({
   subjectKey: z.string(),
   subjectName: localizedSchema,
   text: z.string(),
+  /** What to read before writing. */
+  texts: z.array(textToReadFirstSchema),
   title: z.string(),
   workId: uuidSchema().nullable(),
 });

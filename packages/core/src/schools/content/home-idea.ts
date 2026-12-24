@@ -7,7 +7,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { changeSharedLibrary, readSharedLibrary } from "../access/shared-library";
-import { READY_PLAN, planContentSchema } from "../library/plan-content";
+import { IS_READY, planContentSchema } from "../library/plan-content";
 
 /**
  * `TeachingPlan.atHomeIn`: the plan's own words in each language a family reads. `askedAt` is somebody putting
@@ -44,7 +44,7 @@ async function readHomeIdeas({
     db.teachingPlan.findMany({
       orderBy: { version: "desc" },
       select: { atHomeIn: true, content: true, id: true, itemIds: true, language: true },
-      where: { ...READY_PLAN, itemIds: { hasSome: [...itemIds] }, schoolId: SHARED_LIBRARY, stage },
+      where: { ...IS_READY, itemIds: { hasSome: [...itemIds] }, schoolId: SHARED_LIBRARY, stage },
     }),
   );
 

@@ -1,5 +1,6 @@
 import { type PlanContent } from "@zoonk/core/schools/library/plan-content";
 import { useExtracted } from "next-intl";
+import { useGroupsLine } from "./use-class-sets";
 
 function Labeled({ label, text }: { label: string; text: string | null }) {
   return (
@@ -12,13 +13,26 @@ function Labeled({ label, text }: { label: string; text: string | null }) {
 }
 
 /** The activity written out, for a teacher who has never run it. */
-export function ActivityWords({ activity }: { activity: PlanContent["plan"]["activity"] }) {
+export function ActivityWords({
+  activity,
+  students = null,
+}: {
+  activity: PlanContent["plan"]["activity"];
+  /** How many it's given to. Null where nobody knows the class. */
+  students?: number | null;
+}) {
   const t = useExtracted();
-  const { answer, groups, prepare, question, safety, steps, trouble } = activity;
+  const { answer, groups, groupSize, prepare, question, safety, steps, trouble } = activity;
+  const line = useGroupsLine({ groupSize, students });
 
   return (
     <div className="flex max-w-[62ch] flex-col gap-3 text-sm leading-6">
-      <p>{groups}</p>
+      <p>
+        <b className="font-medium" lang="">
+          {line}
+        </b>{" "}
+        {groups}
+      </p>
       <Labeled label={t("Before class")} text={prepare} />
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (

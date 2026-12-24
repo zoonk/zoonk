@@ -66,9 +66,9 @@ export function ItemView({
   standing: React.ReactNode;
 }) {
   const t = useExtracted();
-  const { asksAbout, item, lessons, others, plan, track, wait } = page;
+  const { asksAbout, item, lessons, others, plan, task, track, wait } = page;
   const classes = track ? [track, ...others] : [];
-  const hasOurs = item.isShared && (plan !== null || lessons.length > 0);
+  const hasOurs = item.isShared && (plan !== null || task !== null || lessons.length > 0);
 
   const inOrder = classes.toSorted((a, b) =>
     a.className.localeCompare(b.className, undefined, { numeric: true }),
@@ -113,9 +113,9 @@ export function ItemView({
           <OfficialText item={item} />
           <ReadyList {...page} />
           {asksAbout.length > 0 && <FoundItems gradeNames={gradeNames} items={asksAbout} />}
-          {wait && <NotWritten wait={wait} />}
+          {wait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
           <div className="flex flex-col gap-3 empty:hidden">
-            {plan && <WrittenWith sources={plan.content.sources} />}
+            {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
             <OfficialCredit item={item} />
           </div>
         </div>

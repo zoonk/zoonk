@@ -76,7 +76,9 @@ function TeachStep({ at, content, language, seen }: Props & { at: number }) {
         )}
         {change && <p className="text-base leading-7">{change}</p>}
         <p className="text-muted-foreground text-base leading-7">{step.watch}</p>
-        {step.kind === "activity" && <ActivityWords activity={plan.activity} />}
+        {step.kind === "activity" && (
+          <ActivityWords activity={plan.activity} students={seen.class.students} />
+        )}
       </div>
       {step.kind === "check" && content.hasCheck && (
         <LearnLink

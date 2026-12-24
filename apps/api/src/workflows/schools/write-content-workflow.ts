@@ -39,7 +39,9 @@ import {
   saveUnitSkillsStep,
   saveUnitStep,
 } from "./steps/school-unit-steps";
+import { storeWritingTaskStep } from "./steps/writing-task-steps";
 import { writeSchoolClass } from "./write-school-class";
+import { writeWritingTask } from "./write-writing-task";
 
 type Placed = { courseId: string; lessons: UnitLesson[] };
 type Run = WritingRun & { ids: string[] };
@@ -215,8 +217,40 @@ async function writeClass({
   }
 }
 
-async function writePieces(run: Run): Promise<void> {
+/** Written from the item alone, so it waits for none of the rest and nothing waits for it. */
+async function writeTask({
+  run,
+  task,
+}: {
+  run: Run;
+  task: NonNullable<WritingRun["writingTask"]>;
+}): Promise<void> {
+  const { input, ...piece } = task;
+  const ids = [piece.writingId];
+
+  const written = await writeWritingTask(
+    { ...input, unit: inputFor(run, piece) },
+    { canWait: run.canWait, keep: keepOn({ ids, saved: run.saved }) },
+  );
+
+  await storeWritingTaskStep({ itemId: run.itemId, task: written });
+  const isReady = written.status === "ready";
+  await endWritingStep({ ids, state: isReady ? "written" : "stopped" });
+
+  if (!isReady) {
+    await reportFromWorkflow("Something to write for an official item was held back", {
+      tags: { "writing.id": piece.writingId },
+    });
+  }
+}
+
+async function writeUnit(run: Run): Promise<void> {
   const { classPlan, lessons } = run;
+
+  if (!classPlan && !lessons) {
+    return;
+  }
+
   const planned = await planItem(run);
 
   const lessonIds = lessons
@@ -226,6 +260,15 @@ async function writePieces(run: Run): Promise<void> {
   if (classPlan) {
     await writeClass({ lessonIds, piece: classPlan, planned, run });
   }
+}
+
+async function writePieces(run: Run): Promise<void> {
+  const { writingTask } = run;
+
+  await Promise.all([
+    writeUnit(run),
+    ...(writingTask ? [writeTask({ run, task: writingTask })] : []),
+  ]);
 }
 
 /** From its file alone, for its school alone. One set aside before was asked for again by its teacher. */
@@ -263,8 +306,8 @@ async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> })
 }
 
 /**
- * Writes what a school asked for: the lessons of an official item, its class, or both, or one lesson from a
- * teacher's own file. Everything it pays for is kept on its rows, so a run that takes over goes on from there.
+ * Writes what a school asked for: the lessons of an official item, its class and something to write, or some of
+ * them, or one lesson from a teacher's own file. Everything it pays for is kept on its rows, so a run that takes over goes on from there.
  */
 export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   "use workflow";
@@ -280,7 +323,7 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
     return;
   }
 
-  const { classPlan, lessons } = begun;
-  const ids = [classPlan, lessons].flatMap((piece) => piece?.writingId ?? []);
+  const { classPlan, lessons, writingTask } = begun;
+  const ids = [classPlan, lessons, writingTask].flatMap((piece) => piece?.writingId ?? []);
   await touchUntil({ ids, work: writePieces({ ...begun, ids }) });
 }

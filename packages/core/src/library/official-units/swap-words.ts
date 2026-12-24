@@ -1,7 +1,6 @@
-import { type DraftedClass } from "./class-draft";
-import { type PlanFinding } from "./school-unit-contract";
+import { type Finding } from "./school-unit-contract";
 
-type Swap = NonNullable<PlanFinding["swap"]>;
+type Swap = NonNullable<Finding["swap"]>;
 
 /** A quote this short can be a word that means something else elsewhere, such as an option's "4". */
 const MIN_QUOTE = 8;
@@ -24,25 +23,28 @@ function swapIn<Value>({ swap, value }: { swap: Swap; value: Value }): Value {
   ) as Value;
 }
 
-/** The class with what its readers' words put right, and what's left for its writer. */
-export type SwappedClass = { draft: DraftedClass; left: PlanFinding[] };
+/** What a writer made and the models that did. Its words are in everything else. */
+export type Drafted = { models: string[] };
+
+/** The draft with what its readers' words put right, and what's left for its writer. */
+export type Swapped<Draft extends Drafted, Found extends Finding> = { draft: Draft; left: Found[] };
 
 /**
- * Puts a reader's own words where they said the class's were wrong, so a sentence is never a reason
+ * Puts a reader's own words where they said the draft's were wrong, so a sentence is never a reason
  * to write a whole piece again. A quote that isn't there once, word for word, is left for the writer, and so
  * are words that `keeps` refuses: then the old ones stay.
  */
-export function swapWords({
+export function swapWords<Draft extends Drafted, Found extends Finding>({
   draft,
   findings,
   keeps,
 }: {
-  draft: DraftedClass;
-  findings: readonly PlanFinding[];
-  /** Whether the class is as sound with the new words as it was. */
-  keeps: (change: { after: DraftedClass; before: DraftedClass }) => boolean;
-}): SwappedClass {
-  return findings.reduce<SwappedClass>(
+  draft: Draft;
+  findings: readonly Found[];
+  /** Whether the draft is as sound with the new words as it was. */
+  keeps: (change: { after: Draft; before: Draft }) => boolean;
+}): Swapped<Draft, Found> {
+  return findings.reduce<Swapped<Draft, Found>>(
     (done, finding) => {
       const { swap } = finding;
       const { models, ...pieces } = done.draft;
@@ -50,7 +52,7 @@ export function swapWords({
       const isFound =
         swap && swap.from.length >= MIN_QUOTE && countIn({ from: swap.from, value: pieces }) === 1;
 
-      const after = isFound ? { models, ...swapIn({ swap, value: pieces }) } : null;
+      const after = isFound ? { ...swapIn({ swap, value: done.draft }), models } : null;
 
       return after && keeps({ after, before: done.draft })
         ? { draft: after, left: done.left }

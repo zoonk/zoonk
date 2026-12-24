@@ -16,8 +16,17 @@ const stepSchema = z.object({
   watch: z.string(),
 });
 
+/** Who needs a thing. The class is the teacher's own, and what's there once. */
+const BRING_FOR = ["class", "group", "pair", "student"] as const;
+
+/** What one of them needs, and never a total: nobody writing it knows how many students there are. */
+const bringSchema = z.object({ who: z.enum(BRING_FOR), thing: z.string() });
+
 const activitySchema = z.object({
   title: z.string(),
+  /** How many work together: 1 alone, 2 in pairs. Null for the whole class at once. */
+  groupSize: whole.nullable(),
+  /** Who does what in one of them. */
   groups: z.string(),
   prepare: z.string().nullable(),
   steps: texts,
@@ -33,7 +42,7 @@ const roomChanges = z.array(z.object({ step: whole, change: z.string() }));
 export const schoolClassSchema = z.object({
   title: z.string(),
   goal: z.string(),
-  bring: texts,
+  bring: z.array(bringSchema),
   steps: z.array(stepSchema),
   activity: activitySchema,
   mistakes: z.array(mistakeSchema),

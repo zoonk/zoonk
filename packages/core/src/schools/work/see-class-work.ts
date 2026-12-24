@@ -12,6 +12,7 @@ import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
 import {
@@ -191,6 +192,8 @@ const oneSchema = givenSchema.extend({
     }),
   ),
   subjectName: localizedSchema,
+  /** What a class reads before it writes. */
+  texts: z.array(textToReadFirstSchema),
   today: z.iso.date(),
 });
 
@@ -317,6 +320,7 @@ export const seeAssignment = defineSchoolRead({
         }),
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      texts: task?.texts ?? [],
       title: row.title ?? "",
       today: toSchoolDay(now, school.timeZone),
     };

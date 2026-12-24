@@ -87,6 +87,7 @@ async function askModel({ item, plan, shared }: Asked, said: string) {
         minutes: getClassMinutes(plan, content.minutes),
         room: schoolClass.room,
         stage: stage ?? "youngTeens",
+        students: schoolClass.students,
         subject: read(schoolClass.subjectName),
       }),
     schoolId: schoolClass.school.id,

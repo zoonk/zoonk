@@ -22,9 +22,9 @@ import { toDate } from "../day/day-date";
 import { type TakenWork, oweSchoolWork } from "../due/school-due";
 import { listItemLessons } from "../library/item-lessons";
 import { listItemPlans } from "../library/shared-items";
+import { claimOwedContent } from "./claim-owed-content";
 import { readContentState } from "./content-state";
-import { getItemWait, hasLessonsToCome } from "./get-item-wait";
-import { claimOwedContent } from "./take-content-work";
+import { getItemWait, listPiecesToCome } from "./get-item-wait";
 import { beginWriting } from "./writing-run";
 
 const NOW = new Date("2026-09-14T03:00:00Z");
@@ -368,6 +368,7 @@ describe("content schools need", () => {
         age: 11,
         isAsked: false,
         isShared: true,
+        isWriting: false,
         itemId: second,
         language: "en",
         schoolId: school.schoolId,
@@ -431,13 +432,60 @@ describe("content schools need", () => {
     };
 
     await expect(read()).resolves.toBe("writing");
-    await expect(hasLessonsToCome({ age: 11, itemId, language: "en" })).resolves.toBe(true);
+
+    await expect(listPiecesToCome({ age: 11, itemId, language: "en" })).resolves.toStrictEqual([
+      "lessons",
+    ]);
+
     await expect(listItemLessons(itemId)).resolves.toMatchObject([{ id: lesson.id }]);
 
     const rows = await readRows([itemId]);
     await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
 
     await expect(read()).resolves.toBe("stopped");
+  });
+
+  /** What a class that follows one new item had claimed for it. */
+  async function claimOne(isWriting: boolean, plan: "school" | "schoolAndLessons") {
+    const { curriculum, itemIds } = await curriculumOf({ isWriting, items: 1 });
+
+    const school = await makeOneSchool({ classes: [CLASS], contract: { ...CONTRACT, plan } });
+    const rowId = await followCurriculum(school, { curriculum });
+    const work = await owe(school, { kind: "writeCourse", rowId });
+    const [run] = await claimRuns({ now: NOW, owed: [work] });
+    const rows = await readRows(itemIds);
+    return { itemId: itemIds[0] ?? "", pieces: rows.map(({ piece }) => piece).toSorted(), run };
+  }
+
+  it("writes something to write for an item about writing and for no other, whatever the plan", async () => {
+    const { pieces: math } = await claimOne(false, "schoolAndLessons");
+    const { pieces: withLessons } = await claimOne(true, "schoolAndLessons");
+    const { itemId, pieces, run } = await claimOne(true, "school");
+
+    expect(math).toStrictEqual(["classPlan", "lessons"]);
+    expect(withLessons).toStrictEqual(["classPlan", "lessons", "writingTask"]);
+    expect(pieces).toStrictEqual(["classPlan", "writingTask"]);
+
+    await expect(listPiecesToCome({ age: 11, itemId, language: "en" })).resolves.toStrictEqual([
+      "writingTask",
+    ]);
+
+    // Its writer is told what each kind of text is read for at this age, in the class's language.
+    const begun = run && (await beginWriting(run));
+
+    expect(begun).toMatchObject({
+      writingTask: {
+        input: {
+          readFor: [
+            { kind: "story", points: [{ criterion: "What happens" }, {}, {}, {}] },
+            { kind: "opinion", points: [{}, {}, {}, {}] },
+            { kind: "report", points: [{}, {}, {}, {}] },
+          ],
+          under: [],
+        },
+        schoolId: expect.any(String),
+      },
+    });
   });
 
   it("charges each piece of one item to the school that asked for it", async () => {

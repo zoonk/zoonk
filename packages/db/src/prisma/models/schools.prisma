@@ -1280,6 +1280,8 @@ model CurriculumItem {
   subjectKeys String[]               @default([]) @map("subject_keys")
   /// False for the headings items sit under.
   isTeachable Boolean                @map("is_teachable")
+  /// Its list puts it among what students write.
+  isWriting   Boolean                @default(false) @map("is_writing")
   /// The publisher's id of what took its place.
   replacedBy  String?                @map("replaced_by")
   createdAt   DateTime               @default(now()) @map("created_at")
@@ -1408,6 +1410,28 @@ model TeachingPlan {
   @@unique([schoolId, itemsKey, stage, language, version], map: "teaching_plans_version_key")
   @@index([itemIds], type: Gin)
   @@map("teaching_plans")
+}
+
+/// A text to give students to write, for an official item that's about writing. A version never changes: a
+/// better one is another.
+model WritingTask {
+  id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String        @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  /// A plain id.
+  itemId    String        @map("item_id") @db.Uuid
+  /// Null for the ages today's lessons are for.
+  stage     ContentStage?
+  language  String        @db.VarChar(10)
+  version   Int
+  content   Json
+  /// How it was checked, and what each check said.
+  checks    Json
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  /// The migration makes nulls equal here.
+  @@unique([schoolId, itemId, stage, language, version], map: "writing_tasks_version_key")
+  @@map("writing_tasks")
 }
 
 /// A text to read aloud, shared by every school. It says no grade: which texts fit a class comes from its

@@ -1,3 +1,4 @@
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,7 +9,7 @@ import { readName } from "../places/read-name";
 import { readAssignmentContent } from "../work/assignment-content";
 import { readClassToGive } from "../work/given-to";
 import { rubricPointSchema } from "./rubric-point";
-import { WRITING_KINDS, listRubricPoints } from "./rubrics";
+import { listRubricPoints } from "./rubrics";
 
 /** How far back a teacher's own rubric is looked for, in texts they gave. */
 const RECENT = 20;

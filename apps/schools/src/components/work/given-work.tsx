@@ -20,6 +20,7 @@ import { useExtracted } from "next-intl";
 import { FaceStack } from "../class/face";
 import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
+import { TextsFirst } from "../writing/text-first";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
 
@@ -105,6 +106,7 @@ export function GivenWork({
           {prompt}
         </p>
       )}
+      <TextsFirst isOpen={false} linksToSource texts={given.texts} />
       {stuck.length > 0 && <Stuck given={given} />}
       {reading && reading.hard.length > 0 && (
         <HardWords hard={reading.hard} students={given.students} />

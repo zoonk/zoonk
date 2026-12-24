@@ -129,6 +129,7 @@ import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { reviewSchoolClassTask } from "./review-school-class/task";
+import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
@@ -166,6 +167,7 @@ import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
 import { writeTestQuestionTask } from "./write-test-question/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
+import { writeWritingTaskTask } from "./write-writing-task/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
 export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTask[] }[] = [
@@ -176,6 +178,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeSchoolClassTask,
       writeClassQuestionsTask,
       reviewSchoolClassTask,
+      writeWritingTaskTask,
+      reviewWritingTaskTask,
       writeTestQuestionTask,
       readAsStudentTask,
       readStudentWritingTask,

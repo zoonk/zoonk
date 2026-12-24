@@ -32,11 +32,15 @@ export type ClassPlanWords = {
 };
 
 type ClassPlanProps = DocumentProps & {
+  /** Under who each thing is for, such as "For each pair × 13". */
+  bring: readonly { name: string; things: readonly string[] }[];
   /** Empty when the class has no quick check. */
   check: readonly CheckQuestion[];
   details: string[];
+  /** How the class is split for the activity, such as "13 pairs". */
+  groups: string;
   icons: React.ComponentProps<typeof ClassFigureView>["icons"];
-  plan: Pick<SchoolClass, "activity" | "ahead" | "behind" | "bring" | "goal" | "mistakes">;
+  plan: Pick<SchoolClass, "activity" | "ahead" | "behind" | "goal" | "mistakes">;
   school: School;
   steps: readonly PlanStep[];
   title: string;
@@ -85,15 +89,17 @@ function Labeled({ label, text }: { label: string; text: string | null }) {
 
 function Activity({
   activity,
+  groups,
   words,
 }: {
   activity: SchoolClass["activity"];
+  groups: string;
   words: ClassPlanWords;
 }) {
   return (
     <section>
       <h2>{activity.title}</h2>
-      <p>{activity.groups}</p>
+      <Labeled label={groups} text={activity.groups} />
       <Labeled label={words.before} text={activity.prepare} />
       <ol data-slot="activity-steps">
         {activity.steps.map((step) => (
@@ -160,15 +166,30 @@ function Check({
   );
 }
 
+function SetOfThings({ set: { name, things } }: { set: ClassPlanProps["bring"][number] }) {
+  return (
+    <div>
+      <p>{name}</p>
+      <ul data-slot="tick-list">
+        {things.map((thing) => (
+          <li key={thing}>{thing}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * A class on one sheet. The front is the class at a glance, with what goes on the board beside
  * each step and more room for the longer ones; the back has what's read once: the activity, the likely mistakes and the quick check.
  */
 export function ClassPlan({
+  bring,
   check,
   details,
+  groups,
   icons,
-  plan: { activity, ahead, behind, bring, goal, mistakes },
+  plan: { activity, ahead, behind, goal, mistakes },
   school,
   steps,
   title,
@@ -182,11 +203,11 @@ export function ClassPlan({
         <h1>{title}</h1>
         <section>
           <h2>{words.bring}</h2>
-          <ul data-slot="tick-list">
-            {bring.map((item) => (
-              <li key={item}>{item}</li>
+          <div data-slot="plan-sets">
+            {bring.map((set) => (
+              <SetOfThings key={set.name} set={set} />
             ))}
-          </ul>
+          </div>
         </section>
         <ol data-slot="plan-steps">
           {steps.map((step) => (
@@ -196,7 +217,7 @@ export function ClassPlan({
       </div>
       <div data-slot="plan-back">
         <p data-slot="plan-say">{goal}</p>
-        <Activity activity={activity} words={words} />
+        <Activity activity={activity} groups={groups} words={words} />
         <section>
           <h2>{words.mistakes}</h2>
           {mistakes.map(({ ask, noticed, seen }) => (

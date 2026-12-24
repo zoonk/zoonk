@@ -15,14 +15,17 @@ export const QUIET_ACTION_CLASS =
 export function QuietDisclosure({
   children,
   className,
+  defaultOpen,
   label,
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Already open, for what's read once before the rest of the page. */
+  defaultOpen?: boolean;
   label: string;
 }) {
   return (
-    <Collapsible className={className} data-slot="quiet-disclosure">
+    <Collapsible className={className} data-slot="quiet-disclosure" defaultOpen={defaultOpen}>
       <CollapsibleTrigger className={QUIET_ACTION_CLASS}>
         {label}
         <FoldChevron className="size-3.5" inline />

@@ -65,15 +65,17 @@ export type TaughtProof = {
   model: string;
 };
 
-/** Something wrong with a teaching plan, and whether it keeps the class from being given. */
-export type PlanFinding = {
-  piece: "activity" | "check" | "home" | "plan" | "worksheet";
+/** Something wrong with what was written for an item, and whether it keeps it from being given. */
+export type Finding<Piece extends string = string> = {
+  piece: Piece;
   problem: string;
   reviewer: "code" | "solver" | "student" | "teacher";
   stops: boolean;
   /** The words at fault and the ones to put there, when that's all it takes. */
   swap: { from: string; to: string } | null;
 };
+
+export type PlanFinding = Finding<"activity" | "check" | "home" | "plan" | "worksheet">;
 
 /** An official document the plan was written from, as people read its name. */
 export type PlanSource = { publisher: string | null; title: string; url: string | null };
