@@ -117,6 +117,7 @@ function LeaveForm({
 }) {
   const t = useExtracted();
   const id = useId();
+  const formatDate = useFormatIsoDate();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
@@ -130,7 +131,16 @@ function LeaveForm({
         change(() => leaveSchoolAction({ lastDay, personId: person.id }), {
           onDone: ({ changeId }) => {
             onClose();
-            sayDone(t("{name} has left", { name: person.givenName }), changeId);
+
+            sayDone(
+              lastDay < today
+                ? t("{name} has left", { name: person.givenName })
+                : t("{name}’s last day is {date}", {
+                    date: formatDate(lastDay, "sentence"),
+                    name: person.givenName,
+                  }),
+              changeId,
+            );
           },
         })
       }
