@@ -158,7 +158,7 @@ class OwnTestViewModelTest {
         waiting.load()
 
         val model = OwnTestViewModel(TEST, store, sessions) { testScheduler.currentTime }
-        backgroundScope.launch { model.test.state.collect { (it as? LoadState.Loaded)?.let { read -> model.take(read.value) } } }
+        backgroundScope.launch { model.test.shown.collect { (it as? LoadState.Loaded)?.let { read -> model.take(read.value) } } }
         runCurrent()
         use(model, waiting)
     }

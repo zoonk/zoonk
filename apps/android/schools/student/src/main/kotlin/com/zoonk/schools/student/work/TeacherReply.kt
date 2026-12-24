@@ -192,8 +192,18 @@ internal fun cutText(
     points: List<SeeHandInOutputReplyPointsInner>,
     openId: String?,
 ): List<TextPiece> {
-    val marked = points.mapNotNull { point -> point.span?.let { point to it.start.toInt()..it.end.toInt() } }.sortedByDescending { it.first.id == openId }
-    val cuts = (listOf(0, length) + marked.flatMap { (_, span) -> listOf(span.first, span.last) }).filter { it <= length }.distinct().sorted()
+    val marked =
+        points.mapNotNull { point -> point.span?.let { point to it.start.toInt()..it.end.toInt() } }.sortedByDescending {
+            it.first.id ==
+                openId
+        }
+    val cuts =
+        (
+            listOf(0, length) +
+                marked.flatMap { (_, span) ->
+                    listOf(span.first, span.last)
+                }
+        ).filter { it <= length }.distinct().sorted()
     val pieces = mutableListOf<TextPiece>()
     for ((start, end) in cuts.zipWithNext()) {
         val point = marked.firstOrNull { (_, span) -> span.first <= start && end <= span.last }?.first

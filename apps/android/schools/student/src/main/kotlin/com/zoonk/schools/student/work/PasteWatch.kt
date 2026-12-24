@@ -23,7 +23,7 @@ internal class PasteWatch {
     /** What the text is now. What they had before a cut is still theirs when it comes back. */
     fun note(text: String) {
         val own = text.bare()
-        if (own.length <= LONG_PASTE || own == theirs.lastOrNull()) return
+        if (own.length < LONG_PASTE || own == theirs.lastOrNull()) return
         theirs += own
         if (theirs.size > MOST_KEPT) theirs.removeFirst()
     }
