@@ -47,7 +47,7 @@ CREATE TYPE "TeamsTextKind" AS ENUM ('lesson', 'policy', 'notice', 'card');
 CREATE TYPE "TeamsNoteKind" AS ENUM ('wrong', 'question', 'feedback');
 
 -- CreateEnum
-CREATE TYPE "TeamsProposalKind" AS ENUM ('give', 'situation', 'path', 'reminder');
+CREATE TYPE "TeamsProposalKind" AS ENUM ('lessons', 'give', 'situation', 'path', 'reminder');
 
 -- CreateEnum
 CREATE TYPE "TeamsProposalState" AS ENUM ('waiting', 'approved', 'applied', 'declined', 'withdrawn');
@@ -591,6 +591,7 @@ CREATE TABLE "teams_proposals" (
     "asked_by_id" UUID NOT NULL,
     "client_id" TEXT NOT NULL,
     "digest" TEXT,
+    "opened_ids" UUID[] DEFAULT ARRAY[]::UUID[],
     "decided_by_id" UUID,
     "decided_at" TIMESTAMP(3),
     "why" TEXT,
