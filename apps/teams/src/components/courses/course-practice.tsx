@@ -14,7 +14,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -28,7 +27,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { type SeenTraining } from "./course-draft";
-import { AddPartRow, PickPartRow, TakeOutFooter } from "./course-part";
+import { AddPartRow, PartMark, PickPartRow, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
 /** What of the company's and of ours can open a course. */
@@ -152,14 +151,9 @@ export function CoursePractice({
           href={getSituationPath({ company, situationId: situation.id, trainingId })}
         >
           <ListRowLeading>
-            {situation.isRead && state === "draft" ? (
-              <StatusMark
-                label={t({ description: "Somebody opened this lesson.", message: "Read" })}
-                status="done"
-              />
-            ) : (
+            <PartMark isRead={situation.isRead && state === "draft"}>
               <MessagesSquareIcon aria-hidden="true" className="text-muted-foreground size-4" />
-            )}
+            </PartMark>
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{situation.title}</ListRowTitle>

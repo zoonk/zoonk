@@ -1297,9 +1297,7 @@ msgstr "Napisz, dlaczego"
 #. Somebody opened this lesson.
 #: src/components/approve/part-row.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-practice.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "filwqD"
 msgid "Read"
 msgstr "Odczytano"
@@ -2254,9 +2252,8 @@ msgstr "{count, plural, one {# rzecz} few {# rzeczy} many {# rzeczy} other {# rz
 
 #: src/components/courses/company-courses.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Przygotowujemy…"
@@ -2305,8 +2302,7 @@ msgid "Written again"
 msgstr "Przygotowane ponownie"
 
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/course-test.tsx
+#: src/components/courses/course-part.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "Nie udało się przygotować"
