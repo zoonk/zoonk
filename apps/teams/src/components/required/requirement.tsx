@@ -15,6 +15,7 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { CalendarIcon, ClipboardCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";
+import { Coming } from "./coming";
 import { CoveredBar } from "./covered";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
@@ -208,6 +209,7 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
           </ListRowLink>
         </ListGroup>
       )}
+      {runs && <Coming card={card} />}
       {people}
       {!isReady && said}
       <LawLines

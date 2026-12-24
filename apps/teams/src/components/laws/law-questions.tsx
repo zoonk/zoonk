@@ -187,6 +187,26 @@ export function LawQuestions({ card, course }: OfLaw) {
 
   const ordered = (card.orderedFor ?? []).map(({ words }) => readWords(words, locale));
 
+  const [first, ...rest] = [
+    ...(card.changes ?? []).map((change) => readWords(change.words, locale)),
+    ...(card.coming ?? []).map((change) => readWords(change.words, locale)),
+  ];
+
+  const news: Question[] = first
+    ? [
+        {
+          answer: first,
+          more: rest.length > 0 && rest.map((words) => <p key={words}>{words}</p>),
+          open: true,
+          question: t({
+            description:
+              "A company asking whether a law on training was changed or will be, over what changes and when.",
+            message: "What’s changing?",
+          }),
+        },
+      ]
+    : [];
+
   const items: Question[] = [
     {
       answer: readWords(card.who.words, locale),
@@ -249,6 +269,7 @@ export function LawQuestions({ card, course }: OfLaw) {
         message: "What do I have to keep?",
       }),
     },
+    ...news,
     ...aboutCourse,
   ];
 

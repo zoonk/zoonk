@@ -1,6 +1,12 @@
 import { type Requirement } from "../../requirement-contract";
 import { ENGLAND_AND_WALES, UNITED_KINGDOM } from "./places";
-import { FIRE_NORTHERN_IRELAND, FIRE_ORDER, FIRE_SCOTLAND, GOV_FIRE } from "./texts";
+import {
+  FIRE_NORTHERN_IRELAND,
+  FIRE_ORDER,
+  FIRE_SCOTLAND,
+  GOV_FIRE,
+  GOV_SMALL_FIRE,
+} from "./texts";
 
 const fireLaws = ({ england, others }: { england: string; others: string }) => [
   { article: `article ${england}`, text: FIRE_ORDER.id },
@@ -98,13 +104,18 @@ export const gbFire: Requirement = {
     },
   },
   subject: "fire",
-  texts: [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND, GOV_FIRE],
+  texts: [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND, GOV_FIRE, GOV_SMALL_FIRE],
   time: {
     minimum: [],
     words: { en: "The law sets no hours. The training happens during working hours." },
   },
   when: {
-    again: [{ from: TRAINING, months: "companySets" }],
+    again: [
+      {
+        from: [...TRAINING, { article: "Staff training", text: GOV_SMALL_FIRE.id }],
+        months: "companySets",
+      },
+    ],
     first: [{ countedFrom: "firstDay", days: 0, from: TRAINING }],
     onChange: [
       { from: TRAINING, words: { en: "Somebody moves to another place or gets a new role" } },
@@ -114,7 +125,7 @@ export const gbFire: Requirement = {
       },
     ],
     words: {
-      en: "When somebody starts, when their risks change, and again from time to time. In England and Wales, the government says to hold at least one drill a year.",
+      en: "When somebody starts, when their risks change, and again from time to time: typically every year, says England’s guide for small places. The government says to hold at least one drill a year, and that guide doesn’t find a full one essential in many small, simple places.",
     },
   },
   who: {

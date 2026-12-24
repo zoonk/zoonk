@@ -1,5 +1,13 @@
 import { type Requirement } from "../../requirement-contract";
-import { LO_10_2022, LO_3_2007 } from "./texts";
+import {
+  AEPD_PRIORITY,
+  INCIBE_017,
+  LEY_23_2015,
+  LO_10_2022,
+  LO_3_2007,
+  SPAIN_PENAL_CODE,
+  TELEFONO_016,
+} from "./texts";
 
 const law = (article: string) => ({ article, text: LO_10_2022.id });
 const equality = (article: string) => ({ article, text: LO_3_2007.id });
@@ -82,10 +90,12 @@ export const esSexualViolence: Requirement = {
   lessons: [
     {
       covers: ["sexual-violence"],
+      from: [{ article: "art. 178", text: SPAIN_PENAL_CODE.id }],
       title: { en: "Without a yes, it’s violence", es: "Sin un sí, es violencia" },
     },
     {
       covers: ["sexual-harassment"],
+      from: [{ article: "art. 184", text: SPAIN_PENAL_CODE.id }],
       title: { en: "It wasn’t “just a joke”", es: "No era “solo una broma”" },
     },
     {
@@ -94,6 +104,11 @@ export const esSexualViolence: Requirement = {
     },
     {
       covers: ["digital"],
+      from: [
+        { article: "art. 197.7", text: SPAIN_PENAL_CODE.id },
+        { article: "Canal Prioritario", text: AEPD_PRIORITY.id },
+        { article: "017", text: INCIBE_017.id },
+      ],
       title: { en: "Messages, photos and groups", es: "Mensajes, fotos y grupos" },
     },
     {
@@ -102,6 +117,10 @@ export const esSexualViolence: Requirement = {
     },
     {
       covers: ["how-to-report", "procedure"],
+      from: [
+        { article: "arts. 10 y 20.5", text: LEY_23_2015.id },
+        { article: "016", text: TELEFONO_016.id },
+      ],
       title: { en: "How to report it here", es: "Cómo denunciarlo aquí" },
     },
   ],
@@ -149,7 +168,15 @@ export const esSexualViolence: Requirement = {
     },
   },
   subject: "sexualViolence",
-  texts: [LO_10_2022, LO_3_2007],
+  texts: [
+    LO_10_2022,
+    LO_3_2007,
+    SPAIN_PENAL_CODE,
+    AEPD_PRIORITY,
+    INCIBE_017,
+    LEY_23_2015,
+    TELEFONO_016,
+  ],
   time: { minimum: [], words: { en: "The law sets no hours.", es: "La ley no fija horas." } },
   when: {
     again: [],

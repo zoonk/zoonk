@@ -1,9 +1,13 @@
+import { canChange } from "@/components/courses/can-change";
+import { WrittenFrom } from "@/components/courses/course-draft";
+import { ChangeIt } from "@/components/courses/draft-bar";
 import { Give } from "@/components/give/give";
 import { Keeper } from "@/components/results/keeper";
 import { HardSubjects, Helped, Progress, ProgressNames } from "@/components/results/progress";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
+import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -21,6 +25,20 @@ async function readProgress({ params }: Pick<Props, "params">) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, { seen }] = await Promise.all([getExtracted(), readProgress({ params })]);
   return { title: seen.status === "ready" ? seen.data.title : t("Course") };
+}
+
+/** For whoever writes the company's courses. Anybody else who leads sees how it goes, and nothing of how it's made. */
+async function readMaking({ params }: Pick<Props, "params">) {
+  const { company, training: trainingId } = await params;
+
+  const [training, cost] = await Promise.all([
+    getTraining({ company, trainingId }),
+    getWritingCost(company),
+  ]);
+
+  return training.status === "ready" && cost.status === "ready"
+    ? { cost: cost.data, training: training.data }
+    : null;
 }
 
 /** Up to this many, everybody fits under the count, and one message reaches whoever still has it. */
@@ -65,13 +83,18 @@ async function SmallTeam({ params }: Pick<Props, "params">) {
 }
 
 async function Training({ params }: Pick<Props, "params">) {
-  const [t, { company, seen }] = await Promise.all([getExtracted(), readProgress({ params })]);
+  const [t, { company, seen }, making] = await Promise.all([
+    getExtracted(),
+    readProgress({ params }),
+    readMaking({ params }),
+  ]);
 
   if (seen.status !== "ready") {
     notFound();
   }
 
-  const { title, today, trainingId } = seen.data;
+  const { hard, title, today, trainingId } = seen.data;
+  const [hardest] = hard;
 
   return (
     <PlaceChildPage
@@ -91,11 +114,25 @@ async function Training({ params }: Pick<Props, "params">) {
       <Suspense fallback={null}>
         <SmallTeam params={params} />
       </Suspense>
-      <HardSubjects hard={seen.data.hard} />
+      <HardSubjects
+        action={
+          making &&
+          canChange(making.training) && (
+            <ChangeIt
+              about={hardest}
+              company={company}
+              cost={making.cost}
+              trainingId={trainingId}
+            />
+          )
+        }
+        hard={hard}
+      />
       <Helped helped={seen.data.helped} />
       {(seen.data.keeper !== null || seen.data.languages.length > 0) && (
         <Keeper company={company} {...seen.data} />
       )}
+      {making && <WrittenFrom {...making.training} />}
     </PlaceChildPage>
   );
 }

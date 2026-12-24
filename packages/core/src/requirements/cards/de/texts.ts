@@ -44,3 +44,35 @@ export const GERMANY_PREVENTION_GUIDE: OfficialText = {
   title: "DGUV Regel 100-001, Grundsätze der Prävention",
   url: "https://publikationen.dguv.de/widgets/pdf/download/article/2942",
 };
+
+export const ARBGG_61B: OfficialText = {
+  id: "arbgg-61b",
+  name: "§ 61b ArbGG",
+  readOn: "2026-12-24",
+  title: "Arbeitsgerichtsgesetz (ArbGG), § 61b Klage wegen Benachteiligung",
+  url: `${LAWS}/arbgg/__61b.html`,
+};
+
+export const STGB_184I: OfficialText = {
+  id: "stgb-184i",
+  name: "§ 184i StGB",
+  readOn: "2026-12-24",
+  title: "Strafgesetzbuch (StGB), § 184i Sexuelle Belästigung",
+  url: `${LAWS}/stgb/__184i.html`,
+};
+
+export const HILFETELEFON: OfficialText = {
+  id: "hilfetelefon",
+  name: "Das Hilfetelefon",
+  readOn: "2026-12-24",
+  title: "Hilfetelefon „Gewalt gegen Frauen“, 116 016",
+  url: "https://www.hilfetelefon.de/",
+};
+
+export const AGG_REFORM: OfficialText = {
+  id: "agg-reform-2026",
+  name: "Antidiskriminierungsstelle zur AGG-Reform",
+  readOn: "2026-12-24",
+  title: "AGG-Reform: Schutz vor Diskriminierung in Deutschland wird verbessert",
+  url: "https://www.antidiskriminierungsstelle.gov.de/SharedDocs/aktuelles/DE/2026/20261218_AGG_Reform.html",
+};

@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { NR_23, SAMU } from "./lesson-texts";
 import { NR_1 } from "./texts";
 
 const source = (article: string) => ({ article, text: NR_1.id });
@@ -47,6 +48,15 @@ export const brSafetyBasics: Requirement = {
         pt: "Suas instruções de segurança, por escrito e conhecidas por todo mundo",
       },
     },
+    {
+      by: "company",
+      from: [{ article: "23.3.2", text: NR_23.id }],
+      id: "fire-information",
+      words: {
+        en: "Telling everybody how to use the fire equipment, how to get out and what the alarm sounds like",
+        pt: "Contar a todo mundo como usar o equipamento contra incêndio, como sair e como é o alarme",
+      },
+    },
   ],
   basis: "law",
   check: [],
@@ -61,7 +71,11 @@ export const brSafetyBasics: Requirement = {
       covers: ["prevention", "measures"],
       title: { en: "How we avoid accidents", pt: "Como a gente evita acidentes" },
     },
-    { covers: ["emergency"], title: { en: "In an emergency", pt: "Numa emergência" } },
+    {
+      covers: ["emergency"],
+      from: [{ article: "Quando chamar", text: SAMU.id }],
+      title: { en: "In an emergency", pt: "Numa emergência" },
+    },
     {
       covers: ["right-to-stop"],
       title: { en: "When you can stop work", pt: "Quando você pode parar o trabalho" },
@@ -107,7 +121,7 @@ export const brSafetyBasics: Requirement = {
     },
   },
   subject: "safetyBasics",
-  texts: [NR_1],
+  texts: [NR_1, NR_23, SAMU],
   time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
   when: {
     again: [],

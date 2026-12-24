@@ -1,0 +1,137 @@
+import { randomUUID } from "node:crypto";
+import { type BrowserContext } from "@playwright/test";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { courseOf } from "../../../../packages/core/src/teams/_test-utils/course-of";
+import { prisma } from "../../../../packages/db/src/index";
+import { organizationFixture } from "../../../../packages/testing/src/fixtures/orgs";
+import { playableLessonFixture } from "../../../../packages/testing/src/fixtures/playable-lessons";
+import { signInNewPerson } from "../account";
+import { startPaying } from "../paying";
+
+const DAYS_THERE = 30;
+
+export const HEAVY = {
+  question: "A 70-pound sofa has to go to the van, ten steps away. What do you do?",
+  reason: "Weight decides, not distance.",
+  right: "Ask for a second person",
+  title: "What takes two",
+  wrong: "Take it alone, it’s only to the van",
+};
+
+export const TURNING = {
+  question: "You’re holding a box and have to turn to the shelf. What moves first?",
+  reason: "Your back stays straight the whole way.",
+  right: "Feet first, then your body",
+  title: "Turn with your feet",
+  wrong: "Turn from the waist, it’s quicker",
+};
+
+/** Something to read, a question about it, and something to read again. */
+function writeLesson(
+  organizationId: string,
+  { question, reason, right, title, wrong }: typeof HEAVY,
+) {
+  const options = [
+    { id: "right", isCorrect: true, reason, text: right },
+    { id: "wrong", isCorrect: false, reason: "That’s how most backs go.", text: wrong },
+  ];
+
+  return playableLessonFixture({
+    lesson: { language: "en", organizationId, title, visibility: "private" },
+    steps: [
+      { content: { text: "Two people lift what one can’t.", title }, kind: "explanation" },
+      { content: { basis: null, options, question }, kind: "check" },
+      { content: { text: "Nobody is in that much of a hurry.", title }, kind: "explanation" },
+    ],
+  });
+}
+
+/** A company of its own for each test: Lena leads a team of two, Omar works in it, and one course is ready to give. */
+export async function openShop({
+  baseURL,
+  lead,
+  worker,
+}: {
+  baseURL: string | undefined;
+  lead: BrowserContext;
+  worker: BrowserContext;
+}): Promise<{ company: string; group: string; trainingId: string; worker: string }> {
+  const tag = uniqueTag();
+  const company = `shop-${tag}`;
+  const group = `Shop ${tag}`;
+  const names = { lead: `Lena ${tag}`, worker: `Omar ${tag}` };
+  const joined = toUTCMidnight(new Date(Date.now() - DAYS_THERE * MS_PER_DAY));
+
+  const [{ id: organizationId }, ...emails] = await Promise.all([
+    organizationFixture({ kind: "teams", name: company, slug: company }),
+    signInNewPerson({ baseURL, context: lead, name: names.lead }),
+    signInNewPerson({ baseURL, context: worker, name: names.worker }),
+  ]);
+
+  await prisma.teamsCompany.create({
+    data: {
+      address: company,
+      country: "US",
+      languages: ["en"],
+      organizationId,
+      region: "NY",
+      timeZone: "UTC",
+    },
+  });
+
+  const [team, users, training, lessons] = await Promise.all([
+    prisma.teamsGroup.create({ data: { name: group, organizationId } }),
+    prisma.user.findMany({ where: { email: { in: emails } } }),
+    prisma.teamsTraining.create({
+      data: { organizationId, state: "ready", title: "Safe lifting" },
+    }),
+    Promise.all([HEAVY, TURNING].map((lesson) => writeLesson(organizationId, lesson))),
+    startPaying(company),
+  ]);
+
+  const { id: courseId } = await courseOf(
+    lessons.map(({ lesson }) => lesson),
+    { organizationId },
+  );
+
+  await prisma.teamsEdition.create({
+    data: { courseId, language: "en", organizationId, readyAt: joined, trainingId: training.id },
+  });
+
+  await Promise.all(
+    [names.lead, names.worker].map(async (name, index) => {
+      const email = emails[index] ?? "";
+
+      const { id: personId } = await prisma.teamsPerson.create({
+        data: {
+          approvedAt: joined,
+          email,
+          firstDay: joined,
+          id: randomUUID(),
+          name,
+          organizationId,
+          userId: users.find((user) => user.email === email)?.id,
+        },
+      });
+
+      await prisma.teamsStay.create({ data: { fromDay: joined, organizationId, personId } });
+
+      await prisma.teamsGroupPerson.create({
+        data: { groupId: team.id, joinedOn: joined, leads: index === 0, organizationId, personId },
+      });
+    }),
+  );
+
+  return { company, group, trainingId: training.id, worker: names.worker };
+}
+
+/** Puts what somebody answered two days back, once it's saved. Answers how many there were. */
+export async function moveAnswersBack(name: string): Promise<number> {
+  const { count } = await prisma.teamsOwnAnswer.updateMany({
+    data: { createdAt: new Date(Date.now() - 2 * MS_PER_DAY) },
+    where: { user: { name } },
+  });
+
+  return count;
+}

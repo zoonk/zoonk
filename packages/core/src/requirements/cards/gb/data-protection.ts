@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { UNITED_KINGDOM } from "./places";
-import { GOV_DATA_PROTECTION, UK_GDPR } from "./texts";
+import { DATA_ACT_2025, GOV_DATA_PROTECTION, GOV_OWN_DATA, UK_GDPR } from "./texts";
 
 const gdpr = (article: string) => ({ article, text: UK_GDPR.id });
 const government = (article: string) => ({ article, text: GOV_DATA_PROTECTION.id });
@@ -55,6 +55,14 @@ export const gbDataProtection: Requirement = {
       id: "data-rules",
       words: { en: "Your rules on data, and telling the regulator how you use it" },
     },
+    {
+      by: "company",
+      from: [{ article: "7. Responding to Complaints", text: DATA_ACT_2025.id }],
+      id: "data-complaints",
+      words: {
+        en: "A way to complain about how you use people’s data, and telling them what came of it",
+      },
+    },
   ],
   basis: "defense",
   check: [],
@@ -67,7 +75,11 @@ export const gbDataProtection: Requirement = {
       title: { en: "Ask only for what you need" },
     },
     { covers: ["keep-it-safe"], title: { en: "Sent to the wrong Sarah" } },
-    { covers: ["requests"], title: { en: "“What do you hold on me?”" } },
+    {
+      covers: ["requests"],
+      from: [{ article: "How long it should take", text: GOV_OWN_DATA.id }],
+      title: { en: "“What do you hold on me?”" },
+    },
     {
       covers: ["breaches", "report-breaches", "data-rules"],
       title: { en: "Something got out: tell us now" },
@@ -100,7 +112,7 @@ export const gbDataProtection: Requirement = {
     },
   },
   subject: "customerData",
-  texts: [UK_GDPR, GOV_DATA_PROTECTION],
+  texts: [UK_GDPR, GOV_DATA_PROTECTION, GOV_OWN_DATA, DATA_ACT_2025],
   time: { minimum: [], words: { en: "The law sets no hours." } },
   when: {
     again: [],
