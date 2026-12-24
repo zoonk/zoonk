@@ -8,11 +8,11 @@ import { isBack, listComingBack } from "../../practice/coming-back";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import {
-  type ShownTraining,
-  type ShownWork,
+  type Given,
+  type OutlinedCourse,
   countMinutes,
-  isLeft,
-  openCourse,
+  listLeft,
+  outlineCourses,
 } from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
@@ -64,44 +64,44 @@ const NO_COURSE = {
   waitsFor: null,
 } satisfies Partial<TodayItem>;
 
-/** What's left of a course. Null when there's nothing they could open. */
-async function readCourse(
-  db: OwnDb,
-  {
-    needs,
-    organizationId,
-    training,
-    work,
-  }: {
-    needs: readonly WorkNeed[];
-    organizationId: string;
-    training: ShownTraining | undefined;
-    work: ShownWork;
-  },
+/** What's left of a course, and how long anything else takes. */
+function toLength(
+  kind: TodayItem["kind"],
+  { course, needs }: { course?: OutlinedCourse; needs: readonly WorkNeed[] },
 ) {
-  const course =
-    training && (await openCourse({ client: prisma, db, organizationId }, { training, work }));
-
   if (!course) {
-    return null;
+    return { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
   }
 
-  const { lessons } = course;
-  const left = lessons.filter((lesson) => isLeft(lesson));
+  const left = listLeft(course);
 
   return {
     isRequired: course.training.cardId !== null,
-    lessons: { done: lessons.length - left.length, total: lessons.length },
+    lessons: { done: course.lessons.length - left.length, total: course.lessons.length },
     minutes: countMinutes(left),
     nextLessonId: left[0]?.id ?? null,
     waitsFor: needs[0] ?? null,
   };
 }
 
+/** Each given course as they have it, by its work. One they couldn't open isn't there. */
+async function readCourses(
+  db: OwnDb,
+  { organizationId, given }: { given: readonly Given[]; organizationId: string },
+): Promise<Map<string, OutlinedCourse>> {
+  const courses = await outlineCourses({ client: prisma, db, organizationId }, given);
+
+  return new Map(
+    courses.flatMap((course) => (course?.work ? [[course.work.id, course] as const] : [])),
+  );
+}
+
+type Placed = Pick<TodayItem, "atTime" | "dueOn" | "id" | "minutes">;
+
 /** The nearest day first, then the shortest. Something whose day passed stays first until it's done. */
-function byDayThenLength(a: TodayItem, b: TodayItem): number {
-  const day = ({ dueOn }: TodayItem) => (dueOn ? Number(dueOn) : Infinity);
-  const length = ({ minutes }: TodayItem) => minutes ?? 0;
+export function byDayThenLength(a: Placed, b: Placed): number {
+  const day = ({ dueOn }: Placed) => (dueOn ? Number(dueOn) : Infinity);
+  const length = ({ minutes }: Placed) => minutes ?? 0;
 
   return (
     (day(a) === day(b) ? 0 : day(a) - day(b)) ||
@@ -117,6 +117,7 @@ export async function readOpenWork(
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<TodayItem[]> {
   const works = await db.teamsWork.findMany({ where: { doneOn: null } });
+
   const idsOf = (key: "situationId" | "trainingId") => works.flatMap((work) => work[key] ?? []);
 
   const [assignments, trainings, situations, needs] = await Promise.all([
@@ -128,50 +129,52 @@ export async function readOpenWork(
     readNeeds({ now, organizationId, works: works.filter(({ kind }) => kind === "training") }),
   ]);
 
-  const names = await db.names.findMany({
-    where: {
-      id: {
-        in: assignments.flatMap(({ checkerId, givenById }) =>
-          [checkerId, givenById].flatMap((id) => id ?? []),
-        ),
-      },
-    },
+  const given = works.flatMap((work) => {
+    const training = work.kind === "training" && trainings.find(({ id }) => id === work.trainingId);
+    return training ? [{ training, work }] : [];
   });
+
+  const [names, courses] = await Promise.all([
+    db.names.findMany({
+      where: {
+        id: {
+          in: assignments.flatMap(({ checkerId, givenById }) =>
+            [checkerId, givenById].flatMap((id) => id ?? []),
+          ),
+        },
+      },
+    }),
+    readCourses(db, { given, organizationId }),
+  ]);
 
   const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
-  const toItem = async (work: ShownWork): Promise<TodayItem | null> => {
+  const toItem = (work: (typeof works)[number]): TodayItem => {
     const { assignmentId, dueOn, id, kind, situationId, startedOn, trainingId } = work;
     const assignment = assignments.find((item) => item.id === assignmentId);
     const training = trainings.find((item) => item.id === trainingId);
     const situation = situations.find((item) => item.id === situationId);
 
-    const course =
-      kind === "training"
-        ? await readCourse(db, { needs: needs.get(id) ?? [], organizationId, training, work })
-        : { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
-
-    return (
-      course && {
-        ...course,
-        atTime: assignment?.atTime ?? null,
-        dueOn,
-        givenBy: nameOf(assignment?.givenById),
-        id,
-        isStarted: startedOn !== null,
-        kind,
-        language: assignment?.language ?? null,
-        situationId: situationId ?? training?.situationId ?? null,
-        title: training?.title ?? situation?.title ?? null,
-        waitsForPerson: nameOf(assignment?.checkerId),
-        words: assignment?.words ?? null,
-      }
-    );
+    return {
+      ...toLength(kind, { course: courses.get(id), needs: needs.get(id) ?? [] }),
+      atTime: assignment?.atTime ?? null,
+      dueOn,
+      givenBy: nameOf(assignment?.givenById),
+      id,
+      isStarted: startedOn !== null,
+      kind,
+      language: assignment?.language ?? null,
+      situationId: situationId ?? training?.situationId ?? null,
+      title: training?.title ?? situation?.title ?? null,
+      waitsForPerson: nameOf(assignment?.checkerId),
+      words: assignment?.words ?? null,
+    };
   };
 
-  const items = await Promise.all(works.map((work) => toItem(work)));
-
-  return items.filter((item) => item !== null).toSorted(byDayThenLength);
+  return works
+    .filter(({ id, kind }) => kind !== "training" || courses.has(id))
+    .map((work) => toItem(work))
+    .toSorted(byDayThenLength);
 }
 
 const answerSchema = z.object({
