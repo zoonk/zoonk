@@ -77,7 +77,7 @@ export const changeGroupPeople = defineTeamsChange({
       return notThere();
     }
 
-    // An empty `OR` is every row, so nobody going has to be nobody asked.
+    // Beside the door's own filter an empty `OR` is every row, so with nobody going nothing is asked.
     if (going.length > 0) {
       await db.teamsGroupPerson.deleteMany({ where: { OR: going } });
     }
