@@ -20,6 +20,7 @@ import {
   CompanyPageTitle,
 } from "@zoonk/ui/patterns/company-page/company-page";
 import { getExtracted } from "next-intl/server";
+import { Arrives } from "./arrives";
 import { ArrivingParts } from "./arriving-parts";
 import { JobList } from "./job-list";
 import { MakingSteps } from "./making-steps";
@@ -102,13 +103,15 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
         <CompanyPageOpening
           mark={<CompanyMark className={COMPANY_PAGE_MARK_CLASS} {...toCompany(site)} />}
         >
-          <CompanyPageTitle>{name}</CompanyPageTitle>
-          <KeepFirst arriving={arriving}>
-            {page?.line && (
-              <p className="text-muted-foreground text-lg text-balance lg:text-xl">{page.line}</p>
-            )}
-            <AcademyPartLinks shelves={shelves} />
-          </KeepFirst>
+          <Arrives className="flex flex-col gap-1.5 lg:gap-2">
+            <CompanyPageTitle>{name}</CompanyPageTitle>
+            <KeepFirst arriving={arriving}>
+              {page?.line && (
+                <p className="text-muted-foreground text-lg text-balance lg:text-xl">{page.line}</p>
+              )}
+              <AcademyPartLinks shelves={shelves} />
+            </KeepFirst>
+          </Arrives>
         </CompanyPageOpening>
         <ArrivingParts
           arriving={arriving}
