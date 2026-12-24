@@ -1,4 +1,5 @@
 import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
+import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
@@ -61,6 +62,34 @@ export const MESSAGE_WRITERS: Writers = {
           "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}",
         values: { company: company.name, count: names.length },
       }),
+    };
+  },
+
+  askedToPay: async ({ company, facts: { from }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email to a company's owner. Opens the page to add a card.",
+          message: "Add a card",
+        }),
+        path: getBillingPath(company.address),
+      },
+      lines: [
+        t({
+          description: "Email to a company's owner. {company} is a company's name.",
+          message: "Add a card to bring the team in at {company}.",
+          values: { company: company.name },
+        }),
+      ],
+      subject: from
+        ? t({
+            description: "Email subject. {name} runs training at the company of whoever gets it.",
+            message: "{name} wants to bring your team in",
+            values: { name: from },
+          })
+        : t("Bring your team in"),
     };
   },
 
@@ -190,6 +219,38 @@ export const MESSAGE_WRITERS: Writers = {
         description: "Subject of an email on a Monday to whoever leads a team.",
         message: "Your team this week",
       }),
+    };
+  },
+
+  notice: async ({ company, facts: { hasReadBefore }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description:
+            "Button in an email: opens the page about what the company sees of somebody.",
+          message: "Read it",
+        }),
+        path: `/c/${company.address}/what-they-see`,
+      },
+      lines: [
+        t({
+          description: "Email about what a company sees of somebody who learns there.",
+          message: "They see what you finish. Never what you got wrong.",
+        }),
+      ],
+      subject: hasReadBefore
+        ? t({
+            description: "Email subject. {company} is a company's name.",
+            message: "What {company} sees about you changed",
+            values: { company: company.name },
+          })
+        : t({
+            description: "Email subject. {company} is a company's name.",
+            message: "What {company} sees about you",
+            values: { company: company.name },
+          }),
     };
   },
 

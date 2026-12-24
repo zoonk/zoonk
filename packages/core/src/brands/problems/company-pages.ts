@@ -36,8 +36,9 @@ export async function selectCompanyPages({
 export async function loadAnswerPages({
   courseId = null,
   forTeam = false,
+  pickedOnly,
   ...input
-}: {
+}: Pick<CourseReading, "pickedOnly"> & {
   /** The course being written. Null before there is one. */
   courseId?: string | null;
   /** The answer is for the company's own people. */
@@ -50,6 +51,7 @@ export async function loadAnswerPages({
     ...input,
     courseId,
     maxCharacters: MAX_ANSWER_CHARACTERS,
+    pickedOnly,
     uses: forTeam ? TEAM_USES : ["product"],
   });
 
@@ -143,11 +145,18 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
   }
 
   const teamCourse = await prisma.course.findFirst({
+    include: { organization: { select: { kind: true } } },
     where: { id: courseId, organizationId: { not: null }, userId: null, visibility: "private" },
   });
 
   if (teamCourse?.organizationId) {
-    return { courseId, organizationId: teamCourse.organizationId, productIds: [], uses: TEAM_USES };
+    return {
+      courseId,
+      organizationId: teamCourse.organizationId,
+      pickedOnly: teamCourse.organization?.kind === "teams",
+      productIds: [],
+      uses: TEAM_USES,
+    };
   }
 
   // Only a course the company owns, written as one of its own answers, reads its pages.

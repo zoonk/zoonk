@@ -2,6 +2,7 @@ import {
   LAST_COMPANY_COOKIE,
   MY_COMPANY_PATH,
   NEW_COMPANY_PATH,
+  WAITING_PATH,
   getCompanyPath,
 } from "@/lib/company-paths";
 import { getBrowserOrigin } from "@zoonk/core/auth/ott-login-route";
@@ -20,8 +21,10 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[lang
   const company =
     mine?.companies.find(({ address }) => address === last) ?? mine?.companies.at(0) ?? null;
 
+  const fallback = mine && mine.waiting.length > 0 ? WAITING_PATH : NEW_COMPANY_PATH;
+
   const signedIn = getPathname({
-    href: company ? getCompanyPath(company.address) : NEW_COMPANY_PATH,
+    href: company ? getCompanyPath(company.address) : fallback,
     locale,
   });
 

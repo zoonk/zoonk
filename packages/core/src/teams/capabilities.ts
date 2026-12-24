@@ -1,13 +1,34 @@
 import { savePracticeAnswer } from "../practice/answer-line";
 import { claimPracticeLine } from "../practice/claim-line";
+import { claimSituation, keepSituation } from "../practice/company-situation";
+import { deletePractice } from "../practice/delete-practice";
 import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
 import { goBackInPractice } from "../practice/go-back";
+import { listMyPractices, seeSituation } from "../practice/list-practices";
+import { claimOwnSituation, fillOwnSituation } from "../practice/own-situation";
+import { seeColleaguePart } from "../practice/play-colleague";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
 import { readPracticeForModel } from "../practice/see-run";
+import { seeTeamPractice } from "../practice/see-team";
 import { settlePracticeLine } from "../practice/settle-line";
+import {
+  listMyShown,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
+} from "../practice/show-practice";
+import { answerShownPractice, listShownToMe, seeShownPractice } from "../practice/shown-to-me";
+import {
+  addReadySituation,
+  listSituations,
+  openSituation,
+  saveSituationPage,
+  seeSituationPage,
+} from "../practice/situations";
 import { startPractice } from "../practice/start-practice";
+import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { give } from "./giving/give";
@@ -28,10 +49,13 @@ import { seeCourse } from "./lessons/see-course";
 import { seeLesson } from "./lessons/see-lesson";
 import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
+import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
+import { seeOffer } from "./money/see-offer";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
+import { inviteAgain } from "./people/invite-again";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
@@ -71,9 +95,14 @@ import { openPerson, seePerson } from "./results/see-person";
 import { listProgress, seeProgress } from "./results/see-progress";
 import { seeResults } from "./results/see-results";
 import { writeToPeople } from "./results/write-to-people";
+import { readHistory } from "./settings/history";
+import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
+import { markNoticeRead, seeNotice } from "./settings/own-notice";
+import { listRolePeople, listRoles } from "./settings/roles";
 import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
 import { seeMyCourses } from "./today/see-my-courses";
 import { seeToday } from "./today/see-today";
+import { TRAINING_CAPABILITIES } from "./trainings/training-capabilities";
 import { seeMyWork } from "./work/see-my-work";
 
 /**
@@ -81,21 +110,31 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` or `own-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  ...TRAINING_CAPABILITIES,
   addPastTraining,
+  addReadySituation,
   addSignedSheet,
   answerCertificate,
   answerLawQuestion,
+  answerShownPractice,
   applyPeopleList,
   approvePeople,
+  askOwnerToPay,
+  askSituationTest,
+  authorizePayer,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeNoticeLine,
   changeRole,
   changeWorkingHours,
+  claimSituation,
   correctProof,
   declinePeople,
   excusePerson,
   give,
+  inviteAgain,
+  keepSituation,
   listEverythingGiven,
   listGroups,
   listInspectorLinks,
@@ -105,34 +144,48 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listPeopleLists,
   listProgress,
   listRequired,
+  listRolePeople,
+  listRoles,
   listSentCertificates,
+  listShownToMe,
+  listSituations,
   listTargets,
   listWaitingPeople,
   makeGroup,
   makeInspectorLink,
   makeJoinLink,
   openPerson,
+  openSituation,
   previewGiving,
   readCompanySettings,
+  readHistory,
   readInspectorFile,
   readLawList,
+  readNotice,
   readPastTraining,
   readPeopleList,
   readRequired,
+  recordPlanChange,
   recordTaught,
   renameGroup,
   saveLawPart,
+  saveSituationPage,
   seeAi,
   seeBill,
   seeGroup,
   seeHome,
   seeLawChange,
   seeMyTeam,
+  seeOffer,
   seePerson,
   seeProgress,
   seeProofFolder,
   seeResults,
+  seeShownPractice,
+  seeSituationPage,
+  seeTeamPractice,
   seeWorkingHours,
+  sendNotice,
   setAiLimit,
   setUpLaws,
   startPastTraining,
@@ -150,10 +203,16 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  claimOwnSituation,
+  deletePractice,
+  fillOwnSituation,
+  listMyShown,
+  seeColleaguePart,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
   answerLesson,
-  answerQuestionToMe,
   answerReturn,
-  askAboutTraining,
   claimPracticeLine,
   claimPracticeReview,
   countAlone,
@@ -161,6 +220,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   endPractice,
   finishLesson,
   goBackInPractice,
+  listMyPractices,
   keepClock,
   keepPlace,
   openLesson,
@@ -171,20 +231,25 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeAnswer,
   seeCourse,
   seeLesson,
-  seeMyCertificates,
   seeMyCourses,
   seeMyPlace,
   seeMyProofFolder,
   seeMyWork,
   seePractice,
-  seeQuestionsToMe,
+  seeSituation,
   seeReturns,
   seeToday,
-  seeWhatsLeft,
-  sendCertificate,
   settlePracticeLine,
-  signPolicy,
   startLanguage,
   startPractice,
   tickWork,
+  answerQuestionToMe,
+  askAboutTraining,
+  seeMyCertificates,
+  seeQuestionsToMe,
+  seeWhatsLeft,
+  sendCertificate,
+  signPolicy,
+  markNoticeRead,
+  seeNotice,
 ];

@@ -444,6 +444,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@zoonk/company-prices':
+        specifier: workspace:*
+        version: link:../../packages/company-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core

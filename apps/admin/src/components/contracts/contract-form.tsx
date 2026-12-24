@@ -1,0 +1,136 @@
+"use client";
+
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
+import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
+import { type ContractPlan } from "@zoonk/core/contracts/contract-terms";
+import { Button } from "@zoonk/ui/components/button";
+import { DrawerClose, DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { startTransition, useState } from "react";
+import { type ContractDraft, type TypedContract, toContractInput, toTyped } from "./contract-draft";
+import { ContractFileField } from "./contract-file-field";
+import { PlanFields, PriceFields, UseFields } from "./contract-form-fields";
+import { ContractPlaces, type Place, type PlaceWords } from "./contract-places";
+import { type PeopleWords } from "./contract-words";
+import { LabeledField } from "./labeled-field";
+import { type RunningPlan, findClash } from "./running-plan";
+
+const NOT_AN_AMOUNT = "Write the price as 108,000 or 108,000.50.";
+
+/**
+ * What was agreed by phone or on paper. The page says what differs from one product to another: its plans,
+ * what the people are called, the places a contract can cover, and the action that knows whose it is.
+ */
+export function ContractForm({
+  action,
+  draft,
+  onGiven,
+  ownerId,
+  people,
+  places,
+  placeWords,
+  plans,
+  requestId,
+  running,
+}: {
+  /** Reads `ownerId` and `contract` from the form. */
+  action: (formData: FormData) => Promise<StaffWriteOutcome>;
+  draft: ContractDraft;
+  onGiven: () => void;
+  ownerId: string;
+  people: PeopleWords;
+  places: readonly Place[];
+  placeWords: PlaceWords;
+  plans: readonly ContractPlan[];
+  requestId: string | null;
+  running: readonly RunningPlan[];
+}) {
+  const [typed, setTyped] = useState<TypedContract>(() => toTyped(draft));
+  const [fileError, setFileError] = useState<string | null>(null);
+  const type = (next: Partial<TypedContract>) => setTyped((before) => ({ ...before, ...next }));
+  const clash = findClash(running, typed);
+
+  const [state, formAction, isGiving] = useAdminActionState<AdminActionState>({
+    action: async (previous, formData) => {
+      const submissionId = previous.submissionId + 1;
+      const input = toContractInput({ facts: draft.facts, requestId, stops: clash.ids, typed });
+
+      if (!input) {
+        return { error: NOT_AN_AMOUNT, submissionId };
+      }
+
+      formData.set("ownerId", ownerId);
+      formData.set("contract", JSON.stringify(input));
+      const { error } = await submitWithPasskey(action, formData);
+      return { error, submissionId };
+    },
+    initialState: { error: null, submissionId: 0 },
+    onSuccess: onGiven,
+    report: "inline",
+  });
+
+  const problem = fileError ?? state.error;
+
+  return (
+    <form
+      className="contents"
+      // React resets a form after its action, and a select would go back to its first option.
+      onSubmit={(event) => {
+        event.preventDefault();
+        startTransition(() => formAction(new FormData()));
+      }}
+    >
+      <DrawerContent className="grid gap-x-4 gap-y-5 pt-3 sm:grid-cols-2">
+        <PlanFields onType={type} people={people} plans={plans} typed={typed} />
+        <PriceFields onType={type} people={people} typed={typed} />
+        <UseFields onType={type} people={people} typed={typed} />
+
+        {places.length > 1 && (
+          <ContractPlaces
+            coveredIds={typed.coveredIds}
+            onChange={(coveredIds) => type({ coveredIds })}
+            places={places}
+            words={placeWords}
+          />
+        )}
+
+        <LabeledField className="sm:col-span-2" label="Signed contract">
+          {(id) => (
+            <ContractFileField
+              file={typed.file}
+              id={id}
+              onChange={(file) => type({ file })}
+              onError={setFileError}
+            />
+          )}
+        </LabeledField>
+      </DrawerContent>
+
+      <DrawerFooter
+        note={
+          // Always a line tall, so the sheet doesn't grow when a plan would stop or something fails.
+          <p
+            aria-live="polite"
+            className={cn("min-h-5 text-sm", problem && "text-destructive-text")}
+            key={state.submissionId}
+          >
+            {problem ?? clash.words}
+          </p>
+        }
+      >
+        <DrawerClose
+          render={
+            <Button size="lg" variant="outline">
+              Cancel
+            </Button>
+          }
+        />
+        <EnterButton busy={isGiving} disabled={clash.blocks} type="submit">
+          Give the plan
+        </EnterButton>
+      </DrawerFooter>
+    </form>
+  );
+}

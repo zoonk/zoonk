@@ -12,6 +12,8 @@ export const CHAT_HOLD_MICROS = 100_000;
 export const USE_HOLDS = {
   call: 400_000,
   chat: CHAT_HOLD_MICROS,
+  /** A situation playing itself: twenty chats at once. */
+  chatTest: 800_000,
   help: 20_000,
   newLesson: LESSON_HOLD_MICROS,
 } as const;

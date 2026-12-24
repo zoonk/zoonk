@@ -1,0 +1,412 @@
+import { randomUUID } from "node:crypto";
+import { askAboutCourse } from "@zoonk/ai/tasks/teams/ask-about-course";
+import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
+import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
+import { toRun } from "../../brands/problems/_test-utils/company-requests";
+import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { loadLessonLawsInput } from "../../library/lessons/lesson-laws";
+import { startPaying } from "../_test-utils/paying-team";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type TeamsCapability } from "../access/define-teams-capability";
+import { runTeamsCapability } from "../access/run-teams-capability";
+import { linkPickedDocuments } from "../documents/link-picked-documents";
+import { answerCourseQuestion } from "./answer-question";
+import { approveTraining, markLessonRead } from "./change-training";
+import { listPointsToPlace, placePoints } from "./points/place-points";
+import { listPointBatches } from "./points/point-pages";
+import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./points/read-points";
+import { seeTraining } from "./see-training";
+import { addPoints, settlePoints } from "./settle-points";
+import { startCourse } from "./start-course";
+import { findGivingProblem } from "./whats-left";
+
+const RULES = Array.from(
+  { length: 20 },
+  (_, index) => `Rule ${index + 1}: wait ${index + 40} days.`,
+);
+/** Taken out of the course on purpose. */
+const REMOVED = [RULES[3], RULES[11], RULES[19]];
+const PAY = "The pay table: grade 7 earns 91,400 a year.";
+
+const run = { workflowRunId: "test" };
+
+/** The models as they'd answer if they read well: a rule is taught when a lesson has its words. */
+function mockReading(): void {
+  vi.mocked(readDocumentPoints).mockImplementation(
+    async ({ pages }) =>
+      toRun({
+        points: pages.flatMap(({ text }, page) =>
+          RULES.filter((rule) => text.includes(rule)).map((words) => ({
+            isAboutNeed: words !== RULES[19],
+            page,
+            words,
+          })),
+        ),
+      }) as unknown as Awaited<ReturnType<typeof readDocumentPoints>>,
+  );
+
+  vi.mocked(placeDocumentPoints).mockImplementation(
+    async ({ lessons, rules }) =>
+      toRun({
+        points: rules.map((words) => {
+          const lesson = lessons.findIndex(({ text }) => text.includes(words));
+
+          return lesson === -1
+            ? { lesson: null, state: "missing", why: null }
+            : { lesson, state: "taught", words };
+        }),
+      }) as unknown as Awaited<ReturnType<typeof placeDocumentPoints>>,
+  );
+
+  vi.mocked(askAboutCourse).mockResolvedValue(
+    toRun({
+      questions: [{ choices: ["We do", "The customer"], question: "Who pays?" }],
+    }) as unknown as Awaited<ReturnType<typeof askAboutCourse>>,
+  );
+}
+
+async function addDocument(
+  organizationId: string,
+  { text, title }: { text: string; title: string },
+) {
+  const source = await sourceFixture({
+    extractedText: text,
+    kind: "upload",
+    organizationId,
+    title,
+    visibility: "private",
+  });
+
+  const document = await prisma.brandDocument.create({
+    data: {
+      audience: "team",
+      organizationId,
+      origin: "upload",
+      readAt: new Date(),
+      sources: { create: { sourceId: source.id } },
+      state: "ready",
+      title,
+      url: `sources/${randomUUID()}.pdf`,
+    },
+  });
+
+  return document.id;
+}
+
+async function ask(
+  world: TeamsWorld,
+  capability: TeamsCapability,
+  sent: object,
+  persona: Persona = "writer",
+) {
+  const answer = await world.as(persona, () =>
+    runTeamsCapability({ capability, company: world.address, sent }),
+  );
+
+  return answer as { data?: Record<string, unknown>; reason?: string; status: string };
+}
+
+/** Its lessons as our writer would leave them: every rule but the three. */
+async function writeLessons(world: TeamsWorld, courseId: string) {
+  const { organizationId } = world;
+  const chapter = await prisma.chapter.findFirstOrThrow({ where: { homeCourseId: courseId } });
+  const taught = RULES.filter((rule) => !REMOVED.includes(rule));
+
+  const lessons = await Promise.all(
+    [taught.slice(0, 9), taught.slice(9)].map(async (rules, position) => {
+      const id = randomUUID();
+
+      await prisma.lesson.create({
+        data: {
+          contentStatus: "completed",
+          description: "Wait the right days.",
+          estimatedMinutes: 4,
+          homeChapterId: chapter.id,
+          id,
+          identityKey: `team:${organizationId}:lesson:${id}`,
+          language: "en",
+          level: "beginner",
+          model: "test",
+          normalizedTitle: `part ${position}`,
+          organizationId,
+          promptVersion: "test",
+          runId: "test",
+          slug: `part-${position}`,
+          title: `Part ${position + 1}`,
+          visibility: "private",
+        },
+      });
+
+      await prisma.chapterLesson.create({
+        data: { chapterId: chapter.id, lessonId: id, position },
+      });
+
+      await libraryStepFixture({
+        content: { text: rules.join(" "), title: "Wait" },
+        kind: "explanation",
+        lessonId: id,
+      });
+
+      return id;
+    }),
+  );
+
+  await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: courseId } });
+  return lessons;
+}
+
+/** What the workflow does, step by step, for a policy of 20 rules picked beside a pay table that wasn't. */
+async function writtenCourse() {
+  const world = await makeTeamsWorld();
+  await startPaying(world);
+  const { organizationId } = world;
+
+  const [policy] = await Promise.all([
+    addDocument(organizationId, { text: RULES.join("\n"), title: "Refund policy.pdf" }),
+    addDocument(organizationId, { text: PAY, title: "Pay scales.pdf" }),
+  ]);
+
+  const requestId = randomUUID();
+
+  const started = await ask(world, startCourse, {
+    documentIds: [policy],
+    requestId,
+    title: "Wait before a refund",
+    words: "wait the right days before a refund",
+  });
+
+  const trainingId = String(started.data?.trainingId);
+  const course = await findPointCourse(requestId);
+
+  if (!course) {
+    throw new Error("The course wasn't started.");
+  }
+
+  await linkPickedDocuments({ ...run, course });
+  const { batches, isWhole } = await listPointBatches(requestId);
+
+  const found = await Promise.all(
+    batches.map((batch) => readPointBatch({ ...run, batch, course })),
+  );
+
+  await savePoints({ course, found: found.flat(), isWhole });
+  await askQuestions({ ...run, course });
+  const lessonIds = await writeLessons(world, requestId);
+
+  const place = async () => {
+    const lots = await listPointsToPlace(course);
+    await Promise.all(lots.map((points) => placePoints({ ...run, course, points })));
+  };
+
+  await place();
+  return { batches, course, courseId: requestId, lessonIds, place, trainingId, world };
+}
+
+function listOpen(world: TeamsWorld, trainingId: string) {
+  return world.db.teamsPoint.findMany({
+    orderBy: { words: "asc" },
+    where: { state: "open", trainingId },
+  });
+}
+
+describe("what a course leaves out of its documents", () => {
+  beforeEach(() => {
+    setAiPrice();
+    mockReading();
+  });
+
+  it("finds the three rules of twenty that nobody taught, and nothing gives it until they're settled", async () => {
+    const { course, lessonIds, trainingId, world } = await writtenCourse();
+    const { organizationId } = world;
+    const open = await listOpen(world, trainingId);
+
+    expect(new Set(open.map(({ words }) => words))).toStrictEqual(new Set(REMOVED));
+
+    await Promise.all(
+      lessonIds.map((lessonId) => ask(world, markLessonRead, { lessonId, trainingId })),
+    );
+
+    await expect(ask(world, approveTraining, { trainingId })).resolves.toStrictEqual({
+      reason: "openPoints",
+      status: "refused",
+    });
+
+    const giving = () => findGivingProblem(prisma, { organizationId, trainingId });
+
+    await expect(giving()).resolves.toBe("notReady");
+
+    // Even one that says it's ready, whoever wrote that.
+    await world.db.teamsTraining.updateMany({
+      data: { state: "ready" },
+      where: { id: trainingId },
+    });
+
+    await expect(giving()).resolves.toBe("openPoints");
+
+    await world.db.teamsTraining.updateMany({
+      data: { state: "draft" },
+      where: { id: trainingId },
+    });
+
+    await ask(world, settlePoints, {
+      as: "leftOut",
+      pointIds: open.map(({ id }) => id),
+      trainingId,
+      why: "Only for the warehouse",
+    });
+
+    await expect(ask(world, approveTraining, { trainingId })).resolves.toMatchObject({
+      reason: "openQuestions",
+    });
+
+    const seen = await ask(world, seeTraining, { trainingId });
+    const { questions } = seen.data as { questions: { id: string }[] };
+    const [question] = questions;
+
+    await ask(world, answerCourseQuestion, {
+      answer: "We do",
+      questionId: question?.id,
+      trainingId,
+    });
+
+    // The answer is one more thing the course has to say.
+    const [answered] = await listOpen(world, course.trainingId);
+
+    expect(answered?.words).toBe("Who pays? We do");
+
+    await ask(world, settlePoints, { as: "companyPart", pointIds: [answered?.id], trainingId });
+
+    await expect(ask(world, approveTraining, { trainingId })).resolves.toMatchObject({
+      data: { state: "ready" },
+    });
+
+    await expect(giving()).resolves.toBeNull();
+
+    const settled = await world.db.teamsPoint.findMany({
+      include: { settledBy: { select: { id: true, name: true } } },
+      where: { state: "leftOut", trainingId },
+    });
+
+    expect(settled).toHaveLength(3);
+
+    expect(settled.map(({ settledBy }) => settledBy?.name)).toStrictEqual([
+      "Aisha Bello",
+      "Aisha Bello",
+      "Aisha Bello",
+    ]);
+  });
+
+  it("never reads the pay table for a course on refunds, in its rules, its lessons or its help", async () => {
+    const { batches, courseId, lessonIds, world } = await writtenCourse();
+    const said = JSON.stringify(batches);
+
+    expect(said).toContain(RULES[0]);
+    expect(said).not.toContain("91,400");
+
+    const documents = await loadLessonDocuments({
+      chapterId: null,
+      courseId,
+      lessonId: lessonIds[0] ?? "",
+      query: "what does grade 7 earn, the pay table",
+    });
+
+    expect(JSON.stringify(documents)).not.toContain("91,400");
+    expect(JSON.stringify(world.refunds)).not.toContain("91,400");
+  });
+
+  it("reads official texts for a course nobody picked a document for, as the library does", async () => {
+    const { lessonIds, world } = await writtenCourse();
+    const [lessonId = ""] = lessonIds;
+
+    await expect(loadLessonLawsInput(lessonId)).resolves.toBeNull();
+
+    await prisma.chapterSource.deleteMany({
+      where: { chapter: { homeCourse: { organizationId: world.organizationId } } },
+    });
+
+    await expect(loadLessonLawsInput(lessonId)).resolves.toMatchObject({
+      prompt: { isPrivate: true, lessonTitle: "Part 1" },
+    });
+  });
+
+  it("opens a rule again when the words that taught it go, and keeps what a person settled", async () => {
+    const { lessonIds, place, trainingId, world } = await writtenCourse();
+    const [first = ""] = lessonIds;
+    const [open] = await listOpen(world, trainingId);
+
+    await ask(world, settlePoints, { as: "leftOut", pointIds: [open?.id], trainingId });
+
+    await prisma.step.updateMany({
+      data: { content: { text: "Ask your lead.", title: "Wait" } },
+      where: { lessonId: first },
+    });
+
+    await place();
+
+    const points = await world.db.teamsPoint.findMany({ where: { trainingId } });
+    const states = points.map(({ state }) => state);
+
+    expect(states.filter((state) => state === "leftOut")).toHaveLength(1);
+    // The two left of the three, and the nine that lesson taught.
+    expect(states.filter((state) => state === "open")).toHaveLength(11);
+  });
+
+  it("has the closest lesson written again for a missing rule, on the company's bill", async () => {
+    const { lessonIds, trainingId, world } = await writtenCourse();
+    const open = await listOpen(world, trainingId);
+    const pointIds = open.map(({ id }) => id);
+
+    await expect(ask(world, addPoints, { pointIds, trainingId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const owed = await prisma.followUp.findMany({
+      where: { key: { startsWith: "writeLessons" }, userId: world.people.writer.userId },
+    });
+
+    expect(owed).toMatchObject([
+      {
+        input: {
+          again: true,
+          lessons: expect.arrayContaining([
+            { holdId: expect.any(String), lessonId: expect.any(String) },
+          ]),
+        },
+      },
+    ]);
+
+    const placed = await listOpen(world, trainingId);
+
+    const theirs = new Set<string | null>(lessonIds);
+
+    expect(placed.every(({ lessonId }) => theirs.has(lessonId))).toBe(true);
+  });
+
+  it("starts one course for one press, however many times it's sent, and none for a forged document", async () => {
+    const world = await makeTeamsWorld();
+    const stranger = await makeTeamsWorld();
+    await startPaying(world);
+    const theirs = await addDocument(stranger.organizationId, { text: PAY, title: "Pay.pdf" });
+    const sent = { requestId: randomUUID(), title: "Close", words: "close the shop" };
+
+    const [first, second] = await Promise.all([
+      ask(world, startCourse, sent),
+      ask(world, startCourse, sent),
+    ]);
+
+    expect(first).toStrictEqual(second);
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId: world.organizationId } }),
+    ).resolves.toBe(1);
+
+    await expect(
+      ask(world, startCourse, { ...sent, documentIds: [theirs], requestId: randomUUID() }),
+    ).resolves.toStrictEqual({ reason: "documentGone", status: "refused" });
+  });
+});

@@ -54,6 +54,15 @@ describe("who can do what at a company", () => {
     );
   });
 
+  it("has a case about another team wherever whoever leads one gets in", () => {
+    const forgotten = TEAMS_CAPABILITIES.filter(({ name, reach }) => {
+      const test = TEAMS_CASES[name];
+      return reach === "people" && test?.can.includes("leo") && !test.elsewhere;
+    });
+
+    expect(forgotten.map(({ name }) => name)).toStrictEqual([]);
+  });
+
   describe.each(TEAMS_CAPABILITIES.map((capability) => ({ capability, name: capability.name })))(
     "$name",
     ({ capability, name }) => {

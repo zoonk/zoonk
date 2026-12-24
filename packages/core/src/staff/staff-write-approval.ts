@@ -20,6 +20,7 @@ export type StaffWrite = {
     | "removeBrandPage"
     | "mergeSkill"
     | "nameBrandPage"
+    | "openTeamsCompany"
     | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"
@@ -30,6 +31,7 @@ export type StaffWrite = {
     | "setAnalyticsDisabled"
     | "setMissingAudio"
     | "settleBrandClaim"
+    | "stopTeamsCard"
     | "unbanUser"
     | "undoBrandHandover"
     | "unsubscribeNewsletter";

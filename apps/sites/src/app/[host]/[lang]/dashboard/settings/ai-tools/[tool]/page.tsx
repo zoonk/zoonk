@@ -1,9 +1,9 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ToolGuide } from "@/components/dashboard/settings/tool-guide";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
   ANTIGRAVITY_INSTALL,

@@ -78,6 +78,9 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "asked":
       return MESSAGE_WRITERS.asked(message);
 
+    case "askedToPay":
+      return MESSAGE_WRITERS.askedToPay(message);
+
     case "bill":
       return MESSAGE_WRITERS.bill(message);
 
@@ -90,13 +93,17 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "invite":
       return MESSAGE_WRITERS.invite(message);
 
-    case "question":
-      return MESSAGE_WRITERS.question(message);
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
 
+    case "notice":
+      return MESSAGE_WRITERS.notice(message);
+
     case "nudge":
       return MESSAGE_WRITERS.nudge(message);
+
+    case "question":
+      return MESSAGE_WRITERS.question(message);
 
     default:
       return message satisfies never;

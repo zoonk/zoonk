@@ -50,6 +50,7 @@ import {
   countOpenReviewFlagsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
+  forgetOldPracticeStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
@@ -63,40 +64,19 @@ import {
   recalibrateItemDifficultiesStep,
   sweepHandoversStep,
   updateInstrumentCoursesStep,
+  writeTeamTopicsStep,
 } from "./steps/sweep-steps";
-
-type SweepCounts = {
-  abandonedAiCalls: number;
-  accessRecordsPurged: number;
-  courseReleaseUpdates: number;
-  sessionsPurged: number;
-  evaluationRunsPurged: number;
-  flaggedContentStarted: boolean;
-  followUpsStarted: number;
-  freshnessChecks: number;
-  guestsDeleted: number;
-  itemsRecalibrated: number;
-  lessonClips: number;
-  levelTestAudio: number;
-  levelTestBankChecks: number;
-  levelTestQuestionsRemoved: number;
-  memoryFactsPurged: number;
-  oauthRecordsPurged: number;
-  pictureChecks: number;
-  pictureRedraws: number;
-  speechClipChecks: number;
-  retiredStepsDeleted: number;
-  sentenceOrders: number;
-  silentAudio: number;
-  skillLevels: number;
-  spokenTakesCounted: number;
-  spokenTakesDeleted: number;
-  verificationsPurged: number;
-};
+import { type SweepCounts } from "./sweep-counts";
 
 export type DailySweepsResult =
   | { runId: string; status: "alreadyRan" }
   | (SweepCounts & { status: "swept" });
+
+/** Monday reads the last 30 days first, or the words it needs would be gone. */
+async function forgetPracticeAfterTopics(): Promise<number> {
+  await writeTeamTopicsStep();
+  return forgetOldPracticeStep();
+}
 
 async function checkFreshness(): Promise<number> {
   const targets = await listDueFreshnessTargetsStep();
@@ -297,6 +277,7 @@ async function sweep(): Promise<SweepCounts> {
     ),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
+    practice: forgetPracticeAfterTopics(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
     sentenceOrders: writeOwedSentenceOrders(),
@@ -328,6 +309,7 @@ async function sweep(): Promise<SweepCounts> {
     oauthRecordsPurged: access.oauthRecordsPurged,
     pictureChecks: countOf(swept.pictures),
     pictureRedraws: countOf(swept.pictureRedraws),
+    practiceWordsForgotten: countOf(swept.practice),
     retiredStepsDeleted: countOf(swept.retired),
     sentenceOrders: countOf(swept.sentenceOrders),
     sessionsPurged: access.sessionsPurged,

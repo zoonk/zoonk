@@ -1,0 +1,179 @@
+import "server-only";
+import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { findOnPage } from "@zoonk/ai/tasks/teams/quoted-words";
+import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { collectJsonStrings } from "@zoonk/utils/json";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "../../../library/generation/content-analytics";
+import { systemDb } from "../../access/system-db";
+import { listWaitingLessons } from "../../writing/waiting-lessons";
+import { findTeachableCourse } from "../find-teachable-course";
+import { type LessonText, readLessonTexts } from "./lesson-text";
+import { type PointCourse } from "./read-points";
+
+/** Rules one call reads against a whole course. */
+const RULES_IN_A_CALL = 25;
+
+type Point = Pick<TeamsPoint, "id" | "words">;
+
+/** What nobody at the company settled, in lots, to be read against the course as it is now. */
+export async function listPointsToPlace({
+  organizationId,
+  trainingId,
+}: PointCourse): Promise<Point[][]> {
+  const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, words: true },
+    // A page that stopped saying something leaves the point with no words: only a person says what to do then.
+    where: { settledById: null, trainingId, words: { not: "" } },
+  });
+
+  return Array.from({ length: Math.ceil(points.length / RULES_IN_A_CALL) }, (_, index) =>
+    points.slice(index * RULES_IN_A_CALL, (index + 1) * RULES_IN_A_CALL),
+  );
+}
+
+async function readPractice({ organizationId, trainingId }: PointCourse) {
+  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+    include: { situation: true },
+    where: { id: trainingId },
+  });
+
+  const situation = training?.situation;
+
+  return situation
+    ? { id: situation.id, text: collectJsonStrings(situation.page).join("\n") }
+    : null;
+}
+
+export type CourseText = {
+  language: string;
+  lessons: LessonText[];
+  practice: Awaited<ReturnType<typeof readPractice>>;
+};
+
+/**
+ * A course's own words, whole: every lesson's screens and the conversation people practice in it. A new version that
+ * waits for a yes is read in the place of its lesson, since it's what the yes is about.
+ */
+export async function readCourseText(course: PointCourse): Promise<CourseText> {
+  const { courseId, organizationId } = course;
+  const found = await findTeachableCourse(prisma, { courseId, organizationId });
+  const lessonIds = found?.lessons.map(({ id }) => id) ?? [];
+  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
+
+  const newer = new Map(
+    waiting.flatMap(({ id, isWritten, lessonId }) => (isWritten ? [[lessonId, id] as const] : [])),
+  );
+
+  const texts = await readLessonTexts(
+    prisma,
+    lessonIds.map((id) => newer.get(id) ?? id),
+  );
+
+  return {
+    language: found?.language ?? "en",
+    lessons: texts.map((lesson, index) => ({ ...lesson, id: lessonIds[index] ?? lesson.id })),
+    practice: await readPractice(course),
+  };
+}
+
+function toSaved(
+  placed: PlacedPoint,
+  { lessons, practice }: Pick<CourseText, "lessons" | "practice">,
+) {
+  if (placed.state === "practiced") {
+    return {
+      lessonId: null,
+      situationId: practice?.id ?? null,
+      state: "practiced",
+      why: null,
+    } as const;
+  }
+
+  const lessonId = placed.lesson === null ? null : (lessons[placed.lesson]?.id ?? null);
+
+  return placed.state === "taught"
+    ? ({ lessonId, situationId: null, state: "taught", why: placed.words } as const)
+    : ({ lessonId, situationId: null, state: "open", why: placed.why } as const);
+}
+
+/**
+ * Internal workflow bridge, one model call: reads some rules against the course and saves where each is taught, or
+ * that none does. Whatever somebody settled meanwhile stays as they said.
+ */
+export async function placePoints({
+  analytics,
+  course,
+  points,
+  workflowRunId,
+}: {
+  analytics?: ContentAnalytics;
+  course: PointCourse;
+  points: readonly Point[];
+  workflowRunId: string;
+}): Promise<void> {
+  const { organizationId } = course;
+  const text = await readCourseText(course);
+
+  const { data } = await placeDocumentPoints({
+    analytics: toContentAnalytics({
+      analytics,
+      scope: { ownerId: null, teamId: organizationId },
+      workflowRunId,
+    }),
+    language: text.language,
+    lessons: text.lessons,
+    practice: text.practice?.text,
+    rules: points.map(({ words }) => words),
+  });
+
+  const saved = points.flatMap(({ id, words }, index) => {
+    const placed = data.points[index];
+    return placed ? [{ data: toSaved(placed, text), id, words }] : [];
+  });
+
+  await prisma.$transaction(async (tx) => {
+    const db = systemDb(tx, organizationId);
+
+    await Promise.all(
+      saved.map(({ data: place, id, words }) =>
+        db.teamsPoint.updateMany({ data: place, where: { id, settledById: null, words } }),
+      ),
+    );
+  });
+}
+
+/**
+ * A lesson changed, so whatever it was seen to teach has to be there still: the words kept as the proof of it are
+ * looked for again, and a rule whose words went opens. A person's own word stays.
+ */
+export async function reopenUntaughtPoints(
+  tx: TransactionClient,
+  { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
+): Promise<void> {
+  const db = systemDb(tx, organizationId);
+
+  const taught = await db.teamsPoint.findMany({
+    where: { lessonId: { in: [...lessonIds] }, settledById: null, state: "taught" },
+  });
+
+  if (taught.length === 0) {
+    return;
+  }
+
+  const texts = await readLessonTexts(tx, lessonIds);
+  const byId = new Map(texts.map(({ id, text, title }) => [id, `${title}\n${text}`]));
+
+  const untaught = taught.filter(({ lessonId, why }) => {
+    const page = byId.get(lessonId ?? "") ?? "";
+    return findOnPage({ page, words: why ?? "" }) === null;
+  });
+
+  await db.teamsPoint.updateMany({
+    data: { state: "open", why: null },
+    where: { id: { in: untaught.map(({ id }) => id) } },
+  });
+}
