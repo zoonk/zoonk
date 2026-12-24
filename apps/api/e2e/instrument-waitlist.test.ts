@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 
 test.describe("Instrument waitlist API", () => {
@@ -11,7 +11,7 @@ test.describe("Instrument waitlist API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication", async () => {

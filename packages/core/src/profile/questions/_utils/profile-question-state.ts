@@ -3,7 +3,9 @@ import {
   type ProfileQuestion,
   type TransactionClient,
   type UserLearningProfile,
-  prisma,
+  asc,
+  db,
+  jsonAt,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
@@ -22,31 +24,35 @@ import {
 } from "../profile-question-rules";
 import { getProfileQuestionOptions } from "./profile-question-options";
 
-type Client = Pick<
-  TransactionClient,
-  "learnerCondition" | "learnerSaying" | "memoryFact" | "profileAnswer" | "userLearningProfile"
->;
-
 export async function loadProfileQuestionState({
   userId,
-  client = prisma,
+  client = db,
   profile,
 }: {
   userId: string;
-  client?: Client;
-  profile?: Promise<UserLearningProfile | null>;
+  client?: TransactionClient;
+  profile?: Promise<UserLearningProfile | null | undefined>;
 }) {
   const [answers, facts, conditions, learningProfile, supportSaying] = await Promise.all([
-    client.profileAnswer.findMany({ where: { userId } }),
-    client.memoryFact.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { sourceRef: { equals: "profile", path: ["kind"] }, status: "active", userId },
+    client.query.profileAnswers.findMany({ where: { userId } }),
+    client.query.memoryFacts.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: {
+        RAW: (row) => jsonAt(row.sourceRef, ["kind"]).eq("profile"),
+        status: "active",
+        userId,
+      },
     }),
-    client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
-    profile ?? client.userLearningProfile.findUnique({ where: { userId } }),
-    client.learnerSaying.findFirst({
-      select: { text: true },
-      where: { removedAt: null, source: "onboarding", sourceRef: "learningSupport", userId },
+    client.query.learnerConditions.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+    profile ?? client.query.userLearningProfiles.findFirst({ where: { userId } }),
+    client.query.learnerSayings.findFirst({
+      columns: { text: true },
+      where: {
+        removedAt: { isNull: true },
+        source: "onboarding",
+        sourceRef: "learningSupport",
+        userId,
+      },
     }),
   ]);
 
@@ -54,7 +60,7 @@ export async function loadProfileQuestionState({
     answers,
     conditions,
     facts,
-    profile: learningProfile,
+    profile: learningProfile ?? null,
     supportSaying: supportSaying?.text ?? null,
   };
 }

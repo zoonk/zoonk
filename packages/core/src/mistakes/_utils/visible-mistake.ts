@@ -1,14 +1,18 @@
 import "server-only";
+import { type Filter } from "@zoonk/db";
 
 export const visibleMistakeWhere = {
   OR: [
-    { attemptId: null },
-    { attempt: { mockExamId: null } },
-    { attempt: { mockExam: { status: "finished" as const } } },
+    { attemptId: { isNull: true } },
+    { attempt: { mockExamId: { isNull: true } } },
+    { attempt: { mockExam: { status: "finished" } } },
   ],
-};
+} satisfies Filter<"mistakes">;
 
-export const openVisibleMistakeWhere = { ...visibleMistakeWhere, status: "open" as const };
+export const openVisibleMistakeWhere = {
+  ...visibleMistakeWhere,
+  status: "open",
+} satisfies Filter<"mistakes">;
 
 /**
  * A learner's mistakes, or one goal's owner's. A company's goal and its site ask only what was
@@ -26,5 +30,5 @@ export function mistakesOf({
       AND: [{ OR: [{ item: { organizationId } }, { step: { lesson: { organizationId } } }] }],
     }),
     userId,
-  };
+  } satisfies Filter<"mistakes">;
 }

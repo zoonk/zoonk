@@ -1,4 +1,11 @@
-import { type LearnerSkill, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type LearnerSkill,
+  type TransactionClient,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { reviewSkillMemory } from "../fsrs-scheduler";
@@ -20,7 +27,7 @@ type SkillAnswer = {
 /** Maps merged skills to their survivor and unmerged skills to themselves. */
 export async function loadSkillSurvivors(
   skillIds: readonly string[],
-  transaction: TransactionClient = prisma,
+  transaction: TransactionClient = db,
 ): Promise<(skillId: string) => string> {
   const survivors = await loadSkillSurvivorMap(skillIds, transaction);
   return (skillId) => survivors.get(skillId) ?? skillId;
@@ -28,15 +35,15 @@ export async function loadSkillSurvivors(
 
 export async function loadSkillSurvivorMap(
   skillIds: readonly string[],
-  transaction: TransactionClient = prisma,
+  transaction: TransactionClient = db,
 ): Promise<Map<string, string>> {
   if (skillIds.length === 0) {
     return new Map();
   }
 
-  const merged = await transaction.skill.findMany({
-    select: { id: true, mergedIntoId: true },
-    where: { id: { in: [...skillIds] }, mergedIntoId: { not: null } },
+  const merged = await transaction.query.skills.findMany({
+    columns: { id: true, mergedIntoId: true },
+    where: { id: { in: [...skillIds] }, mergedIntoId: { isNotNull: true } },
   });
 
   return new Map(merged.map((skill) => [skill.id, skill.mergedIntoId ?? skill.id]));
@@ -51,8 +58,8 @@ async function getOrCreateLearnerSkill({
   transaction: TransactionClient;
   userId: string;
 }) {
-  await transaction.learnerSkill.createMany({ data: [{ skillId, userId }], skipDuplicates: true });
-  return transaction.learnerSkill.findUniqueOrThrow({ where: { userSkill: { skillId, userId } } });
+  await transaction.insert(tables.learnerSkills).values({ skillId, userId }).onConflictDoNothing();
+  return transaction.query.learnerSkills.findFirst({ where: { skillId, userId } }).then(foundRow);
 }
 
 async function applyWithRetries({
@@ -71,10 +78,12 @@ async function applyWithRetries({
     timeZone: input.timeZone,
   });
 
-  const { count } = await transaction.learnerSkill.updateMany({
-    data: next,
-    where: { id: current.id, reps: current.reps },
-  });
+  const { rowCount } = await transaction
+    .update(tables.learnerSkills)
+    .set(next)
+    .where(matching.learnerSkills({ id: current.id, reps: current.reps }));
+
+  const count = rowCount ?? 0;
 
   if (count === 1) {
     return { after: { ...current, ...next }, before: current };
@@ -90,7 +99,7 @@ async function applyWithRetries({
 /** Applies concurrent answers without overwriting memory; returns the before/after pair for this answer only. */
 export function applyAnswerToLearnerSkill(
   input: SkillAnswer,
-  transaction: TransactionClient = prisma,
+  transaction: TransactionClient = db,
 ): Promise<SkillReview> {
   return applyWithRetries({ ...input, retriesLeft: MAX_CONCURRENT_RETRIES, transaction });
 }

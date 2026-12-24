@@ -1,4 +1,4 @@
-import { type LibraryVisibility, type Sql, sql } from "@zoonk/db";
+import { type LibraryVisibility, type SQL, sql } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../../_utils/content-organization";
 
 export function isInRequestScope({
@@ -27,8 +27,8 @@ export function toSharedRowsSql({
   row,
 }: {
   contentOwner: ContentOwner;
-  row: Sql;
-}): Sql {
+  row: SQL;
+}): SQL {
   return contentOwner.teamOnly
     ? sql`(${row}.visibility = 'public' OR ${row}.owner_id IS NULL)`
     : sql`${row}.visibility = 'public'`;

@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, count, db, matching, sql, tables } from "@zoonk/db";
 import "server-only";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
@@ -22,23 +22,23 @@ async function loadBankDifficulty({
   examBlueprintId: string | null;
   skillIds: string[];
 }): Promise<Map<string, { count: number; sum: number }>> {
-  const rows = await prisma.item.groupBy({
-    _avg: { difficulty: true },
-    _count: { difficulty: true },
-    by: ["skillId"],
-    where: {
-      difficulty: { not: null },
-      skillId: { in: skillIds },
-      ...getItemAudienceFilter({ bank, examBlueprintId }),
-    },
-  });
+  const rows = await db
+    .select({
+      count: count(),
+      skillId: tables.items.skillId,
+      sum: sql<number>`sum(${tables.items.difficulty})::float8`,
+    })
+    .from(tables.items)
+    .where(
+      matching.items({
+        difficulty: { isNotNull: true },
+        skillId: { in: [...skillIds] },
+        ...getItemAudienceFilter({ bank, examBlueprintId }),
+      }),
+    )
+    .groupBy(tables.items.skillId);
 
-  return new Map(
-    rows.map((row) => [
-      row.skillId,
-      { count: row._count.difficulty, sum: (row._avg.difficulty ?? 0) * row._count.difficulty },
-    ]),
-  );
+  return new Map(rows.map(({ skillId, ...difficulty }) => [skillId, difficulty]));
 }
 
 function getGraphDifficulty({ last, round }: { last: number; round: number | null }) {

@@ -1,6 +1,6 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
+import { libraryIds } from "../../../db/src/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
 import { readGoalConnections } from "../plans/goal-connections";
@@ -18,10 +18,12 @@ describe("a persona's copy in a named scenario state", () => {
       state: "lesson-writing",
     });
 
-    const item = await prisma.planItem.findFirstOrThrow({
-      include: { lesson: true },
-      where: { lesson: { ownerId: userId }, plan: { goalId } },
-    });
+    const item = foundRow(
+      await db.query.planItems.findFirst({
+        where: { lesson: { ownerId: userId }, plan: { goalId } },
+        with: { lesson: true },
+      }),
+    );
 
     expect(opening).toStrictEqual({ id: item.lessonId, kind: "lesson-writing" });
 
@@ -34,25 +36,40 @@ describe("a persona's copy in a named scenario state", () => {
     await finishSeededLessonWriting(item.lessonId ?? "");
 
     const [written, source] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({
-        include: { _count: { select: { steps: true } } },
-        where: { id: item.lessonId ?? "" },
-      }),
-      prisma.lesson.findFirstOrThrow({
-        include: { _count: { select: { steps: { where: { retiredAt: null, staged: false } } } } },
-        where: { normalizedTitle: item.lesson?.normalizedTitle, ownerId: null },
-      }),
+      db.query.lessons
+        .findFirst({
+          where: { id: item.lessonId ?? "" },
+          with: { steps: { columns: { id: true } } },
+        })
+        .then(foundRow),
+      db.query.lessons
+        .findFirst({
+          where: {
+            normalizedTitle: foundRow(item.lesson).normalizedTitle,
+            ownerId: { isNull: true },
+          },
+          with: {
+            steps: { columns: { id: true }, where: { retiredAt: { isNull: true }, staged: false } },
+          },
+        })
+        .then(foundRow),
     ]);
 
     expect(written).toMatchObject({ contentRunId: null, contentStatus: "completed" });
-    expect(written._count.steps).toBe(source._count.steps);
-    expect(written._count.steps).toBeGreaterThan(0);
+    expect(written.steps).toHaveLength(source.steps.length);
+    expect(written.steps.length).toBeGreaterThan(0);
   });
 
   it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
     const examBlueprintId = libraryIds.blueprint("enem", "pt");
-    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
-    const before = await prisma.item.count({ where: drawable });
+
+    const drawable = {
+      examBlueprintId,
+      mockOnly: true,
+      retiredAt: { isNull: true },
+    } satisfies Filter<"items">;
+
+    const before = await db.$count(tables.items, matching.items(drawable));
 
     const { opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
@@ -76,7 +93,7 @@ describe("a persona's copy in a named scenario state", () => {
 
     expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
-    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
+    await expect(db.$count(tables.items, matching.items(drawable))).resolves.toBe(before);
   });
 
   it.each(["reveal", "placement"] as const)(
@@ -96,9 +113,9 @@ describe("a persona's copy in a named scenario state", () => {
       expect(next).toMatchObject({ review: null, stage: { lessonsDone: 0, number: 1 } });
       expect(next.block.stops.every((stop) => stop.status === "todo")).toBe(true);
 
-      await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
-        { planRevealedAt: null },
-      );
+      await expect(
+        db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+      ).resolves.toMatchObject({ planRevealedAt: null });
     },
   );
 
@@ -112,10 +129,9 @@ describe("a persona's copy in a named scenario state", () => {
 
     mockSession(userId);
 
-    const goal = await prisma.goal.findUniqueOrThrow({
-      include: { plan: true },
-      where: { id: goalId },
-    });
+    const goal = foundRow(
+      await db.query.goals.findFirst({ where: { id: goalId }, with: { plan: true } }),
+    );
 
     expect(goal).toMatchObject({
       details: expect.objectContaining({ breadth: "bounded" }),
@@ -154,8 +170,14 @@ describe("a persona's copy on a path in a named scenario state", () => {
 
   it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
     const examBlueprintId = libraryIds.blueprint("enem", "pt");
-    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
-    const before = await prisma.item.count({ where: drawable });
+
+    const drawable = {
+      examBlueprintId,
+      mockOnly: true,
+      retiredAt: { isNull: true },
+    } satisfies Filter<"items">;
+
+    const before = await db.$count(tables.items, matching.items(drawable));
 
     const { goalId, opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
@@ -180,6 +202,6 @@ describe("a persona's copy on a path in a named scenario state", () => {
       { blockId: opening?.id, kind: "mock", status: "active" },
     ]);
 
-    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
+    await expect(db.$count(tables.items, matching.items(drawable))).resolves.toBe(before);
   });
 });

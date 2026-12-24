@@ -9,7 +9,7 @@ import {
   sharedMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -48,8 +48,9 @@ const requestedSchema = savedSchema.extend({
 function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
   const key = normalizeString(title);
 
-  return prisma.mindMap.create({
-    data: {
+  return db
+    .insert(tables.mindMaps)
+    .values({
       generatedAt: new Date(),
       identityKey: ownerId ? `${ownerId}:${key}` : key,
       imageCheckedAt: new Date(),
@@ -66,26 +67,30 @@ function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
       thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
       title,
       visibility: ownerId ? "private" : "public",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** A private map the learner made from their own material, as their list holds it. */
 async function privateMap(userId: string) {
   const map = await drawnMap({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
 
-  const row = await prisma.learnerMindMap.create({
-    data: {
-      clientKey: randomUUID(),
-      inputHash: randomUUID(),
-      language: "en",
-      mindMapId: map.id,
-      status: "linked",
-      title: map.title,
-      userId,
-      words: "Map my biology notes",
-    },
-  });
+  const row = foundRow(
+    await db
+      .insert(tables.learnerMindMaps)
+      .values({
+        clientKey: randomUUID(),
+        inputHash: randomUUID(),
+        language: "en",
+        mindMapId: map.id,
+        status: "linked",
+        title: map.title,
+        userId,
+        words: "Map my biology notes",
+      })
+      .returning(),
+  );
 
   return { map, row };
 }
@@ -98,7 +103,7 @@ test.describe("Standalone mind maps API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {
@@ -138,7 +143,7 @@ test.describe("Standalone mind maps API", () => {
     const [listResponse, openResponse, usage] = await Promise.all([
       learner.api.get("/v1/mind-maps"),
       learner.api.get(`/v1/mind-maps/${made.mindMap.id}`),
-      prisma.usageRecord.count({ where: { userId: learner.userId } }),
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, learner.userId)),
     ]);
 
     const listed = await readBody({ response: listResponse, schema: ownMindMapsSchema });
@@ -155,7 +160,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect([deleted.status(), afterDelete.status()]).toStrictEqual([NO_CONTENT, NOT_FOUND]);
 
-    await expect(prisma.mindMap.count({ where: { id: map.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.mindMaps, eq(tables.mindMaps.id, map.id))).resolves.toBe(1);
 
     await learner.api.dispose();
   });
@@ -183,7 +188,9 @@ test.describe("Standalone mind maps API", () => {
       },
     });
 
-    await expect(prisma.learnerMindMap.count({ where: { userId: guest.userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerMindMaps, eq(tables.learnerMindMaps.userId, guest.userId)),
+    ).resolves.toBe(0);
 
     await guest.guestApi.dispose();
   });

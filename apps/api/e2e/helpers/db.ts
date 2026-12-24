@@ -1,10 +1,10 @@
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, tables } from "@zoonk/db";
 
 export async function cleanupVerifications(email: string): Promise<void> {
   const identifier = `sign-in-otp-${email}`;
-  await prisma.verification.deleteMany({ where: { identifier } });
+  await db.delete(tables.verifications).where(eq(tables.verifications.identifier, identifier));
 }
 
 export async function disconnectDb(): Promise<void> {
-  await prisma.$disconnect();
+  await closeDatabase();
 }

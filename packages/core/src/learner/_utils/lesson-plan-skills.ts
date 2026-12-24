@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { loadSkillSurvivors } from "./update-learner-skill";
 
 export async function loadLessonPlanSkillIds({
@@ -13,15 +13,16 @@ export async function loadLessonPlanSkillIds({
     return new Map();
   }
 
-  const items = await prisma.planItem.findMany({
-    distinct: ["lessonId", "skillId"],
-    select: { lessonId: true, skillId: true },
-    where: {
-      lessonId: { in: [...lessonIds] },
-      plan: { goal: { kind: { not: "explain" }, userId } },
-      skillId: { not: null },
-    },
-  });
+  const items = await db
+    .selectDistinct({ lessonId: tables.planItems.lessonId, skillId: tables.planItems.skillId })
+    .from(tables.planItems)
+    .where(
+      matching.planItems({
+        lessonId: { in: [...lessonIds] },
+        plan: { goal: { kind: { ne: "explain" }, userId } },
+        skillId: { isNotNull: true },
+      }),
+    );
 
   const survivorOf = await loadSkillSurvivors(items.flatMap((item) => item.skillId ?? []));
 

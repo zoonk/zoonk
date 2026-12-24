@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 
@@ -14,7 +14,7 @@ export function readGoalDetails(goal: Pick<Goal, "details"> | null): Record<stri
  */
 export async function findLearnerLanguageGoal({
   activeGoal,
-  db = prisma,
+  db: client = db,
   goalId,
   organizationId,
   targetLanguage,
@@ -37,12 +37,17 @@ export async function findLearnerLanguageGoal({
   }
 
   const [goals, activeGoalId] = await Promise.all([
-    db.goal.findMany({
+    client.query.goals.findMany({
       orderBy: { updatedAt: "desc" },
-      where: { kind: "language", organizationId, targetLanguage, userId },
+      where: {
+        kind: "language",
+        ...(organizationId && { organizationId }),
+        targetLanguage,
+        userId,
+      },
     }),
     activeGoal === undefined
-      ? findActiveGoalId(userId, undefined, db, organizationId)
+      ? findActiveGoalId(userId, undefined, client, organizationId)
       : (activeGoal?.id ?? null),
   ]);
 

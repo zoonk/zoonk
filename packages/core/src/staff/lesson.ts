@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { type z } from "zod";
 import { parseStoredLessonSpec } from "../library/lessons/_utils/stored-lesson-spec";
 import { readSavedLessonMap } from "../library/lessons/lesson-map";
@@ -10,63 +11,68 @@ import { staffRead, staffTransaction } from "./read";
 async function readLesson(lessonId: string) {
   const lesson = await staffTransaction(
     (db) =>
-      db.lesson.findUnique({
-        select: {
-          id: true,
-          language: true,
-          sentences: {
-            orderBy: [{ position: "asc" }, { sentenceId: "asc" }],
-            select: {
-              distractors: true,
-              explanation: true,
-              otherSentenceOrders: true,
-              otherTranslationOrders: true,
-              position: true,
-              sentence: {
-                select: { audioUrl: true, id: true, romanization: true, sentence: true },
+      db.query.lessons
+        .findFirst({
+          columns: {
+            id: true,
+            language: true,
+            spec: true,
+            summary: true,
+            targetLanguage: true,
+            title: true,
+          },
+          where: { id: lessonId },
+          with: {
+            sentences: {
+              columns: {
+                distractors: true,
+                explanation: true,
+                otherSentenceOrders: true,
+                otherTranslationOrders: true,
+                position: true,
+                translation: true,
+                translationDistractors: true,
               },
-              translation: true,
-              translationDistractors: true,
+              orderBy: (row) => [asc(row.position), asc(row.sentenceId)],
+              with: {
+                sentence: {
+                  columns: { audioUrl: true, id: true, romanization: true, sentence: true },
+                },
+              },
+            },
+            steps: {
+              columns: {
+                content: true,
+                id: true,
+                kind: true,
+                marks: true,
+                mediaAssetId: true,
+                position: true,
+                sentenceId: true,
+                skillId: true,
+                sourceId: true,
+                sourcePage: true,
+                version: true,
+                wordId: true,
+              },
+              orderBy: { position: "asc" },
+              where: CURRENT_STEPS,
+              with: {
+                sentence: { columns: { sentence: true } },
+                word: { columns: { word: true } },
+              },
+            },
+            words: {
+              columns: { distractors: true, note: true, position: true, translation: true },
+              orderBy: (row) => [asc(row.position), asc(row.wordId)],
+              with: {
+                word: { columns: { audioUrl: true, id: true, romanization: true, word: true } },
+              },
             },
           },
-          spec: true,
-          steps: {
-            orderBy: { position: "asc" },
-            select: {
-              content: true,
-              id: true,
-              kind: true,
-              marks: true,
-              mediaAssetId: true,
-              position: true,
-              sentence: { select: { sentence: true } },
-              sentenceId: true,
-              skillId: true,
-              sourceId: true,
-              sourcePage: true,
-              version: true,
-              word: { select: { word: true } },
-              wordId: true,
-            },
-            where: CURRENT_STEPS,
-          },
-          summary: true,
-          targetLanguage: true,
-          title: true,
-          words: {
-            orderBy: [{ position: "asc" }, { wordId: "asc" }],
-            select: {
-              distractors: true,
-              note: true,
-              position: true,
-              translation: true,
-              word: { select: { audioUrl: true, id: true, romanization: true, word: true } },
-            },
-          },
-        },
-        where: { id: lessonId },
-      }),
-    { isolationLevel: "RepeatableRead" },
+        })
+        .then((row) => row ?? null),
+    { isolationLevel: "repeatable read" },
   );
 
   if (!lesson) {

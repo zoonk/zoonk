@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
@@ -51,9 +51,9 @@ test.describe("Profile Setup Flow", () => {
     const loadScripts = await holdScripts(page);
     await page.reload({ waitUntil: "domcontentloaded" });
 
-    await prisma.user.create({
-      data: { email: `other-${email}`, emailVerified: true, name: "Other", username: prefix },
-    });
+    await db
+      .insert(tables.users)
+      .values({ email: `other-${email}`, emailVerified: true, name: "Other", username: prefix });
 
     const handoff = page.waitForRequest((req) => {
       const url = req.url();
@@ -69,7 +69,7 @@ test.describe("Profile Setup Flow", () => {
     await loadScripts();
     await handoff;
 
-    const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
 
     expect(saved.name).toBe("Early Learner");
     expect(saved.username).toMatch(new RegExp(`^${prefix}_\\d+$`, "u"));
@@ -85,20 +85,20 @@ test.describe("Profile Setup Flow", () => {
     const callback = `/auth/callback?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
     const unnamed = { name: "Named Learner", username: null };
 
-    await prisma.user.create({ data: { email, emailVerified: true, name: "Named Learner" } });
+    await db.insert(tables.users).values({ email, emailVerified: true, name: "Named Learner" });
 
     await signInToSetup({ email, page });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject(
-      unnamed,
-    );
+    await expect(
+      db.query.users.findFirst({ where: { email } }).then(foundRow),
+    ).resolves.toMatchObject(unnamed);
 
     await page.goto(callback);
     await page.waitForURL(/\/auth\/en\/setup/u);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject(
-      unnamed,
-    );
+    await expect(
+      db.query.users.findFirst({ where: { email } }).then(foundRow),
+    ).resolves.toMatchObject(unnamed);
 
     const name = page.getByRole("textbox", { exact: true, name: "Name" });
     const submit = page.getByRole("button", { name: /^continue$/iu });
@@ -118,7 +118,7 @@ test.describe("Profile Setup Flow", () => {
     await submit.click();
     await handoff;
 
-    const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
 
     expect(saved).toMatchObject({ name: "Named Learner", username: prefix });
 
@@ -129,7 +129,9 @@ test.describe("Profile Setup Flow", () => {
     expect(`${location.origin}${location.pathname}`).toBe(REDIRECT_URL);
     expect(location.searchParams.get("token")).toBeTruthy();
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toStrictEqual(saved);
+    await expect(
+      db.query.users.findFirst({ where: { email } }).then(foundRow),
+    ).resolves.toStrictEqual(saved);
 
     await cleanupVerifications(email);
   });

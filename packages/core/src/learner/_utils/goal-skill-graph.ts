@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
@@ -91,7 +91,7 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
   const graph = parsePlanGraph(plan.graph);
 
   const [titles, edges, bands] = await readDatabaseFacts(
-    from === "shared" ? prisma : from,
+    from === "shared" ? db : from,
     () => loadAreaTitles({ entries, from, graph, items: plan.items }),
     () => readSkillEdges(skillIds, from),
     () => readSkillLevels(skillIds, from),
@@ -173,7 +173,7 @@ export function loadGoalPlan(
   return loadPlan({ goalId, sharedLibrary, source, tx, withLeftOut: false });
 }
 
-async function loadTextTestPlan({ goalId, withLeftOut, tx = prisma }: PlanRead): Promise<GoalPlan> {
+async function loadTextTestPlan({ goalId, withLeftOut, tx = db }: PlanRead): Promise<GoalPlan> {
   const [plan, listening] = await readDatabaseFacts(
     tx,
     () => loadPlan({ goalId, tx, withLeftOut }),
@@ -184,10 +184,7 @@ async function loadTextTestPlan({ goalId, withLeftOut, tx = prisma }: PlanRead):
 }
 
 /** Includes left-out graph skills for placement, but excludes listening-only skills that text questions cannot test. */
-export function loadPlacementPlan(
-  goalId: string,
-  tx: TransactionClient = prisma,
-): Promise<GoalPlan> {
+export function loadPlacementPlan(goalId: string, tx: TransactionClient = db): Promise<GoalPlan> {
   return loadTextTestPlan({ goalId, tx, withLeftOut: true });
 }
 
@@ -202,7 +199,7 @@ export function loadCoursePlacementPlan(
 /** Preserves plan order. */
 export async function loadGoalSkillIds(
   goalId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<string[]> {
   const plan = await loadGoalPlan(goalId, undefined, { tx });
   return plan.skills.map((skill) => skill.id);

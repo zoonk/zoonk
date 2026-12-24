@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type Resolution, refuse } from "../_utils/resolved-change";
@@ -128,8 +128,13 @@ function writeClip(
   { data, id, model }: { data: Record<string, Date | string | null>; id: string; model: string },
 ) {
   return model === "Word"
-    ? tx.word.update({ data, where: { id } })
-    : tx.sentence.update({ data, where: { id } });
+    ? tx.update(tables.words).set(data).where(eq(tables.words.id, id)).returning().then(foundRow)
+    : tx
+        .update(tables.sentences)
+        .set(data)
+        .where(eq(tables.sentences.id, id))
+        .returning()
+        .then(foundRow);
 }
 
 async function applyRevoice(

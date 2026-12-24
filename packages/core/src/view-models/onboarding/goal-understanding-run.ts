@@ -1,7 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -13,9 +13,10 @@ import {
 } from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isUnsafePrompt } from "../../library/identity/unsafe-prompt";
+import { completeDraft } from "./_utils/complete-draft";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
-import { completeDraft, parseStoredUnderstanding } from "./_utils/onboarding-draft";
+import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
 import {
   findCachedUnderstanding,
   readingKey,
@@ -67,8 +68,8 @@ const SERVICE_TIER = chooseServiceTier({ wait: "learner" });
 export async function loadUnderstandingDraft(
   draftId: string,
 ): Promise<UnderstandingRunDraft | null> {
-  const draft = await prisma.onboardingDraft.findUnique({
-    select: {
+  const draft = await db.query.onboardingDrafts.findFirst({
+    columns: {
       clarifications: true,
       id: true,
       language: true,
@@ -83,7 +84,7 @@ export async function loadUnderstandingDraft(
     where: { id: draftId },
   });
 
-  return draft && { ...draft, clarifications: readClarifications(draft.clarifications) };
+  return draft ? { ...draft, clarifications: readClarifications(draft.clarifications) } : null;
 }
 
 /** Retain the run identity so refreshes follow it without starting another. */
@@ -94,21 +95,26 @@ export async function recordUnderstandingRun({
   draftId: string;
   runId: string;
 }): Promise<void> {
-  const draft = await prisma.onboardingDraft.findUnique({ where: { id: draftId } });
+  const draft = await db.query.onboardingDrafts.findFirst({ where: { id: draftId } });
 
   if (!draft) {
     return;
   }
 
   const recorded = await writeLearnerChange({ userId: draft.userId }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { runId },
-      where: {
-        OR: [{ runId: null }, { runId: { not: runId } }],
-        id: draftId,
-        userId: draft.userId,
-      },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.onboardingDrafts)
+          .set({ runId })
+          .where(
+            matching.onboardingDrafts({
+              OR: [{ runId: { isNull: true } }, { runId: { ne: runId } }],
+              id: draftId,
+              userId: draft.userId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count === 0 ? unchanged(false) : true;
   });
@@ -199,10 +205,12 @@ export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolea
 
 /** The draft as it's saved: a guest who makes an account while it's read takes it along, and the guest is gone. */
 async function withCurrentLearner(draft: UnderstandingRunDraft): Promise<UnderstandingRunDraft> {
-  const { userId } = await prisma.onboardingDraft.findUniqueOrThrow({
-    select: { userId: true },
-    where: { id: draft.id },
-  });
+  const { userId } = foundRow(
+    await db.query.onboardingDrafts.findFirst({
+      columns: { userId: true },
+      where: { id: draft.id },
+    }),
+  );
 
   return { ...draft, userId };
 }
@@ -269,17 +277,26 @@ export async function completeUnderstandingDraft({
 }
 
 export async function failUnderstandingDraft(draftId: string): Promise<void> {
-  const draft = await prisma.onboardingDraft.findUnique({ where: { id: draftId } });
+  const draft = await db.query.onboardingDrafts.findFirst({ where: { id: draftId } });
 
   if (!draft) {
     return;
   }
 
   const failed = await writeLearnerChange({ userId: draft.userId }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { status: "failed" },
-      where: { id: draftId, status: "understanding", userId: draft.userId },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.onboardingDrafts)
+          .set({ status: "failed" })
+          .where(
+            matching.onboardingDrafts({
+              id: draftId,
+              status: "understanding",
+              userId: draft.userId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count === 0 ? unchanged(false) : true;
   });

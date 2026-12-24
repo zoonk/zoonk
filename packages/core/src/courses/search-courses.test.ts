@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
@@ -174,18 +174,20 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `paginationtest${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 5 }, (_, i) => ({
-        description: `Pagination test course ${i}`,
-        imageUrl: "https://example.com/image.jpg",
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `${searchTerm} course ${i}`,
-        organizationId: brandOrg.id,
-        slug: `pagination-test-${uniqueId}-${i}`,
-        title: `${searchTerm} Course ${i}`,
-      })),
-    });
+    await db
+      .insert(tables.courses)
+      .values(
+        Array.from({ length: 5 }, (_, i) => ({
+          description: `Pagination test course ${i}`,
+          imageUrl: "https://example.com/image.jpg",
+          isPublished: true,
+          language: "en",
+          normalizedTitle: `${searchTerm} course ${i}`,
+          organizationId: brandOrg.id,
+          slug: `pagination-test-${uniqueId}-${i}`,
+          title: `${searchTerm} Course ${i}`,
+        })),
+      );
 
     const firstPage = await searchCourses({ language: "en", limit: 2, query: searchTerm });
 
@@ -221,17 +223,19 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `largeoffset${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 140 }, (_, index) => ({
-        description: `Large offset course ${index}`,
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `${searchTerm} course ${index}`,
-        organizationId: brandOrg.id,
-        slug: `large-offset-${uniqueId}-${index}`,
-        title: `${searchTerm} Course ${index}`,
-      })),
-    });
+    await db
+      .insert(tables.courses)
+      .values(
+        Array.from({ length: 140 }, (_, index) => ({
+          description: `Large offset course ${index}`,
+          isPublished: true,
+          language: "en",
+          normalizedTitle: `${searchTerm} course ${index}`,
+          organizationId: brandOrg.id,
+          slug: `large-offset-${uniqueId}-${index}`,
+          title: `${searchTerm} Course ${index}`,
+        })),
+      );
 
     const pageAt100 = await searchCourses({
       language: "en",

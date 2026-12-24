@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow, inArray, tables } from "@zoonk/db";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
@@ -28,23 +28,35 @@ async function changedPage() {
       unnoticedChangedAt: new Date(),
       unnoticedChanges: "- Refunds take 30 days.\n+ Refunds take 20 days.",
     }),
-    prisma.brandDocument.create({
-      data: { organizationId, origin: "site", state: "ready", title: "Help" },
-    }),
+    db
+      .insert(tables.brandDocuments)
+      .values({ organizationId, origin: "site", state: "ready", title: "Help" })
+      .returning()
+      .then(foundRow),
   ]);
 
-  const steps = await prisma.step.findMany({
-    distinct: ["lessonId"],
-    where: { lessonId: { in: lessons.map(({ lesson }) => lesson.id) } },
-  });
+  const steps = await db
+    .selectDistinctOn([tables.steps.lessonId])
+    .from(tables.steps)
+    .where(
+      inArray(
+        tables.steps.lessonId,
+        lessons.map(({ lesson }) => lesson.id),
+      ),
+    )
+    .orderBy(asc(tables.steps.lessonId), asc(tables.steps.id));
 
-  await prisma.brandDocumentSource.create({
-    data: { documentId: document.id, sourceId: source.id },
-  });
+  await db
+    .insert(tables.brandDocumentSources)
+    .values({ documentId: document.id, sourceId: source.id });
 
-  await prisma.stepSource.createMany({
-    data: steps.map((step) => ({ contentHash: "older", sourceId: source.id, stepId: step.id })),
-  });
+  if (steps.length > 0) {
+    await db
+      .insert(tables.stepSources)
+      .values(
+        steps.map((step) => ({ contentHash: "older", sourceId: source.id, stepId: step.id })),
+      );
+  }
 
   return { documentId: document.id, sourceId: source.id };
 }
@@ -74,7 +86,7 @@ describe("a changed page many lessons were written from", () => {
     expect(load.most).toBeLessThanOrEqual(5);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId } }),
+      db.query.sources.findFirst({ where: { id: sourceId } }).then(foundRow),
     ).resolves.toMatchObject({ unnoticedChangedAt: null });
   });
 });

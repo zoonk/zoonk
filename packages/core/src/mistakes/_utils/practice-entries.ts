@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, asc, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type MistakePracticeFinishInput } from "../contract";
 import { listReadyMistakes } from "../mistake-availability";
@@ -29,13 +29,13 @@ export async function loadPracticeEntries({
     return [];
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const mistakes = await db.query.mistakes.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       ...openVisibleMistakeWhere,
-      ...(mistakeIds && { id: { in: mistakeIds } }),
+      ...(mistakeIds && { id: { in: [...mistakeIds] } }),
       ...(mockId ? await mockMistakeWhere({ mockId, userId }) : mistakesOf(owner)),
-      ...(skillIds && { skillId: { in: skillIds } }),
+      ...(skillIds && { skillId: { in: [...skillIds] } }),
     },
   });
 

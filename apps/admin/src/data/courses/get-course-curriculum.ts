@@ -1,8 +1,8 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { asc, count, db, inArray, tables } from "@zoonk/db";
 
-/** A relation `_count` would count every chapter's and lesson's places, not only these. */
+/** A relation `totals` would count every chapter's and lesson's places, not only these. */
 async function countPlaces({
   chapterIds,
   lessonIds,
@@ -11,21 +11,21 @@ async function countPlaces({
   lessonIds: string[];
 }) {
   const [chapterPlaces, lessonPlaces] = await Promise.all([
-    prisma.courseChapter.groupBy({
-      _count: { courseId: true },
-      by: ["chapterId"],
-      where: { chapterId: { in: chapterIds } },
-    }),
-    prisma.chapterLesson.groupBy({
-      _count: { chapterId: true },
-      by: ["lessonId"],
-      where: { lessonId: { in: lessonIds } },
-    }),
+    db
+      .select({ chapterId: tables.courseChapters.chapterId, courses: count() })
+      .from(tables.courseChapters)
+      .where(inArray(tables.courseChapters.chapterId, chapterIds))
+      .groupBy(tables.courseChapters.chapterId),
+    db
+      .select({ chapters: count(), lessonId: tables.chapterLessons.lessonId })
+      .from(tables.chapterLessons)
+      .where(inArray(tables.chapterLessons.lessonId, lessonIds))
+      .groupBy(tables.chapterLessons.lessonId),
   ]);
 
   return {
-    chaptersByLesson: new Map(lessonPlaces.map((row) => [row.lessonId, row._count.chapterId])),
-    coursesByChapter: new Map(chapterPlaces.map((row) => [row.chapterId, row._count.courseId])),
+    chaptersByLesson: new Map(lessonPlaces.map((row) => [row.lessonId, row.chapters])),
+    coursesByChapter: new Map(chapterPlaces.map((row) => [row.chapterId, row.courses])),
   };
 }
 
@@ -33,29 +33,26 @@ export async function getCourseCurriculum(courseId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const placements = await prisma.courseChapter.findMany({
-    include: {
+  const placements = await db.query.courseChapters.findMany({
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { courseId },
+    with: {
       chapter: {
-        select: {
-          homeCourse: { select: { id: true, title: true } },
-          id: true,
+        columns: { id: true, outlineStatus: true, title: true, visibility: true },
+        with: {
+          homeCourse: { columns: { id: true, title: true } },
           lessons: {
+            columns: { position: true },
             orderBy: { position: "asc" },
-            select: {
+            with: {
               lesson: {
-                select: { contentStatus: true, homeChapterId: true, id: true, title: true },
+                columns: { contentStatus: true, homeChapterId: true, id: true, title: true },
               },
-              position: true,
             },
           },
-          outlineStatus: true,
-          title: true,
-          visibility: true,
         },
       },
     },
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    where: { courseId },
   });
 
   const { chaptersByLesson, coursesByChapter } = await countPlaces({
@@ -71,11 +68,11 @@ export async function getCourseCurriculum(courseId: string) {
     ...placement,
     chapter: {
       ...placement.chapter,
-      _count: { courses: coursesByChapter.get(placement.chapter.id) ?? 0 },
       lessons: placement.chapter.lessons.map((row) => ({
         ...row,
-        lesson: { ...row.lesson, _count: { chapters: chaptersByLesson.get(row.lesson.id) ?? 0 } },
+        lesson: { ...row.lesson, totals: { chapters: chaptersByLesson.get(row.lesson.id) ?? 0 } },
       })),
+      totals: { courses: coursesByChapter.get(placement.chapter.id) ?? 0 },
     },
   }));
 }

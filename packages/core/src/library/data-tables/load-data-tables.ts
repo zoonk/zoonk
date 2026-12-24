@@ -3,17 +3,17 @@ import {
   type ConfirmedDataTable,
   confirmedDataTableSchema,
 } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { type DataTable, DbNull, type TransactionClient, prisma } from "@zoonk/db";
+import { type DataTable, type Filter, type TransactionClient, asc, db, desc } from "@zoonk/db";
 
 const MAX_SKILL_TABLES = 6;
 
 const CONFIRMED_FILTER = {
-  observations: { not: DbNull },
-  sourceHash: { not: null },
-  sourceId: { not: null },
-  title: { not: null },
-  url: { not: null },
-} as const;
+  observations: { isNotNull: true },
+  sourceHash: { isNotNull: true },
+  sourceId: { isNotNull: true },
+  title: { isNotNull: true },
+  url: { isNotNull: true },
+} satisfies Filter<"dataTables">;
 
 export function toConfirmedDataTable(row: Omit<DataTable, "cells">): ConfirmedDataTable | null {
   return confirmedDataTableSchema.safeParse(row).data ?? null;
@@ -22,12 +22,12 @@ export function toConfirmedDataTable(row: Omit<DataTable, "cells">): ConfirmedDa
 /** Internal workflow bridge: the confirmed tables a lesson was linked to, in the order they were linked. */
 export async function loadLessonDataTables(
   lessonId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<ConfirmedDataTable[]> {
-  const links = await db.lessonDataTable.findMany({
-    include: { dataTable: { omit: { cells: true } } },
-    orderBy: [{ createdAt: "asc" }, { dataTableId: "asc" }],
+  const links = await client.query.lessonDataTables.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.dataTableId)],
     where: { dataTable: CONFIRMED_FILTER, lessonId },
+    with: { dataTable: { columns: { cells: false } } },
   });
 
   return links.flatMap((link) => toConfirmedDataTable(link.dataTable) ?? []);
@@ -46,19 +46,15 @@ export async function loadSkillDataTables(
     return [];
   }
 
-  const tables = await prisma.dataTable.findMany({
-    omit: { cells: true },
-    orderBy: [{ checkedAt: "desc" }, { id: "asc" }],
-    take: MAX_SKILL_TABLES,
+  const dataTables = await db.query.dataTables.findMany({
+    columns: { cells: false },
+    limit: MAX_SKILL_TABLES,
+    orderBy: (row) => [desc(row.checkedAt), asc(row.id)],
     where: {
       ...CONFIRMED_FILTER,
-      lessons: {
-        some: {
-          lesson: { skills: { some: { skillId: { in: [...skillIds] } } }, visibility: "public" },
-        },
-      },
+      lessons: { lesson: { skills: { skillId: { in: [...skillIds] } }, visibility: "public" } },
     },
   });
 
-  return tables.flatMap((table) => toConfirmedDataTable(table) ?? []);
+  return dataTables.flatMap((table) => toConfirmedDataTable(table) ?? []);
 }

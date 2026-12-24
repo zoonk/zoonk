@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   type ContentOwner,
   LIBRARY_OWNER,
@@ -24,15 +24,16 @@ export async function loadMistakeOwners({
     return new Map();
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    select: {
-      id: true,
-      item: { select: { organizationId: true, teamOnly: true } },
+  const mistakes = await db.query.mistakes.findMany({
+    columns: { id: true },
+    where: { ...visibleMistakeWhere, id: { in: [...mistakeIds] }, userId },
+    with: {
+      item: { columns: { organizationId: true, teamOnly: true } },
       step: {
-        select: { lesson: { select: { organizationId: true, ownerId: true, visibility: true } } },
+        columns: {},
+        with: { lesson: { columns: { organizationId: true, ownerId: true, visibility: true } } },
       },
     },
-    where: { ...visibleMistakeWhere, id: { in: [...mistakeIds] }, userId },
   });
 
   const owners = mistakes.map(({ id, item, step }): [string, ContentOwner] => [
@@ -46,9 +47,9 @@ export async function loadMistakeOwners({
 
   const teams =
     teamIds.length > 0
-      ? await prisma.member.findMany({
-          select: { organizationId: true },
-          where: { organizationId: { in: teamIds }, userId },
+      ? await db.query.members.findMany({
+          columns: { organizationId: true },
+          where: { organizationId: { in: [...teamIds] }, userId },
         })
       : [];
 

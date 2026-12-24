@@ -3,7 +3,7 @@ import {
   STATUTE_DRILL_OPTION_COUNT,
   type StatuteDrill,
 } from "@zoonk/ai/tasks/items/statute-drills";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { type KeyCheckedItem } from "../items/check-item-keys";
 import { checkItem } from "../items/item-checks";
@@ -48,7 +48,7 @@ export async function replaceFlaggedDrills({
     return problems.length === 0 ? [{ item, itemId }] : [];
   });
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockItems(
       tx,
       pairs.map(({ itemId }) => itemId),
@@ -56,16 +56,18 @@ export async function replaceFlaggedDrills({
 
     await Promise.all(
       pairs.map(({ item, itemId }, index) =>
-        tx.item.update({
-          data: {
+        tx
+          .update(tables.items)
+          .set({
             ...toStoredItem(item, { citesSource: true }),
             ...toProvenanceData({ ...provenance, runId: `${provenance.runId}:${index}` }),
             discrimination: null,
             sourceCitation: group.citation,
             sourceHash: group.sourceHash,
-          },
-          where: { id: itemId },
-        }),
+          })
+          .where(eq(tables.items.id, itemId))
+          .returning({ id: tables.items.id })
+          .then(foundRow),
       ),
     );
 

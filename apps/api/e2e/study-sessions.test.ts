@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {
   goalFixture,
@@ -44,7 +44,7 @@ test.describe("Study sessions API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication for every session resource", async () => {
@@ -90,7 +90,9 @@ test.describe("Study sessions API", () => {
       status: "study",
     });
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.goalId, goal.id)),
+    ).resolves.toBe(0);
 
     const open = async () =>
       readBody({
@@ -110,7 +112,10 @@ test.describe("Study sessions API", () => {
     expect(starts[0]).toStrictEqual(starts[1]);
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      db.$count(
+        tables.studySessionBlocks,
+        matching.studySessionBlocks({ session: { goalId: goal.id } }),
+      ),
     ).resolves.toBe(1);
 
     await api.dispose();
@@ -244,7 +249,10 @@ test.describe("Study sessions API", () => {
     });
 
     expect(feedback).toMatchObject({ explanation: null, isCorrect: true, savedToNotebook: false });
-    expect(await prisma.wordMeaningReview.count({ where: { userId } })).toBe(pairs.length);
+
+    expect(
+      await db.$count(tables.wordMeaningReviews, eq(tables.wordMeaningReviews.userId, userId)),
+    ).toBe(pairs.length);
 
     await api.dispose();
   });
@@ -323,19 +331,21 @@ test.describe("Study sessions API", () => {
     await submit([miss]);
 
     await expect(
-      prisma.attempt.findMany({ where: { itemId: item.id, userId } }),
+      db.query.attempts.findMany({ where: { itemId: item.id, userId } }),
     ).resolves.toMatchObject([
       { answer: { matches: question.key, misses: [miss] }, isCorrect: false },
     ]);
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { itemId: item.id, userId } });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { itemId: item.id, userId } }),
+    );
 
     expect(mistake.snapshot).toMatchObject({ answer: "Mars → Satellite" });
 
-    await prisma.mistake.update({
-      data: { missedAt: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: new Date(Date.now() - MS_PER_DAY) })
+      .where(eq(tables.mistakes.id, mistake.id));
 
     const notebook = await readBody({
       response: await api.get("/v1/me/mistake-practice?includeAllFormats=true&timeZone=UTC"),
@@ -359,9 +369,12 @@ test.describe("Study sessions API", () => {
   test("reads milestones and hides another learner's acknowledgment", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "study-milestones" });
 
-    const milestone = await prisma.milestone.create({
-      data: { key: "star", kind: "glasses", userId },
-    });
+    const milestone = foundRow(
+      await db
+        .insert(tables.milestones)
+        .values({ key: "star", kind: "glasses", userId })
+        .returning(),
+    );
 
     const listed = await readBody({
       response: await api.get("/v1/me/milestones"),
@@ -398,9 +411,12 @@ test.describe("Study sessions API", () => {
 
     const stranger = await userFixture();
 
-    const strangerMilestone = await prisma.milestone.create({
-      data: { key: "badge", kind: "badge", userId: stranger.id },
-    });
+    const strangerMilestone = foundRow(
+      await db
+        .insert(tables.milestones)
+        .values({ key: "badge", kind: "badge", userId: stranger.id })
+        .returning(),
+    );
 
     const hidden = await api.post(`/v1/me/milestones/${strangerMilestone.id}/views`);
 

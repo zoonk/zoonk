@@ -1,5 +1,5 @@
 import "server-only";
-import { type MemoryFact, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type MemoryFact, type TransactionClient, db, desc, sql } from "@zoonk/db";
 import { toTextSearch, toTextSearchSql } from "../../library/identity/_utils/text-search-sql";
 import { MAX_FACTS_CHECKED } from "../memory-limits";
 import { isSameStatement } from "./memory-candidates";
@@ -17,10 +17,10 @@ type Comparison = Scope & { language: string; statement: string };
 export async function findRepeatedFact(
   input: Scope & { before?: string; statement: string; client?: TransactionClient },
 ): Promise<ReconcileTarget | null> {
-  const facts = await (input.client ?? prisma).memoryFact.findMany({
+  const facts = await (input.client ?? db).query.memoryFacts.findMany({
+    columns: { id: true, statement: true },
+    limit: REPEAT_PAGE_SIZE,
     orderBy: { id: "desc" },
-    select: { id: true, statement: true },
-    take: REPEAT_PAGE_SIZE,
     where: { ...currentFactsWhere(input), ...(input.before && { id: { lt: input.before } }) },
   });
 
@@ -45,7 +45,8 @@ async function comparisonIds({ language, now, statement, userId }: Comparison) {
       }).rank
     : sql`0`;
 
-  const rows = await prisma.$queryRaw<Pick<MemoryFact, "id">[]>`
+  const rows = (
+    await db.execute<Pick<MemoryFact, "id">>(sql`
     WITH eligible AS (
       SELECT id, category, created_at, ${rank} AS score FROM memory_facts
       WHERE user_id = ${userId}::uuid AND status = 'active'
@@ -56,7 +57,8 @@ async function comparisonIds({ language, now, statement, userId }: Comparison) {
                score DESC, created_at DESC, id DESC
       LIMIT ${MAX_FACTS_CHECKED}
     )
-    SELECT id FROM selected ORDER BY score DESC, created_at DESC, id DESC`;
+    SELECT id FROM selected ORDER BY score DESC, created_at DESC, id DESC`)
+  ).rows;
 
   return rows.map((row) => row.id);
 }
@@ -68,10 +70,10 @@ export async function findRelatedMemoryFacts(scope: Comparison & { remainingIds?
   const facts =
     batch.length === 0
       ? []
-      : await prisma.memoryFact.findMany({
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          select: { category: true, id: true, statement: true },
-          where: { ...currentFactsWhere(scope), id: { in: batch } },
+      : await db.query.memoryFacts.findMany({
+          columns: { category: true, id: true, statement: true },
+          orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+          where: { ...currentFactsWhere(scope), id: { in: [...batch] } },
         });
 
   return { facts, remainingIds: ids.slice(RECONCILE_BATCH_SIZE) };

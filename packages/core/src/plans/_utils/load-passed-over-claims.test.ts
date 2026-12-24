@@ -1,9 +1,5 @@
-import {
-  goalFixture,
-  planChangeFixture,
-  planFixture,
-  plannedSkills,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseRows } from "@zoonk/testing/statement-counter";

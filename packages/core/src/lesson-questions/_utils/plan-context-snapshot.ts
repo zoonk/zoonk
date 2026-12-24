@@ -1,6 +1,6 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
@@ -115,11 +115,12 @@ async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeCont
     return [];
   }
 
-  const mistakes = await prisma.mistake.findMany({
+  const mistakes = await db.query.mistakes.findMany({
+    columns: { snapshot: true, status: true },
+    limit: RECENT_MISTAKES,
     orderBy: { createdAt: "desc" },
-    select: { skill: { select: { name: true } }, snapshot: true, status: true },
-    take: RECENT_MISTAKES,
-    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
+    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: [...skillIds] } },
+    with: { skill: { columns: { name: true } } },
   });
 
   return mistakes.map((mistake) => {
@@ -230,7 +231,7 @@ export async function buildPlanContextSnapshot(
   const countries = await loadCountryFacts(goal);
 
   const activeGoalId = conversation
-    ? await findActiveGoalId(goal.userId, countries.profile, prisma, conversation.organizationId)
+    ? await findActiveGoalId(goal.userId, countries.profile, db, conversation.organizationId)
     : null;
 
   const scope = { activeGoal: activeGoalId === goal.id };

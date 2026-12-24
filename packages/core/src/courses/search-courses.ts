@@ -1,17 +1,22 @@
 import "server-only";
-import { type CourseGetPayload, type Organization, getListedCourseWhere, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type Filter,
+  type Organization,
+  db,
+  desc,
+  getListedCourseWhere,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { clampQueryItems, escapeLike } from "@zoonk/db/utils";
 import { DEFAULT_SEARCH_LIMIT } from "@zoonk/utils/search";
 import { normalizeString } from "@zoonk/utils/string";
 import { getSearchLanguageFilter } from "../_utils/search-language-filter";
 
-type CourseSearchRow = CourseGetPayload<{ include: { organization: true } }>;
+type CourseSearchRow = Course & { organization: Organization | null };
 
-type CourseWithOrganization = Omit<CourseSearchRow, "organization"> & {
-  organization: Organization;
-};
-
-type CourseSearchWhere = ReturnType<typeof getListedCourseWhere>;
+type CourseWithOrganization = Course & { organization: Organization };
 
 type SearchCoursesParams = {
   filterByLanguage?: boolean;
@@ -21,7 +26,9 @@ type SearchCoursesParams = {
   offset?: number;
 };
 
-type CourseSearchSegment = { bucketIndex: number; skip: number; take: number };
+type CourseSearchBucket = { count: number; where: Filter<"courses"> };
+
+type CourseSearchSegment = { skip: number; take: number; where: Filter<"courses"> };
 
 function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseWithOrganization {
   return course.organization !== null;
@@ -33,17 +40,17 @@ function getCourseSearchBuckets({
   language,
   normalizedSearch,
 }: {
-  baseWhere: CourseSearchWhere;
+  baseWhere: Filter<"courses">;
   filterByLanguage?: boolean;
   language?: string;
   normalizedSearch: string;
-}): CourseSearchWhere[] {
+}): Filter<"courses">[] {
   const exactMatchWhere = { ...baseWhere, normalizedTitle: normalizedSearch };
 
   const containsMatchWhere = {
     ...baseWhere,
     NOT: { normalizedTitle: normalizedSearch },
-    normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" as const },
+    normalizedTitle: { ilike: `%${escapeLike(normalizedSearch)}%` },
   };
 
   if (!language || filterByLanguage) {
@@ -53,30 +60,28 @@ function getCourseSearchBuckets({
   return [
     { ...exactMatchWhere, language },
     { ...containsMatchWhere, language },
-    { ...exactMatchWhere, language: { not: language } },
-    { ...containsMatchWhere, language: { not: language } },
+    { ...exactMatchWhere, language: { ne: language } },
+    { ...containsMatchWhere, language: { ne: language } },
   ];
 }
 
-function sumCourseSearchResults(counts: number[]): number {
-  return counts.reduce((total, count) => total + count, 0);
+function sumCourseSearchResults(buckets: CourseSearchBucket[]): number {
+  return buckets.reduce((total, bucket) => total + bucket.count, 0);
 }
 
 function getCourseSearchSegment({
-  bucketCount,
-  bucketCounts,
-  bucketIndex,
+  bucket,
+  bucketsBefore,
   limit,
   offset,
 }: {
-  bucketCount: number;
-  bucketCounts: number[];
-  bucketIndex: number;
+  bucket: CourseSearchBucket;
+  bucketsBefore: CourseSearchBucket[];
   limit: number;
   offset: number;
 }): CourseSearchSegment | null {
-  const bucketStart = sumCourseSearchResults(bucketCounts.slice(0, bucketIndex));
-  const bucketEnd = bucketStart + bucketCount;
+  const bucketStart = sumCourseSearchResults(bucketsBefore);
+  const bucketEnd = bucketStart + bucket.count;
   const pageEnd = offset + limit;
   const overlapStart = Math.max(bucketStart, offset);
   const overlapEnd = Math.min(bucketEnd, pageEnd);
@@ -85,7 +90,7 @@ function getCourseSearchSegment({
     return null;
   }
 
-  return { bucketIndex, skip: overlapStart - bucketStart, take: overlapEnd - overlapStart };
+  return { skip: overlapStart - bucketStart, take: overlapEnd - overlapStart, where: bucket.where };
 }
 
 function isCourseSearchSegment(
@@ -95,17 +100,17 @@ function isCourseSearchSegment(
 }
 
 function getCourseSearchSegments({
-  bucketCounts,
+  buckets,
   limit,
   offset,
 }: {
-  bucketCounts: number[];
+  buckets: CourseSearchBucket[];
   limit: number;
   offset: number;
 }): CourseSearchSegment[] {
-  return bucketCounts
-    .map((bucketCount, bucketIndex) =>
-      getCourseSearchSegment({ bucketCount, bucketCounts, bucketIndex, limit, offset }),
+  return buckets
+    .map((bucket, index) =>
+      getCourseSearchSegment({ bucket, bucketsBefore: buckets.slice(0, index), limit, offset }),
     )
     .filter((segment) => isCourseSearchSegment(segment));
 }
@@ -114,16 +119,16 @@ async function searchFirstCourseRows({
   buckets,
   limit,
 }: {
-  buckets: CourseSearchWhere[];
+  buckets: Filter<"courses">[];
   limit: number;
 }): Promise<CourseWithOrganization[]> {
   const pages = await Promise.all(
     buckets.map((where) =>
-      prisma.course.findMany({
-        include: { organization: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: limit,
+      db.query.courses.findMany({
+        limit,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where,
+        with: { organization: true },
       }),
     ),
   );
@@ -160,17 +165,23 @@ async function searchCourseRows({
     return searchFirstCourseRows({ buckets, limit });
   }
 
-  const bucketCounts = await Promise.all(buckets.map((where) => prisma.course.count({ where })));
-  const segments = getCourseSearchSegments({ bucketCounts, limit, offset });
+  const countedBuckets = await Promise.all(
+    buckets.map(async (where) => ({
+      count: await db.$count(tables.courses, matching.courses(where)),
+      where,
+    })),
+  );
+
+  const segments = getCourseSearchSegments({ buckets: countedBuckets, limit, offset });
 
   const pages = await Promise.all(
     segments.map((segment) =>
-      prisma.course.findMany({
-        include: { organization: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: segment.skip,
-        take: segment.take,
-        where: buckets[segment.bucketIndex],
+      db.query.courses.findMany({
+        limit: segment.take,
+        offset: segment.skip,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: segment.where,
+        with: { organization: true },
       }),
     ),
   );

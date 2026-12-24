@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type LearningEvent, type StudySessionBlock, db, foundRow } from "@zoonk/db";
 import { getCheckpointReview } from "../checkpoints/_utils/checkpoint-review";
 import {
   getGoalContentLanguage,
@@ -49,8 +49,8 @@ async function findMissionSource(
     return undefined;
   }
 
-  const mock = await prisma.mockExam.findUnique({
-    select: { id: true },
+  const mock = await db.query.mockExams.findFirst({
+    columns: { id: true },
     where: { blockId: block.id },
   });
 
@@ -65,11 +65,11 @@ async function loadCheckpointReview({
   payload: BlockPayload;
 }) {
   const [rows, attempts] = await Promise.all([
-    prisma.item.findMany({
+    db.query.items.findMany({
       where: { id: { in: payload.checkpointAnswers.map(({ itemId }) => itemId) } },
     }),
-    prisma.attempt.findMany({
-      select: { answer: true, id: true, isCorrect: true, itemId: true },
+    db.query.attempts.findMany({
+      columns: { answer: true, id: true, isCorrect: true, itemId: true },
       where: {
         fromLesson: false,
         id: { in: payload.checkpointAnswers.map(({ attemptId }) => attemptId) },
@@ -98,8 +98,9 @@ async function finishQuestionBlock(
 
   const settled =
     first.status === "blockFinished" && owned.block.status !== "completed"
-      ? await prisma.studySessionBlock
-          .findUniqueOrThrow({ where: { id: owned.block.id } })
+      ? await db.query.studySessionBlocks
+          .findFirst({ where: { id: owned.block.id } })
+          .then(foundRow)
           .then((block) =>
             block.status === "completed" ? readSettledQuestionBlock({ ...owned, block }) : first,
           )

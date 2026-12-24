@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -60,7 +60,7 @@ test.describe("Learning tab views API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication and hides other learners' goals", async () => {

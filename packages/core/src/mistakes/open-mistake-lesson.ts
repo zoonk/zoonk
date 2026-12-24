@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
@@ -30,7 +30,7 @@ type AttemptContext = {
   targetLanguage: string | null;
 };
 
-const goalLanguage = { select: { goal: { select: { language: true } } } } as const;
+const goalLanguage = { columns: {}, with: { goal: { columns: { language: true } } } } as const;
 
 function topicName(question: string) {
   const text = markdownToPlainText(question) || question;
@@ -137,8 +137,8 @@ async function lessonFromSnapshot({
 }
 
 async function readyLesson(lesson: MistakeLesson, userId: string) {
-  const row = await prisma.lesson.findUnique({
-    select: { targetLanguage: true },
+  const row = await db.query.lessons.findFirst({
+    columns: { targetLanguage: true },
     where: { id: lesson.id },
   });
 
@@ -169,19 +169,17 @@ export async function openMistakeLesson(
 
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
-    select: {
-      attempt: {
-        select: { mockExam: goalLanguage, studySession: goalLanguage, targetLanguage: true },
-      },
-      id: true,
-      item: { select: { skillId: true } },
-      itemId: true,
-      skillId: true,
-      snapshot: true,
-      step: { select: { lessonId: true } },
-    },
+  const mistake = await db.query.mistakes.findFirst({
+    columns: { id: true, itemId: true, skillId: true, snapshot: true },
     where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
+    with: {
+      attempt: {
+        columns: { targetLanguage: true },
+        with: { mockExam: goalLanguage, studySession: goalLanguage },
+      },
+      item: { columns: { skillId: true } },
+      step: { columns: { lessonId: true } },
+    },
   });
 
   if (!mistake) {
@@ -198,14 +196,19 @@ export async function openMistakeLesson(
   }
 
   const source = mistake.itemId
-    ? await prisma.step.findFirst({
+    ? await db.query.steps.findFirst({
+        columns: {},
         orderBy: { id: "asc" },
-        select: { lesson: { select: { id: true, title: true } } },
         where: {
           ...CURRENT_STEPS,
           itemId: mistake.itemId,
-          lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
+          lesson: {
+            ...libraryRowsVisibleTo(userId),
+            NOT: SECOND_TAKE_KEY_WHERE,
+            setAsideAt: { isNull: true },
+          },
         },
+        with: { lesson: { columns: { id: true, title: true } } },
       })
     : null;
 
@@ -214,8 +217,8 @@ export async function openMistakeLesson(
   }
 
   const skill = place.skillId
-    ? await prisma.skill.findFirst({
-        select: { id: true },
+    ? await db.query.skills.findFirst({
+        columns: { id: true },
         where: { ...libraryRowsVisibleTo(userId), id: place.skillId },
       })
     : null;

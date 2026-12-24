@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, db } from "@zoonk/db";
 
 export type PlanItemRow = Pick<
   PlanItem,
@@ -10,25 +10,26 @@ export type GoalPlanSource = { graph: unknown; items: PlanItemRow[]; settings: u
 
 export function loadSavedGoalPlanSource(
   goalId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<GoalPlanSource | null> {
-  return tx.plan.findUnique({
-    select: {
-      graph: true,
-      items: {
-        orderBy: { position: "asc" },
-        select: {
-          chapterId: true,
-          id: true,
-          kind: true,
-          lessonId: true,
-          skillId: true,
-          status: true,
-          titleSnapshot: true,
+  return tx.query.plans
+    .findFirst({
+      columns: { graph: true, settings: true },
+      where: { goalId },
+      with: {
+        items: {
+          columns: {
+            chapterId: true,
+            id: true,
+            kind: true,
+            lessonId: true,
+            skillId: true,
+            status: true,
+            titleSnapshot: true,
+          },
+          orderBy: { position: "asc" },
         },
       },
-      settings: true,
-    },
-    where: { goalId },
-  });
+    })
+    .then((row) => row ?? null);
 }

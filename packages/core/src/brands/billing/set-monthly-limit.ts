@@ -1,6 +1,6 @@
 import "server-only";
 import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -22,7 +22,7 @@ export const setMonthlyLimit = defineApprovedAction({
   }),
   passkey: "fromTools",
   async read({ organizationId }, { limitCents }) {
-    const current = await prisma.$transaction((tx) => readLimit(tx, organizationId));
+    const current = await db.transaction((tx) => readLimit(tx, organizationId));
 
     return {
       details: {
@@ -36,18 +36,29 @@ export const setMonthlyLimit = defineApprovedAction({
   returnPath: DASHBOARD_PATHS.billing,
   role: "owner",
   async run({ organizationId }, { limitCents }) {
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await lockBill(tx, organizationId);
       const limit = limitCents === null ? null : BigInt(limitCents) * BigInt(MICROS_PER_CENT);
 
-      await tx.brandSite.update({ data: { monthlyLimitMicros: limit }, where: { organizationId } });
+      foundRow(
+        await tx
+          .update(tables.brandSites)
+          .set({ monthlyLimitMicros: limit })
+          .where(eq(tables.brandSites.organizationId, organizationId))
+          .returning({ id: tables.brandSites.id }),
+      );
 
       const period = await openPeriod(tx, { now: new Date(), organizationId });
 
       if (period) {
-        await tx.brandBillNotice.deleteMany({
-          where: { kind: { in: ["limitNear", "limitReached"] }, periodId: period.id },
-        });
+        await tx
+          .delete(tables.brandBillNotices)
+          .where(
+            matching.brandBillNotices({
+              kind: { in: ["limitNear", "limitReached"] },
+              periodId: period.id,
+            }),
+          );
 
         await noteBill(tx, { limit, period });
       }

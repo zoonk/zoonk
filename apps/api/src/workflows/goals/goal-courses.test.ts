@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -122,7 +122,7 @@ describe(findGoalCourses, () => {
       findGoalCourses(input),
     ]);
 
-    const courses = await prisma.course.findMany({ where: { productId: product.id } });
+    const courses = await db.query.courses.findMany({ where: { productId: product.id } });
 
     expect(courses).toHaveLength(1);
     expect(first).toStrictEqual({ status: "fulfilled", value: { main: courses[0]?.id } });

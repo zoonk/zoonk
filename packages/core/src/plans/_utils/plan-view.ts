@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getSkillArea } from "../path/graph-areas";
@@ -38,9 +38,9 @@ export function buildAreas({
 }
 
 export async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
-  const chapters = await prisma.chapter.findMany({
-    select: { id: true, title: true },
-    where: { id: { in: chapterIds } },
+  const chapters = await db.query.chapters.findMany({
+    columns: { id: true, title: true },
+    where: { id: { in: [...chapterIds] } },
   });
 
   return new Map(chapters.map((chapter) => [chapter.id, chapter.title]));

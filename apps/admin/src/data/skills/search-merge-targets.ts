@@ -1,7 +1,7 @@
 import "server-only";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { asc, count, db, matching, sameAs, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -20,8 +20,8 @@ export async function searchSkillMergeTargets(
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const duplicate = await prisma.skill.findUnique({
-    select: { language: true, ownerId: true, targetLanguage: true, visibility: true },
+  const duplicate = await db.query.skills.findFirst({
+    columns: { language: true, ownerId: true, targetLanguage: true, visibility: true },
     where: { id: duplicateId },
   });
 
@@ -29,28 +29,33 @@ export async function searchSkillMergeTargets(
     return [];
   }
 
-  const skills = await prisma.skill.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true },
-    take: TARGETS_PER_SEARCH,
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, name: true },
+    limit: TARGETS_PER_SEARCH,
+    orderBy: (row) => [asc(row.name), asc(row.id)],
     where: {
-      ...duplicate,
-      id: { not: duplicateId },
-      mergedIntoId: null,
-      normalizedName: { contains: escapeLike(normalizeString(query)) },
+      id: { ne: duplicateId },
+      language: duplicate.language,
+      mergedIntoId: { isNull: true },
+      normalizedName: { like: `%${escapeLike(normalizeString(query))}%` },
+      ownerId: sameAs(duplicate.ownerId),
+      targetLanguage: sameAs(duplicate.targetLanguage),
+      visibility: duplicate.visibility,
     },
   });
 
-  const learners = await prisma.learnerSkill.groupBy({
-    _count: { id: true },
-    by: ["skillId"],
-    where: {
-      skillId: { in: skills.map((skill) => skill.id) },
-      ...trackedAnalyticsUserRelationWhere,
-    },
-  });
+  const learners = await db
+    .select({ skillId: tables.learnerSkills.skillId, total: count() })
+    .from(tables.learnerSkills)
+    .where(
+      matching.learnerSkills({
+        skillId: { in: skills.map((skill) => skill.id) },
+        ...trackedAnalyticsUserRelationWhere,
+      }),
+    )
+    .groupBy(tables.learnerSkills.skillId);
 
-  const learnersBySkill = new Map(learners.map((row) => [row.skillId, row._count.id]));
+  const learnersBySkill = new Map(learners.map((row) => [row.skillId, row.total]));
 
   return skills.map((skill) => ({ ...skill, learners: learnersBySkill.get(skill.id) ?? 0 }));
 }

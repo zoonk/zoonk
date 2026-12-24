@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
@@ -19,13 +19,14 @@ export async function findTeachingLessonIds({
   const skillIds = [...new Set(mistakes.flatMap(({ skillId }) => skillId ?? []))];
 
   const [rows, owners] = await Promise.all([
-    prisma.lessonSkill.findMany({
+    db.query.lessonSkills.findMany({
+      columns: { lessonId: true, skillId: true },
       orderBy: { createdAt: "asc" },
-      select: { lesson: { select: { organizationId: true } }, lessonId: true, skillId: true },
       where: {
         lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE },
-        skillId: { in: skillIds },
+        skillId: { in: [...skillIds] },
       },
+      with: { lesson: { columns: { organizationId: true } } },
     }),
     loadMistakeOwners({ mistakeIds: mistakes.map(({ id }) => id), userId }),
   ]);
@@ -53,9 +54,9 @@ export async function loadDrillLessons(
     return new Map();
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: { id: true, summary: true, title: true },
-    where: { id: { in: ids } },
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true, summary: true, title: true },
+    where: { id: { in: [...ids] } },
   });
 
   return new Map(

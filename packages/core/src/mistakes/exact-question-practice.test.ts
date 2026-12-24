@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -61,8 +61,9 @@ async function setup() {
 async function typedSetup() {
   const fixture = await setup();
 
-  await prisma.step.update({
-    data: {
+  await db
+    .update(tables.steps)
+    .set({
       content: {
         basis: null,
         keyPoints: ["An original idea"],
@@ -70,20 +71,19 @@ async function typedSetup() {
         sampleAnswer: "Original sample answer",
       },
       kind: "typedAnswer",
-    },
-    where: { id: fixture.step.id },
-  });
+    })
+    .where(eq(tables.steps.id, fixture.step.id));
 
-  await prisma.mistake.update({
-    data: {
+  await db
+    .update(tables.mistakes)
+    .set({
       snapshot: {
         answer: "Original wrong",
         explanation: "Watch the ending.",
         question: "Explain the original idea",
       },
-    },
-    where: { id: fixture.mistake.id },
-  });
+    })
+    .where(eq(tables.mistakes.id, fixture.mistake.id));
 
   const input = {
     answer: { kind: "typedAnswer" as const, text: "My original explanation" },
@@ -98,8 +98,14 @@ async function typedSetup() {
 describe("exact-question practice", () => {
   it("saves a no-guessing reveal once, with the right reason and a neutral resumed step", async () => {
     const { mistake, step } = await setup();
-    await prisma.mistake.update({ data: { cause: "guess" }, where: { id: mistake.id } });
+
+    await db
+      .update(tables.mistakes)
+      .set({ cause: "guess" })
+      .where(eq(tables.mistakes.id, mistake.id));
+
     const scope = { includeAllFormats: true, timeZone: "UTC" };
+
     const round = await getMistakePractice(scope);
 
     if (round.status !== "ready") {
@@ -185,7 +191,10 @@ describe("exact-question practice", () => {
     expect(result).toStrictEqual({ status: "invalidItem" });
 
     await expect(
-      prisma.mistake.count({ where: { id: { in: [mistake.id, other.id] }, status: "open" } }),
+      db.$count(
+        tables.mistakes,
+        matching.mistakes({ id: { in: [mistake.id, other.id] }, status: "open" }),
+      ),
     ).resolves.toBe(2);
   });
 
@@ -229,24 +238,26 @@ describe("exact-question practice", () => {
 
     expect(retry).toMatchObject(first);
 
-    await expect(prisma.mistake.findUnique({ where: { id: other.id } })).resolves.toMatchObject({
+    await expect(db.query.mistakes.findFirst({ where: { id: other.id } })).resolves.toMatchObject({
       status: "open",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      db.query.learningEvents.findMany({
+        where: { lessonKind: "mistakePractice", userId: user.id },
+      }),
     ).resolves.toHaveLength(1);
   });
 
   it("grades a lesson question from today without fixing the notebook entry", async () => {
     const { mistake, step, user } = await setup();
 
-    await prisma.mistake.update({
-      data: { createdAt: new Date(), missedAt: new Date() },
-      where: { id: mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ createdAt: new Date(), missedAt: new Date() })
+      .where(eq(tables.mistakes.id, mistake.id));
 
     const result = await answerMistakePractice({
       input: {
@@ -264,12 +275,12 @@ describe("exact-question practice", () => {
       status: "ready",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
   });
 
   it("offers no replacement for missing or retired originals, including their availability", async () => {
     const { bank, mistake, step } = await setup();
-    await prisma.step.delete({ where: { id: step.id } });
+    await db.delete(tables.steps).where(eq(tables.steps.id, step.id));
     const result = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
     expect(result).toMatchObject({ practice: [], status: "ready" });
@@ -298,7 +309,7 @@ describe("exact-question practice", () => {
 
   it("preserves a newly recorded original through source edits and deletion", async () => {
     const { mistake, step, skill, user } = await setup();
-    await prisma.mistake.delete({ where: { id: mistake.id } });
+    await db.delete(tables.mistakes).where(eq(tables.mistakes.id, mistake.id));
 
     const recorded = await recordLearnerAnswer({
       answer: { kind: "check", optionId: "wrong" },
@@ -323,15 +334,15 @@ describe("exact-question practice", () => {
 
     const savedId = recorded.mistake!.id;
 
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: savedId },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ createdAt: YESTERDAY, missedAt: YESTERDAY })
+      .where(eq(tables.mistakes.id, savedId));
 
-    await prisma.step.update({
-      data: { content: { ...(step.content as object), question: "Replacement question" } },
-      where: { id: step.id },
-    });
+    await db
+      .update(tables.steps)
+      .set({ content: { ...(step.content as object), question: "Replacement question" } })
+      .where(eq(tables.steps.id, step.id));
 
     const beforeDeletion = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
@@ -339,7 +350,7 @@ describe("exact-question practice", () => {
       practice: [{ lesson: { step: { content: { question: "Which original answer?" } } } }],
     });
 
-    await prisma.step.delete({ where: { id: step.id } });
+    await db.delete(tables.steps).where(eq(tables.steps.id, step.id));
     const afterDeletion = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
     expect(afterDeletion).toMatchObject({
@@ -373,16 +384,19 @@ describe("exact-question practice", () => {
     const parsed = parseChoiceItem(bank)!;
     const snapshot = gradeChoiceAnswer({ answer: { selectedIndex: 1 }, item: parsed }).snapshot;
 
-    await prisma.mistake.update({
-      data: {
+    await db
+      .update(tables.mistakes)
+      .set({
         itemId: bank.id,
         snapshot: { ...snapshot, replay: { item: parsed, kind: "item" } },
         stepId: null,
-      },
-      where: { id: mistake.id },
-    });
+      })
+      .where(eq(tables.mistakes.id, mistake.id));
 
-    await prisma.item.update({ data: { retiredAt: new Date() }, where: { id: bank.id } });
+    await db
+      .update(tables.items)
+      .set({ retiredAt: new Date() })
+      .where(eq(tables.items.id, bank.id));
 
     await expect(
       getMistakePractice({ includeAllFormats: true, timeZone: "UTC" }),
@@ -403,8 +417,8 @@ describe("exact-question practice", () => {
 
   it("stops retrying a failed typed grade at the per-question cap, then allows it the next day", async () => {
     const { input, mistake, step, user } = await typedSetup();
-    const where = { questionId: step.id, userId: user.id };
-    await prisma.modelGrade.createMany({ data: Array.from({ length: 4 }, () => where) });
+    const where = { questionId: step.id, userId: user.id } satisfies Filter<"modelGrades">;
+    await db.insert(tables.modelGrades).values(Array.from({ length: 4 }, () => where));
     vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("provider unavailable"));
     const send = () => answerMistakePractice({ input, mistakeId: mistake.id });
 
@@ -421,10 +435,10 @@ describe("exact-question practice", () => {
 
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
-    await prisma.modelGrade.updateMany({
-      data: { createdAt: new Date(Date.now() - 90_000_000) },
-      where,
-    });
+    await db
+      .update(tables.modelGrades)
+      .set({ createdAt: new Date(Date.now() - 90_000_000) })
+      .where(matching.modelGrades(where));
 
     await expect(send()).resolves.toMatchObject({
       feedback: { lessonResult: { checked: true, feedback: "Rechecked" } },
@@ -465,10 +479,10 @@ describe("exact-question practice", () => {
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: step.id, userId: user.id })),
     ).resolves.toBe(1);
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
   });
 
   it("counts each paid retry and replays its recovered grade under the original key", async () => {
@@ -497,10 +511,12 @@ describe("exact-question practice", () => {
     expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: step.id, userId: user.id })),
     ).resolves.toBe(2);
 
-    await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.workClaims, eq(tables.workClaims.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("reveals the typed sample without grading the earlier attempt again", async () => {
@@ -524,9 +540,9 @@ describe("exact-question practice", () => {
   it("returns unchecked feedback without fixing or counting an over-cap typed answer", async () => {
     const { input, mistake, step, user } = await typedSetup();
 
-    await prisma.modelGrade.createMany({
-      data: Array.from({ length: 5 }, () => ({ questionId: step.id, userId: user.id })),
-    });
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId: user.id })));
 
     const result = await answerMistakePractice({
       input: { ...input, run: { answerIds: [] } },
@@ -544,12 +560,15 @@ describe("exact-question practice", () => {
     });
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: step.id, userId: user.id })),
     ).resolves.toBe(5);
 
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("completes a day's block whose over-cap typed answer couldn't be checked, without fixing or counting it", async () => {
@@ -564,9 +583,9 @@ describe("exact-question practice", () => {
       status: "active",
     });
 
-    await prisma.modelGrade.createMany({
-      data: Array.from({ length: 5 }, () => ({ questionId: step.id, userId })),
-    });
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId })));
 
     await expect(
       answerMistakePractice({
@@ -583,7 +602,7 @@ describe("exact-question practice", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(getMistakePractice({ blockId: block.id, timeZone: "UTC" })).resolves.toMatchObject(
@@ -591,11 +610,14 @@ describe("exact-question practice", () => {
     );
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ fixedAt: null, status: "open" });
 
-    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.learnerSkill.count({ where: { userId } })).resolves.toBe(0);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, userId))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, userId)),
+    ).resolves.toBe(0);
   });
 
   it("does not fix a preserved original through a rewritten question with the same source id", async () => {
@@ -624,15 +646,18 @@ describe("exact-question practice", () => {
       throw new Error("The wrong answer must save a mistake");
     }
 
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: recorded.mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ createdAt: YESTERDAY, missedAt: YESTERDAY })
+      .where(eq(tables.mistakes.id, recorded.mistake.id));
 
-    const rewritten = await prisma.item.update({
-      data: { content: { ...original.content, question: "A different replacement question?" } },
-      where: { id: bank.id },
-    });
+    const rewritten = foundRow(
+      await db
+        .update(tables.items)
+        .set({ content: { ...original.content, question: "A different replacement question?" } })
+        .where(eq(tables.items.id, bank.id))
+        .returning(),
+    );
 
     const current = parseChoiceItem(rewritten);
 
@@ -657,7 +682,7 @@ describe("exact-question practice", () => {
     expect(answered.fixedMistakeIds).toStrictEqual([]);
 
     await expect(
-      prisma.mistake.findUnique({ where: { id: recorded.mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: recorded.mistake.id } }),
     ).resolves.toMatchObject({ status: "open" });
 
     const right = await pickInMistake({ mistakeId: recorded.mistake.id });
@@ -704,21 +729,21 @@ describe("exact-question practice", () => {
     });
 
     await expect(
-      prisma.mistake.count({ where: { status: "open", userId: user.id } }),
+      db.$count(tables.mistakes, matching.mistakes({ status: "open", userId: user.id })),
     ).resolves.toBe(0);
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
   });
 
   it("refuses a legacy source whose original question can no longer be recovered", async () => {
     const { mistake, step } = await setup();
 
-    await prisma.step.update({
-      data: {
+    await db
+      .update(tables.steps)
+      .set({
         content: { ...(step.content as object), question: "A different replacement question?" },
-      },
-      where: { id: step.id },
-    });
+      })
+      .where(eq(tables.steps.id, step.id));
 
     await expect(
       getMistakePractice({ includeAllFormats: true, timeZone: "UTC" }),
@@ -736,9 +761,9 @@ describe("exact-question practice", () => {
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 
-    await expect(prisma.mistake.findUnique({ where: { id: mistake.id } })).resolves.toMatchObject({
-      status: "open",
-    });
+    await expect(db.query.mistakes.findFirst({ where: { id: mistake.id } })).resolves.toMatchObject(
+      { status: "open" },
+    );
   });
 
   it("rejects a mismatched typed lesson answer before claiming model budget", async () => {
@@ -754,7 +779,7 @@ describe("exact-question practice", () => {
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
+      db.$count(tables.modelGrades, matching.modelGrades({ questionId: step.id, userId: user.id })),
     ).resolves.toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -29,7 +29,7 @@ test.describe("Research upload requests API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication", async () => {
@@ -84,9 +84,14 @@ test.describe("Research upload requests API", () => {
       learnerSourceFixture({ sourceId: priorUpload.id, userId: learner.userId }),
     ]);
 
-    await prisma.goalSource.create({
-      data: { answeredAt: new Date(), goalId: goal.id, origin: "upload", sourceId: priorUpload.id },
-    });
+    await db
+      .insert(tables.goalSources)
+      .values({
+        answeredAt: new Date(),
+        goalId: goal.id,
+        origin: "upload",
+        sourceId: priorUpload.id,
+      });
 
     const data = { goalId: goal.id, sourceIds: [priorUpload.id, photo.id] };
     const refused = await learner.api.post("/v1/research", { data });
@@ -95,10 +100,13 @@ test.describe("Research upload requests API", () => {
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "UPLOAD_UNREADABLE" } });
 
     await expect(
-      prisma.goalSource.count({ where: { goalId: goal.id, sourceId: photo.id } }),
+      db.$count(tables.goalSources, matching.goalSources({ goalId: goal.id, sourceId: photo.id })),
     ).resolves.toBe(0);
 
-    await prisma.source.update({ data: { readState: "owed" }, where: { id: photo.id } });
+    await db
+      .update(tables.sources)
+      .set({ readState: "owed" })
+      .where(eq(tables.sources.id, photo.id));
 
     const accepted = await readBody({
       response: await learner.api.post("/v1/research", { data }),
@@ -106,7 +114,10 @@ test.describe("Research upload requests API", () => {
       status: 202,
     });
 
-    await prisma.source.update({ data: { readState: "read" }, where: { id: photo.id } });
+    await db
+      .update(tables.sources)
+      .set({ readState: "read" })
+      .where(eq(tables.sources.id, photo.id));
 
     await expect
       .poll(async () => {
@@ -119,10 +130,9 @@ test.describe("Research upload requests API", () => {
       })
       .toEqual({ reason: "noOfficialSource", status: "needsUpload" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      researchRunId: null,
-      researchUploadReason: "noOfficialSource",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ researchRunId: null, researchUploadReason: "noOfficialSource" });
 
     const replay = await learner.api.post("/v1/research", {
       data: { goalId: goal.id, sourceIds: [photo.id] },
@@ -177,7 +187,7 @@ test.describe("Research upload requests API", () => {
 
     await anonymous.dispose();
 
-    const link = await prisma.goalSource.findFirst({
+    const link = await db.query.goalSources.findFirst({
       where: { goalId: goal.id, sourceId: upload.id },
     });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { findActiveSubscription, findActiveSubscriptionForUser } from "../../auth/subscription";
 import { readSponsor } from "../../learner/facts/sponsor";
 import { readActiveSubscription } from "../../learner/facts/subscription";
@@ -49,8 +49,8 @@ export async function getEntitlementViewerFor(
   userId: string,
   tx?: TransactionClient,
 ): Promise<EntitlementViewer | null> {
-  const user = await (tx ?? prisma).user.findUnique({
-    select: { isAnonymous: true },
+  const user = await (tx ?? db).query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 

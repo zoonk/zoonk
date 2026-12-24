@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, sameAs, tables } from "@zoonk/db";
 import { toAudioData } from "../../../library/language/_utils/audio-data";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { linkScreenMarks } from "../../_utils/screen-marks";
@@ -159,7 +159,11 @@ export async function linkVocabularyMedia(
         runId: context.fixId,
       };
 
-      const where = { audioUrl: null, id: link.id, targetLanguage: link.language };
+      const where = {
+        audioUrl: { isNull: true },
+        id: link.id,
+        targetLanguage: link.language,
+      } satisfies Filter<"words">;
 
       const saveWord = async () => {
         const word = change.after.words.find(({ id }) => id === link.id);
@@ -169,8 +173,9 @@ export async function linkVocabularyMedia(
         }
 
         return link.create
-          ? tx.word.createMany({
-              data: {
+          ? tx
+              .insert(tables.words)
+              .values({
                 ...data,
                 ...provenance,
                 id: word.id,
@@ -185,19 +190,20 @@ export async function linkVocabularyMedia(
                 romanization: word.romanization,
                 targetLanguage: link.language,
                 word: word.word,
-              },
-              skipDuplicates: true,
-            })
-          : tx.word.updateMany({
-              data,
-              where: {
-                ...where,
-                organizationId: word.organizationId,
-                readingKey: link.readingKey ?? "",
-                romanization: word.romanization,
-                word: word.word,
-              },
-            });
+              })
+              .onConflictDoNothing()
+          : tx
+              .update(tables.words)
+              .set(data)
+              .where(
+                matching.words({
+                  ...where,
+                  organizationId: word.organizationId,
+                  readingKey: link.readingKey ?? "",
+                  romanization: sameAs(word.romanization),
+                  word: word.word,
+                }),
+              );
       };
 
       const saveSentence = async () => {
@@ -208,8 +214,9 @@ export async function linkVocabularyMedia(
         }
 
         return link.create
-          ? tx.sentence.createMany({
-              data: {
+          ? tx
+              .insert(tables.sentences)
+              .values({
                 ...data,
                 ...provenance,
                 id: sentence.id,
@@ -217,23 +224,24 @@ export async function linkVocabularyMedia(
                 romanization: sentence.romanization,
                 sentence: sentence.sentence,
                 targetLanguage: link.language,
-              },
-              skipDuplicates: true,
-            })
-          : tx.sentence.updateMany({
-              data,
-              where: {
-                ...where,
-                organizationId: sentence.organizationId,
-                romanization: sentence.romanization,
-                sentence: sentence.sentence,
-              },
-            });
+              })
+              .onConflictDoNothing()
+          : tx
+              .update(tables.sentences)
+              .set(data)
+              .where(
+                matching.sentences({
+                  ...where,
+                  organizationId: sentence.organizationId,
+                  romanization: sameAs(sentence.romanization),
+                  sentence: sentence.sentence,
+                }),
+              );
       };
 
-      const { count } = await (link.target === "word" ? saveWord() : saveSentence());
+      const { rowCount } = await (link.target === "word" ? saveWord() : saveSentence());
 
-      if (count !== 1) {
+      if (rowCount !== 1) {
         throw new Error("The shared vocabulary changed during approval.");
       }
     }),

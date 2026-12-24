@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import {
@@ -165,20 +165,24 @@ describe(listCourses, () => {
 
     const ids = Array.from({ length: 5 }, () => randomUUID()).toSorted();
 
-    await prisma.course.createMany({
-      data: ids.map((id, index) => ({
-        createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
-        description: `Cursor course ${index}`,
-        id,
-        imageUrl: null,
-        isPublished: true,
-        language,
-        normalizedTitle: `cursor course ${index}`,
-        organizationId: organization.id,
-        slug: `cursor-${randomUUID()}-${index}`,
-        title: `Cursor Course ${index}`,
-      })),
-    });
+    if (ids.length > 0) {
+      await db
+        .insert(tables.courses)
+        .values(
+          ids.map((id, index) => ({
+            createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
+            description: `Cursor course ${index}`,
+            id,
+            imageUrl: null,
+            isPublished: true,
+            language,
+            normalizedTitle: `cursor course ${index}`,
+            organizationId: organization.id,
+            slug: `cursor-${randomUUID()}-${index}`,
+            title: `Cursor Course ${index}`,
+          })),
+        );
+    }
 
     const firstPage = await listCourses({ language, limit: 3 });
     const cursor = firstPage.at(-1);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -32,28 +32,30 @@ type CourseGoalStartResult<View = GoalView> =
 export type CoursePathStartResult = CourseGoalStartResult<GoalPathView> | { status: "notExam" };
 
 function findStartableCourse({ courseId, userId }: { courseId: string; userId: string }) {
-  return prisma.course.findFirst({
-    select: {
-      audience: true,
-      country: true,
-      familyId: true,
-      format: true,
-      id: true,
-      instrument: true,
-      language: true,
-      targetLanguage: true,
-      title: true,
-      userId: true,
-      visibility: true,
-    },
-    where: {
-      OR: [
-        { isPublished: true, visibility: "public" },
-        { userId, visibility: "private" },
-      ],
-      id: courseId,
-    },
-  });
+  return db.query.courses
+    .findFirst({
+      columns: {
+        audience: true,
+        country: true,
+        familyId: true,
+        format: true,
+        id: true,
+        instrument: true,
+        language: true,
+        targetLanguage: true,
+        title: true,
+        userId: true,
+        visibility: true,
+      },
+      where: {
+        OR: [
+          { isPublished: true, visibility: "public" },
+          { userId, visibility: "private" },
+        ],
+        id: courseId,
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Code writes an instrument's course, so the learner's own language never waits for a model. */
@@ -124,7 +126,7 @@ async function findCourseStart(
     return null;
   }
 
-  const goals = await getCourseGoalIds(prisma, {
+  const goals = await getCourseGoalIds(db, {
     organizationId: session.site?.organizationId ?? null,
     userId: session.user.id,
   });
@@ -212,8 +214,8 @@ async function setDefaultExamDate({
 
   await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const [current, plan] = await Promise.all([
-      tx.goal.findUniqueOrThrow({ where: { id: goalId } }),
-      tx.plan.findUniqueOrThrow({ where: { goalId } }),
+      tx.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+      tx.query.plans.findFirst({ where: { goalId } }).then(foundRow),
     ]);
 
     const settings = isJsonObject(plan.settings) ? plan.settings : {};
@@ -223,12 +225,21 @@ async function setDefaultExamDate({
       return unchanged(null);
     }
 
-    await tx.goal.update({ data: { targetDate }, where: { id: goalId } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ targetDate })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
 
-    await tx.plan.update({
-      data: { settings: { ...settings, noticeDate: day } },
-      where: { goalId },
-    });
+    foundRow(
+      await tx
+        .update(tables.plans)
+        .set({ settings: { ...settings, noticeDate: day } })
+        .where(eq(tables.plans.goalId, goalId))
+        .returning({ id: tables.plans.id }),
+    );
   });
 
   return { ...goal, examDate: day };

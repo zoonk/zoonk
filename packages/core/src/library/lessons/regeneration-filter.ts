@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { CURRENT_STEPS } from "./lesson-versions";
 
 export const MAX_LESSONS_PER_REGENERATION = 25;
@@ -6,14 +7,12 @@ export type LessonRegenerationFilter = { model?: string | null; promptVersion?: 
 
 export function getLessonRegenerationWhere({ model, promptVersion }: LessonRegenerationFilter) {
   return {
-    contentStatus: "completed" as const,
-    specStatus: "completed" as const,
+    contentStatus: "completed",
+    specStatus: "completed",
     steps: {
-      some: {
-        ...CURRENT_STEPS,
-        ...(model ? { model } : {}),
-        ...(promptVersion ? { promptVersion } : {}),
-      },
+      ...CURRENT_STEPS,
+      ...(model ? { model } : {}),
+      ...(promptVersion ? { promptVersion } : {}),
     },
-  };
+  } satisfies Filter<"lessons">;
 }

@@ -1,5 +1,5 @@
 import { type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { cleanupVerifications, disconnectDb } from "./helpers/db";
@@ -212,10 +212,10 @@ test.describe("OTP Login Flow", () => {
 
     const code = await getOTPForEmail(email);
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() - 60_000) },
-      where: { identifier: `sign-in-otp-${email}` },
-    });
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(Date.now() - 60_000) })
+      .where(eq(tables.verifications.identifier, `sign-in-otp-${email}`));
 
     await page.getByRole("textbox", { name: "Code from the email" }).fill(code ?? "");
 

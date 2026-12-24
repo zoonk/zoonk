@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -17,7 +17,7 @@ test.describe("Freshness commands API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("is for admins only", async () => {
@@ -54,7 +54,7 @@ test.describe("Freshness commands API", () => {
     expect(unsigned.status()).toBe(428);
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
     ).resolves.toMatchObject({ nextCheckAt });
 
     const [stoppedExam, stoppedSource, checked, unknown] = await Promise.all([
@@ -73,7 +73,7 @@ test.describe("Freshness commands API", () => {
     expect(unknown.status()).toBe(404);
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
     ).resolves.toMatchObject({ nextCheckAt: null });
 
     await api.dispose();

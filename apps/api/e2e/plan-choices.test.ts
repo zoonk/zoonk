@@ -1,5 +1,5 @@
 import { pathBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalWithBasesFixture } from "@zoonk/testing/fixtures/plan-bases";
 import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
@@ -14,7 +14,7 @@ test.describe("Plan choices API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("recommends the first lessons of the bases, previews a change and then saves the choices", async () => {

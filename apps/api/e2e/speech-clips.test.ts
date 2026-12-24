@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -34,7 +34,7 @@ test.describe("Speech clips API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication", async () => {
@@ -170,7 +170,10 @@ test.describe("Speech clips API", () => {
     await expect(response.json()).resolves.toMatchObject({ error: { code: "SPEECH_UNAVAILABLE" } });
 
     await expect(
-      prisma.mediaAsset.count({ where: { reuseKey: getSpeechClipKey({ language: "it", text }) } }),
+      db.$count(
+        tables.mediaAssets,
+        eq(tables.mediaAssets.reuseKey, getSpeechClipKey({ language: "it", text })),
+      ),
     ).resolves.toBe(0);
 
     await apiContext.dispose();

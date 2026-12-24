@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
@@ -34,34 +34,37 @@ export async function finishEmptyBlock({
 
   if (!payload.checkpointAbandoned) {
     const { error } = await safeAsync(() =>
-      prisma.$transaction(async (tx) => {
+      db.transaction(async (tx) => {
         await markLearnerChanged(tx, { planInputs: true, userId });
 
-        const { count } = await tx.studySessionBlock.updateMany({
-          data: {
-            completedAt: now,
-            payload: {
-              ...payload,
-              checkpointAbandoned: true,
-              story: {
-                beats: [
-                  doneBeat({
-                    brainPower: 0,
+        const count =
+          (
+            await tx
+              .update(tables.studySessionBlocks)
+              .set({
+                completedAt: now,
+                payload: {
+                  ...payload,
+                  checkpointAbandoned: true,
+                  story: {
+                    beats: [
+                      doneBeat({
+                        brainPower: 0,
+                        completionId: block.id,
+                        correct: 0,
+                        taskKind: block.kind,
+                        total: 0,
+                      }),
+                    ],
                     completionId: block.id,
-                    correct: 0,
-                    taskKind: block.kind,
-                    total: 0,
-                  }),
-                ],
-                completionId: block.id,
-                version: 1,
-              },
-              timing: pausedBlockTiming({ block, now }),
-            },
-            status: "skipped",
-          },
-          where: { id: block.id, status: "active" },
-        });
+                    version: 1,
+                  },
+                  timing: pausedBlockTiming({ block, now }),
+                },
+                status: "skipped",
+              })
+              .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
+          ).rowCount ?? 0;
 
         if (count === 0) {
           throw new EmptyBlockUnchangedError("The empty block was already settled");
@@ -70,7 +73,9 @@ export async function finishEmptyBlock({
     );
 
     if (error instanceof EmptyBlockUnchangedError) {
-      const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const current = foundRow(
+        await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+      );
 
       return readBlockPayload(current).checkpointAbandoned
         ? finishNeutralMoment({ block: current, session, timeZone, userId })

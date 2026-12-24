@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
@@ -13,27 +13,31 @@ async function getCachedPublicLesson(lessonId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      description: true,
-      id: true,
-      identityKey: true,
-      language: true,
-      slug: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: { content: true, kind: true },
-        take: 1,
-        where: CURRENT_STEPS,
+  return db.query.lessons
+    .findFirst({
+      columns: {
+        contentStatus: true,
+        description: true,
+        id: true,
+        identityKey: true,
+        language: true,
+        slug: true,
+        summary: true,
+        title: true,
+        updatedAt: true,
+        visibility: true,
       },
-      summary: true,
-      title: true,
-      updatedAt: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+      where: { id: lessonId },
+      with: {
+        steps: {
+          columns: { content: true, kind: true },
+          limit: 1,
+          orderBy: { position: "asc" },
+          where: CURRENT_STEPS,
+        },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function getPublicLibraryLesson({ lessonId }: { lessonId: string }) {

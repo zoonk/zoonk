@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 
@@ -9,10 +9,10 @@ export async function readStudyDayCount(userId: string, goalId: string): Promise
 
   cacheTag(getLearnerModelCacheTag(userId));
 
-  const days = await prisma.learningEvent.groupBy({
-    by: ["localDate"],
-    where: { endedAt: { not: null }, goalId, userId },
-  });
+  const days = await db
+    .selectDistinct({ localDate: tables.learningEvents.localDate })
+    .from(tables.learningEvents)
+    .where(matching.learningEvents({ endedAt: { isNotNull: true }, goalId, userId }));
 
   return days.length;
 }

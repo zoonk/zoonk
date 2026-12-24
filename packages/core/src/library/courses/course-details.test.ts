@@ -1,5 +1,5 @@
 import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,10 +14,9 @@ const storedLandingPage = {
 };
 
 async function readCourse(courseId: string) {
-  return prisma.course.findUniqueOrThrow({
-    include: { categories: { orderBy: { category: "asc" } } },
-    where: { id: courseId },
-  });
+  return db.query.courses
+    .findFirst({ where: { id: courseId }, with: { categories: { orderBy: { category: "asc" } } } })
+    .then(foundRow);
 }
 
 describe(writeCourseDetails, () => {

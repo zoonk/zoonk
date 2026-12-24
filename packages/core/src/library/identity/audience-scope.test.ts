@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -209,9 +209,9 @@ describe("audience-scoped reuse", () => {
 
     expect(first).toMatchObject({ statistics: statisticsSkill.id });
 
-    await expect(prisma.skill.findUnique({ where: { id: first.medicine } })).resolves.toMatchObject(
-      { audience: "practitioner" },
-    );
+    await expect(
+      db.query.skills.findFirst({ where: { id: foundRow(first.medicine) } }),
+    ).resolves.toMatchObject({ audience: "practitioner" });
 
     expect(second).toStrictEqual(first);
   });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
@@ -80,7 +80,7 @@ export async function loadTodayExam({
     readFinishedMockCount(goal.userId, goal.id),
     readStudyDayCount(goal.userId, goal.id),
     over
-      ? prisma.examResult.findUnique({ select: { id: true }, where: { goalId: goal.id } })
+      ? db.query.examResults.findFirst({ columns: { id: true }, where: { goalId: goal.id } })
       : null,
     over ? readSavedPlan(goal.userId, goal.id) : null,
   ]);
@@ -97,7 +97,7 @@ export async function loadTodayExam({
       }),
       examName: getExamName({ blueprint, goal }),
       mocksTaken,
-      resultReported: result !== null,
+      resultReported: Boolean(result),
       sessionsDone,
       stage,
       timeZone: calendar.timeZone,

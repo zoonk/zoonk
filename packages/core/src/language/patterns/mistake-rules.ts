@@ -1,5 +1,15 @@
 import "server-only";
-import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Mistake,
+  type TransactionClient,
+  db,
+  desc,
+  eq,
+  foundRow,
+  jsonAt,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type MistakeSnapshot } from "../../mistakes/mistake-snapshot";
@@ -41,10 +51,10 @@ export async function loadMistakeRules({
     return [];
   }
 
-  const rows = await prisma.mistakePattern.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { content: true, id: true, kind: true, mistakeIds: true, title: true },
-    where: { mistakeIds: { hasSome: [...mistakeIds] }, userId },
+  const rows = await db.query.mistakePatterns.findMany({
+    columns: { content: true, id: true, kind: true, mistakeIds: true, title: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+    where: { mistakeIds: { arrayOverlaps: [...mistakeIds] }, userId },
   });
 
   const left = new Set(mistakeIds);
@@ -140,7 +150,7 @@ async function toRuleMistakes({
   userId: string;
 }): Promise<RuleMistake[]> {
   // oxlint-disable-next-line zoonk/visible-mistakes -- Only their lesson is read, never shown.
-  const sources = await prisma.mistake.findMany({
+  const sources = await db.query.mistakes.findMany({
     orderBy: { id: "asc" },
     where: { id: { in: [...sourceIds] }, userId },
   });
@@ -205,13 +215,18 @@ export function loadRuleMistakes({
 }
 
 function findQuestionRow(
-  db: TransactionClient,
+  client: TransactionClient,
   { questionId, userId }: { questionId: string; userId: string },
 ) {
-  return db.mistakePattern.findFirst({
-    select: { content: true, id: true, mistakeIds: true },
-    where: { content: { array_contains: [{ id: questionId }], path: ["drill"] }, userId },
-  });
+  return client.query.mistakePatterns
+    .findFirst({
+      columns: { content: true, id: true, mistakeIds: true },
+      where: {
+        RAW: (row) => jsonAt(row.content, ["drill"]).contains([{ id: questionId }]),
+        userId,
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** By its own id, asked or not, so an answer sent again reads its first result. */
@@ -222,7 +237,7 @@ export async function findRuleMistake({
   learner: LearnerScope;
   questionId: string;
 }): Promise<RuleMistake | null> {
-  const row = organizationId ? null : await findQuestionRow(prisma, { questionId, userId });
+  const row = organizationId ? null : await findQuestionRow(db, { questionId, userId });
   const content = mistakePatternContentSchema.safeParse(row?.content).data;
 
   if (!row || !content) {
@@ -258,7 +273,14 @@ export async function askRuleQuestion(
     ),
   };
 
-  await tx.mistakePattern.update({ data: { content: asked }, where: { id: row.id } });
+  foundRow(
+    await tx
+      .update(tables.mistakePatterns)
+      .set({ content: asked })
+      .where(eq(tables.mistakePatterns.id, row.id))
+      .returning({ id: tables.mistakePatterns.id }),
+  );
+
   return true;
 }
 
@@ -268,12 +290,18 @@ export async function keepMissedRuleQuestion(
   { attemptId, ruleId, userId }: { attemptId: string; ruleId: string; userId: string },
 ): Promise<void> {
   // oxlint-disable-next-line zoonk/visible-mistakes -- The mistake this answer just made.
-  const missed = await tx.mistake.findFirst({ select: { id: true }, where: { attemptId, userId } });
+  const missed = await tx.query.mistakes.findFirst({
+    columns: { id: true },
+    where: { attemptId, userId },
+  });
 
   if (missed) {
-    await tx.mistakePattern.update({
-      data: { mistakeIds: { push: missed.id } },
-      where: { id: ruleId },
-    });
+    foundRow(
+      await tx
+        .update(tables.mistakePatterns)
+        .set({ mistakeIds: sql`array_append(${tables.mistakePatterns.mistakeIds}, ${missed.id})` })
+        .where(eq(tables.mistakePatterns.id, ruleId))
+        .returning({ id: tables.mistakePatterns.id }),
+    );
   }
 }

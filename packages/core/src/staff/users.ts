@@ -29,7 +29,7 @@ async function usersWithPlans({ client, users }: { client: TransactionClient; us
   const queries = users.map((user) => getActiveSubscriptionQuery({ now, userId: user.id }));
   const [first] = queries;
 
-  const subscriptions = await client.subscription.findMany({
+  const subscriptions = await client.query.subscriptions.findMany({
     orderBy: first?.orderBy,
     where: { OR: queries.map((query) => query.where) },
   });
@@ -50,7 +50,7 @@ export function findStaffUser(input: unknown) {
       const id = uuidSchema().safeParse(query);
 
       const user = await staffTransaction(async (client) => {
-        const found = await client.user.findFirst({
+        const found = await client.query.users.findFirst({
           where: {
             OR: [
               { email: normalized },
@@ -76,9 +76,9 @@ export function searchStaffUsers(input: unknown) {
     input,
     run: async ({ query, limit }) => {
       const users = await staffTransaction(async (client) => {
-        const found = await client.user.findMany({
+        const found = await client.query.users.findMany({
+          limit,
           orderBy: { id: "asc" },
-          take: limit,
           where: getUserSearchWhere({ search: query }),
         });
 

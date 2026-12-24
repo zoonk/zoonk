@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -54,7 +54,7 @@ test.describe("Math problems over the study sessions API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("asks with the block's numbers and grades a typed number", async () => {

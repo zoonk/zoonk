@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -88,9 +88,11 @@ async function createGoalAtBoss(
 async function createLanguageBoss(userId: string) {
   const [fixture] = await Promise.all([
     languageGoalFixture({ userId }),
-    prisma.subscription.create({
-      data: { id: randomUUID(), plan: "plus", referenceId: userId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ id: randomUUID(), plan: "plus", referenceId: userId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const { checkpoint } = await reachLanguageCheckpointFixture(fixture);
@@ -101,7 +103,7 @@ test.describe("Checkpoints API", () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication", async () => {
@@ -128,9 +130,11 @@ test.describe("Checkpoints API", () => {
 
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 4 });
 
-    const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
-    });
+    const boss = foundRow(
+      await db.query.planItems.findFirst({
+        where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
+      }),
+    );
 
     const path = `/v1/challenges/${boss.id}`;
 
@@ -151,7 +155,9 @@ test.describe("Checkpoints API", () => {
       status: "ready",
     });
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.goalId, goal.id)),
+    ).resolves.toBe(0);
 
     const started = await readBody({
       response: await api.post(`${path}/starts`, { data: { timeZone: "UTC" } }),
@@ -228,9 +234,11 @@ test.describe("Checkpoints API", () => {
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 1 });
 
     // Once the path is saved, the lesson after the fight gets a stage and a fight of its own.
-    const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
-    });
+    const boss = foundRow(
+      await db.query.planItems.findFirst({
+        where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
+      }),
+    );
 
     const path = `/v1/challenges/${boss.id}`;
 
@@ -262,8 +270,8 @@ test.describe("Checkpoints API", () => {
     expect(run).toStrictEqual({ generationId: expect.any(String), status: "generating" });
     expect(writing.headers().location).toBe(`/v1/generations/${run.generationId}`);
 
-    const skills = await prisma.lessonSkill.findMany({
-      where: { lesson: { planItems: { some: { plan: { goalId: goal.id } } } } },
+    const skills = await db.query.lessonSkills.findMany({
+      where: { lesson: { planItems: { plan: { goalId: goal.id } } } },
     });
 
     await Promise.all(
@@ -285,7 +293,7 @@ test.describe("Checkpoints API", () => {
     expect(started).toMatchObject({ blockId: expect.any(String) });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: started.blockId } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: started.blockId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
   });
 
@@ -319,10 +327,10 @@ test.describe("Checkpoints API", () => {
       state: "todo",
     });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: userId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, userId));
 
     const [refused, generation] = await Promise.all([
       api.post(`${path}/starts`, { data: { timeZone: "UTC" } }),
@@ -336,7 +344,9 @@ test.describe("Checkpoints API", () => {
       }),
     );
 
-    await expect(prisma.studySession.count({ where: { userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.userId, userId)),
+    ).resolves.toBe(0);
 
     const locked = await readBody({
       response: await api.get(`${path}?timeZone=UTC`),
@@ -358,9 +368,15 @@ test.describe("Checkpoints API", () => {
       state: "todo",
     });
 
-    await expect(prisma.languageConversation.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, userId)),
+    ).resolves.toBe(0);
+
+    await expect(db.$count(tables.aiCalls, eq(tables.aiCalls.userId, userId))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, userId)),
+    ).resolves.toBe(0);
 
     await api.dispose();
   });
@@ -393,10 +409,10 @@ test.describe("Checkpoints API", () => {
 
     expect(before).toMatchObject({ kind: "practice", locked: false });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: userId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, userId));
 
     const after = await readBody({
       response: await api.get(`/v1/language-conversations/${call.conversationId}`),
@@ -419,10 +435,10 @@ test.describe("Checkpoints API", () => {
       readBody({ response: callStart, schema: languageConversationCreatedSchema, status: 201 }),
     ).resolves.toMatchObject({ conversationId: call.conversationId });
 
-    await prisma.languageConversation.update({
-      data: { spokenSeconds: 0, status: "completed" },
-      where: { id: call.conversationId },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ spokenSeconds: 0, status: "completed" })
+      .where(eq(tables.languageConversations.id, call.conversationId));
 
     const completed = await readBody({
       response: await api.get(`/v1/language-conversations/${call.conversationId}`),
@@ -431,7 +447,10 @@ test.describe("Checkpoints API", () => {
 
     expect(completed).toMatchObject({ locked: false, status: "completed" });
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: boss.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, boss.id));
 
     const done = await readBody({
       response: await api.get(`/v1/challenges/${boss.id}?timeZone=UTC`),
@@ -440,8 +459,11 @@ test.describe("Checkpoints API", () => {
 
     expect(done).toMatchObject({ locked: false, status: "done" });
 
-    await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+    await expect(db.$count(tables.aiCalls, eq(tables.aiCalls.userId, userId))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, userId)),
+    ).resolves.toBe(0);
 
     await api.dispose();
   });

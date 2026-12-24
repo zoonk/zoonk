@@ -1,6 +1,6 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { type Goal, type PlanItem, type TransactionClient } from "@zoonk/db";
+import { type Goal, type PlanItem, type TransactionClient, sql, tables } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -23,14 +23,16 @@ import {
 type CertificateGoal = UnitGoal & Pick<Goal, "language" | "timezone">;
 
 const GOAL_SELECT = {
-  examBlueprintId: true,
-  id: true,
-  kind: true,
-  language: true,
-  primaryCourseId: true,
-  targetDate: true,
-  timezone: true,
-  userId: true,
+  columns: {
+    examBlueprintId: true,
+    id: true,
+    kind: true,
+    language: true,
+    primaryCourseId: true,
+    targetDate: true,
+    timezone: true,
+    userId: true,
+  },
 } as const;
 
 /** Unknown when any studied lesson has no estimate (legacy items), rather than undercounted. */
@@ -56,8 +58,8 @@ export function getLastFinishedAt(
 }
 
 async function loadChapters(tx: TransactionClient, units: readonly CertificateUnit[]) {
-  const chapters = await tx.chapter.findMany({
-    select: { id: true, title: true },
+  const chapters = await tx.query.chapters.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: [...new Set(units.flatMap((unit) => unit.chapterIds))] } },
   });
 
@@ -125,9 +127,9 @@ export async function writeFinishedUnits(
   const [chapters, category] = await Promise.all([
     loadChapters(tx, due),
     goal.primaryCourseId
-      ? tx.courseCategory.findFirst({
+      ? tx.query.courseCategories.findFirst({
+          columns: { category: true },
           orderBy: { createdAt: "asc" },
-          select: { category: true },
           where: { courseId: goal.primaryCourseId },
         })
       : null,
@@ -153,7 +155,10 @@ export async function writeFinishedUnits(
     userId: goal.userId,
   }));
 
-  await tx.certificate.createMany({ data: rows });
+  if (rows.length > 0) {
+    await tx.insert(tables.certificates).values(rows);
+  }
+
   await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
 
   return {
@@ -167,10 +172,13 @@ export function loadCertificatePlan(
   tx: TransactionClient,
   where: { goalId: string } | { id: string },
 ) {
-  return tx.plan.findUnique({
-    select: { ...UNIT_PLAN_SELECT, goal: { select: GOAL_SELECT } },
-    where,
-  });
+  return tx.query.plans
+    .findFirst({
+      columns: { ...UNIT_PLAN_SELECT.columns },
+      where,
+      with: { ...UNIT_PLAN_SELECT.with, goal: { ...GOAL_SELECT } },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -183,7 +191,8 @@ async function listPlansWithUnitsOver(
   tx: TransactionClient,
   planIds: readonly string[],
 ): Promise<string[]> {
-  const rows = await tx.$queryRaw<{ planId: string }[]>`
+  const rows = (
+    await tx.execute<{ planId: string }>(sql`
     WITH lessons AS (
       SELECT item.plan_id, goal.user_id, course.id AS course_id, at_level.level::text AS level,
         item.status IN ('done', 'tested_out') AS over,
@@ -198,9 +207,9 @@ async function listPlansWithUnitsOver(
       LEFT JOIN course_chapters at_level
         ON at_level.course_id = course.id
         AND at_level.chapter_id = COALESCE(item.chapter_id, lesson.home_chapter_id)
-      WHERE item.plan_id = ANY(${[...planIds]}::uuid[])
-        AND item.kind::text = ANY(${[...LEARN_KINDS]}::text[])
-        AND goal.kind::text = ANY(${[...COURSE_GOALS]}::text[])
+      WHERE item.plan_id = ANY(${sql.param([...planIds])}::uuid[])
+        AND item.kind::text = ANY(${sql.param([...LEARN_KINDS])}::text[])
+        AND goal.kind::text = ANY(${sql.param([...COURSE_GOALS])}::text[])
     )
     SELECT plan_id AS "planId" FROM lessons GROUP BY plan_id HAVING bool_and(over)
     UNION
@@ -214,7 +223,7 @@ async function listPlansWithUnitsOver(
     UNION
     SELECT known.plan_id
     FROM lessons known
-    CROSS JOIN unnest(${Object.values(COURSE_LEVELS)}::text[]) AS levels(level)
+    CROSS JOIN unnest(${sql.param(Object.values(COURSE_LEVELS))}::text[]) AS levels(level)
     WHERE known.stand_in AND known.over AND known.course_id IS NOT NULL
       AND NOT EXISTS (
         SELECT 1 FROM lessons left_at
@@ -224,7 +233,8 @@ async function listPlansWithUnitsOver(
         SELECT 1 FROM certificates held
         WHERE held.user_id = known.user_id AND held.kind = 'course'
           AND held.key = known.course_id::text || ':' || levels.level
-      )`;
+      )`)
+  ).rows;
 
   return rows.map((row) => row.planId);
 }

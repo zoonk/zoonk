@@ -1,4 +1,4 @@
-import { type Item, prisma, sql } from "@zoonk/db";
+import { type Item, db, sql } from "@zoonk/db";
 import "server-only";
 import { firstAnswersSql } from "@zoonk/db/anonymous-records";
 import { clamp } from "@zoonk/utils/clamp";
@@ -67,7 +67,8 @@ function toRecalibration({
 async function countFirstAnswers(now: Date) {
   const since = new Date(now.getTime() - MS_PER_DAY);
 
-  return prisma.$queryRaw<AnswerCounts[]>`
+  return db
+    .execute<AnswerCounts>(sql`
     WITH recent AS (
       SELECT DISTINCT a.item_id FROM attempts a
       JOIN items i ON i.id = a.item_id
@@ -77,7 +78,8 @@ async function countFirstAnswers(now: Date) {
       count(*) FILTER (WHERE is_correct)::int AS correct
     FROM ${firstAnswersSql(sql`SELECT item_id FROM recent`)} first_answers
     GROUP BY item_id
-    HAVING count(*) >= ${MIN_LEARNERS}`;
+    HAVING count(*) >= ${MIN_LEARNERS}`)
+    .then(({ rows }) => rows);
 }
 
 export async function recalibrateItemDifficulties({
@@ -89,7 +91,7 @@ export async function recalibrateItemDifficulties({
     return { recalibrated: 0 };
   }
 
-  const items = await prisma.item.findMany({
+  const items = await db.query.items.findMany({
     where: { id: { in: counts.map((entry) => entry.itemId) } },
   });
 
@@ -103,13 +105,13 @@ export async function recalibrateItemDifficulties({
     return { recalibrated: 0 };
   }
 
-  await prisma.$executeRaw`
+  await db.execute(sql`
     UPDATE items AS i SET difficulty = v.difficulty, updated_at = now()
     FROM unnest(
-      ${changed.map((entry) => entry.id)}::uuid[],
-      ${changed.map((entry) => entry.difficulty)}::float8[]
+      ${sql.param(changed.map((entry) => entry.id))}::uuid[],
+      ${sql.param(changed.map((entry) => entry.difficulty))}::float8[]
     ) AS v(id, difficulty)
-    WHERE i.id = v.id`;
+    WHERE i.id = v.id`);
 
   return { recalibrated: changed.length };
 }

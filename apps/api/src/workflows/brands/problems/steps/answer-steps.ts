@@ -1,9 +1,4 @@
-import {
-  claimAnswer,
-  ensureAnswerCourse,
-  finishAnswerCourse,
-  planAnswerChapter,
-} from "@zoonk/core/brands/problems/answer-course";
+import { ensureAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
 import { findCourseTarget, findGoalAnswer } from "@zoonk/core/brands/problems/find-answer";
 import {
   countUnreadDocuments,
@@ -15,6 +10,11 @@ import {
   listPlacedLessons,
   writeAnswer,
 } from "@zoonk/core/brands/problems/write-answer";
+import {
+  claimAnswer,
+  finishAnswerCourse,
+  planAnswerChapter,
+} from "@zoonk/core/brands/problems/write-answer-course";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 import {
   attachOutlineChapter,

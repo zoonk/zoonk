@@ -1,22 +1,22 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { type Filter, db, desc, getListedCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
-type ChapterFindManyArgs = NonNullable<Parameters<typeof prisma.chapter.findMany>[0]>;
-type ChapterWhere = NonNullable<ChapterFindManyArgs["where"]>;
-
 const searchResultInclude = {
-  homeCourse: {
-    select: { id: true, organization: { select: { slug: true } }, slug: true, title: true },
+  with: {
+    homeCourse: {
+      columns: { id: true, slug: true, title: true },
+      with: { organization: { columns: { slug: true } } },
+    },
   },
 } as const;
 
-function findMatches({ limit, where }: { limit: number; where: ChapterWhere }) {
-  return prisma.chapter.findMany({
-    include: searchResultInclude,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit,
+function findMatches({ limit, where }: { limit: number; where: Filter<"chapters"> }) {
+  return db.query.chapters.findMany({
+    ...searchResultInclude,
+    limit,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where,
   });
 }
@@ -32,11 +32,7 @@ function getDescriptionWhere({
 }) {
   const terms = [...new Set([query.trim(), normalizedSearch].filter(Boolean))];
 
-  return {
-    OR: terms.map((term) => ({
-      description: { contains: escapeLike(term), mode: "insensitive" as const },
-    })),
-  };
+  return { OR: terms.map((term) => ({ description: { ilike: `%${escapeLike(term)}%` } })) };
 }
 
 function keepFirstPerId(chapters: ChapterMatch[]) {
@@ -60,7 +56,7 @@ export async function searchLibraryChapters({
     return [];
   }
 
-  const baseWhere: ChapterWhere = {
+  const baseWhere: Filter<"chapters"> = {
     homeCourse: getListedCourseWhere(),
     language,
     visibility: "public",
@@ -70,10 +66,7 @@ export async function searchLibraryChapters({
     findMatches({ limit, where: { ...baseWhere, normalizedTitle: normalizedSearch } }),
     findMatches({
       limit,
-      where: {
-        ...baseWhere,
-        normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" },
-      },
+      where: { ...baseWhere, normalizedTitle: { ilike: `%${escapeLike(normalizedSearch)}%` } },
     }),
     findMatches({
       limit,

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { skillOutlineSchema } from "@zoonk/core/lookahead/skill-outline-contract";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -57,7 +57,7 @@ test.describe("Far topics' lesson plans API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("requires authentication and hides other learners' goals", async () => {
@@ -119,8 +119,8 @@ test.describe("Far topics' lesson plans API", () => {
     expect(again.status()).toBe(ACCEPTED);
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { kind: true, targetId: true },
+      db.query.usageRecords.findMany({
+        columns: { kind: true, targetId: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ kind: "outline", targetId: first.skill.id }]);

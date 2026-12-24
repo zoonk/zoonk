@@ -1,6 +1,16 @@
 import "server-only";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { type LearnerMindMapOrigin, type MindMap, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type LearnerMindMapOrigin,
+  type MindMap,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -28,9 +38,9 @@ export async function pickSlug({
 }): Promise<string> {
   const base = toSlug(title) || "mind-map";
 
-  const taken = await transaction.mindMap.findMany({
-    select: { slug: true },
-    where: { slug: { startsWith: base } },
+  const taken = await transaction.query.mindMaps.findMany({
+    columns: { slug: true },
+    where: { slug: { like: `${base}%` } },
   });
 
   return pickAvailableSlug({ base, taken: taken.flatMap((row) => row.slug ?? []) });
@@ -50,9 +60,9 @@ export async function adoptChapterMindMap({
   language: string;
   reading: MindMapRequestReading;
 }): Promise<string | null> {
-  return prisma.$transaction(async (transaction) => {
-    const adopted = await transaction.mindMap.findUnique({
-      select: { id: true },
+  return db.transaction(async (transaction) => {
+    const adopted = await transaction.query.mindMaps.findFirst({
+      columns: { id: true },
       where: { chapterId },
     });
 
@@ -60,7 +70,7 @@ export async function adoptChapterMindMap({
       return adopted.id;
     }
 
-    const source = await transaction.chapterMindMap.findFirst({
+    const source = await transaction.query.chapterMindMaps.findFirst({
       where: { ...adoptableChapterMapWhere({ language }), chapterId },
     });
 
@@ -70,8 +80,9 @@ export async function adoptChapterMindMap({
 
     const identityKey = getMindMapIdentityKey(reading.title);
 
-    await transaction.mindMap.createMany({
-      data: {
+    await transaction
+      .insert(tables.mindMaps)
+      .values({
         chapterId,
         generatedAt: source.generatedAt,
         identityKey,
@@ -92,13 +103,12 @@ export async function adoptChapterMindMap({
         thumbnailUrl: source.thumbnailUrl,
         title: reading.title,
         visibility: "public",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    const map = await transaction.mindMap.findUnique({
-      select: { id: true },
-      where: { languageIdentity: { identityKey, language }, ownerId: null, visibility: "public" },
+    const map = await transaction.query.mindMaps.findFirst({
+      columns: { id: true },
+      where: { identityKey, language, ownerId: { isNull: true }, visibility: "public" },
     });
 
     return map?.id ?? null;
@@ -137,8 +147,9 @@ async function insertTarget({
     ? normalizedTitle
     : getPrivateMindMapIdentityKey({ inputHash, ownerId: userId });
 
-  await transaction.mindMap.createMany({
-    data: {
+  await transaction
+    .insert(tables.mindMaps)
+    .values({
       identityKey,
       language,
       listable: isPublic && reading.listable,
@@ -148,31 +159,32 @@ async function insertTarget({
       slug: isPublic ? await pickSlug({ title: reading.title, transaction }) : null,
       title: reading.title,
       visibility: isPublic ? "public" : "private",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
   const owner = isPublic ? null : userId;
 
   // The key's owner is checked too, so no title can ever name another learner's private map.
-  const [map] = await transaction.$queryRaw<MindMap[]>`
+  const [map] = (
+    await transaction.execute<MindMap>(sql`
     SELECT id FROM mind_maps
     WHERE identity_key = ${identityKey}
       AND language = ${language}
       AND owner_id IS NOT DISTINCT FROM ${owner}::uuid
       AND visibility = ${isPublic ? "public" : "private"}::"LibraryVisibility"
-    FOR UPDATE`;
+    FOR UPDATE`)
+  ).rows;
 
   if (!map) {
     throw new Error("A mind map's key belongs to another map.");
   }
 
-  return transaction.mindMap.findUniqueOrThrow({ where: { id: map.id } });
+  return transaction.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow);
 }
 
 async function lockExisting(transaction: TransactionClient, mindMapId: string) {
-  await transaction.$queryRaw`SELECT id FROM mind_maps WHERE id = ${mindMapId}::uuid FOR UPDATE`;
-  return transaction.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
+  await transaction.execute(sql`SELECT id FROM mind_maps WHERE id = ${mindMapId}::uuid FOR UPDATE`);
+  return transaction.query.mindMaps.findFirst({ where: { id: mindMapId } }).then(foundRow);
 }
 
 function linkRequest({
@@ -186,10 +198,10 @@ function linkRequest({
   requestId: string;
   transaction: TransactionClient;
 }) {
-  return transaction.learnerMindMap.updateMany({
-    data: { mindMapId: mindMap.id, origin, status: "linked", title: mindMap.title },
-    where: { id: requestId, status: "reading" },
-  });
+  return transaction
+    .update(tables.learnerMindMaps)
+    .set({ mindMapId: mindMap.id, origin, status: "linked", title: mindMap.title })
+    .where(matching.learnerMindMaps({ id: requestId, status: "reading" }));
 }
 
 /**
@@ -208,8 +220,8 @@ export async function admitMindMapRequest({
 }): Promise<MindMapAdmission> {
   const now = new Date();
 
-  const sent = await prisma.learnerMindMap.findUnique({
-    select: { inputHash: true, userId: true },
+  const sent = await db.query.learnerMindMaps.findFirst({
+    columns: { inputHash: true, userId: true },
     where: { id: request.id },
   });
 
@@ -231,8 +243,8 @@ export async function admitMindMapRequest({
   }
 
   const admission = await writeLearnerChange<MindMapAdmission>({ userId }, async (transaction) => {
-    const current = await transaction.learnerMindMap.findUnique({
-      select: { status: true },
+    const current = await transaction.query.learnerMindMaps.findFirst({
+      columns: { status: true },
       where: { id: request.id },
     });
 
@@ -273,10 +285,13 @@ export async function admitMindMapRequest({
       return unchanged({ status: "notDrawn" as const });
     }
 
-    await transaction.mindMap.update({
-      data: { runId: null, status: "running", updatedAt: now },
-      where: { id: mindMap.id },
-    });
+    foundRow(
+      await transaction
+        .update(tables.mindMaps)
+        .set({ runId: null, status: "running", updatedAt: now })
+        .where(eq(tables.mindMaps.id, mindMap.id))
+        .returning({ id: tables.mindMaps.id }),
+    );
 
     await linkRequest({ mindMap, origin: "made", requestId: request.id, transaction });
     return { draw: true, mindMapId: mindMap.id, status: "linked" as const };
@@ -285,10 +300,10 @@ export async function admitMindMapRequest({
   await settleLearnerOnboardingMissions({ userId });
 
   if (admission.status === "notDrawn") {
-    await prisma.learnerMindMap.updateMany({
-      data: { nearMapIds: target.kind === "public" ? target.nearMapIds : [], status: "notDrawn" },
-      where: { id: request.id, status: "reading" },
-    });
+    await db
+      .update(tables.learnerMindMaps)
+      .set({ nearMapIds: target.kind === "public" ? target.nearMapIds : [], status: "notDrawn" })
+      .where(matching.learnerMindMaps({ id: request.id, status: "reading" }));
   }
 
   if (admission.status === "linked") {

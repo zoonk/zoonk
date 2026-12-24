@@ -1,8 +1,9 @@
 import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { asc, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { normalizeWordKey } from "../../../player/contracts/build-word-bank-options";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
+import { spelledInAnyCase } from "./any-case";
 import { computesRomanization, isInStoredScript, toStoredRomanization } from "./romanization";
 import { readingKey } from "./word-reading";
 
@@ -31,14 +32,9 @@ function findBankWords({
   targetLanguage,
   texts,
 }: Omit<BankWordsInput, "provenance">) {
-  return prisma.word.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: {
-      organizationId,
-      readingKey: "",
-      targetLanguage,
-      word: { in: [...texts], mode: "insensitive" },
-    },
+  return db.query.words.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { organizationId, readingKey: "", targetLanguage, ...spelledInAnyCase(texts) },
   });
 }
 
@@ -90,25 +86,26 @@ export async function saveBankWords({
   const existing = await findBankWords({ organizationId, targetLanguage, texts });
   const existingKeys = new Set(existing.map((row) => toKey(row.word)));
 
-  await prisma.word.createMany({
-    data: uniqueByKey({
-      language: targetLanguage,
-      texts: inStoredScript({ targetLanguage, texts }),
-    })
-      .filter((word) => !existingKeys.has(toKey(word)))
-      .map((word) => ({
-        ...toProvenanceData(provenance),
-        organizationId,
-        romanization: toStoredRomanization({
-          language: targetLanguage,
-          romanization: null,
-          text: word,
-        }),
-        targetLanguage,
-        word,
-      })),
-    skipDuplicates: true,
-  });
+  const missing = uniqueByKey({
+    language: targetLanguage,
+    texts: inStoredScript({ targetLanguage, texts }),
+  })
+    .filter((word) => !existingKeys.has(toKey(word)))
+    .map((word) => ({
+      ...toProvenanceData(provenance),
+      organizationId,
+      romanization: toStoredRomanization({
+        language: targetLanguage,
+        romanization: null,
+        text: word,
+      }),
+      targetLanguage,
+      word,
+    }));
+
+  if (missing.length > 0) {
+    await db.insert(tables.words).values(missing).onConflictDoNothing();
+  }
 
   const rows = pickRowByKey({
     language: targetLanguage,
@@ -164,10 +161,14 @@ async function saveWords({
     };
   });
 
-  return prisma.$transaction(async (tx) => {
-    await tx.word.createMany({ data, skipDuplicates: true });
+  return db.transaction(async (tx) => {
+    if (data.length === 0) {
+      return new Map<string, string>();
+    }
 
-    const rows = await tx.word.findMany({
+    await tx.insert(tables.words).values(data).onConflictDoNothing();
+
+    const rows = await tx.query.words.findMany({
       where: {
         OR: data.map(({ readingKey: key, word }) => ({ readingKey: key, word })),
         organizationId,
@@ -186,32 +187,33 @@ async function saveWords({
         }
 
         return [
-          tx.word.updateMany({
-            data: { ...written, romanization },
-            where: { id: row.id, romanization: row.romanization },
-          }),
+          tx
+            .update(tables.words)
+            .set({ ...written, romanization })
+            .where(matching.words({ id: row.id, romanization: sameAs(row.romanization) })),
         ];
       }),
     );
 
-    await tx.wordPronunciation.createMany({
-      data: rows.flatMap((row) => {
-        const card = cards.get(row.word);
+    const pronunciations = rows.flatMap((row) => {
+      const card = cards.get(row.word);
 
-        return card?.pronunciation
-          ? [
-              {
-                ...written,
-                pronunciation: card.pronunciation,
-                tip: card.tip,
-                userLanguage: learnerLanguage,
-                wordId: row.id,
-              },
-            ]
-          : [];
-      }),
-      skipDuplicates: true,
+      return card?.pronunciation
+        ? [
+            {
+              ...written,
+              pronunciation: card.pronunciation,
+              tip: card.tip,
+              userLanguage: learnerLanguage,
+              wordId: row.id,
+            },
+          ]
+        : [];
     });
+
+    if (pronunciations.length > 0) {
+      await tx.insert(tables.wordPronunciations).values(pronunciations).onConflictDoNothing();
+    }
 
     return new Map(rows.map((row) => [row.word, row.id]));
   });
@@ -241,19 +243,23 @@ async function saveSentences({
       text: sentence,
     });
 
-  await prisma.sentence.createMany({
-    data: texts.map((sentence) => ({
-      ...written,
-      organizationId,
-      romanization: romanizationOf(sentence),
-      sentence,
-      targetLanguage,
-    })),
-    skipDuplicates: true,
-  });
+  if (texts.length > 0) {
+    await db
+      .insert(tables.sentences)
+      .values(
+        texts.map((sentence) => ({
+          ...written,
+          organizationId,
+          romanization: romanizationOf(sentence),
+          sentence,
+          targetLanguage,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
-  const rows = await prisma.sentence.findMany({
-    where: { organizationId, sentence: { in: texts }, targetLanguage },
+  const rows = await db.query.sentences.findMany({
+    where: { organizationId, sentence: { in: [...texts] }, targetLanguage },
   });
 
   await Promise.all(
@@ -261,7 +267,14 @@ async function saveSentences({
       const romanization = romanizationOf(row.sentence);
 
       return romanization && romanization !== row.romanization
-        ? [prisma.sentence.update({ data: { ...written, romanization }, where: { id: row.id } })]
+        ? [
+            db
+              .update(tables.sentences)
+              .set({ ...written, romanization })
+              .where(eq(tables.sentences.id, row.id))
+              .returning({ id: tables.sentences.id })
+              .then(foundRow),
+          ]
         : [];
     }),
   );

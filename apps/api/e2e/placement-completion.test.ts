@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
@@ -145,18 +145,19 @@ test("language placement keeps the level result while the next test-out is prepa
     const ahead = items.slice(2);
 
     await Promise.all([
-      prisma.goal.update({
-        data: {
+      db
+        .update(tables.goals)
+        .set({
           ...pair,
           details: {
             level: "B1",
             levelTest: { attempt: { attemptId, length: "quick", start: 2 } },
           },
-        },
-        where: { id: goal.id },
-      }),
-      prisma.languageLevelTest.create({
-        data: {
+        })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .insert(tables.languageLevelTests)
+        .values({
           ...pair,
           content: {
             confirmations: [],
@@ -175,16 +176,15 @@ test("language placement keeps the level result while the next test-out is prepa
           model: "fixture",
           promptVersion: "fixture",
           runId: "fixture",
-        },
-      }),
-      prisma.skill.updateMany({
-        data: { cefrLevel: "B2" },
-        where: { id: { in: skills.slice(2).map(({ id }) => id) } },
-      }),
-      prisma.planItem.updateMany({
-        data: { chapterId: null, lessonId: null, lessons: 1 },
-        where: { id: { in: ahead.map(({ id }) => id) } },
-      }),
+        }),
+      db
+        .update(tables.skills)
+        .set({ cefrLevel: "B2" })
+        .where(matching.skills({ id: { in: skills.slice(2).map(({ id }) => id) } })),
+      db
+        .update(tables.planItems)
+        .set({ chapterId: null, lessonId: null, lessons: 1 })
+        .where(matching.planItems({ id: { in: ahead.map(({ id }) => id) } })),
     ]);
 
     const goalPath = `/v1/goals/${goal.id}`;

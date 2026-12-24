@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TestOut, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TestOut, type TransactionClient, asc, db } from "@zoonk/db";
 import { z } from "zod";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
 import {
@@ -43,25 +43,30 @@ export function readQuestionRefs(sitting: Pick<TestOut, "questions">) {
 /** The sitting's answers in the order given, one per question. */
 export async function loadSittingAnswers({
   testOutId,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   testOutId: string;
   tx?: TransactionClient;
   userId: string;
 }) {
-  const answers = await tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: {
+  const answers = await tx.query.attempts.findMany({
+    columns: {
       answer: true,
       durationMs: true,
       isCorrect: true,
-      item: { select: { content: true, format: true, set: { select: { kind: true } } } },
       itemId: true,
       localDate: true,
       skillId: true,
     },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: { focusTestId: testOutId, userId },
+    with: {
+      item: {
+        columns: { content: true, format: true },
+        with: { set: { columns: { kind: true } } },
+      },
+    },
   });
 
   return answers.filter(
@@ -70,9 +75,9 @@ export async function loadSittingAnswers({
 }
 
 async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>, userId: string) {
-  const rows = await prisma.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+  const rows = await db.query.items.findMany({
     where: { ...itemsReadableBy(userId), id: { in: refs.map(({ id }) => id) } },
+    with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with },
   });
 
   return refs.flatMap(({ id, sortsOptions }) => {
@@ -169,7 +174,7 @@ export async function readTestOutView({
     finished ? [] : loadQuestions(refs, userId),
     loadSittingAnswers({ testOutId: sitting.id, userId }),
     sitting.chapterId
-      ? prisma.chapter.findUnique({ select: { title: true }, where: { id: sitting.chapterId } })
+      ? db.query.chapters.findFirst({ columns: { title: true }, where: { id: sitting.chapterId } })
       : null,
     loadExamStructure(goal),
     finished || refs.length === 0 ? 0 : countLessonsAhead(goal, refs),

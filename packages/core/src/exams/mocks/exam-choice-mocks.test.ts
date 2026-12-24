@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -105,9 +105,9 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);
@@ -132,8 +132,8 @@ describe("mocks of an exam with a choice of subject", () => {
     const asked = mock.status === "ready" ? (mock.mock.current?.questions ?? []) : [];
     const areaOf = new Map(skills.map(({ area, skill }) => [skill.id, area]));
 
-    const items = await prisma.item.findMany({
-      select: { id: true, skillId: true },
+    const items = await db.query.items.findMany({
+      columns: { id: true, skillId: true },
       where: { id: { in: asked.map((question) => question.itemId) } },
     });
 
@@ -155,10 +155,10 @@ describe("mocks of an exam with a choice of subject", () => {
       input: { shape: { area: null, day: 1, kind: "full" } },
     });
 
-    await prisma.plan.update({
-      data: { settings: { examChoices: [{ group: GROUP, subjects: ["Spanish"] }] } },
-      where: { goalId: goal.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { examChoices: [{ group: GROUP, subjects: ["Spanish"] }] } })
+      .where(eq(tables.plans.goalId, goal.id));
 
     const mock = started.status === "started" ? await getMock(started.id) : null;
 

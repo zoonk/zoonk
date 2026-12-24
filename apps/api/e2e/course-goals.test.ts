@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -69,7 +69,7 @@ test.describe("Course goals API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("needs a session", async () => {
@@ -113,7 +113,7 @@ test.describe("Course goals API", () => {
     });
 
     expect(again.id).toBe(created.id);
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(1);
 
     await apiContext.dispose();
   });
@@ -178,8 +178,11 @@ test.describe("Course goals API", () => {
 
     await expect(hidden.json()).resolves.toStrictEqual(unknownBody);
     await expect(publishedHidden.json()).resolves.toStrictEqual(unknownBody);
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(prisma.plan.count({ where: { goal: { userId: user.id } } })).resolves.toBe(0);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.plans, matching.plans({ goal: { userId: user.id } })),
+    ).resolves.toBe(0);
 
     await Promise.all([
       goalFixture({ userId: user.id }),

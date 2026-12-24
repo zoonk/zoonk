@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { type CefrLevel, isCefrLevel } from "@zoonk/utils/cefr";
 import { z } from "zod";
 import { type AnalyticsEvent, CONVERSATION_EVENT_KINDS } from "../../analytics/events";
@@ -116,10 +117,19 @@ async function keepReview({
   await writeLearnerChange({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
 
-    const { count } = await transaction.languageConversation.updateMany({
-      data: { feedback, ...provenance },
-      where: { id: conversationId, reviewRunId: runId, status: "ready" },
-    });
+    const count =
+      (
+        await transaction
+          .update(tables.languageConversations)
+          .set({ feedback, ...provenance })
+          .where(
+            matching.languageConversations({
+              id: conversationId,
+              reviewRunId: runId,
+              status: "ready",
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count === 0 ? unchanged(null) : null;
   });

@@ -1,12 +1,14 @@
 import "server-only";
-import { type LearnerMindMap, type MindMap, prisma } from "@zoonk/db";
+import { type LearnerMindMap, type MindMap, db, desc } from "@zoonk/db";
 import { readMapRun } from "../map-run";
 import { resolveDrawing } from "./drawing-run";
 
 export async function requestIsActive({ id, runId }: Pick<LearnerMindMap, "id" | "runId">) {
   if (
     !runId &&
-    (await prisma.followUp.findFirst({ where: { failedAt: null, key: id, kind: "makeMindMap" } }))
+    (await db.query.followUps.findFirst({
+      where: { failedAt: { isNull: true }, key: id, kind: "makeMindMap" },
+    }))
   ) {
     return true;
   }
@@ -15,8 +17,8 @@ export async function requestIsActive({ id, runId }: Pick<LearnerMindMap, "id" |
 }
 
 async function waitingForDrawing(mindMapId: string) {
-  const maker = await prisma.learnerMindMap.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const maker = await db.query.learnerMindMaps.findFirst({
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { mindMapId, origin: "made", status: "linked" },
   });
 
@@ -43,7 +45,7 @@ export async function resolveStandaloneMap(map: MindMap, releaseEnded = false): 
     id,
     kind: "standalone",
     releaseEnded,
-    reload: () => prisma.mindMap.findUnique({ where: { id } }),
+    reload: () => db.query.mindMaps.findFirst({ where: { id } }).then((row) => row ?? null),
     row: map,
   });
 }
@@ -51,7 +53,7 @@ export async function resolveStandaloneMap(map: MindMap, releaseEnded = false): 
 export async function releaseEndedDrawing(
   where: { id: string } | { languageIdentity: { identityKey: string; language: string } },
 ) {
-  const map = await prisma.mindMap.findUnique({ where: { ...where, status: "running" } });
+  const map = await db.query.mindMaps.findFirst({ where: { ...where, status: "running" } });
 
   if (map) {
     await resolveStandaloneMap(map, true);

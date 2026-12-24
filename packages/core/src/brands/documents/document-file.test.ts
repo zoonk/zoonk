@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
@@ -16,9 +16,11 @@ function fixture(name: string) {
 async function fileDocument(audience: BrandDocumentAudience) {
   const { organization } = await brandSiteFixture();
 
-  return prisma.brandDocument.create({
-    data: { audience, organizationId: organization.id, origin: "upload", title: "handbook.pdf" },
-  });
+  return db
+    .insert(tables.brandDocuments)
+    .values({ audience, organizationId: organization.id, origin: "upload", title: "handbook.pdf" })
+    .returning()
+    .then(foundRow);
 }
 
 async function send({
@@ -48,8 +50,8 @@ async function send({
 
   const saved = await saveDocumentFile({ documentId: document.id, file: opened.file, readings });
 
-  const pages = await prisma.source.findMany({
-    where: { brandDocuments: { some: { documentId: document.id } } },
+  const pages = await db.query.sources.findMany({
+    where: { brandDocuments: { documentId: document.id } },
   });
 
   return { pages, saved, scan: opened.file.scan };

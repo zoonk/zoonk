@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type PrivateTo, toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryImageRequest } from "./_utils/draw-library-image";
 
@@ -25,37 +25,42 @@ function getQuestionText(item: GeneratedItem): string {
 }
 
 export async function loadItemImageScope(skillId: string): Promise<ItemImageScope> {
-  const skill = await prisma.skill.findUniqueOrThrow({
-    select: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              homeCourse: {
-                select: {
-                  categories: {
-                    orderBy: { createdAt: "asc" },
-                    select: { category: true },
-                    take: 1,
+  const skill = foundRow(
+    await db.query.skills.findFirst({
+      columns: {
+        name: true,
+        organizationId: true,
+        ownerId: true,
+        targetLanguage: true,
+        visibility: true,
+      },
+      where: { id: skillId },
+      with: {
+        chapters: {
+          columns: {},
+          limit: 1,
+          orderBy: { createdAt: "asc" },
+          with: {
+            chapter: {
+              columns: { title: true },
+              with: {
+                homeCourse: {
+                  columns: { title: true },
+                  with: {
+                    categories: {
+                      columns: { category: true },
+                      limit: 1,
+                      orderBy: { createdAt: "asc" },
+                    },
                   },
-                  title: true,
                 },
               },
-              title: true,
             },
           },
         },
-        take: 1,
       },
-      name: true,
-      organizationId: true,
-      ownerId: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: skillId },
-  });
+    }),
+  );
 
   const chapter = skill.chapters[0]?.chapter;
   const course = chapter?.homeCourse;

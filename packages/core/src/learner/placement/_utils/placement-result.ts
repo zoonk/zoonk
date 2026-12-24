@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { readTestOutChange } from "../../../plans/_utils/read-test-out-change";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
@@ -11,7 +11,7 @@ import { type PlacementRecord, type PlacementResult } from "./placement-attempt-
 
 export function readPlacementChange({
   attemptId,
-  db,
+  db: database,
   finish,
   goalId,
 }: {
@@ -22,26 +22,31 @@ export function readPlacementChange({
 }) {
   const stoppedAt = finish?.end === "stopped" ? finish.answered : undefined;
 
-  return readTestOutChange({ db, goalId, receipt: placementPartReceipt(attemptId, 1, stoppedAt) });
+  return readTestOutChange({
+    db: database,
+    goalId,
+    receipt: placementPartReceipt(attemptId, 1, stoppedAt),
+  });
 }
 
-async function readLessonTitles(lessonId: string, db: TransactionClient) {
-  const lesson = await db.lesson.findUnique({
-    select: { homeChapter: { select: { title: true } }, id: true, title: true },
+async function readLessonTitles(lessonId: string, database: TransactionClient) {
+  const lesson = await database.query.lessons.findFirst({
+    columns: { id: true, title: true },
     where: { id: lessonId },
+    with: { homeChapter: { columns: { title: true } } },
   });
 
-  return (
-    lesson && { chapter: lesson.homeChapter?.title ?? null, id: lesson.id, title: lesson.title }
-  );
+  return lesson
+    ? { chapter: lesson.homeChapter?.title ?? null, id: lesson.id, title: lesson.title }
+    : null;
 }
 
 async function readPlacementCourse(
   goalId: string,
   startedPastItems: ReadonlySet<string>,
-  db: TransactionClient,
+  database: TransactionClient,
 ) {
-  const items = (await loadPathItems({ client: db, goalId })) ?? [];
+  const items = (await loadPathItems({ client: database, goalId })) ?? [];
   const lessons = items.filter((item) => isPathLesson(item));
 
   if (lessons.length === 0) {
@@ -58,7 +63,7 @@ async function readPlacementCourse(
 
   return {
     course: { done: known + studied - skipped, lessons: total, skipped },
-    nextLesson: next?.lessonId ? await readLessonTitles(next.lessonId, db) : null,
+    nextLesson: next?.lessonId ? await readLessonTitles(next.lessonId, database) : null,
     stage:
       listPathStages(items).find(({ items: rows }) => rows.some((item) => item === next))?.number ??
       null,
@@ -75,17 +80,17 @@ export async function readPlacementResult({
   tx?: TransactionClient;
 }) {
   const result = placement?.result ?? null;
-  return result ? readCourseResult(goalId, result, tx ?? prisma) : null;
+  return result ? readCourseResult(goalId, result, tx ?? db) : null;
 }
 
 async function readCourseResult(
   goalId: string,
   result: NonNullable<PlacementRecord["result"]>,
-  db: TransactionClient,
+  database: TransactionClient,
 ) {
   const change = await readPlacementChange({
     attemptId: result.attemptId,
-    db,
+    db: database,
     finish: result.finish,
     goalId,
   });
@@ -95,7 +100,7 @@ async function readCourseResult(
   const { course, nextLesson, stage } = await readPlacementCourse(
     goalId,
     new Set(payload.planItemIds),
-    db,
+    database,
   );
 
   return {

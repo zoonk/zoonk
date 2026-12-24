@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
@@ -52,7 +52,7 @@ async function expectApiError({
 
 test.describe("Apple subscription API", () => {
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("persists an authenticated App Store purchase and exposes it through /me", async ({
@@ -87,13 +87,8 @@ test.describe("Apple subscription API", () => {
     });
 
     await expect(
-      prisma.subscription.findUnique({
-        where: {
-          provider_providerSubscriptionId: {
-            provider: "apple",
-            providerSubscriptionId: transaction.originalTransactionId,
-          },
-        },
+      db.query.subscriptions.findFirst({
+        where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
       }),
     ).resolves.toMatchObject({
       billingInterval: "month",
@@ -135,10 +130,10 @@ test.describe("Apple subscription API", () => {
     await expectApiError({ code: "APPLE_ACCOUNT_MISMATCH", response, status: 409 });
 
     await expect(
-      prisma.subscription.findFirst({
+      db.query.subscriptions.findFirst({
         where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
       }),
-    ).resolves.toBeNull();
+    ).resolves.toBeUndefined();
 
     await authenticated.apiContext.dispose();
   });
@@ -171,13 +166,8 @@ test.describe("Apple subscription API", () => {
     });
 
     await expect(
-      prisma.subscription.findUnique({
-        where: {
-          provider_providerSubscriptionId: {
-            provider: "apple",
-            providerSubscriptionId: transaction.originalTransactionId,
-          },
-        },
+      db.query.subscriptions.findFirst({
+        where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
       }),
     ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "canceled" });
 

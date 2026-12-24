@@ -1,6 +1,6 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 
 const MAX_KNOWN_WORDS = 80;
@@ -29,39 +29,37 @@ async function findKnownWords({
     return [];
   }
 
-  const placement = await prisma.chapterLesson.findUnique({
-    where: { chapterId_lessonId: { chapterId, lessonId } },
-  });
+  const placement = await db.query.chapterLessons.findFirst({ where: { chapterId, lessonId } });
 
   const before = placement ? { position: { lt: placement.position } } : {};
 
-  const words = await prisma.lessonWord.findMany({
-    include: { word: { select: { readingKey: true, word: true } } },
-    orderBy: [{ lesson: { createdAt: "asc" } }, { position: "asc" }],
-    take: MAX_KNOWN_WORDS,
-    where: {
-      lesson: { chapters: { some: { chapterId, ...before } } },
-      lessonId: { not: lessonId },
-    },
+  const words = await db.query.lessonWords.findMany({
+    limit: MAX_KNOWN_WORDS,
+    // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+    orderBy: { lesson: { createdAt: "asc" }, position: "asc" },
+    where: { lesson: { chapters: { chapterId, ...before } }, lessonId: { ne: lessonId } },
+    with: { word: { columns: { readingKey: true, word: true } } },
   });
 
   return words.map((row) => row.word);
 }
 
 async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: {
-        include: { goalSkills: { select: { skill: { select: { cefrLevel: true } } } } },
+  return db.query.lessons
+    .findFirst({
+      columns: { spec: false, summary: false },
+      where: { id: lessonId },
+      with: {
+        homeChapter: {
+          with: { goalSkills: { columns: {}, with: { skill: { columns: { cefrLevel: true } } } } },
+        },
+        skills: {
+          orderBy: { createdAt: "asc" },
+          with: { skill: { columns: { cefrLevel: true } } },
+        },
       },
-      skills: {
-        include: { skill: { select: { cefrLevel: true } } },
-        orderBy: { createdAt: "asc" },
-      },
-    },
-    omit: { spec: true, summary: true },
-    where: { id: lessonId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 async function toInputs(

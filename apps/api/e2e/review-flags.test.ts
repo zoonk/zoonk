@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { closeDatabase, db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -15,7 +15,11 @@ async function openFlag() {
     sourceChangeNoticeFixture({ sourceId: source.id }),
   ]);
 
-  return prisma.contentReviewFlag.create({ data: { itemId: item.id, noticeId: notice.id } });
+  return db
+    .insert(tables.contentReviewFlags)
+    .values({ itemId: item.id, noticeId: notice.id })
+    .returning()
+    .then(foundRow);
 }
 
 test.describe("Review flag rewrites API", () => {
@@ -26,7 +30,7 @@ test.describe("Review flag rewrites API", () => {
   });
 
   test.afterAll(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
   });
 
   test("is for admins only", async () => {

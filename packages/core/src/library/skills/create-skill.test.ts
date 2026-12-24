@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
@@ -69,7 +69,7 @@ describe(addSkillsPrerequisites, () => {
     await addSkillsPrerequisites(new Map([[skill.id, [first.id, skill.id, first.id]]]));
     await addSkillsPrerequisites(new Map([[skill.id, [first.id, second.id]]]));
 
-    const edges = await prisma.skillPrerequisite.findMany({ where: { skillId: skill.id } });
+    const edges = await db.query.skillPrerequisites.findMany({ where: { skillId: skill.id } });
 
     expect(edges.map((edge) => edge.prerequisiteId).toSorted()).toStrictEqual(
       [first.id, second.id].toSorted(),

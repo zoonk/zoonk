@@ -3,7 +3,7 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type UserSort } from "@/lib/user-sort";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
-import { type Subscription, prisma } from "@zoonk/db";
+import { type Filter, type Subscription, asc, db, desc, matching, tables } from "@zoonk/db";
 
 async function cachedListUsers(limit: number, offset: number, sort: UserSort, search?: string) {
   "use cache: private";
@@ -14,21 +14,21 @@ async function cachedListUsers(limit: number, offset: number, sort: UserSort, se
   const [users, total] = await Promise.all([
     sort === "brain-power"
       ? findUsersByBrainPower({ limit, offset, where })
-      : prisma.user.findMany({
-          include: { progress: true },
-          orderBy: NEWEST_FIRST,
-          skip: offset,
-          take: limit,
+      : db.query.users.findMany({
+          limit,
+          offset,
+          orderBy: newestFirst,
           where,
+          with: { progress: true },
         }),
-    prisma.user.count({ where }),
+    db.$count(tables.users, matching.users(where)),
   ]);
 
   const userIds = users.map((user) => user.id);
 
   const subscriptions =
     userIds.length > 0
-      ? await prisma.subscription.findMany({ where: { referenceId: { in: userIds } } })
+      ? await db.query.subscriptions.findMany({ where: { referenceId: { in: [...userIds] } } })
       : [];
 
   const subscriptionsByUserId = groupSubscriptionsByUser({ subscriptions });
@@ -48,10 +48,15 @@ export async function listUsers(params: {
 }
 
 function getSignedUpUserWhere({ search }: { search?: string }) {
-  return { ...getUserSearchWhere({ search }), isAnonymous: false };
+  return {
+    ...(search && getUserSearchWhere({ search })),
+    isAnonymous: false,
+  } satisfies Filter<"users">;
 }
 
-const NEWEST_FIRST = [{ createdAt: "desc" as const }, { id: "asc" as const }];
+function newestFirst(user: typeof tables.users) {
+  return [desc(user.createdAt), asc(user.id)];
+}
 
 /**
  * Postgres sorts a missing progress row above every number, so a plain descending order would open
@@ -66,28 +71,29 @@ async function findUsersByBrainPower({
   offset: number;
   where: ReturnType<typeof getSignedUpUserWhere>;
 }) {
-  const ranked = { ...where, progress: { isNot: null } };
+  const ranked = { ...where, progress: true } satisfies Filter<"users">;
 
-  const rankedUsers = await prisma.user.findMany({
-    include: { progress: true },
-    orderBy: [{ progress: { totalBrainPower: "desc" } }, ...NEWEST_FIRST],
-    skip: offset,
-    take: limit,
+  const rankedUsers = await db.query.users.findMany({
+    limit,
+    offset,
+    // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
+    orderBy: { progress: { totalBrainPower: "desc" }, createdAt: "desc", id: "asc" },
     where: ranked,
+    with: { progress: true },
   });
 
   if (rankedUsers.length === limit) {
     return rankedUsers;
   }
 
-  const rankedTotal = await prisma.user.count({ where: ranked });
+  const rankedTotal = await db.$count(tables.users, matching.users(ranked));
 
-  const unrankedUsers = await prisma.user.findMany({
-    include: { progress: true },
-    orderBy: NEWEST_FIRST,
-    skip: Math.max(0, offset - rankedTotal),
-    take: limit - rankedUsers.length,
-    where: { ...where, progress: null },
+  const unrankedUsers = await db.query.users.findMany({
+    limit: limit - rankedUsers.length,
+    offset: Math.max(0, offset - rankedTotal),
+    orderBy: newestFirst,
+    where: { ...where, progress: false },
+    with: { progress: true },
   });
 
   return [...rankedUsers, ...unrankedUsers];

@@ -11,7 +11,7 @@ import { writeBrandAcademy } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 import { Response as PageResponse, fetch as fetchPage } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -137,10 +137,9 @@ function ask(domain: string) {
 }
 
 async function readSite(domain: string) {
-  const organization = await prisma.organization.findUniqueOrThrow({
-    include: { brandSite: true },
-    where: { domain },
-  });
+  const organization = foundRow(
+    await db.query.organizations.findFirst({ where: { domain }, with: { brandSite: true } }),
+  );
 
   if (!organization.brandSite) {
     throw new Error("No page was made");
@@ -151,18 +150,27 @@ async function readSite(domain: string) {
 
 /** A page staff ask for before the company does, which is written whole. */
 async function makeAhead(domain: string) {
-  const organization = await prisma.organization.create({
-    data: {
-      brandSite: {
-        create: { languages: ["en"], previewKey: randomUUID(), prospectedAt: new Date() },
-      },
-      domain,
-      kind: "brand",
-      name: domain,
-      slug: `kiln-${randomUUID()}`,
-      website: `https://${domain}`,
-    },
-  });
+  const organization = foundRow(
+    await db
+      .insert(tables.organizations)
+      .values({
+        domain,
+        kind: "brand",
+        name: domain,
+        slug: `kiln-${randomUUID()}`,
+        website: `https://${domain}`,
+      })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.brandSites)
+    .values({
+      languages: ["en"],
+      organizationId: organization.id,
+      previewKey: randomUUID(),
+      prospectedAt: new Date(),
+    });
 
   await startPages(
     post("/internal/brand-pages/start", FOLLOW_UP_SECRET_HEADER, {
@@ -228,10 +236,13 @@ describe("Reading a company's website", () => {
     expect(writeBrandAcademy).not.toHaveBeenCalled();
 
     await expect(
-      prisma.organization.findUniqueOrThrow({
-        select: { brandPages: true, description: true, products: { select: { name: true } } },
-        where: { id: organizationId },
-      }),
+      db.query.organizations
+        .findFirst({
+          columns: { description: true },
+          where: { id: organizationId },
+          with: { brandPages: true, products: { columns: { name: true } } },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({
       brandPages: [],
       description: COMPANY.line,
@@ -310,10 +321,10 @@ describe("Reading a company's website", () => {
 
     const { organizationId } = waiting;
 
-    await prisma.brandSite.update({
-      data: { claimedAt: new Date(), state: "reading" },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: new Date(), state: "reading" })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     const jobs = [{ language: "en", organizationId }];
 
@@ -373,7 +384,7 @@ describe("Reading a company's website", () => {
 
     await vi.waitFor(
       async () => {
-        const writes = await prisma.academyWrite.findMany({
+        const writes = await db.query.academyWrites.findMany({
           where: { product: { organizationId } },
         });
 

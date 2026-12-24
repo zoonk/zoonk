@@ -1,5 +1,13 @@
 import "server-only";
-import { type DailyProgress, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type DailyProgress,
+  type TransactionClient,
+  count,
+  db,
+  matching,
+  sum,
+  tables,
+} from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
@@ -25,40 +33,42 @@ async function loadCompanyDays({
   userId: string;
   weekStart: Date;
 }): Promise<WeekDay[]> {
-  const goalIds = await findCountedGoals(prisma, { organizationId, userId });
+  const { learningEvents } = tables;
+  const goalIds = await findCountedGoals(db, { organizationId, userId });
 
-  const days = await prisma.learningEvent.groupBy({
-    _count: { endedAt: true },
-    _sum: { seconds: true },
-    by: ["localDate"],
-    where: {
-      goalId: { in: goalIds },
-      kind: { not: "session" },
-      localDate: { gte: weekStart, lte: today },
-      userId,
-    },
-  });
+  const days = await db
+    .select({
+      date: learningEvents.localDate,
+      lessonsCompleted: count(learningEvents.endedAt),
+      seconds: sum(learningEvents.seconds).mapWith(Number),
+    })
+    .from(learningEvents)
+    .where(
+      matching.learningEvents({
+        ...(goalIds && { goalId: { in: goalIds } }),
+        kind: { ne: "session" },
+        localDate: { gte: weekStart, lte: today },
+        userId,
+      }),
+    )
+    .groupBy(learningEvents.localDate);
 
-  return days.map(({ _count, _sum, localDate }) => ({
-    date: localDate,
-    lessonsCompleted: _count.endedAt,
-    timeSpentSeconds: _sum.seconds ?? 0,
-  }));
+  return days.map(({ seconds, ...day }) => ({ ...day, timeSpentSeconds: seconds ?? 0 }));
 }
 
 /** The week that holds `today`, in any goal, read fresh for writes. */
 export async function loadLearnerWeek({
-  client = prisma,
+  client = db,
   today,
   userId,
 }: {
-  client?: Pick<TransactionClient, "dailyProgress">;
+  client?: TransactionClient;
   today: Date;
   userId: string;
 }): Promise<LearnerWeek> {
   const weekStart = getStartOfWeek(today);
 
-  const rows = await client.dailyProgress.findMany({
+  const rows = await client.query.dailyProgress.findMany({
     where: { date: { gte: weekStart, lte: today }, userId },
   });
 

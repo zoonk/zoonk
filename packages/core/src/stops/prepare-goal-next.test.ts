@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -19,11 +19,14 @@ describe(prepareGoalNext, () => {
       status: "ready",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      lessonsAskedAt: null,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ lessonsAskedAt: null });
 
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: pick(items, 0).id } });
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: null })
+      .where(eq(tables.planItems.id, pick(items, 0).id));
 
     await expect(prepareGoalNext(input)).resolves.toStrictEqual({
       guest: false,
@@ -32,9 +35,9 @@ describe(prepareGoalNext, () => {
       userId: goal.userId,
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      lessonsAskedAt: PATH_NOW,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ lessonsAskedAt: PATH_NOW });
 
     const other = await userFixture();
 
@@ -49,7 +52,10 @@ describe(prepareGoalNext, () => {
     const { goal, items } = await pathGoalFixture();
     const input = { goalId: goal.id, timeZone: PATH_ZONE };
 
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: pick(items, 0).id } });
+    await db
+      .update(tables.planItems)
+      .set({ lessonId: null })
+      .where(eq(tables.planItems.id, pick(items, 0).id));
 
     vi.stubGlobal("zoonkOutlineRunReader", async () => false);
     const asks = await Promise.all([prepareGoalNext(input), prepareGoalNext(input)]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   inspectBrandHome,
   listBrandDomains,
@@ -240,9 +240,9 @@ export async function loadProductSites({
 
   const pageIds = await listProductPageIds({ id: product.id });
 
-  const sources = await prisma.source.findMany({
-    select: { url: true },
-    where: { id: { in: pageIds } },
+  const sources = await db.query.sources.findMany({
+    columns: { url: true },
+    where: { id: { in: [...pageIds] } },
   });
 
   return {

@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseFormat, type GoalKind, prisma } from "@zoonk/db";
+import { type CourseFormat, type GoalKind, db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -34,7 +34,7 @@ export async function setGoalPrimaryCourse({
   goalId: string;
   replace?: boolean;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 
   if (!goal) {
     return;
@@ -43,17 +43,19 @@ export async function setGoalPrimaryCourse({
   const marker = { goalIds: [goalId], planInputs: true, userId: goal.userId };
 
   const count = await writeLearnerChange(marker, async (tx) => {
-    const updated = await tx.goal.updateMany({
-      data: { primaryCourseId: courseId },
-      where: {
-        OR: replace
-          ? [{ primaryCourseId: null }, { primaryCourseId: { not: courseId } }]
-          : [{ primaryCourseId: null }],
-        id: goalId,
-      },
-    });
+    const updated = await tx
+      .update(tables.goals)
+      .set({ primaryCourseId: courseId })
+      .where(
+        matching.goals({
+          OR: replace
+            ? [{ primaryCourseId: { isNull: true } }, { primaryCourseId: { ne: courseId } }]
+            : [{ primaryCourseId: { isNull: true } }],
+          id: goalId,
+        }),
+      );
 
-    return updated.count > 0 ? updated.count : unchanged(0);
+    return updated.rowCount || unchanged(0);
   });
 
   if (count > 0) {

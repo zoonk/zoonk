@@ -1,15 +1,9 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, sameAs } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
 const membership = {
-  select: {
-    family: { select: { courses: { select: { id: true } } } },
-    format: true,
-    id: true,
-    productId: true,
-    targetLanguage: true,
-    visibility: true,
-  },
+  columns: { format: true, id: true, productId: true, targetLanguage: true, visibility: true },
+  with: { family: { columns: {}, with: { courses: { columns: { id: true } } } } },
 } as const;
 
 /**
@@ -21,23 +15,17 @@ export async function getCourseGoalIds(
   db: TransactionClient,
   { organizationId, userId }: { organizationId: string | null; userId: string },
 ) {
-  const goals = await db.goal.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      details: true,
-      id: true,
-      kind: true,
-      primaryCourse: membership,
-      productId: true,
-      sourceCourse: membership,
-    },
+  const goals = await db.query.goals.findMany({
+    columns: { details: true, id: true, kind: true, productId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
-      OR: [{ primaryCourseId: { not: null } }, { sourceCourseId: { not: null } }],
-      kind: { not: "explain" },
-      organizationId,
+      OR: [{ primaryCourseId: { isNotNull: true } }, { sourceCourseId: { isNotNull: true } }],
+      kind: { ne: "explain" },
+      organizationId: sameAs(organizationId),
       status: "active",
       userId,
     },
+    with: { primaryCourse: membership, sourceCourse: membership },
   });
 
   const matches = goals.flatMap((goal) =>

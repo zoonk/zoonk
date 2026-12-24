@@ -8,7 +8,7 @@ import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete-language-conversation";
 import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { getSession } from "@zoonk/core/users/get-session";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
@@ -93,33 +93,39 @@ async function liveCall() {
   const user = await userFixture();
   const startedAt = new Date();
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      startedAt,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const conversation = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        kind: "practice",
+        language: "pt",
+        level: "A2",
+        minutes: 2,
+        scenario: RENTING_SCENARIO,
+        startedAt,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
-  const connection = await prisma.liveCallConnection.create({
-    data: {
-      conversationId: conversation.id,
-      costMicros: 122_500,
-      deadlineAt: new Date(startedAt.getTime() + 120_000),
-      heldSeconds: 120,
-      liveModel: GEMINI_LIVE_MODEL,
-      providerSessionId: `live_${crypto.randomUUID()}`,
-      startedAt,
-      state: "live",
-      userId: user.id,
-    },
-  });
+  const connection = foundRow(
+    await db
+      .insert(tables.liveCallConnections)
+      .values({
+        conversationId: conversation.id,
+        costMicros: 122_500,
+        deadlineAt: new Date(startedAt.getTime() + 120_000),
+        heldSeconds: 120,
+        liveModel: GEMINI_LIVE_MODEL,
+        providerSessionId: `live_${crypto.randomUUID()}`,
+        startedAt,
+        state: "live",
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   return { connectionId: connection.id, conversationId: conversation.id, userId: user.id };
 }
@@ -153,9 +159,11 @@ describe(conversationReviewWorkflow, () => {
     expect(writeConversationFeedback).toHaveBeenCalledTimes(2);
 
     const [conversation, events, connection] = await Promise.all([
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
-      prisma.learningEvent.count({ where: { userId: call.userId } }),
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: call.connectionId } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: call.conversationId } })
+        .then(foundRow),
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, call.userId)),
+      db.query.liveCallConnections.findFirst({ where: { id: call.connectionId } }).then(foundRow),
     ]);
 
     expect(conversation).toMatchObject({
@@ -180,7 +188,9 @@ describe(conversationReviewWorkflow, () => {
     expect(writeConversationFeedback).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
+      db.query.languageConversations
+        .findFirst({ where: { id: call.conversationId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ feedback: null, status: "completed" });
   });
 
@@ -208,7 +218,9 @@ describe(conversationReviewWorkflow, () => {
     expect(results.map((result) => result.status)).toStrictEqual(["completed", "completed"]);
     expect(writeConversationFeedback).toHaveBeenCalledOnce();
 
-    await expect(prisma.learningEvent.count({ where: { userId: call.userId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, call.userId)),
+    ).resolves.toBe(1);
   });
 
   it("remembers what the learner said about their life once the call settles, and only then", async () => {
@@ -229,8 +241,8 @@ describe(conversationReviewWorkflow, () => {
     await vi.waitFor(
       async () => {
         await expect(
-          prisma.memoryFact.findMany({
-            select: { sourceRef: true, statement: true },
+          db.query.memoryFacts.findMany({
+            columns: { sourceRef: true, statement: true },
             where: { userId: call.userId },
           }),
         ).resolves.toStrictEqual([
@@ -263,13 +275,13 @@ describe(conversationReviewWorkflow, () => {
     const { goal, user } = await languageGoalFixture();
 
     await Promise.all([
-      prisma.goal.update({
-        data: { details: { level: "A2", reason: "Preciso do TOEFL", targetLevel: "B1+" } },
-        where: { id: goal.id },
-      }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .update(tables.goals)
+        .set({ details: { level: "A2", reason: "Preciso do TOEFL", targetLevel: "B1+" } })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
     ]);
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(
@@ -289,16 +301,24 @@ describe(conversationReviewWorkflow, () => {
 
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
 
-    const mock = await prisma.languageConversation.findFirstOrThrow({
-      where: { goalId: goal.id, kind: "speakingMock" },
-    });
+    const mock = foundRow(
+      await db.query.languageConversations.findFirst({
+        where: { goalId: goal.id, kind: "speakingMock" },
+      }),
+    );
 
     const startedAt = new Date();
 
     const [, connection] = await Promise.all([
-      prisma.languageConversation.update({ data: { startedAt }, where: { id: mock.id } }),
-      prisma.liveCallConnection.create({
-        data: {
+      db
+        .update(tables.languageConversations)
+        .set({ startedAt })
+        .where(eq(tables.languageConversations.id, mock.id))
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.liveCallConnections)
+        .values({
           conversationId: mock.id,
           costMicros: 122_500,
           deadlineAt: new Date(startedAt.getTime() + 120_000),
@@ -308,8 +328,9 @@ describe(conversationReviewWorkflow, () => {
           startedAt,
           state: "live",
           userId: user.id,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     const run = await start(conversationReviewWorkflow, [
@@ -328,9 +349,9 @@ describe(conversationReviewWorkflow, () => {
     await vi.waitFor(
       async () => {
         await expect(
-          prisma.languageConversation.findMany({
-            select: { startedAt: true, status: true },
-            where: { goalId: goal.id, id: { not: mock.id }, kind: "speakingMock" },
+          db.query.languageConversations.findMany({
+            columns: { startedAt: true, status: true },
+            where: { goalId: goal.id, id: { ne: mock.id }, kind: "speakingMock" },
           }),
         ).resolves.toStrictEqual([{ startedAt: null, status: "ready" }]);
       },

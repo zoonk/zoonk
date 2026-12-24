@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { levelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -20,11 +20,9 @@ async function learnerWithBank() {
     levelTestBankFixture({ levels: ["A1", "A2", "B1"] }),
   ]);
 
-  await prisma.goal.update({ data: bank.pair, where: { id: goal.id } });
+  await db.update(tables.goals).set(bank.pair).where(eq(tables.goals.id, goal.id));
 
-  const row = await prisma.languageLevelTest.findUniqueOrThrow({
-    where: { languagePair: bank.pair },
-  });
+  const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...bank.pair } }));
 
   mockSession(user.id);
 
@@ -55,7 +53,7 @@ async function moveAnswerKey({
   decidedAt?: Date;
   questionId: string;
 }) {
-  const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { id: bankId } });
+  const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { id: bankId } }));
   const before = toJson(row.content);
   const bank = row.content as { questions: { answerIndex: number; id: string }[] };
 
@@ -66,7 +64,10 @@ async function moveAnswerKey({
     ),
   };
 
-  await prisma.languageLevelTest.update({ data: { content: after }, where: { id: bankId } });
+  await db
+    .update(tables.languageLevelTests)
+    .set({ content: after })
+    .where(eq(tables.languageLevelTests.id, bankId));
 
   await appliedFixFixture({
     changes: [
@@ -85,7 +86,7 @@ async function moveAnswerKey({
 }
 
 async function lastAnswer(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const progress = readGoalDetails(goal).levelTest as { answers: unknown[]; startedAt?: string };
   return { answer: progress.answers.at(-1), startedAt: progress.startedAt };
 }
@@ -180,10 +181,10 @@ describe("level test answers to a question fixed during the test", () => {
   it("excuses the first answer to a question fixed while the learner was on it", async () => {
     const { bankId, goalId } = await learnerWithBank();
 
-    await prisma.goal.update({
-      data: { createdAt: new Date(Date.now() - 60 * MS_PER_MINUTE) },
-      where: { id: goalId },
-    });
+    await db
+      .update(tables.goals)
+      .set({ createdAt: new Date(Date.now() - 60 * MS_PER_MINUTE) })
+      .where(eq(tables.goals.id, goalId));
 
     const first = await nextQuestionId(goalId);
 
@@ -244,12 +245,13 @@ describe("level test answers saved before a fix", () => {
     });
 
     const before = await getLanguageLevelTest(goalId);
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
     const details = readGoalDetails(goal);
     const progress = details.levelTest as { answers: { correct?: boolean | null }[] };
 
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         details: {
           ...details,
           levelTest: {
@@ -257,16 +259,15 @@ describe("level test answers saved before a fix", () => {
             answers: progress.answers.map(({ correct: _verdict, ...answer }) => answer),
           },
         },
-      },
-      where: { id: goalId },
-    });
+      })
+      .where(eq(tables.goals.id, goalId));
 
     await expect(getLanguageLevelTest(goalId)).resolves.toStrictEqual(before);
 
     await finishLanguageLevelTest(goalId);
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { goalId, lessonKind: "levelTest" } }),
+      db.query.learningEvents.findFirst({ where: { goalId, lessonKind: "levelTest" } }),
     ).resolves.toMatchObject({ correctAnswers: 1, incorrectAnswers: 0 });
   });
 });

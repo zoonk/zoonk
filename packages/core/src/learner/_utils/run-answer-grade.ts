@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "./answer-grade-rules";
@@ -29,7 +29,7 @@ export async function runAnswerGrade<Refusal = never>({
     { claimedAt: Date; status: "claimed" },
     { status: "saved"; result: JsonObject } | { status: "taken" }
   >({ userId }, async (tx) => {
-    const saved = await tx.modelGrade.findUnique({ where: { id: attemptId } });
+    const saved = await tx.query.modelGrades.findFirst({ where: { id: attemptId } });
 
     if (saved && isJsonObject(saved.result) && acceptsSaved(saved.result)) {
       return unchanged({ result: saved.result, status: "saved" as const });
@@ -54,12 +54,12 @@ export async function runAnswerGrade<Refusal = never>({
   const { data, error } = await safeAsync(grade);
 
   if (error) {
-    await releaseWorkClaim(prisma, { claimedAt, key });
+    await releaseWorkClaim(db, { claimedAt, key });
     throw error;
   }
 
   if ("refusal" in data) {
-    await releaseWorkClaim(prisma, { claimedAt, key });
+    await releaseWorkClaim(db, { claimedAt, key });
     return data.refusal;
   }
 
@@ -70,7 +70,7 @@ export async function runAnswerGrade<Refusal = never>({
       return unchanged({ status: "retryable" as const });
     }
 
-    const admitted = await tx.modelGrade.findUnique({ where: { id: attemptId } });
+    const admitted = await tx.query.modelGrades.findFirst({ where: { id: attemptId } });
 
     if (admitted && isJsonObject(admitted.result) && acceptsSaved(admitted.result)) {
       return { replayed: false, result: admitted.result, status: "ready" as const };
@@ -80,11 +80,10 @@ export async function runAnswerGrade<Refusal = never>({
       return { replayed: false, result, status: "ready" as const };
     }
 
-    await tx.modelGrade.upsert({
-      create: { id: attemptId, questionId, result, userId },
-      update: { result },
-      where: { id: attemptId },
-    });
+    await tx
+      .insert(tables.modelGrades)
+      .values({ id: attemptId, questionId, result, userId })
+      .onConflictDoUpdate({ set: { result }, target: tables.modelGrades.id });
 
     return { replayed: false, result, status: "ready" as const };
   });
