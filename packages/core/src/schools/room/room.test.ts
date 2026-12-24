@@ -323,6 +323,7 @@ describe("a class's board", () => {
     });
 
     const code = await openCode(alone.subjectId("6A", "math"));
+
     await expect(followBoard(code)).resolves.toMatchObject({ className: "6A" });
   });
 
