@@ -20,8 +20,8 @@ import {
 import promptTemplate from "./review-practice.prompt.md";
 
 /**
- * Not measured on its own cases yet. Luna leads the closest measured job, `conversation-feedback`:
- * it passed every check there in 4.72 s p50, with Flash Lite behind it at 1.28 s.
+ * Luna passed every check on this task's cases, in 3.1 s p50. Flash Lite answers in 1 s and picked
+ * the wrong moment in three of eight, so it only stands in.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

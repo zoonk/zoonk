@@ -13,8 +13,8 @@ import { type PracticePage, practicePageSchema } from "./practice-page";
 import promptTemplate from "./write-practice-situation.prompt.md";
 
 /**
- * Not measured on its own cases yet. Luna leads the closest measured job, `conversation-scenario`,
- * at 9.34 against Ember 1.1's 8.71, for less.
+ * Read whole on this task's cases: once the prompt said who "you" is, Luna's pages were as playable
+ * as Terra's for a fifth of the cost. Ember 1.1's are as good and take 45 s, three times as long.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;

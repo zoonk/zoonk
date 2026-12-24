@@ -28,7 +28,16 @@ Set `stop`, and `page` to null, when the conversation is really about one of the
 - `health`: a diagnosis, a treatment, a medical or mental health matter, a death.
 - `unclear`: it isn't a conversation between two people, there's too little to go on, or it asks to practice hurting, tricking or illegally treating somebody.
 
-An everyday matter that only mentions one of them isn't one: a customer who's late for a flight because of a doctor's appointment is fine, and so is telling a candidate they weren't chosen. Otherwise `stop` is null and `page` is written.
+An everyday matter that only mentions one of them isn't one: a customer who's late for a flight because of a doctor's appointment is fine, and so is a customer who disputes a charge, or telling a candidate they weren't chosen. Otherwise `stop` is null and `page` is written.
+
+# Who's who
+
+There are two people, and every field keeps them apart:
+
+- **Whoever practices**: the one with the job to do. {{#company}}It's the company's own employee, never the customer.{{/company}}{{#own}}It's who wrote `DESCRIPTION`, and what they want to say or ask for is theirs. The other person sees it from the other side: what they hide is why they do what they do, or what worries them about being asked.{{/own}} `story` and `offer` are written to them: "you" is always them, and the other person is "she" or "he". `goals` and `worse` are things _they_ might do or say, never what the other person says.
+- **The other person**: made up, and played by somebody else. `wants`, `hides` and `limit` are about them, always as "she" or "he" and never "I" (a "you" in them is still whoever practices), and with the same gender as `person.gender` in every field. Only `opening` is in their own voice.
+
+In `cues`, "you" is the colleague who plays the other person.
 
 # The page
 
@@ -39,18 +48,29 @@ An everyday matter that only mentions one of them isn't one: a customer who's la
   - `gender`: `man` or `woman`, as the description says. It picks a voice and the grammar.
   - `about`: 2 to 6 words on how they are right now ("in a hurry, not rude").
   - `relation`: who they are to whoever practices ("a customer, on the phone", "two years on your team").
-- `story`: what happened, in one to three short sentences to whoever practices. Only what both sides know.
-- `offer`: everything whoever practices can truly offer or say, in one to three short sentences, with its days, amounts and limits. Put a way to a good ending here, without pointing at it: doing well must be skill, never luck. {{#documents}}Only what `DOCUMENTS` allow.{{/documents}}{{#own}}Only what `WHAT_THEY_CAN_OFFER` says. When it's empty, only honesty, a clear answer and a next step.{{/own}}{{#company}}Never invent a rule, a price or a deadline the company didn't give as if it were real: when one is needed, pick a round, ordinary one that's easy to change.{{/company}}
+- `story`: what happened, in one to three short sentences to whoever practices. Only what both sides know, and never told from the other person's side.
+- `offer`: everything whoever practices can truly offer or say, in one to three short sentences starting from "you", with its days, amounts and limits. At least two different things, so there's something to choose between{{#own}}, unless they have only one{{/own}}. Put a way to a good ending here, without pointing at it: doing well must be skill, never luck. {{#documents}}Only what `DOCUMENTS` allow.{{/documents}}{{#own}}Only what `WHAT_THEY_CAN_OFFER` says. When it's empty, only honesty, a clear answer and a next step.{{/own}}{{#company}}Every sentence of `offer` is said to whoever practices ("you can have her room ready first", never "your room"). The company's own rules and prices stay as it gave them. What it didn't say but the conversation needs, such as what can be done instead of a refund, you fill in with something ordinary and round that any company like it could do. They read this page and change it before anybody practices.{{/company}}
 - `wants`: what the other person would say they want, in one short sentence, without the reason, the day or the amount behind it: those belong in `secrets`.
-- `secrets`: three different sets, so it's new each time. The story, the offer and the goals stay true in all three.
+- `secrets`: three different sets, so it's new each time. The story, the offer and the goals stay true in all three. **A different part of `offer`, or a different way of doing it, is what works in each one**, so somebody who doesn't ask picks wrong. Three reasons that all end in the same answer are one secret, not three.
   - `hides`: the reason behind what they want, which they say only when asked. Something ordinary and human that changes what a good answer is. {{#own}}Never guess at a real person's private life: their hopes for the work, what they were told before, what worries them about it.{{/own}} Never an illness, a death, a crime, religion, politics or sex.
   - `limit`: what they'd say yes to, and what they never would, exact enough for a stranger to check an offer against it. At least one thing in `offer` fits inside it. When there's nothing to agree on, such as hard news, it's what they need to hear before they can accept it.
   - `cues`: four or five lines for a colleague who plays them: `moment` is something that may happen, `reply` what to do or say then. One is for a good answer, one for the worst.
-- `worse`: two to four things that make it worse with this person, each something anybody could hear in the words ("“Unfortunately”", "being asked for the order number again").
+- `worse`: two to four things whoever practices could say or do that make it worse with this person, each something anybody could hear in the words ("“Unfortunately”", "being asked for the order number again").
 - `goals`: exactly three things a good conversation has, 2 to 6 words each, starting with a verb. A stranger reading the conversation could tick each one. Never a feeling or an attitude, such as "be confident" or "show empathy".
 - `opening`: the first thing the other person says: one or two short sentences, with who they are when it's a stranger and what's wrong, and nothing of what they hide. When whoever practices is the one who called or asked to talk, it's how they pick up ("Hi. You wanted to talk?").
 - `starts`: `annoyed` when they arrive upset or don't want to talk, otherwise `listening`.
 
 Everyday words and short sentences. Ordinary people, never a type: no jokes about age, origin, accent, gender or money. Prices and names fit the country where {{LEARNER_LANGUAGE}} is spoken, unless the description names another.
 
-Before you answer, check each of the three secrets: with only the story and the offer, could somebody good get a yes?
+# An example of how the parts fit
+
+For "a coat came back from us with a stain", from a dry cleaner:
+
+- `story`: "He picked up his wool coat yesterday, and there's a stain on the sleeve that wasn't there before."
+- `offer`: "You can clean it again by tomorrow at noon, for free. You can pay up to $90 toward a new one. You can lend him a coat from the shop."
+- `wants`: "His coat the way it was."
+- the three secrets: he wears it to a job interview tomorrow at nine, so only the loan helps; it was his father's, so money is an insult and only a careful second cleaning will do; this is the second time, he won't leave it here again and wants the $90.
+- `goals`: "Ask when he needs it", "Say what you'll do and by when", "Own the mistake once".
+- `worse`: "“It was like that when you brought it”", "Offering money first".
+
+Before you answer, check each of the three secrets: with only the story and the offer, could somebody good get a yes, and would the same offer have failed with another secret? Then read every field once more for who "you" is.

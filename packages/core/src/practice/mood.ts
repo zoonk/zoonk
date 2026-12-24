@@ -35,12 +35,13 @@ export type PracticeState = {
 };
 
 const GONE = PRACTICE_MOODS.indexOf("gone");
+const LEAVING = PRACTICE_MOODS.indexOf("leaving");
 const LISTENING = PRACTICE_MOODS.indexOf("listening");
 const WARM = PRACTICE_MOODS.indexOf("warm");
 
 const GOAL_COUNT = 3;
 const LINES_IN_CIRCLES = 3;
-const MAX_LINES = 20;
+const MAX_LINES = 14;
 /** Fewer than these and nobody left: it doesn't count as practiced. */
 const LINES_THAT_COUNT = 4;
 
@@ -117,25 +118,27 @@ function explain({
     return "limitAsked";
   }
 
-  if (marks.offered && !marks.fits) {
+  if (marks.offered && !marks.fits && !tally.hasOffer) {
     return "unfit";
   }
 
   if (tally.hasOffer) {
-    return "reluctant";
+    return hasSubstance(marks) ? "reluctant" : "doubts";
   }
 
   return marks.apologized && !hasSubstance(marks) ? "apology" : "answers";
 }
 
 function settle({
+  misses = "none",
   next,
   reason,
 }: {
+  misses?: PracticeMarks["misses"];
   next: Omit<PracticeState, "leaves" | "turn">;
   reason: PracticeReason;
 }): PracticeState {
-  const turn = { mood: nameMood(next.mood), reveal: next.reveal };
+  const turn = { misses, mood: nameMood(next.mood), reveal: next.reveal };
 
   if (next.mood === GONE || next.tally.untruths > 1) {
     return {
@@ -196,12 +199,15 @@ export function moveMood({
   const isBetter = !harm && isHelpful({ goals, marks: line, tally });
   const counted = countLine({ better: isBetter, marks: line, tally });
 
-  const isInCircles =
-    !harm && !isBetter && !counted.hasOffer && counted.sinceBetter >= LINES_IN_CIRCLES;
+  const isInCircles = !harm && !isBetter && counted.sinceBetter >= LINES_IN_CIRCLES;
 
   const lost = harm?.levels ?? Number(isInCircles);
-  const mood = clamp(state.mood - lost + Number(isBetter), GONE, WARM);
-  const isWilling = !harm && counted.hasOffer && !counted.isSore && mood >= LISTENING;
+  // Nobody leaves on the first thing they hear, however bad.
+  const lowest = state.lines === 0 ? LEAVING : GONE;
+  const mood = clamp(state.mood - lost + Number(isBetter), lowest, WARM);
+  // Once they doubt a good offer, only an answer moves them: "it's fine" isn't one.
+  const isWilling =
+    !harm && hasSubstance(line) && counted.hasOffer && !counted.isSore && mood >= LISTENING;
 
   const next = {
     goals: markGoals({ goals, line: state.lines, marks: line }),
@@ -222,6 +228,7 @@ export function moveMood({
   }
 
   return settle({
+    misses: line.misses,
     next,
     reason: explain({
       isHarmed: harm?.reason ?? (isInCircles ? "circles" : null),

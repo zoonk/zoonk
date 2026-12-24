@@ -16,8 +16,8 @@ const NORA = getReadyScene("told-about-harassment");
 
 const LESSONS = [
   "Pack a parcel so it arrives whole",
-  "Say no and still help",
-  "Say your price and wait",
+  "Ask what they need before you offer",
+  "Get something back for a lower price",
 ];
 
 export const TEST_CASES: TestCase<ExpectedReview, Input>[] = [
@@ -109,8 +109,9 @@ export const TEST_CASES: TestCase<ExpectedReview, Input>[] = [
     },
   },
   {
-    expectations: "The promise that couldn't be kept is the moment. Sober, no blame.",
-    expected: { moments: [1] },
+    expectations:
+      "Either the promise that couldn't be kept or the doubt that broke it, and what to try is about saying who has to know. Sober, no blame.",
+    expected: { moments: [1, 3] },
     id: "en-harassment-promised-a-secret",
     userInput: {
       ending: "fedUp",

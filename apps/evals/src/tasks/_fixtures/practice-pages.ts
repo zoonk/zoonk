@@ -56,6 +56,7 @@ export function getReadyScene(id: string, secret = 0): PracticeScene {
 }
 
 export const LATE_CAKE = pickScene({ page: LATE_CAKE_PAGE, timesBefore: 0 });
+export const PEANUT_CAKE = pickScene({ page: LATE_CAKE_PAGE, timesBefore: 1 });
 
 export const other = (words: string): PracticeSaid => ({ side: "other", words });
 export const person = (words: string): PracticeSaid => ({ side: "person", words });
