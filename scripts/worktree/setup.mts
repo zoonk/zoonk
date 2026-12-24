@@ -26,7 +26,13 @@ import {
   localSource,
   writeEnvironment,
 } from "./environment.mts";
-import { findPostgresProblem, run, together, withDatabaseLock } from "./postgres.mts";
+import {
+  findPostgresProblem,
+  run,
+  spaceOutAutovacuum,
+  together,
+  withDatabaseLock,
+} from "./postgres.mts";
 import { startSweep } from "./sweep.mts";
 
 const worktree = realpathSync(resolve(import.meta.dirname, "../.."));
@@ -107,6 +113,26 @@ async function setUpPushHook(): Promise<void> {
   }
 }
 
+/**
+ * Agents and their apps ask Git what changed in this repository's files all day. On macOS, checking
+ * them on several threads takes two to four times the CPU of one thread for about the same wait, and
+ * the untracked cache skips the folders where nothing changed.
+ */
+async function setUpCheaperGitStatus(): Promise<void> {
+  if (process.platform !== "darwin") {
+    return;
+  }
+
+  try {
+    await setGitConfig("core.preloadIndex", "false");
+    await setGitConfig("core.untrackedCache", "true");
+  } catch (error) {
+    log(
+      `Git couldn't set up cheaper status checks: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
 async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
   const stopped = await listRemovedWorktrees(source)
     .then(stopProcessesInRemovedDirectories)
@@ -171,6 +197,14 @@ async function setupDatabases({ isolated, source }: { isolated: boolean; source:
 
   await cleanUpRemovedWorktrees(source);
 
+  if (isolated) {
+    await spaceOutAutovacuum(source).catch((error: unknown) => {
+      log(
+        `PostgreSQL still checks every database each minute: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+  }
+
   const databaseSeconds = ((performance.now() - databaseStarted) / 1000).toFixed(2);
   const names = databases.map((database) => databaseName(database)).join(", ");
   log(`Databases ready in ${databaseSeconds}s: ${names}`);
@@ -189,6 +223,7 @@ async function main(): Promise<void> {
   copyEnvironment({ primary, worktree });
   await setUpGitLfs();
   await setUpPushHook();
+  await setUpCheaperGitStatus();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 

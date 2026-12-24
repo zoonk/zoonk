@@ -86,6 +86,23 @@ export function query({ source, sql }: { source: URL; sql: string }): Promise<st
   });
 }
 
+/**
+ * By default PostgreSQL starts a worker for each database every minute, and every worktree keeps
+ * three, so a machine with hundreds of idle copies starts several a second all day. A server where
+ * someone chose the setting keeps it.
+ */
+export async function spaceOutAutovacuum(source: URL): Promise<void> {
+  const chosenBy = await query({
+    source,
+    sql: "SELECT source FROM pg_settings WHERE name = 'autovacuum_naptime'",
+  });
+
+  if (chosenBy === "default") {
+    await query({ source, sql: "ALTER SYSTEM SET autovacuum_naptime = '5min'" });
+    await query({ source, sql: "SELECT pg_reload_conf()" });
+  }
+}
+
 /** A session lock survives subprocesses and is released by PostgreSQL even if the setup agent crashes. */
 export async function withDatabaseLock<Result>({
   action,
