@@ -41,6 +41,14 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),
     input: ({ people }) => ({ personIds: [people.nina.id] }),
   },
+  askForFix: {
+    can: KEEP,
+    input: ({ lifting }) => ({
+      noteId: randomUUID(),
+      trainingId: lifting.trainingId,
+      words: "Two people lift from 40 pounds now.",
+    }),
+  },
   askOwnerToPay: { can: RUN, input: () => ({ words: "Could you add a card?" }) },
   authorizePayer: { can: ["victor"], input: () => ({}) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },

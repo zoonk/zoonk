@@ -163,7 +163,8 @@ function TestSheet({
   );
 }
 
-function TestMark({ test: { isRead, writing } }: { test: Test }) {
+/** Whether somebody read it counts until people are asked it. After that a check would say they passed. */
+function TestMark({ isAsked, test: { isRead, writing } }: { isAsked: boolean; test: Test }) {
   const t = useExtracted();
 
   if (writing === "writing" || writing === "notStarted") {
@@ -176,7 +177,7 @@ function TestMark({ test: { isRead, writing } }: { test: Test }) {
     );
   }
 
-  return isRead ? (
+  return isRead && !isAsked ? (
     <StatusMark
       label={t({ description: "Somebody opened this lesson.", message: "Read" })}
       status="done"
@@ -198,15 +199,14 @@ export function CourseTest({
 }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
-  const { id: trainingId, test } = training;
+  const { id: trainingId, state, test } = training;
   const isWritten = test?.writing === "written";
 
-  const state = test
+  const status = test
     ? (isWritten &&
         test.isOld &&
         t({ description: "The first language changed since.", message: "Out of date" })) ||
       (isWritten && !test.isPlaced && t("To read")) ||
-      (test.mark !== null && `${test.mark}%`) ||
       null
     : null;
 
@@ -230,12 +230,12 @@ export function CourseTest({
           href={getLessonEditPath({ company, lessonId: test.id, trainingId })}
         >
           <ListRowLeading>
-            <TestMark test={test} />
+            <TestMark isAsked={state === "ready" && test.isPlaced} test={test} />
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{test.title}</ListRowTitle>
           </ListRowContent>
-          {state && <ListRowTrailing>{state}</ListRowTrailing>}
+          {status && <ListRowTrailing>{status}</ListRowTrailing>}
         </ListRowLinkWithAction>
       ) : (
         <ListRowButton chevron={false} onClick={() => setIsOpen(true)}>

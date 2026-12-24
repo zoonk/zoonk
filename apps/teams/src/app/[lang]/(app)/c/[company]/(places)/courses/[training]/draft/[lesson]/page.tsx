@@ -1,4 +1,4 @@
-import { ChangeIt } from "@/components/courses/draft-bar";
+import { LessonMenu } from "@/components/courses/lesson-menu";
 import { MarkRead } from "@/components/courses/mark-read";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLessonEditorActions } from "@/lib/lesson-editor-actions";
@@ -51,17 +51,16 @@ async function Lesson({ params }: Pick<Props, "params">) {
       actions={
         isWritten && (
           <>
-            <ChangeIt
-              company={company}
-              cost={cost}
-              isInBar
-              lessonId={lesson.id}
-              trainingId={trainingId}
-            />
             <TryLesson
               canEdit={canEdit}
               href={getCompanyPath(company, `/courses/${trainingId}/try/${lesson.id}`)}
               lesson={lesson}
+            />
+            <LessonMenu
+              company={company}
+              cost={cost}
+              lessonId={lesson.id}
+              trainingId={trainingId}
             />
           </>
         )

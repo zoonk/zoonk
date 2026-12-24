@@ -58,19 +58,7 @@ export function PickedBar({
           isMain
           onGiven={stop}
           today={new Date(today)}
-        >
-          {isEmpty
-            ? t({
-                description: "[button] Gives a course or something else to do to people at work.",
-                message: "Give",
-              })
-            : t({
-                description:
-                  "[button] Gives a course or something else to do to as many people as somebody picked.",
-                message: "Give to {count, number}",
-                values: { count: picked.length },
-              })}
-        </Give>
+        />
       </BottomBarActions>
       {open === "write" && (
         <WriteSheet

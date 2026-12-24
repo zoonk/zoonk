@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
 import { takeMessage } from "../messages/send-messages";
+import { seeNote } from "../notes/answer-notes";
 import { readHistory } from "../settings/history";
 import { askKeepers } from "../today/company-day";
 import { getKeeperDay } from "../trainings/change-training";
+import { askForFix } from "./ask-for-fix";
 import { checkLessonToKeep, listToKeepRight, openLessonToKeep, seeToKeepRight } from "./keep-right";
 import { sayStillRight } from "./say-still-right";
 
@@ -66,6 +69,35 @@ describe("a course that's half a year old", () => {
       expect(entries).toContainEqual(expect.objectContaining({ kind: "sayStillRight" }));
     },
   );
+
+  it("reaches an owner once when its keeper can't fix it, and waits for the fix", async () => {
+    const { trainingId, world } = await makeKept("leo");
+    const { db, people } = world;
+    const noteId = randomUUID();
+    const sent = { noteId, trainingId, words: "It's 45 days since May." };
+
+    await expect(
+      get(world, { as: "leo", capability: seeToKeepRight, sent: { trainingId } }),
+    ).resolves.toMatchObject({ canChange: false, fixer: "Victor Hale" });
+
+    await get(world, { as: "leo", capability: askForFix, sent });
+    await get(world, { as: "leo", capability: askForFix, sent });
+
+    await expect(
+      get(world, { as: "victor", capability: seeNote, sent: { noteId } }),
+    ).resolves.toMatchObject({ from: "Leo Martins", trainingId, words: sent.words });
+
+    const messages = await db.teamsMessage.findMany({ where: { about: noteId } });
+
+    expect(messages.map(({ personId }) => personId)).toStrictEqual([people.victor.id]);
+
+    // Nobody changed it yet, so it isn't right by itself.
+    await expect(get(world, { as: "leo", capability: listToKeepRight })).resolves.toHaveLength(1);
+
+    await expect(
+      ask(world, { as: "nina", capability: askForFix, sent: { ...sent, noteId: randomUUID() } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
 
   it("isn't there for a colleague, not even one of its lessons", async () => {
     const { trainingId, world } = await makeKept("writer");

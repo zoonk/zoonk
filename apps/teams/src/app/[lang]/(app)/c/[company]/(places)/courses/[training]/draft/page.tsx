@@ -8,7 +8,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituations } from "@/lib/my-practice";
-import { getDocuments, getTraining, getWritingCost } from "@/lib/my-trainings";
+import { getDocuments, getPoints, getTraining, getWritingCost } from "@/lib/my-trainings";
 import { hasSettings, leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
@@ -63,11 +63,18 @@ async function Draft({ params }: Pick<Props, "params">) {
     );
   }
 
-  const [cost, situations, documents] = await Promise.all([
+  const [cost, situations, documents, points] = await Promise.all([
     getWritingCost(company).then(readyOrMissing),
     getSituations(company).then(readyOrMissing),
     getDocuments(company).then(readyOrMissing),
+    training.left.openPoints > 0
+      ? getPoints({ company, trainingId: training.id }).then(readyOrMissing)
+      : null,
   ]);
+
+  const openPointIds = (points?.points ?? [])
+    .filter(({ state }) => state === "open")
+    .map(({ id }) => id);
 
   // Its own page is how it goes, which this one is opened from.
   const hasPage = training.state === "ready" && mine !== null && leadsPeople(mine);
@@ -80,7 +87,9 @@ async function Draft({ params }: Pick<Props, "params">) {
           ? { href: getTrainingPath(company, training.id), label: training.title }
           : { href: getCompanyPath(company, "/courses"), label: t("Courses") }
       }
-      bar={<DraftBar company={company} cost={cost} training={training} />}
+      bar={
+        <DraftBar company={company} cost={cost} openPointIds={openPointIds} training={training} />
+      }
       title={
         hasPage && training.editions.length > 0
           ? t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })

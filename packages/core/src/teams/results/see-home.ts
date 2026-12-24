@@ -2,10 +2,13 @@ import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { readWaitingProposals } from "../proposals/see-proposals";
+import { countMissing } from "../required/company-part";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
 import { countStates } from "./_utils/work-state";
@@ -15,6 +18,7 @@ const WEEK_DAYS = 7;
 const STARTS_WITHIN_DAYS = 7;
 const DUE_WITHIN_DAYS = 21;
 const MOST_ROWS = 6;
+const MOST_PROPOSALS = 100;
 
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
@@ -22,12 +26,30 @@ const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 const decisionSchema = z.discriminatedUnion("kind", [
   /** Somebody asked to join. */
   z.object({ kind: z.literal("join"), names: z.array(z.string()) }),
-  /** What their AI asked for besides lessons. */
-  z.object({ count: z.int(), kind: z.literal("proposals") }),
+  /** What an AI asked for. `one` is it, when there's one. */
+  z.object({
+    count: z.int(),
+    kind: z.literal("proposals"),
+    one: z
+      .object({
+        id: uuidSchema(),
+        kind: z.enum(["course", "give", "lessons", "path", "reminder", "situation"]),
+        title: z.string().nullable(),
+      })
+      .nullable(),
+    /** The tool that asked for all of them, such as Claude. Null when it isn't one, or isn't known. */
+    via: z.string().nullable(),
+  }),
   /** A course nobody said yes to. */
   z.object({ id: uuidSchema(), kind: z.literal("draft"), title: z.string() }),
   /** A law's course that waits for what only the company can say, such as who to tell. */
-  z.object({ id: uuidSchema(), kind: z.literal("yourPart"), title: z.string() }),
+  z.object({
+    id: uuidSchema(),
+    kind: z.literal("yourPart"),
+    /** Things only the company can say. */
+    left: z.int(),
+    title: z.string(),
+  }),
   /** The day came to ask whoever keeps it if it's still right. */
   z.object({
     id: uuidSchema(),
@@ -90,8 +112,25 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 }
 
+/** What their AI waits for a yes to, in one row. */
+function toProposalRow(waiting: Awaited<ReturnType<typeof readWaitingProposals>>): Decision[] {
+  const [first] = waiting;
+  const tools = new Set(waiting.map(({ via }) => via));
+
+  return first
+    ? [
+        {
+          count: waiting.length,
+          kind: "proposals",
+          one: waiting.length === 1 ? { id: first.id, kind: first.kind, title: first.title } : null,
+          via: tools.size === 1 ? first.via : null,
+        },
+      ]
+    : [];
+}
+
 async function readDecisions(
-  { db, personId }: { db: PeopleDb; personId: string },
+  { db, organizationId, personId }: { db: PeopleDb; organizationId: string; personId: string },
   today: Date,
 ): Promise<Decision[]> {
   const [waiting, proposals, trainings, notes, due] = await Promise.all([
@@ -100,7 +139,7 @@ async function readDecisions(
       select: { name: true },
       where: { approvedAt: null, leftOn: null },
     }),
-    db.teamsProposal.count({ where: { state: "waiting" } }),
+    readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
     db.teamsTraining.findMany({
       include: { editions: { select: { id: true } }, keeper: { select: { id: true, name: true } } },
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
@@ -122,15 +161,7 @@ async function readDecisions(
     ...(waiting.length > 0
       ? [{ kind: "join" as const, names: waiting.map(({ name }) => name) }]
       : []),
-    ...(proposals > 0 ? [{ count: proposals, kind: "proposals" as const }] : []),
-    ...due,
-    ...trainings.map(({ cardId, editions, id, keeper, state, title }): Decision => {
-      if (state === "draft") {
-        return { id, kind: cardId && editions.length === 0 ? "yourPart" : "draft", title };
-      }
-
-      return { id, keeper: keeper?.name ?? null, kind: "stillRight", title };
-    }),
+    // Somebody waits for an answer, so it never falls under courses.
     ...notes
       .filter(({ kind }) => kind !== "feedback")
       .map(({ id, trainingId, words }) => ({
@@ -139,6 +170,21 @@ async function readDecisions(
         title: titles.find((training) => training.id === trainingId)?.title ?? null,
         words,
       })),
+    ...toProposalRow(proposals),
+    ...due,
+    ...trainings.map((training): Decision => {
+      const { cardId, editions, id, keeper, state, title } = training;
+
+      if (state === "draft") {
+        const card = cardId && editions.length === 0 ? findLawCard(cardId) : null;
+
+        return card
+          ? { id, kind: "yourPart", left: countMissing(card, training), title }
+          : { id, kind: "draft", title };
+      }
+
+      return { id, keeper: keeper?.name ?? null, kind: "stillRight", title };
+    }),
   ];
 }
 
@@ -160,12 +206,12 @@ export const seeHome = defineTeamsRead({
     weeks: z.array(z.int()),
   }),
   reach: "people",
-  run: async ({ actor: { personId }, db, now }) => {
+  run: async ({ actor: { organizationId, personId }, db, now }) => {
     const { today } = await readToday(db, now);
     const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
-      readDecisions({ db, personId }, today),
+      readDecisions({ db, organizationId, personId }, today),
       db.teamsPerson.findMany({
         orderBy: [{ firstDay: "asc" }, { name: "asc" }],
         select: { firstDay: true, id: true, name: true },

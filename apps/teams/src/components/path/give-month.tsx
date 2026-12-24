@@ -1,12 +1,13 @@
 "use client";
 
-import { type GiveChoices, openGiveAction } from "@/components/give/give-actions";
+import { type GiveChoices } from "@/components/give/give-actions";
 import { GiveWho } from "@/components/give/give-who";
 import { type Draft } from "@/components/give/giving";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { givePathAction } from "@/lib/actions/path-actions";
 import { toIsoDay } from "@/lib/days";
+import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -27,8 +28,7 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -127,8 +127,9 @@ function ForPerson({
           size="lg"
         >
           {t({
-            description: "[button] Gives a course to whoever joins later.",
-            message: "Give it",
+            description: "[button] Gives one person a first month. {name} is that person.",
+            message: "Give it to {name}",
+            values: { name: getFirstName(person.name) },
           })}
         </EnterButton>
       </DrawerFooter>
@@ -165,7 +166,7 @@ function ForGroup({
         >
           {t({
             description: "[button] Gives a course to whoever joins later.",
-            message: "Give it",
+            message: "Give it to whoever joins",
           })}
         </EnterButton>
       </DrawerFooter>
@@ -230,7 +231,7 @@ function ForWhoeverJoins({
         >
           {t({
             description: "[button] Gives a course to whoever joins later.",
-            message: "Give it",
+            message: "Give it to whoever joins",
           })}
         </EnterButton>
       </DrawerFooter>
@@ -292,34 +293,5 @@ export function GiveMonthSheet({
         )}
       </DrawerPopup>
     </Drawer>
-  );
-}
-
-/** The month's main action, on its own page. */
-export function GiveMonth(props: Omit<Props, "onClose" | "person">) {
-  const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(false);
-  const [targets, setTargets] = useState<GiveChoices["targets"] | null>(null);
-
-  const open = async () => {
-    setIsOpen(true);
-    const { data: answer } = await safeAsync(() => openGiveAction({ company: props.company }));
-
-    if (answer?.status === "ready") {
-      setTargets(answer.data.targets);
-      return;
-    }
-
-    setIsOpen(false);
-    showErrorToast(t("Something went wrong. Try again."));
-  };
-
-  return (
-    <>
-      <EnterButton onClick={open}>
-        {t({ description: "[button] Gives a course to whoever joins later.", message: "Give it" })}
-      </EnterButton>
-      {isOpen && <GiveMonthSheet {...props} onClose={() => setIsOpen(false)} targets={targets} />}
-    </>
   );
 }

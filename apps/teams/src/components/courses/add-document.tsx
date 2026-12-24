@@ -17,8 +17,15 @@ import { useCourseRefusals } from "./use-refusals";
 
 const MAX_ADDRESS = 2000;
 
-/** Adds a file, or an address we read again every week. No course reads it until somebody picks it. */
-export function AddDocument({ company }: { company: string }) {
+/** Adds files, or an address we read again every week. No course reads one until somebody picks it. */
+export function AddDocument({
+  company,
+  isFirst = false,
+}: {
+  company: string;
+  /** There are none yet, so it's all there is to do on the page. */
+  isFirst?: boolean;
+}) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const takeReadable = useReadableFiles();
@@ -33,13 +40,14 @@ export function AddDocument({ company }: { company: string }) {
         aria-label={t("Choose a file")}
         className="sr-only"
         onChange={(event) => {
-          const [file] = takeReadable([...(event.target.files ?? [])]);
+          const files = takeReadable([...(event.target.files ?? [])]);
           event.target.value = "";
 
-          if (file) {
+          for (const file of files) {
             change(() => sendFile({ company, file }), { refusals });
           }
         }}
+        multiple
         ref={input}
         tabIndex={-1}
         type="file"
@@ -47,17 +55,26 @@ export function AddDocument({ company }: { company: string }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              busy={pending}
-              icon={<PlusIcon aria-hidden="true" />}
-              size="bar"
-              variant="outline"
-            >
-              {t({ description: "Adds a document to a company's.", message: "Add" })}
-            </Button>
+            isFirst ? (
+              <Button busy={pending} size="lg">
+                {t({
+                  description: "[button] On a page with no documents yet.",
+                  message: "Add documents",
+                })}
+              </Button>
+            ) : (
+              <Button
+                busy={pending}
+                icon={<PlusIcon aria-hidden="true" />}
+                size="bar"
+                variant="outline"
+              >
+                {t({ description: "Adds a document to a company's.", message: "Add" })}
+              </Button>
+            )
           }
         />
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align={isFirst ? "start" : "end"}>
           <DropdownMenuItem onClick={() => input.current?.click()}>
             <UploadIcon aria-hidden="true" />
             {t("A file")}

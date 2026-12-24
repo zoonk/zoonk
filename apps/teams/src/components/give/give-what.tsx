@@ -196,7 +196,7 @@ export function GiveWhat({
             {t({
               description:
                 "The page of what each new person at a company gets in their first month.",
-              message: "First months",
+              message: "New hires",
             })}
           </PageSectionTitle>
           <ListGroup>

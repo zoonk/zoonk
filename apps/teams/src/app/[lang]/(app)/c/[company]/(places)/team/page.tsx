@@ -27,7 +27,9 @@ async function Team({ params }: Pick<Props, "params">) {
 
   return (
     <FreshVisit>
-      <MyTeam company={address} {...seen.data} />
+      <MyTeam company={address} {...seen.data}>
+        <NewPeople params={params} />
+      </MyTeam>
     </FreshVisit>
   );
 }
@@ -39,10 +41,7 @@ export default async function TeamPage({ params }: Props) {
     <CompanyRootPage
       title={t({ description: "The page of the team somebody leads.", message: "My team" })}
     >
-      <Suspense fallback={null}>
-        <NewPeople params={params} />
-      </Suspense>
-      <Suspense fallback={<RowsSkeleton lead />}>
+      <Suspense fallback={<RowsSkeleton />}>
         <Team params={params} />
       </Suspense>
     </CompanyRootPage>

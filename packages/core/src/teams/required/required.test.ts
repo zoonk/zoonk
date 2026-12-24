@@ -770,6 +770,7 @@ describe("a law's course nobody changed", () => {
     expect(home.decisions).toContainEqual({
       id: trainingId,
       kind: "yourPart",
+      left: expect.any(Number),
       title: training.title,
     });
 

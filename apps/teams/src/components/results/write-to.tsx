@@ -49,42 +49,68 @@ export function useWritten(
       ? t({
           description:
             "Begins a short message from whoever leads somebody. {title} is a course and {day} a weekday or a date.",
-          message: "Hi! {title} is for {day}.",
+          message: "Hi! “{title}” is for {day}.",
           values: { day: words(dueOn, "sentence"), title },
         })
       : t({
           description:
             "Begins a short message from whoever leads somebody. {title} is a course they still have.",
-          message: "Hi! You still have {title}.",
+          message: "Hi! You still have “{title}”.",
           values: { title },
         });
 
   return [hello, time, ask].filter(Boolean).join(" ");
 }
 
-function useToGo({ dueOn, people, title }: Thing, today: Date): string {
+/** Who it's about and their day. What it's about is on the page, and in the message. */
+function useToGo({ dueOn, people }: Thing, today: Date): string {
   const t = useExtracted();
   const words = useDayWords(today);
+  const [first] = people;
+  const count = people.length;
+  const isToday = dueOn?.getTime() === today.getTime();
 
-  if (dueOn && dueOn.getTime() === today.getTime()) {
+  if (first && count === 1) {
+    if (isToday) {
+      return t({
+        description: "One person still has a course on its last day. {name} is that person.",
+        message: "{name} has 1 to go today",
+        values: { name: first.name },
+      });
+    }
+
+    return dueOn && dueOn > today
+      ? t({
+          description:
+            "One person still has a course. {name} is that person, and {day} a weekday or a date.",
+          message: "{name} has 1 to go by {day}",
+          values: { day: words(dueOn, "sentence"), name: first.name },
+        })
+      : t({
+          description: "One person still has a course. {name} is that person.",
+          message: "{name} has 1 to go",
+          values: { name: first.name },
+        });
+  }
+
+  if (isToday) {
     return t({
-      description: "How many people still have a course on its last day. {title} is the course.",
-      message: "{count, number} to go today: {title}",
-      values: { count: people.length, title },
+      description: "How many people still have a course on its last day.",
+      message: "{count, number} to go today",
+      values: { count },
     });
   }
 
   return dueOn && dueOn > today
     ? t({
-        description:
-          "How many people still have a course. {day} is a weekday or a date, and {title} the course.",
-        message: "{count, number} to go by {day}: {title}",
-        values: { count: people.length, day: words(dueOn, "sentence"), title },
+        description: "How many people still have a course. {day} is a weekday or a date.",
+        message: "{count, number} to go by {day}",
+        values: { count, day: words(dueOn, "sentence") },
       })
     : t({
-        description: "How many people still have a course. {title} is the course.",
-        message: "{count, number} to go: {title}",
-        values: { count: people.length, title },
+        description: "How many people still have a course.",
+        message: "{count, number} to go",
+        values: { count },
       });
 }
 
@@ -157,13 +183,15 @@ function Message({ company, thing, today }: { company: string; thing: Thing; tod
           value={words}
         />
       ) : (
-        <div className="flex max-w-[52ch] items-start gap-3">
+        <div className="flex max-w-[52ch] items-start gap-1.25">
           {!isSent && (
             <Button
               aria-label={t({
                 description: "[button] Lets somebody change the words of a message.",
                 message: "Change the message",
               })}
+              // The button is 6px taller than the first line it's level with.
+              className="-my-0.75"
               edge="start"
               onClick={() => setIsWriting(true)}
               size="icon-sm"

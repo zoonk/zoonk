@@ -1,17 +1,18 @@
 "use client";
 
+import { BOX_CLASSES } from "@/components/app/box-link";
 import { readCarriedNeed } from "@/components/library/carried-need";
 import { useChange } from "@/components/use-change";
 import { sortNeedAction, startCourseAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
-import { COMPANY_BOX_CLASSES, CompanyBoxButton } from "@zoonk/learn/company/problem-box";
+import { CompanyBoxButton } from "@zoonk/learn/company/problem-box";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { PaperclipIcon } from "lucide-react";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ChosenWay } from "./chosen-way";
@@ -21,39 +22,61 @@ import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost } from "./writing-price";
 
 const MOST_DOCUMENTS = 10;
+const MAX_TITLE = 80;
 
 export type Found = { sorted: Sorted; words: string };
+
+/** A document says enough by itself: the course is about it, and is called what it is until somebody names it. */
+function fromDocument({ title }: Pick<Picked, "title">): Found {
+  const name = title.replace(/\.[a-z0-9]{2,5}$/iu, "").slice(0, MAX_TITLE);
+  const sorted: Sorted = { chapters: [], language: null, law: null, title: name, way: "own" };
+  return { sorted, words: name };
+}
 
 /** One sentence, and a file if there is one. What it would make is shown, with its price, before a word is written. */
 export function NewCourse({
   company,
   cost,
   documents,
+  picked = null,
   planned = null,
 }: {
   company: string;
   cost: WritingCost;
   /** The company's own, to pick from. */
   documents: readonly Picked[];
+  /** The one of them it was opened from. */
+  picked?: Picked | null;
   /** The course they saw for a sentence before they had a company, so nobody reads it twice. */
   planned?: { found: Found; need: string } | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
-  const material = useCourseMaterial(company);
+  const material = useCourseMaterial(company, picked);
   const { change, pending } = useChange();
 
-  const [found, setFound] = useState(() =>
-    planned && planned.need === readCarriedNeed() ? planned.found : null,
-  );
+  const [found, setFound] = useState(() => {
+    if (picked) {
+      return fromDocument(picked);
+    }
+
+    return planned && planned.need === readCarriedNeed() ? planned.found : null;
+  });
 
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState(readCarriedNeed);
   const asked = useRef<{ id: string; what: string } | null>(null);
 
+  const [firstItem] = material.items;
+
   const sort = (words: string) => {
     setHeldWords(words);
+
+    if (words === "") {
+      setFound(firstItem ? fromDocument(firstItem) : null);
+      return;
+    }
 
     change(() => sortNeedAction(company, { hasDocuments: material.items.length > 0, words }), {
       onReady: (sorted) => setFound({ sorted, words }),
@@ -70,7 +93,7 @@ export function NewCourse({
     return asked.current.id;
   };
 
-  const goal = useGoalFieldAction({ onSend: sort });
+  const goal = useGoalFieldAction({ canSendEmpty: firstItem !== undefined, onSend: sort });
 
   const write = ({ title }: Pick<Sorted, "title">, words: string) => {
     change(
@@ -90,11 +113,16 @@ export function NewCourse({
     );
   };
 
+  const continueLabel = t({
+    description: "Beside what a team has to learn: shows what it would make and its price.",
+    message: "Continue",
+  });
+
   return (
     <>
       <ComposerBox
         autoFocusOnPointer
-        classNames={COMPANY_BOX_CLASSES}
+        classNames={BOX_CLASSES}
         defaultValue={heldWords}
         example={t({
           description:
@@ -111,7 +139,15 @@ export function NewCourse({
           material.chips.length > 0 && (
             <AttachedChips
               items={material.chips}
-              onRemove={pending ? undefined : material.remove}
+              onRemove={
+                pending
+                  ? undefined
+                  : (id) => {
+                      material.remove(id);
+                      // What it would make was read with it.
+                      setFound(null);
+                    }
+              }
             />
           )
         }
@@ -124,20 +160,17 @@ export function NewCourse({
           onAsk={() => {
             /* empty */
           }}
+          label={t("Add a file")}
           onFiles={material.addFiles}
-          size="lg"
-        >
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <PaperclipIcon aria-hidden="true" className="size-5 shrink-0 sm:size-4" />
-            <span className="max-sm:sr-only">{t("Add a file")}</span>
-          </span>
-        </Paperclip>
-        <CompanyBoxButton busy={pending && !found}>
-          {t({
-            description: "Beside what a team has to learn: shows what it would make and its price.",
-            message: "Continue",
-          })}
-        </CompanyBoxButton>
+        />
+        {found ? (
+          // It says what it would make, so writing that is the page's one main action.
+          <Button size="lg" type="submit" variant="outline">
+            {continueLabel}
+          </Button>
+        ) : (
+          <CompanyBoxButton busy={pending}>{continueLabel}</CompanyBoxButton>
+        )}
       </ComposerBox>
       {found ? (
         <ChosenWay

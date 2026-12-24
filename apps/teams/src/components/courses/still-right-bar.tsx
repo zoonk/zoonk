@@ -1,44 +1,92 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
-import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
+import { askForFixAction, sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getDraftPath } from "@/lib/training-paths";
+import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
+import { useMemo, useState } from "react";
+import { AskForChangeSheet, MAX_CHANGE_WORDS, useAskWords } from "./ask-for-change";
+import { type WritingCost } from "./writing-price";
 
-/** Yes, or on to changing it for whoever writes. */
-export function StillRightBar({
-  canChange,
+type OfTraining = { company: string; trainingId: string };
+
+/** For whoever keeps it and can't change it: what they write reaches somebody who can. */
+function TellFixer({
   company,
+  fixer,
+  onClose,
+  title,
   trainingId,
-}: {
-  canChange: boolean;
-  company: string;
-  trainingId: string;
+}: OfTraining & { fixer: string; onClose: () => void; title: string }) {
+  const t = useExtracted();
+  const noteId = useMemo(() => crypto.randomUUID(), []);
+
+  return (
+    <EditTextDialog
+      {...useAskWords()}
+      description={t({
+        description:
+          "Where somebody writes what's wrong in a course they can't change. {name} is whoever runs the company.",
+        message: "{name} gets this, and can change it.",
+        values: { name: fixer },
+      })}
+      maxLength={MAX_CHANGE_WORDS}
+      multiline
+      onClose={onClose}
+      onSave={async (words) => {
+        const { status } = await askForFixAction({ company, input: { noteId, trainingId, words } });
+
+        if (status !== "ready") {
+          throw new Error("What's wrong in a course didn't reach anybody.");
+        }
+
+        showSuccessToast(t("Sent. You’ll see the answer in Today."));
+        return true;
+      }}
+      title={title}
+      value=""
+    />
+  );
+}
+
+/** Its two answers: it's right, or what it should say. */
+export function StillRightBar({
+  company,
+  cost,
+  fixer,
+  trainingId,
+}: OfTraining & {
+  /** For whoever can change it, what that costs. */
+  cost: WritingCost | null;
+  /** Who can, when it isn't them. */
+  fixer: string | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
+  const [isFixing, setIsFixing] = useState(false);
+  const close = () => setIsFixing(false);
+
+  const fix = t({
+    description:
+      "[button] What a course teaches isn't true anymore: opens where somebody says what it should be.",
+    message: "Fix it",
+  });
 
   return (
     <BottomBar>
       <BottomBarActions
         secondary={
-          canChange && (
-            <LearnLink
-              className={buttonVariants({ variant: "outline" })}
-              href={getDraftPath({ company, trainingId })}
-            >
-              {t({
-                description: "Changes a course by saying what to change.",
-                message: "Change it",
-              })}
-            </LearnLink>
+          (cost || fixer) && (
+            <Button onClick={() => setIsFixing(true)} variant="outline">
+              {fix}
+            </Button>
           )
         }
       >
@@ -56,6 +104,25 @@ export function StillRightBar({
           })}
         </EnterButton>
       </BottomBarActions>
+      {isFixing && cost && (
+        <AskForChangeSheet
+          company={company}
+          cost={cost}
+          onClose={close}
+          opensCourse
+          title={fix}
+          trainingId={trainingId}
+        />
+      )}
+      {isFixing && !cost && fixer && (
+        <TellFixer
+          company={company}
+          fixer={fixer}
+          onClose={close}
+          title={fix}
+          trainingId={trainingId}
+        />
+      )}
     </BottomBar>
   );
 }

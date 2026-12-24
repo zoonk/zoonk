@@ -20,6 +20,7 @@ export const HISTORY_KINDS = [
   "approvePeople",
   "approveTraining",
   "askColleague",
+  "askForFix",
   "askOwnerToPay",
   "askToSign",
   "bringBackPerson",

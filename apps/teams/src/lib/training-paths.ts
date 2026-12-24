@@ -3,12 +3,19 @@ import { getCompanyPath } from "./company-paths";
 /** The pages where a company's courses are made. How one goes for people is `/courses/<training>`. */
 export const NEW_COURSE_PATH = "/courses/new";
 export const DOCUMENTS_PATH = "/courses/documents";
+/** The document New course opens with, picked for it. */
+export const DOCUMENT_PARAM = "document";
 export const OWN_AI_PATH = "/courses/new/your-ai";
 
 type OfTraining = { company: string; trainingId: string };
 
 export function getDraftPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/draft`);
+}
+
+/** New course, with one of the company's documents already picked. */
+export function getCourseFromPath(company: string, documentId: string): string {
+  return getCompanyPath(company, `${NEW_COURSE_PATH}?${DOCUMENT_PARAM}=${documentId}`);
 }
 
 /** A page of a document: by its number, or where a rule of a course is. */

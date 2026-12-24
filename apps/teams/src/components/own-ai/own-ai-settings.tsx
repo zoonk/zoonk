@@ -16,13 +16,42 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { type z } from "zod";
+import { ConnectOwnAi } from "./connect-own-ai";
 
-/** What the company lets its own AI do. Letting it see names takes an owner's passkey, and hiding them nothing. */
-export function OwnAiSwitches({
-  ai: { canAllowNames, canChange, proposes, seesNames },
+type OwnAi = z.output<typeof seeOwnAi.output>;
+
+/** Whether the company's own AI may suggest things at all. */
+export function SuggestSwitch({
+  ai: { canChange, proposes },
   company,
 }: {
-  ai: z.output<typeof seeOwnAi.output>;
+  ai: Pick<OwnAi, "canChange" | "proposes">;
+  company: string;
+}) {
+  const t = useExtracted();
+  const { change, pending } = useChange();
+
+  return (
+    <SwitchSettingRow
+      checked={proposes}
+      description={t("One of you approves each one.")}
+      disabled={!canChange || pending}
+      label={t({
+        description:
+          "A switch: a company's own AI, such as Claude, may suggest courses and who gets them.",
+        message: "It can suggest courses",
+      })}
+      onCheckedChange={(allowed) => change(() => letAiProposeAction(company, { allowed }))}
+    />
+  );
+}
+
+/** Letting it see names takes an owner's passkey, and hiding them nothing. */
+function NamesSwitch({
+  ai: { canAllowNames, seesNames },
+  company,
+}: {
+  ai: Pick<OwnAi, "canAllowNames" | "seesNames">;
   company: string;
 }) {
   const t = useExtracted();
@@ -52,6 +81,26 @@ export function OwnAiSwitches({
     });
 
   return (
+    <SwitchSettingRow
+      checked={seesNames}
+      description={t("The names reach whoever makes that AI.")}
+      disabled={!canAllowNames || pending || isSigning}
+      label={t({
+        description: "A switch: a company's own AI, such as Claude, is told who somebody is.",
+        message: "It can see people’s names",
+      })}
+      onCheckedChange={(allowed) =>
+        allowed ? showNames() : change(() => hideNamesAction(company))
+      }
+    />
+  );
+}
+
+/** In Settings: the ways to connect it, and what the company lets it do. */
+export function OwnAiSettings({ ai, company }: { ai: OwnAi; company: string }) {
+  const t = useExtracted();
+
+  return (
     <PageSection>
       <PageSectionTitle>
         {t({
@@ -59,30 +108,10 @@ export function OwnAiSwitches({
           message: "Your own AI",
         })}
       </PageSectionTitle>
+      <ConnectOwnAi />
       <ListGroup>
-        <SwitchSettingRow
-          checked={proposes}
-          description={t("One of you approves each one.")}
-          disabled={!canChange || pending}
-          label={t({
-            description:
-              "A switch: a company's own AI, such as Claude, may suggest courses and who gets them.",
-            message: "It can suggest courses",
-          })}
-          onCheckedChange={(allowed) => change(() => letAiProposeAction(company, { allowed }))}
-        />
-        <SwitchSettingRow
-          checked={seesNames}
-          description={t("The names reach whoever makes that AI.")}
-          disabled={!canAllowNames || pending || isSigning}
-          label={t({
-            description: "A switch: a company's own AI, such as Claude, is told who somebody is.",
-            message: "It can see people’s names",
-          })}
-          onCheckedChange={(allowed) =>
-            allowed ? showNames() : change(() => hideNamesAction(company))
-          }
-        />
+        <SuggestSwitch ai={ai} company={company} />
+        <NamesSwitch ai={ai} company={company} />
       </ListGroup>
     </PageSection>
   );

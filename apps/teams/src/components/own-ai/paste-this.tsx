@@ -7,20 +7,24 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { useExtracted } from "next-intl";
 
-/** Words to paste into an AI that's connected. */
-export function PasteThis({ words }: { words: string }) {
+/** Words to paste into an AI that's connected, named as whoever connected it knows it. */
+export function PasteThis({ tool, words }: { tool: string; words: string }) {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "Title over words somebody pastes into their own AI, such as Claude.",
-          message: "Paste this into your AI",
-        })}
-      </PageSectionTitle>
-      <Surface className="p-4 text-base">{words}</Surface>
+    <>
+      <PageSection>
+        <PageSectionTitle>
+          {t({
+            description:
+              "Title over words somebody pastes into their own AI. {tool} is its name, such as Claude.",
+            message: "Paste this into {tool}",
+            values: { tool },
+          })}
+        </PageSectionTitle>
+        <Surface className="p-4 text-base">{words}</Surface>
+      </PageSection>
       <BottomBar>
         <BottomBarActions>
           <EnterButton onClick={() => void copy(words)}>
@@ -28,6 +32,6 @@ export function PasteThis({ words }: { words: string }) {
           </EnterButton>
         </BottomBarActions>
       </BottomBar>
-    </PageSection>
+    </>
   );
 }

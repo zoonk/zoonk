@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPoint, type TransactionClient } from "@zoonk/db";
+import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
-import { defineTeamsChange } from "../access/define-teams-capability";
+import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
@@ -116,6 +116,33 @@ async function writeWithPoints(
 
   return asked.status === "owed" ? asked.lessonIds.length : refuse(asked.status);
 }
+
+/** How many lessons `addPoints` writes again for these, so the press says what they cost in all. */
+export const countLessonsToAdd = defineTeamsRead({
+  input: z.strictObject({ pointIds: pointIdsSchema, trainingId: uuidSchema() }),
+  name: "countLessonsToAdd",
+  needs: "writes",
+  output: z.object({ lessons: z.int() }),
+  reach: "company",
+  run: async ({ actor: { organizationId }, db }, { pointIds, trainingId }) => {
+    const [points, edition] = await Promise.all([
+      findPoints(db, { pointIds, trainingId }),
+      db.teamsEdition.findFirst({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        where: { trainingId },
+      }),
+    ]);
+
+    if (!edition) {
+      return notThere();
+    }
+
+    const { courseId } = edition;
+    const lessons = await placeInLessons(prisma, { courseId, organizationId, points });
+    return { lessons: lessons.length };
+  },
+  tool: false,
+});
 
 /** Puts what the documents say and the course doesn't into it. The press showed about what it costs. */
 export const addPoints = defineTeamsChange({

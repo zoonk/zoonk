@@ -9,7 +9,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
@@ -32,7 +31,6 @@ export function Give(props: React.ComponentProps<typeof GiveSheet>) {
  */
 function GiveSheet({
   busy = false,
-  children,
   disabled = false,
   isMain = false,
   size,
@@ -40,8 +38,6 @@ function GiveSheet({
 }: Given & {
   /** What it gives is still being made. */
   busy?: boolean;
-  /** The button's words, in place of "Give". */
-  children?: React.ReactNode;
   disabled?: boolean;
   /** The page's main action, in its bottom bar. */
   isMain?: boolean;
@@ -50,12 +46,20 @@ function GiveSheet({
   const t = useExtracted();
   const { press, sheet } = useGive(given);
 
+  const { group, people } = given.from;
+
   const words =
-    children ??
-    t({
-      description: "[button] Gives a course or something else to do to people at work.",
-      message: "Give",
-    });
+    group || people
+      ? t({
+          description:
+            "[button] On the page of a person or a team at work: opens what they can be given to learn or do.",
+          message: "Give a course",
+        })
+      : t({
+          description:
+            "[button] Opens who gets a course, a conversation to practice or a language.",
+          message: "Give it to…",
+        });
 
   return (
     <>
@@ -64,14 +68,7 @@ function GiveSheet({
           {words}
         </EnterButton>
       ) : (
-        <Button
-          busy={busy}
-          disabled={disabled}
-          icon={children ? undefined : <PlusIcon aria-hidden="true" />}
-          onClick={press}
-          size={size}
-          variant="outline"
-        >
+        <Button busy={busy} disabled={disabled} onClick={press} size={size} variant="outline">
           {words}
         </Button>
       )}

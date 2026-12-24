@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CourseBox } from "./course-box";
+import { useToFillWords } from "./to-fill-words";
 
 type Ready<Read extends (...args: never[]) => Promise<unknown>> =
   Extract<Awaited<ReturnType<Read>>, { status: "ready" }> extends { data: infer Data }
@@ -41,7 +42,7 @@ type Ready<Read extends (...args: never[]) => Promise<unknown>> =
 
 type Training = Ready<typeof getTrainings>[number];
 
-type ToRead = {
+type ToCheck = {
   description?: string | null;
   end?: string;
   href: string;
@@ -51,7 +52,7 @@ type ToRead = {
 };
 
 /** Only what waits for a person: what their AI asks, a draft, a change and what somebody says is wrong. */
-async function listToRead(company: string, trainings: readonly Training[]): Promise<ToRead[]> {
+async function listToCheck(company: string, trainings: readonly Training[]): Promise<ToCheck[]> {
   const [t, proposals, notes] = await Promise.all([
     getExtracted(),
     getProposals(company),
@@ -108,7 +109,7 @@ async function listToRead(company: string, trainings: readonly Training[]): Prom
   ];
 }
 
-function ToReadRow({ row: { description, end, href, icon: Icon, title } }: { row: ToRead }) {
+function ToCheckRow({ row: { description, end, href, icon: Icon, title } }: { row: ToCheck }) {
   return (
     <ListRowLink href={href}>
       <ListRowIcon>
@@ -123,15 +124,19 @@ function ToReadRow({ row: { description, end, href, icon: Icon, title } }: { row
   );
 }
 
+function ToFill({ count }: { count: number }) {
+  return useToFillWords()(count);
+}
+
 async function YourRow({
   href,
-  training: { isRequired, keeper, lessons, state, title },
+  training: { isRequired, keeper, lessons, open, state, title },
 }: {
   href: string;
   training: Training;
 }) {
   const t = await getExtracted();
-  const isWaiting = state === "draft";
+  const isWaiting = state === "draft" && open > 0;
 
   return (
     <ListRowLink href={href}>
@@ -140,11 +145,7 @@ async function YourRow({
         <ListRowTitle>{title}</ListRowTitle>
         {isWaiting && (
           <ListRowDescription>
-            {t({
-              description:
-                "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
-              message: "Needs your part",
-            })}
+            <ToFill count={open} />
           </ListRowDescription>
         )}
       </ListRowContent>
@@ -171,26 +172,26 @@ export async function CompanyCourses({
     return null;
   }
 
-  const toRead = await listToRead(company, found.data);
+  const toCheck = await listToCheck(company, found.data);
   // A law's course of ours is never a draft to read: until it's given, it waits for the company's own part.
   const yours = found.data.filter(
-    ({ isOurs, open, state }) => (isOurs || state === "ready") && open === 0,
+    ({ isOurs, open, state }) => isOurs || (state === "ready" && open === 0),
   );
 
   return (
     <>
       <CourseBox company={company} />
-      {toRead.length > 0 && (
+      {toCheck.length > 0 && (
         <PageSection>
           <PageSectionTitle>
             {t({
-              description: "Title over courses and changes that wait for somebody to read them.",
-              message: "To read",
+              description: "Title over courses and changes that wait for somebody to look at them.",
+              message: "To check",
             })}
           </PageSectionTitle>
           <ListGroup>
-            {toRead.map((row) => (
-              <ToReadRow key={row.id} row={row} />
+            {toCheck.map((row) => (
+              <ToCheckRow key={row.id} row={row} />
             ))}
           </ListGroup>
         </PageSection>
@@ -226,7 +227,7 @@ export async function CompanyCourses({
                 {t({
                   description:
                     "The page of what each new person at a company gets in their first month.",
-                  message: "First months",
+                  message: "New hires",
                 })}
               </ListRowTitle>
             </ListRowContent>

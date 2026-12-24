@@ -163,7 +163,7 @@ export function CoursePractice({
 }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
-  const { id: trainingId, situation } = training;
+  const { id: trainingId, situation, state } = training;
 
   return (
     <li>
@@ -185,7 +185,7 @@ export function CoursePractice({
           href={getSituationPath({ company, situationId: situation.id, trainingId })}
         >
           <ListRowLeading>
-            {situation.isRead ? (
+            {situation.isRead && state === "draft" ? (
               <StatusMark
                 label={t({ description: "Somebody opened this lesson.", message: "Read" })}
                 status="done"
