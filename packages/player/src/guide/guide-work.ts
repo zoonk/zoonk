@@ -4,7 +4,11 @@ import {
   type GuideTurn,
   type PracticeGuide,
 } from "@zoonk/core/library/activities/guide/guide-contract";
-import { type TurnWork, readTurn } from "@zoonk/core/library/activities/guide/turn-progress";
+import {
+  type TurnWork,
+  endsInGoal,
+  readTurn,
+} from "@zoonk/core/library/activities/guide/turn-progress";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -99,6 +103,11 @@ export type GuidedStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
 
 function hasGuide(step: PlayableLibraryStep | null): step is GuidedStep {
   return step?.kind === "activity" && step.guide !== undefined;
+}
+
+/** The notebook asks a goal on its own, with the tool it's reached on. */
+export function hasTurnsOnly(step: PlayableLibraryStep): step is GuidedStep {
+  return hasGuide(step) && !endsInGoal(step.guide);
 }
 
 /**

@@ -168,7 +168,7 @@ function Forward({ isBusy, play }: { isBusy: boolean; play: GuidePlay }) {
 }
 
 /** The words over the drawing: what's told, and what's asked when the drawing itself answers it. */
-function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: GuideTurn }) {
+function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: GuideTurn }) {
   const t = useExtracted();
   const asksOnTop = turn.ask !== null && !ASKS_IN_BAR.has(turn.move.kind);
 
@@ -183,7 +183,7 @@ function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: 
   return (
     // Two lines' room, so a drawing stays put between a turn told in one line and in two.
     <div className="flex min-h-13 flex-col gap-3" id={id}>
-      {isFirst && (
+      {opens && (
         <Eyebrow>
           {t({
             description: "Chip over the first screen of a lesson's practice.",
@@ -200,7 +200,14 @@ function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: 
 type Turn = { canShow: boolean; isNudged: boolean; isWaiting: boolean; play: GuidePlay };
 
 /** On a phone the answers sit in the bar, and what comes next takes their place. */
-function TurnBar({ canShow, isBusy, isNudged, isWaiting, play }: Turn & { isBusy: boolean }) {
+function TurnBar({
+  canShow,
+  isBusy,
+  isNudged,
+  isWaiting,
+  play,
+  saveError,
+}: Turn & { isBusy: boolean; saveError: React.ReactNode }) {
   const { isPast, progress, turn } = play;
   const isAnswered = progress.isDone && !UNJUDGED.has(turn.move.kind);
   const isJudged = progress.missed || isAnswered;
@@ -219,8 +226,9 @@ function TurnBar({ canShow, isBusy, isNudged, isWaiting, play }: Turn & { isBusy
       {isWaiting && ASKS_IN_BAR.has(turn.move.kind) && (
         <GuideAnswer className="w-full lg:hidden" isNudged={isNudged} play={play} />
       )}
+      {saveError}
       <div className={cn("w-full", isWaiting && "max-lg:hidden")}>
-        <LessonStepActions backEnabled onBack={play.back} secondary={null}>
+        <LessonStepActions backEnabled={play.canGoBack} onBack={play.back} secondary={null}>
           <Forward isBusy={isBusy} play={play} />
         </LessonStepActions>
       </div>
@@ -232,11 +240,14 @@ export function GuideScreen({
   freeWork,
   isBusy,
   play,
+  saveError = null,
   step,
 }: {
   freeWork: FreeWork;
   isBusy: boolean;
   play: GuidePlay;
+  /** Says the finished practice didn't go through, over the bar's buttons. */
+  saveError?: React.ReactNode;
   step: GuidedStep;
 }) {
   const labelId = useId();
@@ -253,7 +264,11 @@ export function GuideScreen({
     <>
       <div className="flex flex-1 flex-col" data-slot="lesson-screen">
         <InteractiveStepLayout className="gap-5">
-          <TurnWords id={labelId} isFirst={play.index === 0} turn={turn} />
+          <TurnWords
+            id={labelId}
+            opens={play.index === 0 && turn.move.kind === "look"}
+            turn={turn}
+          />
 
           <GuideScene
             content={step.content}
@@ -279,6 +294,7 @@ export function GuideScreen({
         isNudged={isNudged}
         isWaiting={isWaiting}
         play={play}
+        saveError={saveError}
       />
     </>
   );

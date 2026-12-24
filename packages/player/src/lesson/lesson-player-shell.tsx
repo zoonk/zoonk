@@ -116,11 +116,7 @@ function LessonContent() {
   }
 
   if (guided) {
-    return (
-      <Suspense fallback={<ActivityCanvasSkeleton />}>
-        <GuidedLessonScreen key={shown?.key} step={guided} />
-      </Suspense>
-    );
+    return <GuidedLessonScreen key={shown?.key} step={guided} />;
   }
 
   if (playing) {

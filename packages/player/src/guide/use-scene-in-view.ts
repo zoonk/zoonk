@@ -4,8 +4,9 @@ import { type GuidePlay } from "./use-guide";
 
 const ROOM_OVER_BAR = 16;
 
+/** The notebook's page scrolls itself. */
 function lessonScroller() {
-  return document.querySelector(`#${LESSON_CONTENT_ID}`);
+  return document.querySelector(`#${LESSON_CONTENT_ID}`) ?? document.scrollingElement;
 }
 
 /** Keeps what a press lit in sight over the bar, which grows taller with the verdict. */

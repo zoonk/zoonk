@@ -7,6 +7,7 @@ import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answe
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { lessonStepAnswerSchema } from "../../lesson-player/contract";
+import { playedTurns } from "../../lesson-player/lesson-run";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { type MistakePracticeAnswerInput } from "../contract";
 import { loadMistakeReplays } from "../mistake-replay";
@@ -15,6 +16,12 @@ import { readPracticeFeedback } from "./practice-feedback";
 import { practiceScopeKey, roundPlace, roundSteps } from "./practice-round";
 import { readFixedMistakeIds } from "./practice-runs";
 import { visibleMistakeWhere } from "./visible-mistake";
+
+/** Null for one played in turns: each press was judged as it was made, so it has no result to reopen. */
+function readCheckedPractice(answer: unknown) {
+  const submitted = lessonStepAnswerSchema.safeParse(answer).data;
+  return submitted?.kind === "activity" && !playedTurns(submitted) ? submitted : null;
+}
 
 export async function practiceReturn(round: MistakePracticeRound | null) {
   const place = round && roundPlace(round);
@@ -34,10 +41,10 @@ export async function practiceReturn(round: MistakePracticeRound | null) {
     return null;
   }
 
-  const submitted = lessonStepAnswerSchema.safeParse(attempt.answer).data;
+  const submitted = readCheckedPractice(attempt.answer);
   const feedback = readPracticeFeedback(attempt);
 
-  if (submitted?.kind !== "activity" || !feedback?.lessonResult) {
+  if (!submitted || !feedback?.lessonResult) {
     return null;
   }
 
