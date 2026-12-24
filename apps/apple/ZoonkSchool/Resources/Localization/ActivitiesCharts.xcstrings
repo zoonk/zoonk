@@ -1,0 +1,847 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "comment" : "[joined-parts] An atom's name, like Oxygen 2",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ and %@: %@." : {
+      "comment" : "Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@: %3$@."
+          }
+        }
+      }
+    },
+    "%@ before" : {},
+    "%@ from %@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ from %2$@ to %3$@"
+          }
+        }
+      }
+    },
+    "%@ has more bonds than it can make." : {},
+    "%@ has no bonds." : {},
+    "%@ hasn’t moved." : {},
+    "%@ is selected. Pick another atom to bond them, or an element to add one bonded to it." : {},
+    "%@ moved down." : {},
+    "%@ moved left." : {},
+    "%@ moved right." : {},
+    "%@ moved up." : {},
+    "%@ of values fall between %@ and %@, %@ below and %@ above." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of values fall between %2$@ and %3$@, %4$@ below and %5$@ above."
+          }
+        }
+      }
+    },
+    "%@ rad" : {},
+    "%@ runs of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ runs of %2$@"
+          }
+        }
+      }
+    },
+    "%@ samples of %@" : {
+      "comment" : "{size} is how many items each sample has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ samples of %2$@"
+          }
+        }
+      }
+    },
+    "%@ samples of %@ from %@. The true value is %@; 95%% of samples landed between %@ and %@." : {
+      "comment" : "A sampling simulation, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ samples of %2$@ from %3$@. The true value is %4$@; 95%% of samples landed between %5$@ and %6$@."
+          }
+        }
+      }
+    },
+    "%@ selected." : {},
+    "%@: %@" : {
+      "comment" : "A solved step of an equation, like Take 1 off both sides: 2x = 6",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ came up in %@ of them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ came up in %3$@ of them."
+          }
+        }
+      }
+    },
+    "%@: %@, %@." : {
+      "comment" : "An output and its change, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@, %3$@."
+          }
+        }
+      }
+    },
+    "%@: %@, choose the ending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@, choose the ending"
+          }
+        }
+      }
+    },
+    "%@: %@." : {
+      "comment" : "A measured span on a chart, for VoiceOver\nAn output's value, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@."
+          }
+        }
+      }
+    },
+    "%@: %lld of %lld bonds" : {
+      "comment" : "An atom with its bonds used out of the bonds it makes, like Carbon 1: 2 of 4 bonds",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld of %#@bonds@"
+          },
+          "substitutions" : {
+            "bonds" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg bond"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg bonds"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@: down" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move."
+    },
+    "%@: no change" : {},
+    "%@: up" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move."
+    },
+    "%@. %@ between the handles." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@ between the handles."
+          }
+        }
+      }
+    },
+    "%@. %@: %@" : {
+      "comment" : "A model slider's spoken value with the output it drives",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "%@. 95%% of samples within %@." : {
+      "comment" : "A sample size slider's spoken value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. 95%% of samples within %2$@."
+          }
+        }
+      }
+    },
+    "%lld atoms have open bonds, shown as dots." : {
+      "comment" : "Atoms that still need bonds",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld atom has open bonds, shown as dots."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld atoms have open bonds, shown as dots."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bonds" : {
+      "comment" : "How many bonds an element makes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bond"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bonds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bonds in all." : {
+      "comment" : "How many bonds a complete molecule has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bond in all."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bonds in all."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld examples pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@passing@"
+          },
+          "substitutions" : {
+            "passing" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %2$lld examples pass."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %2$lld examples pass."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld pass" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld pass"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld pass"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "±%@" : {
+      "comment" : "A margin of error in a measured unit, like ±2.1 cm"
+    },
+    "±%@ points" : {
+      "comment" : "A margin of error in percentage points with a decimal, like ±3.5 points"
+    },
+    "±%lld points" : {
+      "comment" : "A margin of error in percentage points, like ±3 points",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "±%lld point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "±%lld points"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "95% of samples land within" : {},
+    "A balance. Left pan: %@. Right pan: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A balance. Left pan: %1$@. Right pan: %2$@."
+          }
+        }
+      }
+    },
+    "A bell curve of %@, with an average of %@ and a standard deviation of %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A bell curve of %1$@, with an average of %2$@ and a standard deviation of %3$@."
+          }
+        }
+      }
+    },
+    "A chart of two lines, %@ and %@, with %@ against %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A chart of two lines, %1$@ and %2$@, with %3$@ against %4$@."
+          }
+        }
+      }
+    },
+    "A circle of radius 1 with a point at %@. Its height is the sine and its sideways distance from the center is the cosine: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A circle of radius 1 with a point at %1$@. Its height is the sine and its sideways distance from the center is the cosine: %2$@."
+          }
+        }
+      }
+    },
+    "A double bond counts as two." : {
+      "comment" : "How to count the double bonds in the drawing"
+    },
+    "A flat distribution of %@, from %@ to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A flat distribution of %1$@, from %2$@ to %3$@."
+          }
+        }
+      }
+    },
+    "A formula that works" : {},
+    "a full turn" : {},
+    "A line chart of %@ by %@, from %@ at %@ to %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A line chart of %1$@ by %2$@, from %3$@ at %4$@ to %5$@ at %6$@."
+          }
+        }
+      }
+    },
+    "A number line for %@ from %@ to %@. It starts at %@, and your dot is at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A number line for %1$@ from %2$@ to %3$@. It starts at %4$@, and your dot is at %5$@."
+          }
+        }
+      }
+    },
+    "A pattern that works" : {},
+    "A shape with %lld corners on a grid. %lld corners move." : {
+      "comment" : "A geometry board, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shape with %1$lld corners on a grid. %#@moves@"
+          },
+          "substitutions" : {
+            "moves" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg corner moves."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg corners move."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "a straight line" : {},
+    "A text box for a formula, tested live against examples." : {},
+    "A text box for a regular expression, tested live against examples that should and shouldn’t match." : {},
+    "A text box for a spreadsheet formula, tested live against example cells." : {},
+    "A triple bond counts as three." : {
+      "comment" : "How to count the triple bonds in the drawing"
+    },
+    "Add %@" : {},
+    "Add %@ bonded to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add %1$@ bonded to %2$@"
+          }
+        }
+      }
+    },
+    "Added %@, bonded to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added %1$@, bonded to %2$@."
+          }
+        }
+      }
+    },
+    "Added %@." : {},
+    "Angles: %@, adding up to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Angles: %1$@, adding up to %2$@."
+          }
+        }
+      }
+    },
+    "Angles: %@." : {},
+    "Any character" : {},
+    "Any digit" : {},
+    "Any letter, digit or underscore" : {},
+    "Any space" : {},
+    "Area" : {},
+    "Area: %@." : {},
+    "As the point turns" : {},
+    "At %@, %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At %1$@, %2$@. %3$@"
+          }
+        }
+      }
+    },
+    "At the start" : {},
+    "Back to the start" : {},
+    "Before" : {},
+    "Boron" : {},
+    "Bromine" : {},
+    "Built: %@" : {},
+    "Can’t read this formula." : {},
+    "Can’t read what comes after “%@”." : {
+      "comment" : "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
+    },
+    "Carbon" : {},
+    "Chlorine" : {},
+    "Close the bracket to see your results." : {},
+    "Corner %@" : {},
+    "Correct answer: %@" : {},
+    "cos" : {},
+    "Divided by" : {},
+    "doesn’t match" : {},
+    "Don’t repeat a repeating group" : {},
+    "double bond" : {
+      "comment" : "A double bond"
+    },
+    "End of the text" : {},
+    "Endings for %@" : {},
+    "Every atom has all its bonds." : {},
+    "Examples for your formula" : {},
+    "Finish the formula to see your results." : {},
+    "Finish the pattern" : {},
+    "Fluorine" : {},
+    "For comparison, at %@ it’s %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For comparison, at %1$@ it’s %2$@."
+          }
+        }
+      }
+    },
+    "From %@ to %@, the margin shrinks to %@ of its size." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %1$@ to %2$@, the margin shrinks to %3$@ of its size."
+          }
+        }
+      }
+    },
+    "Group" : {
+      "comment" : "[noun] A noun on a palette of pattern parts: a group of characters."
+    },
+    "Heavier" : {},
+    "Hydrogen" : {},
+    "Iodine" : {},
+    "Left side" : {},
+    "Lower handle" : {},
+    "matched" : {},
+    "matches" : {},
+    "Minus" : {},
+    "Move down" : {
+      "comment" : "Moves a corner down"
+    },
+    "Move left" : {
+      "comment" : "Moves a corner left"
+    },
+    "Move right" : {
+      "comment" : "Moves a corner right"
+    },
+    "Move the line %@" : {},
+    "Move up" : {
+      "comment" : "Moves a corner up"
+    },
+    "Neither line has moved yet." : {},
+    "Nitrogen" : {},
+    "No" : {
+      "comment" : "[chart-label] A run that missed"
+    },
+    "no bond" : {
+      "comment" : "Two atoms not bonded"
+    },
+    "no match" : {},
+    "No what ifs switched on." : {},
+    "Nothing selected." : {},
+    "Now" : {},
+    "One correct build" : {},
+    "One of these characters" : {},
+    "One or more" : {},
+    "Optional" : {
+      "comment" : "[regex-quantifier] The regex ? button"
+    },
+    "Or" : {},
+    "Oxygen" : {},
+    "Parentheses" : {},
+    "Parts of the chart to measure" : {},
+    "Phosphorus" : {},
+    "Pick the next move" : {},
+    "Pick your guess, then check it to run the simulation." : {},
+    "Plus sign" : {},
+    "Point on the circle" : {},
+    "Remove" : {
+      "comment" : "[activity-remove] Button that removes the atom the learner selected from the molecule."
+    },
+    "Remove %@" : {},
+    "Remove the selected atom" : {
+      "comment" : "Removes the selected atom"
+    },
+    "Removed %@." : {},
+    "Repeat a number of times" : {},
+    "Results show as you type." : {},
+    "Right side" : {},
+    "Run again" : {},
+    "Running %@ of %@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Running %1$@ of %2$@…"
+          }
+        }
+      }
+    },
+    "Sample size" : {},
+    "Should give" : {},
+    "Should match" : {},
+    "Should not match" : {},
+    "Show a hint" : {},
+    "Show another hint" : {},
+    "Sides: %@, adding up to a perimeter of %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sides: %1$@, adding up to a perimeter of %2$@."
+          }
+        }
+      }
+    },
+    "Sides: %@." : {},
+    "Silicon" : {},
+    "sin" : {},
+    "single bond" : {
+      "comment" : "A single bond"
+    },
+    "Sliders and a chart of %@ across %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sliders and a chart of %1$@ across %2$@."
+          }
+        }
+      }
+    },
+    "Split across the height" : {},
+    "Split across the width" : {},
+    "Split both sides into %lld equal groups" : {
+      "comment" : "Divides both pans of a balance by the number of bags",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Split both sides into %lld equal group"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Split both sides into %lld equal groups"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Split into %lld parts: %@." : {
+      "comment" : "An area or bar model's parts, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split into %#@parts@: %2$@."
+          },
+          "substitutions" : {
+            "parts" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg part"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Squares on the two shorter sides: %@." : {},
+    "Squares on the two shorter sides: %@. Square on the longest side: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Squares on the two shorter sides: %1$@. Square on the longest side: %2$@."
+          }
+        }
+      }
+    },
+    "Start of the text" : {},
+    "Sulfur" : {},
+    "Symbols" : {},
+    "Take off the left side: %@" : {},
+    "Take off the right side: %@" : {},
+    "tan" : {},
+    "Tear off the corners and put them side by side" : {},
+    "The exact chance is %@." : {},
+    "The jumps go %@ and land at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The jumps go %1$@ and land at %2$@."
+          }
+        }
+      }
+    },
+    "The left pan is heavier." : {},
+    "The pans are level." : {},
+    "The question asks about %@, where %@ = %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The question asks about %1$@, where %2$@ = %3$@."
+          }
+        }
+      }
+    },
+    "The right pan is heavier." : {},
+    "There’s no %@ in this task. Use %@." : {
+      "comment" : "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "There’s no %1$@ in this task. Use %2$@."
+          }
+        }
+      }
+    },
+    "Times" : {},
+    "To the power of" : {},
+    "Together they make %@." : {},
+    "triple bond" : {
+      "comment" : "A triple bond"
+    },
+    "True value: %@" : {},
+    "undefined" : {},
+    "Undo" : {},
+    "Undone." : {},
+    "Upper handle" : {},
+    "What happened" : {
+      "comment" : "[chart-label] Labels the dashed line showing the actual movement."
+    },
+    "What ifs switched on: %@." : {},
+    "What the math says" : {},
+    "What-if events" : {},
+    "Which ending does %@ take?" : {},
+    "Yes" : {
+      "comment" : "[chart-label] A run that hit"
+    },
+    "Your answer on the number line" : {},
+    "Your formula" : {},
+    "Your guess: %@" : {},
+    "Your pattern" : {},
+    "Your result" : {},
+    "Zero or more" : {}
+  },
+  "version" : "1.0"
+}

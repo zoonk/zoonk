@@ -8,6 +8,7 @@ import {
   type Group,
   type Occurrence,
   addressOf,
+  alikeIn,
   groupsOf,
   hasTranslation,
   wordingOf,
@@ -37,7 +38,9 @@ export function spreadFrom({
       return [];
     }
 
-    return group.occurrences.flatMap((occurrence): Spread[] => {
+    const alike = alikeIn(group.occurrences, locale).find((copies) => copies.includes(from)) ?? [];
+
+    return alike.flatMap((occurrence): Spread[] => {
       const isSame =
         hasTranslation(occurrence, locale) &&
         wordingOf({ locale, occurrence }) === wordingOf({ locale, occurrence: from });
@@ -136,15 +139,17 @@ function reads({
 export function fillsOf(group: Group<ReadCatalog>): Spread[] {
   const locales = group.occurrences[0]?.catalog.locales ?? [];
 
-  return locales.flatMap((locale) => {
-    const translated = group.occurrences.filter((occurrence) => hasTranslation(occurrence, locale));
-    const wordings = new Set(translated.map((occurrence) => wordingOf({ locale, occurrence })));
-    const [from] = translated;
+  return locales.flatMap((locale) =>
+    alikeIn(group.occurrences, locale).flatMap((copies) => {
+      const translated = copies.filter((occurrence) => hasTranslation(occurrence, locale));
+      const wordings = new Set(translated.map((occurrence) => wordingOf({ locale, occurrence })));
+      const [from] = translated;
 
-    if (!from || wordings.size !== 1) {
-      return [];
-    }
+      if (!from || wordings.size !== 1) {
+        return [];
+      }
 
-    return spreadFrom({ from, group, locales: [locale], skipUncopyable: true });
-  });
+      return spreadFrom({ from, group, locales: [locale], skipUncopyable: true });
+    }),
+  );
 }

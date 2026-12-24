@@ -2235,6 +2235,79 @@
         }
       }
     },
+    "/schools/askForCodeByAddress": {
+      "post": {
+        "operationId": "askForCodeByAddress",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Ask for code by address",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskForCodeByAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskForCodeByAddressOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/askForFamilyCode": {
       "post": {
         "operationId": "askForFamilyCode",
@@ -15222,6 +15295,79 @@
         }
       }
     },
+    "/schools/seeFamilyDoor": {
+      "post": {
+        "operationId": "seeFamilyDoor",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See family door",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeFamilyDoorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeFamilyDoorOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeFamilyRequests": {
       "post": {
         "operationId": "seeFamilyRequests",
@@ -19652,6 +19798,79 @@
         }
       }
     },
+    "/schools/signInFamilyByAddress": {
+      "post": {
+        "operationId": "signInFamilyByAddress",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Sign in family by address",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInFamilyByAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignInFamilyByAddressOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/signInWithPictures": {
       "post": {
         "operationId": "signInWithPictures",
@@ -22271,7 +22490,7 @@
             "$ref": "#/components/schemas/ActivityExpectedOrder"
           },
           {
-            "$ref": "#/components/schemas/ActivityExpectedOutputOutput"
+            "$ref": "#/components/schemas/ActivityExpectedOutput"
           },
           {
             "$ref": "#/components/schemas/ActivityExpectedPitchClasses"
@@ -22303,7 +22522,7 @@
             "links": "#/components/schemas/ActivityExpectedLinks",
             "molecule": "#/components/schemas/ActivityExpectedMolecule",
             "order": "#/components/schemas/ActivityExpectedOrder",
-            "output": "#/components/schemas/ActivityExpectedOutputOutput",
+            "output": "#/components/schemas/ActivityExpectedOutput",
             "pitchClasses": "#/components/schemas/ActivityExpectedPitchClasses",
             "regex": "#/components/schemas/ActivityExpectedRegex",
             "rhythm": "#/components/schemas/ActivityExpectedRhythm",
@@ -22601,7 +22820,7 @@
         ],
         "additionalProperties": false
       },
-      "ActivityExpected": {
+      "ActivityExpectedOutput": {
         "type": "object",
         "properties": {
           "kind": {
@@ -22618,29 +22837,8 @@
         "required": [
           "kind",
           "output"
-        ]
-      },
-      "ActivityExpectedOutputOutput": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/ActivityExpectedChoice"
-          },
-          {
-            "$ref": "#/components/schemas/ActivityExpectedInteraction"
-          },
-          {
-            "$ref": "#/components/schemas/ActivityExpectedNumeric"
-          }
         ],
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "choice": "#/components/schemas/ActivityExpectedChoice",
-            "interaction": "#/components/schemas/ActivityExpectedInteraction",
-            "numeric": "#/components/schemas/ActivityExpectedNumeric"
-          }
-        }
+        "additionalProperties": false
       },
       "ActivityExpectedPitchClasses": {
         "type": "object",
@@ -22823,6 +23021,28 @@
           "targets"
         ],
         "additionalProperties": false
+      },
+      "ActivityExpected": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityExpectedChoice"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityExpectedInteraction"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityExpectedNumeric"
+          }
+        ],
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "choice": "#/components/schemas/ActivityExpectedChoice",
+            "interaction": "#/components/schemas/ActivityExpectedInteraction",
+            "numeric": "#/components/schemas/ActivityExpectedNumeric"
+          }
+        }
       },
       "ActivityNamedValue": {
         "type": "object",
@@ -23798,6 +24018,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -23904,6 +24128,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -24415,6 +24643,31 @@
         "additionalProperties": false
       },
       "AskForAdultOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "AskForCodeByAddressInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId"
+        ],
+        "additionalProperties": false
+      },
+      "AskForCodeByAddressOutput": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
@@ -25306,6 +25559,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -25463,7 +25720,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "planId": {
@@ -25508,6 +25765,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -26222,7 +26483,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           }
         },
@@ -41062,7 +41323,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "minutes": {
@@ -41081,6 +41342,32 @@
           "links",
           "minutes",
           "plan"
+        ],
+        "additionalProperties": false
+      },
+      "OwnPlanLink": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "step",
+          "title",
+          "url"
         ],
         "additionalProperties": false
       },
@@ -42111,32 +42398,6 @@
         ],
         "additionalProperties": false
       },
-      "PlanLink": {
-        "type": "object",
-        "properties": {
-          "step": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "url": {
-            "type": "string",
-            "maxLength": 2000,
-            "format": "uri"
-          }
-        },
-        "required": [
-          "step",
-          "title",
-          "url"
-        ],
-        "additionalProperties": false
-      },
       "PlanReviewState": {
         "type": "string",
         "enum": [
@@ -42449,45 +42710,6 @@
         ],
         "additionalProperties": false
       },
-      "PlayDrawing": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/PlayDrawingFrets"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingString"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingKeys"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingValves"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingSlide"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingHoles"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingHeight"
-          }
-        ],
-        "description": "The instrument itself. Its `kind` is the kind of every step's `position`",
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "frets": "#/components/schemas/PlayDrawingFrets",
-            "string": "#/components/schemas/PlayDrawingString",
-            "keys": "#/components/schemas/PlayDrawingKeys",
-            "valves": "#/components/schemas/PlayDrawingValves",
-            "slide": "#/components/schemas/PlayDrawingSlide",
-            "holes": "#/components/schemas/PlayDrawingHoles",
-            "height": "#/components/schemas/PlayDrawingHeight"
-          }
-        }
-      },
       "PlayDrawingSlide": {
         "type": "object",
         "properties": {
@@ -42570,6 +42792,45 @@
           "valves"
         ],
         "additionalProperties": false
+      },
+      "PlayDrawing": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayDrawingFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHeight"
+          }
+        ],
+        "description": "The instrument itself. Its `kind` is the kind of every step's `position`",
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "frets": "#/components/schemas/PlayDrawingFrets",
+            "string": "#/components/schemas/PlayDrawingString",
+            "keys": "#/components/schemas/PlayDrawingKeys",
+            "valves": "#/components/schemas/PlayDrawingValves",
+            "slide": "#/components/schemas/PlayDrawingSlide",
+            "holes": "#/components/schemas/PlayDrawingHoles",
+            "height": "#/components/schemas/PlayDrawingHeight"
+          }
+        }
       },
       "PlayHelpLimits": {
         "type": "object",
@@ -42832,45 +43093,6 @@
         ],
         "additionalProperties": false
       },
-      "PlayPosition": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/PlayPositionFrets"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionString"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionKeys"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionValves"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionSlide"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionHoles"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionHeight"
-          }
-        ],
-        "description": "Where the hands go for one step",
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "frets": "#/components/schemas/PlayPositionFrets",
-            "string": "#/components/schemas/PlayPositionString",
-            "keys": "#/components/schemas/PlayPositionKeys",
-            "valves": "#/components/schemas/PlayPositionValves",
-            "slide": "#/components/schemas/PlayPositionSlide",
-            "holes": "#/components/schemas/PlayPositionHoles",
-            "height": "#/components/schemas/PlayPositionHeight"
-          }
-        }
-      },
       "PlayPositionSlide": {
         "type": "object",
         "properties": {
@@ -42974,6 +43196,45 @@
           "pressed"
         ],
         "additionalProperties": false
+      },
+      "PlayPosition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayPositionFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHeight"
+          }
+        ],
+        "description": "Where the hands go for one step",
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "frets": "#/components/schemas/PlayPositionFrets",
+            "string": "#/components/schemas/PlayPositionString",
+            "keys": "#/components/schemas/PlayPositionKeys",
+            "valves": "#/components/schemas/PlayPositionValves",
+            "slide": "#/components/schemas/PlayPositionSlide",
+            "holes": "#/components/schemas/PlayPositionHoles",
+            "height": "#/components/schemas/PlayPositionHeight"
+          }
+        }
       },
       "PlayScoreChord": {
         "type": "object",
@@ -43088,30 +43349,6 @@
           "written"
         ],
         "additionalProperties": false
-      },
-      "PlayScore": {
-        "type": "object",
-        "properties": {
-          "instrument": {
-            "$ref": "#/components/schemas/PlayInstrument"
-          },
-          "limits": {
-            "$ref": "#/components/schemas/PlayLimits"
-          },
-          "parts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlayScorePart"
-            }
-          }
-        },
-        "required": [
-          "instrument",
-          "limits",
-          "parts"
-        ],
-        "additionalProperties": false,
-        "description": "All a client needs to draw, sound and judge a `play` set: computed from its fields and the instrument on every read, so a corrected position or limit reaches every lesson"
       },
       "PlayScorePart": {
         "type": "object",
@@ -43240,6 +43477,30 @@
             "rest": "#/components/schemas/PlayScoreRest"
           }
         }
+      },
+      "PlayScore": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/PlayInstrument"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlayLimits"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayScorePart"
+            }
+          }
+        },
+        "required": [
+          "instrument",
+          "limits",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "description": "All a client needs to draw, sound and judge a `play` set: computed from its fields and the instrument on every read, so a corrected position or limit reaches every lesson"
       },
       "PlayableLesson": {
         "type": "object",
@@ -60099,6 +60360,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -63831,12 +64096,7 @@
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "full",
-                  "half",
-                  "empty"
-                ]
+                "$ref": "#/components/schemas/SkillState"
               }
             }
           }
@@ -65014,6 +65274,23 @@
         "required": [
           "today",
           "waiting"
+        ],
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorInput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorOutput": {
+        "type": "object",
+        "properties": {
+          "takesPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "takesPhones"
         ],
         "additionalProperties": false
       },
@@ -72837,6 +73114,52 @@
         ],
         "additionalProperties": false
       },
+      "SignInFamilyByAddressInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "joinsAccount": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId",
+          "code",
+          "joinsAccount"
+        ],
+        "additionalProperties": false
+      },
+      "SignInFamilyByAddressOutput": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignInWithPicturesOutput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "additionalProperties": false
+      },
       "SignInFamilyInput": {
         "type": "object",
         "properties": {
@@ -73265,6 +73588,14 @@
           "title"
         ],
         "additionalProperties": false
+      },
+      "SkillState": {
+        "type": "string",
+        "enum": [
+          "full",
+          "half",
+          "empty"
+        ]
       },
       "StartLessonInput": {
         "type": "object",
@@ -74691,6 +75022,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -79493,6 +79828,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -79564,6 +79903,10 @@
       "WhoAmIOutput": {
         "type": "object",
         "properties": {
+          "accountId": {
+            "nullable": true,
+            "type": "string"
+          },
           "buddy": {
             "nullable": true,
             "allOf": [
@@ -79669,6 +80012,7 @@
           }
         },
         "required": [
+          "accountId",
           "buddy",
           "kind",
           "name",

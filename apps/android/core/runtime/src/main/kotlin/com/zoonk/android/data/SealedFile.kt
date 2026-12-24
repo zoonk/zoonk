@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
+import androidx.datastore.tink.AeadSerializer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,9 +39,10 @@ class SealedFile<T>(
         val associatedData: String,
     )
 
+    // Keystore work is slow: made on first use, off the main thread.
     private val store by lazy {
         DataStoreFactory.create(
-            serializer = SealedSerializer(context, seal, JsonContent()),
+            serializer = AeadSerializer(seal.open(context), JsonContent(), seal.associatedData.encodeToByteArray()),
             corruptionHandler = ReplaceFileCorruptionHandler { empty },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             produceFile = { context.dataStoreFile(name) },
@@ -48,11 +50,11 @@ class SealedFile<T>(
     }
 
     /** Throws [IOException], also where the device's Keystore fails outright. */
-    suspend fun read(): T = withContext(Dispatchers.IO) { store.data.first() }
+    suspend fun read(): T = withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.data.first() } }
 
     /** Throws [IOException], as [read]. */
     suspend fun update(change: (T) -> T) {
-        withContext(Dispatchers.IO) { store.updateData { change(it) } }
+        withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { change(it) } } }
     }
 
     private inner class JsonContent : Serializer<T> {

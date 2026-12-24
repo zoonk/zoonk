@@ -158,9 +158,12 @@ describe("a student's and a family's session", () => {
 
   it("isn't made while an adult is signed in, or for a child who isn't in a class", async () => {
     const { home, homeElsewhere } = world;
-    await signInToSchool(world.accounts.principal);
+    const { principal } = world.accounts;
+    await signInToSchool(principal);
 
-    await expect(startStudent()).resolves.toMatchObject({ started: { status: "adultSignedIn" } });
+    await expect(startStudent()).resolves.toMatchObject({
+      started: { name: principal.name, status: "adultSignedIn" },
+    });
 
     signOutOfSchool();
     const keyId = await addCard(homeElsewhere);
@@ -193,10 +196,12 @@ describe("a student's and a family's session", () => {
       ),
     );
 
-    const first = await startFamilySession({
-      contactId: await addContact(mother?.adultId ?? "", home.schoolId),
-      schoolId: home.schoolId,
-    });
+    const first = await startFamilySession([
+      {
+        contactId: await addContact(mother?.adultId ?? "", home.schoolId),
+        schoolId: home.schoolId,
+      },
+    ]);
 
     const token = carry(first);
 
@@ -206,7 +211,7 @@ describe("a student's and a family's session", () => {
     });
 
     const contactId = await addContact(father?.adultId ?? "", stranger.schoolId);
-    const second = await startFamilySession({ contactId, schoolId: stranger.schoolId });
+    const second = await startFamilySession([{ contactId, schoolId: stranger.schoolId }]);
 
     // Whoever knew the first token, planted or stolen, learns nothing of what's proven after it.
     await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
@@ -239,10 +244,12 @@ describe("a student's and a family's session", () => {
       db.guardian.findFirstOrThrow({ where: { childId: home.personId, maySee: true } }),
     );
 
-    const family = await startFamilySession({
-      contactId: await addContact(mother?.adultId ?? "", home.schoolId),
-      schoolId: home.schoolId,
-    });
+    const family = await startFamilySession([
+      {
+        contactId: await addContact(mother?.adultId ?? "", home.schoolId),
+        schoolId: home.schoolId,
+      },
+    ]);
 
     expect(family).toMatchObject({ status: "ready" });
 

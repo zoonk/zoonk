@@ -15,12 +15,6 @@ struct BuddyFace: View {
   }
 
   var body: some View {
-    Image(systemName: "circle.fill")
-      .imageScale(.large)
-      .hidden()
-      .overlay {
-        BuddyCharacter(look: look, expression: .happy, crop: .face, cue: cue)
-      }
-      .accessibilityHidden(true)
+    CharacterFace(look: look, cue: cue)
   }
 }

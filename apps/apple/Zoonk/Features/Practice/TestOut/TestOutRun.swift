@@ -33,7 +33,7 @@ struct TestOutRun: View {
     let locked = isPending || failures > 0 || ended
     let saving: PracticeFocus = ended && sentBy == .notSure ? .notSure : .check
 
-    PracticeTaskLayout(hasPassage: question?.hasPassage == true) {
+    PracticeTaskLayout(reading: question?.reading ?? .init()) {
       if let question {
         if shown == 0, lessonsAhead > 0 {
           Chip(

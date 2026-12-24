@@ -175,6 +175,7 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
     <div className="flex flex-col gap-4" data-slot="mock-question">
       {question.writing ? (
         <QuestionPages
+          fillsPage
           support={
             <>
               {media}

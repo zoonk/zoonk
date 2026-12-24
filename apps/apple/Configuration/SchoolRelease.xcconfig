@@ -1,0 +1,2 @@
+#include "Shared.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.zoonk.schools

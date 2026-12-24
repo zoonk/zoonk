@@ -3,6 +3,7 @@ package com.zoonk.android.data
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import java.lang.ref.WeakReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -66,6 +67,11 @@ class AppCache(
         except: Set<Resource<*>> = emptySet(),
     ) {
         live().filter { it !in except && it.domains.any(domains::contains) }.forEach { it.invalidate() }
+    }
+
+    /** There's a connection again: what a screen shows and couldn't be read is asked for. */
+    fun readFailedAgain() {
+        live().filter { it.isShown && it.freshState.value == LoadState.Failed(ApiError.Network) }.forEach { scope.launch { it.refresh() } }
     }
 
     fun followSession() {

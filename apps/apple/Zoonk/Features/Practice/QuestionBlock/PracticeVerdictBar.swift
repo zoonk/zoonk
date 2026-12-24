@@ -178,18 +178,21 @@ struct PracticeExplainSheet<Content: View, Bar: View>: View {
   @ViewBuilder let bar: Bar
 
   @Environment(AppRouter.self) private var router
+  @Environment(\.isWideBar) private var isWideBar
   @State private var next: AppSheet?
 
   var body: some View {
     VerdictExplainSheet(close: close) {
       content
     } bar: {
-      bar.environment(
-        \.opensTutor,
-        OpenTutorAction { sheet in
-          next = sheet
-          close()
-        })
+      bar
+        .environment(\.practiceBarIsWide, isWideBar)
+        .environment(
+          \.opensTutor,
+          OpenTutorAction { sheet in
+            next = sheet
+            close()
+          })
     }
     .onDisappear {
       if let next {

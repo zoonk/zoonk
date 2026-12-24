@@ -19,12 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.language.ReplyConversation
 import com.zoonk.android.feature.player.language.WordHintsView
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
-import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -128,15 +126,7 @@ fun LessonExplain(
         val rightReason = shown.rightReason()
         rightReason?.let { RichText(it, style = reading) }
         result.feedback?.takeIf { result.checked || result.answerText == null }?.let { feedback ->
-            val content = (step.content as? StepContent.Activity)?.frame
-            val check = content?.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue
-            val pickedId = (shown.answer as? LessonAnswer.Activity)?.answer.choiceId
-            val picked =
-                result.answerText ?: check
-                    ?.value
-                    ?.options
-                    ?.firstOrNull { it.id == pickedId }
-                    ?.text
+            val picked = shown.pickedText()
             if (rightReason != null && picked != null) {
                 Labeled(stringResource(R.string.player_your_answer)) {
                     RichText(picked, style = reading)

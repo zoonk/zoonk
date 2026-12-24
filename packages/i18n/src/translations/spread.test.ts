@@ -47,6 +47,17 @@ describe(spreadFrom, () => {
     ]);
   });
 
+  it("never fills a school's German from Zoonk's own app, which says “du” to everyone", () => {
+    const [group] = groupsOf([
+      catalog("main", [
+        { english: "Your name", translations: { de: "Dein Name", pt: "Seu nome" } },
+      ]),
+      catalog("schools", [{ english: "Your name" }]),
+    ]);
+
+    expect(fillsOf(group!).map(({ locale }) => locale)).toStrictEqual(["pt"]);
+  });
+
   it("copies nothing for a locale the chosen copy hasn't translated", () => {
     const [group] = groupsOf([
       catalog("main", [{ english: "Keep going", translations: { pt: "Continue" } }]),

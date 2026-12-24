@@ -33,7 +33,7 @@ Apps deliver: routes, HTTP, pages, translations and metadata. They never import 
 - `main`: the web app learners use ([main](../../apps/main/AGENTS.md)).
 - `sites`: every company's learning site, from one app: its proxy puts the request's host before the language (`[host]/[lang]`).
 - `api`: the public API the native apps call, plus every workflow that generates content ([api](../../apps/api/AGENTS.md)).
-- `apple` and `android`: the native apps, built on the API's contract ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
+- `apple` and `android`: the native apps, built on the API's contract; `apple` holds two, Zoonk and Zoonk School, on one lesson code ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
 - `admin`: the staff web app for production data ([admin](../../apps/admin/AGENTS.md)).
 - `cli`: `pnpm zoonk`, a client of the API with no dependencies, for staff and later for learners ([CLI](../../apps/cli/AGENTS.md)).
 - `evals`: command-line comparisons that pick each AI task's model and prompt ([evals](../../apps/evals/AGENTS.md)).

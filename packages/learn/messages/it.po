@@ -1470,7 +1470,7 @@ msgstr "Esatto!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Chi ti insegna leggerà questa risposta"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2280,7 +2280,7 @@ msgstr "Copia link"
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "Scuola"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2455,7 +2455,7 @@ msgstr "Per aver completato questo livello studiando almeno metà delle lezioni.
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr ""
+msgstr "Per aver completato tutte le lezioni di questo corso a scuola."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2465,7 +2465,7 @@ msgstr "Attesta il completamento su Zoonk, ma non dà crediti formativi."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgstr "Per aver completato tutte le lezioni di questo corso. Il tempo di studio corrisponde a quello trascorso nelle lezioni: lasciare una pagina aperta non conta."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -12687,7 +12687,7 @@ msgstr "Esci"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "Account di {name}"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

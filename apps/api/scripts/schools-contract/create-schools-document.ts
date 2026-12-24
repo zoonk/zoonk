@@ -22,7 +22,7 @@ import {
 import { schoolErrorCodes } from "../../src/lib/schools/school-responses";
 import { schoolFilePaths } from "./file-paths";
 import { SCHOOL_SHAPES } from "./shapes";
-import { tidyTypes } from "./tidy-types";
+import { ANSWERED, tidyTypes } from "./tidy-types";
 
 type Requirement = Record<string, string[]>;
 
@@ -43,6 +43,10 @@ const refusalSchema = errorSchema
   .extend({
     error: errorSchema.shape.error.extend({
       details: z.object({
+        name: z
+          .string()
+          .optional()
+          .meta({ description: "Whose name the words need, such as who is signed in here" }),
         reason: z
           .string()
           .meta({ description: "Why, in one word. A build must accept one it doesn't know" }),
@@ -326,6 +330,7 @@ export function createSchoolsOpenAPIDocument() {
       servers: [{ description: "API v1", url: "/v1" }],
     },
     {
+      outputIdSuffix: ANSWERED,
       override: ({ jsonSchema, zodSchema }) => {
         const { shape } = shapeOf.parse(z.globalRegistry.get(zodSchema) ?? {});
 

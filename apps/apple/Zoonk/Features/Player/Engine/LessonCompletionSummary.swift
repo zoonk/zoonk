@@ -1,7 +1,5 @@
 import Foundation
 
-typealias LessonPlayerState = LessonPlayerEngine<LessonCompletionSummary>
-
 struct LessonCompletionSummary: Hashable, Sendable {
   let brainPower: Int
   let totalBrainPower: Double
@@ -18,16 +16,4 @@ struct LessonCompletionSummary: Hashable, Sendable {
   /// After a run of easy lessons: a check that can skip what the learner already knows.
   var placementOffer: LevelCheckOffer?
   var story: CompletionStory?
-}
-
-extension PlayableLesson {
-  var openingMap: LessonSummary? {
-    guard let summary,
-      summary.ideas.allSatisfy({
-        !($0.about ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      })
-    else { return nil }
-
-    return summary
-  }
 }

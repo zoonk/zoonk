@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
-import path from "node:path";
 import { describe, it } from "vitest";
+import { appSources } from "./app-sources.mts";
 import { REQUEST_STATES } from "./request-owner-exemptions.mts";
 import { looseRoutesIn, screenFailuresIn, sitesIn } from "./request-owners.mts";
 
@@ -118,7 +117,7 @@ const OWNERS: Record<string, string> = {
     "The lesson's end: a task opened over it ends See plan, so its answer opens nothing over that task.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
-  "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":
+  "Features/Player/Views/LessonPlayerView.swift: soundSave, store":
     "The lesson's screen, above its stage's split.",
   "Features/Player/Views/LessonSpokenWordsView.swift: playback":
     "The comparison ends when the spoken verdict leaves the screen.",
@@ -192,50 +191,21 @@ const LOOSE_ROUTES: Record<string, string> = {
     "A study reminder the learner tapped, opened from the app's root, which never leaves; the router stays put once the learner went somewhere else.",
 };
 
-const SOURCES = path.join(import.meta.dirname, "../Zoonk");
-
-async function swiftFiles(directory: string): Promise<string[]> {
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  const nested = await Promise.all(
-    entries.map((entry) => {
-      const full = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        return swiftFiles(full);
-      }
-
-      return Promise.resolve(entry.name.endsWith(".swift") ? [full] : []);
-    }),
-  );
-
-  return nested.flat();
+function sites(): string[] {
+  return appSources()
+    .flatMap(({ file, source }) => sitesIn(source, file))
+    .toSorted();
 }
 
-async function sources(): Promise<{ relative: string; source: string }[]> {
-  const files = await swiftFiles(SOURCES);
-
-  return Promise.all(
-    files.map(async (file) => ({
-      relative: path.relative(SOURCES, file),
-      source: await readFile(file, "utf8"),
-    })),
-  );
-}
-
-async function sites(): Promise<string[]> {
-  const files = await sources();
-  return files.flatMap(({ source, relative }) => sitesIn(source, relative)).toSorted();
-}
-
-async function looseRoutes(): Promise<string[]> {
-  const files = await sources();
-  return files.flatMap(({ source, relative }) => looseRoutesIn(source, relative)).toSorted();
+function looseRoutes(): string[] {
+  return appSources()
+    .flatMap(({ file, source }) => looseRoutesIn(source, file))
+    .toSorted();
 }
 
 describe("what a view ends as it disappears", () => {
-  it("says why that disappearance is its owner's", async () => {
-    const found = await sites();
+  it("says why that disappearance is its owner's", () => {
+    const found = sites();
 
     assert.deepEqual(
       found.filter((site) => !(site in OWNERS)),
@@ -252,8 +222,8 @@ describe("what a view ends as it disappears", () => {
 });
 
 describe("what a task nobody keeps opens after it waits", () => {
-  it("says why routing then is right", async () => {
-    const found = await looseRoutes();
+  it("says why routing then is right", () => {
+    const found = looseRoutes();
 
     assert.deepEqual(
       found.filter((site) => !(site in LOOSE_ROUTES)),
@@ -347,12 +317,12 @@ describe(sitesIn, () => {
 });
 
 describe("request outcomes have an owner", () => {
-  it("rejects screen failure state beside a raw task, even at a listed disappearance", async () => {
-    const files = await sources();
+  it("rejects screen failure state beside a raw task, even at a listed disappearance", () => {
+    const files = appSources();
 
     assert.deepEqual(
       files
-        .flatMap(({ source, relative }) => screenFailuresIn(source, relative))
+        .flatMap(({ file, source }) => screenFailuresIn(source, file))
         .filter((site) => !(site in REQUEST_STATES)),
       [],
       "Keep the request and its outcome in VisitRequest or a feature owner, never separate @State beside Task",
@@ -360,11 +330,9 @@ describe("request outcomes have an owner", () => {
   });
 
   it("keeps only exemptions the source still needs", async () => {
-    const files = await sources();
+    const files = appSources();
 
-    const found = new Set(
-      files.flatMap(({ source, relative }) => screenFailuresIn(source, relative)),
-    );
+    const found = new Set(files.flatMap(({ file, source }) => screenFailuresIn(source, file)));
 
     assert.deepEqual(
       Object.keys(REQUEST_STATES).filter((site) => !found.has(site)),

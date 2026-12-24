@@ -1,0 +1,198 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ of %@" : {},
+    "A fraction, like 2/3, or a decimal." : {},
+    "A whole number." : {},
+    "Choose %lld options." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Choose %lld option."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Choose %lld options."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Correct" : {
+      "comment" : "[option-tag] VoiceOver: the right option the learner missed, once a question is graded."
+    },
+    "Correct!" : {},
+    "False" : {},
+    "How to solve it" : {},
+    "I don’t know yet" : {},
+    "I’m not sure" : {},
+    "Keep this order" : {
+      "comment" : "Chooses the two steps as shown without submitting them."
+    },
+    "Leave blank" : {},
+    "Left blank" : {},
+    "Listen again as often as you like." : {},
+    "Matched with %@" : {
+      "comment" : "VoiceOver value of a match card already paired, naming the card it is paired with."
+    },
+    "Not quite" : {
+      "comment" : "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
+    },
+    "Past exam question · %@" : {},
+    "Play it again" : {},
+    "Play the recording" : {},
+    "Playing" : {},
+    "Playing. It doesn’t pause, like in the exam." : {},
+    "Question %lld of %lld" : {
+      "comment" : "VoiceOver label of a run's progress: the question in view and how many there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Question %lld of %lld on this case" : {
+      "comment" : "Where a question sits among the questions about the same case.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld on this case"
+          }
+        }
+      }
+    },
+    "Question %lld of %lld on this chart" : {
+      "comment" : "Where a question sits among the questions about the same chart.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld on this chart"
+          }
+        }
+      }
+    },
+    "Question %lld of %lld on this map" : {
+      "comment" : "Where a question sits among the questions about the same map.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld on this map"
+          }
+        }
+      }
+    },
+    "Question %lld of %lld on this recording" : {
+      "comment" : "Where a question sits among the questions about the same recording.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld on this recording"
+          }
+        }
+      }
+    },
+    "Question %lld of %lld on this text" : {
+      "comment" : "Where a question sits among the questions about the same text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Question %1$lld of %2$lld on this text"
+          }
+        }
+      }
+    },
+    "Questions on this recording (%lld)" : {
+      "comment" : "Folds the list of every question about a recording, to read before it plays.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Question on this recording (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Questions on this recording (%lld)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Read it all again" : {},
+    "Right" : {
+      "comment" : "[statement-option] Judging an exam statement as right (Cebraspe style)."
+    },
+    "Right answer: %@" : {
+      "comment" : "The right answer in words, under a wrong answer's verdict."
+    },
+    "Round to %lld decimal places." : {
+      "comment" : "Rule under a math answer field that takes a fixed number of decimal places.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Round to %lld decimal place."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Round to %lld decimal places."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Round to the nearest whole number." : {},
+    "Show less" : {},
+    "Still not going through. You can come back later." : {},
+    "The recording didn’t load. Check your connection and try again." : {},
+    "Transcript" : {},
+    "True" : {},
+    "Try again" : {
+      "comment" : "Sends an answer that didn't save again."
+    },
+    "Type a fraction, like 2/3, or a number, like %@." : {},
+    "Type a number, like %@." : {},
+    "Type a whole number, like 12." : {},
+    "Wrong" : {
+      "comment" : "[statement-option] Judging an exam statement as wrong (Cebraspe style)."
+    },
+    "You can listen one more time." : {},
+    "You hear it once, like in the exam. Read the questions first." : {},
+    "You hear it twice, like in the exam. Read the questions first." : {},
+    "You’ve used every play. Answer from what you heard." : {},
+    "Your answer" : {},
+    "Your guess" : {
+      "comment" : "[option-tag] Tags the learner's pick when it counts as neither right nor wrong."
+    }
+  },
+  "version" : "1.0"
+}

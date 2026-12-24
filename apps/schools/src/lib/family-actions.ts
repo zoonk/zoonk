@@ -3,6 +3,7 @@
 import { announceAbsence } from "@zoonk/core/schools/absences/announce-absence";
 import { recordAiChoice, sayAiChoice } from "@zoonk/core/schools/ai/family-no";
 import { askFamilyCode } from "@zoonk/core/schools/families/family-code";
+import { askAtFamilyDoor } from "@zoonk/core/schools/families/family-door";
 import {
   answerFamilyRequest,
   askForAdult,
@@ -13,6 +14,7 @@ import {
   passNewContact,
   removeOwnContact,
 } from "@zoonk/core/schools/families/own-contacts";
+import { typedAddressSchema } from "@zoonk/core/schools/families/sign-in-tasks";
 import { bookTogether } from "@zoonk/core/schools/meetings/book-meeting";
 import { askToCorrectAlert } from "@zoonk/core/schools/people/health-notes";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -28,6 +30,11 @@ const code = z.string().regex(/^\d{6}$/u);
 export async function askFamilyCodeAction(sent: Unchecked<string>) {
   const parsed = link.safeParse(sent);
   return parsed.success ? askFamilyCode(parsed.data) : { status: "notFound" as const };
+}
+
+export async function askCodeByAddressAction(sent: Unchecked<z.input<typeof typedAddressSchema>>) {
+  const parsed = typedAddressSchema.safeParse(sent);
+  return parsed.success ? askAtFamilyDoor(parsed.data) : { status: "unreadable" as const };
 }
 
 export async function askForAdultAction(sent: Unchecked<z.input<typeof askForAdult.input>>) {

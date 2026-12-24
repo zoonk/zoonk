@@ -15,6 +15,9 @@ const EXCLUDED_MODULES = new Set([
   ":schools:resources",
 ]);
 
+/** Plain Kotlin, with one build and not a debug and a release one. */
+const JVM_MODULES = new Set([":api", ":schools:paper"]);
+
 /** Each module's test task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":api": 4,
@@ -36,8 +39,9 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:player": 93,
   ":feature:practice": 24,
   ":feature:today": 19,
-  ":schools:core": 6,
+  ":schools:core": 7,
   ":schools:enter": 4,
+  ":schools:paper": 5,
   ":schools:today": 4,
 };
 
@@ -56,7 +60,7 @@ export function extractModules(settingsText: string): string[] {
 }
 
 export function taskForModule(modulePath: string): string {
-  return modulePath === ":api" ? ":api:test" : `${modulePath}:testDebugUnitTest`;
+  return `${modulePath}:${JVM_MODULES.has(modulePath) ? "test" : "testDebugUnitTest"}`;
 }
 
 export function partitionModuleTasks({
