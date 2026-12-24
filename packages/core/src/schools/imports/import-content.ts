@@ -7,6 +7,7 @@ import { type ChosenColumns } from "./understand-list";
 export const answersSchema = z.object({
   classForRest: z.object({ gradeKeys: z.array(z.string()).min(1), name: z.string() }).optional(),
   classes: z.record(z.string(), z.array(z.string())),
+  names: z.enum(["byGrade", "together"]).optional(),
   pairs: z.enum(["grades", "section"]).optional(),
   rows: z.record(
     z.string(),

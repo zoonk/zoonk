@@ -36,6 +36,8 @@ export type UnderstoodList = {
     pair: PairDoubt | null;
     rows: RowDoubt[];
     samePerson: SamePersonDoubt[];
+    /** "Red" beside several grades, with nothing to say if it's one class. */
+    sharedName: PairDoubt | null;
   };
   /** How many lines are of people who left. */
   left: number;
@@ -238,13 +240,18 @@ export function understandList({
     existing: existing.classes ?? [],
     place,
     said: read.flatMap((part) => part.rows.flatMap(({ classes }) => classes)),
+    students: read.flatMap((part) =>
+      part.rows.flatMap(({ classes, student, teacher }) =>
+        student ? classes.map((one) => ({ ...one, rollNumber: student.rollNumber, teacher })) : [],
+      ),
+    ),
   });
 
   const rows = read
     .flatMap((part) => part.rows)
     .map((row) => {
       const said = row.student && row.classes.length === 0 ? book.rest : row.classes;
-      const inClasses = said.flatMap((one) => book.add(one) ?? []);
+      const inClasses = said.flatMap((one) => book.add(one, { isStaff: !row.student }) ?? []);
       return { ...row, classKeys: [...new Set(inClasses.map(({ key }) => key))], inClasses };
     });
 
@@ -344,6 +351,7 @@ export function understandList({
       pair: book.pairDoubt,
       rows: read.flatMap(({ doubts }) => doubts),
       samePerson: [...sameStudents.doubts, ...sameStaff.doubts],
+      sharedName: book.nameDoubt,
     },
     left: read.reduce((sum, part) => sum + part.left, 0),
     leftOut: [...new Set(settled.flatMap(({ leftOut }) => leftOut))],
