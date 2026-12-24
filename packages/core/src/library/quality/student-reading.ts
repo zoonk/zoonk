@@ -11,6 +11,7 @@ import { getScreenTexts } from "./_utils/screen-texts";
 
 const practiceSchema = z.object({
   fields: z.unknown(),
+  image: z.object({ alt: z.string() }).nullish(),
   practice: z.object({ bridge: z.object({ text: z.string(), title: z.string() }) }),
   prompt: z.string(),
 });
@@ -23,9 +24,10 @@ function describeActivity({ content }: Extract<WrittenScreen, { kind: "activity"
     return content;
   }
 
-  const { fields, practice, prompt } = parsed.data;
+  const { fields, image, practice, prompt } = parsed.data;
 
   return [
+    ...(image ? [`[I see: ${image.alt}]`] : []),
     `First I see: ${practice.bridge.title}\n${practice.bridge.text}`,
     `Then an exercise I work by hand opens. It says: ${prompt}`,
     `(The app draws the exercise from this, and I see its texts but never where each one goes: ${JSON.stringify(fields)})`,
@@ -56,6 +58,15 @@ function describeScreen(screen: WrittenScreen): string {
 function describeWords(screen: Exclude<WrittenScreen, { kind: "activity" }>): string {
   if (screen.kind === "hookText") {
     return `(The opening. It leaves a question open, with nothing to answer yet.)\n${screen.text}`;
+  }
+
+  if (screen.kind === "workedExample") {
+    return [
+      `${screen.title}\n${screen.problem}`,
+      "(Then one step at a time. The next one comes when I tap, so I never read them all at once.)",
+      ...screen.steps.map(({ math, text }) => `- ${[text, math].filter(Boolean).join(" ")}`),
+      `- ${screen.result}`,
+    ].join("\n");
   }
 
   if (screen.kind !== "check" && screen.kind !== "hookGuess") {

@@ -73,16 +73,18 @@ vi.mock("@zoonk/ai/tasks/schools/review-school-class", async (importOriginal) =>
 type SavedRun = Pick<Awaited<ReturnType<typeof writeSchoolUnitWorkflow>>, "plans" | "unit">;
 
 /** What an earlier run already paid for: its plan of the unit, and its class with what its readers said. */
-const kept = vi.hoisted(
-  () =>
-    async function readKept() {
-      const { readFileSync: readFile } = await import("node:fs");
-      const from = process.env.SCHOOL_UNIT_FROM;
+const kept = vi.hoisted(() => {
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The mocks only see what's hoisted.
+  async function readKept() {
+    const { readFileSync: readFile } = await import("node:fs");
+    const from = process.env.SCHOOL_UNIT_FROM;
 
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This tool wrote the file.
-      return from ? (JSON.parse(readFile(`${from}/unit.json`, "utf8")) as SavedRun) : null;
-    },
-);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This tool wrote the file.
+    return from ? (JSON.parse(readFile(`${from}/unit.json`, "utf8")) as SavedRun) : null;
+  }
+
+  return readKept;
+});
 
 /** One lesson of the unit, with only the parts it owes; the class still answers for all of them. */
 const keepOneLesson = vi.hoisted(() => (unit: SavedRun["unit"]): SavedRun["unit"] => {

@@ -50,7 +50,7 @@ This lesson is for one kind of reader, in a school, and it's checked before any 
 
 {{STAGE_READER}}
 
-Read every screen as this reader, in order, knowing only what the screens before it said. Then also report, on the screen where it happens:
+Read every screen as this reader, in order, knowing only what the screens before it said. A worked example opens on its problem and one step, and each tap adds the next one, so nobody meets its steps all at once. Then also report, on the screen where it happens:
 
 - A word, a sentence or a number they'd stop at, and the plainer one that keeps it true. Quote it. A word an earlier screen showed and named is fine.
 - A case, an object or a worry from an adult's life, or anything they'd find babyish or would be laughed at for liking.
