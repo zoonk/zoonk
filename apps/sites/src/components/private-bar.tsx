@@ -8,15 +8,15 @@ import { LockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /**
- * Over an academy only its team opens, and over the dashboard they change it in: the way to the other
- * and, for an owner, to show it to everyone.
+ * Over an academy only its team opens, the courses they try there and the dashboard they change it in:
+ * the way to the other and, for an owner, to show it to everyone.
  */
-export async function PrivateBar({ over }: { over: "academy" | "dashboard" }) {
+export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
   const [t, dashboard] = await Promise.all([getExtracted(), getBrandDashboard()]);
   const isOwner = dashboard.status === "ready" && dashboard.person.role === "owner";
 
   return (
-    <PrivatePageBar className={cn(over === "dashboard" && "lg:px-(--page-gutter)")}>
+    <PrivatePageBar className={cn(over !== "academy" && "lg:px-(--page-gutter)")}>
       <span className="flex min-w-0 items-center gap-2.5">
         <LockIcon aria-hidden="true" className="size-4 shrink-0" />
         {t({
@@ -33,13 +33,7 @@ export async function PrivateBar({ over }: { over: "academy" | "dashboard" }) {
           )}
           href={over === "academy" ? "/dashboard/courses" : "/"}
         >
-          {over === "academy"
-            ? t("Edit")
-            : t({
-                description:
-                  "The button in a company's dashboard that opens its academy as customers will see it.",
-                message: "See it",
-              })}
+          {over === "academy" ? t("Edit") : t("Your academy")}
         </Link>
         {isOwner && (
           <Link

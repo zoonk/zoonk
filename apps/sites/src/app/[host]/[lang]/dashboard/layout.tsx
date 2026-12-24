@@ -50,7 +50,7 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   return (
     <DashboardProvider dashboard={{ companiesUrl, company, person, subscribed }}>
       <LearnerClock>
-        <DashboardFrame bar={isPrivateSite(site) && <PrivateBar over="dashboard" />}>
+        <DashboardFrame bar={isPrivateSite(site) && <PrivateBar over="frame" />}>
           {children}
         </DashboardFrame>
       </LearnerClock>

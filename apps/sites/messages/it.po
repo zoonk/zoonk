@@ -501,6 +501,7 @@ msgid "Try again"
 msgstr "Riprova"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
+#: src/components/private-bar.tsx
 msgctxt "TaW_Jm"
 msgid "Your academy"
 msgstr ""
@@ -2924,12 +2925,6 @@ msgstr ""
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr ""
-
-#. The button in a company's dashboard that opens its academy as customers will see it.
-#: src/components/private-bar.tsx
-msgctxt "Tj-WUd"
-msgid "See it"
 msgstr ""
 
 #. The button that shows a company's academy to everyone.
