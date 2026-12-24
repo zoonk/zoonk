@@ -158,16 +158,23 @@ for (const { country, isCounted } of [
     );
 
     await page.goto("/pricing");
-    const asked = page.waitForResponse("**/api/country");
-    await page.mouse.move(100, 100);
-    await asked;
+
+    // A pointer goes on moving, so what it did before the page listened doesn't matter.
+    await expect
+      .poll(async () => {
+        await page.mouse.move(100, 100);
+        await page.mouse.move(200, 200);
+        const cookies = await context.cookies();
+        return cookies.find(({ name }) => name === "ZOONK_COUNTRY")?.value;
+      })
+      .toBe(country);
 
     if (isCounted) {
       await expect.poll(() => counts.length).toBeGreaterThan(0);
     } else {
       // The script would have been asked for by the time the next page is open.
       await page.goto("/terms");
-      await page.mouse.move(200, 200);
+      await page.mouse.move(100, 100);
 
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
