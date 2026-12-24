@@ -63,6 +63,9 @@ async function planOn(
   );
 }
 
+const claimRuns = (input: Parameters<typeof claimOwedContent>[0]) =>
+  claimOwedContent(input).then(({ runs }) => runs);
+
 /** Everything claimed is over, so the next test has every turn again. */
 async function finishAll(itemIds: readonly string[], costUsd = 1) {
   await prisma.contentWriting.updateMany({
@@ -101,9 +104,7 @@ describe("content schools need", () => {
       ),
     );
 
-    const runs = await Promise.all(
-      owed.map((work) => claimOwedContent({ now: NOW, owed: [work] })),
-    );
+    const runs = await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
     const unit = itemIds.slice(0, 5);
 
@@ -149,7 +150,7 @@ describe("content schools need", () => {
     });
 
     await finishAll(unit);
-    await Promise.all(owed.map((work) => claimOwedContent({ now: NOW, owed: [work] })));
+    await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
     for (const school of schools) {
       // oxlint-disable-next-line no-await-in-loop -- Each opens a school of its own.
@@ -171,7 +172,7 @@ describe("content schools need", () => {
     const written: Record<number, number[]> = {};
 
     const look = async (taught: number) => {
-      const runs = await claimOwedContent({ now: NOW, owed: [work] });
+      const runs = await claimRuns({ now: NOW, owed: [work] });
       await finishAll(itemIds);
 
       written[taught] = runs
@@ -235,7 +236,7 @@ describe("content schools need", () => {
       where: { id: contract.id },
     });
 
-    const runs = await claimOwedContent({ now: NOW, owed });
+    const runs = await claimRuns({ now: NOW, owed });
 
     expect(runs.map(({ itemId }) => itemId).toSorted()).toStrictEqual(
       [...(third?.itemIds ?? []), ...(second?.itemIds ?? [])].toSorted(),
@@ -251,7 +252,7 @@ describe("content schools need", () => {
 
     await finishAll(made);
 
-    await expect(claimOwedContent({ now: NOW, owed })).resolves.toHaveLength(5);
+    await expect(claimRuns({ now: NOW, owed })).resolves.toHaveLength(5);
   });
 
   it("starts nothing once a plan is over, and lets what began be finished", async () => {
@@ -259,7 +260,7 @@ describe("content schools need", () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
     const classSubjectId = await followCurriculum(school, { curriculum });
     const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
-    const [run] = await claimOwedContent({ now: NOW, owed: [work] });
+    const [run] = await claimRuns({ now: NOW, owed: [work] });
 
     await prisma.subscription.updateMany({
       data: { periodEnd: new Date(Date.now() - 1000) },
@@ -268,7 +269,7 @@ describe("content schools need", () => {
 
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId: itemIds[0] ?? "" });
 
-    await expect(claimOwedContent({ now: NOW, owed: [work] })).resolves.toStrictEqual([]);
+    await expect(claimRuns({ now: NOW, owed: [work] })).resolves.toStrictEqual([]);
     await expect(readDue(school)).resolves.toHaveLength(1);
 
     await expect(
@@ -291,7 +292,7 @@ describe("content schools need", () => {
       await owe(school, { kind: "writeCourse", rowId: classSubjectId }),
     ];
 
-    const [run, ...others] = await claimOwedContent({ now: NOW, owed });
+    const [run, ...others] = await claimRuns({ now: NOW, owed });
 
     expect(run?.itemId).toBe(second);
     expect(others).toStrictEqual([]);
@@ -358,7 +359,7 @@ describe("content schools need", () => {
 
     const owed = await Promise.all(asked.map((rowId) => owe(school, { kind: "writeItem", rowId })));
 
-    await expect(claimOwedContent({ now: new Date(), owed })).resolves.toHaveLength(3);
+    await expect(claimRuns({ now: new Date(), owed })).resolves.toHaveLength(3);
 
     const rows = await readRows(itemIds);
 
@@ -391,7 +392,7 @@ describe("content schools need", () => {
 
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
     const work = await owe(school, { kind: "writeItem", rowId: itemId });
-    await claimOwedContent({ now: NOW, owed: [work] });
+    await claimRuns({ now: NOW, owed: [work] });
 
     await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "writing" });
 
@@ -415,21 +416,21 @@ describe("content schools need", () => {
     const [itemId = ""] = itemIds;
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
     const work = await owe(school, { kind: "writeItem", rowId: itemId });
-    await claimOwedContent({ now: NOW, owed: [work] });
+    await claimRuns({ now: NOW, owed: [work] });
 
     await expect(readDue(school)).resolves.toHaveLength(1);
 
     await writePlan({ itemId });
     const [row] = await readRows([itemId]);
     await endWriting({ ids: [row?.id ?? ""], state: "written" });
-    await claimOwedContent({ now: NOW, owed: [work] });
+    await claimRuns({ now: NOW, owed: [work] });
 
     await expect(readDue(school)).resolves.toStrictEqual([]);
     await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
 
     const own = await owe(school, { kind: "writeItem", rowId: randomUUID() });
 
-    await expect(claimOwedContent({ now: NOW, owed: [own] })).resolves.toStrictEqual([]);
+    await expect(claimRuns({ now: NOW, owed: [own] })).resolves.toStrictEqual([]);
     await expect(readDue(school)).resolves.toStrictEqual([]);
   });
 });

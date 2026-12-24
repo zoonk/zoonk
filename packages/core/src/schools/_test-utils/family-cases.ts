@@ -145,6 +145,7 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["office", "principal"],
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeHomeNeeds: { ...onOwnChild },
   seeMeetingTimes: onOwnCopy,
   seeMessage: onOwnCopy,
   seeQuietHours: {

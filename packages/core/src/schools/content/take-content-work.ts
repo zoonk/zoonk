@@ -24,7 +24,9 @@ import {
 import { listGradeItems } from "../library/shared-items";
 import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
+import { listFamilyLanguages } from "./family-languages";
 import { findUnits } from "./find-units";
+import { type HomeTranslation, listHomeTranslations } from "./home-idea";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
 
@@ -45,7 +47,14 @@ type Wish = { canWait: boolean; items: WantedItem[]; neededOn: string; payment: 
 type Wait = "money" | "nothing" | "turn";
 
 /** What became of one school's ask. */
-type Answer = { courses: PlacedCourse[]; waitsFor: Wait; wishes: Wish[]; work: TakenWork };
+type Answer = {
+  courses: PlacedCourse[];
+  /** What this class started, whose ideas for home its families read in their own languages. */
+  home: HomeTranslation[];
+  waitsFor: Wait;
+  wishes: Wish[];
+  work: TakenWork;
+};
 
 export async function hasContentToWrite(now: Date): Promise<boolean> {
   const waiting = await Promise.all([
@@ -159,6 +168,7 @@ async function answerItem({ now, work }: { now: Date; work: TakenWork }): Promis
 
   return {
     courses: [],
+    home: [],
     waitsFor:
       missing.length > 0 && !payment ? "money" : getWait({ isBeingWritten, wishes: wishes.length }),
     wishes,
@@ -211,11 +221,12 @@ async function wishForTrack({
 async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
   const found = await workInSchool(work.schoolId, async ({ db, school }) => ({
     asked: await readAskedCourse({ classSubjectId: work.rowId, db, now, school }),
+    languages: await listFamilyLanguages(db),
     school,
   }));
 
   if (!found || found.school.plan.state === "closed") {
-    return { courses: [], waitsFor: "nothing", wishes: [], work };
+    return { courses: [], home: [], waitsFor: "nothing", wishes: [], work };
   }
 
   const tracks = await addGiven(found.asked);
@@ -223,12 +234,18 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   const payment = await findPayment(found.school);
 
   if (!payment) {
-    return { courses, waitsFor: "money", wishes: [], work };
+    return { courses, home: [], waitsFor: "money", wishes: [], work };
   }
 
   // A teacher with no plan has one item at a time written, when they plan it.
   if (payment.payer === "alone") {
-    return { courses, waitsFor: courses.length > 0 ? "money" : "nothing", wishes: [], work };
+    return {
+      courses,
+      home: [],
+      waitsFor: courses.length > 0 ? "money" : "nothing",
+      wishes: [],
+      work,
+    };
   }
 
   const pieces = listPieces(found.school);
@@ -240,7 +257,19 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   const wishes = answers.flatMap((answer) => answer.wishes);
   const isBeingWritten = answers.some((answer) => answer.isBeingWritten);
 
-  return { courses, waitsFor: getWait({ isBeingWritten, wishes: wishes.length }), wishes, work };
+  const home = await Promise.all(
+    tracks.map(({ stage, startedIds }) =>
+      listHomeTranslations({ itemIds: startedIds, languages: found.languages, stage }),
+    ),
+  );
+
+  return {
+    courses,
+    home: home.flat(),
+    waitsFor: getWait({ isBeingWritten, wishes: wishes.length }),
+    wishes,
+    work,
+  };
 }
 
 /** Whoever needs it first goes first, up to what may run at once and what each payer has left. */
@@ -298,11 +327,14 @@ async function settle({
   });
 }
 
+/** What to start: one run for each item, and the ideas for home to put in another language. */
+export type TakenContent = { home: HomeTranslation[]; runs: WritingKey[] };
+
 /**
  * Reads what schools are owed and claims what nobody has, the soonest class first. It starts nothing: whoever
  * calls it starts one run for each, and a claim whose run never started is found by `listQuietRuns`.
  */
-export async function takeContentWork(now: Date): Promise<WritingKey[]> {
+export async function takeContentWork(now: Date): Promise<TakenContent> {
   const taken = await Promise.all(
     KINDS.map((kind) => takeDueSchoolWork({ kind, limit: MOST_TAKEN, now })),
   );
@@ -317,7 +349,7 @@ export async function claimOwedContent({
 }: {
   now: Date;
   owed: readonly TakenWork[];
-}): Promise<WritingKey[]> {
+}): Promise<TakenContent> {
   const answers: Answer[] = [];
 
   for (const work of owed) {
@@ -342,5 +374,9 @@ export async function claimOwedContent({
     revalidateCourseContent([SCHOOL_LIBRARY_CACHE_TAG]);
   }
 
-  return runs;
+  const home = new Map(
+    answers.flatMap((answer) => answer.home.map((one) => [`${one.planId}:${one.to}`, one])),
+  );
+
+  return { home: [...home.values()], runs };
 }
