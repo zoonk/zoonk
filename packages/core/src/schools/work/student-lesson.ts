@@ -8,6 +8,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readWaitingAnswer } from "../ai/help-with-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
+import { takeCertificate } from "../student/own-certificates";
 import { answerGivenLesson, finishLesson } from "./play-lesson";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./see-lesson";
 
@@ -78,7 +79,7 @@ export async function checkStudentAnswer(
   return { result: read ?? result, status: "checked" };
 }
 
-/** The end of a lesson: what they did, and the subject's next lesson if there's one. */
+/** The end of a lesson: what they did, and the subject's next lesson, or the certificate when it was the last. */
 export async function finishStudentLesson({
   classSubjectId,
   courseId,
@@ -91,7 +92,16 @@ export async function finishStudentLesson({
   }
 
   const next = courseId && (await readNextLesson({ classSubjectId, courseId }));
-  return { finished: outcome.data.finished, next: next || null, status: "finished" as const };
+
+  const given =
+    courseId && !next ? await changeSchool(takeCertificate, { classSubjectId, courseId }) : null;
+
+  return {
+    certificate: given?.status === "ready" ? given.data : null,
+    finished: outcome.data.finished,
+    next: next || null,
+    status: "finished" as const,
+  };
 }
 
 async function readNextLesson(input: { classSubjectId: string; courseId: string }) {

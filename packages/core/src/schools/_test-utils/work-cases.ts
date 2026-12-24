@@ -152,4 +152,8 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     // Refused, since its student opened it: only someone who got in hears that.
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
   },
+  takeCertificate: {
+    ...OWN,
+    input: ({ classSubjectId }) => ({ classSubjectId, courseId: randomUUID() }),
+  },
 };

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TrainingCourse, loadTrainingCourse } from "../../courses/training-courses";
+import { type TrainingCourse, loadCatalogCourse } from "../../courses/training-courses";
 import { type SchoolsDb } from "../access/in-schools";
 import { loadToPlay } from "../work/load-to-play";
 
@@ -8,7 +8,7 @@ type Asked = { courseId: string; lessonId: string; version: number };
 /** Read before anyone was checked, so nothing of it leaves until `mayTakeLesson` says so. */
 export async function loadLessonToTake({ courseId, lessonId, version }: Asked) {
   const [course, played] = await Promise.all([
-    loadTrainingCourse(courseId),
+    loadCatalogCourse(courseId),
     loadToPlay({ lessonId, version }),
   ]);
 

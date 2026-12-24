@@ -7,7 +7,10 @@ type SchoolCertificate = {
   completedOn: Date;
   course: { id: string; language: string; title: string };
   /** `minutes` are the time really spent. */
-  details: Pick<CourseCertificateDetails, "category" | "lessonsStudied" | "minutes" | "topics">;
+  details: Pick<
+    CourseCertificateDetails,
+    "category" | "isStudents" | "lessonsStudied" | "minutes" | "topics"
+  >;
   /** `publicName` is all anyone with the code reads of them: a grown-up's name, and a child's initials. */
   holder: { id: string; publicName: string };
   /** `name` is null until our team knows who answers for the school. */

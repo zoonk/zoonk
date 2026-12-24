@@ -7,9 +7,10 @@ import { loadCourseUnits } from "../../library/courses/load-course-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
+import { classGoalSchema, seeClassGoal } from "../goal/class-goal";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
-import { type StudentDay, studentDaySchema } from "./day-contract";
+import { studentDaySchema } from "./day-contract";
 import { type MyWork, listMyWork, myWorkSchema } from "./list-my-work";
 import { type Library, type StudentCourse, planDay } from "./plan-day";
 
@@ -64,10 +65,15 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
   };
 }
 
+const myDaySchema = studentDaySchema.extend({
+  /** What their class does together this week. */
+  goal: classGoalSchema.nullable(),
+  languages: myWorkSchema.shape.languages,
+  today: myWorkSchema.shape.today,
+});
+
 /** A student's Today, and what they missed when they were away. */
-export async function getMyDay(): Promise<
-  SchoolAnswer<StudentDay & Pick<MyWork, "languages" | "today">>
-> {
+export async function getMyDay(): Promise<SchoolAnswer<z.output<typeof myDaySchema>>> {
   "use cache: private";
 
   const answer = await askSchool(listMyWork, {});
@@ -77,17 +83,27 @@ export async function getMyDay(): Promise<
   }
 
   const { data: mine } = answer;
-  const library = await getMyLibrary(mine);
-  const { languages, today } = mine;
-  return { data: { ...planDay({ library, mine }), languages, today }, status: "ready" };
+  const { classId, languages, today } = mine;
+
+  const [library, goal] = await Promise.all([
+    getMyLibrary(mine),
+    classId ? askSchool(seeClassGoal, { classId }) : null,
+  ]);
+
+  return {
+    data: {
+      ...planDay({ library, mine }),
+      goal: goal?.status === "ready" ? goal.data : null,
+      languages,
+      today,
+    },
+    status: "ready",
+  };
 }
 
 export const openMyDay = defineSchoolTask({
   input: z.strictObject({}),
   name: "openMyDay",
-  output: studentDaySchema.extend({
-    languages: myWorkSchema.shape.languages,
-    today: myWorkSchema.shape.today,
-  }),
+  output: myDaySchema,
   run: getMyDay,
 });
