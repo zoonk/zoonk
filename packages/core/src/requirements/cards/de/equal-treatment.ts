@@ -131,6 +131,7 @@ export const deEqualTreatment: Requirement = {
     },
     {
       id: "policy",
+      isOptional: true,
       words: {
         de: "Eure Regeln für ein faires Miteinander, falls ihr welche habt",
         en: "Your rules on fair treatment, if you have them",

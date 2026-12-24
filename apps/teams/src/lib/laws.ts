@@ -50,20 +50,31 @@ export function readWords(words: Words, locale: SupportedLocale): string {
   return words[locale] ?? words.en;
 }
 
-/** The places in order, the ones where the reader's language is spoken first. */
+/** Where most readers of a language are, so their own laws open the list. */
+const READERS_PLACES: Partial<Record<SupportedLocale, readonly LawPlace[]>> = {
+  de: ["EU", "DE"],
+  es: ["EU", "ES"],
+  fr: ["EU"],
+  it: ["EU"],
+  pl: ["EU"],
+  pt: ["BR"],
+};
+
+/** The reader's own place first, then the others in order. */
 export function listLawsByPlace(locale: SupportedLocale): { laws: LawCard[]; place: LawPlace }[] {
-  const places = LAW_PLACES.map((place) => ({
+  const places = new Set([...(READERS_PLACES[locale] ?? []), ...LAW_PLACES]);
+
+  return [...places].map((place) => ({
     laws: lawCards.filter((card) => getLawPlace(card) === place),
     place,
   }));
+}
 
-  const isTheirs = ({ laws }: { laws: LawCard[] }) =>
-    locale !== DEFAULT_LOCALE && laws.every(({ languages }) => languages.includes(locale));
+/** More of a country's states than this, and the card is for the ones with no law of their own. */
+const FEW_STATES = 3;
 
-  return [
-    ...places.filter((place) => isTheirs(place)),
-    ...places.filter((place) => !isTheirs(place)),
-  ];
+export function isForOtherStates({ places }: LawCard): boolean {
+  return places.length > FEW_STATES && places.every(({ region }) => region !== undefined);
 }
 
 /**

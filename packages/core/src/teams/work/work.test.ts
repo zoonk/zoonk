@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type TeamsAssignment, prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
+import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { finishWork, startWork } from "./finish-work";
 import { findReachedPeople, giveMissing } from "./give-missing";
@@ -15,7 +16,13 @@ async function makeTraining(
   {
     hasLessons = true,
     ...attrs
-  }: { hasLessons?: boolean; mark?: number; policyHash?: string; situationId?: string } = {},
+  }: {
+    cardId?: string;
+    hasLessons?: boolean;
+    mark?: number;
+    policyHash?: string;
+    situationId?: string;
+  } = {},
 ) {
   const training = await world.db.teamsTraining.create({
     data: { state: "ready", title: `How we work ${randomUUID()}`, ...attrs },
@@ -437,6 +444,65 @@ describe("finishing something", () => {
 
     await expect(finish(other, world.refunds.workOf("nina"))).resolves.toStrictEqual({
       status: "notFound",
+    });
+  });
+});
+
+describe("the law a training answers", () => {
+  it("is good and kept for as long as it wants where the company is, with the card’s words", async () => {
+    const world = await makeTeamsWorld();
+    const card = findLawCard("us-harassment-connecticut-delaware-maine");
+    const training = await makeTraining(world, { cardId: card?.id });
+    const trainingId = training.id;
+
+    await give(world, { trainingId });
+    await giveTo(world, [world.people.nina.id, world.people.noah.id]);
+
+    const finishIn = async (region: string, persona: Persona) => {
+      await world.db.teamsCompany.updateMany({ data: { region, size: 148 }, where: {} });
+      const workId = await openWork(world, { persona, trainingId });
+      await readLessons(world, { persona, trainingId, workId });
+      await finish(world, workId);
+      return world.db.teamsProof.findFirstOrThrow({ where: { workId } });
+    };
+
+    const delaware = await finishIn("DE", "nina");
+    const maine = await finishIn("ME", "noah");
+
+    expect(delaware).toMatchObject({ keepUntil: null, validUntil: new Date("2028-04-08") });
+    expect(maine).toMatchObject({ keepUntil: new Date("2029-04-08"), validUntil: null });
+
+    const kept = await world.db.teamsText.findFirstOrThrow({
+      where: { hash: maine.cardHash ?? "", kind: "card" },
+    });
+
+    expect(kept.words).toBe(JSON.stringify(card));
+  });
+
+  it("gives heights a proof of the day, the sheet and the two years, with no course", async () => {
+    const world = await makeTeamsWorld();
+    await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
+
+    const training = await makeTraining(world, { cardId: "br-heights", hasLessons: false });
+    await give(world, { trainingId: training.id });
+    await giveTo(world, [world.people.carla.id]);
+    const workId = await openWork(world, { persona: "carla", trainingId: training.id });
+
+    await expect(
+      finish(world, workId, {
+        taught: { at: "Curitiba", by: "Sam Okafor", on: new Date("2026-04-07") },
+      }),
+    ).resolves.toStrictEqual({ status: "open", waitsFor: ["signedSheet"] });
+
+    await finish(world, workId, {
+      signature: { sheet: { at: NOW.toISOString(), fileUrl: "https://files.example/sheet.jpg" } },
+    });
+
+    await expect(world.db.teamsProof.findFirst({ where: { workId } })).resolves.toMatchObject({
+      cardId: "br-heights",
+      fileUrl: "https://files.example/sheet.jpg",
+      source: "inPerson",
+      validUntil: new Date("2028-04-08"),
     });
   });
 });

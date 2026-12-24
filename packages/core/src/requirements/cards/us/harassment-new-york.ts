@@ -150,7 +150,10 @@ export const usHarassmentNewYork: Requirement = {
     { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
   ],
-  name: { en: "Sexual harassment at work, New York", es: "Acoso sexual en el trabajo, Nueva York" },
+  name: {
+    en: "Sexual harassment at work, New\u00A0York",
+    es: "Acoso sexual en el trabajo, Nueva\u00A0York",
+  },
   needs: [
     {
       id: "policy",

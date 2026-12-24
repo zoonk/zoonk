@@ -12,9 +12,33 @@ export type CapabilityCase = {
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
+/** Whoever leads Support, about somebody in it. */
+const THEIR_LEAD = ["leo", ...RUN] as const;
+
+const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+
+/** Where the photo of a signed sheet of this company is. */
+export function sheetOf(organizationId: string): string {
+  return `https://files.private.blob.vercel-storage.com/teams/${organizationId}/${randomUUID()}.jpg`;
+}
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  addSignedSheet: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, organizationId }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [lifting.workOf("carla")],
+    }),
+    input: ({ organizationId, refunds }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [refunds.workOf("noah")],
+    }),
+  },
+  answerLawQuestion: {
+    can: RUN,
+    input: () => ({ answer: { fact: "takesCards", is: true, kind: "company" } }),
+  },
   // One already added, which whoever may add it hears.
   applyPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   // Somebody already said yes to her, which whoever may answer hears.
@@ -32,6 +56,19 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
   declinePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
+  excusePerson: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting }) => ({
+      until: "2026-06-01",
+      why: null,
+      workId: lifting.workOf("carla"),
+    }),
+    input: ({ refunds }) => ({
+      until: "2026-06-01",
+      why: "On leave",
+      workId: refunds.workOf("priya"),
+    }),
+  },
   listGroups: { can: LEAD, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPeople: {
@@ -40,6 +77,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
   },
   listPeopleLists: { can: RUN, input: () => ({}) },
+  listRequired: { can: RUN, input: () => ({}) },
   listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeJoinLink: {
@@ -48,16 +86,39 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
+  readLawList: { can: RUN, input: () => ({}) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
+  readRequired: { can: LEAD, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
+  recordTaught: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, people }) => ({
+      ...ROOM,
+      personIds: [people.carla.id],
+      trainingId: lifting.trainingId,
+    }),
+    input: ({ people, refunds }) => ({
+      ...ROOM,
+      personIds: [people.marcus.id],
+      trainingId: refunds.trainingId,
+    }),
+  },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  saveLawPart: {
+    can: RUN,
+    input: ({ forklifts, people }) => ({
+      answererId: people.elena.id,
+      trainingId: forklifts.trainingId,
+    }),
+  },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
+  seeProofFolder: { can: LEAD, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
-  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
+  setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
@@ -65,6 +126,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
+  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
 };
@@ -97,6 +159,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
   seeMyPlace: { input: () => ({}), isAboutTheirs: false },
+  seeMyProofFolder: { input: () => ({}), isAboutTheirs: false },
   seeMyWork: {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
