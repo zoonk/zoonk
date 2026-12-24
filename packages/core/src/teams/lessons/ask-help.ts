@@ -69,6 +69,7 @@ export const startHelp = defineOwnChange({
       id: randomUUID(),
       now,
       organizationId,
+      userId,
       what: "help",
     });
 

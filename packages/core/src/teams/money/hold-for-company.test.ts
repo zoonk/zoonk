@@ -8,6 +8,7 @@ import { settleHold } from "../../brands/billing/holds";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCompany } from "../_test-utils/teams-world";
 import { hasLivePlan } from "../has-live-plan";
+import { PERSON_DAY_HELP } from "./_utils/teams-plan";
 import { holdForCompany, isOn } from "./hold-for-company";
 
 type Asked = Omit<Parameters<typeof holdForCompany>[1], "id"> & { id?: string };
@@ -104,6 +105,36 @@ describe("a company's money for AI", () => {
     await charge(await holdId({ mustStart: true, organizationId, what: "chat" }), 30_000);
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({ settledMicros: 1_030_000n });
+  });
+
+  it("gives one person the last of their day's help once, and nobody else less", async () => {
+    const { organizationId } = await payingTeam();
+    const userId = randomUUID();
+    const asked = { organizationId, userId, what: "help" } as const;
+    const first = await prisma.brandHold.findUniqueOrThrow({ where: { id: await holdId(asked) } });
+
+    // The first, and as many more as leave room for one.
+    await prisma.brandHold.createMany({
+      data: Array.from({ length: PERSON_DAY_HELP - 2 }, () => ({
+        heldMicros: 0,
+        organizationId,
+        periodId: first.periodId,
+        userId,
+        workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
+      })),
+    });
+
+    const both = await Promise.all([hold(asked), hold(asked)]);
+
+    expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["held", "personFull"]);
+
+    await expect(hold({ ...asked, userId: randomUUID() })).resolves.toMatchObject({
+      status: "held",
+    });
+
+    await expect(hold({ ...asked, now: new Date(Date.now() + MS_PER_DAY) })).resolves.toMatchObject(
+      { status: "held" },
+    );
   });
 
   it("sets money aside once for a request sent twice", async () => {
