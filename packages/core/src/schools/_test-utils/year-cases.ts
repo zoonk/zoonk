@@ -50,7 +50,6 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   })),
   addStudentsToClass: everywhere(["office", "principal"], ({ classId }) => ({
     classId,
-    gradeKey: "6",
     students: "Ada",
   })),
   bringCurriculum: everywhere(PRINCIPAL, ({ yearId }) => ({
@@ -77,6 +76,9 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     grade: "6",
     schoolId,
     subject: "math",
+  })),
+  listClassNames: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
+    schoolId,
   })),
   listClasses: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
     schoolId,

@@ -18,20 +18,23 @@ import { nameCourse } from "../content/name-course";
 import { isSchoolPlanName } from "../plans/school-plan";
 
 /** What the table shows of one. What a run saved for itself can be a whole class. */
-const ROW = {
+const ROW_FIELDS = {
   costUsd: true,
   forecastUsd: true,
   gradeKey: true,
+  id: true,
   itemId: true,
   language: true,
   piece: true,
   subjectKey: true,
 } as const;
 
-type Row = Pick<ContentWriting, keyof typeof ROW>;
+type Row = Pick<ContentWriting, keyof typeof ROW_FIELDS>;
 
 /** What one grade of one subject had written on a plan, in dollars. */
 export type ContentCourse = {
+  /** Classes written at the batch price, for about half. Only one nobody needs that week can be. */
+  batched: number;
   classesUsd: number;
   items: number;
   key: string;
@@ -50,10 +53,25 @@ async function readPlaces(itemIds: readonly string[]): Promise<Map<string, strin
   return new Map(items.map(({ framework, id }) => [id, framework.place]));
 }
 
-function toCourses(
-  rows: readonly Row[],
-  places: ReadonlyMap<string, string | null>,
-): ContentCourse[] {
+async function listBatched(rows: readonly Row[]): Promise<Set<string>> {
+  const calls = await prisma.aiCall.findMany({
+    distinct: ["contentWritingId"],
+    select: { contentWritingId: true },
+    where: { contentWritingId: { in: rows.map(({ id }) => id) }, serviceTier: "batch" },
+  });
+
+  return new Set(calls.flatMap(({ contentWritingId }) => contentWritingId ?? []));
+}
+
+function toCourses({
+  batched,
+  places,
+  rows,
+}: {
+  batched: ReadonlySet<string>;
+  places: ReadonlyMap<string, string | null>;
+  rows: readonly Row[];
+}): ContentCourse[] {
   const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, piece, subjectKey }) =>
     [
       piece === "ownLesson" ? "own" : (places.get(itemId) ?? ""),
@@ -86,6 +104,7 @@ function toCourses(
 
     return [
       {
+        batched: own.filter(({ id }) => batched.has(id)).length,
         classesUsd: sumPiece(own, "classPlan"),
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
@@ -135,15 +154,20 @@ export async function getContentUse(id: string) {
   const [rows, spentUsd] = await Promise.all([
     prisma.contentWriting.findMany({
       orderBy: { createdAt: "asc" },
-      select: ROW,
+      select: ROW_FIELDS,
       where: { subscriptionId },
     }),
     readSpent(limit),
   ]);
 
+  const [batched, places] = await Promise.all([
+    listBatched(rows),
+    readPlaces(rows.map(({ itemId }) => itemId)),
+  ]);
+
   return {
     contractId: contract.id,
-    courses: toCourses(rows, await readPlaces(rows.map(({ itemId }) => itemId))),
+    courses: toCourses({ batched, places, rows }),
     isTrial,
     limitUsd: limit.limitUsd,
     spentUsd,

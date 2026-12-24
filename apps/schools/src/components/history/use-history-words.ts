@@ -56,6 +56,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
     changeSignInSettings: t("How students log in"),
+    changeStudentGrade: t("Grade level changed"),
     changeTest: test,
     checkAnswer: t("Student’s answer checked"),
     checkWork: t("Student’s work checked"),

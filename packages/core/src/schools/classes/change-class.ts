@@ -9,7 +9,7 @@ import { classMeetsSchema } from "../day/class-meets";
 import { goingPast, inClassFrom } from "../people/enroll";
 import { holdUnclosedYear, readYear } from "../years/saved-year";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
-import { addTypedStudents, takesTypedNames } from "./make-class";
+import { addTypedStudents, takesTypedNames, typedGradesSchema } from "./make-class";
 import { hasGrade, listSubjectKeys } from "./subject-keys";
 import { openRole } from "./teachers";
 
@@ -101,13 +101,13 @@ export const addStudentsToClass = defineSchoolChange({
   area: "people",
   input: z.strictObject({
     classId: uuidSchema(),
-    gradeKey: z.string(),
+    grades: typedGradesSchema,
     students: z.string().min(1).max(MOST_WORDS),
   }),
   name: "addStudentsToClass",
   notOnPhone: "setup",
   output: z.object({ students: z.number() }),
-  run: async ({ db, now, school }, { classId, gradeKey, students }) => {
+  run: async ({ db, now, school }, { classId, grades, students }) => {
     if (!takesTypedNames(school)) {
       return refuse("bringPeople");
     }
@@ -116,10 +116,6 @@ export const addStudentsToClass = defineSchoolChange({
       select: { gradeKeys: true, yearId: true },
       where: { id: classId },
     });
-
-    if (!gradeKeys.includes(gradeKey)) {
-      return refuse("notFound");
-    }
 
     // Two boxes sent at once would give the same numbers.
     await holdUnclosedYear(db, yearId);
@@ -132,7 +128,8 @@ export const addStudentsToClass = defineSchoolChange({
     const added = await addTypedStudents({
       classId,
       db,
-      gradeKey,
+      gradeKeys,
+      grades,
       names: students,
       startsOn: getSchoolDay({ now, timeZone: school.timeZone }),
       taken: enrollments.flatMap(({ number }) => number ?? []),

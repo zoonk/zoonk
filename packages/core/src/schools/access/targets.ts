@@ -202,6 +202,17 @@ export function toSchoolTarget(schoolId: string): FoundTarget {
   return { ...NOTHING, id: schoolId, schoolId };
 }
 
+/** A class whose school is known already, from the list that found it. */
+export function toClassTarget({
+  classId,
+  schoolId,
+}: {
+  classId: string;
+  schoolId: string;
+}): FoundTarget {
+  return { ...NOTHING, classId, id: classId, schoolId };
+}
+
 export async function findTarget({
   db,
   schoolIds,

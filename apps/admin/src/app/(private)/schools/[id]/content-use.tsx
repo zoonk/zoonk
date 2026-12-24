@@ -50,6 +50,7 @@ export async function ContentLimit({ id }: { id: string }) {
 const PIECES = [
   { align: "right" as const, label: "Items" },
   { align: "right" as const, label: "Classes" },
+  { align: "right" as const, label: "In batches" },
   { align: "right" as const, label: "Lessons" },
   { align: "right" as const, label: "Cost" },
 ];
@@ -66,6 +67,7 @@ export async function ContentCosts({ id }: { id: string }) {
     ...(courses.length > 1
       ? [
           {
+            batched: sumOf(courses.map(({ batched }) => batched)),
             classesUsd: sumOf(courses.map(({ classesUsd }) => classesUsd)),
             items: sumOf(courses.map(({ items }) => items)),
             key: "all",
@@ -84,11 +86,12 @@ export async function ContentCosts({ id }: { id: string }) {
         emptyLabel="Nothing yet."
         isEmpty={false}
       >
-        {rows.map(({ classesUsd, items, key, lessonsUsd, name }) => (
+        {rows.map(({ batched, classesUsd, items, key, lessonsUsd, name }) => (
           <AdminTableRow className={cn(key === "all" && "font-medium")} key={key}>
             <TableCell>{name}</TableCell>
             <TableCell numeric>{items.toLocaleString("en")}</TableCell>
             <TableCell numeric>{formatUsd(classesUsd)}</TableCell>
+            <TableCell numeric>{batched.toLocaleString("en")}</TableCell>
             <TableCell numeric>{formatUsd(lessonsUsd)}</TableCell>
             <TableCell numeric>{formatUsd(classesUsd + lessonsUsd)}</TableCell>
           </AdminTableRow>

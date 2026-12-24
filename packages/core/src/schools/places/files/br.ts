@@ -25,6 +25,10 @@ const YEAR_NAME = { en: "Grade {n}", pt: "{n}º ano" };
 
 export const BRAZIL: PlaceFile = {
   absenceNotice: {
+    counted: {
+      en: "Days attendance was taken, from {from} to {to}",
+      pt: "Dias com chamada registrada, de {from} a {to}",
+    },
     done: { en: "What the school did", pt: "O que a escola fez" },
     law: "Lei nº 9.394/1996, art. 12, VIII",
     source: ldb("art. 12, VIII"),

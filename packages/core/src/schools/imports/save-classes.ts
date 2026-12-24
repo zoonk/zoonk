@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { normalizeString } from "@zoonk/utils/string";
+import { refuse } from "../access/define-school-capability";
 import { listSubjectKeys } from "../classes/subject-keys";
 import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
@@ -8,17 +9,17 @@ import { listGradeNames } from "../places/read-grades";
 import { readYear } from "../years/saved-year";
 import { toClassKey } from "./existing-people";
 import { type ListClass, type ListStudent } from "./list-contract";
-import { type Ids, type SavedClasses, type Saving } from "./saving";
+import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
 
 export async function saveClasses({ db, list, place, year }: Saving): Promise<SavedClasses> {
   const grades = listGradeNames(place.stages);
 
   const known = await db.schoolClass.findMany({
-    select: { id: true, name: true },
+    select: { gradeKeys: true, id: true, name: true },
     where: { yearId: year.id },
   });
 
-  const idOf = new Map(known.map(({ id, name }) => [toClassKey(grades, name), id]));
+  const idOf = new Map(known.map((one) => [toClassKey(grades, one), one.id]));
   const names = new Set(known.map(({ name }) => name));
   const missing = list.classes.filter(({ key }) => !idOf.has(key));
 
@@ -42,7 +43,19 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
 
   const { rules } = await readYear(db, year.id);
 
-  const subjects = made.flatMap(({ gradeKeys, id: classId }) =>
+  // A child of a grade their class didn't teach until now brings it, with its subjects.
+  const grown = known.flatMap(({ gradeKeys, id }) => {
+    const said = list.classes.find(({ key }) => idOf.get(key) === id)?.gradeKeys ?? [];
+    const more = said.filter((key) => !gradeKeys.includes(key));
+    return more.length > 0 ? [{ gradeKeys: more, id, whole: [...gradeKeys, ...more] }] : [];
+  });
+
+  for (const { id, whole } of grown) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.schoolClass.update({ data: { gradeKeys: whole }, where: { id } });
+  }
+
+  const subjects = [...made, ...grown].flatMap(({ gradeKeys, id: classId }) =>
     listSubjectKeys({ gradeKeys, rules }).map((subjectKey) => ({
       classId,
       id: randomUUIDv7(),
@@ -50,12 +63,17 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
     })),
   );
 
-  await db.classSubject.createMany({ data: subjects });
+  await db.classSubject.createMany({ data: subjects, skipDuplicates: true });
+
+  const saved = await db.classSubject.findMany({
+    select: { id: true },
+    where: { classId: { in: [...made, ...grown].map(({ id }) => id) } },
+  });
 
   return {
     idOf: new Map([...idOf, ...made.map(({ id, key }) => [key, id] as const)]),
     made,
-    subjects: subjects.map(({ id }) => id),
+    subjects: pickMade(subjects, saved),
   };
 }
 
@@ -120,14 +138,7 @@ export async function saveEnrollments({
 
   const inYear = await db.enrollment.findMany({
     orderBy: { startsOn: "asc" },
-    select: {
-      classId: true,
-      endsOn: true,
-      gradeKey: true,
-      kind: true,
-      number: true,
-      personId: true,
-    },
+    select: { classId: true, endsOn: true, kind: true, number: true, personId: true },
     where: { ...goingPast(db, new Date(0)), schoolClass: { yearId: year.id } },
   });
 
@@ -144,7 +155,7 @@ export async function saveEnrollments({
   );
 
   const inClass = new Set(still.map(({ classId, personId }) => `${classId} ${personId}`));
-  const gradeBefore = new Map(inYear.map(({ gradeKey, personId }) => [personId, gradeKey]));
+  const hadClass = new Set(inYear.map(({ personId }) => personId));
 
   const wanted = list.students.flatMap((student) => {
     const personId = ids.get(student.id) ?? student.id;
@@ -178,24 +189,18 @@ export async function saveEnrollments({
       ),
     });
 
-    const gradeKeys = list.classes.find(({ key }) => key === entries[0]?.key)?.gradeKeys ?? [];
-
-    return entries.map(({ isMain, personId, student }) => {
-      const before = gradeBefore.get(personId);
-
-      return {
-        classId,
-        // A draft's places open with it.
-        endsOn: year.state === "draft" ? year.endsOn : null,
-        gradeKey: before && gradeKeys.includes(before) ? before : (gradeKeys[0] ?? ""),
-        id: randomUUIDv7(),
-        kind: isMain ? ("main" as const) : ("extra" as const),
-        number: numbers.get(student.id),
-        personId,
-        // Someone who had a class this year already comes into this one today.
-        startsOn: before === undefined ? classStarts : firstDay,
-      };
-    });
+    return entries.map(({ isMain, key, personId, student }) => ({
+      classId,
+      // A draft's places open with it.
+      endsOn: year.state === "draft" ? year.endsOn : null,
+      gradeKey: student.grades[key] ?? refuse("whichGrade"),
+      id: randomUUIDv7(),
+      kind: isMain ? ("main" as const) : ("extra" as const),
+      number: numbers.get(student.id),
+      personId,
+      // Someone who had a class this year already comes into this one today.
+      startsOn: hadClass.has(personId) ? firstDay : classStarts,
+    }));
   });
 
   await db.enrollment.createMany({ data: rows });

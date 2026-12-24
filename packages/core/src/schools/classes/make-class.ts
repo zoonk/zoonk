@@ -22,18 +22,23 @@ export function takesTypedNames({
   return kind === "solo" || !keepsRecords;
 }
 
+/** By the number beside each name under the box. A class of one grade needs none. */
+export const typedGradesSchema = z.record(z.string(), z.string()).default({});
+
 /** People known by a name or a number, each in the class with the number their card shows. */
 export async function addTypedStudents({
   classId,
   db,
-  gradeKey,
+  gradeKeys,
+  grades,
   names,
   startsOn,
   taken = [],
 }: {
   classId: string;
   db: SchoolsDb;
-  gradeKey: string;
+  gradeKeys: readonly string[];
+  grades: z.output<typeof typedGradesSchema>;
   names: string;
   startsOn: Date;
   /** Numbers the class already uses. */
@@ -41,6 +46,13 @@ export async function addTypedStudents({
 }): Promise<number> {
   const students = readStudentNames(names);
   const last = Math.max(0, ...taken);
+  const [only, ...others] = gradeKeys;
+
+  /** The class's one, or what somebody picked. Nobody gets the first of several by themselves. */
+  const gradeOf = (number: number): string => {
+    const picked = others.length > 0 ? grades[String(number)] : only;
+    return picked && gradeKeys.includes(picked) ? picked : refuse("whichGrade");
+  };
 
   const people = await db.schoolPerson.createManyAndReturn({
     data: students.map(({ name }) => ({ givenName: name, searchName: normalizeString(name) })),
@@ -55,7 +67,7 @@ export async function addTypedStudents({
         ? [
             {
               classId,
-              gradeKey,
+              gradeKey: gradeOf(number),
               number: taken.length > 0 ? last + index + 1 : number,
               personId: person.id,
               startsOn,
@@ -74,6 +86,7 @@ export const makeClass = defineSchoolChange({
   area: "classes",
   input: z.strictObject({
     gradeKeys: z.array(z.string()).min(1),
+    grades: typedGradesSchema,
     name: classNameSchema,
     schoolId: uuidSchema(),
     /** First names or numbers, as they were typed. */
@@ -86,14 +99,12 @@ export const makeClass = defineSchoolChange({
   name: "makeClass",
   notOnPhone: "setup",
   output: z.object({ classId: z.string(), students: z.number() }),
-  run: async ({ db, now, school }, { gradeKeys, name, students, subjectKeys, yearId }) => {
+  run: async ({ db, now, school }, { gradeKeys, grades, name, students, subjectKeys, yearId }) => {
     // A new school's first class opens its first year too.
     const year = yearId ? { id: yearId } : await findOrOpenYear({ db, now, school });
     const { id, rules } = await holdUnclosedYear(db, year.id);
 
-    const [gradeKey] = gradeKeys;
-
-    if (!gradeKey || !gradeKeys.every((grade) => hasGrade({ gradeKey: grade, rules }))) {
+    if (!gradeKeys.every((grade) => hasGrade({ gradeKey: grade, rules }))) {
       return refuse("notFound");
     }
 
@@ -126,7 +137,8 @@ export const makeClass = defineSchoolChange({
     const added = await addTypedStudents({
       classId,
       db,
-      gradeKey,
+      gradeKeys,
+      grades,
       names: students,
       startsOn: getSchoolDay({ now, timeZone: school.timeZone }),
     });

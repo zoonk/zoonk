@@ -1,6 +1,7 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { changeAiSettings, seeAiSettings } from "./ai/ai-settings";
 import { seeAiHelp } from "./ai/see-ai-help";
+import { ASK_CAPABILITIES } from "./ask/ask-capabilities";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
@@ -60,6 +61,7 @@ import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
+import { changeStudentGrade } from "./people/change-grade";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
@@ -140,6 +142,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSchoolCrest,
   changeSchoolLook,
   changeSchoolStart,
+  changeStudentGrade,
   fillImport,
   finishLesson,
   joinPeople,
@@ -283,6 +286,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeToGive,
   startPractice,
   takeBackWork,
+  ...ASK_CAPABILITIES,
   ...DATA_CAPABILITIES,
   ...HAND_IN_CAPABILITIES,
   ...MONEY_CAPABILITIES,

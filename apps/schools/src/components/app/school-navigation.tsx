@@ -1,9 +1,11 @@
 "use client";
 
+import { canSearch } from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
+import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import {
   BookOpenIcon,
   ChartColumnIcon,
@@ -14,7 +16,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type Props = {
+export type SchoolMenu = {
   areas?: SchoolAreas;
   /** A family has them everywhere, and the staff where the school keeps families. */
   hasMessages?: boolean;
@@ -25,13 +27,17 @@ type Props = {
 const NOWHERE: SchoolAreas = {};
 
 /** Everyone has Today. The rest is what this person may open at the school the menu shows. */
-function useSchoolPlaces({
+export function useSchoolPlaces({
   areas = NOWHERE,
   hasMessages = false,
   hasResults = false,
   isStudent = false,
-}: Props): FramePlace[] {
+}: SchoolMenu): FramePlace[] {
   const t = useExtracted();
+
+  // A phone fits five. Search is one of them, and finds a person or a topic sooner than their pages, so
+  // those are the ones that go behind More.
+  const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
 
   const places: (FramePlace | undefined)[] = [
     { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
@@ -55,8 +61,7 @@ function useSchoolPlaces({
           href: "/library",
           icon: BookOpenIcon,
           label: t({ description: "A school's official topics.", message: "Library" }),
-          // A phone fits four and "More". Whoever keeps the school's people looks for them more often.
-          tab: !(hasMessages && areas.people === "change"),
+          tab: !isLong,
         }
       : undefined,
     hasMessages
@@ -64,7 +69,7 @@ function useSchoolPlaces({
       : undefined,
     // A teacher finds their own students in their classes.
     areas.people === "change"
-      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
+      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: !isLong }
       : undefined,
     hasResults
       ? {
@@ -88,7 +93,7 @@ function useNavigationLabel() {
   });
 }
 
-export function SchoolSideNavigation(props: Props) {
+export function SchoolSideNavigation(props: SchoolMenu) {
   const label = useNavigationLabel();
   const places = useSchoolPlaces(props);
 
@@ -99,13 +104,20 @@ export function SchoolSideNavigation(props: Props) {
   );
 }
 
-export function SchoolTabBar(props: Props) {
+export function SchoolTabBar(props: SchoolMenu) {
   const label = useNavigationLabel();
   const places = useSchoolPlaces(props);
 
   return (
     <WithPathname>
-      {(pathname) => <PlaceTabBar label={label} pathname={pathname} places={places} />}
+      {(pathname) => (
+        <PlaceTabBar
+          label={label}
+          onSearch={canSearch(props) ? openCommandPalette : undefined}
+          pathname={pathname}
+          places={places}
+        />
+      )}
     </WithPathname>
   );
 }

@@ -151,6 +151,10 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId, town: "Alder" }),
   },
+  changeStudentGrade: {
+    ...onPerson,
+    input: ({ enrollmentId }) => ({ enrollmentId, gradeKey: "6", was: "6" }),
+  },
   fillImport: {
     ...onImport,
     input: ({ schoolId }) => ({
@@ -160,6 +164,12 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       schoolId,
       sheets: [],
     }),
+  },
+  findPeople: {
+    can: PEOPLE_READERS,
+    canElsewhere: PEOPLE_READERS,
+    // A child few of them have, so a leak would name one.
+    input: ({ schoolId }, { others }) => ({ schoolId, typed: others.elsewhere.name[0] ?? "a" }),
   },
   joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   leaveSchool: {

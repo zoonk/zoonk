@@ -111,10 +111,18 @@ export const fillImport = defineSchoolChange({
 const count = z.number();
 
 function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers {
+  // One line can have its name put right and its grade picked, one after the other.
+  const rows = Object.entries(given.rows ?? {}).map(([id, said]) => {
+    const isSaid = Object.entries(said).filter(([, value]) => value !== undefined);
+    return [id, { ...old.rows[id], ...Object.fromEntries(isSaid) }] as const;
+  });
+
   return {
     classForRest: given.classForRest ?? old.classForRest,
     classes: { ...old.classes, ...given.classes },
-    rows: { ...old.rows, ...given.rows },
+    names: given.names ?? old.names,
+    pairs: given.pairs ?? old.pairs,
+    rows: { ...old.rows, ...Object.fromEntries(rows) },
     samePerson: { ...old.samePerson, ...given.samePerson },
   };
 }
@@ -169,6 +177,10 @@ export const saveImport = defineSchoolChange({
 
     if (list.doubts.classes.length > 0) {
       return refuse("classWithoutGrade");
+    }
+
+    if (list.doubts.pair || list.doubts.sharedName || list.doubts.grades.length > 0) {
+      return refuse("whichGrade");
     }
 
     const year = await findOrOpenYear({ db, now, school });

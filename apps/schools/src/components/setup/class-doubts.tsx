@@ -15,6 +15,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PickChips } from "../classes/pick-chips";
 import { useLocalName } from "./use-local-name";
 
 type Shared = {
@@ -23,40 +24,118 @@ type Shared = {
   onAnswer: (id: string, answers: Partial<ListAnswers>) => void;
 };
 
+const SEVERAL = "several";
+
+/** One grade for most classes, or several for one that has them together. */
+function useGrades({ grades, languages }: Pick<Shared, "grades" | "languages">) {
+  const toName = useLocalName(languages);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [isSeveral, setIsSeveral] = useState(false);
+
+  return {
+    isSeveral,
+    options: grades.map(({ key, name }) => ({ key, name: toName(name) })),
+    pick: (value: string) => {
+      setIsSeveral(value === SEVERAL);
+      setPicked(value === SEVERAL ? [] : [value]);
+    },
+    picked,
+    setPicked,
+  };
+}
+
 function GradeSelect({
-  grades,
   label,
-  languages,
   onPick,
+  options,
   value,
-}: Pick<Shared, "grades" | "languages"> & {
+}: {
   label: string;
   onPick: (key: string) => void;
+  options: readonly { key: string; name: string }[];
   value: string;
 }) {
   const t = useExtracted();
-  const toName = useLocalName(languages);
 
   return (
     <NativeSelect aria-label={label} onChange={(event) => onPick(event.target.value)} value={value}>
       <NativeSelectOption disabled value="">
         {t({ description: "An empty box where a school year is picked.", message: "Grade" })}
       </NativeSelectOption>
-      {grades.map(({ key, name }) => (
+      {options.map(({ key, name }) => (
         <NativeSelectOption key={key} value={key}>
-          {toName(name)}
+          {name}
         </NativeSelectOption>
       ))}
+      <NativeSelectOption value={SEVERAL}>
+        {t({
+          description:
+            "Last choice of a list of school grades, for a class that has several together.",
+          message: "More than one",
+        })}
+      </NativeSelectOption>
     </NativeSelect>
+  );
+}
+
+function ClassRow({
+  doubt: { key, name, students },
+  grades,
+  languages,
+  onAnswer,
+}: Shared & { doubt: SeenImport["doubts"]["classes"][number] }) {
+  const t = useExtracted();
+  const { isSeveral, options, pick, picked, setPicked } = useGrades({ grades, languages });
+  const answer = (keys: string[]) => onAnswer(key, { classes: { [key]: keys } });
+
+  return (
+    <ListRow className="flex-wrap items-center">
+      <ListRowContent className="py-2.5">
+        <ListRowTitle>{name}</ListRowTitle>
+        {students > 0 && (
+          <ListRowDescription>
+            {t("{count, plural, one {# student} other {# students}}", { count: students })}
+          </ListRowDescription>
+        )}
+      </ListRowContent>
+      <GradeSelect
+        label={t("The grade of {name}", { name })}
+        onPick={(value) => {
+          pick(value);
+
+          if (value !== SEVERAL) {
+            answer([value]);
+          }
+        }}
+        options={options}
+        value={isSeveral ? SEVERAL : ""}
+      />
+      {isSeveral && (
+        <div className="flex w-full flex-col gap-3 pb-4">
+          <PickChips
+            isTitled
+            label={t("The grades of {name}", { name })}
+            onChange={setPicked}
+            options={options}
+            picked={picked}
+          />
+          <Button
+            className="self-start"
+            disabled={picked.length === 0}
+            onClick={() => answer(picked)}
+          >
+            {t("Continue")}
+          </Button>
+        </div>
+      )}
+    </ListRow>
   );
 }
 
 /** "Sunflowers" says nothing of its grade, and marks, courses and rules all start from it. */
 export function ClassDoubts({
   classes,
-  grades,
-  languages,
-  onAnswer,
+  ...shared
 }: Shared & { classes: SeenImport["doubts"]["classes"] }) {
   const t = useExtracted();
 
@@ -68,24 +147,8 @@ export function ClassDoubts({
     <PageSection>
       <PageSectionTitle>{t("Which grade are these classes?")}</PageSectionTitle>
       <ListGroup>
-        {classes.map(({ key, name, students }) => (
-          <ListRow className="items-center" key={key}>
-            <ListRowContent className="py-2.5">
-              <ListRowTitle>{name}</ListRowTitle>
-              {students > 0 && (
-                <ListRowDescription>
-                  {t("{count, plural, one {# student} other {# students}}", { count: students })}
-                </ListRowDescription>
-              )}
-            </ListRowContent>
-            <GradeSelect
-              grades={grades}
-              label={t("The grade of {name}", { name })}
-              languages={languages}
-              onPick={(grade) => onAnswer(key, { classes: { [key]: [grade] } })}
-              value=""
-            />
-          </ListRow>
+        {classes.map((doubt) => (
+          <ClassRow doubt={doubt} key={doubt.key} {...shared} />
         ))}
       </ListGroup>
     </PageSection>
@@ -101,7 +164,7 @@ export function NoClassDoubt({
 }: Shared & { students: number }) {
   const t = useExtracted();
   const [name, setName] = useState("");
-  const [gradeKey, setGradeKey] = useState("");
+  const { isSeveral, options, pick, picked, setPicked } = useGrades({ grades, languages });
 
   return (
     <PageSection>
@@ -115,7 +178,7 @@ export function NoClassDoubt({
         className="flex flex-wrap items-center gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          onAnswer("rest", { classForRest: { gradeKey, name: name.trim() } });
+          onAnswer("rest", { classForRest: { gradeKeys: picked, name: name.trim() } });
         }}
       >
         <Input
@@ -131,13 +194,23 @@ export function NoClassDoubt({
           value={name}
         />
         <GradeSelect
-          grades={grades}
           label={t("The class’s grade")}
-          languages={languages}
-          onPick={setGradeKey}
-          value={gradeKey}
+          onPick={pick}
+          options={options}
+          value={isSeveral ? SEVERAL : (picked[0] ?? "")}
         />
-        <Button disabled={!name.trim() || !gradeKey} type="submit">
+        {isSeveral && (
+          <div className="w-full py-2">
+            <PickChips
+              isTitled
+              label={t("The class’s grade")}
+              onChange={setPicked}
+              options={options}
+              picked={picked}
+            />
+          </div>
+        )}
+        <Button disabled={!name.trim() || picked.length === 0} type="submit">
           {t("Continue")}
         </Button>
       </form>

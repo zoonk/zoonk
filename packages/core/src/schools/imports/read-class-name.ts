@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type GradeName, findGrade, readGrades } from "../places/read-grades";
+import { type PairMeaning, readMixed } from "./read-pair";
 
 export type ListClassName = {
   gradeKeys: string[];
@@ -51,6 +52,11 @@ function takeShift(text: string): { rest: string; shift: string | null } {
     : { rest: text, shift: null };
 }
 
+/** "Class 6A - morning" is 6A. */
+export function takeName(text: string): { rest: string; shift: string | null } {
+  return takeShift(text.replace(CLASS_WORDS, ""));
+}
+
 const SECTION =
   /^(?<grade>.*?(?:\d\s*[º°ª.]?|\p{L}{2,}\.?))\s*[-–/\s]?\s*["“']?(?<section>(?![ºª])\p{L}|(?<!\d)\d)["”']?$/u;
 
@@ -98,6 +104,10 @@ function quiet(name: string): string {
   );
 }
 
+function toKey(gradeKeys: string[], section: string): string {
+  return [gradeKeys.join("+"), normalizeString(section)].filter(Boolean).join(" ");
+}
+
 /**
  * The grades come from the list's own column when it has one, else from the class's name. Empty when
  * neither says a grade this place has: "Oak class" needs a person.
@@ -105,22 +115,32 @@ function quiet(name: string): string {
 export function readClassName({
   gradeText,
   grades,
+  pair = "section",
   text,
 }: {
   gradeText: string;
   grades: GradeName[];
+  /** What its two numbers are, when it's only that. */
+  pair?: PairMeaning;
   text: string;
 }): ListClassName | null {
   if (text.length > LONGEST_NAME) {
     return null;
   }
 
-  const { rest, shift } = takeShift(text.replace(CLASS_WORDS, ""));
+  const { rest, shift } = takeName(text);
   const letter = /^["“']?(?<letter>\p{L}|\d{1,2})["”']?$/u.exec(rest)?.groups?.letter;
   const byColumn = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];
 
   if (!rest && byColumn.length === 0) {
     return null;
+  }
+
+  const mixed = readMixed({ grades, pair, text: rest });
+
+  if (mixed) {
+    const { gradeKeys, section } = mixed;
+    return { gradeKeys, key: toKey(gradeKeys, section), name: quiet(rest), shift };
   }
 
   const { gradeKey, section } = splitClassName({ grades, text: rest });
@@ -132,9 +152,7 @@ export function readClassName({
   return {
     gradeKeys,
     key: isGraded
-      ? [gradeKeys.join("+"), normalizeString(isLetterAlone ? (letter ?? "") : section)]
-          .filter(Boolean)
-          .join(" ")
+      ? toKey(gradeKeys, isLetterAlone ? (letter ?? "") : section)
       : normalizeString(rest),
     name: isLetterAlone ? `${shorts.join("/")}${letter ?? ""}` : quiet(rest),
     shift,

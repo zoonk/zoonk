@@ -26,7 +26,6 @@ apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated
 
 # API contract exported by pnpm openapi:generate, which both native clients are generated from.
 apps/api/contract/openapi.json linguist-generated=true
-apps/api/contract/schools-first-version.json linguist-generated=true
 apps/api/contract/schools-openapi.json linguist-generated=true
 
 # Xcode's generated workspace metadata. The project and shared schemes are source configuration.

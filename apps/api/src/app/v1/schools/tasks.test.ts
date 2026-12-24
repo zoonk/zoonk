@@ -98,6 +98,7 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSubject(world), skillId: randomUUID() }),
   },
+  findTopics: { ...TEACHER, input: (world) => ({ ...inSchool(world), typed: "ratios" }) },
   handInForThem: {
     ...TEACHER,
     files: [],
@@ -130,6 +131,7 @@ const CASES: Record<string, TaskCase> = {
   openMyDay: STUDENT,
   openMySubject: { ...STUDENT, input: inSubject },
   openMySubjects: STUDENT,
+  openOwnSearch: { ...STUDENT, input: () => ({ language: "en" }) },
   openPlan: { ...TEACHER, input: ({ home: { sessionId } }) => ({ sessionId }) },
   openPlanDraft: {
     ...TEACHER,
@@ -140,6 +142,7 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSubject(world), classId: world.home.classId }),
   },
+  openSearch: { ...TEACHER, input: (world) => ({ ...inSchool(world), language: "en" }) },
   openTestBank: { ...TEACHER, input: inWork, says: "given" },
   openTestRoom: { ...TEACHER, input: inWork },
   openToGive: {
