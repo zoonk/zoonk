@@ -1,6 +1,7 @@
 "use client";
 
-import { type beginClaimAction, type finishClaimAction } from "@/lib/page-actions";
+import { type FinishedClaim } from "@/lib/finish-claim";
+import { type beginClaimAction } from "@/lib/page-actions";
 import { useExtracted } from "next-intl";
 import { useAddressWords } from "./address-field";
 
@@ -11,7 +12,7 @@ export type Begun = Awaited<ReturnType<typeof beginClaimAction>>;
 /** What stopped a claim, said where the person can fix it. */
 export type Refusal =
   | Exclude<Begun["status"], "proof" | "sent" | "signIn" | "yours">
-  | Exclude<Awaited<ReturnType<typeof finishClaimAction>>["status"], "claimed" | "disputed">
+  | Exclude<FinishedClaim["status"], "claimed" | "disputed">
   | "failed";
 
 export function useRefusalText(website: string) {

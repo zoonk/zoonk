@@ -2,7 +2,6 @@
 
 import { type ClaimMethod } from "@/lib/claim-methods";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import {
@@ -12,12 +11,12 @@ import {
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
-import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AddressField } from "./address-field";
 import { type WebMethod, useMethodNames } from "./claim-words";
+import { linkCompanyTerms } from "./company-terms-link";
 import { type Address } from "./use-address";
 
 const OPTION_CLASS =
@@ -95,16 +94,6 @@ function WebMethods({
   );
 }
 
-function linkToTerms(locale: string) {
-  return function TermsLink(chunks: React.ReactNode) {
-    return (
-      <a className="soft-link" href={getCompanyTermsUrl(locale)} rel="noopener" target="_blank">
-        {chunks}
-      </a>
-    );
-  };
-}
-
 /** The address a code just proved, in the place of the field it was typed in. */
 function ProvenEmail({ email }: { email: string }) {
   const t = useExtracted();
@@ -154,7 +143,6 @@ export function ClaimForm({
   website: string;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const byEmail = method === "email";
   const next = byEmail ? t("Send me a code") : t("Continue");
 
@@ -201,7 +189,7 @@ export function ClaimForm({
             description:
               "Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.",
             message: "By continuing, you agree to our <terms>terms for companies</terms>.",
-            values: { terms: linkToTerms(locale) },
+            values: { terms: linkCompanyTerms },
           })}
         </p>
         {emailAllowed && !proven && (

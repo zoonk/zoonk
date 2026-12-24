@@ -2,16 +2,15 @@
 
 import { AddressField } from "@/components/address-field";
 import { useAddress } from "@/components/use-address";
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useProtectedAction } from "../use-protected-action";
+import { useBrandAction } from "../use-brand-action";
 
-/** The address the page always has. Another one is approved on zoonk.com, and this one keeps working. */
+/** The address the page always has. Saving another one opens it there, and this one keeps working. */
 export function PageAddress({ slug }: { slug: string }) {
   const t = useExtracted();
   const address = useAddress({ initial: slug, isKept: true });
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
   const isFree = address.status === "available";
 
   return (
@@ -20,9 +19,7 @@ export function PageAddress({ slug }: { slug: string }) {
         event.preventDefault();
 
         if (isFree) {
-          ask(() =>
-            requestProtectedAction({ input: { slug: address.name }, kind: "changeAddress" }),
-          );
+          run({ input: { slug: address.name }, kind: "changeAddress" });
         }
       }}
     >

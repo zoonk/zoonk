@@ -420,6 +420,7 @@ msgid "Your customers learn for free"
 msgstr "Twoi klienci uczą się za darmo"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "AoIa2C"
 msgid "Subscription canceled"
 msgstr "Subskrypcja anulowana"
@@ -482,26 +483,26 @@ msgstr "Spróbuj ponownie"
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "-Kxezf"
 msgid "Someone else goes by this name. Try another."
 msgstr "Ta nazwa jest już zajęta. Spróbuj innej."
 
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aw3guc"
 msgid "This address can’t be used. Try another."
 msgstr "Nie można użyć tego adresu. Spróbuj innego."
 
 #. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "0892Hs"
 msgid "This page has too many addresses. Write to hello@zoonk.com for another."
 msgstr "Ta strona ma już maksymalną liczbę adresów. Napisz na hello@zoonk.com, aby uzyskać kolejny."
 
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
@@ -896,6 +897,12 @@ msgctxt "xj8tI1"
 msgid "From {date}, new lessons use each learner’s own Zoonk plan."
 msgstr "Od {date} nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
 
+#. Under the price of a company's subscription, over the Subscribe button. <terms> is a link to what the company agrees to.
+#: src/components/dashboard/billing/plan-terms.tsx
+msgctxt "TUOTmG"
+msgid "By subscribing, you agree to our <terms>terms for companies</terms>."
+msgstr "Wykupując subskrypcję, akceptujesz nasz <terms>regulamin dla firm</terms>."
+
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
@@ -906,7 +913,7 @@ msgstr "Nadal aktywny. Osoby uczące się korzystają z własnego pakietu Zoonk
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "Coś poszło nie tak. Spróbuj ponownie."
@@ -979,6 +986,13 @@ msgstr "Wcześniejsze zmiany"
 msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Oczekujące zmiany"
+
+#: src/components/dashboard/confirm-dialog.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Anuluj"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -1500,22 +1514,14 @@ msgid "Remove"
 msgstr "Usuń"
 
 #: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "Usunąć „{title}”?"
-
-#: src/components/dashboard/docs/document-actions.tsx
 msgctxt "2teyvl"
 msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
 msgstr "{count, plural, =0 {Nowe lekcje nie będą z niego korzystać.} one {Lekcja utworzona na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} few {# lekcje utworzone na jego podstawie pozostaną. Nowe lekcje nie będą z niego korzystać.} many {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} other {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.}}"
 
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Anuluj"
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "Usunąć „{title}”?"
 
 #. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/docs/document-facts.tsx
@@ -1860,6 +1866,18 @@ msgctxt "rO8MVo"
 msgid "Pay for applicants’ lessons"
 msgstr "Płać za lekcje kandydatów do pracy"
 
+#. Agrees that the company pays for its job applicants’ lessons.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "bQ0RwO"
+msgid "Pay for lessons"
+msgstr "Płać za lekcje"
+
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "Opłacić lekcje kandydatów?"
+
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
 msgid "We found no open jobs on this page."
@@ -1882,14 +1900,14 @@ msgid "Stop reading it"
 msgstr "Przestań ją odczytywać"
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "AVS9BE"
-msgid "Stop reading your jobs page?"
-msgstr "Przestać odczytywać twoją stronę z ofertami pracy?"
-
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "Oferty pracy pobrane z tej strony zostaną zamknięte. Te dodane przez ciebie pozostaną."
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr "Przestać odczytywać twoją stronę z ofertami pracy?"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -2232,6 +2250,16 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Odłącz {hostname}"
 
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "Linki do niej przestaną działać. Adres zoonk.app pozostanie bez zmian."
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Przestać używać tej domeny?"
+
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -2282,6 +2310,23 @@ msgctxt "fg1Emc"
 msgid "Let your tools see team-only courses and docs"
 msgstr "Pozwól narzędziom korzystać z kursów i dokumentów dostępnych tylko dla zespołu"
 
+#. Lets a company's AI tools read what only its team sees.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "W2B2TC"
+msgid "Let them see it"
+msgstr "Pozwól im to zobaczyć"
+
+#. Under “Let your AI tools see team-only courses and docs?”.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "avqzSA"
+msgid "Everything in those courses and docs can then reach the companies that make the tools."
+msgstr "Wszystko z tych kursów i dokumentów może wtedy trafić do firm tworzących te narzędzia."
+
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr "Pozwolić narzędziom AI widzieć kursy i dokumenty tylko dla zespołu?"
+
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -2297,6 +2342,17 @@ msgstr "Nadaj rolę: {role}"
 msgctxt "Ly4uhK"
 msgid "Remove from team"
 msgstr "Usuń z zespołu"
+
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "8qaepB"
+msgid "They lose access to your dashboard right away."
+msgstr "Ta osoba od razu straci dostęp do twojego panelu."
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "dmrInH"
+msgid "Remove {name} from the team?"
+msgstr "Usunąć {name} z zespołu?"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
@@ -2435,38 +2491,38 @@ msgctxt "b1GSJE"
 msgid "Couldn’t log you out. Try again."
 msgstr "Nie udało się wylogować. Spróbuj ponownie."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Tylko właściciel lub administrator może to zrobić."
 
 #. Why someone can't be invited. One person, whose gender we don't know.
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
 msgstr "Ta osoba jest już w zespole."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "Masz już subskrypcję."
 
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "To się zmieniło, odkąd otwarto stronę. Odśwież ją i spróbuj ponownie."
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "Od otwarcia strony coś się zmieniło. Spróbuj ponownie."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Twoja strona jest już dostępna w tym języku."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Najpierw wyznacz kogoś innego na właściciela."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Subskrypcja nie jest jeszcze dostępna. Spróbuj ponownie wkrótce."

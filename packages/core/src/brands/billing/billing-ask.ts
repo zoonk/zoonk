@@ -1,13 +1,24 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/** What the apps ask the API about a company's bill, since only the API needs Stripe for it. */
-export const billingAskSchema = z.strictObject({
+const questionSchema = z.strictObject({
   ask: z.enum(["confirmCheckout", "hasUnsavedCheckout", "listInvoices", "reconcile"]),
   organizationId: uuidSchema(),
 });
 
-export type BillingAsk = z.infer<typeof billingAskSchema>;
+/** What an owner pressed on Billing. */
+const pressSchema = z.strictObject({
+  ask: z.enum(["cancel", "openPortal", "resume", "subscribe"]),
+  organizationId: uuidSchema(),
+  slug: z.string(),
+  userId: uuidSchema(),
+});
+
+/** What the apps ask the API about a company's bill, since only the API needs Stripe for it. */
+export const billingAskSchema = z.union([questionSchema, pressSchema]);
+
+export type BillingQuestion = z.infer<typeof questionSchema>;
+export type BillingPress = z.infer<typeof pressSchema>;
 
 export const billingAnswerSchema = z.object({
   invoices: z
@@ -26,3 +37,13 @@ export const billingAnswerSchema = z.object({
 });
 
 export type BillingAnswer = z.input<typeof billingAnswerSchema>;
+
+export const billingPressAnswerSchema = z.union([
+  z.object({
+    problem: z.enum(["alreadySubscribed", "gone", "unavailable"]),
+    status: z.literal("refused"),
+  }),
+  z.object({ returnTo: z.url().optional(), status: z.literal("done") }),
+]);
+
+export type BillingPressAnswer = z.infer<typeof billingPressAnswerSchema>;

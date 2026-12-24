@@ -140,9 +140,13 @@ export function getSentryPrivacyOptions() {
   };
 }
 
-/** For an app that serves many companies: which one's address the request that failed was for. */
+/**
+ * For an app that serves many companies: which one's address the request that failed was for, or the
+ * page a browser had open.
+ */
 export function withSiteHost<Event extends SentEvent>(event: Event): Event {
-  const host = event.request?.headers?.host;
+  const { headers, url } = event.request ?? {};
+  const host = headers?.host ?? (url && URL.canParse(url) ? new URL(url).host : undefined);
   return host ? { ...event, tags: { ...event.tags, "site.host": host } } : event;
 }
 

@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+// oxlint-disable-next-line eslint/no-restricted-imports -- Spying on `io` takes the whole module; `refresh` isn't used.
 import * as nextCache from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSession } from "../users/get-session";
