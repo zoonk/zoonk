@@ -115,7 +115,8 @@ export function SignWords({
             )}
           >
             <iframe
-              className="size-full"
+              // Drawn for light: said here too, or a browser puts a white box behind it in dark.
+              className="size-full scheme-light"
               onLoad={signNow}
               ref={frame}
               referrerPolicy="no-referrer"
