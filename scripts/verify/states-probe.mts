@@ -30,13 +30,15 @@ type ActionKind = "control" | "field" | "fold" | "overlay" | "panel" | "pick" | 
 
 /**
  * `role` is the control's ARIA role, written or implied; `name` its accessible name. A plain
- * control's `effect` says why a press holds it without clicking: a link would leave the page, a
- * submit button would send the form, and any other button may write or start a model call.
+ * control's `effect` says what a click does: a link leaves the page, a submit button sends its
+ * form, and any other button may open something. `kin` is the same for buttons of one kind, such as
+ * every row's ✕: the words it shows, or its icon.
  */
 export type Action = {
   controls?: string;
   effect?: "button" | "link" | "submit";
   id: string;
+  kin?: string;
   kind: ActionKind;
   label: string;
   name: string;
@@ -63,7 +65,7 @@ export function markActions(scope: string): Action[] {
   const FIELD = `input:not([type=hidden], [type=checkbox], [type=radio], [type=submit], [type=button], [type=reset], [type=file], [type=image], [type=range], [type=color]), textarea, [contenteditable=true]`;
   const PICK = `[role=checkbox], [role=radio], [role=switch], [role=option], [aria-pressed], input[type=checkbox], input[type=radio]`;
   const TOGGLE = `[aria-expanded]:not(a[href]), [aria-haspopup]:not(a[href]), summary, [role=tab]:not(a[href])`;
-  const CONTROL = `button, a[href], [role=button], label`;
+  const CONTROL = `button, a[href], [role=button], [role^=menuitem], label`;
   const SEARCH = `[role=combobox], [role=searchbox], [type=search]`;
 
   const root =
@@ -72,6 +74,21 @@ export function markActions(scope: string): Action[] {
 
   const taken = new Set<Element>();
   const actions: Action[] = [];
+
+  /**
+   * What the control is and which one of its namesakes, so its mark finds the same control after the
+   * page loads again and never one that took its place.
+   */
+  function markOf(identity: (string | undefined)[]) {
+    const base = encodeURIComponent(identity.join(" "));
+    let nth = 1;
+
+    while (document.querySelector(`[data-zoonk-act="${base}-${nth}"]`)) {
+      nth += 1;
+    }
+
+    return `${base}-${nth}`;
+  }
 
   function usable(element: Element) {
     const box = element.getBoundingClientRect();
@@ -93,6 +110,11 @@ export function markActions(scope: string): Action[] {
   function label(element: Element) {
     const text = name(element);
     return `${element.tagName.toLowerCase()}${text ? ` "${text}"` : ""}`;
+  }
+
+  function kinOf(element: Element) {
+    const words = element.textContent.replaceAll(/\s+/gu, " ").trim();
+    return words || `${element.querySelector("svg")?.getAttribute("class")} ${element.className}`;
   }
 
   const IMPLIED_ROLES: [string, string][] = [
@@ -161,7 +183,9 @@ export function markActions(scope: string): Action[] {
 
       if (!taken.has(element) && usable(element)) {
         taken.add(element);
-        const id = String(document.querySelectorAll("[data-zoonk-act]").length);
+        const kind = kindOf(found);
+        const effect = kind === "control" ? effectOf(element) : undefined;
+        const id = markOf([kind, effect, globalThis.zoonkPage.label(element)]);
 
         if (element instanceof HTMLElement || element instanceof SVGElement) {
           element.dataset.zoonkAct = id;
@@ -175,16 +199,15 @@ export function markActions(scope: string): Action[] {
             )
           : null;
 
-        const kind = kindOf(found);
-
         const controls =
           (found.getAttribute("aria-controls") ?? element.getAttribute("aria-controls")) ||
           undefined;
 
         actions.push({
           controls,
-          effect: kind === "control" ? effectOf(element) : undefined,
+          effect,
           id,
+          kin: kind === "control" ? kinOf(element) : undefined,
           kind,
           label: label(element),
           name: name(element),
@@ -358,4 +381,27 @@ export function pickedIds() {
         : null;
     })
     .filter((id) => id !== null);
+}
+
+/** A row a click acts on, rather than one that leaves the page. */
+export function isMenuRow({ effect, kind, role }: Action) {
+  return role.startsWith("menuitem") && (kind === "overlay" || effect === "button");
+}
+
+export function isRadio(node: Element) {
+  return (
+    node.matches("[role=radio], [role=option], input[type=radio]") ||
+    node.querySelector("input[type=radio]") !== null
+  );
+}
+
+export function swallowNextClick() {
+  globalThis.addEventListener(
+    "click",
+    (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, once: true },
+  );
 }

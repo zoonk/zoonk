@@ -23,6 +23,7 @@ import {
 import { type LoadMeasurement } from "./checks.mts";
 import { neutralTextOnly } from "./contrast.mts";
 import { isBlockedFrameProbe } from "./frame-console.mts";
+import { watchMainButton } from "./main-button.mts";
 import { watchNetwork } from "./network-quiet.mts";
 import { installPageHelpers } from "./page-helpers.mts";
 import { installProbe, readProbe } from "./probe.mts";
@@ -155,6 +156,7 @@ export async function openScreen({
   });
 
   await context.addInitScript(installProbe);
+  await context.addInitScript(watchMainButton);
   await context.addInitScript(installPageHelpers);
   // A caret blink produces screencast frames even when the caret is transparent, and `next dev`
   // draws its badge over the bottom bar's first button, which no learner sees.
