@@ -4332,7 +4332,7 @@ msgstr "사진이나 파일 보내기"
 #: src/components/family/question-card.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "답을 써 주세요"
+msgstr "답 쓰기"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -10839,7 +10839,7 @@ msgstr "1년에 {bill}, 최소 요금"
 #: src/components/site/price-board.tsx
 msgctxt "prices.YCVCK8"
 msgid "{bill} a year, with a third off"
-msgstr "1년에 {bill}, 3분의 1 할인된 금액"
+msgstr "1년에 {bill}, 할인된 금액"
 
 #. On a price card: a year for the number of students chosen above.
 #: src/components/site/price-board.tsx
@@ -10857,7 +10857,7 @@ msgstr "우리 학교 시작하기"
 #: src/components/site/price-board.tsx
 msgctxt "prices.7XND07"
 msgid "a student, a year"
-msgstr "학생 한 명, 1년"
+msgstr "학생당 1년"
 
 #. Over a slider on the prices page: how many students a school has. {amount} is the same number, written the language's way.
 #: src/components/site/price-board.tsx
@@ -10880,7 +10880,7 @@ msgstr "최소 요금은 1년에 {bill}."
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "학생이 {count}명 이상이면 ‘학교와 레슨’이 3분의 1 할인돼요."
+msgstr "학생이 {count}명 이상이면 ‘학교와 레슨’ 요금이 3분의 1 내려가요."
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -11015,7 +11015,7 @@ msgstr "시작하기"
 #: src/components/site/school-box.tsx
 msgctxt "JEvmAW"
 msgid "See it with your own curriculum. From {price} a student, a year."
-msgstr "우리 학교 교육과정으로 확인해 보세요. 학생 한 명당 1년에 {price}부터."
+msgstr "우리 학교 교육과정으로 써 보세요. 학생 한 명당 1년에 {price}부터."
 
 #. The last question on the schools' site, over the box where a visitor types their school's name. <em> marks the part on its own line.
 #: src/components/site/site-closing.tsx

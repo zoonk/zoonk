@@ -2483,7 +2483,7 @@ msgstr "学校向け"
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr "どのクラスも教えられる。<em>一人ひとりがわかる。</em>"
+msgstr "どのクラスも教え、<em>一人ひとりを知る。</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"
