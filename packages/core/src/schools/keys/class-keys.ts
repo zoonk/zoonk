@@ -8,13 +8,12 @@ import { getSignInWay } from "./grade-way";
 import { KEY_PICTURES } from "./key-pictures";
 import {
   MOST_WRONG_TRIES,
-  closeKeyConcern,
   listKeyStudents,
   numberStudents,
   toFirstName,
   toFullName,
 } from "./key-students";
-import { ensureKeys, listLiveKeys, stopKeys } from "./live-keys";
+import { ensureKeys, letBackIn, listLiveKeys, stopKeys } from "./live-keys";
 
 /** A practice space keeps no student, and nobody signs in until two people answer when one asks for help. */
 function mustLetStudentsIn(school: SchoolFacts): void {
@@ -108,7 +107,10 @@ export const seeClassKeys = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
-/** The class's code, made the first time, or a new one when the old one got out. */
+/**
+ * The class's code, made the first time, or a new one when the old one got out. Whoever guessed with the old
+ * one can't with this one, so everyone they kept out is back in.
+ */
 export const openClassCode = defineSchoolChange({
   area: "keys",
   input: z.strictObject({ classId: uuidSchema(), isNew: z.boolean() }),
@@ -118,11 +120,15 @@ export const openClassCode = defineSchoolChange({
     mustLetStudentsIn(school);
     await numberStudents({ classId, db, now, school });
 
-    if (isNew) {
-      await stopKeys({ db, kind: "classCode", now, owner: { classId } });
+    const owner = { classId };
+    const live = await listLiveKeys({ db, kind: "classCode", now, owners: [owner] });
+
+    if (isNew || live.length === 0) {
+      await stopKeys({ db, kind: "classCode", now, owner });
+      await letBackIn({ db, enrollment: { classId } });
     }
 
-    const [key] = await ensureKeys({ db, kind: "classCode", now, owners: [{ classId }] });
+    const [key] = await ensureKeys({ db, kind: "classCode", now, owners: [owner] });
 
     return key
       ? {
@@ -186,7 +192,6 @@ export const makeClassCards = defineSchoolChange({
 
 /** One child's card. Lost, the old one stops, and whoever holds it is out. */
 export const openStudentCard = defineSchoolChange({
-  alsoChanges: ["care"],
   area: "keys",
   input: z.strictObject({ enrollmentId: uuidSchema(), isLost: z.boolean() }),
   name: "openStudentCard",
@@ -202,22 +207,15 @@ export const openStudentCard = defineSchoolChange({
     const student = students.find(({ id }) => id === enrollmentId);
     const [key] = await ensureKeys({ db, kind: "card", now, owners: [{ enrollmentId }] });
 
-    if (!student || !key) {
-      return refuse("notFound");
-    }
-
-    if (getSignInWay({ gradeKey: student.gradeKey, school }) === "card") {
-      await closeKeyConcern({ db, enrollmentId, now });
-    }
-
-    return { after: { isLost }, before: null, output: { card: toCard(student, key) } };
+    return student && key
+      ? { after: { isLost }, before: null, output: { card: toCard(student, key) } }
+      : refuse("notFound");
   },
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
 });
 
 /** A child's pictures, for a teacher to show them. New ones take the old ones out. */
 export const openStudentPictures = defineSchoolChange({
-  alsoChanges: ["care"],
   area: "keys",
   input: z.strictObject({ enrollmentId: uuidSchema(), isNew: z.boolean() }),
   name: "openStudentPictures",
@@ -231,12 +229,9 @@ export const openStudentPictures = defineSchoolChange({
 
     const [key] = await ensureKeys({ db, kind: "pictures", now, owners: [{ enrollmentId }] });
 
-    if (!key) {
-      return refuse("notFound");
-    }
-
-    await closeKeyConcern({ db, enrollmentId, now });
-    return { after: { isNew }, before: null, output: { pictures: derivePictures(key.id) } };
+    return key
+      ? { after: { isNew }, before: null, output: { pictures: derivePictures(key.id) } }
+      : refuse("notFound");
   },
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
 });

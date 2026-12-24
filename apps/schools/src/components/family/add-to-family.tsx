@@ -31,7 +31,7 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
   const field = useId();
   const [address, setAddress] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [problem, setProblem] = useState<"failed" | "gone" | "tooMany" | "wrong" | null>(null);
+  const [problem, setProblem] = useState<"failed" | "gone" | "wrong" | null>(null);
   const [isSending, startSending] = useTransition();
   const to = { address, personId };
 
@@ -60,14 +60,8 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
       if (data?.status === "ready") {
         onClose();
         router.refresh();
-      } else if (
-        data?.status === "gone" ||
-        data?.status === "tooMany" ||
-        data?.status === "wrong"
-      ) {
-        setProblem(data.status);
       } else {
-        setProblem("failed");
+        setProblem(data?.status === "gone" || data?.status === "wrong" ? data.status : "failed");
       }
     });
 

@@ -235,7 +235,7 @@ export async function passNewContact({
   code,
   personId,
 }: Asked & { code: string }): Promise<
-  SchoolAnswer<{ contactId: string }> | { status: "gone" | "tooMany" | "unreadable" | "wrong" }
+  SchoolAnswer<{ contactId: string }> | { status: "gone" | "unreadable" | "wrong" }
 > {
   const allowed = await mayChangeSchool(addOwnContact, { address: typed, personId, proof: null });
 
