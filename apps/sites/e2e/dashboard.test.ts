@@ -72,11 +72,11 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
   return {
     batchId: fix.batchId,
     courseId,
-    documentId: document.id,
     jobId: opening.id,
     lessonId: first.lesson.id,
     personId: learner.id,
     problemId: problem.id,
+    sourceId: document.id,
   };
 }
 

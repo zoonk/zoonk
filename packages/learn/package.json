@@ -242,6 +242,7 @@
     "./mock/use-mock-verdict": "./src/mock/use-mock-verdict.ts",
     "./onboarding/after-send-screens": "./src/onboarding/after-send-screens.ts",
     "./onboarding/buddy-says": "./src/onboarding/buddy-says.tsx",
+    "./onboarding/choice-list": "./src/onboarding/choice-list.tsx",
     "./onboarding/entry/attached-chips": "./src/onboarding/entry/attached-chips.tsx",
     "./onboarding/entry/attempt-clock": "./src/onboarding/entry/attempt-clock.ts",
     "./onboarding/entry/carried-material": "./src/onboarding/entry/carried-material.ts",

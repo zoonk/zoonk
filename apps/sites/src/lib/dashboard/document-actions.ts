@@ -1,5 +1,6 @@
 "use server";
 
+import { toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { publishBrandChanges } from "@zoonk/core/brands/changes/publish-brand-changes";
 import {
   addDocumentAddress,
@@ -13,6 +14,7 @@ import {
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { refresh } from "next/cache";
+import { z } from "zod";
 
 const MAX_FILE_NAME = 200;
 
@@ -52,6 +54,20 @@ export async function skipUnreadPagesAction(documentId: Unchecked<string>) {
   const { status } = await skipUnreadPages({ documentId });
   refresh();
   return { status };
+}
+
+/** Puts what a website brought on the page, or leaves it all out when `products` is empty. */
+export async function takeFindingsAction(
+  input: Unchecked<{ id: string; takeFindings: { products: string[]; revision: string } }>,
+) {
+  const change = { ...z.looseObject({}).parse(input), model: "BrandDocument" };
+
+  const answer = toPublishAnswer(
+    await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } }),
+  );
+
+  refresh();
+  return answer;
 }
 
 /** `removed` only once nothing new can be written from it. */

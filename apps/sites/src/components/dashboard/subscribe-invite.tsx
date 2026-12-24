@@ -14,7 +14,7 @@ export function SubscribeInvite({
 }: {
   isMain?: boolean;
   isOwner?: boolean;
-  reason?: "docs" | "domain" | "edit" | "jobs" | "names" | "tools";
+  reason?: "domain" | "edit" | "jobs" | "names" | "sources" | "tools";
 }) {
   const t = useExtracted();
 
@@ -29,11 +29,11 @@ export function SubscribeInvite({
   }
 
   const offers = {
-    docs: t("Subscribe to teach from your own docs."),
     domain: t("Subscribe to use an address of your own."),
     edit: t("Subscribe to change your page and its courses."),
     jobs: t("Subscribe to help people prepare for your jobs."),
     names: t("Subscribe to see names and emails as new learners join."),
+    sources: t("Subscribe to teach from your own files and folders too."),
     tools: t("Subscribe to work on your page from your own AI."),
   };
 

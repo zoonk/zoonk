@@ -604,9 +604,9 @@ msgid "Where does this screen come from?"
 msgstr "Bu ekran nereden geliyor?"
 
 #: src/lesson/source-picker.tsx
-msgctxt "7ksMcF"
-msgid "Search your documents"
-msgstr "Belgelerinde ara"
+msgctxt "eNfrcB"
+msgid "Search your sources"
+msgstr "Kaynaklarında ara"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -614,14 +614,14 @@ msgid "Search…"
 msgstr "Ara…"
 
 #: src/lesson/source-picker.tsx
-msgctxt "15RlJT"
-msgid "Nothing in your documents has that name."
-msgstr "Belgelerinde bu adda bir şey yok."
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "Kaynaklarında bu adda bir şey yok."
 
 #: src/lesson/source-picker.tsx
-msgctxt "cTm-GE"
-msgid "Add a document first, then type its name here."
-msgstr "Önce bir belge ekle, sonra adını buraya yaz."
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "Önce bir kaynak ekle, ardından adını buraya yaz."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

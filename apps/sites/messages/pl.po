@@ -34,6 +34,7 @@ msgstr "Wypróbuj nowość"
 #: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
 #: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
 #: src/components/company-home.tsx
+#: src/components/dashboard/sources/found-products.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
 msgid "Products"
@@ -74,9 +75,9 @@ msgid "You can approve it once its pictures are ready."
 msgstr "Możesz zatwierdzić zmianę, gdy będą gotowe ilustracje."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Sprawdź ponownie"
@@ -125,9 +126,9 @@ msgstr "Nowy kurs"
 
 #. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
-msgctxt "gmUrsm"
-msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
-msgstr "Przygotuj kurs dla strony Zoonk firmy {company}, {address}. Sprawdź, z czym mają trudności klienci, nasze dokumenty i kursy, które już mamy, a potem zaproponuj kurs i jego lekcje. Gdy się zgodzę, przygotuj go i podaj mi link do zatwierdzenia."
+msgctxt "_9e6iv"
+msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our sources and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgstr "Przygotuj kurs na stronie Zoonku firmy {company}: {address}. Sprawdź, z czym mają trudności klienci, jakie mamy źródła i jakie kursy już istnieją, a potem zaproponuj kurs i jego lekcje. Gdy się zgodzę, przygotuj go i podaj mi link, żebym mógł go zatwierdzić."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -144,34 +145,6 @@ msgstr "Tutaj pojawią się kursy, z których korzystają użytkownicy."
 msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "Strony kursów"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "vBlT6y"
-msgid "Documents"
-msgstr "Dokumenty"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/components/site-palette.tsx
-msgctxt "CxfKLC"
-msgid "Pages"
-msgstr "Strony"
-
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "mmqGl4"
-msgid "Add a document"
-msgstr "Dodaj dokument"
-
-#. Adds a document to a company's docs.
-#. Adds a job to a company's jobs.
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Dodaj"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
@@ -197,6 +170,14 @@ msgstr "Osoby"
 msgctxt "vXYeQn"
 msgid "Add a job"
 msgstr "Dodaj ofertę pracy"
+
+#. Adds a job to a company's jobs.
+#. Adds a website or a file to a company's sources.
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Dodaj"
 
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -440,6 +421,48 @@ msgctxt "wsUmh9"
 msgid "Team"
 msgstr "Zespół"
 
+#. [company-sources] The websites, files and folders a company's page and lessons are made from.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "companySources"
+msgid "Sources"
+msgstr "Źródła"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Trwa odczyt"
+
+#. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+msgctxt "8SoxaB"
+msgid "New on {website}"
+msgstr "Nowe na stronie {website}"
+
+#. [your-website] It is a website the company added: show that it belongs to you.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "showWebsiteIsYours"
+msgid "Show it’s yours"
+msgstr "Pokaż, że to twoja witryna"
+
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr "Strony"
+
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+msgctxt "doRhvc"
+msgid "Add a source"
+msgstr "Dodaj źródło"
+
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
@@ -510,11 +533,13 @@ msgid "Check your email"
 msgstr "Sprawdź pocztę"
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Wpisz kod, który wysłaliśmy na adres <address>{email}</address>."
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "ChATeO"
 msgid "Change email"
 msgstr "Zmień adres e-mail"
@@ -523,11 +548,13 @@ msgstr "Zmień adres e-mail"
 #. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
 #: src/components/dashboard/settings/own-domain.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
 msgstr "Sprawdź teraz"
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "cxIoLP"
 msgid "Use another way"
 msgstr "Wybierz inną metodę"
@@ -539,6 +566,7 @@ msgstr "Kod z wiadomości e-mail"
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Kontynuuj"
@@ -566,6 +594,7 @@ msgid "Your work email"
 msgstr "Twój służbowy adres e-mail"
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
 msgstr "Wyślij mi kod"
@@ -577,11 +606,13 @@ msgid "By continuing, you agree to our <terms>terms for companies</terms>."
 msgstr "Kontynuując, akceptujesz nasz <terms>regulamin dla firm</terms>."
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"
 msgstr "Nie mam dostępu do tego adresu e-mail"
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "egcNcv"
 msgid "Use my work email"
 msgstr "Użyj mojego służbowego adresu e-mail"
@@ -1179,8 +1210,8 @@ msgstr "Plik lub link"
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
+#: src/components/dashboard/sources/document-rows.tsx
+#: src/components/dashboard/sources/document-words.ts
 msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "Tylko dla zespołu"
@@ -1359,11 +1390,11 @@ msgid "New order saved"
 msgstr "Zapisano nową kolejność"
 
 #: src/components/dashboard/courses/use-course-material.ts
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/document-problem.tsx
-#: src/components/dashboard/docs/use-add-document.ts
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/document-problem.tsx
+#: src/components/dashboard/sources/use-add-document.ts
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Nie udało się. Spróbuj ponownie."
@@ -1443,267 +1474,6 @@ msgstr "Poproś właściciela o zaproszenie albo użyj konta, na które cię za
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Zaloguj się"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "83zjfE"
-msgid "Choose something else"
-msgstr "Wybierz coś innego"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "WAonRs"
-msgid "{title} is already in your docs."
-msgstr "Dokument „{title}” jest już w twoich dokumentach."
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "BcPekr"
-msgid "Who is it for?"
-msgstr "Dla kogo?"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "fr30KR"
-msgid "Add document"
-msgstr "Dodaj dokument"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Użyj pliku PDF, Word, PowerPoint, tekstowego lub obrazu o rozmiarze do 20 MB."
-
-#. Puts a newer file in the place of this one.
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "Hvp-_6"
-msgid "Replace"
-msgstr "Zastąp"
-
-#. Reads a website's pages again now.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-msgctxt "2zjNsa"
-msgid "Read again"
-msgstr "Odczytaj ponownie"
-
-#. [company-content] Takes a document out of a company's docs.
-#. [company-content] Takes a company's logo off its page.
-#. [company-content] Takes a small piece off a company's page.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Usuń"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "Usunąć „{title}”?"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "2teyvl"
-msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
-msgstr "{count, plural, =0 {Nowe lekcje nie będą z niego korzystać.} one {Lekcja utworzona na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} few {# lekcje utworzone na jego podstawie pozostaną. Nowe lekcje nie będą z niego korzystać.} many {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} other {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.}}"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Anuluj"
-
-#. [audience] Whom a company's document is for, such as its customers.
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "documentAudience"
-msgid "For"
-msgstr "Dla"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "agOXPD"
-msgid "Size"
-msgstr "Rozmiar"
-
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Trwa odczyt"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "ntekTH"
-msgid "Last read"
-msgstr "Ostatni odczyt"
-
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/site-palette.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Lekcje"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "rimCbJ"
-msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
-msgstr "Nie udało się odczytać nowego pliku, więc ten plik pozostaje. Spróbuj ponownie albo prześlij wyraźniejszą kopię."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "CBDjLj"
-msgid "We couldn’t read this file. Try again, or send a clearer copy."
-msgstr "Nie udało się odczytać tego pliku. Spróbuj ponownie albo prześlij wyraźniejszą kopię."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "mrua7L"
-msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
-msgstr "Nie udało się odczytać {count, number} stron nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "TgfQf_"
-msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
-msgstr "Nie udało się odczytać {count, number} stron, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "8Sp6IK"
-msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
-msgstr "{count, plural, one {Nie udało się odczytać strony {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} few {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} many {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} other {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "0z5Gxo"
-msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
-msgstr "{count, plural, one {Nie udało się odczytać strony {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} few {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} many {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} other {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "KstsA6"
-msgid "Use the new file without them"
-msgstr "Użyj nowego pliku bez tych stron"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "vHWUmO"
-msgid "Use it without them"
-msgstr "Użyj go bez tych stron"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "yo-Mc2"
-msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
-msgstr "{count, plural, one {Użyj nowego pliku bez strony {listed}} few {Użyj nowego pliku bez stron {listed}} many {Użyj nowego pliku bez stron {listed}} other {Użyj nowego pliku bez stron {listed}}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "cyuG_H"
-msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
-msgstr "{count, plural, one {Użyj go bez strony {listed}} few {Użyj go bez stron {listed}} many {Użyj go bez stron {listed}} other {Użyj go bez stron {listed}}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "G4LRW_"
-msgid "This site doesn’t let us read it. Add its pages as a file."
-msgstr "Ta witryna nie pozwala nam odczytać tych treści. Dodaj jej strony jako plik."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "HPNf0z"
-msgid "The new file has no text we can read, so this one stays."
-msgstr "Nowy plik nie zawiera tekstu, który możemy odczytać, więc ten plik pozostaje."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "go9ZgU"
-msgid "There’s no text here we can read."
-msgstr "Nie ma tu tekstu, który możemy odczytać."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "p7o7jU"
-msgid "The new file didn’t arrive, so this one stays. Send it again."
-msgstr "Nowy plik nie dotarł, więc ten plik pozostaje. Prześlij go ponownie."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "Td4K4O"
-msgid "We can’t open this. Check that it’s still there and public."
-msgstr "Nie możemy tego otworzyć. Sprawdź, czy nadal istnieje i jest publiczne."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "FAg7WP"
-msgid "This is too big to read whole. Add one of its folders."
-msgstr "To za duże, by odczytać całość. Dodaj jeden z folderów."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "6qCuS7"
-msgid "We can’t read the new file, so this one stays. Send it as a PDF."
-msgstr "Nie możemy odczytać nowego pliku, więc ten plik pozostaje. Prześlij go jako PDF."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "3Z6yBf"
-msgid "We can’t read this kind of file. Send it as a PDF."
-msgstr "Nie możemy odczytać tego rodzaju pliku. Prześlij go jako PDF."
-
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "D0j8O-"
-msgid "Couldn’t be read"
-msgstr "Nie udało się odczytać"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "N7tWt9"
-msgid "Product help"
-msgstr "Pomoc dotycząca produktu"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "K_L0CH"
-msgid "For customers"
-msgstr "Dla klientów"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "sH7hmi"
-msgid "How we work"
-msgstr "Jak pracujemy"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "PWfntE"
-msgid "For applicants across all jobs"
-msgstr "Dla kandydatów na wszystkie stanowiska"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "GSrg4n"
-msgid "Private courses"
-msgstr "Kursy prywatne"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "z6PWx3"
-msgid "{pages, number} of {found, number} pages"
-msgstr "{pages, number} z {found, number} stron"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "RyCW0g"
-msgid "{count, plural, one {# page} other {# pages}}"
-msgstr "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "XK8Qas"
-msgid "Lessons teach what your docs say"
-msgstr "Lekcje uczą tego, co zawierają twoje dokumenty"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "AUrFhc"
-msgid "Add your help center, a file or a GitHub folder."
-msgstr "Dodaj centrum pomocy, plik lub folder GitHub."
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "2x2eFq"
-msgid "Website, help center or GitHub folder"
-msgstr "Witryna, centrum pomocy lub folder GitHub"
-
-#. [navigation-action] Goes to the next step of adding a document.
-#. [navigation-action] Goes to a list's next page.
-#: src/components/dashboard/docs/pick-material.tsx
-#: src/components/dashboard/list-pages.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Dalej"
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "h_ftND"
-msgid "Choose a file"
-msgstr "Wybierz plik"
-
-#: src/components/dashboard/docs/use-add-document.ts
-msgctxt "bkiDXi"
-msgid "We can’t open that address. Check it and try again."
-msgstr "Nie możemy otworzyć tego adresu. Sprawdź go i spróbuj ponownie."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -1822,6 +1592,12 @@ msgctxt "jncShN"
 msgid "{count, plural, one {# preparing} other {# preparing}}"
 msgstr "{count, plural, one {# osoba się przygotowuje} few {# osoby się przygotowują} many {# osób się przygotowuje} other {# osoby się przygotowuje}}"
 
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "D0j8O-"
+msgid "Couldn’t be read"
+msgstr "Nie udało się odczytać"
+
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "8-vGvD"
@@ -1869,6 +1645,13 @@ msgctxt "MArVoF"
 msgid "Use a page on {domain}, your own website."
 msgstr "Podaj stronę z własnej witryny w domenie {domain}."
 
+#. Reads a website's pages again now.
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2zjNsa"
+msgid "Read again"
+msgstr "Odczytaj ponownie"
+
 #. Stops reading a company's jobs from its own jobs page.
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "rnKqEx"
@@ -1884,6 +1667,14 @@ msgstr "Przestać odczytywać twoją stronę z ofertami pracy?"
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "Oferty pracy pobrane z tej strony zostaną zamknięte. Te dodane przez ciebie pozostaną."
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Anuluj"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -1904,6 +1695,14 @@ msgstr "Dodaj ofertę samodzielnie"
 msgctxt "shDN4n"
 msgid "More pages"
 msgstr "Więcej stron"
+
+#. [navigation-action] Goes to a list's next page.
+#. [navigation-action] Goes to the next step of adding a document.
+#: src/components/dashboard/list-pages.tsx
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Dalej"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "rBj9Ib"
@@ -2267,9 +2066,9 @@ msgid "Owner"
 msgstr "Właściciel"
 
 #: src/components/dashboard/settings/team-access.tsx
-msgctxt "fg1Emc"
-msgid "Let your tools see team-only courses and docs"
-msgstr "Pozwól narzędziom korzystać z kursów i dokumentów dostępnych tylko dla zespołu"
+msgctxt "faUF8K"
+msgid "Let your tools see team-only courses and sources"
+msgstr "Pozwól swoim narzędziom korzystać z kursów i źródeł dostępnych tylko dla zespołu"
 
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
@@ -2324,6 +2123,329 @@ msgctxt "xZC1Ms"
 msgid "Connect a tool"
 msgstr "Połącz narzędzie"
 
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "83zjfE"
+msgid "Choose something else"
+msgstr "Wybierz coś innego"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "RBz3q1"
+msgid "{title} is already in your sources."
+msgstr "{title} jest już w twoich źródłach."
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "BcPekr"
+msgid "Who is it for?"
+msgstr "Dla kogo?"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "yQ3Gm4"
+msgid "Add source"
+msgstr "Dodaj źródło"
+
+#. Reads a company's other website, to find what its page doesn't have yet.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "Odczytaj"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "QV-QdZ"
+msgid "Another website of yours"
+msgstr "Inna twoja witryna"
+
+#. Under the field that adds another website: reading it costs nothing.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "5AcgR-"
+msgid "Adding it is free."
+msgstr "Dodanie jej nic nie kosztuje."
+
+#. Under a website's address: it isn't for customers, so its lessons are for people applying for a job or for the company's own team.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JSphk4"
+msgid "It’s for applicants or our team"
+msgstr "Dla osób ubiegających się o pracę lub naszego zespołu"
+
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Użyj pliku PDF, Word, PowerPoint, tekstowego lub obrazu o rozmiarze do 20 MB."
+
+#. Puts a newer file in the place of this one.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "Hvp-_6"
+msgid "Replace"
+msgstr "Zastąp"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Usunięto"
+
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#. [company-content] Takes a small piece off a company's page.
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Usuń"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "Usunąć „{title}”?"
+
+#. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "oolv48"
+msgid "{count, plural, one {{products} and its courses leave your page too.} other {{products} and their courses leave your page too.}} People who started a course keep it."
+msgstr "{count, plural, one {Z twojej strony znikną też {products} i powiązane kursy.} few {Z twojej strony znikną też {products} i powiązane kursy.} many {Z twojej strony znikną też {products} i powiązane kursy.} other {Z twojej strony znikną też {products} i powiązane kursy.}} Osoby, które rozpoczęły kurs, zachowają do niego dostęp."
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2teyvl"
+msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+msgstr "{count, plural, =0 {Nowe lekcje nie będą z niego korzystać.} one {Lekcja utworzona na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} few {# lekcje utworzone na jego podstawie pozostaną. Nowe lekcje nie będą z niego korzystać.} many {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.} other {# lekcji utworzonych na jego podstawie pozostanie. Nowe lekcje nie będą z niego korzystać.}}"
+
+#. [audience] Whom a company's document is for, such as its customers.
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "documentAudience"
+msgid "For"
+msgstr "Dla"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "agOXPD"
+msgid "Size"
+msgstr "Rozmiar"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "ntekTH"
+msgid "Last read"
+msgstr "Ostatni odczyt"
+
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Lekcje"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "rimCbJ"
+msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+msgstr "Nie udało się odczytać nowego pliku, więc ten plik pozostaje. Spróbuj ponownie albo prześlij wyraźniejszą kopię."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "CBDjLj"
+msgid "We couldn’t read this file. Try again, or send a clearer copy."
+msgstr "Nie udało się odczytać tego pliku. Spróbuj ponownie albo prześlij wyraźniejszą kopię."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "mrua7L"
+msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+msgstr "Nie udało się odczytać {count, number} stron nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "TgfQf_"
+msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+msgstr "Nie udało się odczytać {count, number} stron, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "8Sp6IK"
+msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+msgstr "{count, plural, one {Nie udało się odczytać strony {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} few {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} many {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.} other {Nie udało się odczytać stron {listed} z nowego pliku, więc ten plik pozostaje. Prześlij wyraźniejszą kopię.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "0z5Gxo"
+msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+msgstr "{count, plural, one {Nie udało się odczytać strony {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} few {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} many {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.} other {Nie udało się odczytać stron {listed}, więc ten plik nie jest jeszcze używany. Prześlij wyraźniejszą kopię.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "KstsA6"
+msgid "Use the new file without them"
+msgstr "Użyj nowego pliku bez tych stron"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "vHWUmO"
+msgid "Use it without them"
+msgstr "Użyj go bez tych stron"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "yo-Mc2"
+msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+msgstr "{count, plural, one {Użyj nowego pliku bez strony {listed}} few {Użyj nowego pliku bez stron {listed}} many {Użyj nowego pliku bez stron {listed}} other {Użyj nowego pliku bez stron {listed}}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "cyuG_H"
+msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+msgstr "{count, plural, one {Użyj go bez strony {listed}} few {Użyj go bez stron {listed}} many {Użyj go bez stron {listed}} other {Użyj go bez stron {listed}}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr "Ta witryna nie pozwala nam odczytać tych treści. Dodaj jej strony jako plik."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "Nowy plik nie zawiera tekstu, który możemy odczytać, więc ten plik pozostaje."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr "Nie ma tu tekstu, który możemy odczytać."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "Nowy plik nie dotarł, więc ten plik pozostaje. Prześlij go ponownie."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr "Nie możemy tego otworzyć. Sprawdź, czy nadal istnieje i jest publiczne."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr "To za duże, by odczytać całość. Dodaj jeden z folderów."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "Nie możemy odczytać nowego pliku, więc ten plik pozostaje. Prześlij go jako PDF."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
+msgstr "Nie możemy odczytać tego rodzaju pliku. Prześlij go jako PDF."
+
+#. On a company's website in a list: how many of its products the company's page doesn't have yet.
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "-A_7K2"
+msgid "{count, plural, one {# new} other {# new}}"
+msgstr "{count, plural, one {# nowy produkt} few {# nowe produkty} many {# nowych produktów} other {# nowego produktu}}"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "9J2BOF"
+msgid "Your websites"
+msgstr "Twoje witryny"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "lRdUjp"
+msgid "Files and folders"
+msgstr "Pliki i foldery"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "N7tWt9"
+msgid "Product help"
+msgstr "Pomoc dotycząca produktu"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "K_L0CH"
+msgid "For customers"
+msgstr "Dla klientów"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "sH7hmi"
+msgid "How we work"
+msgstr "Jak pracujemy"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "PWfntE"
+msgid "For applicants across all jobs"
+msgstr "Dla kandydatów na wszystkie stanowiska"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "GSrg4n"
+msgid "Private courses"
+msgstr "Kursy prywatne"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "z6PWx3"
+msgid "{pages, number} of {found, number} pages"
+msgstr "{pages, number} z {found, number} stron"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
+
+#: src/components/dashboard/sources/file-drop.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "Wybierz plik"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "BmVxjC"
+msgid "Added to your page"
+msgstr "Dodano do twojej strony"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "N3_QrY"
+msgid "Not added"
+msgstr "Nie dodano"
+
+#. Leaves the products we found on a website out of the company's page.
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "fFaCQI"
+msgid "No, thanks"
+msgstr "Nie, dziękuję"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "atS83s"
+msgid "Add to your page"
+msgstr "Dodaj do swojej strony"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "0-kkU6"
+msgid "Add {count, number} to your page"
+msgstr "Dodaj {count, number} do swojej strony"
+
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr "Witryna, centrum pomocy lub folder GitHub"
+
+#. When a company adds a website that another company already showed is its own, so an email isn't enough.
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "PXtOmR"
+msgid "Another company uses this website. Show it’s yours on the website itself."
+msgstr "Inna firma korzysta z tej witryny. Pokaż, że należy do ciebie, bezpośrednio na witrynie."
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "YhCic_"
+msgid "Your email there"
+msgstr "Twój adres e-mail na tej witrynie"
+
+#: src/components/dashboard/sources/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "Nie możemy otworzyć tego adresu. Sprawdź go i spróbuj ponownie."
+
+#: src/components/dashboard/sources/use-add-document.ts
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "wh-Ju0"
+msgid "Subscribe to teach from your own files and folders too."
+msgstr "Wykup subskrypcję, aby uczyć także na podstawie własnych plików i folderów."
+
+#: src/components/dashboard/sources/use-daily-limit-words.ts
+msgctxt "4w1Oif"
+msgid "That’s all the websites we can read today. Try again tomorrow."
+msgstr "Na dziś to już wszystkie witryny, które możemy odczytać. Spróbuj ponownie jutro."
+
+#. On a company's other website that offers nothing its page doesn't have already.
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "-i7KS2"
+msgid "Nothing new here for your page."
+msgstr "Nie ma tu nic nowego dla twojej strony."
+
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "Na twojej stronie"
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2333,11 +2455,6 @@ msgstr "Gdy właściciel wykupi subskrypcję, zobaczysz imiona i adresy e-mail 
 msgctxt "-tJ7MI"
 msgid "Once an owner subscribes, you can change this."
 msgstr "Gdy właściciel wykupi subskrypcję, możesz to zmienić."
-
-#: src/components/dashboard/subscribe-invite.tsx
-msgctxt "yEO1RQ"
-msgid "Subscribe to teach from your own docs."
-msgstr "Wykup subskrypcję, aby uczyć na podstawie własnych dokumentów."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "2RYSNF"
