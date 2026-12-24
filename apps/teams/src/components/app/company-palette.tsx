@@ -3,28 +3,33 @@
 import { searchCompanyAction } from "@/lib/actions/search-actions";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
 import { PaletteDialog, PaletteGroupRows } from "@zoonk/learn/shell/palette";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { CommandItem, CommandList } from "@zoonk/ui/components/command";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 import { type CurrentCompany, useCompany } from "./company-context";
 import { type PaletteItem, usePaletteGroups } from "./company-palette-groups";
+import { TeamsLink } from "./teams-link";
 
 /** `query` is what it answers, and `found` is null when the search couldn't be reached. */
 type Answer = { found: CompanySearch | null; query: string };
 
 const NO_ANSWER: Answer = { found: null, query: "" };
-const FEWEST_LETTERS = 2;
 
-function Row({ item, onOpen }: { item: PaletteItem; onOpen: () => void }) {
+/** It stays while its page is on the way, which closes the palette when it arrives. */
+function Row({ item, onStay }: { item: PaletteItem; onStay: () => void }) {
   const { detail, href, label } = item;
+  const isHere = usePathname() === href;
 
   return (
-    <CommandItem onClick={onOpen} render={<Link href={href} />} value={item}>
+    <CommandItem
+      onClick={isHere ? onStay : undefined}
+      render={<TeamsLink href={href} />}
+      value={item}
+    >
       {item.icon ? (
         <item.icon aria-hidden="true" />
       ) : (
@@ -51,13 +56,13 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
   const { closePalette, isOpen, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<Answer>({
       emptyResults: NO_ANSWER,
-      minQueryLength: FEWEST_LETTERS,
+      minQueryLength: 1,
       onSearch: search,
     });
 
   const words = query.trim();
   const groups = usePaletteGroups({ company: current, found: results.found, words });
-  const isAnswered = words.length < FEWEST_LETTERS || results.query === words;
+  const isAnswered = words === "" || results.query === words;
   const hasFailed = results.query !== "" && results.found === null;
 
   return (
@@ -80,7 +85,7 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
       <CommandList>
         {groups.map((group) => (
           <PaletteGroupRows items={group.items} key={group.label} label={group.label}>
-            {(item) => <Row item={item} key={item.id} onOpen={closePalette} />}
+            {(item) => <Row item={item} key={item.id} onStay={closePalette} />}
           </PaletteGroupRows>
         ))}
       </CommandList>
