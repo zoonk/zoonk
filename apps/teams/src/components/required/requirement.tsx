@@ -45,7 +45,7 @@ function getNextDay({ missing, today }: Requirement): Date | null {
 function PeopleCovered({ company, required }: Shown) {
   const t = useExtracted();
   const { all, done, id, missing, title, today } = required;
-  const waiting = missing.filter(({ excused, waitsForSheet }) => !excused && !waitsForSheet);
+  const waiting = missing.filter(({ excused, left }) => !excused && left !== "sheet");
 
   return (
     <div className="flex flex-col gap-4">
@@ -111,15 +111,14 @@ function LawPart({ card, company, required }: Shown & { card: LawCard }) {
 }
 
 /** Who has it, and what whoever leads them does next. */
-function PeoplePart({ card, company, required }: Shown & { card: LawCard | null }) {
+function PeoplePart({ company, required }: Shown) {
   const { isGiven, isReady, missing, today } = required;
   // A company's own copy is as long as the company makes it.
   const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-  const hasRoom = !card || !isTaughtHere || card.asks.some(({ by }) => by === "person");
-  const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
+  const others = missing.filter(({ left }) => left !== "sheet");
 
-  const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
-    waitsForSheet && workId ? [{ id, name, workId }] : [],
+  const waiting = missing.flatMap(({ id, left, name, workId }) =>
+    left === "sheet" && workId ? [{ id, name, workId }] : [],
   );
 
   return (
@@ -130,7 +129,7 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
           <GiveIt company={company} required={required} />
         </div>
       )}
-      {isReady && hasRoom && (
+      {required.takesClass && (
         <RecordRow
           href={getRequirementPath(company, required.id, "/taught")}
           isElsewhere={required.taught === "elsewhere"}
@@ -181,7 +180,7 @@ export function RequirementView({
 }) {
   const { askIds, cardId, dates, isReady, keepYears, part } = required;
   const card = cardId ? findLawCard(cardId) : null;
-  const people = <PeoplePart card={card} company={company} required={required} />;
+  const people = <PeoplePart company={company} required={required} />;
 
   if (!card) {
     return people;

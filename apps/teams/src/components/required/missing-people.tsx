@@ -31,6 +31,7 @@ import { CalendarOffIcon, EllipsisIcon, UndoIcon, UserMinusIcon } from "lucide-r
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type Requirement } from "./part-words";
+import { useWhatsLeftWords } from "./whats-left";
 
 type Person = Requirement["missing"][number];
 
@@ -187,8 +188,15 @@ function PersonMenu({ company, person, today }: { company: string; person: Perso
 }
 
 /** What keeps somebody from having it, or nothing for a thing they simply still have to do. */
-function PersonState({ person: { excused, hasStarted }, today }: { person: Person; today: Date }) {
+function PersonState({
+  person: { excused, hasStarted, left },
+  today,
+}: {
+  person: Person;
+  today: Date;
+}) {
   const t = useExtracted();
+  const leftWords = useWhatsLeftWords();
   const words = useDayWords(today);
   const until = excused?.until ? new Date(excused.until) : null;
 
@@ -209,6 +217,10 @@ function PersonState({ person: { excused, hasStarted }, today }: { person: Perso
       .join(". ");
   }
 
+  if (left) {
+    return leftWords[left];
+  }
+
   return (
     hasStarted && t({ description: "Beside somebody who began a training.", message: "Started" })
   );
@@ -225,7 +237,7 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>
-        {(person.excused || person.hasStarted) && (
+        {(person.excused || person.left || person.hasStarted) && (
           <ListRowDescription>
             <PersonState person={person} today={today} />
           </ListRowDescription>

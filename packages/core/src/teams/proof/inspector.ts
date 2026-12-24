@@ -25,7 +25,8 @@ export const readInspectorFile = defineTeamsRead({
   needs: "runs",
   output: inspectorFileSchema,
   reach: "people",
-  run: ({ db, now }, { shown }) => readFile(db, { now, shown }),
+  run: ({ actor, db, now }, { shown }) =>
+    readFile(db, { now, organizationId: actor.organizationId, shown }),
   tool: false,
 });
 
@@ -205,6 +206,6 @@ export async function readInspectorVisit({
 
   const db = companyDb(prisma, { organizationId, personId: makerId, reach: { kind: "everyone" } });
 
-  const file = await readFile(db, { now, shown: shownSchema.parse(shows ?? {}) });
+  const file = await readFile(db, { now, organizationId, shown: shownSchema.parse(shows ?? {}) });
   return { ...inspectorFileSchema.parse(file), endsAt };
 }

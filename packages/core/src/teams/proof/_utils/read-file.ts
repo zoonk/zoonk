@@ -1,11 +1,14 @@
 import "server-only";
+import { type TeamsWhere } from "@zoonk/db/teams-models";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { readCoverage } from "../../required/_utils/coverage";
+import { readWhatsLeft } from "../../required/_utils/read-whats-left";
 import { getCompanyDay, toIsoDay } from "../../required/_utils/today";
+import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
@@ -24,6 +27,8 @@ const missingSchema = z.object({
   excused: z
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
+  /** Null: all of it, or a part that's theirs to say. */
+  left: z.enum(WHATS_LEFT).nullable(),
   name: z.string(),
 });
 
@@ -61,20 +66,16 @@ function toLaw(card: LawCard | null): { name: string; url: string } | null {
   return text ? { name: text.name, url: text.url } : null;
 }
 
-/** Everything a company can show about what its people were taught. Whose records it has is the door's to say. */
-export async function readFile(
-  db: PeopleDb,
-  { now, shown: { from, to, trainingIds } }: { now: Date; shown: Shown },
-): Promise<InspectorFile> {
+/** The trainings asked for, and what was kept of each. */
+async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown }) {
+  const { from, to } = shown;
+
   const [company, { name }, trainings] = await Promise.all([
     db.teamsCompany.findFirstOrThrow(),
     db.organization.read(),
     db.teamsTraining.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where:
-        trainingIds.length > 0
-          ? { id: { in: trainingIds } }
-          : { cardId: { not: null }, state: { not: "retired" } },
+      where: whichTrainings(shown),
     }),
   ]);
 
@@ -101,6 +102,27 @@ export async function readFile(
     },
   });
 
+  return { coverage, name, proofs, texts, today, trainings };
+}
+
+function whichTrainings({ trainingIds }: Shown): TeamsWhere<"TeamsTraining"> {
+  return trainingIds.length > 0
+    ? { id: { in: trainingIds } }
+    : { cardId: { not: null }, state: { not: "retired" } };
+}
+
+/** Everything a company can show about what its people were taught. Whose records it has is the door's to say. */
+export async function readFile(
+  db: PeopleDb,
+  { now, organizationId, shown }: { now: Date; organizationId: string; shown: Shown },
+): Promise<InspectorFile> {
+  const [{ coverage, name, proofs, texts, today, trainings }, left] = await Promise.all([
+    readKept(db, { now, shown }),
+    readWhatsLeft(db, { now, organizationId, trainings: whichTrainings(shown) }),
+  ]);
+
+  const { from, to } = shown;
+
   return {
     company: name,
     from,
@@ -110,8 +132,9 @@ export async function readFile(
       cardId,
       id,
       law: toLaw(cardId ? findLawCard(cardId) : null),
-      missing: coverage(id).missing.map(({ excused, name: missing }) => ({
+      missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+        left: (workId && left.get(workId)) || null,
         name: missing,
       })),
       records: proofs
