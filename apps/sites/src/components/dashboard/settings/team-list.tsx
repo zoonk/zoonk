@@ -53,6 +53,21 @@ function MemberMenu({ member }: { member: Member }) {
   const [removing, setRemoving] = useState(false);
   const memberId = member.id;
 
+  const removal = member.isYou
+    ? {
+        action: t("Leave team"),
+        meaning: t("You lose access to this dashboard right away."),
+        title: t("Leave the team?"),
+      }
+    : {
+        action: t("Remove from team"),
+        meaning: t({
+          description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
+          message: "They lose access to your dashboard right away.",
+        }),
+        title: t("Remove {name} from the team?", { name: member.name }),
+      };
+
   return (
     <>
       <DropdownMenu>
@@ -85,23 +100,20 @@ function MemberMenu({ member }: { member: Member }) {
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setRemoving(true)} variant="destructive">
-            {t("Remove from team")}
+            {removal.action}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog
         busy={pending}
-        confirm={t("Remove from team")}
-        description={t({
-          description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
-          message: "They lose access to your dashboard right away.",
-        })}
+        confirm={removal.action}
+        description={removal.meaning}
         onConfirm={() =>
           run({ input: { memberId }, kind: "removeMember" }, { onDone: () => setRemoving(false) })
         }
         onOpenChange={setRemoving}
         open={removing}
-        title={t("Remove {name} from the team?", { name: member.name })}
+        title={removal.title}
         variant="destructive"
       />
     </>
@@ -159,6 +171,11 @@ function InvitationRows({ invitations }: Pick<Team, "invitations">) {
 export function TeamList({ canChange, invitations, members }: Omit<Team, "status">) {
   const t = useExtracted();
   const roles = useRoleWords();
+  const owners = members.filter((member) => member.role === "owner");
+
+  // A team keeps an owner, so its only one can't leave or take a lower role.
+  const canChangeMember = (member: Member) =>
+    canChange && (member.role !== "owner" || owners.length > 1);
 
   return (
     <>
@@ -177,7 +194,7 @@ export function TeamList({ canChange, invitations, members }: Omit<Team, "status
               )}
             </ListRowContent>
             <ListRowTrailing className="font-sans">{roles[member.role].name}</ListRowTrailing>
-            {canChange && <MemberMenu member={member} />}
+            {canChangeMember(member) && <MemberMenu member={member} />}
           </ListRow>
         ))}
       </ListGroup>

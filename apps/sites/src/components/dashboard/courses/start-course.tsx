@@ -1,6 +1,7 @@
 "use client";
 
 import { TextField } from "@zoonk/editor/changes/text-field";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowButton,
   ListRowContent,
@@ -8,7 +9,6 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { LockIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -41,9 +41,9 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
               message: "Team only",
             })}
           </Toggle>
-          <Button busy={adding} disabled={!isComplete} size="lg" type="submit">
+          <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
             {t("Start writing")}
-          </Button>
+          </EnterButton>
         </div>
       }
       onClose={onClose}
