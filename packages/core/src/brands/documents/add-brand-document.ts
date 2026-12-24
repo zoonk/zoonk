@@ -13,8 +13,10 @@ import {
   SOURCE_UPLOAD_CONTENT_TYPES,
 } from "../../library/sources/source-limits";
 import { keepUploadedBlob } from "../../library/sources/upload-blob";
-import { type BrandRefusal, getBrandActor, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { getSourceEditor, hasSetupRoom, isInSetup } from "../_utils/setup";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { withTeamLocked } from "../team/lock-team";
 import { hasWebsiteSearchLeft } from "../websites/website-searches";
 import { isCompanyFile } from "./_utils/company-file";
 import { toDocumentAddress } from "./_utils/document-address";
@@ -31,6 +33,8 @@ const BLOB_API_VERSION = "13";
 type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 
 type Added = { documentId: string; status: "added" };
+/** It has all we read for a company before its academy is live. */
+type SetupFull = { status: "setupFull" };
 
 export type DocumentUpload = { headers: Record<string, string>; pathname: string; url: string };
 
@@ -45,7 +49,7 @@ export async function createDocumentUpload({
   fileName: string;
   organizationId?: string;
 }): Promise<EditorRefusal | { status: "ready"; upload: DocumentUpload }> {
-  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
     return actor;
@@ -118,21 +122,26 @@ export async function addDocumentFile({
 }: {
   input: unknown;
   organizationId?: string;
-}): Promise<Added | EditorRefusal | { status: "invalid" }> {
+}): Promise<Added | EditorRefusal | SetupFull | { status: "invalid" }> {
   const parsed = documentFileSchema.safeParse(input);
-  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const { organizationId, userId } = actor;
+  const { inSetup, organizationId, userId } = actor;
 
   if (!parsed.success || !isCompanyFile({ organizationId, pathname: parsed.data.pathname })) {
     return { status: "invalid" };
   }
 
   const { documentId: replaced, fileName, pathname, use } = parsed.data;
+
+  // A newer file would be read past what setting up includes.
+  if (inSetup && replaced) {
+    return { status: "setupFull" };
+  }
 
   // An unregistered file expires in a day, and one that never arrived has nothing to keep.
   const { error: missing } = await safeAsync(() => keepUploadedBlob(pathname));
@@ -141,7 +150,11 @@ export async function addDocumentFile({
     return { status: "invalid" };
   }
 
-  const { documentId, passedOver } = await prisma.$transaction(async (tx) => {
+  const added = await withTeamLocked(organizationId, async (tx) => {
+    if (inSetup && !(await hasSetupRoom(organizationId, tx))) {
+      return null;
+    }
+
     const waiting = replaced
       ? await lockWaitingFile(tx, { documentId: replaced, organizationId })
       : null;
@@ -186,6 +199,12 @@ export async function addDocumentFile({
     return { documentId: created.id, passedOver: waiting };
   });
 
+  if (!added) {
+    return { status: "setupFull" };
+  }
+
+  const { documentId, passedOver } = added;
+
   if (documentId && passedOver) {
     const { error } = await safeAsync(() =>
       discardUnreadFile({ documentId, pathname: passedOver }),
@@ -198,6 +217,21 @@ export async function addDocumentFile({
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
   return documentId ? { documentId, status: "added" } : { status: "notFound" };
+}
+
+/** What keeps one more address out. Setting up, a website past the day's searches is still read. */
+async function findLimit({
+  isWebsite,
+  organizationId,
+}: {
+  isWebsite: boolean;
+  organizationId: string;
+}): Promise<"limited" | "setupFull" | null> {
+  if (await isInSetup(organizationId)) {
+    return (await hasSetupRoom(organizationId)) ? null : "setupFull";
+  }
+
+  return isWebsite && !(await hasWebsiteSearchLeft(organizationId)) ? "limited" : null;
 }
 
 /**
@@ -213,6 +247,7 @@ export async function addDocumentAddress({
 }): Promise<
   | Added
   | EditorRefusal
+  | SetupFull
   | { documentId: string; status: "alreadyAdded"; title: string }
   /** `limited`: the company connected or read enough websites today. */
   | { status: "invalid" | "limited" }
@@ -242,9 +277,10 @@ export async function addDocumentAddress({
   }
 
   const isWebsite = address.origin === "site" && parsed.data.use === "product";
+  const limit = await findLimit({ isWebsite, organizationId: actor.organizationId });
 
-  if (isWebsite && !(await hasWebsiteSearchLeft(actor.organizationId))) {
-    return { status: "limited" };
+  if (limit) {
+    return { status: limit };
   }
 
   const published = await publishBrandChanges({

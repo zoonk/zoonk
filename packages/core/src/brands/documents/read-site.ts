@@ -4,7 +4,6 @@ import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
 import { withoutTranslations } from "./_utils/translations";
-import { MAX_DOCUMENT_PAGES } from "./contract";
 import { type ReadingOutcome } from "./document-reading";
 import { listSitePages } from "./list-site-pages";
 
@@ -41,6 +40,7 @@ export async function readSite({
   address,
   known,
   language,
+  maxPages,
   now = Date.now,
   ownDomain = null,
   savePages,
@@ -49,6 +49,7 @@ export async function readSite({
   known: readonly string[];
   /** The company's own: a page's translations are left out. */
   language: string;
+  maxPages: number;
   now?: () => number;
   /** Where the site has to stay, when it's the company's own. */
   ownDomain?: string | null;
@@ -92,7 +93,7 @@ export async function readSite({
 
   enqueue([...urls, ...known.filter((url) => isPageOf({ base, url }))]);
 
-  while (waiting.length > 0 && results.read < MAX_DOCUMENT_PAGES && now() < endsAt) {
+  while (waiting.length > 0 && results.read < maxPages && now() < endsAt) {
     const batch = waiting.slice(0, PAGES_AT_ONCE);
     waiting = waiting.slice(PAGES_AT_ONCE);
     asked.push(...batch);

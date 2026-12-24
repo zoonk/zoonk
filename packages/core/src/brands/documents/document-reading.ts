@@ -4,10 +4,11 @@ import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/e
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
+import { SETUP_LIMITS, isInSetup } from "../_utils/setup";
 import { findBrandSubscription } from "../sites/subscription";
 import { isOwnWebsite } from "../websites/own-websites";
 import { listPaidDocuments } from "./_utils/paid-documents";
-import { isWebsite } from "./contract";
+import { MAX_DOCUMENT_PAGES, isWebsite } from "./contract";
 
 export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
@@ -15,10 +16,13 @@ export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } a
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
-  /** The company pays for its page, so the whole address is read, and again each week. */
-  isPaid: boolean;
   /** An address for customers, which can be a website of the company's own. */
   isWebsite: boolean;
+  /**
+   * How much of it is read: whole for a company that pays, and again each week, a good part while one
+   * sets up its academy, and otherwise nothing past a website's first pages (0).
+   */
+  maxPages: number;
   /** The domain it has to stay on, since it speaks for the company. Null for any other address. */
   ownDomain: string | null;
   organizationId: string;
@@ -32,7 +36,8 @@ export type DocumentToRead = {
 
 /**
  * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
- * Null when the company took the document out, or doesn't pay and it isn't a website.
+ * Null when the company took the document out, or its academy is live without a plan and it isn't a
+ * website.
  */
 export async function startDocumentReading({
   documentId,
@@ -56,7 +61,12 @@ export async function startDocumentReading({
 
   const isSite = document !== null && isWebsite(document);
 
-  if (!document || (!subscription && !isSite)) {
+  const setupPages =
+    document && (await isInSetup(document.organizationId)) ? SETUP_LIMITS.pages : 0;
+
+  const maxPages = subscription ? MAX_DOCUMENT_PAGES : setupPages;
+
+  if (!document || (maxPages === 0 && !isSite)) {
     return null;
   }
 
@@ -67,9 +77,9 @@ export async function startDocumentReading({
     });
 
   return {
-    isPaid: subscription !== null,
     isWebsite: isSite,
     known: document.sources.flatMap(({ source }) => source.url ?? []),
+    maxPages,
     organizationId: document.organizationId,
     origin,
     ownDomain:

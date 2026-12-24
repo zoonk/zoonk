@@ -7,9 +7,10 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
-import { type BrandRefusal, getBrandActor, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
+import { getSourceEditor } from "../_utils/setup";
 import { readFindings } from "../websites/findings";
 import { isOwnWebsite } from "../websites/own-websites";
 import { hasWebsiteSearchLeft } from "../websites/website-searches";
@@ -260,7 +261,7 @@ export async function readDocumentAgain({
   }
 
   if (!stored || !isWebsite(stored)) {
-    const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+    const editor = await getSourceEditor({ organizationId: asked });
 
     if (editor.status !== "ready") {
       return editor;
@@ -306,7 +307,7 @@ export async function skipUnreadPages({
   documentId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { status: "subscriptionNeeded" } | { status: "started" }> {
-  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
     return actor;

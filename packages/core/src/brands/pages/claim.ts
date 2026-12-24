@@ -214,7 +214,7 @@ async function takePage({
 }
 
 async function finishClaim(claim: Parameters<typeof takePage>[0]) {
-  const { context, corrections, proof } = claim;
+  const { context, proof } = claim;
   const { domain, email, row } = context;
   const { organizationId } = row;
   const { slug } = row.organization;

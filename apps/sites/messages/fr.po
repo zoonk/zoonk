@@ -106,6 +106,7 @@ msgstr "Tu pourras l’approuver une fois ses images prêtes."
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/setup/material-list.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Vérifier à nouveau"
@@ -203,6 +204,8 @@ msgstr "Ajouter une offre d’emploi"
 #. Adds a website or a file to a company's sources.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/setup/add-questions.tsx
+#: src/components/setup/material-list.tsx
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "Ajouter"
@@ -463,6 +466,7 @@ msgstr "Sources"
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/sources/document-facts.tsx
 #: src/components/dashboard/sources/document-rows.tsx
+#: src/components/setup/material-list.tsx
 msgctxt "beingRead"
 msgid "Reading"
 msgstr "Lecture en cours"
@@ -1626,6 +1630,7 @@ msgstr "{count, plural, one {# se prépare} other {# se préparent}}"
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/sources/document-rows.tsx
+#: src/components/setup/material-list.tsx
 msgctxt "D0j8O-"
 msgid "Couldn’t be read"
 msgstr "Impossible à lire"
@@ -2218,6 +2223,7 @@ msgid "Replace"
 msgstr "Remplacer"
 
 #: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/source-sheet.tsx
 msgctxt "KGzfLt"
 msgid "Removed"
 msgstr "Supprimé"
@@ -2228,6 +2234,7 @@ msgstr "Supprimé"
 #: src/components/dashboard/sources/document-actions.tsx
 #: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
+#: src/components/setup/source-sheet.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Retirer"
@@ -2473,6 +2480,12 @@ msgctxt "bkiDXi"
 msgid "We can’t open that address. Check it and try again."
 msgstr "Impossible d’ouvrir cette adresse. Vérifie-la et réessaie."
 
+#. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
+#: src/components/dashboard/sources/use-add-document.ts
+msgctxt "GFazdK"
+msgid "That’s plenty for a good start. You can add more once your academy is live."
+msgstr ""
+
 #: src/components/dashboard/sources/use-add-document.ts
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "wh-Ju0"
@@ -2576,6 +2589,7 @@ msgid "From {read} of your {total} tickets, picked evenly."
 msgstr "Parmi tes {total} tickets, {read} ont été sélectionnés de façon équilibrée."
 
 #: src/components/dashboard/ticket-import.tsx
+#: src/components/setup/add-questions.tsx
 msgctxt "tewLvj"
 msgid "That file is over 4 MB. Export one month at a time."
 msgstr "Ce fichier dépasse 4 Mo. Exporte un mois à la fois."
@@ -2841,10 +2855,46 @@ msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "Cette page est à toi"
 
+#. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
+#: src/components/setup/academy-material.tsx
+msgctxt "SA-8ql"
+msgid "Your website is enough. More makes better courses."
+msgstr ""
+
 #. Title over a company's websites, files and guides that we read before writing its courses.
 #: src/components/setup/academy-material.tsx
 msgctxt "tgdVy0"
 msgid "What else should we read?"
+msgstr ""
+
+#. When what a company typed or sent has no question about using what it sells.
+#: src/components/setup/add-questions.tsx
+msgctxt "frGhOh"
+msgid "We didn’t find a question we could answer. Try a few more."
+msgstr ""
+
+#: src/components/setup/add-questions.tsx
+#: src/components/setup/known-so-far.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "Rkd_93"
+msgid "What customers ask you"
+msgstr ""
+
+#: src/components/setup/add-questions.tsx
+msgctxt "0Gpxvn"
+msgid "One question on each line"
+msgstr ""
+
+#. Two example questions, one on each line, in the box where a company types what its customers ask.
+#: src/components/setup/add-questions.tsx
+msgctxt "-edlKX"
+msgid "Can I freeze it?\nHow long does it keep?"
+msgstr ""
+
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
 msgstr ""
 
 #: src/components/setup/edit-company.tsx
@@ -2861,6 +2911,11 @@ msgstr ""
 #: src/components/setup/edit-company.tsx
 msgctxt "frXzeW"
 msgid "What you offer"
+msgstr ""
+
+#: src/components/setup/finish-later.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
 msgstr ""
 
 #: src/components/setup/is-this-you.tsx
@@ -2888,8 +2943,106 @@ msgstr ""
 
 #. Title over the names of a company's products and services.
 #: src/components/setup/is-this-you.tsx
+#: src/components/setup/known-so-far.tsx
 msgctxt "c5ufq6"
 msgid "What you sell"
+msgstr ""
+
+#. [found-just-now] On a product a company sells: we just found it on the website they added.
+#: src/components/setup/known-so-far.tsx
+msgctxt "foundJustNow"
+msgid "New"
+msgstr ""
+
+#. Title of a panel with what we found out about a company from the websites and files it gave us.
+#: src/components/setup/known-so-far.tsx
+msgctxt "u5u90K"
+msgid "What we know so far"
+msgstr ""
+
+#. Title over the guides and files that say how to use what a company sells. Empty until it gives us one.
+#: src/components/setup/known-so-far.tsx
+msgctxt "FYOOGO"
+msgid "How to use it"
+msgstr ""
+
+#: src/components/setup/known-so-far.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "uCgk-A"
+msgid "Help center or guides"
+msgstr ""
+
+#. Title over the questions a company's customers ask most. Empty until it gives us some.
+#: src/components/setup/known-so-far.tsx
+msgctxt "JNCOEe"
+msgid "What customers ask"
+msgstr ""
+
+#: src/components/setup/material-list.tsx
+msgctxt "gH15me"
+msgid "We couldn’t read it"
+msgstr ""
+
+#. Under a company's website: how many of its products and services we found on it.
+#: src/components/setup/material-list.tsx
+msgctxt "VHwf8i"
+msgid "{count, number} things you sell"
+msgstr ""
+
+#. Under a website a company added: the one or two products we found on it, such as “Found Halden Bikes”.
+#: src/components/setup/material-list.tsx
+msgctxt "rE3aWi"
+msgid "Found {products}"
+msgstr ""
+
+#: src/components/setup/material-list.tsx
+msgctxt "0rwXw7"
+msgid "Web address"
+msgstr ""
+
+#: src/components/setup/material-list.tsx
+msgctxt "MGuWjp"
+msgid "Another website"
+msgstr ""
+
+#: src/components/setup/material-list.tsx
+msgctxt "m4vqJl"
+msgid "Files"
+msgstr ""
+
+#. Under “What customers ask you”: how many different questions we have.
+#: src/components/setup/material-list.tsx
+msgctxt "UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr ""
+
+#. Says why to add the questions customers ask: the courses answer them.
+#: src/components/setup/material-list.tsx
+msgctxt "ub2LfE"
+msgid "We answer the most common ones first"
+msgstr ""
+
+#. Says why to add a help center or guides: what courses get from them.
+#: src/components/setup/material-list.tsx
+msgctxt "zf6mCj"
+msgid "Shows people how to use what you sell"
+msgstr ""
+
+#. Says why to add another website: we find the products sold there too.
+#: src/components/setup/material-list.tsx
+msgctxt "bDK7dM"
+msgid "Adds what you sell there"
+msgstr ""
+
+#. Examples of files a company can give us to write its courses from.
+#: src/components/setup/material-list.tsx
+msgctxt "-Mxum_"
+msgid "Manuals, slides, brochures"
+msgstr ""
+
+#: src/components/setup/material-list.tsx
+msgctxt "C2CIgC"
+msgid "Sending"
 msgstr ""
 
 #. Title while we read the website of a company that just typed its address, before we show who we think it is.
@@ -2901,6 +3054,12 @@ msgstr ""
 #: src/components/setup/setup-screen.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
+msgstr ""
+
+#. Over the ways to show that a website a company just added is its own. Until then we read its pages for the courses but don't add the products sold there.
+#: src/components/setup/source-sheet.tsx
+msgctxt "FdXTBo"
+msgid "Is it yours? Show it, and we’ll add what you sell there."
 msgstr ""
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.

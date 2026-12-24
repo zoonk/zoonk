@@ -11,6 +11,7 @@ import {
   DASHBOARD_CLIENT,
   getBrandActor,
 } from "../_utils/brand-actor";
+import { isInSetup } from "../_utils/setup";
 import { isCompanyFull } from "../billing/full-bills";
 import { findBrandSubscription } from "../sites/subscription";
 import { holdsRole } from "../team/roles";
@@ -56,7 +57,8 @@ async function getPublisher(organizationId?: string) {
 
 /** Whether these changes take a plan the company doesn't have. */
 async function lacksPlan({ organizationId }: BrandActor, changes: readonly StoredChange[]) {
-  return needsPlan(changes) && !(await findBrandSubscription({ organizationId }));
+  const inSetup = await isInSetup(organizationId);
+  return needsPlan(changes, { inSetup }) && !(await findBrandSubscription({ organizationId }));
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */

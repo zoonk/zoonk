@@ -96,4 +96,36 @@ describe("Ticket imports", () => {
       prisma.brandProblem.findUnique({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 0 });
   });
+
+  it("adds the questions someone types to what's counted, before their academy is live", async () => {
+    const { owner, organization, problem } = await brandSiteFixture({ site: { state: "found" } });
+    await signInAs(owner);
+    const organizationId = organization.id;
+    await prisma.brandProblem.update({ data: { ticketCount: 4 }, where: { id: problem.id } });
+
+    group
+      .mockReset()
+      .mockResolvedValue({
+        data: { groups: [{ existing: 0, tickets: [0, 1], title: problem.title }] },
+        provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" },
+      });
+
+    const ask = (questions: string) => importBrandTickets({ organizationId, questions });
+
+    await expect(ask(" \n--\n")).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(
+      ask("Can I freeze it, and how?\n\nWill it keep? Ask ana@halden.example"),
+    ).resolves.toMatchObject({ read: 2, status: "imported", total: 2 });
+
+    expect(group).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ tickets: ["Can I freeze it, and how?", "Will it keep? Ask"] }),
+    );
+
+    await expect(ask("Which one is gluten free?")).resolves.toMatchObject({ status: "imported" });
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 7 });
+  });
 });

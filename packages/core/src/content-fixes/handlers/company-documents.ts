@@ -2,6 +2,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
+import { hasSetupRoom, isInSetup } from "../../brands/_utils/setup";
 import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
 import { findSameAddress } from "../../brands/documents/_utils/same-address";
 import { listOwnWebsites } from "../../brands/websites/own-websites";
@@ -155,6 +156,10 @@ export const documentCreate = createHandler({
 
     // Asked again as it's added, so two at once never both find the address free.
     await lockBrandProducts(db, organizationId);
+
+    if ((await isInSetup(organizationId, db)) && !(await hasSetupRoom(organizationId, db))) {
+      return { problem: "Publish your page or subscribe to add more sources." };
+    }
 
     const same = await findSameAddress(
       { audience: fields.audience, organizationId, url: address.url },

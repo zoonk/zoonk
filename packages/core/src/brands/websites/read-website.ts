@@ -145,7 +145,13 @@ export async function findWebsiteProducts({
 }): Promise<FoundProduct[]> {
   const document = await prisma.brandDocument.findFirst({
     include: {
-      organization: { select: { brandPages: { select: { language: true } }, domain: true } },
+      organization: {
+        select: {
+          brandPages: { select: { language: true } },
+          brandSite: { select: { languages: true } },
+          domain: true,
+        },
+      },
     },
     where: { archivedAt: null, id: documentId, runId },
   });
@@ -155,7 +161,9 @@ export async function findWebsiteProducts({
   }
 
   const { organization, organizationId } = document;
-  const languages = organization.brandPages.map((page) => page.language);
+  const written = organization.brandPages.map((page) => page.language);
+  // Before its academy is written, the ones it will be written in.
+  const languages = written.length > 0 ? written : (organization.brandSite?.languages ?? []);
   const [main = "en"] = languages;
 
   const [pages, products, everyName] = await Promise.all([

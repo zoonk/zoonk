@@ -1,26 +1,28 @@
+import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { DescribePage } from "@/components/describe-page";
 import { AcademyMaterial } from "@/components/setup/academy-material";
 import { SetupScreen } from "@/components/setup/setup-screen";
 import { WebsiteArriving } from "@/components/setup/website-arriving";
 import { getPageProgress } from "@/lib/page-progress";
-import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { type LiveSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 /** Where a team is with its academy, worked out from what's there, so it's the same on any device. */
-async function Step({ site }: { site: LiveSite }) {
+async function Step({ company, site }: Pick<BrandDashboard, "company"> & { site: LiveSite }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const website = site.website ?? site.name;
 
   switch (site.state) {
     case "found":
     case "draft":
-      return <AcademyMaterial site={site} />;
+      return <AcademyMaterial company={company} />;
     // A claimed page needs no more proof.
     case "needsProof":
     case "reading":
@@ -70,10 +72,17 @@ async function Setup() {
     notFound();
   }
 
-  return dashboard.status === "ready" ? (
-    <Step site={site} />
-  ) : (
-    <DashboardGate company={null} loggedOut={dashboard.status === "unauthorized"} />
+  if (dashboard.status !== "ready") {
+    return <DashboardGate company={null} loggedOut={dashboard.status === "unauthorized"} />;
+  }
+
+  const { company, person, subscribed } = dashboard;
+  const companiesUrl = new URL("/companies", MAIN_URL).toString();
+
+  return (
+    <DashboardProvider dashboard={{ companiesUrl, company, person, subscribed }}>
+      <Step company={company} site={site} />
+    </DashboardProvider>
   );
 }
 

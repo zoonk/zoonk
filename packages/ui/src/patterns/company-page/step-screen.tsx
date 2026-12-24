@@ -15,6 +15,7 @@ export function StepScreen({
   middle,
   note,
   title,
+  wide = false,
   ...props
 }: Omit<React.ComponentProps<"main">, "title"> & {
   actions?: React.ReactNode;
@@ -28,6 +29,8 @@ export function StepScreen({
   middle?: React.ReactNode;
   note?: React.ReactNode;
   title: React.ReactNode;
+  /** Room for something beside the step on a computer. */
+  wide?: boolean;
 }) {
   return (
     <div
@@ -38,7 +41,10 @@ export function StepScreen({
       </header>
 
       <main
-        className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 pt-4 pb-10 lg:pt-14"
+        className={cn(
+          "mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 pt-4 pb-10 lg:pt-14",
+          wide && "lg:max-w-5xl",
+        )}
         {...props}
       >
         <div className="flex flex-col gap-3">

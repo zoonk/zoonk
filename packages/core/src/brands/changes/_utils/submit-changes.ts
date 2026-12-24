@@ -147,18 +147,28 @@ const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
   "takeFindings",
 ]);
 
-/** Connecting the company's websites, and what they bring to its page, comes before any plan. */
-function isFree(change: StoredChange): boolean {
+/**
+ * Connecting the company's websites, and what they bring to its page, comes before any plan. While it
+ * sets up its academy, so does everything else it wants read.
+ */
+function isFree(change: StoredChange, inSetup: boolean): boolean {
   if (change.model !== "BrandDocument") {
     return false;
   }
 
-  return change.op === "create" ? isWebsite(change.row) : FREE_WEBSITE_CHANGES.has(change.op);
+  if (change.op === "create") {
+    return inSetup || isWebsite(change.row);
+  }
+
+  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
 }
 
 /** One change that takes a plan, and all it was sent with does. */
-export function needsPlan(changes: readonly StoredChange[]): boolean {
-  return changes.some((change) => !isFree(change));
+export function needsPlan(
+  changes: readonly StoredChange[],
+  { inSetup }: { inSetup: boolean },
+): boolean {
+  return changes.some((change) => !isFree(change, inSetup));
 }
 
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {

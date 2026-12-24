@@ -148,9 +148,9 @@ async function read(reading: Reading): Promise<ReadingOutcome> {
   }
 
   const started =
-    document.isWebsite && (isAsked || !document.isPaid) ? await startWebsite(reading) : null;
+    document.isWebsite && (isAsked || document.maxPages === 0) ? await startWebsite(reading) : null;
 
-  return document.isPaid
+  return document.maxPages > 0
     ? readDocumentAddressStep({ document, documentId, runId })
     : (started ?? NOT_FOUND);
 }
