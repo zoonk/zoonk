@@ -61,6 +61,8 @@
 - “You've reached today's study time”: “Bugünkü çalışma süreni doldurdun”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus’ı koru”
 - “Zoonk for Brands” (our service for companies): “Şirketler için Zoonk”; beside the logo, “for brands”: “şirketler için”
+- “Zoonk for Teams” (employee training for companies): “Ekipler için Zoonk”; beside the logo, “for teams”: “ekipler için”
+- “give” (a course or a practice, to people at work): “atamak”, never “kurs vermek”, which is teaching one
 - “claim” (a company's page, by proving the website is theirs): “sahiplenmek”; “take down” (a page): “kaldırmak”
 - “owner” / “admin” (of a company's page): “sahip” / “yönetici”
 - On a company's bill, “finished lesson”: “tamamlanan ders”; “AI usage”: “yapay zekâ kullanımı”; “billing month”: “fatura dönemi”

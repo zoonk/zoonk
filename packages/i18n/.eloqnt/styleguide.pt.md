@@ -59,6 +59,8 @@
 - Daily-limit titles: “No more {things} today”: “Sem mais {coisas} por hoje”; “You've used your {things}”: “Você atingiu o limite de {coisas}”
 - “Keep Plus” (turns a stopped renewal back on): “Manter o Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
+- “Zoonk for Teams” (employee training for companies): “Zoonk para equipes”; beside the logo, “for teams”: “para equipes”
+- “give” (a course or a practice, to people at work): “enviar” or “passar”, never “dar um curso”, which is teaching one
 - “claim” (a company's page, by proving the website is theirs): “assumir”, not “reivindicar”; “take down” (a page): “retirar do ar”
 - “owner” / “admin” (of a company's page): “proprietário” / “administrador”
 - “Academy” (what a company's website becomes): “escola”, never “academia”, which is a gym

@@ -65,6 +65,7 @@
 - “Keep Plus” (turns a stopped renewal back on): “Plusを継続する”
 - “company” (one with a page on Zoonk): “企業”, never “会社” or “当社”, which is Zoonk; “learn with a company”: “企業のページで学ぶ”, not “企業で学ぶ”, which reads as learning at the workplace
 - “Zoonk for Brands” (our service for companies): “法人向けZoonk”; beside the logo, “for brands”: “法人向け”
+- “Zoonk for Teams” (employee training for companies): “チーム向けZoonk”; beside the logo, “for teams”: “チーム向け”
 - “claim” (a company's page, by proving the website is theirs): “ページのオーナーとして登録する”; “take down” (a page): “取り下げる”
 - “owner” / “admin” (of a company's page): “オーナー” / “管理者”
 - On a company's bill, “finished lesson”: “完了したレッスン”; “AI usage”: “AIの利用”; “billing month”: “請求期間”, not “請求月”, which reads as the month the bill is sent

@@ -62,6 +62,7 @@
 - “Keep Plus” (turns a stopped renewal back on): “Zachowaj Plus”
 - “page” (a company's page on Zoonk): “strona”; the company's own “website”: “witryna”
 - “Zoonk for Brands” (our service for companies): “Zoonk dla firm”; beside the logo, “for brands”: “dla firm”
+- “Zoonk for Teams” (employee training for companies): “Zoonk dla zespołów”; beside the logo, “for teams”: “dla zespołów”
 - “claim” (a company's page, by proving the website is theirs): “przejąć”; “take down” (a page): “usunąć”
 - “owner” / “admin” (of a company's page): “właściciel” / “administrator”
 - On a company's bill, “finished lesson”: “ukończona lekcja”; “AI usage”: “użycie AI”; “billing month”: “miesiąc rozliczeniowy”

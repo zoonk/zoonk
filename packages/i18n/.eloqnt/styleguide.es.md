@@ -51,6 +51,7 @@
 - Daily-limit titles: “No more {things} today”: “No te quedan {cosas} hoy”; “You've used your {things}”: “Alcanzaste tu límite de {cosas}”
 - “Keep Plus” (turns a stopped renewal back on): “Conservar Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
+- “Zoonk for Teams” (employee training for companies): “Zoonk para equipos”; beside the logo, “for teams”: “para equipos”
 - “claim” (a company's page, by proving the website is theirs): “reclamar”; “take down” (a page): “retirar”
 - “owner” / “admin” (of a company's page): “propietario” / “administrador”
 - “passkey”: “llave de acceso”, never “clave de acceso”, which is a password
