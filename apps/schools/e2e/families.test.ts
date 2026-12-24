@@ -154,7 +154,7 @@ test("a mother is told her child's year is there, and reads how it ended only on
   page,
 }) => {
   const { email } = await signInNewPerson({ baseURL, context, name: "Maya Moss" });
-  const { childId, key, schoolId } = await makeFamily({ email, place: "ZZ" });
+  const { childId, key, schoolId } = await makeFamily({ email, place: "US-TX" });
   const enrollmentId = seededEnrollmentId(key, AVA);
   const classId = seededClassId(key, "6A");
   const classSubjectId = seededSubjectId(key, { name: "6A", subject: "math" });
@@ -226,5 +226,5 @@ test("a mother is told her child's year is there, and reads how it ended only on
   await expect(page.getByRole("heading", { name: "How Ava is doing" })).toBeVisible();
   await expect(result).toBeVisible();
   // Two marks of one subject, each under what it's of.
-  await expect(page.getByRole("heading", { name: "Term 3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Semester 2" })).toBeVisible();
 });
