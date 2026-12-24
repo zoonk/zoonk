@@ -7,8 +7,11 @@ export type TaskAnswer<Data> = SchoolAnswer<Data> | { status: "tooMany" };
 
 export type SentFile = Upload & { type: string };
 
-/** What comes beside the input: the files, and the device's own key for a change it may send twice. */
-export type TaskSent = { files: readonly SentFile[]; key?: string };
+/**
+ * What comes beside the input: the files, the device's own key for a change it may send twice, and the message's link
+ * when that's who is asking.
+ */
+export type TaskSent = { files: readonly SentFile[]; key?: string; link?: string };
 
 /** Statuses every operation can answer. Anything else a function says is a reason of its own. */
 const SHARED = ["held", "notFound", "secondStepNeeded", "signedOut", "tooMany"] as const;

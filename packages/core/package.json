@@ -1243,6 +1243,7 @@
     "./schools/people/list-people": "./src/schools/people/list-people.ts",
     "./schools/people/see-person": "./src/schools/people/see-person.ts",
     "./schools/phone/define-school-task": "./src/schools/phone/define-school-task.ts",
+    "./schools/phone/run-phone-link": "./src/schools/phone/run-phone-link.ts",
     "./schools/phone/run-phone-operation": "./src/schools/phone/run-phone-operation.ts",
     "./schools/phone/school-tasks": "./src/schools/phone/school-tasks.ts",
     "./schools/places/find-place": "./src/schools/places/find-place.ts",

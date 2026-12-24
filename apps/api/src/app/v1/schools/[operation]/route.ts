@@ -3,11 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toAppAnswer } from "@/lib/schools/app-answers";
 import { readSent } from "@/lib/schools/read-sent";
 import { toSchoolResponse } from "@/lib/schools/school-responses";
-import {
-  opensByMessageLink,
-  runByMessageLink,
-} from "@zoonk/core/schools/messages/run-by-message-link";
-import { type TaskAnswer } from "@zoonk/core/schools/phone/define-school-task";
+import { type TaskAnswer, type TaskSent } from "@zoonk/core/schools/phone/define-school-task";
+import { opensByPhoneLink, runPhoneLink } from "@zoonk/core/schools/phone/run-phone-link";
 import {
   findPhoneOperation,
   needsKey,
@@ -21,14 +18,9 @@ import { z } from "zod";
 async function answerLink({
   sent,
   ...asked
-}: {
-  key?: string;
-  link: string;
-  name: string;
-  sent: unknown;
-}): Promise<TaskAnswer<unknown>> {
+}: TaskSent & { link: string; name: string; sent: unknown }): Promise<TaskAnswer<unknown>> {
   const input = z.record(z.string(), z.unknown()).safeParse(sent);
-  const answer = await runByMessageLink({ ...asked, sent: input.data ?? {} });
+  const answer = await runPhoneLink({ ...asked, sent: input.data ?? {} });
   return answer.status === "linkEnded" ? { reason: answer.status, status: "refused" } : answer;
 }
 
@@ -56,7 +48,7 @@ async function runOperation(
   const link = request.headers.get(MESSAGE_LINK_HEADER);
 
   // Whoever holds a message's link has that message and nothing more, whatever session they sent beside it.
-  if (link !== null && !opensByMessageLink(name)) {
+  if (link !== null && !opensByPhoneLink(name)) {
     return errors.notFound();
   }
 
@@ -71,7 +63,7 @@ async function runOperation(
   const answer =
     link === null
       ? await runPhoneOperation({ files, key, operation, sent: input })
-      : await answerLink({ key, link, name, sent: input });
+      : await answerLink({ files, key, link, name, sent: input });
 
   return toSchoolResponse({
     answer:
