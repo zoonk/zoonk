@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
-import com.zoonk.android.data.WithPageReads
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
@@ -29,8 +28,8 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.WhoAmIOutput
-import com.zoonk.schools.data.PersonHere
 import com.zoonk.schools.data.TodayStore
+import com.zoonk.schools.ui.LocalPeopleHere
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
@@ -38,23 +37,19 @@ private val PAGE_WIDTH = 720.dp
 
 /** Whoever is signed in opens on their own day, and only theirs is asked for. */
 @Composable
-fun TodayScreen(
-    person: PersonHere,
-    store: TodayStore,
-) {
-    WithPageReads {
-        TabRootScaffold { padding ->
-            val modifier = Modifier.padding(padding)
-            when (person.kind) {
-                WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
+fun TodayScreen(store: TodayStore) {
+    val who = LocalPeopleHere.current.current?.who ?: return
+    TabRootScaffold { padding ->
+        val modifier = Modifier.padding(padding)
+        when (who.kind) {
+            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
 
-                WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, person.who.schools, isOnly = true) }
+            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
 
-                WhoAmIOutput.Kind.ADULT -> AdultDay(person.who, store, modifier)
+            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, modifier)
 
-                // A kind of person newer than this build has no day here to show.
-                WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
-            }
+            // A kind of person newer than this build has no day here to show.
+            WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
         }
     }
 }

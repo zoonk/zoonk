@@ -10,6 +10,7 @@ import {
 import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
+import { questionFillsPage } from "../../_utils/fills-page";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
@@ -219,7 +220,7 @@ export function PlacementQuestionScreen({
         // A question's title sits as far over its options as in a session and the wait's quiz.
         className="gap-5"
       >
-        <QuestionPages support={hasReading && support}>
+        <QuestionPages fillsPage={questionFillsPage(question)} support={hasReading && support}>
           {!hasReading && support}
           <QuestionInputs
             key={sent ? "submitted" : "open"}

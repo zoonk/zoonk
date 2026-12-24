@@ -3,14 +3,14 @@ import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { languageStep, teachingStep } from "../preview/preview-steps";
+import { languageStep, numberedCheckStep, teachingStep } from "../preview/preview-steps";
 
 describe("lesson pages on a touch screen", () => {
-  it("keeps the question opposite its answers and the action bar in landscape", async () => {
+  it("keeps a picture opposite its answers and the action bar in landscape", async () => {
     await atViewport({ height: 820, width: 1180 }, async () => {
-      renderLessonPlayer({ lesson: buildLesson([languageStep("translation")]) });
+      renderLessonPlayer({ lesson: buildLesson([numberedCheckStep()]) });
 
-      const question = page.getByRole("heading", { name: "aluguel" });
+      const picture = page.getByRole("img").first();
       const option = page.getByRole("radio").first();
 
       await expect.element(option).toBeVisible();
@@ -18,7 +18,7 @@ describe("lesson pages on a touch screen", () => {
       const main = page.getByRole("main").element();
       const middle = main.getBoundingClientRect().left + main.clientWidth / 2;
 
-      expect(question.element().getBoundingClientRect().right).toBeLessThanOrEqual(middle);
+      expect(picture.element().getBoundingClientRect().right).toBeLessThanOrEqual(middle);
       expect(option.element().getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
 
       const bar = page
@@ -30,19 +30,20 @@ describe("lesson pages on a touch screen", () => {
     });
   });
 
-  it("keeps the action bar on the trailing page of a screen with nothing to split", async () => {
+  it("keeps a question that is only a title right over its answers on a tablet", async () => {
     await atViewport({ height: 820, width: 1180 }, async () => {
-      renderLessonPlayer({ lesson: buildLesson([teachingStep("summary")]) });
+      renderLessonPlayer({ lesson: buildLesson([languageStep("translation")]) });
 
-      const action = page.getByRole("button", { name: /^Continue/u });
+      const question = page.getByRole("heading", { name: "aluguel" });
+      const option = page.getByRole("radio").first();
 
-      await expect.element(action).toBeVisible();
+      await expect.element(option).toBeVisible();
 
-      const main = page.getByRole("main").element();
-      const middle = main.getBoundingClientRect().left + main.clientWidth / 2;
-      const bar = action.element().closest('[data-slot="bottom-bar"]');
+      const title = question.element().getBoundingClientRect();
+      const answer = option.element().getBoundingClientRect();
 
-      expect(bar?.getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
+      expect(answer.top).toBeGreaterThanOrEqual(title.bottom);
+      expect(answer.left).toBeLessThanOrEqual(title.left);
     });
   });
 

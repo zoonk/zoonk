@@ -7295,13 +7295,13 @@ msgstr "{level} 레벨"
 #: src/lib/certificates/certificate-view.ts
 msgctxt "_DA7Wy"
 msgid "Awarded for finishing every lesson of this course on Zoonk."
-msgstr ""
+msgstr "Zoonk에서 이 코스의 모든 레슨을 완료하면 수여됩니다."
 
 #. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
 msgctxt "Aw8XN7"
 msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
-msgstr ""
+msgstr "Zoonk에서 이 코스의 모든 레슨을 완료하면 수여됩니다. 학습 시간은 레슨에서 보낸 시간을 기준으로 합니다."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts

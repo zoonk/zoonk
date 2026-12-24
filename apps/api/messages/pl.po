@@ -181,17 +181,17 @@ msgstr "Kontynuując, akceptujesz nasz <terms>Regulamin</terms> i naszą <priva
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "Inne sposoby logowania"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "Uczę się w szkole"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "Mam zaproszenie"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Kontynuuj z Apple"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Kontynuuj przez Microsoft"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"

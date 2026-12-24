@@ -1,5 +1,6 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { LibraryRowsSkeleton } from "@/components/library/library-home";
+import { ListCredits } from "@/components/library/official-text";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { PlansToRead } from "@/components/plan/plans-to-read";
 import { canKeepClasses } from "@/lib/can-open";
@@ -43,6 +44,7 @@ async function Plans({ readsFor }: { readsFor: string | null }) {
           <DiaryRows past={past.slice(0, MOST_PAST)} showsClass today={today} />
         </PageSection>
       )}
+      <ListCredits items={suggested.map(({ item }) => item)} />
     </div>
   );
 }

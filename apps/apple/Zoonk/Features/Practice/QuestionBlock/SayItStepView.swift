@@ -150,7 +150,7 @@ struct SayItStepView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      segments: segments, index: index, note: recordInBar.note, band: band,
+      reading: step.reading, segments: segments, index: index, note: recordInBar.note, band: band,
       fillsHeight: step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
       content(.screen)

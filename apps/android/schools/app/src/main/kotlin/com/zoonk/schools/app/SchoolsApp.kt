@@ -1,6 +1,5 @@
 package com.zoonk.schools.app
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -31,7 +30,8 @@ import com.zoonk.schools.enter.EnterScreen
 import com.zoonk.schools.enter.EnterViewModel
 import com.zoonk.schools.enter.SchoolLink
 import com.zoonk.schools.enter.SecondStepSheet
-import com.zoonk.schools.today.TodayScreen
+import com.zoonk.schools.navigation.rememberSchoolNavigator
+import com.zoonk.schools.ui.LocalPeopleHere
 
 /**
  * The app for whoever is signed in, or the way in. A person's screens are keyed by their session, so when a phone changes hands
@@ -116,8 +116,10 @@ private fun PersonApp(
             )
         }
     OnlyFor(signedIn.person.session.localId) {
-        CompositionLocalProvider(LocalTabRootBar provides bar) {
-            Box(Modifier.fillMaxSize()) { TodayScreen(signedIn.person, app.today) }
+        val navigator = rememberSchoolNavigator()
+        val entries = remember(app, navigator) { schoolEntries(app, navigator) }
+        CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
+            SchoolShell(navigator, placesOf(signedIn.here), entries)
         }
     }
     if (asksSecondStep) OnlyFor("second-step") { SecondStepSheet(app.waysIn, app.secondStep, signedIn.person.session) }

@@ -112,8 +112,8 @@ export const ownAShareLesson: SeedLesson = {
               "Ela foi reinvestida na empresa da qual você é sócio",
             ),
             t(
-              "Right. Profit that isn't paid out stays in the company, and you own a slice of the company.",
-              "Isso. O lucro que não é distribuído fica na empresa, e você é dono de uma fatia da empresa.",
+              "Profit that isn't paid out stays in the company, and you own a slice of the company.",
+              "O lucro que não é distribuído fica na empresa, e você é dono de uma fatia da empresa.",
             ),
             true,
           ),
@@ -267,8 +267,8 @@ export const ownAShareLesson: SeedLesson = {
               "Eles são os últimos da fila e muitas vezes não recebem nada",
             ),
             t(
-              "Right. Owners share the upside and the downside, and in a bankruptcy they're paid only if something is left.",
-              "Isso. Os donos dividem o lado bom e o ruim, e numa falência só recebem se sobrar alguma coisa.",
+              "Owners share the upside and the downside, and in a bankruptcy they're paid only if something is left.",
+              "Os donos dividem o lado bom e o ruim, e numa falência só recebem se sobrar alguma coisa.",
             ),
             true,
           ),

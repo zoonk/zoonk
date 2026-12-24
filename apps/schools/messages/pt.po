@@ -2029,6 +2029,7 @@ msgstr "A câmera parou"
 #: src/components/second-step/second-step-sheet.tsx
 #: src/components/student-app/student-day.tsx
 #: src/components/student-app/subject-units.tsx
+#: src/components/work/add-work-file.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
@@ -4144,6 +4145,7 @@ msgstr "As mensagens não chegam por aqui"
 #: src/components/grading/number-fields.tsx
 #: src/components/settings/helper-settings.tsx
 #: src/components/settings/note-settings.tsx
+#: src/components/work/add-work-file.tsx
 #: src/components/work/work-files.tsx
 #: src/components/year/day-list.tsx
 msgctxt "T0e6Lh"

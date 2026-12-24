@@ -62,7 +62,6 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.scaffold.passageFitsBeside
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 
 internal data class SetupLayout(
@@ -139,7 +138,7 @@ private fun SetupColumnFrame(
         val noteRoom = rememberBarNoteRoom()
         val bar = barSlot.value
         val spread = fold?.takeIf { aside == null }
-        val beside = spread == null && aside == null && bar?.hasPassage == true && passageFitsBeside()
+        val beside = spread == null && aside == null && bar?.readsBeside == true
         val single = spread == null && !beside
         if (single) TrackBarEdge(scroll)
 
@@ -202,7 +201,7 @@ private fun SetupColumnFrame(
             val failure = LocalSetupLayout.current?.failure
             when {
                 bar != null && bar.visible && bar.actions != null -> {
-                    SpreadScreen(spreads = beside, hasPassage = beside) { SetupActionBar(bar, noteRoom, failure) }
+                    SpreadScreen(spreads = beside, hasPassage = beside, fillsPage = beside) { SetupActionBar(bar, noteRoom, failure) }
                 }
 
                 failure != null || LocalBarBandSlot.current?.hasBand == true -> {
@@ -240,14 +239,14 @@ internal data class PageBar(
     val actions: State<@Composable () -> Unit>? = null,
     val visible: Boolean = true,
     val note: State<(@Composable () -> Unit)?>? = null,
-    val hasPassage: Boolean = false,
+    val readsBeside: Boolean = false,
 )
 
 /** The page's actions, pinned in its bottom bar; [note] sits over the bar, where it moves nothing. */
 @Composable
 internal fun PageActions(
     visible: Boolean = true,
-    hasPassage: Boolean = false,
+    readsBeside: Boolean = false,
     note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -259,7 +258,7 @@ internal fun PageActions(
     }
     val actions = rememberUpdatedState(content)
     val shownNote = rememberUpdatedState(note)
-    val bar = PageBar(actions, visible, shownNote, hasPassage)
+    val bar = PageBar(actions, visible, shownNote, readsBeside)
     SideEffect { slot.value = bar }
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
@@ -306,7 +305,7 @@ private fun SetupActionBar(
 @Composable
 internal fun ColumnScope.QuestionPages(
     questionId: String,
-    hasPassage: Boolean,
+    readsBeside: Boolean,
     read: @Composable ColumnScope.() -> Unit,
     answer: @Composable ColumnScope.() -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
@@ -356,7 +355,7 @@ internal fun ColumnScope.QuestionPages(
                     if (trailing == null) read()
                     answer()
                 }
-                PageActions(hasPassage = hasPassage) { Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions) }
+                PageActions(readsBeside = readsBeside) { Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions) }
             }
 
             if (leading != null) {

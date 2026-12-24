@@ -78,6 +78,7 @@ const GRANTS = `
 
   SET LOCAL ROLE zoonk_schools_owner;
   GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
+  GRANT EXECUTE ON FUNCTION find_schools_with_address(TEXT) TO ${APP_ROLE};
   RESET ROLE;
 
   DO $$ BEGIN

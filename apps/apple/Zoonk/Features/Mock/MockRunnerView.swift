@@ -114,7 +114,7 @@ struct MockRunnerView: View {
 
     return QuestionSpread(
       readableWidth: 720, spacing: 16, isSpread: spreads, atHingeOnly: !spreads,
-      hasPassage: splitsPassage, note: run.barNote, usesPracticeBar: true
+      reading: SpreadReading(hasPassage: splitsPassage), note: run.barNote, usesPracticeBar: true
     ) {
       progress
     } stimulus: {

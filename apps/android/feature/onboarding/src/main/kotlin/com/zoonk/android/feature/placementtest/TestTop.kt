@@ -17,7 +17,7 @@ import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.scaffold.passageFitsBeside
+import com.zoonk.android.ui.scaffold.readingBeside
 
 /**
  * A test open on screen, which is a task: its wait and its result keep ✕ alone, and a question ([asking]) names what it
@@ -40,6 +40,7 @@ internal data class Asking(
     val groups: List<Int> = emptyList(),
     val stop: TestStop? = null,
     val hasPassage: Boolean = false,
+    val fillsPage: Boolean = false,
 )
 
 /** A test's question on screen, counting the one shown: a ceiling it can end before, never under what's answered. */
@@ -51,6 +52,7 @@ internal fun asking(
     groups: List<Int> = emptyList(),
     stop: TestStop? = null,
     hasPassage: Boolean = false,
+    fillsPage: Boolean = false,
 ) = Sitting(
     Asking(
         title = title,
@@ -60,6 +62,7 @@ internal fun asking(
         groups = groups,
         stop = stop,
         hasPassage = hasPassage,
+        fillsPage = fillsPage,
     ),
 )
 
@@ -86,7 +89,7 @@ internal fun TestSegments(sitting: Sitting?) {
             }
         }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        val column = if (asking.hasPassage && passageFitsBeside()) Modifier else Modifier.widthIn(max = SETUP_COLUMN_WIDTH)
+        val column = if (readingBeside(asking.hasPassage, asking.fillsPage)) Modifier else Modifier.widthIn(max = SETUP_COLUMN_WIDTH)
         TaskSegments(
             segments = segments,
             modifier = column.padding(horizontal = pageMargin()),
