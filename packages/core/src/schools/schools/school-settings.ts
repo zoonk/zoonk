@@ -16,8 +16,14 @@ const roleSchema = z.strictObject({
     .describe("What it's given for. Only for a role the school made"),
 });
 
-/** `plansAndTests` holds nothing about a student. The rest read what one did. */
-export const AI_TOOLS = ["comments", "handwriting", "plansAndTests", "readAloud"] as const;
+/** `plansAndTests` holds nothing about a student. The rest read, or listen to, what one did. */
+export const AI_TOOLS = [
+  "comments",
+  "handwriting",
+  "plansAndTests",
+  "readAloud",
+  "writing",
+] as const;
 export type AiTool = (typeof AI_TOOLS)[number];
 
 export const MIN_HELPER_MINUTES = 2;

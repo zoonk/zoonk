@@ -4,10 +4,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { localizedSchema } from "../places/place-schema";
+import { studentPointSchema, toStudentPoints } from "../writing/student-points";
 import { FILE_ANSWERS } from "./file-answers";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { findStudentInClass } from "./student-in-class";
-import { findLatestTry, isWorkDone, readWorkDecision } from "./work-decision";
+import { findLatestTry, hasReply, isWorkDone, readWorkDecision } from "./work-decision";
 
 const handInSchema = z.object({
   accepts: z.array(z.enum(FILE_ANSWERS)),
@@ -15,8 +16,20 @@ const handInSchema = z.object({
   isYearOpen: z.boolean(),
   languages: z.array(z.string()),
   prompt: z.string(),
+  /** What a text is read for, so nobody is read for something they weren't told. Null for anything else. */
+  readFor: z
+    .array(z.object({ criterion: z.string(), description: z.string(), id: z.string() }))
+    .nullable(),
   /** The teacher's words, and whether they'd like another try. */
-  reply: z.object({ again: z.boolean(), words: z.string() }).nullable(),
+  reply: z
+    .object({
+      again: z.boolean(),
+      /** What they made of a text, about the words it was sent for. */
+      points: z.array(studentPointSchema),
+      text: z.string(),
+      words: z.string(),
+    })
+    .nullable(),
   /** `handedIn` waits for the teacher, and can still be taken back. */
   state: z.enum(["checked", "handedIn", "open"]),
   subjectKey: z.string(),
@@ -64,17 +77,27 @@ export const seeHandIn = defineSchoolRead({
     });
 
     const latest = findLatestTry(tries);
-    const replied = findLatestTry(tries.filter(({ sentAt }) => sentAt !== null));
+    const replied = findLatestTry(tries.filter((one) => hasReply(one)));
+    const decision = replied && readWorkDecision(replied);
+    const { rubric, ...asked } = task;
     const { subjectKey } = classSubject;
 
     return {
-      ...task,
+      ...asked,
       files: latest ? toShownFiles(latest) : [],
       isYearOpen: found.isYearOpen,
       languages: found.rules.languages,
-      reply: replied?.reply
-        ? { again: readWorkDecision(replied)?.again ?? false, words: replied.reply }
-        : null,
+      readFor: rubric,
+      reply: replied && {
+        again: decision?.again ?? false,
+        points: toStudentPoints({
+          age: found.age,
+          points: decision?.points ?? [],
+          rubric: rubric ?? [],
+        }),
+        text: readWorkText(replied),
+        words: replied.reply ?? "",
+      },
       state: getHandInState(tries),
       subjectKey,
       subjectName: found.rules.subjects.find(({ key }) => key === subjectKey)?.name ?? {

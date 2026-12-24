@@ -50,6 +50,7 @@ describe("a school's own say on AI", () => {
       handwriting: false,
       plansAndTests: true,
       readAloud: false,
+      writing: false,
     });
   });
 

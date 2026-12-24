@@ -222,6 +222,18 @@ export const curriculumChoiceSchema = z.strictObject({
 export const AI_HELP = ["off", "with-teacher", "on"] as const;
 export type AiHelp = (typeof AI_HELP)[number];
 
+const paceSchema = z.tuple([z.int().positive(), z.int().positive()]);
+
+/** The middle half of the students, in words read right a minute, by the part of the year it is. */
+const readingPaceSchema = z.strictObject({
+  end: paceSchema,
+  for: z.array(key).min(1),
+  language: z.string().min(2),
+  middle: paceSchema,
+  source: sourceSchema,
+  start: paceSchema.optional(),
+});
+
 /** What a school may change, with the same shape: it's the last place in the chain. */
 export const schoolChangesSchema = z
   .strictObject({
@@ -279,6 +291,10 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .strictObject({ consentUnder: z.int().positive(), source: sourceSchema })
     .optional()
     .describe("Set once this place's privacy rules were read. Without it, no student records"),
+  readingPace: z
+    .array(readingPaceSchema)
+    .optional()
+    .describe("How fast most students here read aloud. Only from a published, large sample"),
   timeZone: z.string().optional(),
   words: placeWordsSchema.optional(),
 });

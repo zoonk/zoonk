@@ -1,9 +1,6 @@
 import { type WrittenText } from "./written-text";
 
-const AESOP = {
-  author: "Aesop",
-  source: "https://www.gutenberg.org/ebooks/19994",
-};
+const AESOP = { author: "Aesop", source: "https://www.gutenberg.org/ebooks/19994" };
 
 /** Ours unless they name an author. No numbers: a listener may write "9th" for "ninth". */
 export const ENGLISH_TEXTS: readonly WrittenText[] = [

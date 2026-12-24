@@ -128,6 +128,7 @@ export type {
   ProductRelease,
   ProfileAnswer,
   PronunciationReview,
+  ReadingText,
   School,
   SchoolAgreement,
   SchoolClass,

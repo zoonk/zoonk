@@ -164,3 +164,9 @@ export async function readWorkFile({
   const { contentType, etag } = result.blob;
   return { contentType, etag, status: "ready", stream: result.stream };
 }
+
+/** A photo's own bytes, for a step that already asked who may see it. */
+export async function readStoredPhoto(pathname: string): Promise<Uint8Array | null> {
+  const result = await get(pathname, { access: "private", ...getPrivateBlobStore() });
+  return result?.stream ? new Uint8Array(await new Response(result.stream).arrayBuffer()) : null;
+}

@@ -19,7 +19,8 @@ export async function askApi({
     | "follow-ups"
     | "mind-map-run"
     | "outline-run"
-    | "school-asks";
+    | "school-asks"
+    | "school-writing";
   timeoutMs?: number;
 }): Promise<unknown> {
   const secret = process.env.APP_FOLLOW_UP_SECRET;

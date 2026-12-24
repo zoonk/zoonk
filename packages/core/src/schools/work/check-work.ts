@@ -8,6 +8,10 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { MOST_POINTS } from "../writing/rubric-point";
+import { type DecidedPoint, decidedPointSchema } from "../writing/writing-points";
+import { toWritingToCheck, writingToCheckSchema } from "../writing/writing-to-check";
+import { type RubricRow } from "./assignment-content";
 import { listQuestionTexts } from "./given-rows";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { holdWork } from "./hold-work";
@@ -32,9 +36,14 @@ const toCheckSchema = z.object({
       reply: z.string(),
       text: z.string(),
       workId: z.string(),
+      /** For a text, what it's read for and what was made of it so far. */
+      writing: writingToCheckSchema.nullable(),
     }),
   ),
   prompt: z.string().nullable(),
+  /** What each point a text is read for asks. */
+  rubric: z.array(z.object({ criterion: z.string(), description: z.string(), id: uuidSchema() })),
+  timeZone: z.string(),
 });
 
 export type ToCheck = z.output<typeof toCheckSchema>;
@@ -57,15 +66,8 @@ function listExpected(content: unknown): Map<string, string> {
   );
 }
 
-/** What waits to be read. For one student, also what they handed in and was read already. */
-function findWorks({ isHandIn, personId }: { isHandIn: boolean; personId: string | undefined }) {
-  if (!isHandIn) {
-    return { answers: { some: { verdict: "waiting" as const } }, personId };
-  }
-
-  return personId
-    ? { personId, state: { not: "started" as const } }
-    : { state: "handedIn" as const };
+function findWorks(personId: string | undefined) {
+  return { answers: { some: { verdict: "waiting" as const } }, personId };
 }
 
 /** What only a teacher can read, one question at a time and all its students together. */
@@ -78,10 +80,17 @@ export const seeToCheck = defineSchoolRead({
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const task = await readHandInTask(db, assignmentId);
 
-    const found = await db.work.findMany({
+    const isHandIn = task !== null;
+
+    const all = await db.work.findMany({
       include: { answers: { where: { verdict: "waiting" } } },
-      where: { assignmentId, ...findWorks({ isHandIn: task !== null, personId }) },
+      where: { assignmentId, ...(isHandIn ? { personId } : findWorks(personId)) },
     });
+
+    // For one student, also what they handed in and was read already.
+    const found = isHandIn
+      ? all.filter(({ state }) => (personId ? state !== "started" : state === "handedIn"))
+      : all;
 
     // An older try was already answered with "another try".
     const works = [...Map.groupBy(found, ({ enrollmentId }) => enrollmentId).values()].flatMap(
@@ -102,7 +111,11 @@ export const seeToCheck = defineSchoolRead({
         .map((work) => ({ ...work, name, reply: work.reply ?? "" })),
     );
 
+    const { timeZone } = school;
+
     if (task) {
+      const { prompt, rubric } = task;
+
       return {
         items: inOrder.map((work) => ({
           answer: null,
@@ -111,8 +124,17 @@ export const seeToCheck = defineSchoolRead({
           reply: work.reply,
           text: readWorkText(work),
           workId: work.id,
+          writing:
+            rubric &&
+            toWritingToCheck({
+              rubric,
+              tries: all.filter(({ enrollmentId }) => enrollmentId === work.enrollmentId),
+              work,
+            }),
         })),
-        prompt: task.prompt,
+        prompt,
+        rubric: rubric ?? [],
+        timeZone,
       };
     }
 
@@ -133,10 +155,11 @@ export const seeToCheck = defineSchoolRead({
         reply: work.reply,
         text: answer.words ? openWords(answer.words).filter(Boolean).join("\n") : "",
         workId: work.id,
+        writing: null,
       })),
     );
 
-    return { items: items.toSorted((a, b) => a.key - b.key), prompt: null };
+    return { items: items.toSorted((a, b) => a.key - b.key), prompt: null, rubric: [], timeZone };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
@@ -215,6 +238,25 @@ async function hasNewerTry(
   return latest?.id !== work.id;
 }
 
+/** Each point is one of the rubric's, once, and shows a passage that's in the text. */
+function areAbout({
+  points,
+  rubric,
+  text,
+}: {
+  points: readonly DecidedPoint[];
+  rubric: readonly RubricRow[];
+  text: string;
+}): boolean {
+  const ids = new Set(points.map(({ id }) => id));
+
+  return (
+    ids.size === points.length &&
+    [...ids].every((id) => rubric.some((row) => row.id === id)) &&
+    points.every(({ span }) => !span || span.end <= text.length)
+  );
+}
+
 function toFields(decision: WorkDecision | null, reply: string | null) {
   return { again: decision?.again ?? null, words: reply };
 }
@@ -224,13 +266,15 @@ export const checkWork = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "work",
   input: z.strictObject({
+    /** For a text, what the teacher made of each point, whoever suggested it. */
+    points: z.array(decidedPointSchema).max(MOST_POINTS).optional(),
     result: z.enum(["again", "done", "unchecked"]),
     words: wordsSchema,
     workId: uuidSchema(),
   }),
   name: "checkWork",
   output: z.object({ workId: uuidSchema() }),
-  run: async ({ actor, db, now }, { result, words, workId }) => {
+  run: async ({ actor, db, now }, { points = [], result, words, workId }) => {
     const held = await holdWork(db, workId);
 
     if (!held || held.work.state === "started") {
@@ -244,14 +288,28 @@ export const checkWork = defineSchoolChange({
       return refuse("newerTry");
     }
 
-    const decision =
-      result === "unchecked" ? null : { again: result === "again", byId: actor.personId };
+    const task = await readHandInTask(db, assignment.id);
+    const said = points.filter(({ level, reason }) => level !== null || reason !== "");
 
-    const isReadWhole = (await readHandInTask(db, assignment.id)) !== null;
+    if (!areAbout({ points: said, rubric: task?.rubric ?? [], text: readWorkText(work) })) {
+      return refuse("notItsRubric");
+    }
+
+    const decision =
+      result === "unchecked"
+        ? null
+        : {
+            again: result === "again",
+            byId: actor.personId,
+            ...(said.length > 0 && { points: said }),
+          };
+
+    const isReadWhole = task !== null;
 
     await db.work.update({
       data: {
         ...toReply({ now, words }),
+        ...(said.length > 0 && { reply: words || null, sentAt: now }),
         ...(result === "unchecked" && { reply: null, sentAt: null }),
         decision: decision ?? DbNull,
         ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),

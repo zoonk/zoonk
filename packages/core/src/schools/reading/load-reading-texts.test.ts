@@ -14,7 +14,7 @@ describe(loadReadingTexts, () => {
     await loadReadingTexts();
 
     expect(first.length).toBeGreaterThanOrEqual(loaded);
-    expect(await readTexts()).toStrictEqual(first);
+    await expect(readTexts()).resolves.toStrictEqual(first);
 
     expect(first.find(({ key }) => key === "en-the-north-wind-and-the-sun")).toMatchObject({
       author: "Aesop",

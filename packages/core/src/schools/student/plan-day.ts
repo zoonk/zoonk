@@ -52,7 +52,7 @@ export type StudentDay = {
 
 const REPLY_DAYS = 7;
 /** What a student does by themselves from Today. */
-const DONE_HERE = new Set<AssignmentKind>(["file", "lesson", "practice", "writing"]);
+const DONE_HERE = new Set<AssignmentKind>(["file", "lesson", "practice", "readAloud", "writing"]);
 
 function listCourseLessons(course: StudentCourse | undefined) {
   return course?.units.flatMap(({ lessons }) => lessons) ?? [];

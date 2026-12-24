@@ -38,19 +38,29 @@ function countPortugueseSyllables(word: string): number {
 type Measure = {
   countSyllables: (word: string) => number;
   name: string;
-  /** For each word of an average sentence, for each syllable of an average word, and taken off the sum. */
-  weights: readonly [sentence: number, word: number, less: number];
+  weights: {
+    /** Taken off the sum. */
+    less: number;
+    /** For each word of an average sentence. */
+    sentence: number;
+    /** For each syllable of an average word. */
+    word: number;
+  };
 };
 
 /** Each gives about the year of school a text is for, counting from the first. */
 const MEASURES: Readonly<Record<string, Measure>> = {
   /** Kincaid and others, 1975. */
-  en: { countSyllables: countEnglishSyllables, name: "Flesch-Kincaid", weights: [0.39, 11.8, 15.59] },
+  en: {
+    countSyllables: countEnglishSyllables,
+    name: "Flesch-Kincaid",
+    weights: { less: 15.59, sentence: 0.39, word: 11.8 },
+  },
   /** Moreno and others, 2022: https://arxiv.org/abs/2203.12135 */
   pt: {
     countSyllables: countPortugueseSyllables,
     name: "Flesch-Kincaid (pt)",
-    weights: [0.36, 10.4, 18],
+    weights: { less: 18, sentence: 0.36, word: 10.4 },
   },
 };
 
@@ -72,8 +82,8 @@ export function measureText({
   const sentences = text.split(SENTENCE_END).filter((part) => /\p{L}/u.test(part)).length;
   const spoken = text.match(WORD) ?? [];
   const syllables = spoken.reduce((sum, word) => sum + measure.countSyllables(word), 0);
-  const [sentence, word, less] = measure.weights;
+  const { less, sentence, word } = measure.weights;
   const level = sentence * (words / sentences) + word * (syllables / words) - less;
 
-  return { level: Math.round(level * 10) / 10, measure: measure.name, words };
+  return { level: Number(level.toFixed(1)), measure: measure.name, words };
 }

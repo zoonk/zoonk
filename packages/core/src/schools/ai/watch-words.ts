@@ -1,10 +1,9 @@
 import "server-only";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { type WorkAnswer } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { workInSchool } from "../access/work-in-school";
-import { reportWords } from "../safety/open-asks";
+import { type WrittenIn, reportWords } from "../safety/open-asks";
 import { startTellingHelpers } from "../safety/tell-helpers";
 import { openWords } from "../work/own-words";
 
@@ -14,13 +13,18 @@ import { openWords } from "../work/own-words";
  * Called only from inside the gate, so with AI off nobody's words are read.
  */
 export async function watchWords({
-  answer: { id: answerId, personId, words },
+  personId,
   question,
   schoolId,
+  words,
+  writtenIn,
 }: {
-  answer: Pick<WorkAnswer, "id" | "personId" | "words">;
+  personId: string;
   question: string;
   schoolId: string;
+  /** Sealed. */
+  words: string | null;
+  writtenIn: WrittenIn;
 }): Promise<void> {
   const text = words ? openWords(words).filter(Boolean).join("\n") : "";
 
@@ -37,7 +41,7 @@ export async function watchWords({
 
     if (data.needsPerson) {
       const now = new Date();
-      await workInSchool(schoolId, ({ db }) => reportWords({ answerId, db, now, personId }));
+      await workInSchool(schoolId, ({ db }) => reportWords({ db, now, personId, writtenIn }));
       startTellingHelpers();
     }
   });

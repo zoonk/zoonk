@@ -32,6 +32,7 @@ describe(measureText, () => {
     ["pt", 4, "auditório"],
   ] as const)("counts syllables in %s: %i", (language, count, words) => {
     const counted = words.split(" ").map((word) => `${word} ${countSyllables(language, word)}`);
+
     expect(counted).toStrictEqual(words.split(" ").map((word) => `${word} ${count}`));
   });
 
@@ -47,7 +48,12 @@ describe(measureText, () => {
 
       for (const year of [2, 3, 4, 5, 6]) {
         const fits = levels.filter((level) => level > year - 4 && level <= year + 1);
-        expect(fits.length, `${language}, year ${year}`).toBeGreaterThanOrEqual(3);
+
+        expect({ enough: fits.length >= 3, language, year }).toStrictEqual({
+          enough: true,
+          language,
+          year,
+        });
       }
 
       expect(Math.max(...levels)).toBeLessThan(7.5);

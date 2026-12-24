@@ -6,6 +6,8 @@ import { type SchoolsDb } from "../access/in-schools";
 type SchoolDueKind =
   /** A list somebody brought, once it can no longer be undone. */
   | "forgetList"
+  /** A text a student handed in, for a first read before their teacher's. */
+  | "readWriting"
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */

@@ -1,0 +1,309 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
+import { prisma } from "@zoonk/db";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { AI_CONSENT } from "../ai/may-use-ai";
+import { giveWork } from "../work/give-work";
+import { makePiece } from "./_test-utils/make-piece";
+import { hearPiece } from "./hear-piece";
+import { heardInPerson } from "./heard-in-person";
+import { loadReadingTexts } from "./load-reading-texts";
+import { finishReading, seeReadAloud, startReading } from "./read-aloud";
+import { listTextsFor } from "./reading-texts";
+import { seeClassReading } from "./see-class-reading";
+
+vi.mock("@zoonk/ai/tasks/language/transcribe-speech", { spy: true });
+
+/** A hum nothing else in the database could hold, in the forms a recording could be kept in. */
+const PIECE = makePiece({ quietAfterMs: 500, quietBeforeMs: 500, soundMs: 5000 });
+
+const KEPT_AS = [Buffer.from(PIECE).toString("base64"), Buffer.from(PIECE).toString("hex")].map(
+  (whole) => whole.slice(60_000, 60_060),
+);
+
+const exits: AiExit[] = [];
+let stop: () => void;
+let text: string;
+let textId: string;
+let world: SchoolWorld;
+
+function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
+  return workInSchool(world.home.schoolId, run);
+}
+
+async function setTools(aiTools: object) {
+  const where = { id: world.home.schoolId };
+  const { settings } = await prisma.school.findUniqueOrThrow({ where });
+  await prisma.school.update({ data: { settings: { ...(settings as object), aiTools } }, where });
+}
+
+function ready<Data>(answer: { status: string }): Data {
+  if (answer.status !== "ready" || !("data" in answer)) {
+    throw new Error(`Expected it to be ready: ${JSON.stringify(answer)}`);
+  }
+
+  return answer.data as Data;
+}
+
+const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
+
+const giveText = () =>
+  world.as("mathTeacher", () =>
+    changeSchool(giveWork, {
+      classSubjectId: world.home.classSubjectId,
+      dueOn: null,
+      enrollmentIds: [world.home.enrollmentId],
+      work: { kind: "readAloud", textId },
+    }),
+  );
+
+async function begin(assignmentId?: string) {
+  const given = assignmentId ?? ready<{ assignmentId: string }>(await giveText()).assignmentId;
+  const started = await asStudent(() => changeSchool(startReading, { assignmentId: given }));
+  return { assignmentId: given, workId: ready<{ workId: string }>(started).workId };
+}
+
+function hears(words: string) {
+  vi.mocked(transcribeSpeech).mockResolvedValueOnce({ data: { text: words } } as Awaited<
+    ReturnType<typeof transcribeSpeech>
+  >);
+}
+
+const say = (workId: string, number: number) =>
+  asStudent(() => hearPiece({ audio: PIECE, number, workId }));
+
+const finish = async (workId: string) =>
+  ready<{ hardWords: string[]; pace: number | null }>(
+    await asStudent(() => changeSchool(finishReading, { workId })),
+  );
+
+/** Every column of a school's own tables that could hold one, read from inside the school. */
+async function findKeptSound(): Promise<string[]> {
+  const found = await inSchool(async ({ db }) => {
+    const columns = await db.$queryRaw<{ name: string; table: string }[]>`
+      SELECT table_name AS "table", column_name AS name FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND data_type IN ('ARRAY', 'bytea', 'character varying', 'jsonb', 'text')
+        AND table_name IN ('assignments', 'concerns', 'school_history', 'school_receipts', 'works', 'work_answers')`;
+
+    expect(columns.length).toBeGreaterThan(20);
+
+    const kept: string[] = [];
+
+    for (const { name, table } of columns) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      const [row] = await db.$queryRaw<{ count: number }[]>`
+        SELECT (xpath('/table/row/count/text()', query_to_xml(format(
+          'SELECT count(*) AS count FROM %I WHERE %I::text LIKE ANY (%L::text[])',
+          ${table}::text, ${name}::text, ${KEPT_AS.map((part) => `%${part}%`)}::text[]
+        ), false, false, '')))[1]::text::int AS count`;
+
+      if (row?.count !== 0) {
+        kept.push(`${table}.${name}`);
+      }
+    }
+
+    return kept;
+  });
+
+  return found ?? ["not read"];
+}
+
+describe("reading aloud", () => {
+  beforeAll(async () => {
+    world = await makeSchoolWorld();
+    await loadReadingTexts();
+    const texts = await listTextsFor({ age: 11, languages: ["en"] });
+    const crow = texts.find(({ title }) => title === "The Crow and the Pitcher");
+    textId = crow?.id ?? "";
+    text = crow?.text ?? "";
+  });
+
+  beforeEach(async () => {
+    exits.length = 0;
+    stop = watchAiExits((exit) => exits.push(exit));
+    vi.mocked(transcribeSpeech).mockReset();
+    await setTools({ readAloud: true });
+  });
+
+  afterEach(() => stop());
+
+  it("follows a child to the end and keeps numbers and hard words, never the sound", async () => {
+    const { assignmentId, workId } = await begin();
+    const words = text.split(/\s+/u);
+    const half = Math.floor(words.length / 2);
+
+    hears(words.slice(0, half).join(" ").replace("pitcher", "picture"));
+    const first = await say(workId, 0);
+
+    expect(first).toStrictEqual({ at: half, status: "heard" });
+
+    // The same piece again after a lost answer moves nothing.
+    hears(words.slice(0, half).join(" "));
+
+    await expect(say(workId, 0)).resolves.toStrictEqual({ at: half, status: "heard" });
+
+    hears(words.slice(half).join(" "));
+
+    await expect(say(workId, 1)).resolves.toStrictEqual({ at: words.length, status: "heard" });
+
+    // Two pieces of 5 seconds of voice with a second of quiet between them.
+    const { hardWords, pace } = await finish(workId);
+
+    expect(hardWords).toStrictEqual(["pitcher"]);
+    expect(pace).toBe(Math.round(((words.length - 1) * 60) / 11));
+
+    const work = await inSchool(({ db }) => db.work.findUniqueOrThrow({ where: { id: workId } }));
+
+    expect(work).toMatchObject({ fileUrls: [], place: null, state: "finished", words: null });
+
+    expect(work?.firstRead).toStrictEqual({
+      isSure: true,
+      kind: "reading",
+      missed: [words.indexOf("pitcher")],
+      pace,
+      read: words.length,
+    });
+
+    await expect(findKeptSound()).resolves.toStrictEqual([]);
+
+    // The search does find one that was kept.
+    const kept = { data: { words: Buffer.from(PIECE).toString("base64") }, where: { id: workId } };
+    await inSchool(({ db }) => db.work.update(kept));
+
+    await expect(findKeptSound()).resolves.toStrictEqual(["works.words"]);
+
+    await inSchool(({ db }) => db.work.update({ ...kept, data: { words: null } }));
+
+    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+
+    expect(seen).toMatchObject({ isDone: true, months: [{ pace }], result: { pace } });
+
+    const read = ready<object>(
+      await world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
+    );
+
+    expect(read).toMatchObject({
+      range: { from: expect.any(Number), source: "https://eric.ed.gov/?id=ED594994" },
+      students: [{ reading: { accuracy: (words.length - 1) / words.length, pace } }],
+    });
+  });
+
+  it("sends a voice only to the one transcriber, with no name and the text left out", async () => {
+    const { workId } = await begin();
+    hears("In a spell of dry weather");
+    await say(workId, 0);
+
+    expect(transcribeSpeech).toHaveBeenCalledExactlyOnceWith({
+      analytics: { contentScope: "personal" },
+      audio: PIECE,
+      language: "en",
+      model: "microsoft/mai-transcribe-2.5",
+    });
+  });
+
+  it("gives no number when nobody could listen, and keeps nothing of what was said", async () => {
+    const { assignmentId, workId } = await begin();
+
+    vi.mocked(transcribeSpeech).mockRejectedValueOnce(
+      Object.assign(new Error("No provider keeps nothing"), {
+        requestBodyValues: { audio: PIECE },
+      }),
+    );
+
+    await expect(say(workId, 0)).resolves.toStrictEqual({ at: 0, status: "heard" });
+
+    hears(text);
+    await say(workId, 1);
+
+    await expect(finish(workId)).resolves.toStrictEqual({ hardWords: [], pace: null });
+    await expect(findKeptSound()).resolves.toStrictEqual([]);
+
+    const read = ready<{ students: object[] }>(
+      await world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
+    );
+
+    expect(read.students).toMatchObject([{ reading: null }]);
+  });
+
+  it("leaves nothing when a server stops in the middle, and the child begins again", async () => {
+    const { assignmentId, workId } = await begin();
+
+    // It never answers, as one that died wouldn't.
+    vi.mocked(transcribeSpeech).mockImplementationOnce(() => new Promise(() => {}));
+    void say(workId, 0);
+
+    await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
+
+    await expect(findKeptSound()).resolves.toStrictEqual([]);
+
+    const again = await begin(assignmentId);
+
+    expect(again.workId).toBe(workId);
+
+    hears("In a spell of dry weather");
+
+    await expect(say(workId, 0)).resolves.toMatchObject({ at: 6 });
+  });
+
+  it("can't be given with the tool off, and isn't heard for a family that said no", async () => {
+    await setTools({});
+
+    await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
+
+    await setTools({ readAloud: true });
+    const { assignmentId, workId } = await begin();
+    const { enrollmentId, personId } = world.home;
+
+    await inSchool(({ db }) =>
+      db.schoolConsent.create({
+        data: {
+          answer: false,
+          answeredAt: new Date(),
+          answeredBy: "Her mother",
+          personId,
+          proof: "At the office",
+          purpose: AI_CONSENT,
+        },
+      }),
+    );
+
+    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+
+    expect(seen).toMatchObject({ canListen: false });
+
+    await say(workId, 0);
+
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
+
+    ready(
+      await world.as("mathTeacher", () =>
+        changeSchool(heardInPerson, { assignmentId, enrollmentId }),
+      ),
+    );
+
+    const done = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+
+    expect(done).toMatchObject({ isDone: true, result: { pace: null } });
+
+    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+  });
+
+  it("has no way to store a sound: nothing in this folder can write a file", () => {
+    const files = readdirSync(import.meta.dirname, { recursive: true, withFileTypes: true })
+      .filter((file) => file.isFile() && file.name.endsWith(".ts") && !file.name.includes(".test."))
+      .map((file) => readFileSync(resolve(file.parentPath, file.name), "utf8"));
+
+    expect(files.length).toBeGreaterThan(8);
+
+    expect(
+      files.filter((code) => /blob|node:fs|store-work-file|console\./u.test(code)),
+    ).toStrictEqual([]);
+  });
+});

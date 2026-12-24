@@ -82,6 +82,7 @@ export const seeAiSettings = defineSchoolRead({
         handwriting: isAiToolOn(school.settings, "handwriting"),
         plansAndTests: isAiToolOn(school.settings, "plansAndTests"),
         readAloud: isAiToolOn(school.settings, "readAloud"),
+        writing: isAiToolOn(school.settings, "writing"),
       },
     };
   },
