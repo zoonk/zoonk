@@ -10,8 +10,9 @@ A country, or a region with rules of its own, is one file in [places/files](../.
 4. **`privacy` waits for the country's privacy law.** Until someone reads it and fills it, a school there keeps no student records.
 5. **`words` are whole labels, as they stand alone on a screen,** in each language the place needs. Never put one inside a sentence: "Close the {term}" is wrong in every language with genders. A phrase that needs the noun is a word of its own (`closeTerm`). Names of terms are whole too, with `{n}` for the number.
 6. **`absenceNotice` is only for a law that makes the school tell an authority** about a student who missed too much. Without it, no screen offers the letter.
-7. **`exams` are the official ones its students sit,** by grade, and a teacher drafts a test shaped like each. One learners prepare for on Zoonk only needs its names and which part each subject is: its numbers and questions come from its notice. For any other, write its questions, choices and minutes from the official document, and load its own list (`isExam`) with the curriculum's codes each of its codes asks about, tied by reading both texts and never from a publisher's table. Leave out an exam that's mostly answered in writing, such as a GCSE, or in ways paper can't take, such as many US state tests: ours would only look like it.
-8. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
+7. **`diary` is what a printed class diary has here beyond what everyone's has:** how somebody who was there is written, who signs, and the sentence a law has them sign (`certifies`).
+8. **`exams` are the official ones its students sit,** by grade, and a teacher drafts a test shaped like each. One learners prepare for on Zoonk only needs its names and which part each subject is: its numbers and questions come from its notice. For any other, write its questions, choices and minutes from the official document, and load its own list (`isExam`) with the curriculum's codes each of its codes asks about, tied by reading both texts and never from a publisher's table. Leave out an exam that's mostly answered in writing, such as a GCSE, or in ways paper can't take, such as many US state tests: ours would only look like it.
+9. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
 
 ## The curriculum
 

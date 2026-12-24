@@ -8,6 +8,7 @@ import { seeReports } from "./reports";
 import { seeGrades } from "./see-grades";
 import { seeOwnTest } from "./see-own-test";
 import { seeSharedMarks } from "./shared-marks";
+import { seeSkillsToGrade } from "./skill-columns";
 
 export async function getGrades({ classSubjectId }: { classSubjectId: string }) {
   "use cache: private";
@@ -54,3 +55,11 @@ export async function getCalmTime({ schoolId }: { schoolId: string }) {
 
   return askSchool(seeCalmTime, { schoolId });
 }
+
+export async function getSkillsToGrade({ classSubjectId }: { classSubjectId: string }) {
+  "use cache: private";
+
+  return askSchool(seeSkillsToGrade, { classSubjectId });
+}
+
+export type SkillToGrade = z.output<typeof seeSkillsToGrade.output>["skills"][number];

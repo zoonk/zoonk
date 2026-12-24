@@ -1,4 +1,4 @@
-import { type PlaceFile } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
 import { DEFAULT_WORDS } from "./default-words";
 import { numberedGrades } from "./numbered-grades";
 
@@ -94,6 +94,7 @@ export const DEFAULT_PLACE: PlaceFile = {
   code: "default",
   curricula: [],
   dayLength: [{ minutes: 300 }],
+  diary: { here: ["•"], signs: ["teacher"] },
   help: [],
   holidays: [],
   keeps: {

@@ -2,6 +2,7 @@
 
 import { getClassWorkPath, getGivenPath, getStudentPath } from "@/lib/school-paths";
 import { type ClassReports } from "@zoonk/core/schools/marks/get-marks";
+import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import {
   ListGroup,
   ListRow,
@@ -69,7 +70,7 @@ function useFactRow(reports: ClassReports, student: Student): (fact: Fact) => Fa
     return {
       end: from
         ? t("{points} of {all}", { all: format(from.outOf), points: format(from.points) })
-        : toText(reports.scales[student.gradeKey] ?? null, value),
+        : toText(pickScale({ ...reports, gradeKey: student.gradeKey, kind }), value),
       href: isHomework ? getClassWorkPath(reports.classId) : work,
       icon: isHomework ? ClipboardListIcon : FileCheckIcon,
       title,

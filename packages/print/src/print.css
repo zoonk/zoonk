@@ -557,6 +557,26 @@
     font-weight: 600;
   }
 
+  [data-slot="skills"] {
+    margin-top: 5mm;
+
+    :is(th, td) {
+      padding-block: 1.5mm;
+      font-size: 9.5pt;
+    }
+
+    th[scope="rowgroup"] {
+      padding-top: 4.5mm;
+      font-size: 11pt;
+      font-weight: 600;
+      break-after: avoid;
+    }
+
+    th[scope="row"] {
+      width: 58%;
+    }
+  }
+
   section {
     margin-top: 6mm;
   }
@@ -615,6 +635,140 @@
     padding-top: 1.5mm;
     font-size: 9.5pt;
   }
+}
+
+/* A class diary: tables a school keeps for years, as small as an office reads without effort. */
+[data-kind="class-diary"] {
+  h1 {
+    margin-bottom: 4mm;
+  }
+
+  h2 {
+    margin-block: 7mm 2.5mm;
+    font-size: 12pt;
+  }
+
+  h1 + h2 {
+    margin-top: 0;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 5mm;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8pt;
+    line-height: 1.25;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  :is(th, td) {
+    border: 0.15mm solid black;
+    padding: 0.9mm 1mm;
+    vertical-align: middle;
+  }
+
+  thead th {
+    border-bottom-width: 0.4mm;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  small {
+    display: block;
+    font-size: 6.5pt;
+    font-weight: 400;
+  }
+
+  [data-total] {
+    font-weight: 600;
+  }
+
+  [data-slot="facts"] {
+    margin-top: 0 !important;
+    font-size: 8.5pt;
+  }
+
+  [data-slot="signatures"] {
+    margin-top: 16mm !important;
+  }
+}
+
+/* A name that takes two lines starts them both after its number. */
+[data-kind="class-diary"] th:has([data-slot="diary-number"]) {
+  padding-inline-start: 6mm;
+  text-indent: -5mm;
+}
+
+[data-slot="diary-number"] {
+  display: inline-block;
+  width: 5mm;
+  text-indent: 0;
+}
+
+[data-slot="diary-month"],
+[data-slot="diary-marks"] {
+  :is(th, td):not(:first-child) {
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  :is(th, td):first-child {
+    width: 52mm;
+  }
+}
+
+[data-slot="diary-month"] {
+  /* A full month's days keep apart, and "Nieobecności", the longest word a total has, stays whole. */
+  thead th:not(:first-child) {
+    font-size: 7pt;
+  }
+
+  [data-total] {
+    width: 17mm;
+  }
+}
+
+[data-slot="diary-marks"] {
+  thead th {
+    padding-inline: 0.8mm !important;
+    vertical-align: bottom;
+  }
+}
+
+[data-slot="diary-taught"] {
+  :is(th, td) {
+    height: 7mm;
+  }
+
+  :is(th, td):first-child {
+    width: 28mm;
+  }
+
+  td:nth-child(2):not(:last-child),
+  th:nth-child(2):not(:last-child) {
+    width: 34mm;
+  }
+
+  b {
+    margin-inline-start: 2mm;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+[data-slot="diary-credit"] {
+  margin-top: 3mm !important;
+  font-size: 7.5pt !important;
+}
+
+[data-slot="diary-end"] {
+  break-inside: avoid;
 }
 
 /* Cards to cut out, ten to a page of either size: five rows of 52 mm leave Letter its two unprinted edges. */

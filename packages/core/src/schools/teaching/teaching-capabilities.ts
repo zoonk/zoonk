@@ -2,7 +2,7 @@ import { type SchoolCapability } from "../access/define-school-capability";
 import { seeWithoutNames } from "../content/report-content";
 import { listOwnItem, listOwnItems } from "../library/list-own-items";
 import { askOwnLessonAgain, keepOwnLessons, listOwnLessons } from "../library/own-lessons";
-import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
+import { answerNewerPlan, changeClassPlan, changePlanLinks, undoPlanChange } from "./change-plan";
 import { listTeaching } from "./list-teaching";
 import { answerPlan, listPlansToRead, sendPlans } from "./review-plans";
 import { movePlan, removePlan, savePlans } from "./save-plan";
@@ -14,6 +14,7 @@ export const TEACHING_CAPABILITIES: readonly SchoolCapability[] = [
   answerNewerPlan,
   answerPlan,
   changeClassPlan,
+  changePlanLinks,
   keepOwnLessons,
   listOwnItem,
   listOwnItems,

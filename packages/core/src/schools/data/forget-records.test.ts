@@ -40,6 +40,8 @@ async function writeLife(
     const workFile = `schools/${schoolId}/work/${randomUUID()}.pdf`;
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
+    await db.schoolPerson.update({ data: { wantsSigning: true }, where: { id: personId } });
+
     await db.personNote.create({
       data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
     });
@@ -468,6 +470,10 @@ describe("records whose time is over", () => {
     expect(due).toHaveLength(1);
 
     await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual([]);
+
+    await expect(
+      workInSchool(schoolId, ({ db }) => db.schoolPerson.count({ where: { wantsSigning: true } })),
+    ).resolves.toBe(0);
 
     expect([...blobs.keys()].filter((path) => path.startsWith("schools/"))).toStrictEqual([]);
 

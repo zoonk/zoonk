@@ -1,5 +1,5 @@
-import { type z } from "zod";
-import { type cellSchema } from "../marks/cell-schema";
+import { findColumnScale } from "../marks/book-cell";
+import { type ColumnKind } from "../marks/cell";
 import { type Scale } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { ruleFor } from "../places/rule-for";
@@ -37,8 +37,24 @@ export function getWriters({
   };
 
   return {
-    toCell: ({ value }: z.output<typeof cellSchema>, earnedIn?: string) =>
-      typeof value === "string" ? value : toValue(value, earnedIn),
+    /** A level by its own words, which a habit of work has apart from the grade's. */
+    toMark: ({
+      gradeKey: earnedIn = gradeKey,
+      kind,
+      value,
+    }: {
+      gradeKey?: string;
+      kind: ColumnKind;
+      value: number | string | null;
+    }) => {
+      if (typeof value !== "string") {
+        return toValue(value, earnedIn);
+      }
+
+      const scale = findColumnScale(rules, { gradeKey: earnedIn }, kind);
+      const level = scale?.kind === "levels" && scale.levels.find(({ key }) => key === value);
+      return level ? readName({ ...inWords, name: level.label }) : value;
+    },
     toSubject: (subjectKey: string) => {
       const subject = rules.subjects.find(({ key }) => key === subjectKey);
       return subject ? readName({ ...inWords, name: subject.name }) : subjectKey;

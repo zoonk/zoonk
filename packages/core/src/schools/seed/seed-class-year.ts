@@ -140,6 +140,7 @@ export async function seedClassYear({
                       columnId: column.id,
                       enrollmentId,
                       kind: "byHand",
+                      line: null,
                       title: column.title,
                       weight: 1,
                     },

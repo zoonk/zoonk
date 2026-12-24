@@ -30,12 +30,13 @@ export function checkYearRules({
 
 /** The same change for the years to come, as the school's own word on its place. */
 export function toSchoolChanges(change: Partial<YearRules>): SchoolChanges {
-  const { attendance, curricula, passing, scales } = change;
+  const { attendance, curricula, passing, reportCard, scales } = change;
 
   return {
     ...(attendance && { attendance }),
     ...(curricula && { curricula }),
     ...(passing && { passing }),
+    ...(reportCard && { reportCard }),
     ...(scales && { scales }),
   };
 }

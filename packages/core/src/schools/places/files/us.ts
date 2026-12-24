@@ -1,4 +1,4 @@
-import { type PlaceFile } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
 import { type Source } from "../source-schema";
 import { numberedGrades } from "./numbered-grades";
 
@@ -85,6 +85,20 @@ export const UNITED_STATES: PlaceFile = {
       },
     },
   ],
+  // By the letter a report prints: unsatisfactory, needs improvement, satisfactory and excellent.
+  habitLevels: {
+    levels: [
+      { key: "unsatisfactory", label: { en: "U" }, value: 1 },
+      { key: "needs-improvement", label: { en: "N" }, value: 2 },
+      { key: "satisfactory", label: { en: "S" }, value: 3 },
+      { key: "excellent", label: { en: "E" }, value: 4 },
+    ],
+    source: {
+      at: "Guidelines for Report Cards, Grades 1-6, Work Habits and Behavior",
+      readOn: "2026-12-24",
+      url: "https://clintoncstn.sites.thrillshare.com/page/grading-system",
+    },
+  },
   help: [
     {
       allDay: true,
@@ -246,6 +260,22 @@ export const UNITED_STATES: PlaceFile = {
       step: 1,
     },
   ],
+  // Suggested, never set: each school or its state decides.
+  skillReports: {
+    for: ["pre-k", "elementary"],
+    levels: [
+      { key: "beginning", label: { en: "Beginning", es: "Inicial" }, value: 1 },
+      { key: "developing", label: { en: "Developing", es: "En desarrollo" }, value: 2 },
+      { key: "proficient", label: { en: "Proficient", es: "Logrado" }, value: 3 },
+      { key: "advanced", label: { en: "Advanced", es: "Avanzado" }, value: 4 },
+    ],
+    pass: "developing",
+    source: {
+      at: "Hawaiʻi State Department of Education, Assessment, Evaluation and Reporting",
+      readOn: "2026-12-24",
+      url: "https://learningdesign.hawaiipublicschools.org/instruction-assessment/assessment-evaluation-and-reporting",
+    },
+  },
   stages: [
     {
       grades: [
