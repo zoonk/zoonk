@@ -5,6 +5,13 @@ extension PracticeQuestion {
     context?.contains { !$0.isWhitespace } == true
       || (set?.listening == nil && set?.text?.contains { !$0.isWhitespace } == true)
   }
+
+  var reading: SpreadReading {
+    SpreadReading(
+      hasPassage: hasPassage,
+      fillsPage: (set != nil && set?.listening == nil) || image != nil || visual != nil
+        || SpreadReading.isLong(context, question))
+  }
 }
 
 /// A spread draws it in two parts: `stimulus` on the leading page and `response` on the trailing

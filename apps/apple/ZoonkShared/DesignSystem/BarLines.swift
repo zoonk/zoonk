@@ -62,7 +62,10 @@ struct BarLinesLayout: Layout {
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.width ?? subviews.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
+    let width =
+      proposal.width
+      ?? Self.oneLineWidth(
+        subviews.map { $0.sizeThatFits(.unspecified).width }, gap: spacing, scale: scale)
     let lines = lines(subviews, width: width)
     let heights = lineHeights(lines, subviews)
     let tucked = isQuietFirst(lines, subviews)
@@ -149,6 +152,13 @@ struct BarLinesLayout: Layout {
       line.map { subviews[$0.0].sizeThatFits(ProposedViewSize(width: $0.1, height: nil)).height }
         .max() ?? 0
     }
+  }
+
+  /// What a row asks for inside another bar's line: every button at the width `lines` gives it, and
+  /// the gaps between them.
+  static func oneLineWidth(_ widths: [CGFloat], gap: CGFloat, scale: CGFloat = 1) -> CGFloat {
+    widths.reduce(0) { $0 + onGrid($1, scale: scale, rule: .up) }
+      + gap * CGFloat(max(widths.count - 1, 0))
   }
 
   /// Each line's buttons, as their indexes in `slots` and widths. Every width is whole pixels:
