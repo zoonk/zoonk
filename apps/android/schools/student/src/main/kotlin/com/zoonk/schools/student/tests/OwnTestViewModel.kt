@@ -102,16 +102,16 @@ internal class OwnTestViewModel(
         read: OwnTest,
         open: OpenTest,
     ) {
-        // What an earlier screen said and couldn't send, unless something newer was said elsewhere since.
-        val unsent =
-            store.listUnsent(open.workId).filter { said ->
+        // What was said here, sent or not, unless something newer was said elsewhere since.
+        val here =
+            store.listSaid(open.workId).filter { said ->
                 val saidAt = open.questions.firstOrNull { it.question.itemId == said.questionId }?.saidAt
                 saidAt == null || said.at > saidAt
             }
         if (run?.workId == open.workId) return
         val answers =
             open.questions.mapNotNull { asked -> asked.own?.let { asked.question.itemId to it } }.toMap() +
-                unsent.associate { it.questionId to it.answer }
+                here.associate { it.questionId to it.answer }
         val blank = open.questions.indexOfFirst { it.question.itemId !in answers }
         isOver = false
         run =
@@ -201,6 +201,7 @@ internal class OwnTestViewModel(
     /** The app is leaving the screen, and what's typed would leave with it. */
     fun pause() {
         if (run?.isFirst == false) flush()
+        keepTime()
     }
 
     fun open(index: Int) {
@@ -247,6 +248,12 @@ internal class OwnTestViewModel(
     suspend fun beat() {
         val now = run?.takeUnless { isOver } ?: return
         store.beat(now.workId)
+        keepTime()
+    }
+
+    private fun keepTime() {
+        val now = run?.takeUnless { isOver } ?: return
+        now.endsAt?.let { store.keepTime(now.workId, it) }
     }
 
     override fun onCleared() = pause()

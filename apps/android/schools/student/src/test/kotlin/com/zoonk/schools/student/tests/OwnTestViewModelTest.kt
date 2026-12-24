@@ -169,9 +169,10 @@ class OwnTestViewModelTest {
     fun `answers given with no signal reach the school once, after the app was closed`() {
         val api = FakeOwnTest()
         open(api) { model, _ ->
-            api.isOffline = true
+            // The first one gets there, and the phone still knows it when it opens again with no signal.
             model.pick(0)
             model.pick(1)
+            api.isOffline = true
             model.goOn()
             model.pick(0)
             assertTrue(model.isUnsent)
@@ -185,7 +186,7 @@ class OwnTestViewModelTest {
             assertEquals(2, model.run?.index)
             api.isOffline = false
             waiting.sendAll()
-            assertEquals(listOf(FIRST to Answer.Choice(1), SECOND to Answer.Choice(0)), api.said)
+            assertEquals(listOf(FIRST to Answer.Choice(0), FIRST to Answer.Choice(1), SECOND to Answer.Choice(0)), api.said)
             assertFalse(model.isUnsent)
 
             model.handIn()

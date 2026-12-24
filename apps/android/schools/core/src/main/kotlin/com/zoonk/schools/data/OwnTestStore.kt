@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.put
@@ -65,6 +68,13 @@ data class SaidOnTest(
     val at: Instant,
     val durationMs: Long,
     val submissionId: String,
+)
+
+/** An open test as this phone has it: everything said here, sent or not, by question, and how long was left. */
+@Serializable
+private data class TestOnPhone(
+    val said: Map<String, SaidOnTest> = emptyMap(),
+    val leftMs: Long? = null,
 )
 
 /** What the school says each time it hears from a test being taken. */
@@ -200,6 +210,8 @@ class ServerClock(
     fun now(): Instant = ahead?.let { Instant.fromEpochMilliseconds(elapsed() + it) } ?: Clock.System.now()
 
     fun after(milliseconds: Long): Long = elapsed() + milliseconds
+
+    fun until(moment: Long): Long = (moment - elapsed()).coerceAtLeast(0)
 }
 
 /**
@@ -214,6 +226,8 @@ class OwnTestStore(
     private val kind: TestAnswerKind,
     private val clock: ServerClock,
 ) {
+    private val onPhone = mutableMapOf<String, TestOnPhone>()
+    private val writing = Mutex()
     private val beats = MutableSharedFlow<Pair<String, TestBeat>>(extraBufferCapacity = 64)
 
     private val tests =
@@ -237,7 +251,10 @@ class OwnTestStore(
             } catch (_: IOException) {
                 null
             }
-        if (left != null && cache.session.current?.accountId == account) tests[assignmentId].offer(left.asOwnTest())
+        val open = left?.open ?: return
+        val leftMs = readOnPhone(account, open.workId.toString()).leftMs ?: open.leftMs?.toLong()
+        if (cache.session.current?.accountId != account) return
+        tests[assignmentId].offer(left.copy(open = open.copy(leftMs = leftMs?.toDouble())).asOwnTest())
     }
 
     private suspend fun keep(
@@ -252,6 +269,55 @@ class OwnTestStore(
             // It stays on the screen while the app is open.
         }
     }
+
+    private suspend fun readOnPhone(
+        account: String,
+        workId: String,
+    ): TestOnPhone =
+        onPhone[workId]
+            ?: try {
+                kept.read(placeOf(account, workId), TestOnPhone.serializer()).firstOrNull()?.value ?: TestOnPhone()
+            } catch (_: IOException) {
+                TestOnPhone()
+            }
+
+    /** In memory at once, and on the disk when its turn comes, as it is by then. */
+    private fun note(
+        workId: String,
+        change: (TestOnPhone) -> TestOnPhone,
+    ) {
+        val account = cache.session.current?.accountId ?: return
+        cache.scope.launch {
+            writing.withLock {
+                val next = change(readOnPhone(account, workId))
+                onPhone[workId] = next
+                try {
+                    kept.keep(placeOf(account, workId), account, TestOnPhone.serializer(), next)
+                } catch (_: IOException) {
+                    // It stays in memory while the app is open.
+                }
+            }
+        }
+    }
+
+    private fun forgetOnPhone(workId: String) {
+        val account = cache.session.current?.accountId ?: return
+        cache.scope.launch {
+            writing.withLock {
+                onPhone -= workId
+                try {
+                    kept.forget(placeOf(account, workId))
+                } catch (_: IOException) {
+                    // It goes by itself after two days.
+                }
+            }
+        }
+    }
+
+    private fun placeOf(
+        account: String,
+        workId: String,
+    ) = "test-place:$account:$workId"
 
     private fun nameOf(
         account: String,
@@ -284,7 +350,22 @@ class OwnTestStore(
         session: AuthenticatedSession,
         title: String,
         said: SaidOnTest,
-    ) = waiting.put(kind, session, place = "${said.workId}:${said.questionId}", label = title) { said }
+    ) {
+        note(said.workId) { it.copy(said = it.said + (said.questionId to said)) }
+        waiting.put(kind, session, place = "${said.workId}:${said.questionId}", label = title) { said }
+    }
+
+    /** How long is left, by [endsAt], for a phone that opens the test again with no signal. */
+    fun keepTime(
+        workId: String,
+        endsAt: Long,
+    ) = note(workId) { it.copy(leftMs = clock.until(endsAt)) }
+
+    /** Everything said on this phone, whether or not the school has it. */
+    suspend fun listSaid(workId: String): List<SaidOnTest> {
+        val account = cache.session.current?.accountId ?: return emptyList()
+        return (readOnPhone(account, workId).said.values + listUnsent(workId)).associateBy { it.questionId }.values.toList()
+    }
 
     /** What was said and the school doesn't have yet. */
     suspend fun listUnsent(workId: String): List<SaidOnTest> = waiting.listOf(kind).map { it.content }.filter { it.workId == workId }
@@ -303,7 +384,8 @@ class OwnTestStore(
         hear(workId, beat.value)
     }
 
-    suspend fun handIn(workId: String): MutationResult<Unit> = cache.mutate(setOf(SchoolDomain.OwnWork)) { api.handIn(it, workId) }
+    suspend fun handIn(workId: String): MutationResult<Unit> =
+        cache.mutate(setOf(SchoolDomain.OwnWork)) { api.handIn(it, workId) }.also { if (it is MutationResult.Done) forgetOnPhone(workId) }
 
     fun hear(
         workId: String,
@@ -312,6 +394,7 @@ class OwnTestStore(
         clock.hear(beat.now)
         if (beat.isOver) {
             waiting.drop(kind) { place -> place.startsWith("$workId:") }
+            forgetOnPhone(workId)
             cache.invalidate(setOf(SchoolDomain.OwnWork))
         }
         beats.tryEmit(workId to beat)
