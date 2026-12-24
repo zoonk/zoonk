@@ -2,10 +2,12 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { CurriculumList } from "@/components/grading/curriculum-list";
 import { GradingScreen, GradingScreenSkeleton } from "@/components/grading/grading-screen";
 import { readCurrentYearId } from "@/components/grading/read-grading";
+import { CalmTime } from "@/components/marks/calm-time";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { canChangeRules } from "@/lib/can-open";
 import { nameGrades } from "@/lib/name-grades";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getCalmTime } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getCurricula, getGrading } from "@zoonk/core/schools/settings/get-settings";
@@ -28,10 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Grading({ schoolId }: { schoolId: string }) {
   const [language, yearId] = await Promise.all([getAppLocale(), readCurrentYearId(schoolId)]);
 
-  const [curricula, grading, words] = await Promise.all([
+  const [curricula, grading, words, calm] = await Promise.all([
     getCurricula({ yearId }),
     getGrading({ yearId }),
     getSchoolWords({ language, schoolId }),
+    getCalmTime({ schoolId }),
   ]);
 
   const { curricula: official, followed, languages, own, stages } = readyOrMissing(curricula);
@@ -64,6 +67,11 @@ async function Grading({ schoolId }: { schoolId: string }) {
         })}
         marks={words?.marks ?? ""}
         yearId={yearId}
+      />
+      <CalmTime
+        calmTime={readyOrMissing(calm).calmTime}
+        canChange={canChange}
+        schoolId={schoolId}
       />
     </>
   );

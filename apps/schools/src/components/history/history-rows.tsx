@@ -1,6 +1,7 @@
 "use client";
 
 import { useAreaNames } from "@/components/roles/use-area-names";
+import { getTimeOfDay } from "@/lib/school-clock";
 import { SCHOOL_AREAS, type SchoolArea } from "@zoonk/core/schools/access/areas";
 import { type seeHistory } from "@zoonk/core/schools/history/see-history";
 import {
@@ -16,15 +17,12 @@ import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
-import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { EyeIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useHistoryWords } from "./use-history-words";
 
 type HistoryRow = z.output<typeof seeHistory.output>["rows"][number];
-
-const HOUR_AT = "YYYY-MM-DDT".length;
 
 function isArea(area: string): area is SchoolArea {
   return area in SCHOOL_AREAS;
@@ -37,13 +35,6 @@ function Changes({ changes }: Pick<HistoryRow, "changes">) {
       {before && <del className="text-muted-foreground">{before}</del>} {after}
     </span>
   ));
-}
-
-/** 24-hour, on the school's clock and never the reader's. */
-function getTimeOfDay(at: string, timeZone: string): string {
-  const date = new Date(at);
-  const local = new Date(date.getTime() + getTimeZoneOffsetMs({ date, timeZone }));
-  return local.toISOString().slice(HOUR_AT, HOUR_AT + "HH:MM".length);
 }
 
 function Row({
