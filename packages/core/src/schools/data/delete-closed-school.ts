@@ -55,8 +55,12 @@ async function findWhoAnswers(schoolId: string): Promise<string[]> {
     where: { refusedAt: null, schoolId },
   });
 
-  const [account, contract, running] = await Promise.all([
-    agreement && prisma.user.findUnique({ where: { id: agreement.acceptedById } }),
+  const [login, contract, running] = await Promise.all([
+    agreement &&
+      prisma.schoolLogin.findFirst({
+        select: { user: { select: { email: true } } },
+        where: { personId: agreement.acceptedById, schoolId },
+      }),
     prisma.organizationContract.findFirst({
       orderBy: { createdAt: "desc" },
       where: { contactEmail: { not: null }, organizationId: schoolId },
@@ -64,7 +68,7 @@ async function findWhoAnswers(schoolId: string): Promise<string[]> {
     findWhoRunsIt(schoolId),
   ]);
 
-  const emails = [account?.email, contract?.contactEmail, ...running].filter(
+  const emails = [login?.user.email, contract?.contactEmail, ...running].filter(
     (email) => typeof email === "string",
   );
 
