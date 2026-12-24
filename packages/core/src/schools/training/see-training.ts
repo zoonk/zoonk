@@ -2,14 +2,13 @@ import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
-import { type GivenLessonRun, showLessonTry, toLessonRun } from "../work/start-lesson";
+import { showLessonTry, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { getTrainingSeed, readOpenTraining } from "./training-try";
 
@@ -101,9 +100,9 @@ export const seeTrainingLesson = defineSchoolRead({
     learnerId: uuidSchema(),
     played: z
       .object({
-        lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
+        lesson: shaped("PlayableLesson"),
         /** Null before they start. */
-        run: shaped<GivenLessonRun>("GivenLessonRun").nullable(),
+        run: shaped("GivenLessonRun").nullable(),
       })
       .nullable(),
   }),

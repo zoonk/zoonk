@@ -26,7 +26,7 @@ import { listPersonIds } from "../people/person-ids";
 import { answerLessonTry, loadScreen } from "../work/answer-lesson";
 import { stopSitting, tallyLessonTry } from "../work/finish-lesson";
 import { loadGivenRows } from "../work/given-lesson";
-import { type GivenLessonRun, openSitting, toLessonRun } from "../work/start-lesson";
+import { openSitting, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { holdTraining, readOpenTraining, toOpenPlace } from "./training-try";
 
@@ -48,7 +48,7 @@ export const startTraining = defineSchoolChange({
   isOwnWork: true,
   load: loadLessonToTake,
   name: "startTraining",
-  output: z.object({ clockId: uuidSchema(), run: shaped<GivenLessonRun>("GivenLessonRun") }),
+  output: z.object({ clockId: uuidSchema(), run: shaped("GivenLessonRun") }),
   run: async ({ actor, db, loaded: { course, played }, now }, { courseId, lessonId, version }) => {
     const { personId } = actor;
     const key = { personLesson: { lessonId, personId } };
