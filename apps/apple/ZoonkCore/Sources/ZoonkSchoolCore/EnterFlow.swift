@@ -63,8 +63,9 @@ extension EnterProblem: Error {
 public final class EnterFlow {
   public static let picturesToTap = 4
 
-  /// A device a class shares opens on its numbers, never on an adult's email.
-  public let root: EnterStep
+  /// A device a class shares opens on its numbers, never on an adult's email. A link opened over
+  /// somebody's app opens on its own question, with nothing to go back to but their app.
+  public private(set) var root: EnterStep
   public private(set) var path: [EnterStep] = []
   public private(set) var problem: EnterProblem?
   public private(set) var isBusy = false
@@ -127,12 +128,20 @@ public final class EnterFlow {
   }
 
   public func open(_ link: SchoolLink) {
-    switch link {
-    case .card(let held):
-      show([.card(held)])
-      sendCard()
-    case .message(let held): show([.familyLink(held)])
+    let step: EnterStep =
+      switch link {
+      case .card(let held): .card(held)
+      case .message(let held): .familyLink(held)
+      }
+
+    if sessions.current == nil {
+      show([step])
+    } else {
+      show([])
+      root = step
     }
+
+    sendCard()
   }
 
   /// The way in closed, or the step did.
