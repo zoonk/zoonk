@@ -9,7 +9,7 @@ export const hideFew = (part: AnswerPart & { students: number }): AnswerPart => 
   return { ...rest, value: students < FEWEST_STUDENTS ? null : value };
 };
 
-/** Nobody is pointed at when nothing sets one apart, or when what was asked didn't happen. */
+/** Nobody is pointed at when it's alone, when nothing sets one apart or when what was asked didn't happen. */
 export function findPoint({
   parts,
   point,
@@ -39,7 +39,7 @@ export function findPoint({
     .toSorted((a, b) => b.score - a.score);
 
   const [first, second] = scored;
-  return first && first.score !== second?.score ? first.key : null;
+  return first && parts.length > 1 && first.score !== second?.score ? first.key : null;
 }
 
 export function nameGrade({ facts, say }: QueryContext, key: string): string {

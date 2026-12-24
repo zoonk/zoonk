@@ -88,7 +88,15 @@ async function askModel({
         kinds: listKinds(facts),
         question: hidden.text,
         subjects: [...subjects].map(([key, name]) => ({ key, name })),
-        terms: terms.map((term) => ({ ...term, name: say(term.name) })),
+        // Which one is "last term" is a sum with dates, so it's ours to do.
+        terms: terms.map((term, index) => ({
+          ...term,
+          is:
+            ({ [terms.length - 1]: "this term", [terms.length - 2]: "last term" } as const)[
+              index
+            ] ?? null,
+          name: say(term.name),
+        })),
         today: `${today}, ${weekday}`,
       }),
     schoolId,

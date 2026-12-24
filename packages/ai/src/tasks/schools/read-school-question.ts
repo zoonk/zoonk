@@ -49,7 +49,8 @@ export type ReadSchoolQuestionParams = {
   question: string;
   reasoning?: Reasoning;
   subjects: Named[];
-  terms: (Named & { ends: string; starts: string })[];
+  /** `is` says which one is on, and which one came before it. */
+  terms: (Named & { ends: string; is: "last term" | "this term" | null; starts: string })[];
   /** With its weekday, by the school's own clock. */
   today: string;
   useFallback?: boolean;

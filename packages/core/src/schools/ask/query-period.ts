@@ -66,39 +66,41 @@ function getPeriodBefore({ from, to }: Period, when: NonNullable<SchoolQuery["wh
   };
 }
 
-/** What a question about a change compares: each month or day with the next, or one stretch with the one before. */
+/**
+ * What a question about a change compares: every month of the year with the next, or one stretch with the one
+ * before. Never a day with another: which two children had a cold would decide it.
+ */
 export function getCompared({
   by,
+  termKey,
   terms,
   today,
-  ...asked
+  when,
 }: Pick<SchoolQuery, "by" | "termKey" | "when"> & { terms: readonly Term[]; today: string }): {
   before: Period | null;
-  by: SchoolQuery["by"];
+  by: "class" | "grade" | "month" | "whole";
   period: Period | null;
 } {
-  const { termKey, when } = asked;
-  const isPlace = by === "class" || by === "grade";
-  const isLong = when === null || when === "year";
+  const place = by === "class" || by === "grade" ? by : null;
 
-  if (when && !isLong && by !== "day" && by !== "month") {
+  if (when && when !== "year") {
     const period = getPeriod({ termKey, terms, today, when });
-    return { before: period && getPeriodBefore(period, when), by, period };
+    return { before: period && getPeriodBefore(period, when), by: place ?? "whole", period };
   }
 
-  if (isPlace) {
+  if (place) {
     const term = terms.find(({ key }) => key === termKey) ?? terms.at(-1);
     const last = term && terms[terms.indexOf(term) - 1];
     const toPeriod = (one: Term) => getPeriod({ termKey: one.key, terms, today, when: null });
-    return { before: last ? toPeriod(last) : null, by, period: term ? toPeriod(term) : null };
+
+    return {
+      before: last ? toPeriod(last) : null,
+      by: place,
+      period: term ? toPeriod(term) : null,
+    };
   }
 
-  // Nobody said since when: a year of months, or a month of days.
-  const longest = by === "day" ? "thisMonth" : "year";
-
-  return {
-    before: null,
-    by: by === "day" ? by : "month",
-    period: getPeriod({ termKey, terms, today, when: when ?? (termKey ? null : longest) }),
-  };
+  // Nobody said since when, and a year of months shows it best.
+  const period = getPeriod({ termKey, terms, today, when: when ?? (termKey ? null : "year") });
+  return { before: null, by: "month", period };
 }

@@ -42,11 +42,11 @@ const NAMES = {
 type Language = keyof typeof NAMES;
 
 const TERMS = [
-  { ends: "2026-04-24", key: "1", starts: "2026-02-04" },
-  { ends: "2026-07-03", key: "2", starts: "2026-04-27" },
-  { ends: "2026-10-02", key: "3", starts: "2026-07-27" },
-  { ends: "2026-12-18", key: "4", starts: "2026-10-05" },
-];
+  { ends: "2026-04-24", is: null, key: "1", starts: "2026-02-04" },
+  { ends: "2026-07-03", is: null, key: "2", starts: "2026-04-27" },
+  { ends: "2026-10-02", is: "last term", key: "3", starts: "2026-07-27" },
+  { ends: "2026-12-18", is: "this term", key: "4", starts: "2026-10-05" },
+] as const;
 
 /** The one its day is in. */
 export const TERM_NOW = "4";

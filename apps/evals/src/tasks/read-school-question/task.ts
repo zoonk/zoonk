@@ -14,23 +14,31 @@ const WRONG = 1;
 const say = (value: SchoolQuestionSchema[keyof SchoolQuestionSchema]) =>
   Array.isArray(value) ? value.toSorted().join(",") : value;
 
-/**
- * The same query said two ways is one to our code: no term is the one now, no split is the whole, and a change
- * nobody dated is told by month over the year.
- */
+/** What a query is split by once our code has run it, however it was said. */
+function toSplit({ by, classes, grades, kind, point, subjects, when }: SchoolQuestionSchema) {
+  const isPlace = by === "class" || by === "grade";
+  const isOfDays = kind === "attendance" || kind === "away";
+
+  if (isOfDays && !isPlace && (point === "fell" || point === "rose")) {
+    return when === null || when === "year" ? "month" : "whole";
+  }
+
+  const isOfGrades = kind === "grades" || kind === "questionsRight";
+  const isOnePlace = classes.length === 1 || (classes.length === 0 && grades.length === 1);
+  return isOfGrades && isOnePlace && subjects.length === 0 ? "subject" : (by ?? "whole");
+}
+
+/** Without what our code doesn't read: this term is the one it takes by itself, and only attendance has days. */
 function toRun(query: SchoolQuestionSchema): SchoolQuestionSchema {
-  const asksOfChange = query.point === "fell" || query.point === "rose";
-  const isOfChange = asksOfChange && (query.when === null || query.when === "year");
-  const isOfDays = query.kind === "attendance" || query.kind === "away";
+  const { kind, point, term, when } = query;
+  const isOfDays = kind === "attendance" || kind === "away";
+  const isYearOfChange = when === "year" && (point === "fell" || point === "rose");
 
   return {
     ...query,
-    by:
-      isOfChange && isOfDays && query.by !== "class" && query.by !== "grade"
-        ? "month"
-        : (query.by ?? "whole"),
-    term: query.term === TERM_NOW ? null : query.term,
-    when: isOfChange ? null : query.when,
+    by: toSplit(query),
+    term: term === TERM_NOW ? null : term,
+    when: isOfDays && !isYearOfChange ? when : null,
   };
 }
 

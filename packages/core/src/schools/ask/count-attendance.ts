@@ -96,8 +96,9 @@ export async function countAttendance(context: QueryContext): Promise<Counted | 
     ),
   );
 
-  const isSeries = by === "month" || by === "day";
-  const pointKey = isOfChange && isSeries ? null : findPoint({ parts, point });
+  // Each month next to the others. A day is never compared with another one.
+  const isSeries = isOfChange && by === "month";
+  const pointKey = isSeries ? null : findPoint({ parts, point });
 
   return {
     by,

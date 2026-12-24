@@ -377,12 +377,40 @@ describe("a question about the school in somebody's own words", () => {
     expect(away).toMatchObject({ change: { before: 0, is: "rose", value: 0.2 }, unit: "share" });
   });
 
-  it("compares a month with the one before it when that's what is asked", async () => {
-    const answer = read(await run({ point: "fell", when: "thisMonth" }, CAME));
+  it("never lets two days say whether it's getting worse", async () => {
+    const year = read(await run({ by: "day", point: "fell", when: null }, CAME));
 
-    expect(answer).toMatchObject({
-      comparedWith: { period: { from: "2026-11-01", to: "2026-11-30" } },
+    expect(year.query.by).toBe("month");
+
+    const week = read(await run({ by: "day", point: "fell", when: "thisWeek" }, CAME));
+
+    expect(week).toMatchObject({
+      comparedWith: { period: { from: "2026-11-30", to: "2026-12-06" } },
       parts: [{ key: "whole" }],
+    });
+  });
+
+  it("says how one number changed since the time before", async () => {
+    const november = read(
+      await run({ classIds: [school.classId("6B")], point: "fell", when: "lastMonth" }, CAME),
+    );
+
+    // Nobody took attendance in November, so there's nothing in it to have fallen.
+    expect(november.parts).toStrictEqual([]);
+
+    const math = read(await run({ gradeKeys: ["6"], point: "fell" }));
+
+    expect(math).toMatchObject({
+      change: { before: 0.8, is: "fell", value: 0.6 },
+      parts: [{ value: 0.6 }],
+      pointKey: null,
+    });
+
+    const month = read(await run({ point: "fell", when: "thisMonth" }, CAME));
+
+    expect(month).toMatchObject({
+      change: { is: "tooFew" },
+      comparedWith: { period: { from: "2026-11-01", to: "2026-11-30" } },
     });
   });
 
