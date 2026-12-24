@@ -254,6 +254,7 @@ describe("the keeper of presses made before React owns a control", () => {
 
     const standIn = find("button:nth-child(2)");
     press(standIn);
+
     page.document.body.innerHTML =
       "<nav><button>Search</button><button>Search</button><button>Menu</button><p>Loaded</p></nav>";
 

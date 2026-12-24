@@ -99,6 +99,7 @@ function closeValue(value: unknown): unknown {
  */
 function closeEmptyOr(where: Where): Where {
   const { OR, ...others } = where;
+
   const closed = Object.fromEntries(
     Object.entries(others).map(([key, value]) => [key, closeValue(value)]),
   );
