@@ -8,6 +8,7 @@ import { GoalMark } from "@/components/practice/practice-parts";
 import { TeamPractice } from "@/components/practice/team-practice";
 import { WaysToPractice } from "@/components/practice/ways-to-practice";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getShownPath } from "@/lib/lead-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
 import {
@@ -158,7 +159,7 @@ async function Shown({ company }: { company: string }) {
       <ShownRows
         rows={shownToMe.map(({ by, id, isAnswered, title }) => ({
           answered: isAnswered,
-          href: getCompanyPath(company, `/practice/to-me/${id}`),
+          href: getShownPath({ company, shownId: id }),
           id,
           name: by,
           title,

@@ -271,7 +271,7 @@ export function Person({
           </PageSectionTitle>
           <ListGroup>
             {shown.map(({ id, title }) => (
-              <ListRowLink href={getShownPath(company, id)} key={id}>
+              <ListRowLink href={getShownPath({ company, from: "person", shownId: id })} key={id}>
                 <ListRowIcon>
                   <MessagesSquareIcon aria-hidden="true" />
                 </ListRowIcon>

@@ -26,7 +26,7 @@ import { WriteTo } from "./write-to";
 type SeenTeam = z.output<typeof seeMyTeam.output>;
 type InCompany = { company: string };
 
-const HEAD_CLASS = "text-muted-foreground px-1 pb-2 align-bottom text-xs font-medium";
+const HEAD_CLASS = "text-muted-foreground px-0.5 pb-2 align-bottom text-xs font-medium";
 
 function ThingName({ company, thing }: InCompany & { thing: SeenTeam["things"][number] }) {
   const { id, isRequired, kind, title } = thing;
@@ -36,7 +36,9 @@ function ThingName({ company, thing }: InCompany & { thing: SeenTeam["things"][n
       <span className="[&_svg]:size-4">
         <GivenIcon isRequired={isRequired} kind={kind} />
       </span>
-      <span className="line-clamp-2 text-balance">{title}</span>
+      <span className="line-clamp-4 w-full text-balance wrap-break-word sm:line-clamp-2">
+        {title}
+      </span>
     </>
   );
 
@@ -122,7 +124,7 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
   const t = useExtracted();
 
   return (
-    <ListRowLink href={getShownPath(company, shown.id)}>
+    <ListRowLink href={getShownPath({ company, from: "team", shownId: shown.id })}>
       <ListRowIcon>
         <PlayIcon aria-hidden="true" />
       </ListRowIcon>

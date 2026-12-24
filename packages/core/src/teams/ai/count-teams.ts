@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { reachedWhere } from "../giving/_utils/reach-people";
+import { byName } from "../people/_utils/by-name";
 
 /** Each team and how many work in it, with nobody's name, for whoever writes the courses and their AI. */
 export async function countTeams(
@@ -15,13 +16,14 @@ export async function countTeams(
     db.teamsPerson.count({ where: works }),
     db.teamsGroup.findMany({
       include: { _count: { select: { people: { where: { person: works } } } } },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
   ]);
 
   return {
     people,
-    teams: groups.map(({ _count, id, name }) => ({ id, name, people: _count.people })),
+    teams: groups
+      .toSorted(byName)
+      .map(({ _count, id, name }) => ({ id, name, people: _count.people })),
   };
 }
 

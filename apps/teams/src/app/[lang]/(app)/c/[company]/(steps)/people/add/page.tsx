@@ -1,6 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { BringPeople } from "@/components/people/bring-people";
-import { StepPage } from "@/components/steps/step-page";
+import { StepSkeleton } from "@/components/steps/step-page";
 import { getMyPlace } from "@/lib/my-company";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -28,7 +28,7 @@ async function Bring({ params, searchParams }: Props) {
 
 export default function BringPeoplePage({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<StepSkeleton />}>
       <Bring params={params} searchParams={searchParams} />
     </Suspense>
   );

@@ -143,7 +143,10 @@ function Shown({
   return (
     <NowCard
       action={
-        <LearnLink className={buttonVariants({ size: "lg" })} href={getShownPath(company, id)}>
+        <LearnLink
+          className={buttonVariants({ size: "lg" })}
+          href={getShownPath({ company, from: "person", shownId: id })}
+        >
           {t({
             description: "[button] Opens a practice conversation somebody chose to show.",
             message: "Read it",

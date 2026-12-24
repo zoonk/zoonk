@@ -15,7 +15,7 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon, UsersIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 
 export type Person = { id: string; name: string };
@@ -47,6 +47,7 @@ function AddPeople({
   onTeam: (people: Person[]) => void;
 }) {
   const title = useWhoWasThere();
+  const format = useFormatter();
   const { change, pending } = useChange();
 
   return (
@@ -74,7 +75,7 @@ function AddPeople({
               <ListRowContent>
                 <ListRowTitle>{name}</ListRowTitle>
               </ListRowContent>
-              <ListRowTrailing>{people}</ListRowTrailing>
+              <ListRowTrailing>{format.number(people)}</ListRowTrailing>
             </ListRowButton>
           ))}
         </ListGroup>

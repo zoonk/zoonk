@@ -2,14 +2,21 @@
 
 import { Faces } from "@/components/app/faces";
 import { CHOICE_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
+import { Input } from "@zoonk/ui/components/input";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { searchByWords } from "@zoonk/utils/word-search";
 import { Building2Icon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { type GiveChoices } from "./give-actions";
 import { type Draft, type GiveFrom } from "./giving";
 
 const FACES = 3;
+/** More teams than these are found by typing, in a box of their own, so what comes after them stays near. */
+const FEW_TEAMS = 10;
+
+type Team = GiveChoices["targets"]["groups"][number];
 
 function WhoRow({
   checked,
@@ -45,6 +52,58 @@ function WhoRow({
       <span className="min-w-0 flex-1 text-balance">{children}</span>
       {end}
     </label>
+  );
+}
+
+/**
+ * The teams to pick from. The ones already picked come first each time something else is typed, and never move at a
+ * press, so what somebody just pressed stays where it was.
+ */
+function Teams({
+  children,
+  picked,
+  teams,
+}: {
+  children: (team: Team) => React.ReactNode;
+  picked: readonly string[];
+  teams: readonly Team[];
+}) {
+  const t = useExtracted();
+  const [typed, setTyped] = useState({ first: picked, search: "" });
+  const { first, search } = typed;
+
+  if (teams.length <= FEW_TEAMS) {
+    return teams.map((team) => children(team));
+  }
+
+  const others = teams.filter(({ id }) => !first.includes(id));
+
+  const found = search.trim()
+    ? searchByWords(others, { search, toText: ({ name }) => name })
+    : others;
+
+  return (
+    <>
+      <Input
+        aria-label={t("Search teams")}
+        onChange={(event) => setTyped({ first: picked, search: event.target.value })}
+        // Enter gives what was picked, and somebody typing a name isn't done picking.
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+          }
+        }}
+        placeholder={t("Search teams")}
+        type="search"
+        value={search}
+      />
+      <div className="-m-1 flex max-h-60 flex-col gap-2 overflow-y-auto overscroll-contain p-1">
+        {[...teams.filter(({ id }) => first.includes(id)), ...found].map((team) => children(team))}
+        {found.length === 0 && (
+          <p className="text-muted-foreground py-3 text-sm">{t("No team by that name")}</p>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -109,29 +168,31 @@ export function GiveWho({
           })}
         </WhoRow>
       )}
-      {groups.map(({ faces, id, name, people: count }) => {
-        const isPicked = Boolean(group) || (!draft.everyone && draft.groupIds.includes(id));
+      <Teams picked={draft.groupIds} teams={groups}>
+        {({ faces, id, name, people: count }) => {
+          const isPicked = Boolean(group) || (!draft.everyone && draft.groupIds.includes(id));
 
-        return (
-          <WhoRow
-            checked={isPicked}
-            end={<Faces more={count - faces.length} people={faces} size="sm" />}
-            icon={UsersIcon}
-            key={id}
-            onChange={(checked) =>
-              !group &&
-              onChange({
-                everyone: false,
-                groupIds: checked
-                  ? [...draft.groupIds, id]
-                  : draft.groupIds.filter((other) => other !== id),
-              })
-            }
-          >
-            {name}
-          </WhoRow>
-        );
-      })}
+          return (
+            <WhoRow
+              checked={isPicked}
+              end={<Faces more={count - faces.length} people={faces} size="sm" />}
+              icon={UsersIcon}
+              key={id}
+              onChange={(checked) =>
+                !group &&
+                onChange({
+                  everyone: false,
+                  groupIds: checked
+                    ? [...draft.groupIds, id]
+                    : draft.groupIds.filter((other) => other !== id),
+                })
+              }
+            >
+              {name}
+            </WhoRow>
+          );
+        }}
+      </Teams>
     </fieldset>
   );
 }

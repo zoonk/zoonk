@@ -41,26 +41,27 @@ async function SituationRow({
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
-      <ListRowTrailing>
-        {given > 0 && (
-          <>
-            <Meter as="span" className="hidden w-28 sm:block">
-              <MeterFill as="span" className="bg-success" share={done / given} />
-            </Meter>
-            {t({
-              description:
-                "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
-              message: "{done} of {given}",
-              values: { done: String(done), given: String(given) },
-            })}
-          </>
-        )}
-        {isDraft &&
-          t({
+      {given > 0 && (
+        <ListRowTrailing>
+          <Meter as="span" className="hidden w-28 sm:block">
+            <MeterFill as="span" className="bg-success" share={done / given} />
+          </Meter>
+          {t({
+            description:
+              "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
+            message: "{done, number} of {given, number}",
+            values: { done, given },
+          })}
+        </ListRowTrailing>
+      )}
+      {isDraft && (
+        <ListRowTrailing>
+          {t({
             description: "Beside a conversation to practice that isn't ready to give yet.",
             message: "Draft",
           })}
-      </ListRowTrailing>
+        </ListRowTrailing>
+      )}
     </ListRowLink>
   );
 }
