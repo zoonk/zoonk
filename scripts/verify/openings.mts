@@ -12,6 +12,10 @@ export type Opened = { files: string[]; how: string };
 
 export type Pressing = { folder: string; seen: Set<string>; size: ViewportName };
 
+/** What an earlier press of the walk failed to save, which would cover the sheet. */
+const HIDE_TOASTS =
+  "[data-slot=toast-viewport], [data-slot=toast-viewport] * { visibility: hidden !important }";
+
 const PICTURE_DIGITS = 2;
 
 /** Less hidden than this is padding, not something to read. */
@@ -73,13 +77,13 @@ export function openingAlbum(page: Page, { folder, seen, size }: Pressing) {
       await mkdir(folder, { recursive: true });
       const number = String(opened.length + 1).padStart(PICTURE_DIGITS, "0");
       const start = join(folder, `${number}.png`);
-      await screenshot(page, { path: start, scale: "css" });
+      await screenshot(page, { path: start, scale: "css", style: HIDE_TOASTS });
       const files = [start];
 
       if (found.more > SCROLLED_PX) {
         const end = join(folder, `${number}-end.png`);
         await page.evaluate(readOpened, { selector, toEnd: true });
-        await screenshot(page, { path: end, scale: "css" });
+        await screenshot(page, { path: end, scale: "css", style: HIDE_TOASTS });
         await page.evaluate(readOpened, { selector, toEnd: false });
         files.push(end);
       }
