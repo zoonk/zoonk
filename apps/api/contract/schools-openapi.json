@@ -62377,6 +62377,9 @@
                   "answer"
                 ]
               },
+              "notBySubject": {
+                "type": "boolean"
+              },
               "parts": {
                 "type": "array",
                 "items": {
@@ -62457,6 +62460,7 @@
               "change",
               "comparedWith",
               "is",
+              "notBySubject",
               "parts",
               "period",
               "pointKey",

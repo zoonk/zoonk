@@ -123,16 +123,20 @@ describe("a question about the school in somebody's own words", () => {
     className,
     slot = 1,
     students,
+    subject,
   }: {
     away: readonly SeededName[];
     className: string;
     slot?: number;
     students: readonly SeededName[];
+    /** Whose lesson it was, where attendance is taken in each. */
+    subject?: string;
   }) {
     return school.within((db) =>
       db.attendanceRoll.create({
         data: {
           classId: school.classId(className),
+          classSubjectId: subject ? school.subjectId(className, subject) : null,
           day: toDate(YESTERDAY),
           expected: students.map((name) => school.enrollmentId(name)),
           marks: {
@@ -521,6 +525,21 @@ describe("a question about the school in somebody's own words", () => {
     await expect(
       askSchoolQuestion({ language: "en", said: "How many came?", schoolId: school.schoolId }),
     ).resolves.toStrictEqual({ reason: "failed", status: "refused" });
+  });
+
+  async function missed(className: string, subjectKeys: string[]) {
+    const classIds = [school.classId(className)];
+    return read(await run({ classIds, kind: "away", subjectKeys }, CAME));
+  }
+
+  it("counts who missed a subject by its own lessons, and says when nobody can tell", async () => {
+    await takeRoll({ away: SIX_B.slice(0, 2), className: "6B", students: SIX_B, subject: "math" });
+    await takeRoll({ away: [], className: "6B", slot: 2, students: SIX_B, subject: "science" });
+
+    await expect(missed("6B", ["math"])).resolves.toMatchObject({ parts: [{ value: 2 }] });
+    await expect(missed("6B", ["science"])).resolves.toMatchObject({ parts: [{ value: 0 }] });
+    await expect(missed("6B", [])).resolves.toMatchObject({ parts: [{ value: 0 }] });
+    await expect(missed("7B", ["math"])).resolves.toMatchObject({ notBySubject: true, parts: [] });
   });
 
   it("keeps a child in today's class until the day they move", async () => {

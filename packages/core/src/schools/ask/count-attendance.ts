@@ -25,20 +25,25 @@ function mergeAttendance(parts: readonly AttendancePart[]): AttendancePart[] {
 type By = "class" | "day" | "grade" | "month" | "whole";
 
 async function readDays(
-  { facts, query: { classIds, gradeKeys }, schoolId }: QueryContext,
+  { facts, query: { classIds, gradeKeys, subjectKeys }, schoolId }: QueryContext,
   { by, period }: { by: By; period: Period },
-): Promise<AttendancePart[]> {
-  const parts = await addUp({
+): Promise<{ notBySubject: boolean; parts: AttendancePart[] }> {
+  const answers = await addUp({
     classIds,
     facts,
     read: async (classId) => {
-      const asked = { by, classId, classIds, gradeKeys, schoolId, ...period };
+      const asked = { by, classId, classIds, gradeKeys, schoolId, subjectKeys, ...period };
       const answer = await askSchoolNow(countAttendanceBy, asked);
-      return answer.status === "ready" ? answer.data.parts : null;
+      return answer.status === "ready" ? [answer.data] : null;
     },
   });
 
-  return mergeAttendance(parts);
+  const parts = mergeAttendance(answers.flatMap((answer) => answer.parts));
+
+  return {
+    notBySubject: parts.length === 0 && answers.some((answer) => answer.notBySubject),
+    parts,
+  };
 }
 
 /** Who came, or who was away. Whether that changed is told in shares, since no two months have the same days. */
@@ -57,12 +62,12 @@ export async function countAttendance(context: QueryContext): Promise<Counted | 
 
   const by = compared.by === "subject" ? "whole" : compared.by;
 
-  const [now, before] = await Promise.all([
+  const [{ notBySubject, parts: now }, before] = await Promise.all([
     readDays(context, { by, period: compared.period }),
-    compared.before ? readDays(context, { by, period: compared.before }) : [],
+    compared.before ? readDays(context, { by, period: compared.before }) : null,
   ]);
 
-  const earlier = new Map(before.map((part) => [part.key, part]));
+  const earlier = new Map(before?.parts.map((part) => [part.key, part]));
   const unit = kind === "away" && !isOfChange ? "count" : "share";
 
   const toValue = ({ away, of }: AttendancePart) => {
@@ -109,6 +114,7 @@ export async function countAttendance(context: QueryContext): Promise<Counted | 
       pointKey,
     }),
     comparedWith: compared.before,
+    notBySubject,
     parts,
     period: compared.period,
     pointKey,

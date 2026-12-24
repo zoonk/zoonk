@@ -10,10 +10,14 @@ const toCounted = (value: number): Counted => ({
   unit: "count",
 });
 
-/** Students away today that nobody said why, as the office's page has them. */
+/** Students away today that nobody said why, as the office's page has them. A child is looked for by day. */
 export async function countUnexplained(context: QueryContext): Promise<Counted | null> {
   const { query, schoolId } = context;
-  const { classIds, gradeKeys } = query;
+  const { classIds, gradeKeys, subjectKeys } = query;
+
+  if (subjectKeys.length > 0) {
+    return { notBySubject: true, parts: [], pointKey: null, unit: "count" };
+  }
 
   const answer = await askSchoolNow(seeAbsences, { schoolId });
 
