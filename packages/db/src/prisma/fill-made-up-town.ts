@@ -17,6 +17,72 @@ const ID = `
     SELECT (lpad(to_hex(kind), 8, '0') || '-0000-7000-8000-' || lpad(to_hex(n), 12, '0'))::uuid
   $$`;
 
+const YEAR = { ends: "2026-12-18", starts: "2026-02-02" };
+
+const TERMS = [
+  { ends: "2026-04-17", starts: YEAR.starts },
+  { ends: "2026-07-03", starts: "2026-04-18" },
+  { ends: "2026-09-25", starts: "2026-07-20" },
+  { ends: YEAR.ends, starts: "2026-09-26" },
+];
+
+const FIRST_GRADE = 6;
+const GRADES = 4;
+const FIRST_AGE = 11;
+const SUBJECTS = 5;
+const SCHOOL_DAYS = 5;
+
+/** A year's own rules, as short as they can be: grades 6 to 9, marks from 0 to 10 and four terms. */
+const RULES = JSON.stringify({
+  ...YEAR,
+  areas: [],
+  attendance: {
+    codes: [
+      { key: "present", label: { en: "Here" }, meaning: "present", short: "P" },
+      { key: "late", label: { en: "Late" }, meaning: "late", short: "L" },
+      { key: "excused", label: { en: "Excused" }, meaning: "excused", short: "E" },
+      { key: "unexcused", label: { en: "Away" }, meaning: "unexcused", short: "A" },
+    ],
+    minimums: [{ over: "year", share: 0.75 }],
+    taken: [{ every: "day" }],
+    warnAt: { share: 0.5 },
+  },
+  curricula: [],
+  days: [],
+  holidays: [],
+  languages: ["en"],
+  minimums: [],
+  passing: [{ by: "subject", kind: "marks" }],
+  place: "BR",
+  reportCard: { every: "term", shows: [] },
+  scales: [{ better: "higher", key: "ten", kind: "number", max: 10, min: 0, pass: 6, step: 0.1 }],
+  stages: [
+    {
+      grades: Array.from({ length: GRADES }, (_, index) => ({
+        age: FIRST_AGE + index,
+        key: String(FIRST_GRADE + index),
+        name: { en: `Grade ${FIRST_GRADE + index}` },
+        short: String(FIRST_GRADE + index),
+      })),
+      key: "middle",
+      name: { en: "Middle school" },
+    },
+  ],
+  subjects: Array.from({ length: SUBJECTS }, (_, index) => ({
+    key: `subject-${index}`,
+    name: { en: `Subject ${index}` },
+  })),
+  terms: TERMS.map((term, index) => ({
+    ...term,
+    key: String(index + 1),
+    name: { en: `Term ${index + 1}` },
+    weight: 1,
+  })),
+  undatedHolidays: [],
+  week: Array.from({ length: SCHOOL_DAYS }, (_, index) => index + 1),
+  words: {},
+});
+
 const PEOPLE = `
   INSERT INTO organizations (id, name, slug, kind)
     SELECT pg_temp.id(1, s), 'School ' || s, 'town-school-' || s, 'school' FROM generate_series(0, 50) s;
@@ -27,7 +93,7 @@ const PEOPLE = `
   INSERT INTO subscriptions (plan, provider, reference_id, status, period_start, period_end)
     VALUES ('schoolAndLessons', 'zoonk', pg_temp.id(1, 0), 'active', '2026-01-01', '2099-01-01');
   INSERT INTO school_years (id, school_id, name, starts_on, ends_on, state, rules)
-    SELECT pg_temp.id(2, s), pg_temp.id(1, s), '2026', '2026-02-02', '2026-12-18', 'open', '{}' FROM generate_series(1, 50) s;
+    SELECT pg_temp.id(2, s), pg_temp.id(1, s), '2026', '${YEAR.starts}', '${YEAR.ends}', 'open', '${RULES}' FROM generate_series(1, 50) s;
   INSERT INTO school_classes (id, school_id, year_id, name, grade_keys)
     SELECT pg_temp.id(3, c), pg_temp.id(1, c / 16 + 1), pg_temp.id(2, c / 16 + 1), 'Class ' || c % 16, ARRAY[(6 + c % 16 / 4)::text]
     FROM generate_series(0, 799) c;
@@ -81,9 +147,9 @@ const MARKS = `
   INSERT INTO marks (id, school_id, class_id, column_id, enrollment_id, number)
     SELECT pg_temp.id(12, n * 60 + k * 12 + m), pg_temp.id(1, s), pg_temp.id(3, c), pg_temp.id(11, (c * 5 + k) * 12 + m), pg_temp.id(8, n), (n + k + m) % 11
     FROM students, generate_series(0, 4) k, generate_series(0, 11) m;
-  INSERT INTO term_results (id, school_id, class_id, enrollment_id, class_subject_id, term_key, calculated, present)
+  INSERT INTO term_results (id, school_id, class_id, enrollment_id, class_subject_id, term_key, calculated, present, closed_at)
     SELECT pg_temp.id(13, n * 20 + k * 4 + t), pg_temp.id(1, s), pg_temp.id(3, c), pg_temp.id(8, n), pg_temp.id(4, c * 5 + k), (t + 1)::text,
-      jsonb_build_object('value', (n + k + t) % 11), '{}'
+      jsonb_build_object('value', (n + k + t) % 11), '{}', (ARRAY['${TERMS.map(({ ends }) => ends).join("','")}'])[t + 1]::timestamp
     FROM students, generate_series(0, 4) k, generate_series(0, 3) t`;
 
 /** 30 pieces of work a subject in the first school, and 5 in the others. */
@@ -145,11 +211,22 @@ const client = await connect(TOWN_URL);
 // Every row here points where it should by how it's made, and checking each would take most of the time.
 await client.query("SET session_replication_role = replica; SET synchronous_commit = off");
 
-for (const [name, sql] of Object.entries({ ANSWERS, DAYS, ID, MARKS, MESSAGES, PEOPLE, WORK })) {
+/** Each part names rows of the ones before it. */
+const PARTS = [
+  ["ids", ID],
+  ["people", PEOPLE],
+  ["days", DAYS],
+  ["marks", MARKS],
+  ["work", WORK],
+  ["answers", ANSWERS],
+  ["messages", MESSAGES],
+] as const;
+
+for (const [name, sql] of PARTS) {
   const started = performance.now();
-  // oxlint-disable-next-line no-await-in-loop -- Each part names rows of the ones before it.
+  // oxlint-disable-next-line no-await-in-loop -- One after another, as `PARTS` says.
   await client.query(sql);
-  process.stdout.write(`${name.toLowerCase()} ${Math.round(performance.now() - started)} ms\n`);
+  process.stdout.write(`${name} ${Math.round(performance.now() - started)} ms\n`);
 }
 
 await client.query("VACUUM ANALYZE");
