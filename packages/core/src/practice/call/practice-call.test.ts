@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { createGptRealtimeSession } from "@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session";
+import {
+  createGptRealtimeSession,
+  hangUpGptRealtimeSession,
+} from "@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import {
   NO_MARKS,
@@ -11,6 +14,9 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { askApi } from "../../follow-ups/ask-api";
+import { endLiveCall } from "../../live-calls/end-live-call";
+import { getGptRealtimeCostMicros } from "../../live-calls/live-call-limits";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
 import { runOwn } from "../_utils/run-own";
@@ -23,6 +29,9 @@ import { hearCallLine, openCallDoor } from "./hear-call-line";
 // The two models: what they'd say of a line, and in one. The voice's session is replaced for every test.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLine: vi.fn() }));
+
+// The API runs in a process of its own, and starts what ends a call.
+vi.mock("../../follow-ups/ask-api", () => ({ askApi: vi.fn() }));
 
 const ASK = "When do you need it?";
 const OFFER = "It's on display, Friday";
@@ -255,6 +264,74 @@ describe("a practice call", () => {
     await expect(
       prisma.brandHold.findUniqueOrThrow({ where: { id: holdId ?? "" } }),
     ).resolves.toMatchObject({ settledAt: null });
+  });
+
+  it("charges a call whose browser vanished up to when it was last heard", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date().setUTCHours(12));
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+
+    vi.setSystemTime(Date.now() + MS_PER_MINUTE);
+    await nina.hear({ connectionId, runId }, ASK);
+    vi.setSystemTime(Date.now() + 5 * MS_PER_MINUTE);
+    vi.mocked(hangUpGptRealtimeSession).mockResolvedValue("alreadyEnded");
+    await endLiveCall({ connectionId, reason: "deadline" });
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
+    ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(60), state: "ended" });
+  });
+
+  it("doesn't start a call whose end couldn't be arranged", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    vi.mocked(askApi).mockRejectedValueOnce(new Error("The API answered 503"));
+
+    await expect(nina.connect(runId)).resolves.toStrictEqual({ status: "failed" });
+    await expect(nina.connect(runId)).resolves.toMatchObject({ status: "ready" });
+
+    const [failed, ready] = await prisma.liveCallConnection.findMany({
+      orderBy: { createdAt: "asc" },
+      where: { conversationId: runId },
+    });
+
+    expect(failed).toMatchObject({ costMicros: 0, endReason: "failed", state: "ended" });
+
+    expect(askApi).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        input: { connectionId: ready?.id, deadlineAt: ready?.deadlineAt },
+        path: "live-call-deadline",
+      }),
+    );
+  });
+
+  it("marks three lines of a call at once at most", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const marks = Promise.withResolvers<Awaited<ReturnType<typeof markPracticeLine>>>();
+    vi.mocked(markPracticeLine).mockReturnValue(marks.promise);
+
+    const waiting = ["One", "Two", "Three"].map((text) => nina.hear({ connectionId, runId }, text));
+
+    await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledTimes(3));
+
+    await expect(nina.hear({ connectionId, runId }, "Four")).resolves.toMatchObject({
+      reason: "busy",
+      status: "refused",
+    });
+
+    marks.resolve({ data: { danger: null, marks: NO_MARKS } } as Awaited<
+      ReturnType<typeof markPracticeLine>
+    >);
+
+    await Promise.all(waiting);
+
+    await expect(nina.hear({ connectionId, runId }, "Four")).resolves.toMatchObject({
+      status: "ready",
+    });
   });
 
   it("goes on after a drop from what was said, though calls were turned off meanwhile", async () => {

@@ -68,7 +68,9 @@ async function settle({
 
     const now = new Date();
     const liveUntil = getLiveUntil({ closing, connection: current, now, reason });
-    const charge = getEndingCharge({ connection: current, liveUntil, now });
+    // Over before we asked, its bill stopped with whoever was on it, not now.
+    const billedUntil = closing === "alreadyEnded" ? liveUntil : now;
+    const charge = getEndingCharge({ billedUntil, connection: current, liveUntil });
 
     const settled = await settleLiveCall({
       connection: current,
@@ -92,7 +94,7 @@ async function settle({
           costMicros: charge.costMicros,
           purpose: getConnectionPurpose(current),
           runId: current.id,
-          seconds: secondsBetween(current.startedAt, now),
+          seconds: secondsBetween(current.startedAt, billedUntil),
         }),
       );
     }
