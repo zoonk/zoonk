@@ -38,10 +38,11 @@ export async function readShownCeiling(
   }
 
   return {
-    ceilingCents: toMonthCents(ceiling.micros, period),
+    // Others of the same opener may have used it all.
+    ceilingCents: Math.max(0, toMonthCents(ceiling.micros, period)),
     currency: period.currency ?? DEFAULT_CURRENCY,
     state: getCeilingState({ period, terms }),
     until: earlier || period.endsAt <= now ? null : period.endsAt,
-    usedCents: toMonthCents(ceiling.usedElsewhere + period.settledMicros, period),
+    usedCents: toMonthCents(ceiling.usedBefore + period.settledMicros, period),
   };
 }

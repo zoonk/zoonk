@@ -72,7 +72,7 @@ export function getCeilingState(bill: Bill): "near" | "reached" | null {
     return "reached";
   }
 
-  return ceiling.usedElsewhere + bill.period.settledMicros >= (ceiling.micros * 4n) / 5n
+  return ceiling.usedBefore + bill.period.settledMicros >= (ceiling.micros * 4n) / 5n
     ? "near"
     : null;
 }

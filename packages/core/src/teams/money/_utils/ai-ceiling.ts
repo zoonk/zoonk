@@ -16,12 +16,15 @@ const CEILING_DOLLARS = 50;
 const CEILING_DOLLARS_EACH = 2;
 
 export type AiCeiling = {
-  /** In dollars, as AI is counted. */
+  /**
+   * In dollars, as AI is counted: what's left of a shared one for this company, its own use included. Nobody who
+   * runs it learns what whoever opened it does in others.
+   */
   micros: bigint;
-  /** Who shares it: whoever opened several companies has one for all that never paid. Null when our team opened it. */
+  /** Whoever opened it. Null when our team did. */
   openedById: string | null;
-  /** What every other month used that nobody paid for: its own earlier ones, and those of the companies it shares with. */
-  usedElsewhere: bigint;
+  /** What its months before the last one used. None of them was paid either. */
+  usedBefore: bigint;
 };
 
 type Company = { aiCeilingEndedAt: Date | null; organizationId: string };
@@ -51,22 +54,22 @@ async function countCameIn(
   return people.length;
 }
 
-async function readUsedElsewhere(
+async function sumUsed(
   db: TransactionClient,
-  { organizationId, organizationIds }: { organizationId: string; organizationIds: string[] },
+  { isBefore = false, organizationIds }: { isBefore?: boolean; organizationIds: string[] },
 ): Promise<bigint> {
   const months = await db.brandPeriod.findMany({
     orderBy: { startsAt: "desc" },
-    select: { id: true, organizationId: true, reservedMicros: true, settledMicros: true },
+    select: { reservedMicros: true, settledMicros: true },
+    // The last one is what whoever asks adds.
+    skip: isBefore ? 1 : 0,
     where: { organizationId: { in: organizationIds } },
   });
 
-  // Its last month is the one whoever asks adds.
-  const last = months.find((month) => month.organizationId === organizationId);
-
-  return months
-    .filter(({ id }) => id !== last?.id)
-    .reduce((sum, { reservedMicros, settledMicros }) => sum + reservedMicros + settledMicros, 0n);
+  return months.reduce(
+    (sum, { reservedMicros, settledMicros }) => sum + reservedMicros + settledMicros,
+    0n,
+  );
 }
 
 /** Null once it ended, which is how nearly every company is. */
@@ -78,17 +81,24 @@ export async function readAiCeiling(
     return null;
   }
 
-  const openedById = await findOpener(db, organizationId);
-  const shared = openedById ? await listUnpaidOpenedBy(db, openedById) : [];
-  const organizationIds = [...new Set([organizationId, ...shared])];
+  const opener = await findOpener(db, organizationId);
+  // Whoever handed it over can't pause it by what they do elsewhere. What it used still counts for them.
+  const opened = opener?.isStillOwner ? await listUnpaidOpenedBy(db, opener.userId) : [];
+  const others = opened.filter((id) => id !== organizationId);
 
-  const [people, usedElsewhere] = await Promise.all([
-    countCameIn(db, organizationIds),
-    readUsedElsewhere(db, { organizationId, organizationIds }),
+  const [people, usedBefore, usedByOthers] = await Promise.all([
+    countCameIn(db, [organizationId, ...others]),
+    sumUsed(db, { isBefore: true, organizationIds: [organizationId] }),
+    others.length > 0 ? sumUsed(db, { organizationIds: others }) : 0n,
   ]);
 
   const dollars = CEILING_DOLLARS + CEILING_DOLLARS_EACH * people;
-  return { micros: BigInt(dollars * MICROS_PER_DOLLAR), openedById, usedElsewhere };
+
+  return {
+    micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
+    openedById: opener?.userId ?? null,
+    usedBefore,
+  };
 }
 
 const LOCK_NAMESPACE = 51_889;

@@ -115,6 +115,11 @@ describe("a company whose card never paid", () => {
 
     expect(lastOnes.map(({ status }) => status).toSorted()).toStrictEqual(["held", "paused"]);
 
+    // Whoever runs one sees what it used alone, of what's left for it.
+    const shown = await readShownCeiling(prisma, { now: new Date(), organizationId: first });
+
+    expect(shown).toMatchObject({ ceilingCents: 3005, state: "reached", usedCents: 3000 });
+
     await prisma.organization.update({
       data: { metadata: toOpenedMark(opener.id) },
       where: { id: first },
@@ -128,6 +133,18 @@ describe("a company whose card never paid", () => {
 
     await expect(chat(second)).resolves.toMatchObject({ status: "held" });
     // What the one that paid used isn't owed anymore.
+    await expect(chat(third)).resolves.toMatchObject({ status: "held" });
+
+    // Handed over to somebody else, it isn't paused by what the first owner does in others.
+    await spend(third, 25);
+
+    await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
+
+    await prisma.teamsPerson.updateMany({
+      data: { role: "learns" },
+      where: { organizationId: third, userId: opener.id },
+    });
+
     await expect(chat(third)).resolves.toMatchObject({ status: "held" });
   });
 

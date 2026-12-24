@@ -42,7 +42,7 @@ async function deleteRows(tx: TransactionClient, organizationId: string): Promis
 
   // One that never paid still counts toward what whoever opened it may use, or deleting would start that over.
   const { aiCeilingEndedAt } = await db.teamsCompany.findFirstOrThrow();
-  const openedById = aiCeilingEndedAt ? null : await findOpener(tx, organizationId);
+  const opener = aiCeilingEndedAt ? null : await findOpener(tx, organizationId);
 
   await db.teamsOwnPart.deleteMany({ where: {} });
   await db.practiceRun.deleteMany({ where: {} });
@@ -68,7 +68,7 @@ async function deleteRows(tx: TransactionClient, organizationId: string): Promis
       description: null,
       domain: null,
       logo: null,
-      metadata: openedById ? toOpenedMark(openedById) : null,
+      metadata: opener ? toOpenedMark(opener.userId) : null,
       website: null,
     },
     where: { id: organizationId },
