@@ -1,4 +1,5 @@
 import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { type Said, toNames, toText } from "./history-entry";
 
@@ -25,8 +26,11 @@ type Kind =
   | "undoPeopleList";
 
 /** The company, its people and its teams. */
-export async function getPeopleWords(): Promise<Said<Kind>> {
-  const [t, format] = await Promise.all([getExtracted("history"), getFormatter()]);
+export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const [t, format] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+  ]);
 
   const roles: Readonly<Record<string, string>> = {
     learns: t("learns"),
@@ -50,12 +54,17 @@ export async function getPeopleWords(): Promise<Said<Kind>> {
   };
 
   return {
-    applyPeopleList: ({ after }) =>
-      t("added a list: {added} new, {changed} changed, {left} left", {
-        added: toText(after.added),
-        changed: toText(after.changed),
-        left: toText(after.left),
-      }),
+    applyPeopleList: ({ after }) => {
+      const [added, changed, left] = [after.added, after.changed, after.left].map(Number);
+
+      const parts = [
+        added ? t("{count} new", { count: String(added) }) : null,
+        changed ? t("{count} changed", { count: String(changed) }) : null,
+        left ? t("{count} left", { count: String(left) }) : null,
+      ].filter((part) => part !== null);
+
+      return t("added a list: {what}", { what: format.list(parts, { type: "unit" }) });
+    },
     approvePeople: ({ after }) => t("let {names} in", { names: format.list(toNames(after.names)) }),
     bringBackPerson: ({ about }) => t("brought {name} back", { name: about ?? "" }),
     changeCompanySettings: ({ after }) =>

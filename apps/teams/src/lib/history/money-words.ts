@@ -1,12 +1,13 @@
 import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type Said } from "./history-entry";
 
 type Kind = "askOwnerToPay" | "givePlan" | "recordPlanChange" | "setAiLimit" | "switchUse";
 
 /** The plan, and what its AI may cost. */
-export async function getMoneyWords(): Promise<Said<Kind>> {
-  const t = await getExtracted("history");
+export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const t = await getExtracted({ locale, namespace: "history" });
 
   const uses = {
     calls: { off: t("turned practice by phone off"), on: t("turned practice by phone on") },

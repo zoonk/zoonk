@@ -1,4 +1,5 @@
 import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type Said, toText } from "./history-entry";
 
@@ -10,8 +11,8 @@ type Kind =
   | "saveSituationPage";
 
 /** The conversations its people practice. */
-export async function getPracticeWords(): Promise<Said<Kind>> {
-  const t = await getExtracted("history");
+export async function getPracticeWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const t = await getExtracted({ locale, namespace: "history" });
 
   return {
     addReadySituation: ({ about, after }) =>
