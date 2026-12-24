@@ -1,6 +1,6 @@
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
-import { sendSchoolAlarm } from "@zoonk/auth/school-ask-email";
-import { planAlarmToTell } from "@zoonk/core/schools/absences/raise-alarm";
+import { sendSchoolAlarm, sendSchoolWords } from "@zoonk/auth/school-ask-email";
+import { planAlarmToTell, planWordsToTell } from "@zoonk/core/schools/absences/raise-alarm";
 import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
 import { tellNewContact } from "@zoonk/core/schools/families/own-contacts";
 import { tellReport } from "@zoonk/core/schools/families/tell-report";
@@ -80,12 +80,30 @@ export async function planSchoolAlarmStep(alarm: DueRow): Promise<Person[]> {
   return runWithAiClosed(() => planAlarmToTell(alarm));
 }
 
+export async function planSchoolWordsStep(words: DueRow): Promise<Person[]> {
+  "use step";
+
+  return runWithAiClosed(() => planWordsToTell(words));
+}
+
+const toAbsences = ({ schoolId }: Person) => `${SCHOOLS_URL}/absences?school=${schoolId}`;
+
 export async function sendSchoolAlarmStep(person: Person): Promise<void> {
   "use step";
 
   const address = await readHelperAddress(person);
 
   if (address) {
-    await sendSchoolAlarm({ ...address, url: `${SCHOOLS_URL}/absences?school=${person.schoolId}` });
+    await sendSchoolAlarm({ ...address, url: toAbsences(person) });
+  }
+}
+
+export async function sendSchoolWordsStep(person: Person): Promise<void> {
+  "use step";
+
+  const address = await readHelperAddress(person);
+
+  if (address) {
+    await sendSchoolWords({ ...address, url: toAbsences(person) });
   }
 }

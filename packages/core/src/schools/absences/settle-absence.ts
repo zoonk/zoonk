@@ -13,6 +13,7 @@ import { toJson } from "../work/to-json";
 import { type StoryStep, readStory } from "./absence-story";
 
 export const ALARM_WORK = "raiseAlarm";
+export const WORDS_WORK = "tellWords";
 
 export async function holdAbsence(db: SchoolsDb, id: string): Promise<Absence | null> {
   await db.$queryRaw`SELECT id FROM absences WHERE id = ${id}::uuid FOR UPDATE`;
@@ -101,6 +102,15 @@ export async function answerAbsence({
 
   if (choice === null || absence.state === "alarm") {
     await db.absence.update({ data: { story: answered, ...(words && { words }) }, where });
+
+    // Once, whoever writes after: an alarm is telling them already.
+    if (
+      absence.state !== "alarm" &&
+      !readStory(absence.story).some(({ step }) => step === "told")
+    ) {
+      await oweSchoolWork(db, { dueAt: now, kind: WORDS_WORK, rowId: absenceId });
+    }
+
     return absence.state;
   }
 

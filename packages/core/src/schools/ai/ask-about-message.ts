@@ -8,7 +8,8 @@ import { familySaidNo } from "./may-use-ai";
 /**
  * Whether a model may put a school's and a family's words in each other's language, or into text and voice.
  * The school can turn it off, and a family's no to AI counts for what's about their child. What a teacher wrote to
- * a whole class is about none of them, and what one family says back to it is about theirs: `childIds`.
+ * a whole class is about none of them, what goes to a picked few is about each (`listAboutIds`), and what one family
+ * says back is about theirs.
  */
 export async function mayAiReadMessage({
   aboutId,

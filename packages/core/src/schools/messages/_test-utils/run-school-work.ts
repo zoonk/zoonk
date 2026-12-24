@@ -1,5 +1,5 @@
-import { planAlarmToTell } from "../../absences/raise-alarm";
-import { ALARM_WORK } from "../../absences/settle-absence";
+import { planAlarmToTell, planWordsToTell } from "../../absences/raise-alarm";
+import { ALARM_WORK, WORDS_WORK } from "../../absences/settle-absence";
 import { TELL_WORK, tellAbsence } from "../../absences/tell-absence";
 import { workInSchool } from "../../access/work-in-school";
 import { CONTACT_WORK, tellNewContact } from "../../families/own-contacts";
@@ -44,14 +44,18 @@ async function runEach<Item>(items: readonly Item[], work: (item: Item) => Promi
 
 /**
  * What the workflow does each minute, for one school alone so tests can share a database: the same steps in the
- * same order. Answers with what died on the way, and who heard of an alarm.
+ * same order. Answers with what died on the way, and who heard of an alarm or that a family wrote.
  */
 export async function runSchoolWork(schoolId: string) {
   const alarms: { personId: string }[] = [];
+  const words: { personId: string }[] = [];
 
   const died = [
     ...(await runEach(await takeDue(schoolId, ALARM_WORK), async (row) => {
       alarms.push(...(await planAlarmToTell(row)));
+    })),
+    ...(await runEach(await takeDue(schoolId, WORDS_WORK), async (row) => {
+      words.push(...(await planWordsToTell(row)));
     })),
     ...(await runEach(await takeDue(schoolId, TELL_WORK), (row) => tellAbsence(row))),
     ...(await runEach(await takeDue(schoolId, URGENT_WORK), (row) => deliverMessage(row))),
@@ -68,5 +72,6 @@ export async function runSchoolWork(schoolId: string) {
     ...(await runEach(await takeDue(schoolId, DELIVERY_WORK), (row) => deliverMessage(row))),
   ];
 
-  return { alarmed: alarms.map(({ personId }) => personId), died };
+  const [alarmed, toRead] = [alarms, words].map((told) => told.map(({ personId }) => personId));
+  return { alarmed, died, toRead };
 }

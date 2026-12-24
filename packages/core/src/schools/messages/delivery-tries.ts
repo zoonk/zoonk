@@ -20,10 +20,34 @@ const triesSchema = z.array(
     providerId: z.string().nullable(),
     /** Null while it's on its way out. */
     result: z.enum(TRY_RESULTS).nullable(),
+    /** When whoever got it said "stop" on its own page, which may take that back and nobody else's stop. */
+    stoppedAt: z.coerce.date().optional(),
   }),
 );
 
 export type DeliveryTry = z.output<typeof triesSchema>[number];
+
+/** Long enough to take back a "stop" on the page it was tapped on. */
+const UNDO_STOP_MS = 600_000;
+
+/** Whether the stop in force is the one said on this try's page just now. One the school made since isn't. */
+export function isOwnStop({
+  contact,
+  now,
+  tried,
+}: {
+  contact: Pick<Contact, "stoppedAt">;
+  now: Date;
+  tried: DeliveryTry;
+}): boolean {
+  const { stoppedAt } = tried;
+
+  return (
+    stoppedAt !== undefined &&
+    contact.stoppedAt?.getTime() === stoppedAt.getTime() &&
+    now.getTime() - stoppedAt.getTime() < UNDO_STOP_MS
+  );
+}
 
 export function readTries(stored: unknown): DeliveryTry[] {
   return triesSchema.parse(stored);

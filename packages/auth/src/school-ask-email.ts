@@ -55,3 +55,17 @@ export async function sendSchoolAlarm({ email, language, school, url }: ToTeam):
     url,
   });
 }
+
+/** To the office, once, when a family wrote about a child who isn't at school and somebody has to read it. */
+export async function sendSchoolWords({ email, language, school, url }: ToTeam): Promise<void> {
+  const t = await getTranslation(language);
+  const fill = (text: string) => text.replace("{school}", () => school);
+
+  await sendToTeam({
+    action: t.schoolWordsAction,
+    email,
+    intro: fill(t.schoolWordsIntro),
+    subject: fill(t.schoolWordsSubject),
+    url,
+  });
+}

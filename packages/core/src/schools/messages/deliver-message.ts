@@ -1,6 +1,5 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { readStory } from "../absences/absence-story";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -63,13 +62,12 @@ async function listTheirChildren(db: SchoolsDb, delivery: DeliveryRow): Promise<
 }
 
 /**
- * Nothing is left to say: they answered, or the child turned up or was explained by someone else. Anybody's words
- * about an absence stop the question to all of them, and a person at school reads those.
+ * Nothing is left to say: they answered, or the child turned up or was explained by someone else. What one adult only
+ * wrote settles nothing, so the others go on being asked: one of them may know where the child is.
  */
 function isOver({ answeredAt, message: { absence, asks } }: DeliveryRow): boolean {
   const isAbout = readAsks(asks)?.kind === "absence";
-  const isAnswered = readStory(absence?.story ?? []).some(({ step }) => step === "answered");
-  return answeredAt !== null || (isAbout && (absence?.state !== "asked" || isAnswered));
+  return answeredAt !== null || (isAbout && absence?.state !== "asked");
 }
 
 type Step =
