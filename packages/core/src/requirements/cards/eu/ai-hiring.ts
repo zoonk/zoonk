@@ -38,7 +38,7 @@ export const euAiHiring: Requirement = {
         fr: "Aucune IA ne lit les émotions des candidats : c’est déjà interdit, en entretien aussi",
         it: "Nessuna IA legge le emozioni di chi si candida: è già vietato, anche al colloquio",
         pl: "Żadna AI nie odczytuje emocji kandydatów: to już zakazane, także na rozmowie",
-        pt: "Nenhuma IA lê as emoções de quem se candidata: já é proibido, também na entrevista",
+        pt: "Nenhuma IA pode ler as emoções de quem se candidata: já é proibido, também na entrevista",
       },
     },
     {
@@ -142,7 +142,7 @@ export const euAiHiring: Requirement = {
         fr: "Quand une machine ne peut pas décider seule, et le droit de demander une personne",
         it: "Quando una macchina non può decidere da sola, e il diritto di chiedere una persona",
         pl: "Kiedy maszyna nie może decydować sama i prawo do rozmowy z człowiekiem",
-        pt: "Quando uma máquina não pode decidir sozinha, e o direito de pedir uma pessoa",
+        pt: "Quando uma máquina não pode decidir sozinha, e o direito a que uma pessoa intervenha",
       },
     },
     {
@@ -205,7 +205,7 @@ export const euAiHiring: Requirement = {
         fr: "Des règles plus strictes ici",
         it: "Perché qui le regole sono più severe",
         pl: "Dlaczego tu zasady są surowsze",
-        pt: "Porque são as regras mais apertadas",
+        pt: "Porque há aqui regras mais apertadas",
       },
     },
     {
@@ -288,7 +288,7 @@ export const euAiHiring: Requirement = {
         fr: "Qui prévenir en cas de problème avec l’IA",
         it: "Chi avvisare di un problema con l’IA",
         pl: "Komu zgłosić problem z AI",
-        pt: "Quem avisar de um problema com a IA",
+        pt: "Quem se deve avisar de um problema com a IA",
       },
     },
   ],
@@ -361,7 +361,7 @@ export const euAiHiring: Requirement = {
       fr: "Les entreprises dont l’IA cible des offres d’emploi, trie des candidatures ou évalue des candidats. Les petites aides sans effet sur le résultat ne comptent pas, sauf si elles dressent le profil de personnes. Ces règles commencent le 2 décembre 2027. Un outil déjà sur le marché n’est concerné qu’après un changement important de sa conception.",
       it: "Aziende la cui IA indirizza annunci di lavoro, filtra candidature o valuta chi si candida. I piccoli aiuti che non influiscono sul risultato non contano, a meno che creino profili di persone. Queste regole iniziano il 2 dicembre 2027. Uno strumento già sul mercato rientra solo quando la sua progettazione cambia molto.",
       pl: "Firmy, których AI kieruje ogłoszenia o pracę, filtruje zgłoszenia lub ocenia kandydatów. Drobne ułatwienia bez wpływu na wynik się nie liczą, chyba że tworzą profile osób. Te zasady zaczną obowiązywać 2 grudnia 2027 r. Narzędzie, które było już wtedy na rynku, podlega im dopiero po dużej zmianie projektu.",
-      pt: "Empresas cuja IA dirige anúncios de emprego, filtra candidaturas ou avalia candidatos. As pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Estas regras começam a 2 de dezembro de 2027. Uma ferramenta que já estava no mercado só entra quando a sua conceção muda muito.",
+      pt: "Empresas cuja IA dirige anúncios de emprego, filtra candidaturas ou avalia candidatos. As pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Estas regras começam a 2 de dezembro de 2027. Uma ferramenta que já estava no mercado só fica abrangida se a sua conceção mudar muito.",
     },
   },
 };

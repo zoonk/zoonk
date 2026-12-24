@@ -60,7 +60,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Des pauses loin de l’écran, et le droit à un examen de la vue",
         it: "Pause dallo schermo, e il diritto a un controllo della vista",
         pl: "Przerwy od ekranu i prawo do badania wzroku",
-        pt: "Pausas do ecrã, e o direito a um exame à vista",
+        pt: "Pausas no trabalho ao ecrã, e o direito a um exame à vista",
       },
     },
     {
@@ -112,7 +112,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Allemagne : répondre aux questions et vérifier que tout est compris. Donner un contenu à étudier seul ne suffit pas",
         it: "Germania: rispondere alle domande e verificare che sia tutto chiaro. Dare solo qualcosa da studiare non basta",
         pl: "Niemcy: odpowiedzieć na pytania i sprawdzić, czy wszystko jest jasne. Samo przekazanie materiałów do nauki nie wystarcza",
-        pt: "Alemanha: responder a perguntas e verificar se todas as pessoas perceberam. Entregar apenas algo para estudar a sós não chega",
+        pt: "Alemanha: responder a perguntas e verificar se todas as pessoas perceberam. Não chega entregar algo para estudar por conta própria",
       },
     },
     {
@@ -361,7 +361,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Qui prévenir en cas de danger",
         it: "Chi avvisare di un pericolo",
         pl: "Komu zgłosić zagrożenie",
-        pt: "Quem avisar de um perigo",
+        pt: "Quem se deve avisar de um perigo",
       },
     },
   ],

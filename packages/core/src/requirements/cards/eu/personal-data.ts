@@ -119,7 +119,7 @@ export const euPersonalData: Requirement = {
         fr: "Un délégué à la protection des données, en cas de suivi des personnes ou de données sensibles à grande échelle, ou si le pays l’exige",
         it: "Un responsabile della protezione dei dati, se si monitorano persone o si trattano dati sensibili su larga scala, o se il Paese lo chiede",
         pl: "Inspektor ochrony danych, gdy firma na dużą skalę obserwuje ludzi lub przetwarza dane szczególnie chronione albo gdy wymaga tego kraj",
-        pt: "Um encarregado da proteção de dados, se a empresa controla pessoas ou trata dados sensíveis em grande escala, ou se o país o pede",
+        pt: "Um encarregado da proteção de dados, se a empresa monitoriza pessoas ou trata dados sensíveis em grande escala, ou se o país o pede",
       },
     },
     {
@@ -234,7 +234,7 @@ export const euPersonalData: Requirement = {
         fr: "Qui prévenir tout de suite en cas de fuite",
         it: "Chi avvisare subito in caso di violazione",
         pl: "Komu od razu zgłosić wyciek",
-        pt: "Quem avisar logo quando há uma violação de dados",
+        pt: "Quem se deve avisar logo quando há uma violação de dados",
       },
     },
     {

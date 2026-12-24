@@ -92,7 +92,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce dont les dirigeants répondent, et les amendes que risque l’entreprise",
         it: "Di che cosa risponde la direzione, e quali sanzioni rischia l’azienda",
         pl: "Za co odpowiada zarząd i jakie kary grożą firmie",
-        pt: "Por que responde a direção, e que coimas a empresa pode receber",
+        pt: "Aquilo por que responde a direção, e que coimas a empresa pode receber",
       },
     },
     {
@@ -356,7 +356,7 @@ export const euCyberDirectors: Requirement = {
       fr: "Surtout des entreprises moyennes et grandes, dans des domaines comme l’énergie, les transports, la santé, l’alimentation, l’industrie ou le numérique. Certains fournisseurs numériques comptent quelle que soit leur taille. La règle s’applique par la loi de chaque pays.",
       it: "Soprattutto aziende medie e grandi in settori come energia, trasporti, salute, alimentari, industria o servizi digitali. Alcuni fornitori digitali contano con qualsiasi dimensione. Si applica con la legge di ogni Paese.",
       pl: "Głównie firmy średnie i większe w branżach takich jak energia, transport, zdrowie, żywność, przemysł czy usługi cyfrowe. Niektórzy dostawcy cyfrowi podlegają jej bez względu na wielkość. Działa przez prawo każdego kraju.",
-      pt: "Em geral, empresas médias e grandes em áreas como energia, transportes, saúde, alimentação, indústria ou serviços digitais. Alguns prestadores digitais contam com qualquer dimensão. Aplica-se através da lei de cada país.",
+      pt: "Em geral, empresas médias e grandes em áreas como energia, transportes, saúde, alimentação, indústria ou serviços digitais. Alguns prestadores digitais estão abrangidos, seja qual for a sua dimensão. Aplica-se através da lei de cada país.",
     },
   },
 };

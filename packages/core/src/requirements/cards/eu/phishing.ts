@@ -40,7 +40,7 @@ export const euPhishing: Requirement = {
         fr: "Liens et pièces jointes : vérifier avant d’ouvrir",
         it: "Link e allegati: controllare prima di aprire",
         pl: "Linki i załączniki: sprawdź, zanim otworzysz",
-        pt: "Ligações e anexos: verificar antes de abrir",
+        pt: "Links e anexos: verificar antes de abrir",
       },
     },
     {
@@ -110,7 +110,7 @@ export const euPhishing: Requirement = {
         fr: "Des règles claires pour les appareils, les logiciels et les e-mails",
         it: "Regole chiare per dispositivi, programmi ed e-mail",
         pl: "Jasne zasady dotyczące urządzeń, programów i poczty",
-        pt: "Regras claras para equipamentos, programas e email",
+        pt: "Regras claras para equipamentos, programas e e-mail",
       },
     },
     {
@@ -201,7 +201,7 @@ export const euPhishing: Requirement = {
         fr: "Qui prévenir d’un message étrange ou d’un clic",
         it: "Chi avvisare di un messaggio strano o di un clic",
         pl: "Komu zgłosić dziwną wiadomość lub kliknięcie",
-        pt: "Quem avisar de uma mensagem estranha ou de um clique",
+        pt: "Quem se deve avisar de uma mensagem estranha ou de um clique",
       },
     },
   ],
