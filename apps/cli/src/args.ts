@@ -4,6 +4,7 @@ import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
+import { type LawLessonsCommand } from "./law-lessons.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
@@ -23,6 +24,7 @@ export type Command =
   | { name: "logout" }
   | { name: "disputedTakes" }
   | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
+  | LawLessonsCommand
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -73,6 +75,31 @@ const COMMANDS = new Map<string, CommandSpec>([
   [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
+  ],
+  [
+    "staff law-lessons",
+    { arguments: 0, build: () => ({ action: "list", name: "lawLessons" }), options: [] },
+  ],
+  [
+    "staff law-lessons check",
+    {
+      arguments: 1,
+      build: ([path = ""]) => ({ action: "check", name: "lawLessons", path }),
+      options: [],
+    },
+  ],
+  [
+    "staff law-lessons send",
+    {
+      arguments: 1,
+      build: ([path = ""], { again }) => ({
+        action: "send",
+        again: again === true,
+        name: "lawLessons",
+        path,
+      }),
+      options: ["again"],
+    },
   ],
   [
     "staff lesson-activities",
@@ -248,6 +275,7 @@ function parseCommandLine(argv: string[]) {
       allowPositionals: true,
       args: argv,
       options: {
+        again: { type: "boolean" },
         api: { type: "string" },
         apply: { type: "boolean" },
         batch: { type: "string" },
