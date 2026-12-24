@@ -43,7 +43,7 @@ export function ResultsView({ results, schoolId }: { results: Results; schoolId:
           ))}
         </PageTabs>
         {terms.length > 1 && (
-          <PageTabs label={t("Term")}>
+          <PageTabs label={t("When")}>
             {terms.map(({ key, name }) => (
               <PageTab
                 current={key === termKey}
@@ -59,7 +59,7 @@ export function ResultsView({ results, schoolId }: { results: Results; schoolId:
       {measures.length > 0 ? (
         <ResultsGrid results={results} say={say} schoolId={schoolId} />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Nothing to show this term yet")}</p>
+        <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
       )}
     </div>
   );

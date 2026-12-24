@@ -19,7 +19,7 @@ export function useDrafts({ classSubjectId, students, termKey }: ClassReports) {
   const isWriting = drafts.some(({ state }) => state === "writing");
 
   const { change, pending } = useChange({
-    nothingToDraft: t("There isn’t enough from this term to write from."),
+    nothingToDraft: t("There isn’t enough yet to write from."),
   });
 
   useEffect(() => {

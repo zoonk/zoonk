@@ -52,7 +52,7 @@ export function SkillSheet({
 }) {
   const t = useExtracted();
   const { classSubjectId, columns, terms } = grades;
-  const { change, pending } = useChange({ termClosed: t("This term is closed.") });
+  const { change, pending } = useChange({ termClosed: t("These grades are closed.") });
 
   const titlesIn = (key: string | undefined, kind: "habit" | "skill") =>
     listTitles({ columns, kind, termKey: key });
@@ -96,7 +96,7 @@ export function SkillSheet({
           { onDone: onClose },
         )
       }
-      title={t("What do you grade this term?")}
+      title={t("What do you grade?")}
     >
       {offered.length > 0 && (
         <ul className="flex flex-col">

@@ -114,7 +114,7 @@ export function TestStudents({
               <ListRowContent className="min-h-13">
                 <ListRowTitle>{name.full}</ListRowTitle>
                 {student.cameAfter && (
-                  <ListRowDescription>{t("Came in after the term closed")}</ListRowDescription>
+                  <ListRowDescription>{t("Came in after grades closed")}</ListRowDescription>
                 )}
               </ListRowContent>
               <ListRowTrailing className="font-sans">

@@ -29,7 +29,7 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
       description: "[history] Who passed the year in one class was written down.",
       message: "Class’s year closed",
     }),
-    closeTerm: t("Term closed"),
+    closeTerm: t("Grades closed"),
     countLateTest: t("Test that came in late counted"),
     decideYear: t({
       description: "[history] Teachers decided together about a student's year.",

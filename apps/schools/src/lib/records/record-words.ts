@@ -104,7 +104,10 @@ export async function getRecordWords(locale: SupportedLocale) {
     reason: t({ description: "Why a student was away.", message: "Reason" }),
     relation: (relation: string) => relations[relation] ?? relation,
     reply: t({ description: "What a teacher answered about a work.", message: "Teacher’s reply" }),
-    results: t({ description: "Over a student's result in each term.", message: "Each term" }),
+    results: t({
+      description: "Over a student's result in each term.",
+      message: "Through the year",
+    }),
     startHere: t({
       description: "The name of the first file to open, in a folder with a school's records.",
       message: "Start here",
@@ -129,7 +132,7 @@ export async function getRecordWords(locale: SupportedLocale) {
         message: "Everything as it was on {day}",
         values: { day },
       }),
-    term: t({ description: "Over a column of school terms.", message: "Term" }),
+    term: t({ description: "Over a column of school terms.", message: "When" }),
     title: t({ description: "Over a column with what a mark was for.", message: "What for" }),
     work: t({ description: "Over what a student handed in.", message: "Work" }),
   };

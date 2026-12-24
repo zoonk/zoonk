@@ -89,7 +89,7 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("From the term")}</PageSectionTitle>
+      <PageSectionTitle>{t("What they did")}</PageSectionTitle>
       <ListGroup>
         {student.facts.map((fact) => {
           const { end, href, icon: Icon, title } = toRow(fact);

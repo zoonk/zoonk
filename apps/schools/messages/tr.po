@@ -658,8 +658,8 @@ msgstr ""
 
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
-msgctxt "YJZyGN"
-msgid "Nothing to show this term yet"
+msgctxt "PaYY_O"
+msgid "Nothing to show yet"
 msgstr ""
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
@@ -5559,8 +5559,8 @@ msgid "Class’s year closed"
 msgstr ""
 
 #: src/components/history/use-marks-history-words.ts
-msgctxt "NNpmSz"
-msgid "Term closed"
+msgctxt "qpsaNv"
+msgid "Grades closed"
 msgstr ""
 
 #: src/components/history/use-marks-history-words.ts
@@ -6253,8 +6253,8 @@ msgstr ""
 
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
-msgctxt "gBkHPT"
-msgid "This term is closed."
+msgctxt "k02Ibf"
+msgid "These grades are closed."
 msgstr ""
 
 #. How many times one mark counts in the average, usually 1.
@@ -6384,8 +6384,8 @@ msgid "Somebody still has a grade missing."
 msgstr ""
 
 #: src/components/marks/grades-bar.tsx
-msgctxt "HL8M5F"
-msgid "This opens in the term’s last week."
+msgctxt "rT4v-U"
+msgid "This opens in the last week."
 msgstr ""
 
 #: src/components/marks/grades-bar.tsx
@@ -6614,8 +6614,8 @@ msgid "Still learning"
 msgstr ""
 
 #: src/components/marks/report-facts.tsx
-msgctxt "ThqEXD"
-msgid "From the term"
+msgctxt "uPbA5F"
+msgid "What they did"
 msgstr ""
 
 #. A teacher keeps what AI drafted about a student.
@@ -6643,8 +6643,8 @@ msgid "Students already have it. Ask whoever leads the school to change it."
 msgstr ""
 
 #: src/components/marks/reports-screen.tsx
-msgctxt "UsNTN6"
-msgid "A closed term keeps its comments."
+msgctxt "9mzdGm"
+msgid "Comments stay as they are once grades are closed."
 msgstr ""
 
 #: src/components/marks/reports-screen.tsx
@@ -6677,8 +6677,8 @@ msgid "Don’t count it"
 msgstr ""
 
 #: src/components/marks/skill-sheet.tsx
-msgctxt "rSrcej"
-msgid "What do you grade this term?"
+msgctxt "RGUC_e"
+msgid "What do you grade?"
 msgstr ""
 
 #. Over the names of the students who repeat the grade or have more to do, before the school shares how the year ended.
@@ -6688,8 +6688,8 @@ msgid "Talk to them first"
 msgstr ""
 
 #: src/components/marks/use-drafts.ts
-msgctxt "i4I6S8"
-msgid "There isn’t enough from this term to write from."
+msgctxt "DtMOJq"
+msgid "There isn’t enough yet to write from."
 msgstr ""
 
 #: src/components/marks/use-mark-saver.ts
@@ -7660,8 +7660,8 @@ msgid "Their class has changed since, so it can’t be undone."
 msgstr ""
 
 #: src/components/people/use-person-reasons.ts
-msgctxt "UacWYW"
-msgid "They have grades this term on another scale. Close the term first, or take those grades out."
+msgctxt "rIrtsJ"
+msgid "They have open grades on another scale. Close those first, or take them out."
 msgstr ""
 
 #: src/components/people/use-person-reasons.ts
@@ -8335,8 +8335,8 @@ msgid "About this text"
 msgstr ""
 
 #: src/components/reason/reason-sheet.tsx
-msgctxt "ywCVYD"
-msgid "This term is closed. Why change it?"
+msgctxt "NTFIAO"
+msgid "It’s closed. Why change it?"
 msgstr ""
 
 #: src/components/results/results-view.tsx
@@ -8347,20 +8347,20 @@ msgstr ""
 #. Over a column of school terms.
 #: src/components/results/results-view.tsx
 #: src/lib/records/record-words.ts
-msgctxt "qTy5se"
-msgid "Term"
+msgctxt "McnLsx"
+msgid "When"
 msgstr ""
 
 #. What a grade's result in a subject was the term before. A share.
 #: src/components/results/square-readout.tsx
-msgctxt "yeedKl"
-msgid "{share} last term"
+msgctxt "Mi_UKs"
+msgid "{share} before"
 msgstr ""
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
-msgctxt "5eZX3U"
-msgid "{share}, and {before} last term"
+msgctxt "Qk5MST"
+msgid "{share}, after {before}"
 msgstr ""
 
 #: src/components/roles/find-person.tsx
@@ -10525,8 +10525,8 @@ msgid "Your school year"
 msgstr ""
 
 #: src/components/setup/start-forms.tsx
-msgctxt "txiemn"
-msgid "Terms in the year"
+msgctxt "frhG1G"
+msgid "Parts of the year"
 msgstr ""
 
 #: src/components/setup/taken-step.tsx
@@ -11365,8 +11365,8 @@ msgstr ""
 
 #: src/components/tests/student-test.tsx
 #: src/components/tests/test-students.tsx
-msgctxt "bvWyzj"
-msgid "Came in after the term closed"
+msgctxt "H5nny-"
+msgid "Came in after grades closed"
 msgstr ""
 
 #. [button] Puts a late test's score in a term that's closed.
@@ -11408,8 +11408,8 @@ msgid "Its answer key was wrong. Everyone got the point."
 msgstr ""
 
 #: src/components/tests/test-questions.tsx
-msgctxt "2fcrYf"
-msgid "Its answer key is wrong. The term is closed, so nothing changed yet."
+msgctxt "HwTPfT"
+msgid "Its answer key is wrong. Those grades are closed, so nothing changed yet."
 msgstr ""
 
 #. [button] Opens the wrong answer key of a question, to mend it.
@@ -11586,8 +11586,8 @@ msgid "No other question like this one"
 msgstr ""
 
 #: src/components/tests/use-test-reasons.ts
-msgctxt "iVyGKR"
-msgid "It’s in the term already"
+msgctxt "T10vnB"
+msgid "It counts already"
 msgstr ""
 
 #: src/components/tests/use-test-reasons.ts
@@ -12926,8 +12926,8 @@ msgstr ""
 
 #. Over a student's result in each term.
 #: src/lib/records/record-words.ts
-msgctxt "5Gsg4U"
-msgid "Each term"
+msgctxt "OeBdOE"
+msgid "Through the year"
 msgstr ""
 
 #. The name of the first file to open, in a folder with a school's records.

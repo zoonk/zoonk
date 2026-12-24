@@ -33,7 +33,7 @@ export function useShareWords() {
       ? toShare(share)
       : t({
           description: "A grade's result in a subject, and what it was the term before. Shares.",
-          message: "{share}, and {before} last term",
+          message: "{share}, after {before}",
           values: { before: toShare(before), share: toShare(share) },
         });
   };

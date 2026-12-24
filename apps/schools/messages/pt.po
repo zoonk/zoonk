@@ -658,9 +658,9 @@ msgstr "Resultados"
 
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
-msgctxt "YJZyGN"
-msgid "Nothing to show this term yet"
-msgstr "Ainda não há resultados neste período"
+msgctxt "PaYY_O"
+msgid "Nothing to show yet"
+msgstr "Ainda não há resultados"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
@@ -5550,7 +5550,7 @@ msgstr "Pedido de tarefa pendente"
 #: src/components/history/use-marks-history-words.ts
 msgctxt "aDD_3Q"
 msgid "Closed grade changed"
-msgstr "Nota alterada após fechar o período"
+msgstr "Nota alterada depois do fechamento"
 
 #. [history] Who passed the year in one class was written down.
 #: src/components/history/use-marks-history-words.ts
@@ -5559,9 +5559,9 @@ msgid "Class’s year closed"
 msgstr "Ano da turma fechado"
 
 #: src/components/history/use-marks-history-words.ts
-msgctxt "NNpmSz"
-msgid "Term closed"
-msgstr "Período fechado"
+msgctxt "qpsaNv"
+msgid "Grades closed"
+msgstr "Notas fechadas"
 
 #: src/components/history/use-marks-history-words.ts
 msgctxt "BitYwE"
@@ -6253,9 +6253,9 @@ msgstr "Recuperação"
 
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
-msgctxt "gBkHPT"
-msgid "This term is closed."
-msgstr "Este período está fechado."
+msgctxt "k02Ibf"
+msgid "These grades are closed."
+msgstr "Estas notas já foram fechadas."
 
 #. How many times one mark counts in the average, usually 1.
 #: src/components/marks/column-sheets.tsx
@@ -6384,9 +6384,9 @@ msgid "Somebody still has a grade missing."
 msgstr "Alguém ainda está sem nota."
 
 #: src/components/marks/grades-bar.tsx
-msgctxt "HL8M5F"
-msgid "This opens in the term’s last week."
-msgstr "Isso abre na última semana do período."
+msgctxt "rT4v-U"
+msgid "This opens in the last week."
+msgstr "Abre na última semana."
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "cy8O8G"
@@ -6614,9 +6614,9 @@ msgid "Still learning"
 msgstr "Ainda aprendendo"
 
 #: src/components/marks/report-facts.tsx
-msgctxt "ThqEXD"
-msgid "From the term"
-msgstr "Deste período"
+msgctxt "uPbA5F"
+msgid "What they did"
+msgstr "O que já fez"
 
 #. A teacher keeps what AI drafted about a student.
 #: src/components/marks/reports-screen.tsx
@@ -6643,9 +6643,9 @@ msgid "Students already have it. Ask whoever leads the school to change it."
 msgstr "Os alunos já têm isso. Peça para a direção da escola mudar."
 
 #: src/components/marks/reports-screen.tsx
-msgctxt "UsNTN6"
-msgid "A closed term keeps its comments."
-msgstr "Os comentários de um período fechado são mantidos."
+msgctxt "9mzdGm"
+msgid "Comments stay as they are once grades are closed."
+msgstr "Depois do fechamento das notas, os comentários não mudam."
 
 #: src/components/marks/reports-screen.tsx
 msgctxt "Kd68sn"
@@ -6677,9 +6677,9 @@ msgid "Don’t count it"
 msgstr "Não contar"
 
 #: src/components/marks/skill-sheet.tsx
-msgctxt "rSrcej"
-msgid "What do you grade this term?"
-msgstr "O que você avalia neste período?"
+msgctxt "RGUC_e"
+msgid "What do you grade?"
+msgstr "O que você avalia?"
 
 #. Over the names of the students who repeat the grade or have more to do, before the school shares how the year ended.
 #: src/components/marks/talk-first.tsx
@@ -6688,9 +6688,9 @@ msgid "Talk to them first"
 msgstr "Converse com os alunos primeiro"
 
 #: src/components/marks/use-drafts.ts
-msgctxt "i4I6S8"
-msgid "There isn’t enough from this term to write from."
-msgstr "Não há informações suficientes deste período para escrever."
+msgctxt "DtMOJq"
+msgid "There isn’t enough yet to write from."
+msgstr "Ainda não há informações suficientes para escrever."
 
 #: src/components/marks/use-mark-saver.ts
 msgctxt "Z_ES8L"
@@ -7660,9 +7660,9 @@ msgid "Their class has changed since, so it can’t be undone."
 msgstr "A turma dessa pessoa mudou desde então, então não dá para desfazer."
 
 #: src/components/people/use-person-reasons.ts
-msgctxt "UacWYW"
-msgid "They have grades this term on another scale. Close the term first, or take those grades out."
-msgstr "Essa pessoa tem notas neste período em outra escala. Feche o período primeiro ou remova essas notas."
+msgctxt "rIrtsJ"
+msgid "They have open grades on another scale. Close those first, or take them out."
+msgstr "Essa pessoa tem notas abertas em outra escala. Feche essas notas primeiro ou remova."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "pAUSdr"
@@ -8335,9 +8335,9 @@ msgid "About this text"
 msgstr "Sobre este texto"
 
 #: src/components/reason/reason-sheet.tsx
-msgctxt "ywCVYD"
-msgid "This term is closed. Why change it?"
-msgstr "Este período está fechado. Por que mudar?"
+msgctxt "NTFIAO"
+msgid "It’s closed. Why change it?"
+msgstr "Já foi fechado. Por que mudar?"
 
 #: src/components/results/results-view.tsx
 msgctxt "xk2tg-"
@@ -8347,21 +8347,21 @@ msgstr "Contado por"
 #. Over a column of school terms.
 #: src/components/results/results-view.tsx
 #: src/lib/records/record-words.ts
-msgctxt "qTy5se"
-msgid "Term"
-msgstr "Período"
+msgctxt "McnLsx"
+msgid "When"
+msgstr "Quando"
 
 #. What a grade's result in a subject was the term before. A share.
 #: src/components/results/square-readout.tsx
-msgctxt "yeedKl"
-msgid "{share} last term"
-msgstr "{share} no período anterior"
+msgctxt "Mi_UKs"
+msgid "{share} before"
+msgstr "{share} antes"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
-msgctxt "5eZX3U"
-msgid "{share}, and {before} last term"
-msgstr "{share} e {before} no período anterior"
+msgctxt "Qk5MST"
+msgid "{share}, after {before}"
+msgstr "{share}, antes {before}"
 
 #: src/components/roles/find-person.tsx
 msgctxt "UPIXEb"
@@ -10525,9 +10525,9 @@ msgid "Your school year"
 msgstr "Ano letivo"
 
 #: src/components/setup/start-forms.tsx
-msgctxt "txiemn"
-msgid "Terms in the year"
-msgstr "Períodos no ano"
+msgctxt "frhG1G"
+msgid "Parts of the year"
+msgstr "Partes do ano"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "t0-gtq"
@@ -11365,9 +11365,9 @@ msgstr "A tela ficou desligada por {minutes, plural, one {# minuto} other {# min
 
 #: src/components/tests/student-test.tsx
 #: src/components/tests/test-students.tsx
-msgctxt "bvWyzj"
-msgid "Came in after the term closed"
-msgstr "Entrou depois que o período foi fechado"
+msgctxt "H5nny-"
+msgid "Came in after grades closed"
+msgstr "Chegou depois do fechamento das notas"
 
 #. [button] Puts a late test's score in a term that's closed.
 #: src/components/tests/student-test.tsx
@@ -11408,9 +11408,9 @@ msgid "Its answer key was wrong. Everyone got the point."
 msgstr "O gabarito estava errado. Todo mundo ganhou o ponto."
 
 #: src/components/tests/test-questions.tsx
-msgctxt "2fcrYf"
-msgid "Its answer key is wrong. The term is closed, so nothing changed yet."
-msgstr "O gabarito está errado. O período já foi fechado, então nada mudou ainda."
+msgctxt "HwTPfT"
+msgid "Its answer key is wrong. Those grades are closed, so nothing changed yet."
+msgstr "O gabarito está errado. As notas já foram fechadas, então nada mudou ainda."
 
 #. [button] Opens the wrong answer key of a question, to mend it.
 #: src/components/tests/test-questions.tsx
@@ -11586,9 +11586,9 @@ msgid "No other question like this one"
 msgstr "Não há outra questão como esta"
 
 #: src/components/tests/use-test-reasons.ts
-msgctxt "iVyGKR"
-msgid "It’s in the term already"
-msgstr "Já conta nas notas do período"
+msgctxt "T10vnB"
+msgid "It counts already"
+msgstr "Já conta na nota"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "jRrxDu"
@@ -12728,7 +12728,7 @@ msgstr "{days, plural, =0 {Nenhum dia com aula} one {# dia com aula} other {# di
 #: src/components/year/year-sheets.tsx
 msgctxt "CsFFVV"
 msgid "Each part of the year has to start after the last one ends."
-msgstr "Cada período do ano letivo precisa começar depois que o anterior terminar."
+msgstr "Cada parte do ano letivo precisa começar depois que a anterior terminar."
 
 #: src/components/year/year-sheets.tsx
 msgctxt "XySn48"
@@ -12926,9 +12926,9 @@ msgstr "Resposta do professor"
 
 #. Over a student's result in each term.
 #: src/lib/records/record-words.ts
-msgctxt "5Gsg4U"
-msgid "Each term"
-msgstr "Cada período"
+msgctxt "OeBdOE"
+msgid "Through the year"
+msgstr "Ao longo do ano"
 
 #. The name of the first file to open, in a folder with a school's records.
 #: src/lib/records/record-words.ts
