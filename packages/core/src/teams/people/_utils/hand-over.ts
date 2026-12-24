@@ -22,15 +22,16 @@ export async function handOver(
 
   await db.teamsTraining.updateMany({ data: { keeperId: nextId }, where: { keeperId: personId } });
 
-  // Two different people answer, so the one who's left stays the only one when they'd be the same.
+  // Two different people answer, so the one who's left stays the only one when they'd be the same. A column that's
+  // empty is neither the same nor different to the database, so it's asked for by name.
   await db.teamsTraining.updateMany({
     data: { answererId: nextId },
-    where: { ...mine.where, NOT: { otherAnswererId: nextId } },
+    where: { ...mine.where, OR: [{ otherAnswererId: null }, { otherAnswererId: { not: nextId } }] },
   });
 
   await db.teamsTraining.updateMany({
     data: { otherAnswererId: nextId },
-    where: { ...other.where, NOT: { answererId: nextId } },
+    where: { ...other.where, OR: [{ answererId: null }, { answererId: { not: nextId } }] },
   });
 
   await db.teamsTraining.updateMany({ data: { answererId: null }, ...mine });
