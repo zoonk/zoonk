@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
+import { countLawChanges } from "@zoonk/core/requirements/pages/law-pages";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
 import { prisma } from "@zoonk/db";
 
@@ -20,6 +21,7 @@ export const getInbox = cacheAdminData(async () => {
     sourceChanges,
     accountDeletions,
     pageDisputes,
+    lawChanges,
   ] = await Promise.all([
     prisma.feedback.aggregate({ ...waiting, where: { status: "new" } }),
     listDisputedTakesForAdmin({ labelState: "unlabeled" }),
@@ -31,6 +33,7 @@ export const getInbox = cacheAdminData(async () => {
       where: { analyticsRemovedAt: null },
     }),
     countClaimDisputes(),
+    countLawChanges(new Date()),
   ]);
 
   return {
@@ -48,6 +51,7 @@ export const getInbox = cacheAdminData(async () => {
           }
         : { count: 0, oldest: null },
     feedback: { count: feedback._count.id, oldest: feedback._min.createdAt },
+    lawChanges,
     pageDisputes: { count: pageDisputes._count.id, oldest: pageDisputes._min.createdAt },
     sourceChanges: { count: sourceChanges._count.id, oldest: sourceChanges._min.createdAt },
   } satisfies Record<string, InboxQueue>;

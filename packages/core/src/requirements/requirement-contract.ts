@@ -255,6 +255,17 @@ const whenSchema = z.strictObject({
   words: wordsSchema,
 });
 
+const changeSchema = clauseSchema.extend({
+  /**
+   * Our lessons changed with it, so whoever took the course reads what's new. Set it once the new lessons are
+   * written: it moves the course's version.
+   */
+  inLessons: z.boolean(),
+  since: z.iso.date(),
+  /** What changes and from when, as a title: "New York asks for a signature from February 18". */
+  words: wordsSchema,
+});
+
 const keepSchema = clauseSchema.extend({
   after: z.enum(["expiry", "training"]),
   /** Left out, the whole record. */
@@ -284,6 +295,8 @@ export const requirementSchema = z.strictObject({
    * having done it counts for the company when a court or an authority judges. `goodPractice`: neither.
    */
   basis: z.enum(["defense", "goodPractice", "law"]),
+  /** What changed in the law since its course was first written, the oldest first. Companies see it by its day. */
+  changes: z.array(changeSchema).min(1).optional(),
   /** A test the text asks for. `mark` is the least share of right answers it sets, from 0 to 1. */
   check: z.array(checkSchema),
   id: idSchema,
@@ -346,6 +359,7 @@ export type LawCard = InPersonRequirement | Requirement;
 export type CompanyFact = (typeof COMPANY_FACTS)[number];
 export type KindOfWork = (typeof KINDS_OF_WORK)[number];
 export type RequirementRole = (typeof ROLES)[number];
+export type LawCardChange = z.infer<typeof changeSchema>;
 export type LawNeed = (typeof NEEDS)[number];
 export type ProofField = (typeof PROOF_FIELDS)[number];
 export type RequirementCondition = z.infer<typeof conditionSchema>;

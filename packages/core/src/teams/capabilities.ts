@@ -57,6 +57,7 @@ import {
 } from "./proof/sent-certificates";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
+import { seeLawChange, tellLawChange } from "./required/law-changes";
 import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
@@ -125,6 +126,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeBill,
   seeGroup,
   seeHome,
+  seeLawChange,
   seeMyTeam,
   seePerson,
   seeProgress,
@@ -140,6 +142,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   stopJoinLink,
   switchUse,
   takeOutPerson,
+  tellLawChange,
   undoPastTraining,
   undoPeopleList,
   writeToPeople,

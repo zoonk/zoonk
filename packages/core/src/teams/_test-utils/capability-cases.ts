@@ -179,6 +179,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
   seeHome: { can: RUN, input: () => ({}) },
+  seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seePerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
@@ -219,6 +220,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
+  // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
+  tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   writeToPeople: {

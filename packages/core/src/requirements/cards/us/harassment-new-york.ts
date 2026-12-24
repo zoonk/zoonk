@@ -124,6 +124,17 @@ export const usHarassmentNewYork: Requirement = {
     },
   ],
   basis: "law",
+  changes: [
+    {
+      from: [law("3(a) and 3(b), from February 18, 2027")],
+      inLessons: false,
+      since: RECEIPTS_START,
+      words: {
+        en: "New York asks for a signature from February 18, 2027",
+        es: "Nueva York pide una firma desde el 18 de febrero de 2027",
+      },
+    },
+  ],
   check: [],
   id: "us-harassment-new-york",
   languages: ["es"],
