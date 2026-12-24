@@ -17,6 +17,7 @@ One question judges every change here: can one school's child ever show up anywh
 - **A change returns `before` and `after`,** and the runner writes the history, the receipt and the cleared reads. `alsoChanges` names other areas whose pages show it. `refuse("reason")` saves nothing and tells the screen why.
 - **Never catch a duplicate.** A failed query ends the transaction, and it then refuses to commit. `createMany` with `skipDuplicates`, then read.
 - **Private areas** (care, custody, health, support) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
+- **Who asked for a person** (the `asks` area) is seen only by the people the school named in `settings.helpers`, through a role nobody can be given. No other role has the area, a student's own ask writes no history, and no message names the student. Never show, count or log that it happened anywhere else ([asks.ts](safety/asks.ts)).
 - **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([health-notes.ts](people/health-notes.ts)). `reach.personNote` shows a note only in its own area, and alerts in the others.
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
 - **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
@@ -34,6 +35,10 @@ One question judges every change here: can one school's child ever show up anywh
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 
 **Give each capability its case** in [capability-cases.ts](_test-utils/capability-cases.ts): who can, written by hand and never worked out from the roles. Without one, the permission test fails. `makeSchoolWorld` has two schools of one town, a stranger's, a practice space, and a person of every kind. The test also reads every answer and fails when it names a child that person has nothing to do with ([find-outsider.ts](_test-utils/find-outsider.ts)). It can only notice what's there, so give each child of that world a row of what your capability reads.
+
+**Work is given once and never moves.** `giveWork` saves a copy of the questions and pins the lesson's version, and a student has one open try of it. Never write `WorkAnswer` or `Mastery` yourself: an answer goes through `answerQuestions` or `recordAnswers`, a teacher's word through `decideAnswer`. `isOldEnough` decides whether a class may be given something, from its youngest student. `Work.fileUrls` holds private paths under `schools/<school>/work/`, never addresses: only `readWorkFile` opens one ([store-work-file.ts](work/store-work-file.ts)).
+
+**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or once `mayTeacherUseAi` said yes, for what a teacher asks. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 
