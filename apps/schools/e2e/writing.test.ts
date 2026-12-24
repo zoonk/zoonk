@@ -33,7 +33,7 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await page.goto(`/classes/${classId}/give?make=writing`);
   await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
-  await page.getByRole("radio", { name: "Explanation" }).click();
+  await page.getByText("Explanation", { exact: true }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
