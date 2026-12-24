@@ -32,6 +32,10 @@ const familyWordsSchema = z.object({
   unknown: z.string(),
   what: z.string(),
   write: z.string(),
+  /** How the year ended is there to read, which never says how. */
+  year: z.string().includes("{child}"),
+  /** The same once it was put right. */
+  yearAgain: z.string().includes("{child}"),
   yes: z.string(),
   /** In place of the name, where a voice of ours reads it: no name leaves the school. */
   yourChild: z.string(),

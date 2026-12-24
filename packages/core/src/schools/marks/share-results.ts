@@ -3,6 +3,7 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweReportWords } from "../families/tell-report";
+import { oweYearWords } from "../families/tell-year";
 import { type Sharing, getFamilyTime, planSharing } from "./plan-sharing";
 
 /** One test's answers, a subject's closed term, or how a whole class ended its year. */
@@ -90,6 +91,18 @@ export async function shareResults({
 
   if (!earlier && "termKey" in shared) {
     await oweReportWords(db, { ...shared, dueAt: sharing.familySeesAt });
+  }
+
+  if (!("assignmentId" in shared)) {
+    const rows = await db.termResult.findMany({
+      select: { enrollmentId: true },
+      where: { ...toRows(shared), familySeesAt: sharing.familySeesAt },
+    });
+
+    await oweYearWords(db, {
+      dueAt: sharing.familySeesAt,
+      enrollmentIds: rows.map(({ enrollmentId }) => enrollmentId),
+    });
   }
 
   return sharing;

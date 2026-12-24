@@ -1,8 +1,16 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { seededId, seededPersonId } from "../../../packages/core/src/schools/seed/seeded-ids";
+import { yearRulesSchema } from "../../../packages/core/src/schools/places/year-schema";
+import {
+  seededClassId,
+  seededEnrollmentId,
+  seededId,
+  seededPersonId,
+  seededSubjectId,
+} from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { toLinkPath, writeFamilyMessage } from "./family";
 import { makeSchool } from "./school";
@@ -11,7 +19,7 @@ const AVA = ["Ava", "Moss"] as const;
 const MAYA = ["Maya", "Moss"] as const;
 
 /** A class with a teacher, and a child whose mother hears from the school. */
-async function makeFamily({ email }: { email?: string } = {}) {
+async function makeFamily({ email, place }: { email?: string; place?: string } = {}) {
   const key = uniqueTag();
 
   const schoolId = await makeSchool({
@@ -27,6 +35,7 @@ async function makeFamily({ email }: { email?: string } = {}) {
     ],
     key,
     name: "Riverbend School",
+    ...(place && { place }),
     staff: [
       { name: ["Dana", "Cole"], role: "principal" },
       { name: ["Rita", "Alvarez"], role: "office" },
@@ -136,4 +145,86 @@ test("a family's page shows their child, a question of the school's, and what th
   const { answer } = await asSchool(schoolId, (db) => db.messageDelivery.findFirstOrThrow());
 
   expect(answer).toMatchObject({ choice: "yes" });
+});
+
+test("a mother is told her child's year is there, and reads how it ended only on the child's page", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { email } = await signInNewPerson({ baseURL, context, name: "Maya Moss" });
+  const { childId, key, schoolId } = await makeFamily({ email, place: "US-TX" });
+  const enrollmentId = seededEnrollmentId(key, AVA);
+  const classId = seededClassId(key, "6A");
+  const classSubjectId = seededSubjectId(key, { name: "6A", subject: "math" });
+  const anHourAgo = new Date(Date.now() - MS_PER_HOUR);
+
+  const shared = {
+    classId,
+    closedAt: anHourAgo,
+    enrollmentId,
+    familySeesAt: anHourAgo,
+    studentSeesAt: anHourAgo,
+  };
+
+  await asSchool(schoolId, async (db) => {
+    const { year } = await db.schoolClass.findUniqueOrThrow({
+      include: { year: true },
+      where: { id: classId },
+    });
+
+    await db.termResult.createMany({
+      data: yearRulesSchema
+        .parse(year.rules)
+        .terms.map(({ key: termKey }) => ({
+          ...shared,
+          calculated: { cells: {}, value: 50 },
+          classSubjectId,
+          termKey,
+        })),
+    });
+
+    await db.termResult.create({ data: { ...shared, calculated: { outcome: "failed" } } });
+  });
+
+  const [copy] = await writeFamilyMessage({
+    asks: { enrollmentId, isAgain: false, kind: "year", sharedAt: anHourAgo.toISOString() },
+    childId,
+    schoolId,
+    words: "",
+  });
+
+  if (!copy) {
+    throw new Error("Nobody got the message");
+  }
+
+  const title = "Ava’s result for the year is here";
+  const result = page.getByText("Stays in the grade");
+
+  // The link says that it's there, and the rest waits for a code.
+  const phone = await browser.newContext({ baseURL });
+  const linked = await phone.newPage();
+  await linked.goto(toLinkPath(copy));
+
+  await expect(linked.getByRole("heading", { name: title })).toBeVisible();
+  await expect(linked.getByText("Stays in the grade")).toHaveCount(0);
+
+  await linked.getByRole("button", { exact: true, name: "Open" }).click();
+
+  await expect(linked.getByRole("button", { name: "Send me a code" })).toBeVisible();
+
+  await phone.close();
+
+  await page.goto(`/messages/${copy.deliveryId}`);
+
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(result).toHaveCount(0);
+
+  await page.getByRole("link", { exact: true, name: "Open" }).click();
+
+  await expect(page.getByRole("heading", { name: "How Ava is doing" })).toBeVisible();
+  await expect(result).toBeVisible();
+  // Two marks of one subject, each under what it's of.
+  await expect(page.getByRole("heading", { name: "Semester 2" })).toBeVisible();
 });

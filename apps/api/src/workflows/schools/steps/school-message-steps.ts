@@ -4,6 +4,7 @@ import { planAlarmToTell, planWordsToTell } from "@zoonk/core/schools/absences/r
 import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
 import { tellNewContact } from "@zoonk/core/schools/families/own-contacts";
 import { tellReport } from "@zoonk/core/schools/families/tell-report";
+import { tellYear } from "@zoonk/core/schools/families/tell-year";
 import { deliverMessage } from "@zoonk/core/schools/messages/deliver-message";
 import {
   listLanguagesToWrite,
@@ -70,6 +71,12 @@ export async function tellSchoolReportStep(report: DueRow): Promise<void> {
   "use step";
 
   await runWithAiClosed(() => tellReport(report));
+}
+
+export async function tellSchoolYearStep(year: DueRow): Promise<void> {
+  "use step";
+
+  await runWithAiClosed(() => tellYear(year));
 }
 
 type Person = { personId: string; schoolId: string };

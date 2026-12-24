@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1095,6 +1104,7 @@
     "./schools/families/list-children": "./src/schools/families/list-children.ts",
     "./schools/families/own-contacts": "./src/schools/families/own-contacts.ts",
     "./schools/families/tell-report": "./src/schools/families/tell-report.ts",
+    "./schools/families/tell-year": "./src/schools/families/tell-year.ts",
     "./schools/history/see-history": "./src/schools/history/see-history.ts",
     "./schools/imports/bring-list": "./src/schools/imports/bring-list.ts",
     "./schools/imports/forget-list": "./src/schools/imports/forget-list.ts",
@@ -1446,15 +1456,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
