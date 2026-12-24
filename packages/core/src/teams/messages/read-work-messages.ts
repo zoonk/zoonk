@@ -1,5 +1,6 @@
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type MessageGiven } from "./message-facts";
 
@@ -27,7 +28,7 @@ export async function readGiven({
   db,
   message: { about: assignmentId },
   person,
-}: MessageGiven): Promise<GivenFacts | null> {
+}: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
   const work = await db.teamsWork.findFirst({
     include: { assignment: { include: { givenBy: true } }, situation: true, training: true },
     where: { assignmentId, doneOn: null, personId: person.id },
@@ -54,7 +55,7 @@ export async function readDueSoon({
   db,
   message: { about },
   person,
-}: MessageGiven): Promise<DueSoonFacts | null> {
+}: MessageGiven<SystemDb>): Promise<DueSoonFacts | null> {
   const dueOn = new Date(about);
 
   const works = await db.teamsWork.findMany({
@@ -89,7 +90,7 @@ export function toNudgeAbout({
 export async function readNudge({
   db,
   message: { about },
-}: MessageGiven): Promise<NudgeFacts | null> {
+}: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
   const [sender, found] = await Promise.all([
@@ -102,7 +103,7 @@ export async function readNudge({
   return sender && found ? { from: sender.name, title: found.title } : null;
 }
 
-async function listLedPeople(db: SystemDb, personId: string): Promise<string[]> {
+async function listLedPeople(db: PeopleDb, personId: string): Promise<string[]> {
   const people = await db.teamsGroupPerson.findMany({
     distinct: ["personId"],
     select: { personId: true },
@@ -116,12 +117,15 @@ async function listLedPeople(db: SystemDb, personId: string): Promise<string[]> 
   return people.map((person) => person.personId);
 }
 
-/** `about` is the Monday. Null when everybody in their teams is fine this week, so nobody hears of it. */
+/**
+ * `about` is the Monday. `db` holds whoever they lead the day it leaves, so nobody who left the team since is in
+ * it. Null when everybody in their teams is fine this week, so nobody hears of it.
+ */
 export async function readLeadWeek({
   db,
   message: { about },
   person,
-}: MessageGiven): Promise<LeadWeekFacts | null> {
+}: MessageGiven<PeopleDb>): Promise<LeadWeekFacts | null> {
   const monday = new Date(about);
 
   const works = await db.teamsWork.findMany({

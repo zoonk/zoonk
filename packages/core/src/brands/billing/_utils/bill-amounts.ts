@@ -1,4 +1,5 @@
 import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { type BrandPeriod } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
 import { SUBSCRIPTION_CENTS } from "./company-plan";
 
@@ -60,4 +61,14 @@ export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: st
 
 export function toCents(micros: bigint): number {
   return Number(micros / BigInt(MICROS_PER_CENT));
+}
+
+/**
+ * Dollars of AI as finished cents of the month's own currency, rounded down. Every page, notice and invoice turns
+ * them here, once for each sum, so they show the same number.
+ */
+export function toMonthCents(micros: bigint, { usdRate }: Pick<BrandPeriod, "usdRate">): number {
+  return usdRate === null
+    ? toCents(micros)
+    : Number(usdRate.mul(micros.toString()).div(MICROS_PER_CENT).floor());
 }

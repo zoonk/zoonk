@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { MESSAGE_READERS } from "../messages/message-facts";
+import { takeMessage } from "../messages/send-messages";
 import { finishWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import {
@@ -16,6 +16,7 @@ import {
 /** A Wednesday, before work in New York. */
 const WEDNESDAY = new Date("2026-06-03T08:12:00Z");
 const MONDAY = new Date("2026-06-08T08:12:00Z");
+const MONDAY_AT_TEN = new Date("2026-06-08T14:00:00Z");
 const NEXT_YEAR = new Date("2027-05-20T08:12:00Z");
 
 async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?: number }) {
@@ -142,9 +143,9 @@ describe("a company's morning", () => {
     ]);
   });
 
-  it("writes to a lead on a Monday, and drops it when nobody in the team needs them", async () => {
+  it("writes to a lead on a Monday about whoever is in their team as it leaves", async () => {
     const world = await makeTeamsWorld();
-    const { db, organizationId, people } = world;
+    const { db, organizationId, people, refunds } = world;
 
     await expect(findMonday({ now: WEDNESDAY, organizationId })).resolves.toBeNull();
 
@@ -153,24 +154,38 @@ describe("a company's morning", () => {
 
     await db.teamsWork.updateMany({
       data: { dueOn: new Date("2026-06-12") },
-      where: { id: world.refunds.workOf("nina") },
+      where: {
+        id: { in: [refunds.workOf("nina"), refunds.workOf("noah"), world.lifting.workOf("carla")] },
+      },
     });
 
     await oweLeadNotes({ monday: monday ?? MONDAY, now: MONDAY, organizationId });
     const messages = await db.teamsMessage.findMany({ where: { kind: "leadWeek" } });
 
-    const readFor = async (persona: "elena" | "leo") => {
-      const person = await db.teamsPerson.findFirstOrThrow({ where: { id: people[persona].id } });
-      const message = messages.find(({ personId }) => personId === person.id);
-      return message && MESSAGE_READERS.leadWeek({ db, message, now: MONDAY, person });
-    };
+    // Before it leaves, Nina goes to another team and Elena stops leading hers.
+    await db.teamsGroupPerson.deleteMany({ where: { personId: people.nina.id } });
+
+    await db.teamsGroupPerson.updateMany({
+      data: { leads: false },
+      where: { personId: people.elena.id },
+    });
+
+    vi.setSystemTime(MONDAY_AT_TEN);
+
+    const take = (persona: "elena" | "leo") =>
+      takeMessage({
+        id: messages.find(({ personId }) => personId === people[persona].id)?.id ?? "",
+        now: MONDAY_AT_TEN,
+      });
 
     expect(messages.map(({ about }) => about)).toStrictEqual(["2026-06-08", "2026-06-08"]);
 
-    await expect(readFor("leo")).resolves.toStrictEqual({
-      waiting: [{ dueOn: new Date("2026-06-12"), people: 1, title: "Refunds after 30 days" }],
+    await expect(take("leo")).resolves.toMatchObject({
+      facts: {
+        waiting: [{ dueOn: new Date("2026-06-12"), people: 1, title: "Refunds after 30 days" }],
+      },
     });
 
-    await expect(readFor("elena")).resolves.toBeNull();
+    await expect(take("elena")).resolves.toBeNull();
   });
 });

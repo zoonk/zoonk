@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import {
   type ContentOwner,
-  LESSON_ORGANIZATION_SELECT,
   LIBRARY_OWNER,
   getContentOwner,
 } from "../../library/_utils/content-organization";
@@ -30,9 +29,7 @@ export async function loadMistakeOwners({
       id: true,
       item: { select: { organizationId: true, teamOnly: true } },
       step: {
-        select: {
-          lesson: { select: { ...LESSON_ORGANIZATION_SELECT, ownerId: true, visibility: true } },
-        },
+        select: { lesson: { select: { organizationId: true, ownerId: true, visibility: true } } },
       },
     },
     where: { ...visibleMistakeWhere, id: { in: [...mistakeIds] }, userId },

@@ -9,10 +9,16 @@ import { readPracticeForModel } from "../practice/see-run";
 import { settlePracticeLine } from "../practice/settle-line";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { give } from "./giving/give";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
 import { stopGiving } from "./giving/stop-giving";
+import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
+import { applyPeopleList } from "./joining/apply-people-list";
+import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
+import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
+import { undoPeopleList } from "./joining/undo-people-list";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
 import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
@@ -44,20 +50,30 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  applyPeopleList,
+  approvePeople,
   bringBackPerson,
+  changeCompanySettings,
   changeGroupPeople,
   changeRole,
   changeWorkingHours,
+  declinePeople,
   give,
   listEverythingGiven,
   listGroups,
+  listJoinLinks,
   listPaidMinutes,
   listPeople,
+  listPeopleLists,
   listProgress,
   listTargets,
+  listWaitingPeople,
   makeGroup,
+  makeJoinLink,
   openPerson,
   previewGiving,
+  readCompanySettings,
+  readPeopleList,
   renameGroup,
   seeGroup,
   seeHome,
@@ -66,8 +82,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeProgress,
   seeResults,
   seeWorkingHours,
+  startPeopleList,
   stopGiving,
+  stopJoinLink,
   takeOutPerson,
+  undoPeopleList,
   writeToPeople,
 ];
 

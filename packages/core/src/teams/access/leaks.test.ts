@@ -25,29 +25,36 @@ function reachableFrom(names: readonly string[]): string[] {
 }
 
 async function playCompany(nina: Nina): Promise<TeamsWorld> {
-  const world = await makeTeamsWorld();
+  const world = await makeTeamsWorld({ hasOwnThings: true });
   await playNina(world, nina);
   return world;
 }
 
+type Answers = [string, unknown][];
+
 /** Each capability as whoever may see the most and as whoever leads her. */
 async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>> {
-  const asked = await TEAMS_CAPABILITIES.reduce<Promise<[string, unknown][]>>(
-    async (earlier, capability) => {
-      const answers = await earlier;
-      const sent = TEAMS_CASES[capability.name]?.input(world);
-      const ask = () => runTeamsCapability({ capability, company: world.address, sent });
+  const ask = async (capability: (typeof TEAMS_CAPABILITIES)[number]): Promise<Answers> => {
+    const sent = TEAMS_CASES[capability.name]?.input(world);
+    const run = () => runTeamsCapability({ capability, company: world.address, sent });
 
-      return [
-        ...answers,
-        [`${capability.name} by Victor`, await world.as("victor", ask)],
-        [`${capability.name} by Leo`, await world.as("leo", ask)],
-      ];
-    },
+    return [
+      [`${capability.name} by Victor`, await world.as("victor", run)],
+      [`${capability.name} by Leo`, await world.as("leo", run)],
+    ];
+  };
+
+  const reads = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "read");
+  const changes = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "change");
+  const seen = await Promise.all(reads.map((capability) => ask(capability)));
+
+  // One after the other, since a change may touch what the next one reads.
+  const changed = await changes.reduce<Promise<Answers>>(
+    async (earlier, capability) => [...(await earlier), ...(await ask(capability))],
     Promise.resolve([]),
   );
 
-  return Object.fromEntries(asked);
+  return Object.fromEntries([...seen.flat(), ...changed]);
 }
 
 describe("what a company can't learn about somebody", () => {

@@ -6,7 +6,7 @@ import {
   type ReleaseComparison,
   compareReleaseLessons,
 } from "@zoonk/ai/tasks/products/compare-release-lessons";
-import { prisma } from "@zoonk/db";
+import { type Course, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -76,12 +76,16 @@ async function follow(courseId: string) {
   return goalFixture({ primaryCourseId: courseId, userId: user.id });
 }
 
-async function homedLessons(courseId: string, count: number) {
-  const chapter = await libraryChapterFixture({ homeCourseId: courseId });
+async function homedLessons({ id, organizationId }: Course, count: number) {
+  const chapter = await libraryChapterFixture({ homeCourseId: id, organizationId });
 
   return Promise.all(
     Array.from({ length: count }, () =>
-      libraryLessonFixture({ contentStatus: "completed", homeChapterId: chapter.id }),
+      libraryLessonFixture({
+        contentStatus: "completed",
+        homeChapterId: chapter.id,
+        organizationId,
+      }),
     ),
   );
 }
@@ -158,7 +162,7 @@ describe(courseReleaseWorkflow, () => {
     const { course, releases } = await productCourse();
     await prisma.course.update({ data: { productReleaseId: null }, where: { id: course.id } });
     await follow(course.id);
-    await homedLessons(course.id, 1);
+    await homedLessons(course, 1);
     compareWith({ changed: [{ change: "Moved.", lesson: 1 }], whatsNew: WHATS_NEW });
 
     await expect(courseReleaseWorkflow({ courseId: course.id })).resolves.toStrictEqual({
@@ -185,7 +189,7 @@ describe(courseReleaseWorkflow, () => {
     const organizationId = course.organizationId ?? "";
     await follow(course.id);
 
-    const [lesson] = await homedLessons(course.id, 1);
+    const [lesson] = await homedLessons(course, 1);
 
     await Promise.all([
       prisma.brandSite.create({
@@ -250,7 +254,7 @@ describe(courseReleaseWorkflow, () => {
   it("rewrites the changed lessons ten per run, adds the chapter, and waits for the rewrites before the next release", async () => {
     const { course, releases } = await productCourse();
     await follow(course.id);
-    const lessons = await homedLessons(course.id, 12);
+    const lessons = await homedLessons(course, 12);
 
     compareWith({
       changed: lessons.slice(0, 11).map((_, index) => ({ change: "Moved.", lesson: index + 1 })),

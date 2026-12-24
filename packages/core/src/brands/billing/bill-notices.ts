@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { toCents } from "./_utils/bill-amounts";
+import { toCents, toMonthCents } from "./_utils/bill-amounts";
 import { readBillTerms } from "./_utils/bill-terms";
 import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 
@@ -22,7 +22,7 @@ export type OwedBillNotice = {
 };
 
 /**
- * Takes every notice a company's owners haven't been emailed, so each is sent once however many
+ * Takes every notice the owners of a public page haven't been emailed, so each is sent once however many
  * runs look. A send nobody received puts its notice back with `returnBillNotice`.
  */
 export async function claimBillNotices(
@@ -30,7 +30,10 @@ export async function claimBillNotices(
 ): Promise<(OwedBillNotice & { periodId: string })[]> {
   const claimed = await prisma.brandBillNotice.updateManyAndReturn({
     data: { sentAt: new Date() },
-    where: { period: { closedAt: null, organizationId }, sentAt: null },
+    where: {
+      period: { closedAt: null, organization: { kind: { not: "teams" } }, organizationId },
+      sentAt: null,
+    },
   });
 
   if (claimed.length === 0) {
@@ -67,7 +70,7 @@ export async function claimBillNotices(
             sponsorEndsAt: new Date(
               period.startsAt.getTime() + PAYMENT_GRACE_DAYS * MS_PER_DAY,
             ).toISOString(),
-            totalCents: toCents(fixedMicros) + toCents(period.settledMicros),
+            totalCents: toCents(fixedMicros) + toMonthCents(period.settledMicros, period),
           },
         ]
       : [];

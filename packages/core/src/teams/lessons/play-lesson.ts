@@ -18,9 +18,9 @@ import { answerScreen } from "./_utils/answer-screen";
 import { type LoadedLesson, getGivenSeed, loadScreen, loadToPlay } from "./_utils/given-content";
 import { toSavedAnswer } from "./_utils/own-answers";
 import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
-import { type OwnRun, toOwnRun } from "./_utils/own-run";
 import { toJson } from "./_utils/to-json";
 import { type OpenedLesson, getGivenId, openGivenLesson } from "./given";
+import { type OwnRun, toOwnRun } from "./own-run";
 import { holdOpenedPart, pinLessons } from "./start-course";
 
 const lessonAt = { lessonId: uuidSchema(), version: z.int().positive() };

@@ -9,21 +9,26 @@ function find<Row extends { id: string }>(
   return rows.find((row) => isTheirs(row))?.id ?? "";
 }
 
+const nobodys = () => "";
+
 /** Besides the course: a language, a task, an answered question and an open course each of them took alone. */
 export async function makeOwnThings<Name extends string>({
   courseId,
   db,
+  isEmpty,
   lessonId,
   people,
   personas,
 }: {
   courseId: string;
   db: SystemDb;
+  /** Nobody has any, so what a test counts is only what it gave. */
+  isEmpty: boolean;
   lessonId: string;
   people: Readonly<Record<string, { id: string; userId: string } | undefined>>;
   personas: readonly Name[];
 }) {
-  const them = personas.flatMap((persona) => people[persona] ?? []);
+  const them = isEmpty ? [] : personas.flatMap((persona) => people[persona] ?? []);
 
   const giveEach = async (attrs: {
     kind: "language" | "task";
@@ -40,6 +45,10 @@ export async function makeOwnThings<Name extends string>({
       data: them.map(({ id }) => ({ assignmentId: assignment.id, kind: attrs.kind, personId: id })),
     });
   };
+
+  if (isEmpty) {
+    return { languageOf: nobodys, noteOf: nobodys, partOf: nobodys, taskOf: nobodys };
+  }
 
   const alone = await db.teamsTraining.create({
     data: { isOpen: true, state: "ready", title: "How we answer customers" },

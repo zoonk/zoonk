@@ -32,7 +32,7 @@ export async function nameBrandPage({
     await lockNames(tx);
 
     const site = await tx.brandSite.findUnique({
-      include: { organization: { select: { slug: true } } },
+      include: { organization: { select: { domain: true, slug: true } } },
       where: { organizationId, removedAt: null },
     });
 
@@ -40,7 +40,13 @@ export async function nameBrandPage({
       return { status: "notFound" } as const;
     }
 
-    const name = await checkName({ organizationId, proven: true, slug, tx });
+    const name = await checkName({
+      domain: site.organization.domain,
+      organizationId,
+      proven: true,
+      slug,
+      tx,
+    });
 
     if (name !== "available") {
       return { status: name } as const;

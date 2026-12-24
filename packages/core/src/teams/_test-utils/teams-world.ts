@@ -119,7 +119,7 @@ async function seat(
 }
 
 /** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
-export async function makeTeamsWorld() {
+export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: boolean } = {}) {
   const company = await makeCompany();
   const { db } = company;
 
@@ -202,9 +202,20 @@ export async function makeTeamsWorld() {
   const own = await makeOwnThings({
     courseId,
     db,
+    isEmpty: !hasOwnThings,
     lessonId: lessons[0]?.id ?? "",
     people,
     personas: SUPPORT,
+  });
+
+  const list = await db.teamsImport.create({
+    data: {
+      appliedAt: new Date(),
+      fileName: "people.csv",
+      kind: "people",
+      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
+      rows: [],
+    },
   });
 
   const situation = await db.teamsSituation.create({
@@ -249,6 +260,8 @@ export async function makeTeamsWorld() {
   return {
     ...company,
     ...own,
+    /** A list that was already added, and can be undone. */
+    addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
     groupId,

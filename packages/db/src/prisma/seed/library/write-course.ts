@@ -14,8 +14,17 @@ import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } fr
 const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
 const POSITION_OFFSET = 1_000_000;
 
-/** A company owns its course whole. Its one chapter's key ties the course to the problem it answers. */
-type SeedCompanyCourse = { chapterKey: string; organizationId: string };
+/** A company owns its course whole. A public one's only chapter has a key that ties it to the problem it answers. */
+export type SeedCompanyCourse = {
+  chapterKey?: string;
+  /** Only its own people see it. */
+  isPrivate?: boolean;
+  organizationId: string;
+};
+
+function visibilityOf(company: SeedCompanyCourse | undefined) {
+  return company?.isPrivate ? ("private" as const) : ("public" as const);
+}
 
 type CourseContext = {
   company?: SeedCompanyCourse;
@@ -251,6 +260,7 @@ async function writeLesson(
     slug: toSlug(title),
     targetLanguage,
     title,
+    visibility: visibilityOf(company),
     ...SEED_PROVENANCE,
   };
 
@@ -318,6 +328,7 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     targetLanguage,
     title,
     tools: (chapter.tools ?? []).map((tool) => ({ ...tool, name: tool.name.in(language) })),
+    visibility: visibilityOf(company),
     ...SEED_PROVENANCE,
   };
 
@@ -406,7 +417,7 @@ async function writeCourseRow({
     // An old date keeps seeded courses behind real ones wherever the newest course wins.
     createdAt: SEEDED_COURSES_CREATED_AT,
     description: course.description.in(language),
-    familyId: seedId(`family:${course.key}`),
+    familyId: company?.isPrivate ? null : seedId(`family:${course.key}`),
     format: course.format,
     imageUrl: company ? null : `/catalog/chapters/${course.category}.webp`,
     isPublished: true,
@@ -417,7 +428,7 @@ async function writeCourseRow({
     slug: course.slug.in(language),
     targetLanguage: targetLanguageOf(course),
     title,
-    visibility: "public" as const,
+    visibility: visibilityOf(company),
   };
 
   await prisma.course.upsert({ create: { id, ...data }, update: data, where: { id } });
@@ -509,16 +520,16 @@ export async function writeLibraryCourse({
 
   await Promise.all(
     course.languages.map(async (language) => {
-      const base = { course, language, prisma };
+      const base = { company, course, language, prisma };
 
       const skillIds = await writeSkills(base);
 
       const [courseId, vocabulary] = await Promise.all([
-        writeCourseRow({ ...base, company, organizationId }),
+        writeCourseRow({ ...base, organizationId }),
         writeVocabulary({ ...base, organizationId }),
       ]);
 
-      const context: CourseContext = { ...base, company, courseId, skillIds, ...vocabulary };
+      const context: CourseContext = { ...base, courseId, skillIds, ...vocabulary };
 
       await Promise.all([
         ...course.chapters.map((chapter) => writeChapter(context, chapter)),

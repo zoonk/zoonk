@@ -9,9 +9,9 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
-import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
@@ -613,6 +613,10 @@ describe("a company's invoices", () => {
     expect(first).toMatchObject({ returnTo: expect.stringContaining("checkout.stripe") });
     expect(second).toStrictEqual(first);
     expect(fake.rows.customers).toHaveLength(1);
+
+    // Usage is billed a month later, so it always takes a card, and a code would take it off too.
+    expect(fake.rows.checkouts[0]).not.toHaveProperty("allow_promotion_codes");
+    expect(fake.rows.checkouts[0]).not.toHaveProperty("payment_method_collection");
 
     const customer = fake.rows.customers[0]!.id;
     const kept = fake.addSubscription({ customer, organizationId, startsAt: new Date() });

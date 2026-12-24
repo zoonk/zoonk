@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { subscribe } from "../_test-utils/teams-plan";
+import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsChange } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -41,7 +41,7 @@ describe("giving", () => {
       status: "refused",
     });
 
-    await subscribe(world.organizationId);
+    await startPaying(world);
 
     await expect(giveTo("elena", to)).resolves.toMatchObject({ status: "ready" });
   });

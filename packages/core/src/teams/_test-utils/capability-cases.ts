@@ -27,7 +27,11 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  applyPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
+  // Somebody already said yes to her, which whoever may answer hears.
+  approvePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
+  changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
   changeGroupPeople: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
@@ -39,6 +43,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
+  declinePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
   give: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: (world) => giveTo(world, "Warehouse"),
@@ -46,19 +51,27 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, input: () => ({}) },
+  listJoinLinks: { can: RUN, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: () => ({}),
   },
+  listPeopleLists: { can: RUN, input: () => ({}) },
   listProgress: {
     can: LEAD,
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
+  makeJoinLink: {
+    can: ["leo", ...RUN],
+    elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), maxPeople: 5 }),
+    input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
+  },
   openPerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
@@ -72,12 +85,13 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
     input: (world) => ({ to: giveTo(world, "Support").to, what: giveTo(world, "Support").what }),
   },
+  readCompanySettings: { can: RUN, input: () => ({}) },
+  readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
-  // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
@@ -97,11 +111,19 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeResults: { can: RUN, input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
+  startPeopleList: {
+    can: RUN,
+    input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
+  },
+  // One already stopped, which whoever may stop it hears.
   stopGiving: {
     can: ["elena", ...RUN],
     input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
   },
+  stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
+  // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
+  undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   writeToPeople: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people, refunds }) => ({

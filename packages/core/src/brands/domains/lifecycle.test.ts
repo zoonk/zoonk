@@ -218,6 +218,7 @@ describe("Custom domains", () => {
   it("never delegates platform names, public suffixes, credentials or wildcards", () => {
     for (const host of [
       "zoonk.app",
+      "zoonk.com",
       "a.zoonk.com",
       "a.zoonk.dev",
       "other.vercel.app",

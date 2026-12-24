@@ -9,13 +9,7 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
-import {
-  CHAPTER_ORGANIZATION_SELECT,
-  type ContentOwner,
-  LIBRARY_OWNER,
-  getContentOrganizationId,
-  getContentOwner,
-} from "../_utils/content-organization";
+import { type ContentOwner, LIBRARY_OWNER, getContentOwner } from "../_utils/content-organization";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
@@ -70,13 +64,12 @@ async function getLessonAccess({
   }
 
   const chapter = await prisma.chapter.findUniqueOrThrow({
-    select: { ...CHAPTER_ORGANIZATION_SELECT, ownerId: true, visibility: true },
+    select: { organizationId: true, ownerId: true, visibility: true },
     where: { id: homeChapterId },
   });
 
-  const home = { ...chapter, organizationId: getContentOrganizationId(chapter) };
   const access = toLibraryAccess({ contentOwner: getContentOwner(chapter), ownerId });
-  assertHomeVisibility({ child: access, home });
+  assertHomeVisibility({ child: access, home: chapter });
 
   return access;
 }

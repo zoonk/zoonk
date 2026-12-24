@@ -1,0 +1,99 @@
+import { prisma } from "@zoonk/db";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { setMoney, startPaying } from "../_test-utils/paying-team";
+import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
+import { oweTeamsBillNotices } from "./owe-bill-notices";
+import { readTeamsBillFacts } from "./read-bill-facts";
+import { openTeamsCheckout } from "./teams-checkout";
+
+const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
+
+// Stripe is an external service; what we keep of it is real.
+vi.mock("@zoonk/auth/stripe/client", () => ({
+  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+let fake: ReturnType<typeof createFakeStripe>;
+
+function ask(organizationId: string) {
+  return openTeamsCheckout({
+    email: "owner@finch.example",
+    locale: "pt",
+    organizationId,
+    words: "R$19 por pessoa",
+  });
+}
+
+describe(openTeamsCheckout, () => {
+  beforeEach(async () => {
+    await setMoney();
+    fake = createFakeStripe();
+
+    stripe.client = {
+      ...fake.client,
+      prices: {
+        list: async () => ({
+          data: [{ id: "free", recurring: { interval: "month" }, unit_amount: 0 }],
+        }),
+      },
+    };
+  });
+
+  it("charges a company in Brazil in reais, by card, at the price it was shown, once for two tabs", async () => {
+    const { db, organizationId } = await makeCompany();
+    await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
+
+    const [first, second] = await Promise.all([ask(organizationId), ask(organizationId)]);
+
+    expect(first).toStrictEqual(second);
+
+    expect(fake.rows.customers).toHaveLength(1);
+
+    expect(fake.rows.checkouts).toMatchObject([
+      {
+        allowed_payment_method_types: ["card"],
+        currency: "brl",
+        custom_text: { submit: { message: "R$19 por pessoa" } },
+        subscription_data: { metadata: { kind: "company", organizationId, personCents: "1900" } },
+      },
+    ]);
+  });
+
+  it("opens none beside a plan, or once the company closed", async () => {
+    const paying = await makeCompany();
+    await startPaying(paying);
+    const closed = await makeCompany();
+    await closed.db.teamsCompany.updateMany({ data: { closedAt: new Date() }, where: {} });
+
+    await expect(ask(paying.organizationId)).resolves.toMatchObject({ status: "refused" });
+    await expect(ask(closed.organizationId)).resolves.toMatchObject({ status: "refused" });
+    expect(fake.rows.checkouts).toHaveLength(0);
+  });
+});
+
+describe(oweTeamsBillNotices, () => {
+  it("tells the owners alone, once, and says nothing of a card that was paid since", async () => {
+    const { db, organizationId, people } = await makeTeamsWorld();
+    const { id } = await startPaying({ db, organizationId });
+
+    const period = await prisma.brandPeriod.findFirstOrThrow({ where: { organizationId } });
+    await prisma.brandBillNotice.create({ data: { kind: "paymentFailed", periodId: period.id } });
+
+    await oweTeamsBillNotices(organizationId);
+    await oweTeamsBillNotices(organizationId);
+
+    await expect(db.teamsMessage.findMany()).resolves.toMatchObject([
+      { about: "paymentFailed", kind: "bill", personId: people.victor.id },
+    ]);
+
+    const read = () =>
+      readTeamsBillFacts({ now: new Date(), organizationId, what: "paymentFailed" });
+
+    await expect(read()).resolves.toBeNull();
+
+    await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
+
+    await expect(read()).resolves.toMatchObject({ currency: "usd", what: "paymentFailed" });
+  });
+});

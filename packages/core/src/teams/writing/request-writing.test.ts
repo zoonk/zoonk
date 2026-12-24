@@ -3,8 +3,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { settleHold } from "../../brands/billing/holds";
+import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";
-import { subscribe } from "../_test-utils/teams-plan";
 import { makeCompany } from "../_test-utils/teams-world";
 import { type WritingPayer } from "../jobs";
 import { addEdition, createTraining } from "../trainings/create-training";
@@ -55,8 +55,7 @@ describe(requestWriting, () => {
   });
 
   it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
-    const { organizationId } = await makeCompany();
-    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { lessonIds, trainingId } = await makeTraining(organizationId);
 
     const asked = await prisma.$transaction(async (tx) => {
@@ -83,12 +82,11 @@ describe(requestWriting, () => {
   });
 
   it("lets a second company pay for a lesson of ours after the first one's writing failed", async () => {
-    const companies = await Promise.all([makeCompany(), makeCompany()]);
+    const companies = await Promise.all([payingTeam(), payingTeam()]);
     const user = await userFixture();
     const { lessonIds } = await makeCourse({ contentStatus: "pending", organizationId: null });
 
     const ask = async ({ organizationId }: { organizationId: string }) => {
-      await subscribe(organizationId);
       const payer: WritingPayer = { kind: "company", organizationId };
 
       return prisma.$transaction((tx) =>
@@ -131,8 +129,12 @@ describe(requestWriting, () => {
   });
 
   it("never writes another company's lesson, whoever says they pay", async () => {
-    const [{ organizationId }, other] = await Promise.all([makeCompany(), makeCompany()]);
-    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const [{ organizationId }, other, user] = await Promise.all([
+      payingTeam(),
+      makeCompany(),
+      userFixture(),
+    ]);
+
     const { lessonIds } = await makeTraining(other.organizationId);
 
     await expect(
@@ -146,9 +148,30 @@ describe(requestWriting, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it("sets nothing aside when the limit has room for one of two", async () => {
+    const [{ organizationId }, user] = await Promise.all([
+      payingTeam({ limit: 1.5 }),
+      userFixture(),
+    ]);
+
+    const { lessonIds } = await makeTraining(organizationId);
+
+    await expect(
+      prisma.$transaction((tx) =>
+        requestWriting(tx, {
+          lessons: lessonIds,
+          payer: { kind: "company", organizationId },
+          userId: user.id,
+        }),
+      ),
+    ).resolves.toStrictEqual({ status: "limitFull" });
+
+    await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+    await expect(listOwed(user.id)).resolves.toStrictEqual([]);
+  });
+
   it("asks for nothing that's written already", async () => {
-    const { organizationId } = await makeCompany();
-    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { lessonIds } = await makeCourse({ organizationId });
 
     await expect(
@@ -242,13 +265,13 @@ describe(requestCourseWriting, () => {
   });
 
   it("never writes another company's course, and sets nothing aside for it", async () => {
-    const [{ organizationId }, other] = await Promise.all([makeCompany(), makeCompany()]);
-
-    const [user, theirs] = await Promise.all([
+    const [{ organizationId }, other, user] = await Promise.all([
+      payingTeam(),
+      makeCompany(),
       userFixture(),
-      makeTraining(other.organizationId),
-      subscribe(organizationId),
     ]);
+
+    const theirs = await makeTraining(other.organizationId);
 
     await expect(
       write({ organizationId, training: theirs, userId: user.id }),
@@ -259,8 +282,7 @@ describe(requestCourseWriting, () => {
   });
 
   it("is on the bill of a company with a plan, and leaves its free course alone", async () => {
-    const { db, organizationId } = await makeCompany();
-    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const [{ db, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     await write({ organizationId, training: await makeTraining(organizationId), userId: user.id });
 
     const [hold] = await readHolds(organizationId);

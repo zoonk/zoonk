@@ -1,10 +1,10 @@
 import "server-only";
-import { getLatePictureStepIds } from "../../../lesson-player/_utils/screen-pictures";
-import { type LibraryLessonRun } from "../../../lesson-player/contract";
-import { type PlayableLibraryLesson } from "../../../lesson-player/playable-lesson";
-import { type LoadedLesson } from "./given-content";
-import { restoreOwnAnswers } from "./own-answers";
-import { type HeldPart, readPlace } from "./own-part";
+import { getLatePictureStepIds } from "../../lesson-player/_utils/screen-pictures";
+import { type LibraryLessonRun } from "../../lesson-player/contract";
+import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { type LoadedLesson } from "./_utils/given-content";
+import { restoreOwnAnswers } from "./_utils/own-answers";
+import { type HeldPart, readPlace } from "./_utils/own-part";
 
 export type OwnRun = Pick<
   LibraryLessonRun,
