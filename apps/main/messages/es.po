@@ -344,44 +344,20 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "No pudimos cambiar de objetivo. Inténtalo de nuevo."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Buscar o preguntar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Ve a una página, realiza una acción o haz una pregunta."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-#: src/app/[lang]/continue/page.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Buscar o preguntar"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Buscar o preguntar…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "cerrar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "moverse"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "abrir"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -436,6 +412,14 @@ msgstr "{count, plural, one {# perfil} other {# perfiles}}"
 msgctxt "IPuXf7"
 msgid "Log in again"
 msgstr "Volver a iniciar sesión"
+
+#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
 
 #. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
 #. Shown on a certificate where the learner's name goes, until they add one to their profile.
@@ -3878,7 +3862,7 @@ msgctxt "marketing.Gi58au"
 msgid "A course on anything you’re curious about"
 msgstr "Un curso sobre cualquier tema que te dé curiosidad"
 
-#. A page for people learning any subject out of curiosity.
+#. [any-topic] A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Icxn6f"
 msgid "Any subject"

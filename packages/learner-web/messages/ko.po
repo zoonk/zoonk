@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr ""
+msgstr "로그인하지 못했어요."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx
@@ -873,6 +873,16 @@ msgstr "도움이 될 내용을 찾는 중"
 msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "무엇을 바꾸면 좋을까요?"
+
+#: src/company/use-another-account.tsx
+msgctxt "b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "로그아웃하지 못했어요. 다시 시도해 보세요."
+
+#: src/company/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
+msgstr "다른 계정 사용하기"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

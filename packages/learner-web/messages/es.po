@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr ""
+msgstr "No pudimos iniciar tu sesión."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx
@@ -873,6 +873,16 @@ msgstr "Buscando qué puede ayudarte"
 msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "¿Qué deberíamos cambiar?"
+
+#: src/company/use-another-account.tsx
+msgctxt "b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "No pudimos cerrar tu sesión. Inténtalo de nuevo."
+
+#: src/company/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
+msgstr "Usar otra cuenta"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

@@ -324,11 +324,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "Dein Ziel „{arg1}“ archivieren?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1} Min."
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -755,10 +750,6 @@ msgstr "gehört in die Gruppe {arg1}"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "So weiß ich, welche Situationen ich zuerst mit dir üben soll."
-
-msgctxt "A_3CZc"
-msgid "Start free"
-msgstr "Kostenlos starten"
 
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
@@ -1562,21 +1553,6 @@ msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "Ventile {arg1}"
 
-#. VoiceOver: a SQL table's name, then how many rows it has
-#. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
-#. The chapters done, then the ones the learner already knew, on the line they fold under
-#. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
-#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
-#. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
-#. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
-#. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
-#. Joins "3 chapters done" and "2 skipped because you already know them".
-#. What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started".
-msgctxt "PhKe5F"
-msgid "{arg1}, {arg2}"
-msgstr "{arg1}, {arg2}"
-
 #. Finishing the round failed
 msgctxt "Q06Jyk"
 msgid "We couldn’t save your answers."
@@ -1836,11 +1812,6 @@ msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 msgstr "Du hast heute so viele neue Ziele eingereicht, wie dein Tarif erlaubt. Versuch es morgen noch einmal."
 
-#. VoiceOver in Explain: what the wrong step of a worked answer should say
-msgctxt "UE6nkS"
-msgid "Corrected: {arg1}"
-msgstr "Korrigiert: {arg1}"
-
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk konnte keine Verbindung herstellen. Prüf deine Verbindung und versuch es noch einmal."
@@ -1961,12 +1932,6 @@ msgctxt "VbmyoC"
 msgid "Use this device"
 msgstr "Dieses Gerät verwenden"
 
-#. A topic the learner already knows
-#. A topic's state for screen readers.
-msgctxt "VgH7Fo"
-msgid "You know this"
-msgstr "Das weißt du schon"
-
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Frag {arg1} etwas zu diesem Gespräch"
@@ -1994,11 +1959,6 @@ msgstr "Uns fragen"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "Tag"
 
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
@@ -2164,12 +2124,6 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Die Noten konnten nicht angezeigt werden."
 
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "Zertifikat"
-
 #. Today failed to load
 msgctxt "Zw3GLd"
 msgid "Today didn’t load"
@@ -2331,11 +2285,6 @@ msgstr "Das hat nicht geklappt. Deine Antworten bleiben erhalten."
 msgctxt "b-v8iG"
 msgid "{arg1} comes later in your plan."
 msgstr "{arg1} kommt später in deinem Plan."
-
-#. [goal-status] The conversation goal has yet to be met.
-msgctxt "b01GSR"
-msgid "Not yet"
-msgstr "Noch nicht"
 
 #. VoiceOver: a result row the answer shouldn't have
 msgctxt "b48W-W"

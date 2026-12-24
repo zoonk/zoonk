@@ -30,6 +30,18 @@ msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "メールを確認してください"
 
+#. Under a company's name: what of it an AI tool will work for, its own people's courses.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "チーム"
+
+#. Under a company's name: what of it an AI tool will work for, the page its customers see.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "tmzZOg"
+msgid "Your public page"
+msgstr "公開ページ"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -40,6 +52,12 @@ msgstr "どの企業ですか？"
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool}はページやコース、お客さまからの質問と、お客さまが共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
+
+#. What an AI tool can do for a company that trains its people. {tool} is the tool, such as Claude.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "szj8aM"
+msgid "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves."
+msgstr "チーム向けには、{tool}がコース、文書、各コースの進み具合を読み取れます。オーナーが許可しない限り、名前は表示されません。コースの提案もできますが、人が承認するまで誰にも届きません。"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -68,9 +86,9 @@ msgid "That link didn’t work"
 msgstr "このリンクは使えません"
 
 #: src/app/auth/[locale]/connect/page.tsx
-msgctxt "ZQo9mJ"
-msgid "You have no company page yet"
-msgstr "企業ページがまだありません"
+msgctxt "iKjmoF"
+msgid "You have no company here yet"
+msgstr "まだ企業が登録されていません"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
@@ -308,7 +326,9 @@ msgid "Open Zoonk"
 msgstr "Zoonkを開く"
 
 #. Button in an email to a company's owners. Opens the company's bill.
+#. Button in an email to a company's owner. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "請求情報を開く"
@@ -344,7 +364,9 @@ msgid "Update your card by {date}. If you don’t, new lessons use each learner�
 msgstr "{date}までにカード情報を更新してください。更新しない場合、それ以降の新しいレッスンには各学習者のZoonkプランが使われます。"
 
 #. Email subject. {company} is the company whose bill it is.
+#. Email subject. {company} is a company's name.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
 msgstr "{company}のお支払いが完了しませんでした"
@@ -862,6 +884,387 @@ msgstr "いつでも始められます：{next}"
 msgctxt "16k5_n"
 msgid "Your next step: {next}"
 msgstr "次のステップ：{next}"
+
+#. Email to a company's owner. Both are amounts of money, for AI this month.
+#: src/lib/teams/bill-words.ts
+msgctxt "q3be8k"
+msgid "Your team has used {spent} of the {limit} you set for this month."
+msgstr "今月の上限{limit}のうち、チームは{spent}を使いました。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ex0b-2"
+msgid "{company} is close to its limit on AI"
+msgstr "{company}のAI利用が上限に近づいています"
+
+#. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "yJEB5U"
+msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "月間上限は{limit}に設定されています。新しいレッスン、新しい練習、レッスン中のサポートは来月まで待つことになります。日付が決まっているものは予定どおり始まり、すでに始めたものはそのまま続けられます。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ApNxi_"
+msgid "{company} reached its limit on AI"
+msgstr "{company}のAI利用が上限に達しました"
+
+#. Email to a company's owner. {day} is a day, such as December 29.
+#: src/lib/teams/bill-words.ts
+msgctxt "f5bR0Q"
+msgid "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have."
+msgstr "{day}までにカード情報を更新してください。それ以降は、支払いが済むまで新しいものを始められません。すでにあるものは、全員がそのまま使えます。"
+
+#. Email to a company's owner who set no limit. {spent} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "6tDrG3"
+msgid "It’s at {spent} so far. You can set a limit whenever you want."
+msgstr "現在の利用額は{spent}です。上限はいつでも設定できます。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "qGXz1v"
+msgid "{company} is using a lot more AI"
+msgstr "{company}のAI利用が大きく増えています"
+
+#. Email to whoever runs a company. {day} is a day, such as December 29.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "lQoNwv"
+msgid "AI is paused until your first bill is paid, on {day}."
+msgstr "最初の請求の支払いが完了する{day}まで、AIは一時停止中です。"
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "bEbDVf"
+msgid "AI is paused until your first bill is paid."
+msgstr "最初の請求の支払いが完了するまで、AIは一時停止中です。"
+
+#. Email to whoever runs a company that didn't pay a bill yet. Both are amounts of money.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "fWry-Y"
+msgid "Your team has used {used} of AI. Until your first bill is paid, it can use up to {ceiling}."
+msgstr "チームはAIを{used}分使いました。最初の請求の支払いが済むまでは、{ceiling}まで使えます。"
+
+#. In an email, over the button “See your AI”. The page it opens has a button called “Talk to us”.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "Cj5wOQ"
+msgid "Need more before that? Open your AI page and tap “Talk to us”."
+msgstr "それまでにもっと必要ですか？AIのページを開いて「相談する」を押してください。"
+
+#. Button in an email. Opens the page with what a company's AI costs.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "QNUYC7"
+msgid "See your AI"
+msgstr "AIの利用を見る"
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "4FabVl"
+msgid "What has a date still starts, and what people already started goes on."
+msgstr "日付が決まっているものは予定どおり始まり、すでに始めたものはそのまま続けられます。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "HKbWQJ"
+msgid "AI is paused at {company}"
+msgstr "{company}のAIは一時停止中です"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "hJfIjT"
+msgid "{company} is close to the AI it can use for now"
+msgstr "{company}のAI利用が現在の上限に近づいています"
+
+#. Button in an email: opens the company's page.
+#: src/lib/teams/message-parts.ts
+#: src/lib/teams/message-words.ts
+msgctxt "6zfkGJ"
+msgid "Open it"
+msgstr "開く"
+
+#. Email. {name} is whoever said yes to somebody joining a company.
+#: src/lib/teams/message-words.ts
+msgctxt "Evdc-r"
+msgid "{name} said yes."
+msgstr "{name}さんが承認しました。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "e8-G12"
+msgid "You’re in at {company}"
+msgstr "{company}に参加できました"
+
+#. Button in an email: opens the list of people waiting for a yes.
+#: src/lib/teams/message-words.ts
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr "誰かを見る"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "-Vc9g2"
+msgid "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}"
+msgstr "{count, plural, other {#人が{company}への参加を希望しています}}"
+
+#. Button in an email to a company's owner. Opens the page to add a card.
+#: src/lib/teams/message-words.ts
+msgctxt "oLpiKz"
+msgid "Add a card"
+msgstr "カードを追加"
+
+#. Email to a company's owner. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "MZmN5Y"
+msgid "Add a card to bring the team in at {company}."
+msgstr "{company}にチームを迎えるには、カードを追加してください。"
+
+#. Email subject. {name} runs training at the company of whoever gets it.
+#: src/lib/teams/message-words.ts
+msgctxt "8uzkOg"
+msgid "{name} wants to bring your team in"
+msgstr "{name}さんがチームを招待したいと考えています"
+
+#: src/lib/teams/message-words.ts
+msgctxt "2VYf9g"
+msgid "Bring your team in"
+msgstr "チームを招待する"
+
+#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#: src/lib/teams/message-words.ts
+msgctxt "_RcEsy"
+msgid "For {day}"
+msgstr "{day}さんがすること"
+
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "{name}さんからです。"
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/message-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "期日は{day}です。"
+
+#. Email to somebody new at a company. {title} is their first course.
+#: src/lib/teams/message-words.ts
+msgctxt "l9mcCz"
+msgid "Your first course is {title}."
+msgstr "最初のコースは「{title}」です。"
+
+#. Email to somebody new at a company. {names} is one or two people they can turn to.
+#: src/lib/teams/message-words.ts
+msgctxt "AJcNoC"
+msgid "If you have a question, ask {names}."
+msgstr "質問があれば、{names}に聞いてください。"
+
+#. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "lmWu06"
+msgid "From {from}, for {name}. The link works once, in the next 14 days."
+msgstr "{from}さんから{name}さんへのメールです。リンクは14日以内に1回だけ使えます。"
+
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "{name}さん宛てのメールです。リンクは14日以内に1回だけ使えます。"
+
+#. Email subject. {company} is the company somebody starts at.
+#: src/lib/teams/message-words.ts
+msgctxt "wSTA8I"
+msgid "Welcome to {company}"
+msgstr "{company}へようこそ"
+
+#. Title of an email. {name} is the first name of somebody new at a company.
+#: src/lib/teams/message-words.ts
+msgctxt "msSyC_"
+msgid "Welcome, {name}"
+msgstr "ようこそ、{name}さん"
+
+#. Button in an email: opens the page of the team somebody leads.
+#: src/lib/teams/message-words.ts
+msgctxt "b_9mB-"
+msgid "See my team"
+msgstr "チームを見る"
+
+#. A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.
+#: src/lib/teams/message-words.ts
+msgctxt "iutr0y"
+msgid "{title}: {count, plural, one {# person} other {# people}} to go, for {day}"
+msgstr "{title}：{count, plural, other {あと#人}}、期日は{day}"
+
+#. Subject of an email on a Monday to whoever leads a team.
+#: src/lib/teams/message-words.ts
+msgctxt "SV8KG-"
+msgid "Your team this week"
+msgstr "今週のチーム"
+
+#. [navigation-action] Button in an email: opens the page about what the company sees of somebody.
+#: src/lib/teams/message-words.ts
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "読む"
+
+#. Email about what a company sees of somebody who learns there.
+#: src/lib/teams/message-words.ts
+msgctxt "JNMVej"
+msgid "They see when you start and finish. Never what you got wrong."
+msgstr "企業側に表示されるのは、始めた時と終えた時です。間違えた内容が表示されることはありません。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "mDu8TP"
+msgid "What {company} sees about you changed"
+msgstr "{company}に表示されるあなたの情報が変わりました"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "J4UoBv"
+msgid "What {company} sees about you"
+msgstr "{company}に表示されるあなたの情報"
+
+#. Email subject. {name} is somebody at the reader's company who wrote.
+#. Email subject. {name} is a colleague who wrote something.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "cVFb_B"
+msgid "{name} wrote to you"
+msgstr "{name}さんからメッセージが届きました"
+
+#. Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.
+#: src/lib/teams/message-words.ts
+msgctxt "mZkDEN"
+msgid "{name}: {title}"
+msgstr "{name}：{title}"
+
+#. Email to whoever keeps a course right at a company, every six months. The button opens the course.
+#: src/lib/teams/message-words.ts
+msgctxt "SUgUs5"
+msgid "You keep it right, and it’s been six months since anybody checked."
+msgstr "このコースの内容を正しく保つ担当になっています。最後の確認から6か月がたちました。"
+
+#. Email subject. {title} is a course, and whoever keeps it right is asked if what it teaches is still true.
+#: src/lib/teams/message-words.ts
+msgctxt "gjGuJP"
+msgid "Is {title} still right?"
+msgstr "「{title}」の内容は今も正しいですか？"
+
+#. Email about somebody's first month in a job. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/month-words.ts
+msgctxt "P-Btx_"
+msgid "It starts on {day}. Each day shows only what’s for that day."
+msgstr "{day}に始まります。毎日、その日の分だけが表示されます。"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/month-words.ts
+msgctxt "Ojoz_i"
+msgid "Your first month at {company}"
+msgstr "{company}での最初の1か月"
+
+#. Email subject, over a list of things to do for somebody new at work. {name} is that person.
+#: src/lib/teams/month-words.ts
+msgctxt "eKGBKi"
+msgid "For {name}, who’s new"
+msgstr "新しく入った{name}さんのために"
+
+#. Email subject, over a list of things to do for people new at work.
+#: src/lib/teams/month-words.ts
+msgctxt "09Cn_q"
+msgid "{count, plural, one {For # new person} other {For # new people}}"
+msgstr "{count, plural, other {新しく入った#人のために}}"
+
+#. Email to whoever helps a new person at work settle in.
+#: src/lib/teams/month-words.ts
+msgctxt "Cc10Ev"
+msgid "A short talk is enough. What’s going well, and what’s still confusing?"
+msgstr "少し話すだけで十分です。うまくいっていることは何ですか？まだわかりにくいことは何ですか？"
+
+#. Email subject to whoever helps a new person at work settle in. {name} is the new person.
+#: src/lib/teams/month-words.ts
+msgctxt "_J8mKb"
+msgid "Meet {name} this week"
+msgstr "今週、{name}さんと話しましょう"
+
+#. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
+#. [reply-button] Button in an email: opens the page where somebody answers a colleague.
+#: src/lib/teams/question-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "answerAColleague"
+msgid "Answer"
+msgstr "回答する"
+
+#. Email to somebody a colleague asked a question. “They” is that colleague. {day} is a date, such as January 8.
+#: src/lib/teams/question-words.ts
+msgctxt "kxNaCY"
+msgid "They expect your answer by {day}."
+msgstr "{day}までの回答を希望しています。"
+
+#. Email subject. {name} is a colleague and {title} a course.
+#: src/lib/teams/question-words.ts
+msgctxt "0DvaUy"
+msgid "{name} asked you about {title}"
+msgstr "{name}さんから「{title}」について質問が届きました"
+
+#. Email subject. {title} is a course. Whoever asked left their name off, on purpose.
+#: src/lib/teams/question-words.ts
+msgctxt "Uom9ZA"
+msgid "A question for you about {title}"
+msgstr "「{title}」について質問が届きました"
+
+#. Email. Shows back the question somebody asked about a course.
+#: src/lib/teams/question-words.ts
+msgctxt "BHLoaz"
+msgid "You asked: {question}"
+msgstr "あなたの質問：{question}"
+
+#. Email to somebody whose question about a course nobody answered, since who they asked doesn't work there anymore.
+#: src/lib/teams/question-words.ts
+msgctxt "G2oBxX"
+msgid "They left before answering. Open the course to ask somebody else."
+msgstr "質問した相手は、回答する前に退職しました。コースを開いて、ほかの人に質問できます。"
+
+#. Email subject. {name} answered a question about the course {title}.
+#: src/lib/teams/question-words.ts
+msgctxt "e-LYN5"
+msgid "{name} answered you about {title}"
+msgstr "{name}さんから「{title}」について回答が届きました"
+
+#. Email subject. {title} is a course somebody asked about.
+#: src/lib/teams/question-words.ts
+msgctxt "IrtFJC"
+msgid "Your answer about {title}"
+msgstr "「{title}」についての回答"
+
+#. Email. Somebody showed the reader one practice conversation they had.
+#: src/lib/teams/shown-words.ts
+msgctxt "03hfpM"
+msgid "You can say one thing back."
+msgstr "ひとことだけ返信できます。"
+
+#. Email subject. {name} picked one of their practice conversations to show the reader.
+#: src/lib/teams/shown-words.ts
+msgctxt "A-vbX9"
+msgid "{name} is showing you a practice"
+msgstr "{name}さんが会話練習を見せてくれました"
+
+#. Email subject. A colleague wrote and left their name off.
+#: src/lib/teams/wrong-words.ts
+msgctxt "Pnnlx-"
+msgid "Somebody at work wrote to you"
+msgstr "職場の方からメッセージが届きました"
+
+#. Email subject. {name} is a colleague who answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "AGTxqZ"
+msgid "{name} answered you"
+msgstr "{name}さんから回答が届きました"
+
+#. Email subject. Somebody at work answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "rfwn5m"
+msgid "You have an answer"
+msgstr "回答が届いています"
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"

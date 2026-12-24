@@ -839,15 +839,27 @@ msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Ekran silindi"
 
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
-msgctxt "yj7u7v"
-msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
-msgstr "Öğrenenler bu ekranla ilgili istediklerini sorabilir. Bu önizlemede yalnızca önceden yazılmış cevaplar var."
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "Hesap açarsan bu ekranla ilgili her şeyi sorabilirsin."
 
 #: src/preview/preview-player.tsx
-msgctxt "6RyVvp"
-msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
-msgstr "Öğrenenlerin cevapları kontrol edilir. Bu önizleme, yazılanları veya söylenenleri kontrol edemez."
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "Kullanıcılar bu ekranla ilgili her şeyi sorabilir. Bu önizlemede yalnızca önceden hazırlanmış cevaplar var."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "Bu cevapla karşılaştır"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "Kullanıcıların cevapları kontrol edilir. Bu önizleme, yazılanları veya söylenenleri kontrol edemez."
 
 #. Opens a lesson its writer is editing, to take it as a learner does.
 #: src/preview/try-lesson.tsx

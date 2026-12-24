@@ -344,44 +344,20 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "검색 또는 질문"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "페이지로 이동하거나 기능을 실행하거나 질문해 보세요."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-#: src/app/[lang]/continue/page.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "검색 또는 질문"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "검색하거나 물어보기…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "닫기"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "이동"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "열기"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -436,6 +412,14 @@ msgstr "{count, plural, other {#곳}}"
 msgctxt "IPuXf7"
 msgid "Log in again"
 msgstr "다시 로그인하기"
+
+#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
 
 #. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
 #. Shown on a certificate where the learner's name goes, until they add one to their profile.
@@ -3878,7 +3862,7 @@ msgctxt "marketing.Gi58au"
 msgid "A course on anything you’re curious about"
 msgstr "궁금한 주제는 무엇이든 배울 수 있는 코스"
 
-#. A page for people learning any subject out of curiosity.
+#. [any-topic] A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Icxn6f"
 msgid "Any subject"

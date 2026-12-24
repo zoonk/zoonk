@@ -3701,20 +3701,6 @@ msgid "Finish"
 msgstr "Finalizar"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "zd4MuO"
-msgid "Taking your time? {name} can explain it another way."
-msgstr "¿Necesitas más tiempo? {name} puede explicarlo de otra manera."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor-button.tsx
-#: src/questions/lesson-question-panel.tsx
-#: src/questions/lesson-question-thread.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "bH47Z4"
-msgid "Ask {name}"
-msgstr "Preguntar a {name}"
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "c-JYNI"
 msgid "No thanks"
 msgstr "No, gracias"
@@ -4335,7 +4321,9 @@ msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Enviar"
 
+#. Placeholder of a field that asks for help.
 #: src/questions/lesson-question-composer.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "iPfRms"
 msgid "Ask a question"
 msgstr "Haz una pregunta"
@@ -4361,11 +4349,13 @@ msgid "We couldn’t send this question. Try again."
 msgstr "No pudimos enviar esta pregunta. Inténtalo de nuevo."
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "BIwI4b"
 msgid "Ask about your answer"
 msgstr "Pregunta sobre tu respuesta"
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "OcZMlL"
 msgid "Ask about this screen"
 msgstr "Preguntar sobre esta pantalla"
@@ -4401,6 +4391,7 @@ msgid "Ask questions about this subject"
 msgstr "Haz preguntas sobre esta materia"
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "uF5ZgT"
 msgid "Ask about this question"
 msgstr "Preguntar sobre esta pregunta"
@@ -4464,11 +4455,6 @@ msgstr "Preguntas sobre esta lección"
 msgctxt "OCg58Y"
 msgid "With a free account, you can ask about anything in a lesson."
 msgstr "Con una cuenta gratis, puedes preguntar lo que quieras sobre una lección."
-
-#: src/questions/lesson-question-thread.tsx
-msgctxt "beYYXL"
-msgid "{name} is an AI study buddy and can make mistakes."
-msgstr "{name} es tu compa de estudio con IA y puede cometer errores."
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "V-WZ__"
@@ -4547,29 +4533,9 @@ msgid "Conversation with {name}"
 msgstr "Conversación con {name}"
 
 #: src/questions/tutor-dock.tsx
-msgctxt "nete1_"
-msgid "Ask {name} about your answer"
-msgstr "Preguntar a {name} sobre tu respuesta"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "Fp8B9R"
-msgid "Ask {name} about this question"
-msgstr "Preguntar a {name} sobre esta pregunta"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "_Kuebo"
-msgid "Ask {name} about this screen"
-msgstr "Preguntar a {name} sobre esta pantalla"
-
-#: src/questions/tutor-dock.tsx
 msgctxt "uTM1IU"
 msgid "Questions need a free account"
 msgstr "Necesitas una cuenta gratis para hacer preguntas"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "LxqaIF"
-msgid "Questions to {name}"
-msgstr "Preguntas para {name}"
 
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
@@ -4577,21 +4543,10 @@ msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# pregunta} other {# preguntas}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.
-#: src/questions/tutor-dock.tsx
-msgctxt "5lKgeQ"
-msgid "Ask {name}. {name} can explain this another way."
-msgstr "Preguntarle a {name}. {name} puede explicarte esto de otra manera."
-
 #: src/questions/tutor-dock.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Preguntar"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "3bqnOB"
-msgid "{name} can explain this another way."
-msgstr "{name} puede explicarte esto de otra manera."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
@@ -4720,3 +4675,70 @@ msgstr "¿Qué pide esta pregunta?"
 msgctxt "1B46Ux"
 msgid "What idea is this question about?"
 msgstr "¿De qué concepto trata esta pregunta?"
+
+#. Under the help of a lesson at work, before somebody asks anything.
+#: src/questions/use-tutor-words.ts
+msgctxt "WoU9LJ"
+msgid "AI answers from this lesson and your company’s rules, and can make mistakes. Nobody sees what you ask, and it isn’t kept."
+msgstr "La IA responde a partir de esta lección y de las reglas de tu empresa, y puede cometer errores. Nadie ve lo que preguntas y no se guarda."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "mjF9wM"
+msgid "This can be explained another way"
+msgstr "Esto se puede explicar de otra manera"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/questions/use-tutor-words.ts
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Ayuda"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "5aMSC6"
+msgid "Taking your time? This can be explained another way."
+msgstr "¿Te estás tomando tu tiempo? Esto se puede explicar de otra manera."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "hX85Fp"
+msgid "Your questions"
+msgstr "Tus preguntas"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "bH47Z4"
+msgid "Ask {name}"
+msgstr "Preguntar a {name}"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "beYYXL"
+msgid "{name} is an AI study buddy and can make mistakes."
+msgstr "{name} es tu compa de estudio con IA y puede cometer errores."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} puede explicarte esto de otra manera."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "nete1_"
+msgid "Ask {name} about your answer"
+msgstr "Preguntar a {name} sobre tu respuesta"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "Fp8B9R"
+msgid "Ask {name} about this question"
+msgstr "Preguntar a {name} sobre esta pregunta"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "_Kuebo"
+msgid "Ask {name} about this screen"
+msgstr "Preguntar a {name} sobre esta pantalla"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "zd4MuO"
+msgid "Taking your time? {name} can explain it another way."
+msgstr "¿Necesitas más tiempo? {name} puede explicarlo de otra manera."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "LxqaIF"
+msgid "Questions to {name}"
+msgstr "Preguntas para {name}"

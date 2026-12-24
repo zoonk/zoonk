@@ -595,7 +595,6 @@ msgid "The page’s owner"
 msgstr "The page’s owner"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Use another account"
@@ -1451,10 +1450,8 @@ msgid "Read again"
 msgstr "Read again"
 
 #. [company-content] Takes a document out of a company's docs.
-#. [company-content] Takes a company's logo off its page.
 #. [company-content] Takes a small piece off a company's page.
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -1473,7 +1470,6 @@ msgstr "{count, plural, =0 {New lessons won’t use it.} one {The lesson written
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 #: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
@@ -2380,11 +2376,6 @@ msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "View problem"
 
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Couldn’t log you out. Try again."
-
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -2485,31 +2476,6 @@ msgstr "Color"
 msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "Another color"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "That picture is over 4 MB. Choose a smaller one."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "That picture is too small to look sharp. Choose a larger one."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "We couldn’t open that picture. Try a PNG or JPEG."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Change logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Add logo"
 
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
@@ -2697,34 +2663,19 @@ msgid "Your lessons"
 msgstr "Your lessons"
 
 #: src/components/site-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Search or ask"
-
-#: src/components/site-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Go to a page, run an action or ask a question."
 
 #: src/components/site-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Search or ask"
+
+#: src/components/site-palette.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Search or ask…"
-
-#: src/components/site-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "close"
-
-#: src/components/site-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "move"
-
-#: src/components/site-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "open"
 
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/components/unclaimed-state.tsx

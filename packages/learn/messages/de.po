@@ -64,6 +64,20 @@ msgctxt "_Q0taG"
 msgid "BP"
 msgstr "BP"
 
+#: src/_components/cap-words.ts
+#: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
+#: src/writing/writing-start.tsx
+msgctxt "8vWw5H"
+msgid "This needs a free account"
+msgstr "Dafür brauchst du ein kostenloses Konto"
+
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "Das ist vorerst pausiert"
+
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -401,6 +415,7 @@ msgstr "Wir konnten den Download nicht vorbereiten. Versuch es noch einmal."
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
+#: src/shell/palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -520,20 +535,6 @@ msgstr "Üben"
 msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "Hier nicht verfügbar"
-
-#: src/_components/help-limit-notice.tsx
-#: src/speech/record-note.tsx
-#: src/writing/writing-rewrite.tsx
-#: src/writing/writing-start.tsx
-msgctxt "8vWw5H"
-msgid "This needs a free account"
-msgstr "Dafür brauchst du ein kostenloses Konto"
-
-#: src/_components/cap-words.ts
-#: src/language/conversation/call-limit-message.tsx
-msgctxt "4_RbDS"
-msgid "This is paused for now"
-msgstr "Das ist vorerst pausiert"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
@@ -924,6 +925,27 @@ msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
 msgstr "{correct, plural, =0 {<number>#</number> von {answered} waren richtig} one {<number>#</number> von {answered} ist richtig} other {<number>#</number> von {answered} sind richtig}}"
 
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "{item} bei {place} abgelegt."
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "{item} ist über {place}."
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "{item} aufgenommen."
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "{item} verschieben"
+
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
@@ -1101,11 +1123,6 @@ msgid "Take a short break. You can try again in {minutes, plural, one {# minute}
 msgstr "Mach eine kurze Pause. Du kannst es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal versuchen."
 
 #: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "Verschieben von {item} abgebrochen. Die Position bleibt unverändert."
-
-#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item} an Position {position} abgelegt."
@@ -1119,11 +1136,6 @@ msgstr "{item} befindet sich über Position {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item} an Position {position} aufgenommen."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Um ein Element zu verschieben, drück die Leertaste oder Eingabetaste und beweg es mit den Pfeiltasten. Drück dann noch einmal die Leertaste oder Eingabetaste, um es abzulegen. Drück die Esc-Taste, um abzubrechen."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1423,6 +1435,16 @@ msgstr "Bearbeiten"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Löschen"
+
+#: src/_components/use-drag-words.ts
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "Verschieben von {item} abgebrochen. Die Position bleibt unverändert."
+
+#: src/_components/use-drag-words.ts
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Um ein Element zu verschieben, drück die Leertaste oder Eingabetaste und beweg es mit den Pfeiltasten. Drück dann noch einmal die Leertaste oder Eingabetaste, um es abzulegen. Drück die Esc-Taste, um abzubrechen."
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3099,6 +3121,37 @@ msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Gewonnene Kämpfe"
 
+#: src/company/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Das Bild ist größer als 4 MB. Wähle ein kleineres aus."
+
+#: src/company/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Dieses Bild ist zu klein, um scharf zu wirken. Wähle ein größeres aus."
+
+#: src/company/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Dieses Bild ließ sich nicht öffnen. Versuch es mit PNG oder JPEG."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Logo ändern"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Logo hinzufügen"
+
+#. [company-content] Takes a company's logo off.
+#: src/company/logo-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Entfernen"
+
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -3414,6 +3467,12 @@ msgstr "Abo"
 msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "Verwalten"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Hilfe"
 
 #: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
@@ -6768,7 +6827,7 @@ msgstr "Wir verbinden dich mit {name}…"
 #: src/live-call/call-control.tsx
 msgctxt "dPEkC0"
 msgid "{name} is hanging up"
-msgstr ""
+msgstr "{name} legt auf"
 
 #: src/live-call/call-control.tsx
 msgctxt "f4awpI"
@@ -12697,25 +12756,40 @@ msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Abonnieren"
 
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "schließen"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "bewegen"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "öffnen"
+
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "Abmelden"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "{name}, Konto"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "Zum Inhalt springen"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "Seitenleiste"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

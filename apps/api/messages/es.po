@@ -30,6 +30,18 @@ msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "Revisa tu correo"
 
+#. Under a company's name: what of it an AI tool will work for, its own people's courses.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "Tu equipo"
+
+#. Under a company's name: what of it an AI tool will work for, the page its customers see.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "tmzZOg"
+msgid "Your public page"
+msgstr "Tu página pública"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -40,6 +52,12 @@ msgstr "¿Qué empresa?"
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool} puede leer tu página, tus cursos y lo que preguntan tus clientes, incluidos los nombres y correos que comparten contigo. Puede sugerir cambios, y nada cambia hasta que tu equipo los apruebe."
+
+#. What an AI tool can do for a company that trains its people. {tool} is the tool, such as Claude.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "szj8aM"
+msgid "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves."
+msgstr "Para tu equipo, {tool} puede leer tus cursos, tus documentos y cómo va cada curso, sin el nombre de nadie, a menos que un propietario lo permita. Puede sugerir cursos, y nadie recibe uno hasta que una persona lo apruebe."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -68,9 +86,9 @@ msgid "That link didn’t work"
 msgstr "Ese enlace no funcionó"
 
 #: src/app/auth/[locale]/connect/page.tsx
-msgctxt "ZQo9mJ"
-msgid "You have no company page yet"
-msgstr "Aún no tienes una página de empresa"
+msgctxt "iKjmoF"
+msgid "You have no company here yet"
+msgstr "Aún no tienes ninguna empresa aquí"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
@@ -308,7 +326,9 @@ msgid "Open Zoonk"
 msgstr "Abrir Zoonk"
 
 #. Button in an email to a company's owners. Opens the company's bill.
+#. Button in an email to a company's owner. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "Abrir facturación"
@@ -344,7 +364,9 @@ msgid "Update your card by {date}. If you don’t, new lessons use each learner�
 msgstr "Actualiza tu tarjeta a más tardar el {date}. Si no lo haces, a partir de entonces las lecciones nuevas usan el propio plan de Zoonk de cada persona."
 
 #. Email subject. {company} is the company whose bill it is.
+#. Email subject. {company} is a company's name.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
 msgstr "No se pudo procesar el pago de {company}"
@@ -862,6 +884,387 @@ msgstr "Cuando quieras: {next}"
 msgctxt "16k5_n"
 msgid "Your next step: {next}"
 msgstr "Tu siguiente paso: {next}"
+
+#. Email to a company's owner. Both are amounts of money, for AI this month.
+#: src/lib/teams/bill-words.ts
+msgctxt "q3be8k"
+msgid "Your team has used {spent} of the {limit} you set for this month."
+msgstr "Tu equipo usó {spent} de los {limit} que fijaste para este mes."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ex0b-2"
+msgid "{company} is close to its limit on AI"
+msgstr "{company} está cerca de su límite de IA"
+
+#. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "yJEB5U"
+msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "Fijaste {limit} al mes. Las lecciones nuevas, la práctica nueva y la ayuda en las lecciones esperan hasta el próximo mes. Lo que tiene fecha empieza igual, y lo que las personas ya empezaron sigue."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ApNxi_"
+msgid "{company} reached its limit on AI"
+msgstr "{company} alcanzó su límite de IA"
+
+#. Email to a company's owner. {day} is a day, such as December 29.
+#: src/lib/teams/bill-words.ts
+msgctxt "f5bR0Q"
+msgid "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have."
+msgstr "Actualiza tu tarjeta a más tardar el {day}. Después de esa fecha, nada nuevo empieza hasta que se haga el pago. Todos conservan lo que ya tienen."
+
+#. Email to a company's owner who set no limit. {spent} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "6tDrG3"
+msgid "It’s at {spent} so far. You can set a limit whenever you want."
+msgstr "Va en {spent} hasta ahora. Puedes fijar un límite cuando quieras."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "qGXz1v"
+msgid "{company} is using a lot more AI"
+msgstr "{company} está usando mucha más IA"
+
+#. Email to whoever runs a company. {day} is a day, such as December 29.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "lQoNwv"
+msgid "AI is paused until your first bill is paid, on {day}."
+msgstr "La IA está en pausa hasta que se pague tu primera factura, el {day}."
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "bEbDVf"
+msgid "AI is paused until your first bill is paid."
+msgstr "La IA está en pausa hasta que se pague tu primera factura."
+
+#. Email to whoever runs a company that didn't pay a bill yet. Both are amounts of money.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "fWry-Y"
+msgid "Your team has used {used} of AI. Until your first bill is paid, it can use up to {ceiling}."
+msgstr "Tu equipo usó {used} de IA. Hasta que se pague tu primera factura, puede usar hasta {ceiling}."
+
+#. In an email, over the button “See your AI”. The page it opens has a button called “Talk to us”.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "Cj5wOQ"
+msgid "Need more before that? Open your AI page and tap “Talk to us”."
+msgstr "¿Necesitas más antes de eso? Abre tu página de IA y toca “Hablar con nosotros”."
+
+#. Button in an email. Opens the page with what a company's AI costs.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "QNUYC7"
+msgid "See your AI"
+msgstr "Ver tu IA"
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "4FabVl"
+msgid "What has a date still starts, and what people already started goes on."
+msgstr "Lo que tiene fecha empieza igual, y lo que las personas ya empezaron sigue."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "HKbWQJ"
+msgid "AI is paused at {company}"
+msgstr "La IA está en pausa en {company}"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "hJfIjT"
+msgid "{company} is close to the AI it can use for now"
+msgstr "{company} está cerca del límite de IA que puede usar por ahora"
+
+#. Button in an email: opens the company's page.
+#: src/lib/teams/message-parts.ts
+#: src/lib/teams/message-words.ts
+msgctxt "6zfkGJ"
+msgid "Open it"
+msgstr "Abrir"
+
+#. Email. {name} is whoever said yes to somebody joining a company.
+#: src/lib/teams/message-words.ts
+msgctxt "Evdc-r"
+msgid "{name} said yes."
+msgstr "{name} dijo que sí."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "e8-G12"
+msgid "You’re in at {company}"
+msgstr "Ya eres parte de {company}"
+
+#. Button in an email: opens the list of people waiting for a yes.
+#: src/lib/teams/message-words.ts
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr "Ver quiénes"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "-Vc9g2"
+msgid "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}"
+msgstr "{count, plural, one {# persona quiere unirse a {company}} many {# de personas quieren unirse a {company}} other {# personas quieren unirse a {company}}}"
+
+#. Button in an email to a company's owner. Opens the page to add a card.
+#: src/lib/teams/message-words.ts
+msgctxt "oLpiKz"
+msgid "Add a card"
+msgstr "Agregar una tarjeta"
+
+#. Email to a company's owner. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "MZmN5Y"
+msgid "Add a card to bring the team in at {company}."
+msgstr "Agrega una tarjeta para sumar al equipo de {company}."
+
+#. Email subject. {name} runs training at the company of whoever gets it.
+#: src/lib/teams/message-words.ts
+msgctxt "8uzkOg"
+msgid "{name} wants to bring your team in"
+msgstr "{name} quiere sumar a tu equipo"
+
+#: src/lib/teams/message-words.ts
+msgctxt "2VYf9g"
+msgid "Bring your team in"
+msgstr "Sumar a tu equipo"
+
+#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#: src/lib/teams/message-words.ts
+msgctxt "_RcEsy"
+msgid "For {day}"
+msgstr "Para {day}"
+
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "De parte de {name}."
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/message-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "Es para el {day}."
+
+#. Email to somebody new at a company. {title} is their first course.
+#: src/lib/teams/message-words.ts
+msgctxt "l9mcCz"
+msgid "Your first course is {title}."
+msgstr "Tu primer curso es {title}."
+
+#. Email to somebody new at a company. {names} is one or two people they can turn to.
+#: src/lib/teams/message-words.ts
+msgctxt "AJcNoC"
+msgid "If you have a question, ask {names}."
+msgstr "Si tienes alguna pregunta, habla con {names}."
+
+#. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "lmWu06"
+msgid "From {from}, for {name}. The link works once, in the next 14 days."
+msgstr "De parte de {from}, para {name}. El enlace funciona una sola vez, en los próximos 14 días."
+
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "Para {name}. El enlace funciona una sola vez, en los próximos 14 días."
+
+#. Email subject. {company} is the company somebody starts at.
+#: src/lib/teams/message-words.ts
+msgctxt "wSTA8I"
+msgid "Welcome to {company}"
+msgstr "Te damos la bienvenida a {company}"
+
+#. Title of an email. {name} is the first name of somebody new at a company.
+#: src/lib/teams/message-words.ts
+msgctxt "msSyC_"
+msgid "Welcome, {name}"
+msgstr "Te damos la bienvenida, {name}"
+
+#. Button in an email: opens the page of the team somebody leads.
+#: src/lib/teams/message-words.ts
+msgctxt "b_9mB-"
+msgid "See my team"
+msgstr "Ver mi equipo"
+
+#. A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.
+#: src/lib/teams/message-words.ts
+msgctxt "iutr0y"
+msgid "{title}: {count, plural, one {# person} other {# people}} to go, for {day}"
+msgstr "{title}: {count, plural, one {# persona por terminar} many {# de personas por terminar} other {# personas por terminar}}, para el {day}"
+
+#. Subject of an email on a Monday to whoever leads a team.
+#: src/lib/teams/message-words.ts
+msgctxt "SV8KG-"
+msgid "Your team this week"
+msgstr "Tu equipo esta semana"
+
+#. [navigation-action] Button in an email: opens the page about what the company sees of somebody.
+#: src/lib/teams/message-words.ts
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "Leer"
+
+#. Email about what a company sees of somebody who learns there.
+#: src/lib/teams/message-words.ts
+msgctxt "JNMVej"
+msgid "They see when you start and finish. Never what you got wrong."
+msgstr "Ven cuándo empiezas y cuándo terminas. Nunca en qué te equivocaste."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "mDu8TP"
+msgid "What {company} sees about you changed"
+msgstr "Cambió lo que {company} ve sobre ti"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "J4UoBv"
+msgid "What {company} sees about you"
+msgstr "Lo que {company} ve sobre ti"
+
+#. Email subject. {name} is somebody at the reader's company who wrote.
+#. Email subject. {name} is a colleague who wrote something.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "cVFb_B"
+msgid "{name} wrote to you"
+msgstr "{name} te escribió"
+
+#. Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.
+#: src/lib/teams/message-words.ts
+msgctxt "mZkDEN"
+msgid "{name}: {title}"
+msgstr "{name}: {title}"
+
+#. Email to whoever keeps a course right at a company, every six months. The button opens the course.
+#: src/lib/teams/message-words.ts
+msgctxt "SUgUs5"
+msgid "You keep it right, and it’s been six months since anybody checked."
+msgstr "Tú te encargas de que esté correcto, y hace seis meses que nadie lo revisa."
+
+#. Email subject. {title} is a course, and whoever keeps it right is asked if what it teaches is still true.
+#: src/lib/teams/message-words.ts
+msgctxt "gjGuJP"
+msgid "Is {title} still right?"
+msgstr "¿{title} sigue al día?"
+
+#. Email about somebody's first month in a job. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/month-words.ts
+msgctxt "P-Btx_"
+msgid "It starts on {day}. Each day shows only what’s for that day."
+msgstr "Empieza el {day}. Cada día muestra solo lo que corresponde a ese día."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/month-words.ts
+msgctxt "Ojoz_i"
+msgid "Your first month at {company}"
+msgstr "Tu primer mes en {company}"
+
+#. Email subject, over a list of things to do for somebody new at work. {name} is that person.
+#: src/lib/teams/month-words.ts
+msgctxt "eKGBKi"
+msgid "For {name}, who’s new"
+msgstr "Para {name}, que acaba de empezar"
+
+#. Email subject, over a list of things to do for people new at work.
+#: src/lib/teams/month-words.ts
+msgctxt "09Cn_q"
+msgid "{count, plural, one {For # new person} other {For # new people}}"
+msgstr "{count, plural, one {Para # persona nueva} many {Para # de personas nuevas} other {Para # personas nuevas}}"
+
+#. Email to whoever helps a new person at work settle in.
+#: src/lib/teams/month-words.ts
+msgctxt "Cc10Ev"
+msgid "A short talk is enough. What’s going well, and what’s still confusing?"
+msgstr "Basta con una charla corta. ¿Qué va bien y qué aún resulta confuso?"
+
+#. Email subject to whoever helps a new person at work settle in. {name} is the new person.
+#: src/lib/teams/month-words.ts
+msgctxt "_J8mKb"
+msgid "Meet {name} this week"
+msgstr "Reúnete con {name} esta semana"
+
+#. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
+#. [reply-button] Button in an email: opens the page where somebody answers a colleague.
+#: src/lib/teams/question-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "answerAColleague"
+msgid "Answer"
+msgstr "Responder"
+
+#. Email to somebody a colleague asked a question. “They” is that colleague. {day} is a date, such as January 8.
+#: src/lib/teams/question-words.ts
+msgctxt "kxNaCY"
+msgid "They expect your answer by {day}."
+msgstr "Espera tu respuesta a más tardar el {day}."
+
+#. Email subject. {name} is a colleague and {title} a course.
+#: src/lib/teams/question-words.ts
+msgctxt "0DvaUy"
+msgid "{name} asked you about {title}"
+msgstr "{name} te preguntó sobre {title}"
+
+#. Email subject. {title} is a course. Whoever asked left their name off, on purpose.
+#: src/lib/teams/question-words.ts
+msgctxt "Uom9ZA"
+msgid "A question for you about {title}"
+msgstr "Una pregunta para ti sobre {title}"
+
+#. Email. Shows back the question somebody asked about a course.
+#: src/lib/teams/question-words.ts
+msgctxt "BHLoaz"
+msgid "You asked: {question}"
+msgstr "Preguntaste: {question}"
+
+#. Email to somebody whose question about a course nobody answered, since who they asked doesn't work there anymore.
+#: src/lib/teams/question-words.ts
+msgctxt "G2oBxX"
+msgid "They left before answering. Open the course to ask somebody else."
+msgstr "Esa persona dejó la empresa antes de responder. Abre el curso para preguntarle a alguien más."
+
+#. Email subject. {name} answered a question about the course {title}.
+#: src/lib/teams/question-words.ts
+msgctxt "e-LYN5"
+msgid "{name} answered you about {title}"
+msgstr "{name} te respondió sobre {title}"
+
+#. Email subject. {title} is a course somebody asked about.
+#: src/lib/teams/question-words.ts
+msgctxt "IrtFJC"
+msgid "Your answer about {title}"
+msgstr "Tu respuesta sobre {title}"
+
+#. Email. Somebody showed the reader one practice conversation they had.
+#: src/lib/teams/shown-words.ts
+msgctxt "03hfpM"
+msgid "You can say one thing back."
+msgstr "Puedes responder con un solo comentario."
+
+#. Email subject. {name} picked one of their practice conversations to show the reader.
+#: src/lib/teams/shown-words.ts
+msgctxt "A-vbX9"
+msgid "{name} is showing you a practice"
+msgstr "{name} te comparte una práctica"
+
+#. Email subject. A colleague wrote and left their name off.
+#: src/lib/teams/wrong-words.ts
+msgctxt "Pnnlx-"
+msgid "Somebody at work wrote to you"
+msgstr "Alguien de tu trabajo te escribió"
+
+#. Email subject. {name} is a colleague who answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "AGTxqZ"
+msgid "{name} answered you"
+msgstr "{name} te respondió"
+
+#. Email subject. Somebody at work answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "rfwn5m"
+msgid "You have an answer"
+msgstr "Tienes una respuesta"
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"

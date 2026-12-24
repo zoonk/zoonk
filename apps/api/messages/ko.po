@@ -30,6 +30,18 @@ msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "이메일을 확인하세요"
 
+#. Under a company's name: what of it an AI tool will work for, its own people's courses.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "팀"
+
+#. Under a company's name: what of it an AI tool will work for, the page its customers see.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "tmzZOg"
+msgid "Your public page"
+msgstr "공개 페이지"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -40,6 +52,12 @@ msgstr "어느 기업인가요?"
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool}에서 페이지와 코스, 고객이 문의한 내용을 확인할 수 있어요. 고객이 알려 준 이름과 이메일도 볼 수 있어요. 수정 사항을 제안할 수 있지만, 팀에서 승인하기 전까지는 아무것도 바뀌지 않아요."
+
+#. What an AI tool can do for a company that trains its people. {tool} is the tool, such as Claude.
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "szj8aM"
+msgid "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves."
+msgstr "{tool}에서 팀의 코스와 문서, 코스별 진행 상황을 읽을 수 있어요. 소유자가 허용하지 않는 한 이름은 표시되지 않아요. 코스를 제안할 수도 있지만, 사람이 승인하기 전에는 누구에게도 배정되지 않아요."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -68,9 +86,9 @@ msgid "That link didn’t work"
 msgstr "링크를 열 수 없어요"
 
 #: src/app/auth/[locale]/connect/page.tsx
-msgctxt "ZQo9mJ"
-msgid "You have no company page yet"
-msgstr "아직 기업 페이지가 없어요"
+msgctxt "iKjmoF"
+msgid "You have no company here yet"
+msgstr "아직 등록된 기업이 없어요"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
@@ -308,7 +326,9 @@ msgid "Open Zoonk"
 msgstr "Zoonk 열기"
 
 #. Button in an email to a company's owners. Opens the company's bill.
+#. Button in an email to a company's owner. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "ib1gde"
 msgid "Open billing"
 msgstr "청구 내역 열기"
@@ -344,7 +364,9 @@ msgid "Update your card by {date}. If you don’t, new lessons use each learner�
 msgstr "{date}까지 결제 카드를 업데이트해 주세요. 업데이트하지 않으면 그 후 새 레슨은 각 학습자의 Zoonk 요금제를 사용해요."
 
 #. Email subject. {company} is the company whose bill it is.
+#. Email subject. {company} is a company's name.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/teams/bill-words.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
 msgstr "{company}의 결제가 처리되지 않았어요"
@@ -862,6 +884,387 @@ msgstr "원할 때 시작하면 돼요: {next}"
 msgctxt "16k5_n"
 msgid "Your next step: {next}"
 msgstr "다음 단계: {next}"
+
+#. Email to a company's owner. Both are amounts of money, for AI this month.
+#: src/lib/teams/bill-words.ts
+msgctxt "q3be8k"
+msgid "Your team has used {spent} of the {limit} you set for this month."
+msgstr "이번 달 한도로 설정한 {limit} 중 {spent}만큼 팀에서 사용했어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ex0b-2"
+msgid "{company} is close to its limit on AI"
+msgstr "{company}의 AI 한도가 거의 찼어요"
+
+#. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "yJEB5U"
+msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "월간 한도를 {limit}로 설정했어요. 새 레슨과 새 연습, 레슨 중 도움말은 다음 달에 다시 이용할 수 있어요. 날짜가 정해진 것은 그대로 시작되고, 이미 시작한 것도 계속할 수 있어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "ApNxi_"
+msgid "{company} reached its limit on AI"
+msgstr "{company}의 AI 한도가 다 찼어요"
+
+#. Email to a company's owner. {day} is a day, such as December 29.
+#: src/lib/teams/bill-words.ts
+msgctxt "f5bR0Q"
+msgid "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have."
+msgstr "{day}까지 카드 정보를 업데이트해 주세요. 그 후에는 결제가 완료될 때까지 새로운 것을 시작할 수 없어요. 이미 이용 중인 것은 모두 그대로 유지돼요."
+
+#. Email to a company's owner who set no limit. {spent} is an amount of money.
+#: src/lib/teams/bill-words.ts
+msgctxt "6tDrG3"
+msgid "It’s at {spent} so far. You can set a limit whenever you want."
+msgstr "지금까지 사용한 금액은 {spent}예요. 원할 때 언제든지 한도를 설정할 수 있어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/bill-words.ts
+msgctxt "qGXz1v"
+msgid "{company} is using a lot more AI"
+msgstr "{company}의 AI 사용이 크게 늘었어요"
+
+#. Email to whoever runs a company. {day} is a day, such as December 29.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "lQoNwv"
+msgid "AI is paused until your first bill is paid, on {day}."
+msgstr "{day}에 첫 청구 금액이 결제될 때까지 AI가 일시 중지돼요."
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "bEbDVf"
+msgid "AI is paused until your first bill is paid."
+msgstr "첫 청구 금액이 결제될 때까지 AI가 일시 중지돼요."
+
+#. Email to whoever runs a company that didn't pay a bill yet. Both are amounts of money.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "fWry-Y"
+msgid "Your team has used {used} of AI. Until your first bill is paid, it can use up to {ceiling}."
+msgstr "팀에서 AI를 {used}만큼 사용했어요. 첫 청구 금액이 결제될 때까지 최대 {ceiling}까지 사용할 수 있어요."
+
+#. In an email, over the button “See your AI”. The page it opens has a button called “Talk to us”.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "Cj5wOQ"
+msgid "Need more before that? Open your AI page and tap “Talk to us”."
+msgstr "그 전에 더 필요하신가요? AI 페이지를 열고 “문의하기”를 눌러 보세요."
+
+#. Button in an email. Opens the page with what a company's AI costs.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "QNUYC7"
+msgid "See your AI"
+msgstr "AI 사용 보기"
+
+#: src/lib/teams/ceiling-words.ts
+msgctxt "4FabVl"
+msgid "What has a date still starts, and what people already started goes on."
+msgstr "날짜가 정해진 것은 그대로 시작되고, 이미 시작한 것도 계속할 수 있어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "HKbWQJ"
+msgid "AI is paused at {company}"
+msgstr "{company}의 AI 사용이 일시 중지됐어요"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/ceiling-words.ts
+msgctxt "hJfIjT"
+msgid "{company} is close to the AI it can use for now"
+msgstr "{company}에서 지금 쓸 수 있는 AI 한도가 거의 찼어요"
+
+#. Button in an email: opens the company's page.
+#: src/lib/teams/message-parts.ts
+#: src/lib/teams/message-words.ts
+msgctxt "6zfkGJ"
+msgid "Open it"
+msgstr "열기"
+
+#. Email. {name} is whoever said yes to somebody joining a company.
+#: src/lib/teams/message-words.ts
+msgctxt "Evdc-r"
+msgid "{name} said yes."
+msgstr "{name}님이 승인했어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "e8-G12"
+msgid "You’re in at {company}"
+msgstr "{company}에 합류했어요"
+
+#. Button in an email: opens the list of people waiting for a yes.
+#: src/lib/teams/message-words.ts
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr "누구인지 보기"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "-Vc9g2"
+msgid "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}"
+msgstr "{count, plural, other {#명이 {company}에 합류하고 싶어 해요}}"
+
+#. Button in an email to a company's owner. Opens the page to add a card.
+#: src/lib/teams/message-words.ts
+msgctxt "oLpiKz"
+msgid "Add a card"
+msgstr "카드 추가"
+
+#. Email to a company's owner. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "MZmN5Y"
+msgid "Add a card to bring the team in at {company}."
+msgstr "카드를 등록하고 {company}에 팀을 초대해 보세요."
+
+#. Email subject. {name} runs training at the company of whoever gets it.
+#: src/lib/teams/message-words.ts
+msgctxt "8uzkOg"
+msgid "{name} wants to bring your team in"
+msgstr "{name}님이 팀을 초대하고 싶어 해요"
+
+#: src/lib/teams/message-words.ts
+msgctxt "2VYf9g"
+msgid "Bring your team in"
+msgstr "팀 초대하기"
+
+#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#: src/lib/teams/message-words.ts
+msgctxt "_RcEsy"
+msgid "For {day}"
+msgstr "{day}님이 할 일"
+
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "{name}님이 보냈어요."
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/message-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "{day}까지예요."
+
+#. Email to somebody new at a company. {title} is their first course.
+#: src/lib/teams/message-words.ts
+msgctxt "l9mcCz"
+msgid "Your first course is {title}."
+msgstr "첫 코스: {title}."
+
+#. Email to somebody new at a company. {names} is one or two people they can turn to.
+#: src/lib/teams/message-words.ts
+msgctxt "AJcNoC"
+msgid "If you have a question, ask {names}."
+msgstr "궁금한 점이 있으면 {names}님에게 물어보세요."
+
+#. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "lmWu06"
+msgid "From {from}, for {name}. The link works once, in the next 14 days."
+msgstr "{from}님이 {name}님에게 보냈어요. 링크는 앞으로 14일 안에 한 번만 사용할 수 있어요."
+
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/message-words.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "{name}님을 위한 링크예요. 앞으로 14일 안에 한 번만 사용할 수 있어요."
+
+#. Email subject. {company} is the company somebody starts at.
+#: src/lib/teams/message-words.ts
+msgctxt "wSTA8I"
+msgid "Welcome to {company}"
+msgstr "{company}에 오신 것을 환영해요"
+
+#. Title of an email. {name} is the first name of somebody new at a company.
+#: src/lib/teams/message-words.ts
+msgctxt "msSyC_"
+msgid "Welcome, {name}"
+msgstr "{name}님, 환영해요"
+
+#. Button in an email: opens the page of the team somebody leads.
+#: src/lib/teams/message-words.ts
+msgctxt "b_9mB-"
+msgid "See my team"
+msgstr "내 팀 보기"
+
+#. A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.
+#: src/lib/teams/message-words.ts
+msgctxt "iutr0y"
+msgid "{title}: {count, plural, one {# person} other {# people}} to go, for {day}"
+msgstr "{title}: {count, plural, other {#명}} 진행 전 또는 진행 중, {day}까지"
+
+#. Subject of an email on a Monday to whoever leads a team.
+#: src/lib/teams/message-words.ts
+msgctxt "SV8KG-"
+msgid "Your team this week"
+msgstr "이번 주 우리 팀"
+
+#. [navigation-action] Button in an email: opens the page about what the company sees of somebody.
+#: src/lib/teams/message-words.ts
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "읽어 보기"
+
+#. Email about what a company sees of somebody who learns there.
+#: src/lib/teams/message-words.ts
+msgctxt "JNMVej"
+msgid "They see when you start and finish. Never what you got wrong."
+msgstr "언제 시작하고 끝냈는지는 볼 수 있어요. 무엇을 틀렸는지는 절대 볼 수 없어요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "mDu8TP"
+msgid "What {company} sees about you changed"
+msgstr "{company}에서 볼 수 있는 내 정보가 바뀌었어요"
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/message-words.ts
+msgctxt "J4UoBv"
+msgid "What {company} sees about you"
+msgstr "{company}에서 볼 수 있는 내 정보"
+
+#. Email subject. {name} is somebody at the reader's company who wrote.
+#. Email subject. {name} is a colleague who wrote something.
+#: src/lib/teams/message-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "cVFb_B"
+msgid "{name} wrote to you"
+msgstr "{name}님이 메시지를 보냈어요"
+
+#. Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.
+#: src/lib/teams/message-words.ts
+msgctxt "mZkDEN"
+msgid "{name}: {title}"
+msgstr "{name}: {title}"
+
+#. Email to whoever keeps a course right at a company, every six months. The button opens the course.
+#: src/lib/teams/message-words.ts
+msgctxt "SUgUs5"
+msgid "You keep it right, and it’s been six months since anybody checked."
+msgstr "내용이 정확한지 관리해 주시는 코스인데, 마지막으로 확인한 지 6개월이 지났어요."
+
+#. Email subject. {title} is a course, and whoever keeps it right is asked if what it teaches is still true.
+#: src/lib/teams/message-words.ts
+msgctxt "gjGuJP"
+msgid "Is {title} still right?"
+msgstr "{title}의 내용이 아직 정확한가요?"
+
+#. Email about somebody's first month in a job. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/month-words.ts
+msgctxt "P-Btx_"
+msgid "It starts on {day}. Each day shows only what’s for that day."
+msgstr "{day}에 시작해요. 매일 그날 할 일만 보여요."
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/month-words.ts
+msgctxt "Ojoz_i"
+msgid "Your first month at {company}"
+msgstr "{company}에서의 첫 달"
+
+#. Email subject, over a list of things to do for somebody new at work. {name} is that person.
+#: src/lib/teams/month-words.ts
+msgctxt "eKGBKi"
+msgid "For {name}, who’s new"
+msgstr "새로 온 {name}님을 위해"
+
+#. Email subject, over a list of things to do for people new at work.
+#: src/lib/teams/month-words.ts
+msgctxt "09Cn_q"
+msgid "{count, plural, one {For # new person} other {For # new people}}"
+msgstr "{count, plural, other {새로 온 #명을 위한 할 일}}"
+
+#. Email to whoever helps a new person at work settle in.
+#: src/lib/teams/month-words.ts
+msgctxt "Cc10Ev"
+msgid "A short talk is enough. What’s going well, and what’s still confusing?"
+msgstr "짧은 대화면 충분해요. 잘되고 있는 점은 무엇이고, 아직 헷갈리는 점은 무엇인가요?"
+
+#. Email subject to whoever helps a new person at work settle in. {name} is the new person.
+#: src/lib/teams/month-words.ts
+msgctxt "_J8mKb"
+msgid "Meet {name} this week"
+msgstr "이번 주에 {name}님을 만나 보세요"
+
+#. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
+#. [reply-button] Button in an email: opens the page where somebody answers a colleague.
+#: src/lib/teams/question-words.ts
+#: src/lib/teams/wrong-words.ts
+msgctxt "answerAColleague"
+msgid "Answer"
+msgstr "답변하기"
+
+#. Email to somebody a colleague asked a question. “They” is that colleague. {day} is a date, such as January 8.
+#: src/lib/teams/question-words.ts
+msgctxt "kxNaCY"
+msgid "They expect your answer by {day}."
+msgstr "{day}까지 답변을 기다리고 있어요."
+
+#. Email subject. {name} is a colleague and {title} a course.
+#: src/lib/teams/question-words.ts
+msgctxt "0DvaUy"
+msgid "{name} asked you about {title}"
+msgstr "{name}님이 {title}에 대해 질문했어요"
+
+#. Email subject. {title} is a course. Whoever asked left their name off, on purpose.
+#: src/lib/teams/question-words.ts
+msgctxt "Uom9ZA"
+msgid "A question for you about {title}"
+msgstr "{title}에 대한 질문이 왔어요"
+
+#. Email. Shows back the question somebody asked about a course.
+#: src/lib/teams/question-words.ts
+msgctxt "BHLoaz"
+msgid "You asked: {question}"
+msgstr "내 질문: {question}"
+
+#. Email to somebody whose question about a course nobody answered, since who they asked doesn't work there anymore.
+#: src/lib/teams/question-words.ts
+msgctxt "G2oBxX"
+msgid "They left before answering. Open the course to ask somebody else."
+msgstr "질문을 받은 분이 답변하기 전에 퇴사했어요. 코스를 열어 다른 분에게 물어보세요."
+
+#. Email subject. {name} answered a question about the course {title}.
+#: src/lib/teams/question-words.ts
+msgctxt "e-LYN5"
+msgid "{name} answered you about {title}"
+msgstr "{name}님이 {title}에 대한 질문에 답변했어요"
+
+#. Email subject. {title} is a course somebody asked about.
+#: src/lib/teams/question-words.ts
+msgctxt "IrtFJC"
+msgid "Your answer about {title}"
+msgstr "{title}에 대한 답변이 왔어요"
+
+#. Email. Somebody showed the reader one practice conversation they had.
+#: src/lib/teams/shown-words.ts
+msgctxt "03hfpM"
+msgid "You can say one thing back."
+msgstr "답장은 한 번 보낼 수 있어요."
+
+#. Email subject. {name} picked one of their practice conversations to show the reader.
+#: src/lib/teams/shown-words.ts
+msgctxt "A-vbX9"
+msgid "{name} is showing you a practice"
+msgstr "{name}님이 연습한 대화를 보여 주고 싶어 해요"
+
+#. Email subject. A colleague wrote and left their name off.
+#: src/lib/teams/wrong-words.ts
+msgctxt "Pnnlx-"
+msgid "Somebody at work wrote to you"
+msgstr "직장 동료가 메시지를 보냈어요"
+
+#. Email subject. {name} is a colleague who answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "AGTxqZ"
+msgid "{name} answered you"
+msgstr "{name}님이 답변했어요"
+
+#. Email subject. Somebody at work answered what they wrote.
+#: src/lib/teams/wrong-words.ts
+msgctxt "rfwn5m"
+msgid "You have an answer"
+msgstr "답변이 도착했어요"
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"

@@ -839,15 +839,27 @@ msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Écran supprimé"
 
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
-msgctxt "yj7u7v"
-msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
-msgstr "Les apprenants peuvent poser toutes leurs questions sur cet écran. Cet aperçu contient uniquement les réponses déjà rédigées."
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "Avec un compte, tu peux poser toutes tes questions sur cet écran."
 
 #: src/preview/preview-player.tsx
-msgctxt "6RyVvp"
-msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
-msgstr "Les réponses des apprenants sont vérifiées. Cet aperçu ne peut pas vérifier ce qu’une personne écrit ou dit."
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "On peut poser n’importe quelle question sur cet écran. Cet aperçu contient seulement les réponses déjà écrites pour celui-ci."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "Compare-la avec celle-ci"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "Les réponses de chacun sont vérifiées. Cet aperçu ne peut pas vérifier ce qu’une personne écrit ou dit."
 
 #. Opens a lesson its writer is editing, to take it as a learner does.
 #: src/preview/try-lesson.tsx

@@ -64,6 +64,20 @@ msgctxt "_Q0taG"
 msgid "BP"
 msgstr "脳力"
 
+#: src/_components/cap-words.ts
+#: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
+#: src/writing/writing-start.tsx
+msgctxt "8vWw5H"
+msgid "This needs a free account"
+msgstr "無料アカウントが必要です"
+
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "現在、一時停止中です"
+
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -401,6 +415,7 @@ msgstr "ダウンロードの準備ができませんでした。もう一度お
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
+#: src/shell/palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
@@ -520,20 +535,6 @@ msgstr "練習する"
 msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "ここでは利用できません"
-
-#: src/_components/help-limit-notice.tsx
-#: src/speech/record-note.tsx
-#: src/writing/writing-rewrite.tsx
-#: src/writing/writing-start.tsx
-msgctxt "8vWw5H"
-msgid "This needs a free account"
-msgstr "無料アカウントが必要です"
-
-#: src/_components/cap-words.ts
-#: src/language/conversation/call-limit-message.tsx
-msgctxt "4_RbDS"
-msgid "This is paused for now"
-msgstr "現在、一時停止中です"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
@@ -924,6 +925,27 @@ msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
 msgstr "{correct, plural, =0 {正解は<number>#</number>問でした（全{answered}問）} other {<number>#</number>問に正解しました（全{answered}問）}}"
 
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "「{item}」を「{place}」の位置に置きました。"
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "「{item}」は「{place}」の上にあります。"
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "「{item}」をつかみました。"
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "「{item}」を移動"
+
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
@@ -1101,11 +1123,6 @@ msgid "Take a short break. You can try again in {minutes, plural, one {# minute}
 msgstr "少し休憩してください。{minutes, plural, other {#分後にもう一度試せます。}}"
 
 #: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "{item}の移動を中止しました。元の位置のままです。"
-
-#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item}を{position}番目に置きました。"
@@ -1119,11 +1136,6 @@ msgstr "{item}は{position}番目の位置に重なっています。"
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item}を{position}番目の位置から持ち上げました。"
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "項目を移動するには、SpaceキーかEnterキーを押し、矢印キーで移動してから、もう一度SpaceキーかEnterキーを押して置きます。Escapeキーでキャンセルできます。"
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1423,6 +1435,16 @@ msgstr "編集"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "削除"
+
+#: src/_components/use-drag-words.ts
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "{item}の移動を中止しました。元の位置のままです。"
+
+#: src/_components/use-drag-words.ts
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "項目を移動するには、SpaceキーかEnterキーを押し、矢印キーで移動してから、もう一度SpaceキーかEnterキーを押して置きます。Escapeキーでキャンセルできます。"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3099,6 +3121,37 @@ msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "勝利数"
 
+#: src/company/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "画像のサイズが4MBを超えています。もっと小さい画像を選んでください。"
+
+#: src/company/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
+
+#: src/company/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "ロゴを変更"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "ロゴを追加"
+
+#. [company-content] Takes a company's logo off.
+#: src/company/logo-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "削除"
+
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -3414,6 +3467,12 @@ msgstr "サブスクリプション"
 msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "管理する"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "ヘルプ"
 
 #: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
@@ -6768,7 +6827,7 @@ msgstr "{name}さんを呼び出しています…"
 #: src/live-call/call-control.tsx
 msgctxt "dPEkC0"
 msgid "{name} is hanging up"
-msgstr ""
+msgstr "{name}が会話を終了しています"
 
 #: src/live-call/call-control.tsx
 msgctxt "f4awpI"
@@ -12697,25 +12756,40 @@ msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
 
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "閉じる"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "移動"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "開く"
+
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "ログアウト"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "{name}さん、アカウント"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "本文に移動する"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "サイドバー"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

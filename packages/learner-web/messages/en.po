@@ -874,6 +874,16 @@ msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "What should we change?"
 
+#: src/company/use-another-account.tsx
+msgctxt "b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "Couldn’t log you out. Try again."
+
+#: src/company/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
+msgstr "Use another account"
+
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
 #: src/components/login-bar-link.tsx

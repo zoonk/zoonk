@@ -6,12 +6,6 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
-#. [price-estimate] An estimated price, such as About $0.60.
-#: src/estimated-price.ts
-msgctxt "companyPrices.1eqIqz"
-msgid "About {price}"
-msgstr "Cerca de {price}"
-
 #. On a company's prices and its bill: what the AI that writes its lessons and answers its customers used.
 #: src/brand-price-lines.ts
 msgctxt "brandPrices.CT1awb"
@@ -47,3 +41,9 @@ msgstr "Mensal"
 msgctxt "brandPrices.FJKno2"
 msgid "a month"
 msgstr "por mês"
+
+#. [price-estimate] An estimated price, such as About $0.60.
+#: src/estimated-price.ts
+msgctxt "companyPrices.1eqIqz"
+msgid "About {price}"
+msgstr "Cerca de {price}"

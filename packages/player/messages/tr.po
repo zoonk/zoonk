@@ -3701,20 +3701,6 @@ msgid "Finish"
 msgstr "Bitir"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "zd4MuO"
-msgid "Taking your time? {name} can explain it another way."
-msgstr "Biraz daha zamana mı ihtiyacın var? {name} farklı bir şekilde anlatabilir."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor-button.tsx
-#: src/questions/lesson-question-panel.tsx
-#: src/questions/lesson-question-thread.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "bH47Z4"
-msgid "Ask {name}"
-msgstr "{name} ile konuş"
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "c-JYNI"
 msgid "No thanks"
 msgstr "Hayır, teşekkürler"
@@ -4335,7 +4321,9 @@ msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Gönder"
 
+#. Placeholder of a field that asks for help.
 #: src/questions/lesson-question-composer.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "iPfRms"
 msgid "Ask a question"
 msgstr "Soru sor"
@@ -4361,11 +4349,13 @@ msgid "We couldn’t send this question. Try again."
 msgstr "Bu soruyu gönderemedik. Tekrar dene."
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "BIwI4b"
 msgid "Ask about your answer"
 msgstr "Cevabın hakkında soru sor"
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "OcZMlL"
 msgid "Ask about this screen"
 msgstr "Bu ekranla ilgili soru sor"
@@ -4401,6 +4391,7 @@ msgid "Ask questions about this subject"
 msgstr "Bu branş hakkında sorular sor"
 
 #: src/questions/lesson-question-panel.tsx
+#: src/questions/use-tutor-words.ts
 msgctxt "uF5ZgT"
 msgid "Ask about this question"
 msgstr "Bu soruyla ilgili soru sor"
@@ -4464,11 +4455,6 @@ msgstr "Bu dersle ilgili sorular"
 msgctxt "OCg58Y"
 msgid "With a free account, you can ask about anything in a lesson."
 msgstr "Ücretsiz bir hesapla derste istediğin her şeyi sorabilirsin."
-
-#: src/questions/lesson-question-thread.tsx
-msgctxt "beYYXL"
-msgid "{name} is an AI study buddy and can make mistakes."
-msgstr "{name} yapay zekâ destekli bir ders arkadaşıdır ve hata yapabilir."
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "V-WZ__"
@@ -4547,29 +4533,9 @@ msgid "Conversation with {name}"
 msgstr "{name} ile sohbet"
 
 #: src/questions/tutor-dock.tsx
-msgctxt "nete1_"
-msgid "Ask {name} about your answer"
-msgstr "{name} ile cevabın hakkında konuş"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "Fp8B9R"
-msgid "Ask {name} about this question"
-msgstr "{name} ile bu soru hakkında konuş"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "_Kuebo"
-msgid "Ask {name} about this screen"
-msgstr "{name} ile bu ekran hakkında konuş"
-
-#: src/questions/tutor-dock.tsx
 msgctxt "uTM1IU"
 msgid "Questions need a free account"
 msgstr "Soru sormak için ücretsiz bir hesap gerekiyor"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "LxqaIF"
-msgid "Questions to {name}"
-msgstr "{name} için sorular"
 
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
@@ -4577,21 +4543,10 @@ msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.
-#: src/questions/tutor-dock.tsx
-msgctxt "5lKgeQ"
-msgid "Ask {name}. {name} can explain this another way."
-msgstr "{name} ile konuş. {name} bunu sana başka bir şekilde açıklayabilir."
-
 #: src/questions/tutor-dock.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Sor"
-
-#: src/questions/tutor-dock.tsx
-msgctxt "3bqnOB"
-msgid "{name} can explain this another way."
-msgstr "{name} bunu sana başka bir şekilde açıklayabilir."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
@@ -4720,3 +4675,70 @@ msgstr "Bu soruda ne isteniyor?"
 msgctxt "1B46Ux"
 msgid "What idea is this question about?"
 msgstr "Bu soru hangi kavramla ilgili?"
+
+#. Under the help of a lesson at work, before somebody asks anything.
+#: src/questions/use-tutor-words.ts
+msgctxt "WoU9LJ"
+msgid "AI answers from this lesson and your company’s rules, and can make mistakes. Nobody sees what you ask, and it isn’t kept."
+msgstr "Yapay zekâ, bu derse ve şirketinin kurallarına göre cevap verir ve hata yapabilir. Sorduklarını kimse görmez, soruların saklanmaz."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "mjF9wM"
+msgid "This can be explained another way"
+msgstr "Bu, başka bir şekilde de anlatılabilir"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/questions/use-tutor-words.ts
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Yardım"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "5aMSC6"
+msgid "Taking your time? This can be explained another way."
+msgstr "Biraz düşünmek mi istiyorsun? Bu, başka bir şekilde de anlatılabilir."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "hX85Fp"
+msgid "Your questions"
+msgstr "Soruların"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "bH47Z4"
+msgid "Ask {name}"
+msgstr "{name} ile konuş"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "beYYXL"
+msgid "{name} is an AI study buddy and can make mistakes."
+msgstr "{name} yapay zekâ destekli bir ders arkadaşıdır ve hata yapabilir."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} bunu sana başka bir şekilde açıklayabilir."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "nete1_"
+msgid "Ask {name} about your answer"
+msgstr "{name} ile cevabın hakkında konuş"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "Fp8B9R"
+msgid "Ask {name} about this question"
+msgstr "{name} ile bu soru hakkında konuş"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "_Kuebo"
+msgid "Ask {name} about this screen"
+msgstr "{name} ile bu ekran hakkında konuş"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "zd4MuO"
+msgid "Taking your time? {name} can explain it another way."
+msgstr "Biraz daha zamana mı ihtiyacın var? {name} farklı bir şekilde anlatabilir."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "LxqaIF"
+msgid "Questions to {name}"
+msgstr "{name} için sorular"

@@ -2268,54 +2268,29 @@ msgid "Plan and bills"
 msgstr "Plan and bills"
 
 #: src/demo/team-billing.tsx
-msgctxt "teamDemo.ooprCX"
-msgid "so far in January"
-msgstr "so far in January"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.4yC5G3"
-msgid "{price} each"
-msgstr "{price} each"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.mqVbYR"
-msgid "{count} people"
-msgstr "{count} people"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.YfHExE"
-msgid "{lessons} new lessons, {calls} practice calls, and chats"
-msgstr "{lessons} new lessons, {calls} practice calls, and chats"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.WM4lC6"
-msgid "The AI they used"
-msgstr "The AI they used"
-
-#: src/demo/team-billing.tsx
 msgctxt "teamDemo.xokkbK"
 msgid "Bills"
 msgstr "Bills"
 
 #: src/demo/team-billing.tsx
-msgctxt "teamDemo.SsiZK7"
-msgid "December"
-msgstr "December"
+msgctxt "teamDemo.jW2zfy"
+msgid "Card and billing details"
+msgstr "Card and billing details"
 
 #: src/demo/team-billing.tsx
-msgctxt "teamDemo.pn-jQD"
-msgid "November"
-msgstr "November"
+msgctxt "teamDemo.xcdnrF"
+msgid "Cancel the plan"
+msgstr "Cancel the plan"
 
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.AFdL8Z"
-msgid "Just {name}"
-msgstr "Just {name}"
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.FrHv7x"
+msgid "Make it harder"
+msgstr "Make it harder"
 
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.EuK7yR"
-msgid "October"
-msgstr "October"
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.JgLxsC"
+msgid "Start again"
+msgstr "Start again"
 
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.JXdbo8"
@@ -2328,32 +2303,13 @@ msgid "Go back to it"
 msgstr "Go back to it"
 
 #: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.IXYHgC"
-msgid "It counts. {name} can’t see how it went"
-msgstr "It counts. {name} can’t see how it went"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.wJt45m"
-msgid "The moment"
-msgstr "The moment"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.IVmlHa"
-msgid "Try this"
-msgstr "Try this"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.I0NQWO"
-msgid "The lesson about this"
-msgstr "The lesson about this"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.JgLxsC"
-msgid "Start again"
-msgstr "Start again"
+msgctxt "teamDemo.wJz2jQ"
+msgid "Only you see how it went"
+msgstr "Only you see how it went"
 
 #: src/demo/team-call-ends.tsx
 #: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.LtN5cR"
 msgid "Say no and still help"
 msgstr "Say no and still help"
@@ -2362,19 +2318,6 @@ msgstr "Say no and still help"
 msgctxt "teamDemo.MrQK5s"
 msgid "She was telling you there’s a date. Nobody asked which one."
 msgstr "She was telling you there’s a date. Nobody asked which one."
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-#: src/demo/team-person.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.B0HfGM"
-msgid "The sofa arrived torn"
-msgstr "The sofa arrived torn"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.l1Bglr"
-msgid "{name} hung up at {time}"
-msgstr "{name} hung up at {time}"
 
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.sSXcAR"
@@ -2393,6 +2336,14 @@ msgid "It’s the earliest we have."
 msgstr "It’s the earliest we have."
 
 #: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+#: src/demo/team-person.tsx
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.B0HfGM"
+msgid "The sofa arrived torn"
+msgstr "The sofa arrived torn"
+
+#: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.rVCyp0"
 msgid "Say your price and wait"
 msgstr "Say your price and wait"
@@ -2401,12 +2352,6 @@ msgstr "Say your price and wait"
 msgctxt "teamDemo.wK3dx_"
 msgid "She didn’t say no. Your price fell {amount} anyway."
 msgstr "She didn’t say no. Your price fell {amount} anyway."
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.D1a1lO"
-msgid "A hotel wants {share} off"
-msgstr "A hotel wants {share} off"
 
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.xSbaPO"
@@ -2434,6 +2379,12 @@ msgctxt "teamDemo.nWG8Lo"
 msgid "Okay. Forty-one, and we close today."
 msgstr "Okay. Forty-one, and we close today."
 
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.D1a1lO"
+msgid "A hotel wants {share} off"
+msgstr "A hotel wants {share} off"
+
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.eWFRsF"
 msgid "When do you need it by?"
@@ -2455,9 +2406,9 @@ msgid "On display? So people have been sitting on it?"
 msgstr "On display? So people have been sitting on it?"
 
 #: src/demo/team-calls.tsx
-msgctxt "teamDemo.k8gbdk"
-msgid "Her sofa arrived torn"
-msgstr "Her sofa arrived torn"
+msgctxt "teamDemo.rlSW07"
+msgid "A customer"
+msgstr "A customer"
 
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.YrLIOb"
@@ -2486,7 +2437,7 @@ msgstr "Buys for the Alder Hotel"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-courses.tsx
-#: src/demo/team-frame.tsx
+#: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.R85gsW"
 msgid "Courses"
 msgstr "Courses"
@@ -2496,6 +2447,17 @@ msgctxt "teamDemo.m826WB"
 msgid "New course"
 msgstr "New course"
 
+#. Ends the sentence “Our team needs …”.
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.v4929t"
+msgid "to handle refunds after 30 days the new way"
+msgstr "to handle refunds after 30 days the new way"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.24_L0E"
+msgid "Our team needs"
+msgstr "Our team needs"
+
 #. A file's name.
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.43Ed0o"
@@ -2503,20 +2465,9 @@ msgid "Refund policy 2027.pdf"
 msgstr "Refund policy 2027.pdf"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.BtoSsN"
-msgid "Make it"
-msgstr "Make it"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.0q-7Fc"
-msgid "Our team needs to"
-msgstr "Our team needs to"
-
-#. Ends the sentence “Our team needs to …”.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.-UXnDd"
-msgid "handle refunds after 30 days the new way"
-msgstr "handle refunds after 30 days the new way"
+msgctxt "teamDemo.acrOoz"
+msgid "Continue"
+msgstr "Continue"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.Ee2twu"
@@ -2524,9 +2475,9 @@ msgid "Or start from"
 msgstr "Or start from"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ZI-y88"
-msgid "Someone who knows it"
-msgstr "Someone who knows it"
+msgctxt "teamDemo.rKmDgR"
+msgid "Your documents"
+msgstr "Your documents"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.ioXsUm"
@@ -2534,63 +2485,9 @@ msgid "Your own AI"
 msgstr "Your own AI"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.wuO47o"
-msgid "A page or a folder"
-msgstr "A page or a folder"
-
-#: src/demo/team-course-making.tsx
 msgctxt "teamDemo.OW9Dpx"
 msgid "A blank one"
 msgstr "A blank one"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.PesqFL"
-msgid "The day decides"
-msgstr "The day decides"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.CFgeHP"
-msgid "{count} min"
-msgstr "{count} min"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ZN-HIR"
-msgid "Damaged, changed their mind, or never came"
-msgstr "Damaged, changed their mind, or never came"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.7aZkyM"
-msgid "Write it on the order"
-msgstr "Write it on the order"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.-JBw-b"
-msgid "Change it"
-msgstr "Change it"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.vq6cgR"
-msgid "See what’s missing"
-msgstr "See what’s missing"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-courses.tsx
-#: src/demo/team-first-month.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.6Q6C-Z"
-msgid "Refunds after 30 days"
-msgstr "Refunds after 30 days"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.61PsoF"
-msgid "2 things in your file aren’t in the course"
-msgstr "2 things in your file aren’t in the course"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.6sVoB6"
-msgid "Who pays to send it back? Your file doesn’t say"
-msgstr "Who pays to send it back? Your file doesn’t say"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.teHvS5"
@@ -2603,159 +2500,76 @@ msgid "The customer"
 msgstr "The customer"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.bH47Z4"
-msgid "Ask {name}"
-msgstr "Ask {name}"
+msgctxt "teamDemo.qm_eL5"
+msgid "Something else"
+msgstr "Something else"
 
 #: src/demo/team-course-making.tsx
+msgctxt "teamDemo.veYVJB"
+msgid "Ask a colleague"
+msgstr "Ask a colleague"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.tMLAEp"
+msgid "Who pays to send it back?"
+msgstr "Who pays to send it back?"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.PesqFL"
+msgid "The day decides"
+msgstr "The day decides"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.CFgeHP"
+msgid "{count} min"
+msgstr "{count} min"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.ZN-HIR"
+msgid "Damaged, changed their mind, or never came"
+msgstr "Damaged, changed their mind, or never came"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.7aZkyM"
+msgid "Write it on the order"
+msgstr "Write it on the order"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-first-month.tsx
+#: src/demo/team-person.tsx
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.I5NMJ8"
+msgid "More"
+msgstr "More"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.wD48JX"
+msgid "Ask for a change"
+msgstr "Ask for a change"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.rgMm5s"
+msgid "Give it to…"
+msgstr "Give it to…"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-courses.tsx
+#: src/demo/team-first-month.tsx
+#: src/demo/team-own-ai.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.6Q6C-Z"
+msgid "Refunds after 30 days"
+msgstr "Refunds after 30 days"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.5Qin66"
 msgid "{name} wants her money back"
 msgstr "{name} wants her money back"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.l7QcPv"
-msgid "{count} screens"
-msgstr "{count} screens"
-
-#. Beside a course's part: it's a phone call.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.XcmGx0"
-msgid "a call"
-msgstr "a call"
-
-#. Turns down a course an AI wrote.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.oUWADl"
-msgid "No"
-msgstr "No"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.WCaf5C"
-msgid "Approve"
-msgstr "Approve"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.MhJLi0"
-msgid "Your AI made this"
-msgstr "Your AI made this"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ktkff8"
-msgid "You read it all"
-msgstr "You read it all"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.OLjyJy"
-msgid "you left it out"
-msgstr "you left it out"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.2CgVMn"
-msgid "Gifts can be changed without the card"
-msgstr "Gifts can be changed without the card"
-
-#. Over who gets a course.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.olByc0"
-msgid "For"
-msgstr "For"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.2k3zvD"
-msgid "{count} people, by Fri"
-msgstr "{count} people, by Fri"
-
-#. A team that answers customers.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.HqRNN8"
-msgid "Support"
-msgstr "Support"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ELdynw"
-msgid "about {price}"
-msgstr "about {price}"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.FqP--J"
-msgid "12 practice calls. Writing it cost nothing"
-msgstr "12 practice calls. Writing it cost nothing"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ijQrZ0"
-msgid "AI"
-msgstr "AI"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.nqfEb9"
-msgid "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
-msgstr "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.sIgDlR"
-msgid "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
-msgstr "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.iqLF8D"
-msgid "Lessons"
-msgstr "Lessons"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.waQKY7"
-msgid "Practice call"
-msgstr "Practice call"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.5RhgQL"
-msgid "Read and approve in {name}"
-msgstr "Read and approve in {name}"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.pT2FEt"
-msgid "Nobody gets it until you approve it."
-msgstr "Nobody gets it until you approve it."
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.LPU3U2"
-msgid "English for work"
-msgstr "English for work"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.bnGjlx"
-msgid "Spanish for work"
-msgstr "Spanish for work"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.-mUgUX"
-msgid "Emails people answer"
-msgstr "Emails people answer"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.8nqeOY"
-msgid "Slides worth looking at"
-msgstr "Slides worth looking at"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.c9nD-y"
-msgid "Speak and write"
-msgstr "Speak and write"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.16LB-r"
-msgid "Excel for everyday work"
-msgstr "Excel for everyday work"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.b2Fm8x"
-msgid "Read a profit and loss report"
-msgstr "Read a profit and loss report"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.CSlXrq"
-msgid "Numbers and tools"
-msgstr "Numbers and tools"
 
 #: src/demo/team-courses.tsx
 msgctxt "teamDemo.QBN-L5"
@@ -2768,80 +2582,6 @@ msgid "Any subject…"
 msgstr "Any subject…"
 
 #: src/demo/team-courses.tsx
-msgctxt "teamDemo.GiUFIT"
-msgid "Run a meeting people like"
-msgstr "Run a meeting people like"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.ZfGZcI"
-msgid "Contracts in plain words"
-msgstr "Contracts in plain words"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.MRW8Jx"
-msgid "Photos that sell"
-msgstr "Photos that sell"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.YYQuki"
-msgid "read a profit and loss report…"
-msgstr "read a profit and loss report…"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.eaDCEm"
-msgid "How do we…"
-msgstr "How do we…"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.H3cJOl"
-msgid "Given to you"
-msgstr "Given to you"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.hFYE2M"
-msgid "Fri"
-msgstr "Fri"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.ouGPK6"
-msgid "4 lessons, 17 min"
-msgstr "4 lessons, 17 min"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.FUA_nA"
-msgid "Jan 15"
-msgstr "Jan 15"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.TaG_vs"
-msgid "55 min, in parts"
-msgstr "55 min, in parts"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-person.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.13Oyyw"
-msgid "Harassment at work"
-msgstr "Harassment at work"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.WtA6qs"
-msgid "For anyone here"
-msgstr "For anyone here"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.lvUHbp"
-msgid "5 lessons"
-msgstr "5 lessons"
-
-#: src/demo/team-courses.tsx
 #: src/demo/team-first-month.tsx
 #: src/demo/team-person.tsx
 msgctxt "teamDemo.JHSjdn"
@@ -2849,67 +2589,44 @@ msgid "How we answer customers"
 msgstr "How we answer customers"
 
 #: src/demo/team-courses.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.2X_Glg"
-msgid "6 lessons"
-msgstr "6 lessons"
-
-#: src/demo/team-courses.tsx
 msgctxt "teamDemo.cJ8BqD"
 msgid "Our woods and fabrics"
 msgstr "Our woods and fabrics"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.awLowc"
-msgid "3 lessons"
-msgstr "3 lessons"
 
 #: src/demo/team-courses.tsx
 msgctxt "teamDemo.XqHZUX"
 msgid "Load a van so nothing moves"
 msgstr "Load a van so nothing moves"
 
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.jYaBsS"
-msgid "Learn anything you want"
-msgstr "Learn anything you want"
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.Xb3laa"
+msgid "Get your headset from {name}"
+msgstr "Get your headset from {name}"
 
-#: src/demo/team-courses.tsx
-#: src/demo/team-frame.tsx
-msgctxt "teamDemo.GDesuy"
-msgid "Your own Zoonk"
-msgstr "Your own Zoonk"
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.TgjeBr"
+msgid "Coffee together"
+msgstr "Coffee together"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.qt-z66"
+msgid "{name}, your buddy"
+msgstr "{name}, your buddy"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.JElel4"
+msgid "Listen to three calls"
+msgstr "Listen to three calls"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.SsAHyz"
+msgid "{name} checks"
+msgstr "{name} checks"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.msSyC_"
 msgid "Welcome, {name}"
 msgstr "Welcome, {name}"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.T8JZHe"
-msgid "Mon"
-msgstr "Mon"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.C4ENlv"
-msgid "Tue"
-msgstr "Tue"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.2NqUgh"
-msgid "Wed"
-msgstr "Wed"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.FC0AP4"
-msgid "Thu"
-msgstr "Thu"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.Xb3laa"
-msgid "Get your headset from {name}"
-msgstr "Get your headset from {name}"
 
 #: src/demo/team-first-month.tsx
 #: src/demo/team-situations.tsx
@@ -2918,32 +2635,22 @@ msgid "Start"
 msgstr "Start"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.FRwDt3"
-msgid "Your buddy"
-msgstr "Your buddy"
+msgctxt "teamDemo.gUISau"
+msgid "Your first month"
+msgstr "Your first month"
+
+#. Over what somebody does after what's for today.
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.9-Ddtu"
+msgid "Next"
+msgstr "Next"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.xOY2gS"
-msgid "Coffee with {name}"
-msgstr "Coffee with {name}"
+msgctxt "teamDemo.FUA_nA"
+msgid "Jan 15"
+msgstr "Jan 15"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo._fzEiy"
-msgid "Listen to three calls with {name}"
-msgstr "Listen to three calls with {name}"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.FQkR_Z"
-msgid "Ask anything. Only you see it."
-msgstr "Ask anything. Only you see it."
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.i-V334"
-msgid "Three calls beside {name}"
-msgstr "Three calls beside {name}"
-
-#: src/demo/team-first-month.tsx
-#: src/demo/team-frame.tsx
 #: src/demo/team-person.tsx
 msgctxt "teamDemo.wEL7-k"
 msgid "My team"
@@ -2965,14 +2672,14 @@ msgid "Read it"
 msgstr "Read it"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.Jy1Rjx"
-msgid "{name} wants to show you a call"
-msgstr "{name} wants to show you a call"
+msgctxt "teamDemo.K9wo0L"
+msgid "{name} wants to show you a practice"
+msgstr "{name} wants to show you a practice"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.QoyArC"
-msgid "“Where is my order?”, 4 minutes"
-msgstr "“Where is my order?”, 4 minutes"
+msgctxt "teamDemo.cFldAQ"
+msgid "“Where is my order?”"
+msgstr "“Where is my order?”"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.xEjBS7"
@@ -2980,9 +2687,15 @@ msgid "For you"
 msgstr "For you"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.yfrPB7"
-msgid "Talk about his first week"
-msgstr "Talk about his first week"
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.hFYE2M"
+msgid "Fri"
+msgstr "Fri"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.hTgijj"
+msgid "Talk about the week"
+msgstr "Talk about the week"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.BIJzu8"
@@ -2995,35 +2708,19 @@ msgid "You say it, after the talk"
 msgstr "You say it, after the talk"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.OpNuSJ"
-msgid "Is he ready for calls?"
-msgstr "Is he ready for calls?"
+msgctxt "teamDemo.KQAbrQ"
+msgid "Ready for calls?"
+msgstr "Ready for calls?"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.kqGWx-"
 msgid "For {name}"
 msgstr "For {name}"
 
-#: src/demo/team-frame.tsx
-msgctxt "teamDemo.I5NMJ8"
-msgid "More"
-msgstr "More"
-
-#: src/demo/team-frame.tsx
-msgctxt "teamDemo.Tpy00S"
-msgid "People"
-msgstr "People"
-
-#: src/demo/team-frame.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.KV-O0y"
-msgid "Practice"
-msgstr "Practice"
-
-#: src/demo/team-frame.tsx
-msgctxt "teamDemo.zWgbGg"
-msgid "Today"
-msgstr "Today"
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.oKhXjS"
+msgid "{buddy} is {name}’s buddy"
+msgstr "{buddy} is {name}’s buddy"
 
 #: src/demo/team-goals.ts
 msgctxt "teamDemo.5QHliC"
@@ -3054,6 +2751,11 @@ msgstr "Get something for every step down"
 msgctxt "teamDemo.O5dQS6"
 msgid "Agree on a next step"
 msgstr "Agree on a next step"
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.16LB-r"
+msgid "Excel for everyday work"
+msgstr "Excel for everyday work"
 
 #: src/demo/team-lesson.tsx
 msgctxt "teamDemo.3XObsT"
@@ -3100,16 +2802,115 @@ msgctxt "teamDemo.5bBTZO"
 msgid "First find the discount in money. Then take it from the price."
 msgstr "First find the discount in money. Then take it from the price."
 
-#: src/demo/team-parts.tsx
-msgctxt "teamDemo.nSwpYg"
-msgid "Go"
-msgstr "Go"
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.l7QcPv"
+msgid "{count} screens"
+msgstr "{count} screens"
 
-#. Gives a person a course.
+#. Beside a course's part: it's a conversation to practice.
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.kZjpNW"
+msgid "a conversation"
+msgstr "a conversation"
+
+#. Turns down a course an AI wrote.
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.oUWADl"
+msgid "No"
+msgstr "No"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.WCaf5C"
+msgid "Approve"
+msgstr "Approve"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.MhJLi0"
+msgid "Your AI made this"
+msgstr "Your AI made this"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.ktkff8"
+msgid "You read it all"
+msgstr "You read it all"
+
+#. Over who gets a course.
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.olByc0"
+msgid "For"
+msgstr "For"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.jQX32w"
+msgid "by {day}"
+msgstr "by {day}"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.mqVbYR"
+msgid "{count} people"
+msgstr "{count} people"
+
+#. A team that answers customers.
+#: src/demo/team-own-ai.tsx
 #: src/demo/team-person.tsx
-msgctxt "teamDemo.57cmSj"
-msgid "Give"
-msgstr "Give"
+msgctxt "teamDemo.HqRNN8"
+msgid "Support"
+msgstr "Support"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.nqfEb9"
+msgid "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
+msgstr "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.sIgDlR"
+msgid "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
+msgstr "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.iqLF8D"
+msgid "Lessons"
+msgstr "Lessons"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.waQKY7"
+msgid "Practice call"
+msgstr "Practice call"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.2k3zvD"
+msgid "{count} people, by Fri"
+msgstr "{count} people, by Fri"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.5RhgQL"
+msgid "Read and approve in {name}"
+msgstr "Read and approve in {name}"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.pT2FEt"
+msgid "Nobody gets it until you approve it."
+msgstr "Nobody gets it until you approve it."
+
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.kjqImJ"
+msgid "by Jan 15"
+msgstr "by Jan 15"
+
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.dA_DGP"
+msgid "passed Dec 18"
+msgstr "passed Dec 18"
+
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.htLQ7i"
+msgid "finished Nov 12"
+msgstr "finished Nov 12"
+
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.Y3M2sl"
+msgid "Give a course"
+msgstr "Give a course"
 
 #. Over the courses a company gave one person.
 #: src/demo/team-person.tsx
@@ -3118,24 +2919,9 @@ msgid "Given"
 msgstr "Given"
 
 #: src/demo/team-person.tsx
-msgctxt "teamDemo.kjqImJ"
-msgid "by Jan 15"
-msgstr "by Jan 15"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.OGvxI5"
-msgid "passed Jan 5"
-msgstr "passed Jan 5"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.htLQ7i"
-msgid "finished Nov 12"
-msgstr "finished Nov 12"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.2KQlhI"
-msgid "The call {name} picked for you"
-msgstr "The call {name} picked for you"
+msgctxt "teamDemo.oJ36Ce"
+msgid "What {name} picked for you"
+msgstr "What {name} picked for you"
 
 #: src/demo/team-person.tsx
 msgctxt "teamDemo.lX2csU"
@@ -3153,85 +2939,32 @@ msgid "First aid"
 msgstr "First aid"
 
 #: src/demo/team-person.tsx
-msgctxt "teamDemo.Rh-0Pq"
-msgid "Her wrong answers and other calls stay hers"
-msgstr "Her wrong answers and other calls stay hers"
+msgctxt "teamDemo.vqVP4g"
+msgid "Only {name} sees the wrong answers and the other practices"
+msgstr "Only {name} sees the wrong answers and the other practices"
 
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.YOPl7L"
-msgid "What they gave you, the day you start and the day you finish"
-msgstr "What they gave you, the day you start and the day you finish"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.pylJNP"
-msgid "Paid minutes, the same for everyone who finishes"
-msgstr "Paid minutes, the same for everyone who finishes"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.gLNDSu"
-msgid "Signatures and certificates they asked for"
-msgstr "Signatures and certificates they asked for"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.r44rNt"
-msgid "A question you send, or a practice you pick to show"
-msgstr "A question you send, or a practice you pick to show"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.mwNYLr"
-msgid "How five people or more are doing, never who"
-msgstr "How five people or more are doing, never who"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.oUKjZh"
-msgid "“Passed” or “not yet”, when they call it a test"
-msgstr "“Passed” or “not yet”, when they call it a test"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.mxAvNn"
-msgid "Your answers, and what you got wrong"
-msgstr "Your answers, and what you got wrong"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.mB2cWx"
-msgid "What you learn for yourself"
-msgstr "What you learn for yourself"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.GLjFUV"
-msgid "Everything you said in practice"
-msgstr "Everything you said in practice"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.b7CQ9G"
-msgid "What you ask the app"
-msgstr "What you ask the app"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.AG5SQW"
-msgid "What {name} sees"
-msgstr "What {name} sees"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.YhTTqC"
-msgid "They see"
-msgstr "They see"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.yaicSE"
-msgid "Only you"
-msgstr "Only you"
+#: src/demo/team-required-places.tsx
+msgctxt "teamDemo.2_2yg-"
+msgid "Add"
+msgstr "Add"
 
 #. The page of training a law or the company makes everybody do.
+#: src/demo/team-required-places.tsx
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.Seanpx"
 msgid "Required"
 msgstr "Required"
 
+#. Beside a course's name: how many lessons it has.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.Xn2IRh"
-msgid "Ready to give"
-msgstr "Ready to give"
+msgctxt "teamDemo.n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lesson} other {# lessons}}"
+
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.AitrJM"
+msgid "What the law asks in {place}"
+msgstr "What the law asks in {place}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.SqASnd"
@@ -3239,9 +2972,14 @@ msgid "New York"
 msgstr "New York"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.zJ-Qdi"
-msgid "Brazil"
-msgstr "Brazil"
+msgctxt "teamDemo.84xnPG"
+msgid "Most companies add these"
+msgstr "Most companies add these"
+
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.R8hWeF"
+msgid "Add training"
+msgstr "Add training"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.ErLNcS"
@@ -3249,144 +2987,31 @@ msgid "All places"
 msgstr "All places"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.3-vliB"
-msgid "New York asks for these"
-msgstr "New York asks for these"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.8J3E9q"
-msgid "Everyone, every year"
-msgstr "Everyone, every year"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.lwBY9O"
-msgid "4 lessons"
-msgstr "4 lessons"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.OmtpSp"
-msgid "Shops, every year"
-msgstr "Shops, every year"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.1O1s6N"
-msgid "Violence in shops"
-msgstr "Violence in shops"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.84xnPG"
-msgid "Most companies add these"
-msgstr "Most companies add these"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.IA7-l-"
-msgid "Phishing and passwords"
-msgstr "Phishing and passwords"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.VaUiBG"
-msgid "Customers’ data"
-msgstr "Customers’ data"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.xECa-r"
-msgid "Card payments"
-msgstr "Card payments"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo._p2VTt"
-msgid "Using AI at work"
-msgstr "Using AI at work"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.l2CSMu"
-msgid "Gifts and bribes"
-msgstr "Gifts and bribes"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.2HcJJ0"
-msgid "Bring your own"
-msgstr "Bring your own"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.Cawr1w"
-msgid "lesson {number}"
-msgstr "lesson {number}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.3rprLI"
-msgid "What harassment is"
-msgstr "What harassment is"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.3GLH-d"
-msgid "Examples"
-msgstr "Examples"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.VjjXO2"
-msgid "lessons 2, 3"
-msgstr "lessons 2, 3"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.BfpZDs"
-msgid "The laws, and what a victim can get"
-msgstr "The laws, and what a victim can get"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.IQQUYT"
-msgid "Where to complain"
-msgstr "Where to complain"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.YxMNPJ"
-msgid "What managers must do"
-msgstr "What managers must do"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.0cIsCp"
-msgid "Questions to answer"
-msgstr "Questions to answer"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.uxQYcm"
-msgid "all lessons"
-msgstr "all lessons"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.0d7mBC"
-msgid "Your policy, in writing"
-msgstr "Your policy, in writing"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.1uXa0_"
-msgid "signed"
-msgstr "signed"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"
 msgid "Proof"
 msgstr "Proof"
+
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.UVzEAv"
+msgid "{count, plural, one {Remind # person} other {Remind # people}}"
+msgstr "{count, plural, one {Remind # person} other {Remind # people}}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.knUfY4"
 msgid "{done} of {all} people"
 msgstr "{done} of {all} people"
 
+#. Over what a law asks the company itself to do, such as writing its policy, which no course can.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.Hr9mL_"
-msgid "What New York asks"
-msgstr "What New York asks"
+msgctxt "teamDemo.1dGndm"
+msgid "Yours to do"
+msgstr "Yours to do"
 
+#. Over the people who still have a training to take.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.sKcn4i"
-msgid "{done} of {all}"
-msgstr "{done} of {all}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.vAHKRs"
-msgid "Read the law"
-msgstr "Read the law"
+msgctxt "teamDemo.lO7wKc"
+msgid "Not yet"
+msgstr "Not yet"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
 #: src/demo/team-share-card.tsx
@@ -3401,49 +3026,19 @@ msgid "Train your team <em>on anything.</em>"
 msgstr "Train your team <em>on anything.</em>"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.NZnqt2"
-msgid "She wants"
-msgstr "She wants"
+msgctxt "teamDemo.Xup5P8"
+msgid "What happened"
+msgstr "What happened"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.sq57Vx"
-msgid "A sofa in her house before Saturday."
-msgstr "A sofa in her house before Saturday."
+msgctxt "teamDemo.-q5IAw"
+msgid "Her sofa came this morning with a ripped corner."
+msgstr "Her sofa came this morning with a ripped corner."
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.xpX_Qo"
-msgid "She won’t say, unless you ask"
-msgstr "She won’t say, unless you ask"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.NaYP9w"
-msgid "Her mother turns eighty. She has already picked another sofa from another shop."
-msgstr "Her mother turns eighty. She has already picked another sofa from another shop."
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.Foz-jY"
-msgid "Her limit"
-msgstr "Her limit"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.ybVcsS"
-msgid "Friday evening. After that she wants her money back."
-msgstr "Friday evening. After that she wants her money back."
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.m-Ue-P"
-msgid "What makes it worse"
-msgstr "What makes it worse"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.gXyjfV"
-msgid "“Unfortunately”. A second sorry with nothing after it. Being asked for the order number again."
-msgstr "“Unfortunately”. A second sorry with nothing after it. Being asked for the order number again."
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.TBR-Po"
-msgid "You can offer"
-msgstr "You can offer"
+msgctxt "teamDemo.Uwyi8U"
+msgid "What your people can offer"
+msgstr "What your people can offer"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.jrowZd"
@@ -3451,148 +3046,64 @@ msgid "A new one in ten days, or the one on display by Friday. She pays nothing.
 msgstr "A new one in ten days, or the one on display by Friday. She pays nothing."
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.XzRNDH"
-msgid "Call her"
-msgstr "Call her"
+msgctxt "teamDemo.PvtSfY"
+msgid "What they want"
+msgstr "What they want"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.XMZ2q5"
-msgid "Give it to Support"
-msgstr "Give it to Support"
+msgctxt "teamDemo.sV9COT"
+msgid "A sofa with nothing wrong with it, soon."
+msgstr "A sofa with nothing wrong with it, soon."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.m-Ue-P"
+msgid "What makes it worse"
+msgstr "What makes it worse"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.w4zuLD"
+msgid "“Unfortunately”"
+msgstr "“Unfortunately”"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.cC9Hfw"
+msgid "A second sorry with nothing after it"
+msgstr "A second sorry with nothing after it"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.zGhNv3"
+msgid "Being asked for the order number again"
+msgstr "Being asked for the order number again"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.KV-O0y"
+msgid "Practice"
+msgstr "Practice"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.jgL8u5"
+msgid "Talk to {name}"
+msgstr "Talk to {name}"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.Frx0nw"
 msgid "{age}, in a hurry, not rude"
 msgstr "{age}, in a hurry, not rude"
 
-#. Over a practice a person made for themselves.
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.PeLLG7"
-msgid "Yours"
-msgstr "Yours"
+msgctxt "teamDemo.2aXlPg"
+msgid "What do you have coming up?"
+msgstr "What do you have coming up?"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.AD2erH"
-msgid "Tell {name} he didn’t get the job"
-msgstr "Tell {name} he didn’t get the job"
+msgctxt "teamDemo.dXiMYx"
+msgid "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead."
+msgstr "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead."
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.YRsQu4"
-msgid "Two years on your team"
-msgstr "Two years on your team"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.VLmxZL"
-msgid "How do you think he’ll take it?"
-msgstr "How do you think he’ll take it?"
-
-#. How a man may take bad news.
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.y4Fqk4"
-msgid "Quiet"
-msgstr "Quiet"
-
-#. How a man may take bad news.
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.cNvIsU"
-msgid "Hurt"
-msgstr "Hurt"
-
-#. How a man may take bad news.
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.go7rFy"
-msgid "Angry"
-msgstr "Angry"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.jrCOgk"
-msgid "He expects it"
-msgstr "He expects it"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.9yrpgN"
-msgid "What can you offer?"
-msgstr "What can you offer?"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.anno11"
-msgid "Lead the Albany project. We talk about the role again in June."
-msgstr "Lead the Albany project. We talk about the role again in June."
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.ShnU8G"
-msgid "Only you see this"
-msgstr "Only you see this"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.e2Rz86"
-msgid "Second call today"
-msgstr "Second call today"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.GKcnW7"
-msgid "You start annoyed"
-msgstr "You start annoyed"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.CjwZVT"
-msgid "Saturday, your mother turns eighty"
-msgstr "Saturday, your mother turns eighty"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.QrjGSz"
-msgid "If she asks when you need it"
-msgstr "If she asks when you need it"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.0THBvU"
-msgid "“That doesn’t help me”"
-msgstr "“That doesn’t help me”"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.ymqHEu"
-msgid "If she only says sorry"
-msgstr "If she only says sorry"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.rvofHG"
-msgid "Ask if people sat on it, then say yes"
-msgstr "Ask if people sat on it, then say yes"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.dAZU4r"
-msgid "If she offers the one on display"
-msgstr "If she offers the one on display"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.JM4jcJ"
-msgid "Hang up"
-msgstr "Hang up"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.zICC6-"
-msgid "If she promises next week"
-msgstr "If she promises next week"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.GlSYsg"
-msgid "You’re {name}"
-msgstr "You’re {name}"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.11x3IL"
-msgid "Don’t show {name}"
-msgstr "Don’t show {name}"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.8L2dgo"
-msgid "You want a sofa by Saturday"
-msgstr "You want a sofa by Saturday"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.AJUIVj"
-msgid "We’re done"
-msgstr "We’re done"
+msgctxt "teamDemo.cz4Vhv"
+msgid "Only you see it"
+msgstr "Only you see it"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.sjtArf"
@@ -3600,16 +3111,36 @@ msgid "With {name}"
 msgstr "With {name}"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.x2_WRx"
-msgid "{name} is {customer}"
-msgstr "{name} is {customer}"
+msgctxt "teamDemo.GlSYsg"
+msgid "You’re {name}"
+msgstr "You’re {name}"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.z6NGtI"
+msgid "She needs it by Saturday: her mother turns eighty and eleven people are coming."
+msgstr "She needs it by Saturday: her mother turns eighty and eleven people are coming."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.bOOtZM"
+msgid "A sofa in her house by Friday night. After that she wants her money back."
+msgstr "A sofa in her house by Friday night. After that she wants her money back."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.AJUIVj"
+msgid "We’re done"
+msgstr "We’re done"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.CH4F54"
 msgid "A new one takes ten days. The shop has the same one on display, and a driver free on Friday."
 msgstr "A new one takes ten days. The shop has the same one on display, and a driver free on Friday."
 
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.yKeu5-"
-msgid "Tick these together"
-msgstr "Tick these together"
+#: src/demo/team-who-sees-what.tsx
+msgctxt "teamDemo.zWgbGg"
+msgid "Today"
+msgstr "Today"
+
+#: src/demo/team-who-sees-what.tsx
+msgctxt "teamDemo.J8y4uJ"
+msgid "Who sees what"
+msgstr "Who sees what"

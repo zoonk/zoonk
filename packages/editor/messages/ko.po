@@ -839,15 +839,27 @@ msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "화면을 삭제했어요"
 
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
-msgctxt "yj7u7v"
-msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
-msgstr "학습자는 이 화면에 관해 무엇이든 질문할 수 있어요. 이 미리보기에는 미리 작성된 답변만 있어요."
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "계정이 있으면 이 화면에 대해 무엇이든 질문할 수 있어요."
 
 #: src/preview/preview-player.tsx
-msgctxt "6RyVvp"
-msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
-msgstr "학습자의 답변은 확인해요. 이 미리보기에서는 직접 쓰거나 말한 답변을 확인할 수 없어요."
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "학습자는 이 화면에 대해 무엇이든 질문할 수 있어요. 이 미리보기에서는 미리 작성된 답변만 볼 수 있어요."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "이 답과 비교해 보세요"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "실제 레슨에서는 학습자의 답을 확인해 줘요. 이 미리보기에서는 직접 쓰거나 말한 답을 확인할 수 없어요."
 
 #. Opens a lesson its writer is editing, to take it as a learner does.
 #: src/preview/try-lesson.tsx

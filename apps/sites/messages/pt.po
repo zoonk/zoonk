@@ -595,7 +595,6 @@ msgid "The page’s owner"
 msgstr "Proprietário da página"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Usar outra conta"
@@ -1451,10 +1450,8 @@ msgid "Read again"
 msgstr "Ler de novo"
 
 #. [company-content] Takes a document out of a company's docs.
-#. [company-content] Takes a company's logo off its page.
 #. [company-content] Takes a small piece off a company's page.
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -1473,7 +1470,6 @@ msgstr "{count, plural, =0 {As novas aulas não vão usar este documento.} one {
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 #: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2380,11 +2376,6 @@ msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Ver problema"
 
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Não foi possível sair da sua conta. Tente de novo."
-
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -2485,31 +2476,6 @@ msgstr "Cor"
 msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "Outra cor"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Essa imagem tem mais de 4 MB. Escolha uma menor."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Essa imagem é pequena demais para ficar nítida. Escolha uma maior."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Alterar logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Adicionar logo"
 
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
@@ -2697,34 +2663,19 @@ msgid "Your lessons"
 msgstr "Suas aulas"
 
 #: src/components/site-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Buscar ou perguntar"
-
-#: src/components/site-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Vá para uma página, execute uma ação ou faça uma pergunta."
 
 #: src/components/site-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Buscar ou perguntar"
+
+#: src/components/site-palette.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Busque ou pergunte…"
-
-#: src/components/site-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "fechar"
-
-#: src/components/site-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "navegar"
-
-#: src/components/site-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "abrir"
 
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/components/unclaimed-state.tsx
