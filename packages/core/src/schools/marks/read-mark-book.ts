@@ -126,6 +126,7 @@ export async function readMarkBook(asked: BookAsked) {
     students: listStudents({ now: asked.now, rows, school: asked.school }),
     subjects,
     termOf,
+    timeZone: asked.school.timeZone,
     today: toDay(rows.toDayHere(asked.now)),
     /** What the work of a column says of one of its students, whatever a person wrote over it. */
     workOf: ({ columnId, enrollmentId }: Contribution): WorkSays | null => {

@@ -1,11 +1,11 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDate, toDay } from "../day/day-date";
 import { type YearRules } from "../places/year-schema";
+import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS } from "./cell";
 import { type MarkBook } from "./read-mark-book";
+import { getTermSpan } from "./term-days";
 
 const SKILL_STATES = ["sortedOut", "strong", "working"] as const;
 const MOST_SORTED_OUT = 2;
@@ -39,7 +39,7 @@ type Answer = { answeredAt: Date; isRight: boolean; personId: string; skillId: s
 type SkillFact = Extract<ReportFact, { is: "skill" }>;
 
 /** What a term's answers say of one skill. One lucky answer says nothing either way. */
-function toSkillFact(answers: readonly Answer[]): SkillFact | null {
+function toSkillFact(answers: readonly Answer[], timeZone: string): SkillFact | null {
   const [first] = answers;
   const lastWrong = answers.findLastIndex(({ isRight }) => !isRight);
   const rightSince = answers.slice(lastWrong + 1);
@@ -61,7 +61,7 @@ function toSkillFact(answers: readonly Answer[]): SkillFact | null {
 
   return lastWrong === -1
     ? { ...base, how: "strong", on: null }
-    : { ...base, how: "sortedOut", on: toDay(since.answeredAt) };
+    : { ...base, how: "sortedOut", on: toSchoolDay(since.answeredAt, timeZone) };
 }
 
 function pickSkills(facts: readonly SkillFact[]): SkillFact[] {
@@ -81,13 +81,16 @@ async function readSkillFacts({
   db,
   personIds,
   term,
+  timeZone,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
   personIds: readonly string[];
   term: YearRules["terms"][number];
+  timeZone: string;
 }): Promise<Map<string, SkillFact[]>> {
   const ids = [...personIds];
+  const { after, from } = getTermSpan({ term, timeZone });
 
   const answers = await db.$queryRaw<Answer[]>`
     SELECT answer.person_id AS "personId", answer.skill_id AS "skillId",
@@ -95,14 +98,14 @@ async function readSkillFacts({
     FROM work_answers answer JOIN assignments given ON given.id = answer.assignment_id
     WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.person_id = ANY(${ids}::uuid[])
       AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
-      AND answer.answered_at >= ${toDate(term.starts)}::timestamp
-      AND answer.answered_at < ${toDate(addIsoDays({ day: term.ends, days: 1 }))}::timestamp
+      AND answer.answered_at >= ${from}::timestamp
+      AND answer.answered_at < ${after}::timestamp
     ORDER BY answer.answered_at, answer.id`;
 
   const bySkill = Map.groupBy(answers, ({ personId, skillId }) => `${personId}:${skillId}`);
 
   const facts = [...bySkill.values()].flatMap((own) => {
-    const fact = toSkillFact(own);
+    const fact = toSkillFact(own, timeZone);
     return fact && own[0] ? [{ fact, personId: own[0].personId }] : [];
   });
 
@@ -140,7 +143,13 @@ export async function readReportFacts({
   subjectKey: string;
   term: YearRules["terms"][number];
 }): Promise<Map<string, ReportFact[]>> {
-  const skills = await readSkillFacts({ classSubjectId, db, personIds, term });
+  const skills = await readSkillFacts({
+    classSubjectId,
+    db,
+    personIds,
+    term,
+    timeZone: book.timeZone,
+  });
 
   return new Map(
     personIds.map((personId): [string, ReportFact[]] => {
