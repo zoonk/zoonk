@@ -34,8 +34,10 @@ import com.zoonk.schools.enter.SchoolLink
 import com.zoonk.schools.enter.SecondStepSheet
 import com.zoonk.schools.navigation.rememberSchoolNavigator
 import com.zoonk.schools.student.buddy.BuddySheet
+import com.zoonk.schools.student.buddy.StudentFace
 import com.zoonk.schools.student.study.StudentMenuItems
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.initialsOf
 
 /**
  * The app for whoever is signed in, or the way in. A person's screens are keyed by their session, so when a phone changes hands
@@ -122,8 +124,14 @@ private fun PersonApp(
                 TabRootBar(
                     title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
                     actions = {
-                        AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
-                            if (isStudent) StudentMenuItems(navigator, close) { isPickingBuddy = true }
+                        if (isStudent) {
+                            AccountMenu(
+                                signedIn.person,
+                                onLogOut = leaving::sendThenLeave,
+                                face = { size -> StudentFace(initialsOf(signedIn.person.who.name.orEmpty()), size) },
+                            ) { close -> StudentMenuItems(navigator, close) { isPickingBuddy = true } }
+                        } else {
+                            AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave)
                         }
                     },
                 )

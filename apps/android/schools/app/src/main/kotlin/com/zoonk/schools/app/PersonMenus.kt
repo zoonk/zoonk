@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.glyphScale
@@ -155,6 +156,7 @@ private fun roleName(role: String): Int? =
 internal fun AccountMenu(
     person: PersonHere,
     onLogOut: () -> Unit,
+    face: @Composable (Dp) -> Unit = { size -> Face(initialsOf(person.who.name.orEmpty()), size = size) },
     /** A student's own lines, above the way out. Each closes the menu it's in. */
     ownItems: @Composable (close: () -> Unit) -> Unit = {},
 ) {
@@ -163,7 +165,7 @@ internal fun AccountMenu(
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = "$label, $name" }) {
-            Face(initialsOf(name), size = 32.dp)
+            face(32.dp)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }, modifier = Modifier.widthIn(min = 240.dp)) {
             Row(
@@ -171,7 +173,7 @@ internal fun AccountMenu(
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
-                Face(initialsOf(name), size = 32.dp * glyphScale())
+                face(32.dp * glyphScale())
                 Text(name, style = MaterialTheme.typography.titleSmall)
             }
             HorizontalDivider()

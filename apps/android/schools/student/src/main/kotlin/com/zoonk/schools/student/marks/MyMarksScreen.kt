@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TitledSheet
@@ -136,7 +137,7 @@ private fun NewestTest(
     TopCard {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                Text(pointsOf(test.points, test.outOf), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
+                Readout(pointsOf(test.points, test.outOf), style = MaterialTheme.typography.headlineLarge)
                 Text(test.title, style = MaterialTheme.typography.titleMedium)
             }
             OutlinedButton(onClick = { navigator.open(TestResultPage(test.assignmentId, test.title)) }) {

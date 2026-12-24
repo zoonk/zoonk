@@ -35,7 +35,7 @@ internal fun ItemRow(
         onClick = if (item.isOpen) ({ opener.open(item) }) else null,
         busy = opener.isOpening(item),
         leading = mark ?: { SubjectGlyph(schoolSubject(item.subject.key)) },
-        trailing =
+        meta =
             if (end == null && !hasLetter) {
                 null
             } else {
@@ -50,6 +50,7 @@ internal fun ItemRow(
                     }
                 }
             },
+        chevron = item.isOpen,
     )
 }
 
