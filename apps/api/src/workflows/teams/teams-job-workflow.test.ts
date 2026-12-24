@@ -135,6 +135,9 @@ async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: 
   await prisma.$transaction(async (tx) => {
     await createTraining(tx, { course: { id: courseId }, organizationId, title: "Excel" });
 
+    // Pressing it is the yes: one of ours is never a draft.
+    await tx.teamsTraining.updateMany({ data: { state: "ready" }, where: { organizationId } });
+
     await requestWriting(tx, {
       lessons: lessonIds,
       payer: { kind: "company", organizationId },
