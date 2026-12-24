@@ -163,8 +163,10 @@ export function ReadyList({
             href={hrefOf("check")}
             icon={ListChecksIcon}
             name={t("Quick check")}
-            size={t("{count, plural, one {# question} other {# questions}}", {
-              count: plan.content.check.length,
+            size={t({
+              description: "[practice-count] The questions of a quick check.",
+              message: "{count, plural, one {# question} other {# questions}}",
+              values: { count: plan.content.check.length },
             })}
           />
         )}

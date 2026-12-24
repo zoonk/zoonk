@@ -635,7 +635,7 @@ msgstr "Resultados"
 #: src/components/results/results-view.tsx
 msgctxt "YJZyGN"
 msgid "Nothing to show this term yet"
-msgstr "Nada para mostrar neste período ainda"
+msgstr "Ainda não há resultados neste período"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
@@ -3031,7 +3031,7 @@ msgstr "Escrever uma anotação sobre {name}"
 #: src/components/class/student-list.tsx
 msgctxt "MJNE_x"
 msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "Conhece {known, number} de {all, number} habilidades e está aprendendo {learning, number}"
+msgstr "Domina {known, number} de {all, number} habilidades e está aprendendo {learning, number}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -6037,10 +6037,9 @@ msgctxt "9RRCwo"
 msgid "{count, plural, one {# exercise} other {# exercises}}"
 msgstr "{count, plural, one {# exercício} other {# exercícios}}"
 
+#. [practice-count] The questions of a quick check.
 #. [practice-count] Opens the questions a teacher is about to give.
 #: src/components/library/ready-list.tsx
-#: src/components/own-test/own-test.tsx
-#: src/components/tests/use-test-length.ts
 #: src/components/work/give-work.tsx
 msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -6261,7 +6260,7 @@ msgstr "Acabou de ser divulgado. Abra de novo."
 #: src/components/marks/council-screen.tsx
 msgctxt "lMIt-G"
 msgid "Nobody needs a decision."
-msgstr "Ninguém precisa tomar uma decisão."
+msgstr "Ninguém precisa de uma decisão do conselho."
 
 #. [navigation-action] Goes to the next student.
 #: src/components/marks/council-screen.tsx
@@ -6274,12 +6273,12 @@ msgstr "Próximo"
 #: src/components/marks/grades-bar.tsx
 msgctxt "c8MGgs"
 msgid "Ask {names} for it"
-msgstr "Peça para {names} entregar"
+msgstr "Pedir para {names} entregar"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "uE-BGU"
 msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
-msgstr "{count, plural, =0 {Peça para # alunos entregarem} one {Peça para # aluno entregar} other {Peça para # alunos entregarem}}"
+msgstr "{count, plural, one {Pedir para # aluno entregar} other {Pedir para # alunos entregarem}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
@@ -6552,7 +6551,7 @@ msgstr "Ainda aprendendo"
 #: src/components/marks/report-facts.tsx
 msgctxt "ThqEXD"
 msgid "From the term"
-msgstr "Do período"
+msgstr "Deste período"
 
 #. A teacher keeps what AI drafted about a student.
 #: src/components/marks/reports-screen.tsx
@@ -6948,7 +6947,7 @@ msgstr "{count, number} não responderam a “{title}”"
 #: src/components/messages/who-for.tsx
 msgctxt "zzSw4T"
 msgid "Who needs this?"
-msgstr "Quem precisa disso?"
+msgstr "Quem precisa saber?"
 
 #. Picks one or a few students whose families get a message.
 #: src/components/messages/who-for.tsx
@@ -7074,6 +7073,13 @@ msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Começar"
 
+#. [assessment-count] How many questions a test has.
+#: src/components/own-test/own-test.tsx
+#: src/components/tests/use-test-length.ts
+msgctxt "testQuestions"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, one {# questão} other {# questões}}"
+
 #: src/components/own-test/test-clock.tsx
 msgctxt "nKFjcP"
 msgid "Time left"
@@ -7142,7 +7148,7 @@ msgstr "Uma lista"
 #: src/components/people/adult-parts.tsx
 msgctxt "riCszk"
 msgid "Takes care of"
-msgstr "Cuida de"
+msgstr "Responsável por"
 
 #: src/components/people/adult-parts.tsx
 msgctxt "8fJIAV"
@@ -7255,7 +7261,7 @@ msgstr "Mudou de ideia"
 #: src/components/people/person-ai.tsx
 msgctxt "Ybz5aw"
 msgid "The family says no"
-msgstr "A família diz não"
+msgstr "A família não autoriza"
 
 #: src/components/people/person-ai.tsx
 msgctxt "p1yM5q"
@@ -8728,7 +8734,7 @@ msgstr "{name} está indo te encontrar"
 #: src/components/safety/talk.tsx
 msgctxt "EkHiJh"
 msgid "{count, plural, one {{names} knows} other {{names} know}}"
-msgstr "{count, plural, one {{names} sabe} other {{names} sabem}}"
+msgstr "{count, plural, one {{names} já sabe} other {{names} já sabem}}"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
@@ -8746,7 +8752,7 @@ msgstr "{name}, grátis"
 #: src/components/safety/talk.tsx
 msgctxt "oEdAKz"
 msgid "Ask {name} to find me"
-msgstr "Peça para {name} me procurar"
+msgstr "Pedir para {name} me procurar"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "T83Jza"
@@ -10954,12 +10960,12 @@ msgstr "Frequência"
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
 msgid "{away, number} away, {late, number} late"
-msgstr "{away, number} faltas, {late, number} atrasos"
+msgstr "{away, plural, one {# falta} other {# faltas}}, {late, plural, one {# atraso} other {# atrasos}}"
 
 #: src/components/student/student-days.tsx
 msgctxt "m0BHUW"
 msgid "{here, number} here"
-msgstr "{here, number} dias em que veio"
+msgstr "{here, plural, one {# presença} other {# presenças}}"
 
 #: src/components/student/student-family.tsx
 msgctxt "SS8KSq"
@@ -10985,7 +10991,7 @@ msgstr "A família pode ler"
 #: src/components/student/teacher-parts.tsx
 msgctxt "G_e8HE"
 msgid "Good to know"
-msgstr "Bom saber"
+msgstr "Importante saber"
 
 #: src/components/tests/add-question.tsx
 msgctxt "I1ZErY"
@@ -11350,7 +11356,7 @@ msgstr "Começou"
 #: src/components/work/given-students.tsx
 msgctxt "zeRX9M"
 msgid "To check"
-msgstr "Para corrigir"
+msgstr "Para resolver"
 
 #. A student's points in a test, of how many there were.
 #: src/components/tests/test-students.tsx

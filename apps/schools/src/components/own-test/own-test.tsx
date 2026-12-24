@@ -250,7 +250,12 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
         <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
         <p className="text-muted-foreground text-lg">
           {[
-            t("{count, plural, one {# question} other {# questions}}", { count: questions }),
+            t({
+              description: "[assessment-count] How many questions a test has.",
+              id: "testQuestions",
+              message: "{count, plural, one {# question} other {# questions}}",
+              values: { count: questions },
+            }),
             minutes && t("{minutes, number} min", { minutes }),
           ]
             .filter(Boolean)

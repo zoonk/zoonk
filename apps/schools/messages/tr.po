@@ -6037,10 +6037,9 @@ msgctxt "9RRCwo"
 msgid "{count, plural, one {# exercise} other {# exercises}}"
 msgstr ""
 
+#. [practice-count] The questions of a quick check.
 #. [practice-count] Opens the questions a teacher is about to give.
 #: src/components/library/ready-list.tsx
-#: src/components/own-test/own-test.tsx
-#: src/components/tests/use-test-length.ts
 #: src/components/work/give-work.tsx
 msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -7073,6 +7072,13 @@ msgstr ""
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Başla"
+
+#. [assessment-count] How many questions a test has.
+#: src/components/own-test/own-test.tsx
+#: src/components/tests/use-test-length.ts
+msgctxt "testQuestions"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr ""
 
 #: src/components/own-test/test-clock.tsx
 msgctxt "nKFjcP"
