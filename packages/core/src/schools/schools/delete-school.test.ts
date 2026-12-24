@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
-import { DELETED_IN_ORDER, deleteSchool } from "./delete-school";
+import { deleteSchool } from "./delete-school";
+import { DELETED_IN_ORDER } from "./deleted-in-order";
 
 const DAY = new Date("2026-09-01");
 
