@@ -3,8 +3,7 @@ import { StillRightBar } from "@/components/courses/still-right-bar";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
 import { getStillRightLessonPath } from "@/lib/training-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -62,7 +61,7 @@ async function StillRight({ params }: Pick<Props, "params">) {
 
 export default function StillRightPage({ params }: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <StillRight params={params} />
     </Suspense>
   );

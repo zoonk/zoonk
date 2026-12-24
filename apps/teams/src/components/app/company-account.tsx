@@ -13,6 +13,7 @@ import { logout } from "@zoonk/learner-web/lib/logout";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { EyeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { Suspense } from "react";
 import { useCompany } from "./company-context";
 
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
@@ -52,28 +53,44 @@ function TalkToUsItem() {
   );
 }
 
-export function CompanySideAccount() {
+function SideAccount() {
   const me = useMe();
 
-  return me ? (
-    <PlaceSideAccount onLogout={() => void logout()} person={me}>
-      <WhatTheySeeItem />
-      <TalkToUsItem />
-    </PlaceSideAccount>
-  ) : (
-    <PlaceSideAccountSkeleton />
+  return (
+    me && (
+      <PlaceSideAccount onLogout={() => void logout()} person={me}>
+        <WhatTheySeeItem />
+        <TalkToUsItem />
+      </PlaceSideAccount>
+    )
+  );
+}
+
+export function CompanySideAccount() {
+  return (
+    <Suspense fallback={<PlaceSideAccountSkeleton />}>
+      <SideAccount />
+    </Suspense>
+  );
+}
+
+function BarAccount() {
+  const me = useMe();
+
+  return (
+    me && (
+      <PlaceBarAccount onLogout={() => void logout()} person={me}>
+        <WhatTheySeeItem />
+        <TalkToUsItem />
+      </PlaceBarAccount>
+    )
   );
 }
 
 export function CompanyBarAccount() {
-  const me = useMe();
-
-  return me ? (
-    <PlaceBarAccount onLogout={() => void logout()} person={me}>
-      <WhatTheySeeItem />
-      <TalkToUsItem />
-    </PlaceBarAccount>
-  ) : (
-    <PlaceBarAccountSkeleton />
+  return (
+    <Suspense fallback={<PlaceBarAccountSkeleton />}>
+      <BarAccount />
+    </Suspense>
   );
 }

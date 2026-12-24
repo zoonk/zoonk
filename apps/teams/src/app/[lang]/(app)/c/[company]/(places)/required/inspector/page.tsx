@@ -6,7 +6,7 @@ import { getInspectorFile, getInspectorLinks, getRequired } from "@/lib/required
 import { getRequiredTitle } from "@/lib/required-words";
 import { readShown } from "@/lib/shown-proof";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -77,7 +77,7 @@ async function InspectorFrame({ params, searchParams }: Props) {
 
 export default function InspectorPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <InspectorFrame {...props} />
     </Suspense>
   );

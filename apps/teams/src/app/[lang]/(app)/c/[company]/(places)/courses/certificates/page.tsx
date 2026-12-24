@@ -4,7 +4,7 @@ import { getMyPlace } from "@/lib/my-company";
 import { getMyCertificates } from "@/lib/required-reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -61,7 +61,7 @@ async function MyCertificatesFrame({ params }: Props) {
 
 export default function MyCertificatesPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <MyCertificatesFrame {...props} />
     </Suspense>
   );

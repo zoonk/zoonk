@@ -15,7 +15,11 @@ import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import {
+  PendingTitle,
+  PlaceChildPage,
+  PlaceChildPageSkeleton,
+} from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -123,7 +127,7 @@ async function ReadyLawFrame({ params }: Props) {
 
 export default function ReadyLawPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <ReadyLawFrame {...props} />
     </Suspense>
   );

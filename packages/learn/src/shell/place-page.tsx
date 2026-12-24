@@ -1,6 +1,7 @@
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
+import { RowsSkeleton } from "../_components/rows-skeleton";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
@@ -92,4 +93,23 @@ export function PlaceChildPage({
 /** The room of a title that names a record still being read. */
 export function PendingTitle() {
   return <Skeleton as="span" className="block h-7 w-56 max-w-full rounded-md" />;
+}
+
+/** A `PlaceChildPage` still being read, bar and all, so nothing moves when it comes. */
+export function PlaceChildPageSkeleton({ children }: Partial<PageProps>) {
+  return (
+    <>
+      <PageTopBar back={<Skeleton className="h-3.5 w-24 rounded-sm" />} />
+      <Page aria-hidden="true">
+        <PageHeader>
+          <PageHeaderContent>
+            <PageTitle>
+              <PendingTitle />
+            </PageTitle>
+          </PageHeaderContent>
+        </PageHeader>
+        {children ?? <RowsSkeleton />}
+      </Page>
+    </>
+  );
 }

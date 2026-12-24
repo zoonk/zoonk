@@ -6,7 +6,7 @@ import { getRequiredPath } from "@/lib/required-paths";
 import { getRequired, getSentCertificates } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { AwardIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -81,7 +81,7 @@ async function CertificatesFrame({ params }: Props) {
 
 export default function CertificatesPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <CertificatesFrame {...props} />
     </Suspense>
   );

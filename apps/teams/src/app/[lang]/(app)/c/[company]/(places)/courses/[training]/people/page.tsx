@@ -5,7 +5,7 @@ import { WORK_STATES } from "@zoonk/core/teams/results/_utils/work-state";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -97,7 +97,13 @@ async function Names({ params, searchParams }: Props) {
 
 export default function NamesPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton lead />}>
+    <Suspense
+      fallback={
+        <PlaceChildPageSkeleton>
+          <RowsSkeleton lead />
+        </PlaceChildPageSkeleton>
+      }
+    >
       <Names {...props} />
     </Suspense>
   );

@@ -9,19 +9,20 @@ export type CurrentCompany = MyCompanies & {
   ownZoonkUrl: string;
 };
 
-const CompanyContext = createContext<CurrentCompany | null>(null);
+const CompanyContext = createContext<Promise<CurrentCompany | null> | null>(null);
 
 export function CompanyProvider({
   children,
-  value,
+  company,
 }: {
   children: React.ReactNode;
-  value: CurrentCompany;
+  company: Promise<CurrentCompany | null>;
 }) {
-  return <CompanyContext value={value}>{children}</CompanyContext>;
+  return <CompanyContext value={company}>{children}</CompanyContext>;
 }
 
-/** The company on screen and what this person is there. Null while they're being read, so the frame draws their room. */
+/** The company on screen and what this person is there. It waits while they're being read. Null outside a company. */
 export function useCompany(): CurrentCompany | null {
-  return use(CompanyContext);
+  const company = use(CompanyContext);
+  return company && use(company);
 }

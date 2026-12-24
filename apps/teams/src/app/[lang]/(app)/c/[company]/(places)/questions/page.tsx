@@ -4,7 +4,7 @@ import { AnswerQuestions } from "@/components/required/answer-questions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getQuestionsToMe } from "@/lib/required-reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -60,7 +60,7 @@ async function QuestionsFrame({ params }: Props) {
 
 export default function QuestionsPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <QuestionsFrame {...props} />
     </Suspense>
   );

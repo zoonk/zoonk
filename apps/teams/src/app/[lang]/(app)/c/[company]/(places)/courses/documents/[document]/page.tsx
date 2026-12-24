@@ -4,7 +4,7 @@ import { getDocumentPage } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { DOCUMENTS_PATH } from "@/lib/training-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -50,7 +50,13 @@ async function Document(props: Props) {
 
 export default function DocumentRoute(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton lead />}>
+    <Suspense
+      fallback={
+        <PlaceChildPageSkeleton>
+          <RowsSkeleton lead />
+        </PlaceChildPageSkeleton>
+      }
+    >
       <Document {...props} />
     </Suspense>
   );

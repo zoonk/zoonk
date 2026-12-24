@@ -6,9 +6,8 @@ import { getRequiredPath } from "@/lib/required-paths";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
@@ -77,7 +76,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
 
 export default function RequirementPage({ params }: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Requirement params={params} />
     </Suspense>
   );

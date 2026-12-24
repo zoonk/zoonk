@@ -5,7 +5,7 @@ import { getRequiredPath } from "@/lib/required-paths";
 import { getPastList } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -56,7 +56,7 @@ async function PastListFrame({ params }: Props) {
 
 export default function PastListPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <PastListFrame {...props} />
     </Suspense>
   );

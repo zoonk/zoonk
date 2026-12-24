@@ -13,7 +13,6 @@ import { getToday } from "@/lib/my-learning";
 import { hasSettings } from "@/lib/places";
 import { getDayOne } from "@/lib/reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -73,12 +72,14 @@ async function Today({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function TodayPage({ params }: Props) {
+export default async function TodayPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
     <CompanyRootPage
       className="gap-10"
       title={
-        <Suspense fallback={<Skeleton className="h-10 w-40" />}>
+        <Suspense fallback={t("Today")}>
           <Title params={params} />
         </Suspense>
       }

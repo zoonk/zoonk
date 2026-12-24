@@ -1,25 +1,23 @@
+import { CompanyProvider } from "@/components/app/company-context";
+import { CompanyDoor } from "@/components/app/company-door";
 import { CompanyFrame } from "@/components/app/company-frame";
-import { CompanyGate } from "@/components/app/company-gate";
-import { CompanyRootPage } from "@/components/app/company-page";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle } from "@zoonk/learn/shell/place-page";
+import { openCompany } from "@/lib/open-company";
+import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
 import { Suspense } from "react";
 
-/** One frame, so the sidebar and the bars stay mounted while its pages change. */
+/**
+ * One frame, so the sidebar and the bars stay mounted while its pages change. Nothing here waits, so the first paint has
+ * the page's own title and rows, and what's read for the page shows after one wait and not two.
+ */
 export default function PlacesLayout({ children, params }: LayoutProps<"/[lang]/c/[company]">) {
   return (
-    <Suspense
-      fallback={
-        <CompanyFrame>
-          <CompanyRootPage title={<PendingTitle />}>
-            <RowsSkeleton />
-          </CompanyRootPage>
-        </CompanyFrame>
-      }
-    >
-      <CompanyGate isTask={false} params={params}>
+    <CompanyProvider company={openCompany(params)}>
+      <Suspense fallback={null}>
+        <CompanyDoor params={params} />
+      </Suspense>
+      <LearnerClock>
         <CompanyFrame>{children}</CompanyFrame>
-      </CompanyGate>
-    </Suspense>
+      </LearnerClock>
+    </CompanyProvider>
   );
 }
