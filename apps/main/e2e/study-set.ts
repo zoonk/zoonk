@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -118,7 +118,9 @@ async function writeEarlierPlan({
 
   const [session] = await Promise.all([
     studySessionFixture({ goalId, localDate: past, userId }),
-    prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
+    found(
+      prisma.orm.public.Lesson.where({ id: withdrawn.lessonId }).updateAll({ setAsideAt: past }),
+    ),
     ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stage: null })),
     planItemFixture({
       kind: "boss",
@@ -247,27 +249,31 @@ export function findTodayStart(page: Page) {
 
 /** Two blocks' lessons have been studied; the second block's practice is still to do. */
 export async function seedPracticeStop(goalId: string) {
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { plan: { goalId } },
-  });
+  const items = await prisma.orm.public.PlanItem.where((row) =>
+    row.plan.some((plan) => plan.goalId.eq(goalId)),
+  )
+    .orderBy((row) => row.position.asc())
+    .all();
 
   const practice = items.findLast((item) => item.kind === "practice");
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: new Date(), status: "done" },
-    where: { plan: { goalId }, position: { lt: practice?.position ?? 0 } },
-  });
+  await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+      row.position.lt(practice?.position ?? 0),
+    ),
+  ).updateAndCount({ completedAt: new Date(), status: "done" });
 }
 
 /** A full mock exam the learner asked for today. */
 export async function seedDatedMock(goalId: string) {
   const from = utcDay(0).toISOString().slice(0, "YYYY-MM-DD".length);
 
-  await prisma.plan.update({
-    data: { settings: { mocks: { turns: [{ day: null, from, id: randomUUID() }] } } },
-    where: { goalId },
-  });
+  await found(
+    prisma.orm.public.Plan.where({ goalId }).updateAll({
+      settings: { mocks: { turns: [{ day: null, from, id: randomUUID() }] } },
+    }),
+  );
 }
 
 /** Enough lessons studied before the path's own for the first mock to be due. */

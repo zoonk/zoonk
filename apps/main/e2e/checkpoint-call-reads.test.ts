@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
@@ -7,18 +7,18 @@ import { openAs } from "./study-flow";
 
 async function readLearnerState(userId: string) {
   const [sessions, conversations, aiCalls, usage, items] = await Promise.all([
-    prisma.studySession.findMany({
-      include: { blocks: { orderBy: { position: "asc" } } },
-      orderBy: { localDate: "asc" },
-      where: { userId },
-    }),
-    prisma.languageConversation.count({ where: { userId } }),
-    prisma.aiCall.count({ where: { userId } }),
-    prisma.usageRecord.count({ where: { userId } }),
-    prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { plan: { goal: { userId } } },
-    }),
+    prisma.orm.public.StudySession.where({ userId })
+      .orderBy((row) => row.localDate.asc())
+      .include("blocks", (blocks) => blocks.orderBy((row) => row.position.asc()))
+      .all(),
+    countRows(prisma.orm.public.LanguageConversation.where({ userId })),
+    countRows(prisma.orm.public.AiCall.where({ userId })),
+    countRows(prisma.orm.public.UsageRecord.where({ userId })),
+    prisma.orm.public.PlanItem.where((row) =>
+      row.plan.some((plan) => plan.goal.some((goal) => goal.userId.eq(userId))),
+    )
+      .orderBy((row) => row.position.asc())
+      .all(),
   ]);
 
   return { aiCalls, conversations, items, sessions, usage };

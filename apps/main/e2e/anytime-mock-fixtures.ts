@@ -111,8 +111,11 @@ export async function createAnytimeMockLearner({
         })
       : null,
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      ? prisma.orm.public.Subscription.create({
+          plan: "plus",
+          provider: "zoonk",
+          referenceId: user.id,
+          status: "active",
         })
       : null,
   ]);

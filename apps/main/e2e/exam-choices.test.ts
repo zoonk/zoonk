@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -13,7 +13,7 @@ const ENGLISH = "Língua Inglesa";
 const SPANISH = "Língua Espanhola";
 
 async function loadPicks(goalId: string): Promise<unknown> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
   return isJsonObject(plan.settings) ? (plan.settings.examChoices ?? []) : null;
 }
 
@@ -43,25 +43,23 @@ function choiceBlueprintFixture() {
 async function createChoiceGoal(userId: string) {
   const blueprint = await choiceBlueprintFixture();
 
-  await prisma.examBlueprintWords.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      language: "en",
-      wordedAt: new Date(),
-      words: Object.fromEntries([
-        [ENGLISH, "English language"],
-        [FOREIGN, "Foreign language"],
-        [LANGUAGES, "Languages"],
-        [SPANISH, "Spanish language"],
-        ["Cinco alternativas", "Five options"],
-        ["ENEM", "ENEM"],
-        ["Espanhol", "Spanish"],
-        ["Inglês", "English"],
-        ["Lectura", "Reading"],
-        ["Leitura", "Reading comprehension"],
-        ["Reading", "Reading"],
-      ]),
-    },
+  await prisma.orm.public.ExamBlueprintWords.create({
+    examBlueprintId: blueprint.id,
+    language: "en",
+    wordedAt: new Date(),
+    words: Object.fromEntries([
+      [ENGLISH, "English language"],
+      [FOREIGN, "Foreign language"],
+      [LANGUAGES, "Languages"],
+      [SPANISH, "Spanish language"],
+      ["Cinco alternativas", "Five options"],
+      ["ENEM", "ENEM"],
+      ["Espanhol", "Spanish"],
+      ["Inglês", "English"],
+      ["Lectura", "Reading"],
+      ["Leitura", "Reading comprehension"],
+      ["Reading", "Reading"],
+    ]),
   });
 
   const goal = await goalFixture({
@@ -139,12 +137,13 @@ test("a choice on Today leaves one Undo, which can be retried after a failed sav
 }) => {
   await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
     const where = { goalId: user.goalId };
-    const { settings } = await prisma.plan.findUniqueOrThrow({ where });
+    const { settings } = await prisma.orm.public.Plan.where(where).firstOrThrow();
 
-    await prisma.plan.update({
-      data: { settings: { ...(isJsonObject(settings) ? settings : {}), examChoices: [] } },
-      where,
-    });
+    await found(
+      prisma.orm.public.Plan.where(where).updateAll({
+        settings: { ...(isJsonObject(settings) ? settings : {}), examChoices: [] },
+      }),
+    );
 
     await page.setViewportSize({ height: 844, width: 390 });
     const release = await holdScripts(page);

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attachFile } from "@zoonk/e2e/attach-file";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -18,7 +18,7 @@ test("a visitor brings a photo to a company, and a send that fails loses neither
   page,
 }) => {
   const { organization } = await brandSiteFixture({ name: `Halden Bikes ${uniqueTag()}` });
-  const site = { where: { organizationId: organization.id } };
+  const site = prisma.orm.public.BrandSite.where({ organizationId: organization.id });
   const words = "stop my chain slipping on hills";
   const box = page.getByRole("textbox", { name: "I want to" });
   const material = page.getByRole("list", { name: "Your material" });
@@ -31,21 +31,21 @@ test("a visitor brings a photo to a company, and a send that fails loses neither
 
   await expect(material).toContainText("chain");
 
-  await prisma.brandSite.update({ ...site, data: { removedAt: new Date() } });
+  await found(site.updateAll({ removedAt: new Date() }));
   await send.click();
 
   await expect(page.locator("[data-slot=company-box] [role=alert]")).toBeVisible();
   await expect(box).toHaveValue(words);
   await expect(material).toContainText("chain");
 
-  await prisma.brandSite.update({ ...site, data: { removedAt: null } });
+  await found(site.updateAll({ removedAt: null }));
   await send.click();
 
   await expect(page).toHaveURL(/\/ask\/[0-9a-f-]{36}$/u);
 
-  const request = await prisma.onboardingDraft.findFirstOrThrow({
-    where: { organizationId: organization.id },
-  });
+  const request = await prisma.orm.public.OnboardingDraft.where({
+    organizationId: organization.id,
+  }).firstOrThrow();
 
   expect(request).toMatchObject({ prompt: words, sourceIds: [expect.any(String)] });
 });

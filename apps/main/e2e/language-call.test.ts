@@ -1,7 +1,7 @@
 import { type Page } from "@playwright/test";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -34,20 +34,18 @@ function createCall({
   minutes?: number;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
-      chapterId,
-      goalId,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    },
+  return prisma.orm.public.LanguageConversation.create({
+    chapterId,
+    goalId,
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    liveModel: "google/gemini-live-1",
+    minutes,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId,
   });
 }
 
@@ -60,37 +58,35 @@ function createFinishedCall({
   goalId: string;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
-      chapterId,
-      endedAt: new Date(),
-      feedback: {
-        communication: "You kept the call going.",
-        corrections: [
-          {
-            occurrences: [{ better: "Can I see it on Saturday?", said: "I want see Saturday." }],
-            why: "Pergunte com “Can I”.",
-          },
-        ],
-        kind: "call",
-        pronunciation: [],
-        strength: "Is it still available?",
-      },
-      goalId,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      spoke: true,
-      spokenSeconds: 70,
-      startedAt: new Date(),
-      status: "completed",
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
+  return prisma.orm.public.LanguageConversation.create({
+    chapterId,
+    endedAt: new Date(),
+    feedback: {
+      communication: "You kept the call going.",
+      corrections: [
+        {
+          occurrences: [{ better: "Can I see it on Saturday?", said: "I want see Saturday." }],
+          why: "Pergunte com “Can I”.",
+        },
+      ],
+      kind: "call",
+      pronunciation: [],
+      strength: "Is it still available?",
     },
+    goalId,
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    liveModel: "google/gemini-live-1",
+    minutes: 2,
+    scenario: RENTING_SCENARIO,
+    spoke: true,
+    spokenSeconds: 70,
+    startedAt: new Date(),
+    status: "completed",
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId,
   });
 }
 
@@ -142,7 +138,8 @@ function levelTestBankContent() {
 async function ensureLevelTestBank() {
   const content = levelTestBankContent();
 
-  await prisma.languageLevelTest.upsert({
+  await prisma.orm.public.LanguageLevelTest.upsert({
+    conflictOn: ["language", "targetLanguage"],
     create: {
       content,
       language: "pt",
@@ -152,11 +149,10 @@ async function ensureLevelTestBank() {
       targetLanguage: "en",
     },
     update: { content },
-    where: { languagePair: { language: "pt", targetLanguage: "en" } },
   });
 
-  await prisma.mediaAsset.createMany({
-    data: content.questions
+  await prisma.orm.public.MediaAsset.createAndCount(
+    content.questions
       .filter(({ skill }) => skill === "listening")
       .map(({ passage }) => ({
         kind: "audio" as const,
@@ -167,8 +163,8 @@ async function ensureLevelTestBank() {
         runId: "test",
         url: CLIP_URL,
       })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 }
 
 const CLIP_SAMPLE_RATE = 8000;
@@ -229,7 +225,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
+      prisma.orm.public.LanguageConversation.where({ id: call.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     // The result is screens the learner presses through, with the way on only on the last one.
@@ -271,7 +267,7 @@ test.describe("Language calls", () => {
     ).toBeFocused();
 
     await expect(
-      prisma.liveCallConnection.count({ where: { conversationId: call.id } }),
+      countRows(prisma.orm.public.LiveCallConnection.where({ conversationId: call.id })),
     ).resolves.toBe(0);
 
     await page.getByRole("button", { name: "Type instead" }).click();
@@ -325,7 +321,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
+      prisma.orm.public.LanguageConversation.where({ id: call.id }).firstOrThrow(),
     ).resolves.toMatchObject({ endedAt: null, status: "ready" });
 
     await page.context().close();
@@ -364,10 +360,9 @@ test.describe("Language calls", () => {
     await expect(drawer.getByText(answer)).toBeVisible();
 
     await expect(
-      prisma.lessonQuestionThread.findFirstOrThrow({
-        select: { languageConversationId: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LessonQuestionThread.where({ userId: user.id })
+        .select("languageConversationId")
+        .firstOrThrow(),
     ).resolves.toEqual({ languageConversationId: call.id });
 
     await page.reload();
@@ -404,13 +399,12 @@ test.describe("Language practice in the plan", () => {
       ensureLevelTestBank(),
     ]);
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: { answered: [...ANSWERED, "placement"], level: "A2" },
         planRevealedAt: new Date(),
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     await page.goto("/level-test");
     await page.getByRole("button", { exact: true, name: "Start" }).click();
@@ -571,7 +565,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
         return saved.details;
       })
       .toMatchObject({
@@ -587,7 +581,7 @@ test.describe("Language practice in the plan", () => {
       });
 
     // A test that didn't finish both skills shows what it found and moves no level the plan uses.
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.details).not.toHaveProperty("skillLevels.listening");
     expect(saved.details).not.toHaveProperty("skillLevels.speaking");

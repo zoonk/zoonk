@@ -1,6 +1,6 @@
 import { setTimeout } from "node:timers/promises";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString, isJsonObject } from "@zoonk/utils/json";
@@ -12,28 +12,25 @@ import { openAs } from "./study-flow";
 type Learner = Awaited<ReturnType<typeof createLanguageLearner>>;
 
 function createCall(learner: Learner) {
-  return prisma.languageConversation.create({
-    data: {
-      chapterId: learner.renting.id,
-      goalId: learner.goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: learner.user.id,
-    },
+  return prisma.orm.public.LanguageConversation.create({
+    chapterId: learner.renting.id,
+    goalId: learner.goal.id,
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    liveModel: "google/gemini-live-1",
+    minutes: 1,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId: learner.user.id,
   });
 }
 
 function connectionFor(conversationId: string) {
-  return prisma.liveCallConnection.findFirstOrThrow({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { conversationId },
-  });
+  return prisma.orm.public.LiveCallConnection.where({ conversationId })
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .firstOrThrow();
 }
 
 /** What the provider says from now on when our server checks how this call stands. */
@@ -131,7 +128,7 @@ function observeCall({ conversationId, page }: { conversationId: string; page: P
 async function expectSaved(conversationId: string) {
   // E2E blocks the review model, so it's retried a few times before the call saves without feedback.
   await expect
-    .poll(() => prisma.languageConversation.findUnique({ where: { id: conversationId } }), {
+    .poll(() => prisma.orm.public.LanguageConversation.where({ id: conversationId }).first(), {
       timeout: 20_000,
     })
     .toMatchObject({ status: "completed" });
@@ -282,8 +279,8 @@ test.describe("Live call states", () => {
 
     const where = { userId: learner.user.id };
 
-    expect(await prisma.languageConversation.count({ where })).toBe(0);
-    expect(await prisma.liveCallConnection.count({ where })).toBe(0);
+    expect(await countRows(prisma.orm.public.LanguageConversation.where(where))).toBe(0);
+    expect(await countRows(prisma.orm.public.LiveCallConnection.where(where))).toBe(0);
 
     await page.context().close();
   });
@@ -306,7 +303,7 @@ test.describe("Live call states", () => {
     await expect(newTab.getByText("You’re in another call")).toBeVisible();
 
     await expect(
-      prisma.liveCallConnection.findMany({ where: { userId: learner.user.id } }),
+      prisma.orm.public.LiveCallConnection.where({ userId: learner.user.id }).all(),
     ).resolves.toMatchObject([{ id, state: "live" }]);
 
     await answerChecks({ page, sessionId: providerSessionId, standing: "ended" });
@@ -456,7 +453,7 @@ test.describe("Live call states", () => {
     expect(requests.offers).toBe(2);
 
     await expect(
-      prisma.liveCallConnection.count({ where: { conversationId: call.id } }),
+      countRows(prisma.orm.public.LiveCallConnection.where({ conversationId: call.id })),
     ).resolves.toBe(3);
 
     expect(requests.complete).toStrictEqual([{ connectionId: latest.id, turns: TYPED_EXCHANGE }]);

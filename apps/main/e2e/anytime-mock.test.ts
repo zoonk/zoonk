@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
@@ -47,66 +47,59 @@ async function addMockEssayGrade({
   text: string;
   userId: string;
 }) {
-  const essay = await prisma.item.findFirstOrThrow({
-    where: { examBlueprintId: blueprintId, format: "essay" },
-  });
+  const essay = await prisma.orm.public.Item.where({
+    examBlueprintId: blueprintId,
+    format: "essay",
+  }).firstOrThrow();
 
-  const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+  const sitting = await prisma.orm.public.MockExam.where({ id: mockId }).firstOrThrow();
   const conditions = sitting.conditions as { writingAdmissionId?: string };
 
-  await prisma.attempt.create({
-    data: {
-      answer: {
-        conditions: {
-          admissionId: conditions.writingAdmissionId ?? "",
-          estimatedLines: 4,
-          origin: "mock",
-          timed: true,
-          version: "firstDraft",
-        },
-        examBlueprintId: essay.examBlueprintId,
-        grade: {
-          criteria: [
-            {
-              comment: "Clear thesis.",
-              id: "thesis",
-              level: "strong",
-              name: "Thesis",
-              quote: null,
-            },
-          ],
-          errors: [],
-          ignoredFrom: null,
-          kind: "levels",
-          nextStep: {
-            criterionId: "thesis",
-            example: null,
-            quote: null,
-            text: "Back the thesis with the law.",
-          },
-          progress: null,
-        },
-        itemId: essay.id,
-        mockPrompt: {
-          area: "Mathematics",
-          context: WRITTEN_ESSAY.context,
-          question: WRITTEN_ESSAY.question,
-        },
-        text,
-        writing: writtenAnswerSchema.shape.writing.parse(
-          isJsonObject(essay.content) ? essay.content.writing : undefined,
-        ),
+  await prisma.orm.public.Attempt.create({
+    answer: {
+      conditions: {
+        admissionId: conditions.writingAdmissionId ?? "",
+        estimatedLines: 4,
+        origin: "mock",
+        timed: true,
+        version: "firstDraft",
       },
-      durationMs: 60_000,
-      fromLesson: false,
-      hour: 12,
-      isCorrect: true,
+      examBlueprintId: essay.examBlueprintId,
+      grade: {
+        criteria: [
+          { comment: "Clear thesis.", id: "thesis", level: "strong", name: "Thesis", quote: null },
+        ],
+        errors: [],
+        ignoredFrom: null,
+        kind: "levels",
+        nextStep: {
+          criterionId: "thesis",
+          example: null,
+          quote: null,
+          text: "Back the thesis with the law.",
+        },
+        progress: null,
+      },
       itemId: essay.id,
-      localDate: new Date(new Date().toISOString().slice(0, 10)),
-      mockExamId: mockId,
-      userId,
-      weekday: 1,
+      mockPrompt: {
+        area: "Mathematics",
+        context: WRITTEN_ESSAY.context,
+        question: WRITTEN_ESSAY.question,
+      },
+      text,
+      writing: writtenAnswerSchema.shape.writing.parse(
+        isJsonObject(essay.content) ? essay.content.writing : undefined,
+      ),
     },
+    durationMs: 60_000,
+    fromLesson: false,
+    hour: 12,
+    isCorrect: true,
+    itemId: essay.id,
+    localDate: new Date(new Date().toISOString().slice(0, 10)),
+    mockExamId: mockId,
+    userId,
+    weekday: 1,
   });
 
   return essay;
@@ -190,9 +183,9 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect
       .poll(() =>
-        prisma.mockExamAnswer.findFirst({
-          where: { answer: { equals: { text: essayText } }, mockExamId: mockId },
-        }),
+        prisma.orm.public.MockExamAnswer.where((row, tools) =>
+          and(jsonAt(tools, row.answer).eq({ text: essayText }), row.mockExamId.eq(mockId)),
+        ).first(),
       )
       .toMatchObject({ flagged: true });
 
@@ -211,7 +204,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
 
-    await prisma.item.delete({ where: { id: essay.id } });
+    await found(prisma.orm.public.Item.where({ id: essay.id }).deleteAll());
     await page.reload();
 
     await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
@@ -269,7 +262,7 @@ test.describe("Mocks whenever the learner wants", () => {
       const mockId = new URL(reportUrl).pathname.split("/").at(-1) ?? "";
 
       const status = async () => {
-        const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+        const sitting = await prisma.orm.public.MockExam.where({ id: mockId }).firstOrThrow();
         return sitting.status;
       };
 
@@ -277,14 +270,17 @@ test.describe("Mocks whenever the learner wants", () => {
       const hold = async () => {
         await expect.poll(status).toBe("finished");
 
-        await prisma.mockExam.update({ data: { status: "handedIn" }, where: { id: mockId } });
+        await found(
+          prisma.orm.public.MockExam.where({ id: mockId }).updateAll({ status: "handedIn" }),
+        );
+
         await page.goto(reportUrl);
 
         await expect(page.getByRole("img", { name: /^Step 1 of \d+$/u })).toBeVisible();
       };
 
       const settle = () =>
-        prisma.mockExam.update({ data: { status: "finished" }, where: { id: mockId } });
+        found(prisma.orm.public.MockExam.where({ id: mockId }).updateAll({ status: "finished" }));
 
       // Skip past a grade still on its way, or Continue while this tab grades it.
       const wayOnPending = page.getByRole("button", { name: /^(?:Continue|Skip)$/u });
@@ -384,10 +380,13 @@ test.describe("Mocks whenever the learner wants", () => {
       await page.reload();
 
       await expect(start).toBeEnabled();
-      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(
+        0,
+      );
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({ requestedMock: null });
 
       await start.click();
@@ -443,7 +442,10 @@ test.describe("Mocks whenever the learner wants", () => {
       events.push({ at: Date.now(), status: "completed", step: "mockPaperReady" });
 
       await expect(start).toBeEnabled();
-      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(
+        0,
+      );
 
       await start.click();
 

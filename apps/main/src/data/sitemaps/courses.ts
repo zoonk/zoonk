@@ -17,16 +17,11 @@ async function listSitemapCoursePage(page: number): Promise<SitemapCourse[]> {
 
   const where = await getSitemapCourseWhere();
 
-  const courses = await prisma.course.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      language: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      updatedAt: true,
-    },
-    where,
-  });
+  const courses = await prisma.orm.public.Course.where(where)
+    .orderBy((course) => course.id.asc())
+    .select("language", "slug", "updatedAt")
+    .include("organization", (organization) => organization.select("slug"))
+    .all();
 
   warnIfSitemapPageIsFull({ page, resource: "courses", rows: courses.length });
 

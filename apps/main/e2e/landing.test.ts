@@ -28,7 +28,7 @@ test.describe("Home page", () => {
     const id = DRAFT_URL.exec(page.url())?.groups?.id ?? "";
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
+      prisma.orm.public.OnboardingDraft.where({ id }).select("prompt").firstOrThrow(),
     ).resolves.toStrictEqual({ prompt: goal });
   });
 

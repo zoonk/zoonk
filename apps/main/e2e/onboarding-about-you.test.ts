@@ -59,8 +59,8 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await expect(planReveal(page)).toBeVisible();
 
   const [answers, facts] = await Promise.all([
-    prisma.profileAnswer.findMany({ where: { userId: noProgressUser.id } }),
-    prisma.memoryFact.findMany({ where: { status: "active", userId: noProgressUser.id } }),
+    prisma.orm.public.ProfileAnswer.where({ userId: noProgressUser.id }).all(),
+    prisma.orm.public.MemoryFact.where({ status: "active", userId: noProgressUser.id }).all(),
   ]);
 
   expect(answers.map(({ outcome, question }) => ({ outcome, question }))).toStrictEqual([
@@ -156,9 +156,10 @@ test("the tools question comes last with the learner's own list, takes any numbe
 
   await expect
     .poll(async () => {
-      const facts = await prisma.memoryFact.findMany({
-        where: { status: "active", userId: noProgressUser.id },
-      });
+      const facts = await prisma.orm.public.MemoryFact.where({
+        status: "active",
+        userId: noProgressUser.id,
+      }).all();
 
       return facts.map((fact) => fact.statement);
     })
@@ -207,10 +208,11 @@ test("picked conditions are saved with Something else's words, and the next scre
   // The next screen shows while the answer saves.
   await expect
     .poll(async () => {
-      const conditions = await prisma.learnerCondition.findMany({
-        orderBy: { condition: "asc" },
-        where: { userId: noProgressUser.id },
-      });
+      const conditions = await prisma.orm.public.LearnerCondition.where({
+        userId: noProgressUser.id,
+      })
+        .orderBy((row) => row.condition.asc())
+        .all();
 
       return conditions.map(({ condition, note: text }) => ({ condition, text }));
     })

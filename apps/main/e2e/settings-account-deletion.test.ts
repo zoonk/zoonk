@@ -17,7 +17,7 @@ test.describe("Account data", () => {
     await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 
     await expect
-      .poll(() => prisma.user.findUnique({ where: { id: noProgressUser.id } }))
+      .poll(() => prisma.orm.public.User.where({ id: noProgressUser.id }).first())
       .toBeNull();
   });
 });

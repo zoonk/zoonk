@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import {
   goalFixture,
   planFixture,
@@ -112,10 +112,14 @@ export const ORDER_STEPS = [
 
 /** A test asks questions a guess rarely gets right, two a topic: each topic gets three to order. */
 export async function addOrderQuestions(goalId: string) {
-  const items = await prisma.planItem.findMany({
-    select: { skillId: true },
-    where: { plan: { goalId }, skillId: { not: null } },
-  });
+  const items = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+      row.skillId.isNotNull(),
+    ),
+  )
+    .select("skillId")
+    .all();
 
   await Promise.all(
     [...new Set(items.flatMap((item) => item.skillId ?? []))].flatMap((skillId) =>
@@ -157,7 +161,7 @@ export async function createMappedGoal(userId: string, { exam = false } = {}) {
 
 /** Replaces the empty plan a goal the app started has, as its build would. */
 export async function mapGoalSkills({ goalId }: { goalId: string }) {
-  await prisma.plan.deleteMany({ where: { goalId } });
+  await prisma.orm.public.Plan.where({ goalId }).deleteAndCount();
 
   const suffix = randomUUID();
 

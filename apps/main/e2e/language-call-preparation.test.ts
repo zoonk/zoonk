@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
@@ -19,14 +19,12 @@ async function createB1Learner() {
   const learner = await createLanguageLearner({ withSubscription: true });
   const { user } = learner;
 
-  await prisma.languageSkillLevel.create({
-    data: {
-      language: "en",
-      score: B1_SCORE,
-      skill: "speaking",
-      startScore: B1_SCORE,
-      userId: user.id,
-    },
+  await prisma.orm.public.LanguageSkillLevel.create({
+    language: "en",
+    score: B1_SCORE,
+    skill: "speaking",
+    startScore: B1_SCORE,
+    userId: user.id,
   });
 
   return learner;
@@ -56,15 +54,13 @@ async function createUnwrittenCheckpoint() {
 }
 
 async function writeB1Call(chapterId: string) {
-  await prisma.conversationScenario.create({
-    data: {
-      chapterId,
-      content: RENTING_SCENARIO,
-      level: "B1",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-    },
+  await prisma.orm.public.ConversationScenario.create({
+    chapterId,
+    content: RENTING_SCENARIO,
+    level: "B1",
+    model: "test",
+    promptVersion: "test",
+    runId: "test",
   });
 }
 
@@ -140,14 +136,17 @@ test.describe("Language calls written ahead", () => {
     await expect(page.getByText("Getting your call ready")).toBeVisible();
     await expect(page).not.toHaveURL(/Renting/u);
 
-    const saved = await prisma.learnerCallScenario.findFirstOrThrow({
-      where: { situation: "Renting", userId: user.id },
-    });
+    const saved = await prisma.orm.public.LearnerCallScenario.where({
+      situation: "Renting",
+      userId: user.id,
+    }).firstOrThrow();
 
-    await prisma.learnerCallScenario.update({
-      data: { content: RENTING_SCENARIO, generatedAt: new Date() },
-      where: { id: saved.id },
-    });
+    await found(
+      prisma.orm.public.LearnerCallScenario.where({ id: saved.id }).updateAll({
+        content: RENTING_SCENARIO,
+        generatedAt: new Date(),
+      }),
+    );
 
     run.written.resolve(null);
 
@@ -155,9 +154,9 @@ test.describe("Language calls written ahead", () => {
     await expect(page).toHaveURL(new RegExp(saved.scenarioId, "u"));
     await expect(page).not.toHaveURL(/Renting/u);
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.LanguageConversation.where({ userId: user.id })),
+    ).resolves.toBe(0);
 
     await page.getByRole("button", { name: "Call Linda" }).click();
 
@@ -169,7 +168,7 @@ test.describe("Language calls written ahead", () => {
 
     // The first tap's own connection: reading the page again under the call would have ended it.
     await expect(
-      prisma.liveCallConnection.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.LiveCallConnection.where({ userId: user.id }).all(),
     ).resolves.toMatchObject([{ state: "live" }]);
 
     await page.context().close();
@@ -188,7 +187,7 @@ test.describe("Language calls written ahead", () => {
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ startedAt: null, status: "active" });
 
     run.failing = false;
@@ -201,12 +200,12 @@ test.describe("Language calls written ahead", () => {
 
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.LanguageConversation.where({ userId: user.id })),
+    ).resolves.toBe(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
 
     await page.context().close();

@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { SITEMAP_PAGES, type SitemapResource } from "./sitemap-page-ids";
 
@@ -35,10 +35,13 @@ export async function getSitemapPageRowIds({
   page: number;
   resource: keyof typeof SITEMAP_TABLES;
 }): Promise<string[]> {
-  const rows = await prisma.$queryRaw<{ id: string }[]>(sql`
+  const rows = await queryRows(
+    sql`
     SELECT id FROM ${SITEMAP_TABLES[resource]}
     WHERE visibility = 'public' AND ('x' || right(id::text, 8))::bit(32)::bigint % ${SITEMAP_PAGES[resource]} = ${page}
-  `);
+  `,
+    { id: "pg/text@1" },
+  );
 
   return rows.map(({ id }) => id);
 }

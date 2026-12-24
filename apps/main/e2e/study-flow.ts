@@ -1,5 +1,5 @@
 import { type Browser, type Locator, type Page, expect } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { type E2EUser } from "@zoonk/e2e/fixtures/users";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -13,7 +13,9 @@ export async function writeStudyLesson(lessonId: string) {
     position: 0,
   });
 
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+  await found(
+    prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({ contentStatus: "completed" }),
+  );
 }
 
 type StoredMission = {
@@ -26,10 +28,11 @@ type StoredMission = {
 };
 
 export async function saveMissions(sessionId: string, picks: StoredMission[]) {
-  await prisma.studySession.update({
-    data: { missions: { picks, version: 1 } },
-    where: { id: sessionId },
-  });
+  await found(
+    prisma.orm.public.StudySession.where({ id: sessionId }).updateAll({
+      missions: { picks, version: 1 },
+    }),
+  );
 }
 
 export async function openAs(browser: Browser, user: E2EUser): Promise<Page> {

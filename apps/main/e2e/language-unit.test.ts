@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { answerLiveCalls } from "./live-peer";
@@ -11,7 +11,10 @@ test.describe("Language unit page", () => {
   }) => {
     await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
       await answerLiveCalls(page, "answers");
-      const calls = () => prisma.languageConversation.count({ where: { userId: user.id } });
+
+      const calls = () =>
+        countRows(prisma.orm.public.LanguageConversation.where({ userId: user.id }));
+
       const before = await calls();
 
       await page.goto("/plan");
@@ -39,9 +42,10 @@ test.describe("Language unit page", () => {
 
       await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
-      const conversation = await prisma.languageConversation.findFirstOrThrow({
-        where: { kind: "practice", userId: user.id },
-      });
+      const conversation = await prisma.orm.public.LanguageConversation.where({
+        kind: "practice",
+        userId: user.id,
+      }).firstOrThrow();
 
       expect(conversation).toMatchObject({ minutes: 2, status: "completed" });
     });

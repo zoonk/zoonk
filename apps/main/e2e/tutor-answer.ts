@@ -2,7 +2,7 @@ import { type Page, type Route } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { pathOperationSchema } from "@zoonk/core/plans/path-plan-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { z } from "zod";
 
@@ -46,18 +46,17 @@ export async function stubBuddy({ answers, page }: { answers: BuddyAnswer[]; pag
 
   await page.route("**/v1/questions/*/answers", async (route) => {
     const answering = /\/questions\/(?<id>[^/]+)\/answers/u.exec(route.request().url());
-    const questionId = answering?.groups?.id;
+    const questionId = answering?.groups?.id ?? "";
     const next = queue.shift() ?? { answer: "Okay." };
 
-    const saved = await prisma.lessonQuestion.update({
-      data: {
+    const saved = await found(
+      prisma.orm.public.LessonQuestion.where({ id: questionId }).updateAll({
         answer: next.answer,
         planChangeId: next.planChange?.id,
         status: "completed",
-        toolOffer: next.toolOffer,
-      },
-      where: { id: questionId },
-    });
+        toolOffer: next.toolOffer && toJson(next.toolOffer),
+      }),
+    );
 
     asked.push({ question: saved.question });
 

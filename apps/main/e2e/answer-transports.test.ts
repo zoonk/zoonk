@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 
 const ATTACKER_ORIGIN = "https://attacker.example";
@@ -28,6 +28,9 @@ test.describe("Answer transports", () => {
     );
 
     expect(statuses).toStrictEqual(paths.flatMap(() => [403, 403]));
-    await expect(prisma.attempt.count({ where: { userId: noProgressUser.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ userId: noProgressUser.id })),
+    ).resolves.toBe(0);
   });
 });

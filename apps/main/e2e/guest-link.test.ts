@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -113,12 +113,20 @@ test.describe("A visitor from a public lesson page", () => {
 
     await expect(page.getByText("Brain Power")).toBeVisible();
 
-    const guest = await prisma.attempt.findFirstOrThrow({
-      select: { user: { select: { id: true, isAnonymous: true } } },
-      where: { step: { lesson: { homeChapter: { homeCourseId: course.id } } } },
-    });
+    const attempt = await prisma.orm.public.Attempt.where((row) =>
+      row.step.some((step) =>
+        step.lesson.some((lesson) =>
+          lesson.homeChapter.some((homeChapter) => homeChapter.homeCourseId.eq(course.id)),
+        ),
+      ),
+    )
+      .select("id")
+      .include("user", (user) => user.select("id", "isAnonymous"))
+      .firstOrThrow();
 
-    expect(guest.user.isAnonymous).toBe(true);
+    const guest = related(attempt.user);
+
+    expect(guest.isAnonymous).toBe(true);
 
     const build = page.getByRole("button", { name: "Build my plan" });
 
@@ -134,10 +142,12 @@ test.describe("A visitor from a public lesson page", () => {
 
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+    ).resolves.toMatchObject({
       details: { courseStart: { chapterId: null }, level: "basic" },
       primaryCourseId: course.id,
-      userId: guest.user.id,
+      userId: guest.id,
     });
   });
 });

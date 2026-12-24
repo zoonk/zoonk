@@ -21,16 +21,14 @@ async function createWebSubscriber() {
   const user = await createE2EUser(getBaseURL());
   const now = Math.floor(Date.now() / 1000) * 1000;
 
-  await prisma.subscription.create({
-    data: {
-      periodEnd: new Date(now + 86_400_000),
-      periodStart: new Date(now - 30 * 86_400_000),
-      plan: "plus",
-      provider: "stripe",
-      referenceId: user.id,
-      status: "active",
-      ...getStripeSubscriptionFields(),
-    },
+  await prisma.orm.public.Subscription.create({
+    periodEnd: new Date(now + 86_400_000),
+    periodStart: new Date(now - 30 * 86_400_000),
+    plan: "plus",
+    provider: "stripe",
+    referenceId: user.id,
+    status: "active",
+    ...getStripeSubscriptionFields(),
   });
 
   return user;
@@ -116,7 +114,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
 
     await expect
       .poll(async () =>
-        prisma.subscription.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
+        prisma.orm.public.Subscription.where({ provider: "stripe", referenceId: user.id }).first(),
       )
       .toMatchObject({ cancelAtPeriodEnd: true, status: "active" });
 
@@ -127,7 +125,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
 
     await expect
       .poll(async () =>
-        prisma.subscription.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
+        prisma.orm.public.Subscription.where({ provider: "stripe", referenceId: user.id }).first(),
       )
       .toMatchObject({ cancelAt: null, cancelAtPeriodEnd: false, status: "active" });
 
@@ -143,15 +141,13 @@ async function openBackFromCheckout(browser: Browser) {
   const page = await context.newPage();
 
   const confirm = () =>
-    prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        ...getStripeSubscriptionFields(),
-      },
+    prisma.orm.public.Subscription.create({
+      id: randomUUID(),
+      plan: "plus",
+      provider: "stripe",
+      referenceId: user.id,
+      status: "active",
+      ...getStripeSubscriptionFields(),
     });
 
   return { confirm, context, page };

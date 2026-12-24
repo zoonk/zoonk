@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, jsonAt, prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -28,7 +28,9 @@ test.describe("Today", () => {
     const first = await before.newPage();
     await first.goto("/today");
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     await findTodayStart(first).click();
     await playStudyLesson(first);
@@ -47,16 +49,22 @@ test.describe("Today", () => {
 
     await first.context().close();
 
-    await prisma.$transaction([
-      prisma.attempt.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
-      prisma.dailyProgress.updateMany({ data: { date: past }, where: { userId: user.id } }),
-      prisma.learningEvent.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
-      prisma.studySessionBlock.updateMany({
-        data: { finishedOn: past },
-        where: { session: { goalId: goal.id } },
-      }),
-      prisma.studySession.updateMany({ data: { localDate: past }, where: { goalId: goal.id } }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await tx.orm.public.Attempt.where({ userId: user.id }).updateAndCount({ localDate: past });
+      await tx.orm.public.DailyProgress.where({ userId: user.id }).updateAndCount({ date: past });
+
+      await tx.orm.public.LearningEvent.where({ userId: user.id }).updateAndCount({
+        localDate: past,
+      });
+
+      await tx.orm.public.StudySessionBlock.where((row) =>
+        row.session.some((session) => session.goalId.eq(goal.id)),
+      ).updateAndCount({ finishedOn: past });
+
+      await tx.orm.public.StudySession.where({ goalId: goal.id }).updateAndCount({
+        localDate: past,
+      });
+    });
 
     const context = await browser.newContext({
       storageState: user.storageState,
@@ -84,11 +92,14 @@ test.describe("Today", () => {
     await page.getByRole("button", { name: /^(?:This week|\d+ days? this week)$/u }).click();
 
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      timezone: storedZone,
-    });
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(1);
+
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ timezone: storedZone });
 
     await context.close();
   });
@@ -108,7 +119,7 @@ test.describe("Today", () => {
       return page.getByText(`${day}: today`, { exact: true });
     };
 
-    const savedGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const savedGoal = () => prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     await device.send("Emulation.setTimezoneOverride", { timezoneId: home });
     await page.goto("/today");
@@ -213,10 +224,9 @@ test.describe("Today", () => {
     });
 
     const readPlan = () =>
-      prisma.plan.findUniqueOrThrow({
-        include: { items: { orderBy: { position: "asc" } } },
-        where: { id: plan.id },
-      });
+      prisma.orm.public.Plan.where({ id: plan.id })
+        .include("items", (items) => items.orderBy((row) => row.position.asc()))
+        .firstOrThrow();
 
     const before = await readPlan();
     const withdrawn = CHAPTERS[0].lessons[1];
@@ -272,9 +282,12 @@ test.describe("Today", () => {
 
     await expect
       .poll(() =>
-        prisma.studySessionBlock.findFirst({
-          where: { lessonId: lesson.id, session: { goalId: goal.id } },
-        }),
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          and(
+            row.lessonId.eq(lesson.id),
+            row.session.some((session) => session.goalId.eq(goal.id)),
+          ),
+        ).first(),
       )
       .toMatchObject({ status: "completed" });
   });
@@ -289,8 +302,11 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
 
   await Promise.all([
     seedMockStop(goal.id),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -311,12 +327,12 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
 
   await expect(
-    prisma.studySessionBlock.findFirstOrThrow({
-      where: {
-        payload: { equals: "mock", path: ["longTask", "kind"] },
-        session: { goalId: goal.id },
-      },
-    }),
+    prisma.orm.public.StudySessionBlock.where((row, tools) =>
+      and(
+        jsonAt(tools, row.payload, ["longTask", "kind"]).eq("mock"),
+        row.session.some((session) => session.goalId.eq(goal.id)),
+      ),
+    ).firstOrThrow(),
   ).resolves.toMatchObject({ startedAt: null, status: "skipped" });
 });
 
@@ -331,8 +347,11 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
 
   await Promise.all([
     seedDatedMock(goal.id),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -363,7 +382,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
   const tomorrow = new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length);
 
   await expect(
-    prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+    prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
   ).resolves.toMatchObject({ settings: { mocks: { turns: [{ from: tomorrow }] } } });
 });
 
@@ -399,8 +418,11 @@ test("Today opens the written day for a decision and moving it leaves the clock 
 
   await Promise.all([
     seedMockStop(goal.id),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -423,11 +445,11 @@ test("Today opens the written day for a decision and moving it leaves the clock 
     await page.goto("/today");
 
     await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
-    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      requestedMock: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ requestedMock: null });
   } finally {
     await page.context().close();
   }

@@ -162,8 +162,8 @@ const question = testQuestion;
 
 async function loadSaved({ goalId, userId }: { goalId: string; userId: string }) {
   const [attempts, goal] = await Promise.all([
-    prisma.attempt.findMany({ select: { itemId: true }, where: { userId } }),
-    prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: goalId } }),
+    prisma.orm.public.Attempt.where({ userId }).select("itemId").all(),
+    prisma.orm.public.Goal.where({ id: goalId }).select("details").firstOrThrow(),
   ]);
 
   return { attempts, details: goal.details };

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { isSitemapPage } from "./sitemap-page-ids";
 import { warnIfSitemapPageIsFull } from "./sitemap-pages";
@@ -11,11 +11,12 @@ async function listSitemapMindMapPage(page: number): Promise<SitemapMindMap[]> {
   "use cache";
   cacheLife("days");
 
-  const maps = await prisma.mindMap.findMany({
-    orderBy: { id: "asc" },
-    select: { language: true, slug: true, updatedAt: true },
-    where: { listedAt: { not: null }, slug: { not: null }, visibility: "public" },
-  });
+  const maps = await prisma.orm.public.MindMap.where((row) =>
+    and(row.listedAt.isNotNull(), row.slug.isNotNull(), row.visibility.eq("public")),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("language", "slug", "updatedAt")
+    .all();
 
   warnIfSitemapPageIsFull({ page, resource: "mind-maps", rows: maps.length });
 

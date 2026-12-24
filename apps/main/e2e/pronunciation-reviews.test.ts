@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, jsonAt, or, prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
@@ -22,13 +22,11 @@ async function seedDueWords(userId: string) {
     throw new Error("Words weren't created");
   }
 
-  await prisma.wordPronunciation.create({
-    data: {
-      pronunciation: "RÉNT",
-      tip: "Em inglês, o r do começo não soa como h.",
-      userLanguage: "pt",
-      wordId: rent.id,
-    },
+  await prisma.orm.public.WordPronunciation.create({
+    pronunciation: "RÉNT",
+    tip: "Em inglês, o r do começo não soa como h.",
+    userLanguage: "pt",
+    wordId: rent.id,
   });
 
   await Promise.all([
@@ -50,10 +48,12 @@ test.describe("Pronunciation reviews", () => {
       await allowPronunciationRecording(page);
       await page.goto("/today");
 
-      const session = await prisma.studySession.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { goalId: user.goalId, userId: user.id },
-      });
+      const session = await prisma.orm.public.StudySession.where({
+        goalId: user.goalId,
+        userId: user.id,
+      })
+        .orderBy((row) => row.createdAt.desc())
+        .firstOrThrow();
 
       await saveMissions(session.id, [
         { anchor: {}, kind: "pronunciation", opens: { kind: "pronunciation" }, total: 1 },
@@ -86,13 +86,15 @@ test.describe("Pronunciation reviews", () => {
       );
 
       await expect(
-        prisma.pronunciationReview.count({
-          where: {
-            dueAt: { lte: new Date() },
-            userId: user.id,
-            wordId: { in: [rent.id, deposit.id] },
-          },
-        }),
+        countRows(
+          prisma.orm.public.PronunciationReview.where((row) =>
+            and(
+              row.dueAt.lte(new Date()),
+              row.userId.eq(user.id),
+              row.wordId.in([rent.id, deposit.id]),
+            ),
+          ),
+        ),
       ).resolves.toBe(1);
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -111,13 +113,15 @@ test.describe("Pronunciation reviews", () => {
       );
 
       await expect(
-        prisma.pronunciationReview.count({
-          where: {
-            dueAt: { lte: new Date() },
-            userId: user.id,
-            wordId: { in: [rent.id, deposit.id] },
-          },
-        }),
+        countRows(
+          prisma.orm.public.PronunciationReview.where((row) =>
+            and(
+              row.dueAt.lte(new Date()),
+              row.userId.eq(user.id),
+              row.wordId.in([rent.id, deposit.id]),
+            ),
+          ),
+        ),
       ).resolves.toBe(0);
 
       await page.getByRole("button", { name: "See result" }).click();
@@ -127,24 +131,27 @@ test.describe("Pronunciation reviews", () => {
       await expect(end.getByRole("heading", { level: 2, name: "Practice done" })).toBeVisible();
       await expect(end).toContainText("2 of 2 sounded right");
 
-      const event = await prisma.learningEvent.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { lessonKind: "pronunciationReview", userId: user.id },
-      });
+      const event = await prisma.orm.public.LearningEvent.where({
+        lessonKind: "pronunciationReview",
+        userId: user.id,
+      })
+        .orderBy((row) => row.createdAt.desc())
+        .firstOrThrow();
 
       expect(event).toMatchObject({ correctAnswers: 2, incorrectAnswers: 0 });
 
       await expect(
-        prisma.attempt.findMany({
-          select: { isCorrect: true },
-          where: {
-            OR: [
-              { answer: { equals: `I said ${rent.word} today.`, path: ["transcript"] } },
-              { answer: { equals: `I said ${deposit.word} today.`, path: ["transcript"] } },
-            ],
-            userId: user.id,
-          },
-        }),
+        prisma.orm.public.Attempt.where((row, tools) =>
+          and(
+            or(
+              jsonAt(tools, row.answer, ["transcript"]).eq(`I said ${rent.word} today.`),
+              jsonAt(tools, row.answer, ["transcript"]).eq(`I said ${deposit.word} today.`),
+            ),
+            row.userId.eq(user.id),
+          ),
+        )
+          .select("isCorrect")
+          .all(),
       ).resolves.toStrictEqual([{ isCorrect: true }, { isCorrect: true }]);
 
       // The mission the round finished is one of the result's next screens, and the way on waits there.

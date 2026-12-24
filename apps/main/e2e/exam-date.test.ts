@@ -115,7 +115,7 @@ async function openExamPlan(
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   return goal.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 

@@ -120,9 +120,10 @@ test.describe("Review match", () => {
       page.getByRole("region", { name: "Explain" }).getByText("il martedì → Thursday"),
     ).toBeVisible();
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const attempt = await prisma.orm.public.Attempt.where({
+      itemId: item.id,
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(attempt.isCorrect).toBe(false);
     expect(attempt.answer).toMatchObject({ misses: [{ left: 0 }] });

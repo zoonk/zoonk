@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { CHARACTER_REPLY, answerLiveCalls } from "./live-peer";
@@ -37,32 +37,30 @@ function taskCall({
   task: string;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
-      goalId,
-      kind: "examSpeaking",
-      language: "en",
-      level: "B2",
-      liveModel: "google/gemini-live-1",
-      minutes: 7,
-      scenario: {
-        character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
-        characterBrief: "Give the instruction and listen.",
-        examTask: { card: CARD, exam: "dele", level: "B2", task },
-        hints: [],
-        objectives: [{ description: CARD.summary, label: name }],
-        openingLine: "Buenos días.",
-        situation: CARD.summary,
-        title: name,
-      },
-      sectionId,
-      targetLanguage: "es",
-      titleSnapshot: name,
-      userId,
-      ...(done
-        ? { endedAt: new Date(), spokenSeconds: 380, startedAt: new Date(), status: "completed" }
-        : {}),
+  return prisma.orm.public.LanguageConversation.create({
+    goalId,
+    kind: "examSpeaking",
+    language: "en",
+    level: "B2",
+    liveModel: "google/gemini-live-1",
+    minutes: 7,
+    scenario: {
+      character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
+      characterBrief: "Give the instruction and listen.",
+      examTask: { card: CARD, exam: "dele", level: "B2", task },
+      hints: [],
+      objectives: [{ description: CARD.summary, label: name }],
+      openingLine: "Buenos días.",
+      situation: CARD.summary,
+      title: name,
     },
+    sectionId,
+    targetLanguage: "es",
+    titleSnapshot: name,
+    userId,
+    ...(done
+      ? { endedAt: new Date(), spokenSeconds: 380, startedAt: new Date(), status: "completed" }
+      : {}),
   });
 }
 
@@ -70,10 +68,12 @@ async function createSpeakingMock() {
   const { goal, user } = await createAnytimeMockLearner({ plus: true });
   const sectionId = randomUUID();
 
-  await prisma.goal.update({
-    data: { targetLanguage: "es", title: "DELE B2" },
-    where: { id: goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+      targetLanguage: "es",
+      title: "DELE B2",
+    }),
+  );
 
   const calls = await Promise.all(
     TASKS.map(({ name, task }, index) =>
@@ -81,39 +81,37 @@ async function createSpeakingMock() {
     ),
   );
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
-        sections: [
-          {
-            essays: [],
-            itemIds: [],
-            kind: "speaking",
-            minutes: 40,
-            name: SPEAKING,
-            questions: 0,
-            routing: null,
-            speakingSectionId: sectionId,
-          },
-        ],
-        shape: { area: null, day: null, kind: "full" },
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 1,
-      },
-      goalId: goal.id,
-      sectionStartedAt: new Date(),
-      startedAt: new Date(),
-      userId: user.id,
+  const mock = await prisma.orm.public.MockExam.create({
+    conditions: {
+      day: null,
+      examQuestions: null,
+      fullLength: true,
+      partialCredit: "allOrNothing",
+      purpose: "practice",
+      reused: 0,
+      scoring: "raw",
+      sections: [
+        {
+          essays: [],
+          itemIds: [],
+          kind: "speaking",
+          minutes: 40,
+          name: SPEAKING,
+          questions: 0,
+          routing: null,
+          speakingSectionId: sectionId,
+        },
+      ],
+      shape: { area: null, day: null, kind: "full" },
+      startTime: null,
+      timeZone: null,
+      timedOutSections: [],
+      wrongPenalty: 1,
     },
+    goalId: goal.id,
+    sectionStartedAt: new Date(),
+    startedAt: new Date(),
+    userId: user.id,
   });
 
   return { calls, goal, mock, user };
@@ -146,7 +144,7 @@ test.describe("Mock speaking sections", () => {
     await expect(page.getByRole("listitem").nth(1)).toContainText("Done");
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: calls[1]?.id } }),
+      prisma.orm.public.LanguageConversation.where({ id: calls[1]?.id ?? "" }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await page.getByRole("button", { exact: true, name: "Hand in" }).click();

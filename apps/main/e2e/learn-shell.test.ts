@@ -24,7 +24,7 @@ async function createTwoGoalLearner() {
 }
 
 async function readActiveGoalId(userId: string) {
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId } });
+  const profile = await prisma.orm.public.UserLearningProfile.where({ userId }).first();
   return profile?.activeGoalId;
 }
 

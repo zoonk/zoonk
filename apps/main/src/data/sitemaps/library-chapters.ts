@@ -1,13 +1,15 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, prisma } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
 import { getSitemapPageRowIds, warnIfSitemapPageIsFull } from "./sitemap-pages";
 
 /** A shared chapter is listed once, at its home placement, which is also its canonical URL. */
-async function getSitemapLibraryChapterWhere() {
-  return { homeCourse: await getSitemapCourseWhere(), visibility: "public" as const };
+async function getSitemapLibraryChapterWhere(): Promise<Filter<"Chapter">> {
+  const listedCourse = await getSitemapCourseWhere();
+
+  return (chapter) => and(chapter.homeCourse.some(listedCourse), chapter.visibility.eq("public"));
 }
 
 type SitemapChapter = {
@@ -27,17 +29,16 @@ async function listSitemapLibraryChapterPage(page: number): Promise<SitemapChapt
     getSitemapPageRowIds({ page, resource: "library-chapters" }),
   ]);
 
-  const chapters = await prisma.chapter.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      homeCourse: {
-        select: { language: true, organization: { select: { slug: true } }, slug: true },
-      },
-      slug: true,
-      updatedAt: true,
-    },
-    where: { ...where, id: { in: ids } },
-  });
+  const chapters = await prisma.orm.public.Chapter.where(where)
+    .where((chapter) => chapter.id.in(ids))
+    .orderBy((chapter) => chapter.id.asc())
+    .select("slug", "updatedAt")
+    .include("homeCourse", (course) =>
+      course
+        .select("language", "slug")
+        .include("organization", (organization) => organization.select("slug")),
+    )
+    .all();
 
   warnIfSitemapPageIsFull({ page, resource: "library-chapters", rows: chapters.length });
 

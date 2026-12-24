@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -96,11 +96,13 @@ test.describe("A block of lessons", () => {
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await page.waitForURL((url) => url.searchParams.has("block"));
 
-    const blockWhere = { kind: "practice" as const, session: { goalId: goal.id } };
+    const practice = prisma.orm.public.StudySessionBlock.where({ kind: "practice" }).where(
+      (block) => block.session.some({ goalId: goal.id }),
+    );
 
-    await expect.poll(() => prisma.studySessionBlock.count({ where: blockWhere })).toBe(1);
+    await expect.poll(() => countRows(practice)).toBe(1);
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({ where: blockWhere });
+    const block = await practice.firstOrThrow();
     const rawIds = isJsonObject(block.payload) ? block.payload.itemIds : null;
     const itemIds = Array.isArray(rawIds) ? rawIds.filter((id) => typeof id === "string") : [];
 
@@ -119,15 +121,14 @@ test.describe("A block of lessons", () => {
     );
 
     // A block's closing practice counts only the answers it recorded.
-    await prisma.studySessionBlock.update({
-      data: {
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
         payload: {
           ...(isJsonObject(block.payload) ? block.payload : {}),
           checkpointAnswers: answers,
         },
-      },
-      where: { id: block.id },
-    });
+      }),
+    );
 
     await page.reload();
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
@@ -135,7 +136,10 @@ test.describe("A block of lessons", () => {
     await expect(finish).toBeVisible();
 
     const readStatus = async () => {
-      const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const saved = await prisma.orm.public.StudySessionBlock.where({
+        id: block.id,
+      }).firstOrThrow();
+
       return saved.status;
     };
 
@@ -161,8 +165,13 @@ test.describe("A block of lessons", () => {
     await expect(storyTitle(page, "Finding the new price")).toBeVisible();
 
     const status = () =>
-      prisma.planItem
-        .findFirstOrThrow({ where: { lessonId: lesson.id, plan: { goalId: goal.id } } })
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.lessonId.eq(lesson.id),
+          row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        ),
+      )
+        .firstOrThrow()
         .then((item) => item.status);
 
     await expect.poll(status).toBe("skipped");
@@ -225,7 +234,7 @@ test.describe("A block of lessons", () => {
 });
 
 async function readRunId(lessonId: string) {
-  const { contentRunId } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  const { contentRunId } = await prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow();
   return contentRunId;
 }
 
@@ -266,10 +275,12 @@ test.describe("A lesson that isn't written yet", () => {
     const { lesson, user } = await createStudySet({ written: false });
     const runId = `e2e-set-lesson-${randomUUID()}`;
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running" },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: runId,
+        contentStatus: "running",
+      }),
+    );
 
     const page = await openAs(browser, user);
     const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
@@ -283,7 +294,9 @@ test.describe("A lesson that isn't written yet", () => {
     await page.route(
       readiness,
       async (route) => {
-        await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
+        await found(
+          prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ contentStatus: "failed" }),
+        );
 
         await route.continue();
       },
@@ -326,10 +339,12 @@ test.describe("A lesson that isn't written yet", () => {
       { entityId: lesson.id, status: "started", step: "writeLesson" },
     ];
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running" },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: runId,
+        contentStatus: "running",
+      }),
+    );
 
     const page = await openAs(browser, user);
     await followRun({ events, page, runId });

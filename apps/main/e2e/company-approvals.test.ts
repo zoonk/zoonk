@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { type E2EUser } from "@zoonk/e2e/fixtures/users";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -27,15 +27,19 @@ async function company(owner: E2EUser) {
   const organizationId = site.organization.id;
 
   await Promise.all([
-    prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
-    prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    prisma.orm.public.Member.create({ organizationId, role: "owner", userId: owner.id }),
+    prisma.orm.public.Subscription.create({
+      plan: "brand",
+      referenceId: organizationId,
+      status: "active",
     }),
-    prisma.user.update({ data: { name: "Leo Costa" }, where: { id: site.owner.id } }),
-    prisma.user.update({
-      data: { emailVerified: true, name: "Mira Okafor" },
-      where: { id: owner.id },
-    }),
+    found(prisma.orm.public.User.where({ id: site.owner.id }).updateAll({ name: "Leo Costa" })),
+    found(
+      prisma.orm.public.User.where({ id: owner.id }).updateAll({
+        emailVerified: true,
+        name: "Mira Okafor",
+      }),
+    ),
   ]);
 
   return { ...site, organizationId };
@@ -49,33 +53,31 @@ async function proposeQuestion({
   const batchId = randomUUID();
   const clientId = `claude-${batchId}`;
 
-  await prisma.oauthClient.create({
-    data: { clientId, name: "Claude", redirectUris: ["https://claude.example/callback"] },
+  await prisma.orm.public.OauthClient.create({
+    clientId,
+    name: "Claude",
+    redirectUris: ["https://claude.example/callback"],
   });
 
-  await prisma.contentFix.create({
-    data: {
-      batchId,
-      changes: [
-        {
-          fields: [
-            { after: "Who still owes you money?", before: page.question, field: "question" },
-          ],
-          id: page.id,
-          model: "BrandPage",
-          op: "set",
-          roots: {},
-        },
-      ],
-      effects: [],
-      media: [],
-      organizationId,
-      proposerClientId: clientId,
-      proposerId: owner.id,
-      reason: "Visitors ask about unpaid invoices more than slow ones.",
-      unit: "brandPage",
-      unitId: page.id,
-    },
+  await prisma.orm.public.ContentFix.create({
+    batchId,
+    changes: [
+      {
+        fields: [{ after: "Who still owes you money?", before: page.question, field: "question" }],
+        id: page.id,
+        model: "BrandPage",
+        op: "set",
+        roots: {},
+      },
+    ],
+    effects: [],
+    media: [],
+    organizationId,
+    proposerClientId: clientId,
+    proposerId: owner.id,
+    reason: "Visitors ask about unpaid invoices more than slow ones.",
+    unit: "brandPage",
+    unitId: page.id,
   });
 
   return batchId;
@@ -110,7 +112,7 @@ test.describe("Approving for a company", () => {
     await page.waitForURL(dashboard);
 
     await expect(
-      prisma.brandPage.findUniqueOrThrow({ where: { id: brand.page.id } }),
+      prisma.orm.public.BrandPage.where({ id: brand.page.id }).firstOrThrow(),
     ).resolves.toMatchObject({ question: "Who still owes you money?" });
 
     await page.goto(`/approve/changes/${batchId}`);
@@ -143,7 +145,7 @@ test.describe("Approving for a company", () => {
     await page.getByRole("button", { name: "Create passkey" }).click();
 
     await expect(page.getByRole("heading", { name: "Publish this change?" })).toBeVisible();
-    await expect(prisma.passkey.count({ where: { userId: owner.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Passkey.where({ userId: owner.id }))).resolves.toBe(1);
     await expect(getOTPForEmail(email, 1)).resolves.toBeNull();
   });
 });

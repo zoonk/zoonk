@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Response } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -48,7 +48,7 @@ async function createWaitingGoal({
   });
 
   // As creating the goal does: an empty plan its build replaces.
-  await prisma.plan.create({ data: { goalId: goal.id } });
+  await prisma.orm.public.Plan.create({ goalId: goal.id });
 
   const events: StreamEvent[] = [
     { entityId: goal.id, status: "started", step: "understandGoal" },
@@ -64,7 +64,9 @@ async function createWaitingGoal({
   await followRun({ events, page, runId });
 
   const finishLesson = async () => {
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ contentStatus: "completed" }),
+    );
 
     events.push({ lessonId: lesson.id, status: "completed", step: "firstLessonReady" });
   };
@@ -98,7 +100,11 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
   const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
-  await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ examBlueprintId: blueprint.id }),
+  );
+
   await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
 
   await expect(page.getByRole("radio", { name: "Mechanical" })).toBeVisible();
@@ -121,7 +127,7 @@ test("a lesson the run wrote before an answer moved lesson 1 is never offered", 
 
   // The run wrote the beginner lesson, then "I know it well" took it off the goal.
   await finishLesson();
-  await prisma.goal.update({ data: { openingLessonId: null }, where: { id: goal.id } });
+  await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: null }));
 
   const read = page.waitForResponse(isRead);
   await page.goto(`/start/${goal.id}`);
@@ -137,7 +143,9 @@ test("a lesson the run wrote before an answer moved lesson 1 is never offered", 
     steps: ["check"],
   });
 
-  await prisma.goal.update({ data: { openingLessonId: advanced.id }, where: { id: goal.id } });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: advanced.id }),
+  );
 
   events.push(
     {
@@ -294,13 +302,15 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
     goal: { details: { answered: ["buddy"] }, openingStartedAt: new Date(), planRevealedAt: null },
   });
 
-  await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: lesson.id }),
+  );
 
   // See plan is the last step of "First steps", so its moment plays before the plan.
-  await prisma.onboardingMissions.upsert({
+  await prisma.orm.public.OnboardingMissions.upsert({
+    conflictOn: ["userId"],
     create: { done: ["goal", "personalize"], userId: user.id },
     update: { done: ["goal", "personalize"] },
-    where: { userId: user.id },
   });
 
   const page = await openAs(browser, user);
@@ -319,7 +329,7 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
 
   await expect
     .poll(async () => {
-      const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
       return saved.planRevealedAt;
     })
     .not.toBeNull();
@@ -344,7 +354,9 @@ test("a lesson tried while lesson 1 is written counts for the goal and ends on l
   await finishTo(page, page.getByText("Writing lesson 1"));
 
   await expect
-    .poll(() => prisma.learningEvent.count({ where: { goalId: goal.id, kind: "lesson" } }))
+    .poll(() =>
+      countRows(prisma.orm.public.LearningEvent.where({ goalId: goal.id, kind: "lesson" })),
+    )
     .toBeGreaterThan(0);
 
   await finishLesson();
@@ -392,7 +404,7 @@ test("a plan that gets ready waits for the learner to open it", async ({
     userId: noProgressUser.id,
   });
 
-  await prisma.plan.create({ data: { goalId: goal.id } });
+  await prisma.orm.public.Plan.create({ goalId: goal.id });
   await page.goto(`/start/${goal.id}`);
 
   await expect(page.getByText("Writing lesson 1")).toBeVisible();

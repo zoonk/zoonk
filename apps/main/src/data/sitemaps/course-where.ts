@@ -7,10 +7,11 @@ async function getSitemapLanguages(): Promise<string[]> {
   "use cache";
   cacheLife("days");
 
-  const languages = await prisma.course.groupBy({
-    by: ["language"],
-    where: getListedCourseWhere(),
-  });
+  const languages = await prisma.orm.public.Course.where(getListedCourseWhere())
+    .orderBy((course) => course.language.asc())
+    .distinctOn("language")
+    .select("language")
+    .all();
 
   return languages
     .filter(({ language }) => getContentLocale(language) !== null)
@@ -18,5 +19,6 @@ async function getSitemapLanguages(): Promise<string[]> {
 }
 
 export async function getSitemapCourseWhere() {
-  return getListedCourseWhere({ language: { in: await getSitemapLanguages() } });
+  const languages = await getSitemapLanguages();
+  return getListedCourseWhere((course) => course.language.in(languages));
 }

@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
-import { prisma } from "@zoonk/db";
+import { countRows, listOf, prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 import {
@@ -12,7 +12,7 @@ import {
 } from "./written-exam-fixtures";
 
 async function savedDraftText(blockId: string): Promise<string | null> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
   const payload: unknown = block.payload;
 
   if (typeof payload !== "object" || payload === null || !("writing" in payload)) {
@@ -33,7 +33,7 @@ async function savedDraftText(blockId: string): Promise<string | null> {
 }
 
 async function admissionOf(blockId: string): Promise<string> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
   const payload: unknown = block.payload;
 
   if (
@@ -279,9 +279,9 @@ test.describe("Written answer drafts", () => {
       await field.fill(first);
       const admissionId = await admissionOf(blockId);
 
-      const admission = await prisma.writingAdmission.findUniqueOrThrow({
-        where: { id: admissionId },
-      });
+      const admission = await prisma.orm.public.WritingAdmission.where({
+        id: admissionId,
+      }).firstOrThrow();
 
       let graded: Awaited<ReturnType<typeof addGradedAnswer>> | undefined;
 
@@ -304,7 +304,7 @@ test.describe("Written answer drafts", () => {
             rows: POINTS_GRADE.rows.map((row) => ({ ...row, earned: row.max })),
             total: { high: 30, low: 30 },
           },
-          itemId: admission.itemIds[0]!,
+          itemId: listOf(admission.itemIds)[0]!,
           sessionId,
           text: first,
           userId: learner.user.id,
@@ -367,9 +367,9 @@ test.describe("Written answer drafts", () => {
 
       await expect
         .poll(async () => {
-          const block = await prisma.studySessionBlock.findUniqueOrThrow({
-            where: { id: blockId },
-          });
+          const block = await prisma.orm.public.StudySessionBlock.where({
+            id: blockId,
+          }).firstOrThrow();
 
           return block.status;
         })
@@ -380,7 +380,10 @@ test.describe("Written answer drafts", () => {
       await expect(note).toBeVisible();
       await expect(rewrite).toBeVisible();
 
-      const attempt = await prisma.attempt.findFirstOrThrow({ where: { userId: learner.user.id } });
+      const attempt = await prisma.orm.public.Attempt.where({
+        userId: learner.user.id,
+      }).firstOrThrow();
+
       await page.goto(`/essay/answers/${attempt.id}`);
 
       await expect(note).toBeVisible();
@@ -449,14 +452,14 @@ test.describe("Written answer drafts", () => {
       await field.fill(first);
       const admissionId = await admissionOf(blockId);
 
-      const admission = await prisma.writingAdmission.findUniqueOrThrow({
-        where: { id: admissionId },
-      });
+      const admission = await prisma.orm.public.WritingAdmission.where({
+        id: admissionId,
+      }).firstOrThrow();
 
       const graded = await addGradedAnswer({
         admissionId,
         blockId,
-        itemId: admission.itemIds[0]!,
+        itemId: listOf(admission.itemIds)[0]!,
         sessionId,
         text: first,
         userId: learner.user.id,
@@ -516,14 +519,14 @@ test.describe("Written answer drafts", () => {
       await field.fill(first);
       const admissionId = await admissionOf(blockId);
 
-      const admission = await prisma.writingAdmission.findUniqueOrThrow({
-        where: { id: admissionId },
-      });
+      const admission = await prisma.orm.public.WritingAdmission.where({
+        id: admissionId,
+      }).firstOrThrow();
 
       const graded = await addGradedAnswer({
         admissionId,
         blockId,
-        itemId: admission.itemIds[0]!,
+        itemId: listOf(admission.itemIds)[0]!,
         sessionId,
         text: first,
         userId: learner.user.id,
@@ -543,7 +546,7 @@ test.describe("Written answer drafts", () => {
       // Meanwhile another device rewrote that answer and had it graded.
       await addGradedAnswer({
         blockId,
-        itemId: admission.itemIds[0]!,
+        itemId: listOf(admission.itemIds)[0]!,
         sessionId,
         text: elsewhere,
         userId: learner.user.id,
@@ -557,9 +560,9 @@ test.describe("Written answer drafts", () => {
         }
       });
 
-      const admissions = await prisma.writingAdmission.count({
-        where: { userId: learner.user.id },
-      });
+      const admissions = await countRows(
+        prisma.orm.public.WritingAdmission.where({ userId: learner.user.id }),
+      );
 
       const rewrite = page.getByRole("button", { exact: true, name: "Rewrite" });
       const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
@@ -578,7 +581,7 @@ test.describe("Written answer drafts", () => {
       expect(starts).toStrictEqual([{ previousAttemptId: graded.attemptId }]);
 
       await expect(
-        prisma.writingAdmission.count({ where: { userId: learner.user.id } }),
+        countRows(prisma.orm.public.WritingAdmission.where({ userId: learner.user.id })),
       ).resolves.toBe(admissions);
 
       // Leaving and coming back, the newer answer's rewrite asks which version to rewrite.
@@ -642,7 +645,7 @@ test.describe("A written question's start", () => {
       const { blockId } = await startWrittenQuestion(page);
 
       const admissions = () =>
-        prisma.writingAdmission.count({ where: { userId: learner.user.id } });
+        countRows(prisma.orm.public.WritingAdmission.where({ userId: learner.user.id }));
 
       const admitted = await admissions();
       await page.goto(`/essay/${blockId}?writing=limit&task=Invented`);

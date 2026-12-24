@@ -1,5 +1,5 @@
 import { type Browser, type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, or, prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -85,8 +85,12 @@ async function createLearnerWithWaitingGoal() {
   const { user } = await createLearnerFollowing(2);
   const prompt = `learn english and statistics ${uniqueTag()}`;
 
-  const draft = await prisma.onboardingDraft.create({
-    data: { language: "en", prompt, status: "understood", timeZone: "UTC", userId: user.id },
+  const draft = await prisma.orm.public.OnboardingDraft.create({
+    language: "en",
+    prompt,
+    status: "understood",
+    timeZone: "UTC",
+    userId: user.id,
   });
 
   const toCardGoal = ({ subject, ...goal }: typeof ENGLISH | typeof STATISTICS) => ({
@@ -95,12 +99,11 @@ async function createLearnerWithWaitingGoal() {
     subjectIsDiscipline: false,
   });
 
-  await prisma.onboardingDraft.update({
-    data: {
+  await found(
+    prisma.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
       understanding: { goals: [toCardGoal(ENGLISH), toCardGoal(STATISTICS)], status: "goals" },
-    },
-    where: { id: draft.id },
-  });
+    }),
+  );
 
   const english = await goalFixture({
     details: { onboardingId: draft.id },
@@ -112,10 +115,11 @@ async function createLearnerWithWaitingGoal() {
 
   await Promise.all([
     planFixture({ goalId: english.id }),
-    prisma.userLearningProfile.update({
-      data: { activeGoalId: english.id },
-      where: { userId: user.id },
-    }),
+    found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        activeGoalId: english.id,
+      }),
+    ),
   ]);
 
   return { draft, english, user };
@@ -139,7 +143,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(
-      prisma.goal.findMany({ select: { title: true }, where: { prompt: words } }),
+      prisma.orm.public.Goal.where({ prompt: words }).select("title").all(),
     ).resolves.toStrictEqual([{ title: ENGLISH.title }]);
 
     await page.context().close();
@@ -187,10 +191,11 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
 
     await planFixture({ goalId: paused.id });
 
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: paused.id },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        activeGoalId: paused.id,
+      }),
+    );
 
     const page = await openAs(browser, user);
     const resume = page.getByRole("button", { exact: true, name: "Resume" });
@@ -219,7 +224,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(resume).toBeHidden();
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: paused.id } }),
+      prisma.orm.public.Goal.where({ id: paused.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
 
     await page.context().close();
@@ -240,8 +245,11 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
       page.getByRole("menuitem", { name: `${STATISTICS.subject} Pause a goal to start it` }),
     ).toBeVisible();
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     await page.reload();
@@ -251,9 +259,14 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(
-      prisma.goal.count({
-        where: { details: { equals: draft.id, path: ["onboardingId"] }, title: STATISTICS.title },
-      }),
+      countRows(
+        prisma.orm.public.Goal.where((row, tools) =>
+          and(
+            jsonAt(tools, row.details, ["onboardingId"]).eq(draft.id),
+            row.title.eq(STATISTICS.title),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
 
     await page.context().close();
@@ -287,13 +300,12 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(sheet).toHaveCount(0);
 
     await expect(
-      prisma.goal.findMany({
-        orderBy: { createdAt: "asc" },
-        select: { status: true, title: true },
-        where: {
-          OR: [{ id: english.id }, { details: { equals: draft.id, path: ["onboardingId"] } }],
-        },
-      }),
+      prisma.orm.public.Goal.where((row, tools) =>
+        or(row.id.eq(english.id), jsonAt(tools, row.details, ["onboardingId"]).eq(draft.id)),
+      )
+        .orderBy((row) => row.createdAt.asc())
+        .select("status", "title")
+        .all(),
     ).resolves.toStrictEqual([
       { status: "paused", title: ENGLISH.title },
       { status: "active", title: STATISTICS.title },
@@ -337,16 +349,15 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(
-      prisma.goal.findMany({
-        orderBy: { createdAt: "asc" },
-        select: { status: true, title: true },
-        where: {
-          OR: [
-            { id: { in: [english.id, brought.id] } },
-            { details: { equals: draft.id, path: ["onboardingId"] } },
-          ],
-        },
-      }),
+      prisma.orm.public.Goal.where((row, tools) =>
+        or(
+          row.id.in([english.id, brought.id]),
+          jsonAt(tools, row.details, ["onboardingId"]).eq(draft.id),
+        ),
+      )
+        .orderBy((row) => row.createdAt.asc())
+        .select("status", "title")
+        .all(),
     ).resolves.toStrictEqual([
       { status: "paused", title: ENGLISH.title },
       { status: "paused", title: brought.title },

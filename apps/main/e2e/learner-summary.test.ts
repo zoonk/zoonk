@@ -21,13 +21,13 @@ async function createGoalLearner() {
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 
-  const { name } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const { name } = await prisma.orm.public.User.where({ id: user.id }).firstOrThrow();
 
   return { name, user };
 }
 
 async function getUserName(user: E2EUser): Promise<string> {
-  const { name } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const { name } = await prisma.orm.public.User.where({ id: user.id }).firstOrThrow();
   return name;
 }
 

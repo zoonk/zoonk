@@ -1,5 +1,5 @@
 import { type Page, expect } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { typesetNumbers } from "@zoonk/learn/rich-text/rich-text-typography";
 import { answerForMockHeading } from "./anytime-mock-fixtures";
 
@@ -28,17 +28,20 @@ function readOptions(content: unknown): ChoiceOption[] {
  * wrong option of each question its paper asks.
  */
 export async function readRunningMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const block = await prisma.studySessionBlock.findFirstOrThrow({
-    where: {
-      payload: { equals: "mock", path: ["longTask", "kind"] },
-      session: { goalId },
-      status: "active",
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where((row, tools) =>
+    and(
+      jsonAt(tools, row.payload, ["longTask", "kind"]).eq("mock"),
+      row.session.some((session) => session.goalId.eq(goalId)),
+      row.status.eq("active"),
+    ),
+  ).firstOrThrow();
 
-  const paper = await prisma.item.findMany({
-    where: { format: "multipleChoice", mockUses: { some: { userId } } },
-  });
+  const paper = await prisma.orm.public.Item.where((row) =>
+    and(
+      row.format.eq("multipleChoice"),
+      row.mockUses.some((mockUse) => mockUse.userId.eq(userId)),
+    ),
+  ).all();
 
   const answers = new Map(
     paper.map((item) => {

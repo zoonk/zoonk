@@ -5,7 +5,7 @@ import {
   writtenAnswerSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -141,8 +141,11 @@ export async function createWrittenExamGoal({
     }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
     plus &&
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       }),
   ]);
 
@@ -175,7 +178,7 @@ export async function startWrittenQuestion(page: Page) {
   await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
 
   const blockId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
   return { blockId, sessionId: block.sessionId };
 }
@@ -239,7 +242,7 @@ export async function addGradedAnswer({
 }) {
   const admissionId = existingAdmissionId ?? randomUUID();
   const today = toUTCMidnight(new Date());
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
   const payload = {
     ...(isJsonObject(block.payload) ? block.payload : {}),
@@ -248,48 +251,53 @@ export async function addGradedAnswer({
   };
 
   await Promise.all([
-    prisma.studySessionBlock.update({
-      data: { payload, startedAt: new Date(), status: "active" },
-      where: { id: blockId },
-    }),
+    found(
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
+        payload,
+        startedAt: new Date(),
+        status: "active",
+      }),
+    ),
     !existingAdmissionId &&
-      prisma.writingAdmission.create({
-        data: { extra: false, id: admissionId, itemIds: [itemId], localDate: today, userId },
+      prisma.orm.public.WritingAdmission.create({
+        extra: false,
+        id: admissionId,
+        itemIds: [itemId],
+        localDate: today,
+        userId,
       }),
   ]);
 
-  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+  const item = await prisma.orm.public.Item.where({ id: itemId }).firstOrThrow();
 
-  const attempt = await prisma.attempt.create({
-    data: {
-      answer: {
-        conditions: {
-          admissionId,
-          estimatedLines: 2,
-          origin: "block",
-          timed: false,
-          version: "firstDraft",
-        },
-        examBlueprintId: item.examBlueprintId,
-        grade,
-        itemId,
-        text,
-        writing: writtenAnswerSchema.shape.writing.parse(
-          isJsonObject(item.content) ? item.content.writing : undefined,
-        ),
-        writingTask: { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 },
+  const attempt = await prisma.orm.public.Attempt.create({
+    answer: {
+      conditions: {
+        admissionId,
+        estimatedLines: 2,
+        origin: "block",
+        timed: false,
+        version: "firstDraft",
       },
-      durationMs: 600_000,
-      fromLesson: false,
-      hour: 12,
-      isCorrect: true,
+      examBlueprintId: item.examBlueprintId,
+      grade,
       itemId,
-      localDate: today,
-      skillId: item.skillId,
-      studySessionId: sessionId,
-      userId,
-      weekday: today.getUTCDay(),
+      text,
+      writing: writtenAnswerSchema.shape.writing.parse(
+        isJsonObject(item.content) ? item.content.writing : undefined,
+      ),
+      writingTask: { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 },
     },
+    durationMs: 600_000,
+    fromLesson: false,
+    hour: 12,
+    isCorrect: true,
+    itemId,
+    localDate: today,
+    skillId: item.skillId,
+    studySessionId: sessionId,
+    userId,
+    weekday: today.getUTCDay(),
   });
 
   // As a submission returns it: the saved grade with the walk core derives for it.

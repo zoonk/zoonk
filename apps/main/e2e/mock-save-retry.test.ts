@@ -19,7 +19,10 @@ async function answerShown(page: Page, answers: Answers) {
 }
 
 async function countStoredAnswers(userId: string) {
-  const rows = await prisma.mockExamAnswer.findMany({ where: { mockExam: { userId } } });
+  const rows = await prisma.orm.public.MockExamAnswer.where((row) =>
+    row.mockExam.some((mockExam) => mockExam.userId.eq(userId)),
+  ).all();
+
   return rows.filter((row) => row.answer !== null).length;
 }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -46,10 +46,11 @@ async function openOnboardingStep(userId: string, step: "buddy") {
   const goal = await createMappedGoal(userId);
   const answered = [...ANSWERED.filter((question) => question !== step), "placement"];
 
-  await prisma.goal.update({
-    data: { details: { answered, subject: "algebra" } },
-    where: { id: goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+      details: { answered, subject: "algebra" },
+    }),
+  );
 
   return goal;
 }
@@ -86,9 +87,7 @@ test.describe("Presses made before the page hydrates", () => {
     await expect(message).toHaveValue(typedAfter);
 
     await expect
-      .poll(() =>
-        prisma.feedback.findMany({ select: { context: true, message: true }, where: { email } }),
-      )
+      .poll(() => prisma.orm.public.Feedback.where({ email }).select("context", "message").all())
       .toMatchObject([{ context: { topic: "problem" }, message: sent }]);
 
     expect(sends).toHaveLength(1);
@@ -128,10 +127,9 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { shareUsageData: true },
-          where: { userId: noProgressUser.id },
-        }),
+        prisma.orm.public.UserLearningProfile.where({ userId: noProgressUser.id })
+          .select("shareUsageData")
+          .first(),
       )
       .toStrictEqual({ shareUsageData: !sharing });
 
@@ -199,10 +197,9 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { buddyName: true },
-          where: { userId: noProgressUser.id },
-        }),
+        prisma.orm.public.UserLearningProfile.where({ userId: noProgressUser.id })
+          .select("buddyName")
+          .first(),
       )
       .toEqual({ buddyName: "Pip" });
 
@@ -274,10 +271,9 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { buddyKind: true },
-          where: { userId: noProgressUser.id },
-        }),
+        prisma.orm.public.UserLearningProfile.where({ userId: noProgressUser.id })
+          .select("buddyKind")
+          .first(),
       )
       .toEqual({ buddyKind: "noodle" });
   });
@@ -349,17 +345,15 @@ test.describe("Presses made before the page hydrates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const saved = await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + 86_400_000),
-        periodStart: new Date(),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: noProgressUser.id,
-        status: "active",
-        stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
-        stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
-      },
+    const saved = await prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      periodStart: new Date(),
+      plan: "plus",
+      provider: "stripe",
+      referenceId: noProgressUser.id,
+      status: "active",
+      stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
+      stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
     });
 
     const path = "/subscription";
@@ -386,7 +380,7 @@ test.describe("Presses made before the page hydrates", () => {
     expect(cancellations).toHaveLength(0);
 
     await expect(
-      prisma.subscription.findUnique({ where: { id: saved.id } }),
+      prisma.orm.public.Subscription.where({ id: saved.id }).first(),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 

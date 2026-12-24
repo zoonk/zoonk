@@ -148,20 +148,18 @@ test("a real WebRTC call carries sound both ways and hears the character, and En
 }) => {
   const { goal, renting, user } = await createLanguageLearner({ withSubscription: true });
 
-  const call = await prisma.languageConversation.create({
-    data: {
-      chapterId: renting.id,
-      goalId: goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
+  const call = await prisma.orm.public.LanguageConversation.create({
+    chapterId: renting.id,
+    goalId: goal.id,
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    liveModel: "google/gemini-live-1",
+    minutes: 1,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId: user.id,
   });
 
   const peerContext = await browser.newContext();

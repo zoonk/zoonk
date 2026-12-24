@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
@@ -16,75 +16,74 @@ async function writtenSitting({ expired }: { expired: boolean }) {
   const { goal, user } = await createAnytimeMockLearner({ plus: true, written: true });
 
   const [objective, essay] = await Promise.all([
-    prisma.item.findFirstOrThrow({
-      where: { examBlueprintId: goal.examBlueprintId, format: "multipleChoice" },
-    }),
-    prisma.item.findFirstOrThrow({
-      where: { examBlueprintId: goal.examBlueprintId, format: "essay" },
-    }),
+    prisma.orm.public.Item.where({
+      examBlueprintId: goal.examBlueprintId,
+      format: "multipleChoice",
+    }).firstOrThrow(),
+    prisma.orm.public.Item.where({
+      examBlueprintId: goal.examBlueprintId,
+      format: "essay",
+    }).firstOrThrow(),
   ]);
 
   const startedAt = new Date(Date.now() - (expired ? 120_000 : 0));
 
   // A written test admits its grading when it starts, so the sitting carries that receipt.
-  const admission = await prisma.writingAdmission.create({
-    data: {
-      extra: false,
-      id: randomUUID(),
-      itemIds: [essay.id],
-      localDate: new Date(startedAt.toISOString().slice(0, 10)),
-      userId: user.id,
-    },
+  const admission = await prisma.orm.public.WritingAdmission.create({
+    extra: false,
+    id: randomUUID(),
+    itemIds: [essay.id],
+    localDate: new Date(startedAt.toISOString().slice(0, 10)),
+    userId: user.id,
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      answers: { create: { answer: { text: ESSAY_TEXT }, durationMs: 60_000, itemId: essay.id } },
-      conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
-        sections: [
-          {
-            essays: [],
-            itemIds: [objective.id],
-            minutes: 1,
-            name: "Objective test",
-            questions: 1,
-            routing: null,
+  const mock = await prisma.orm.public.MockExam.create({
+    answers: (answers) =>
+      answers.create([{ answer: { text: ESSAY_TEXT }, durationMs: 60_000, itemId: essay.id }]),
+    conditions: {
+      day: null,
+      examQuestions: null,
+      fullLength: true,
+      partialCredit: "allOrNothing",
+      purpose: "practice",
+      reused: 0,
+      scoring: "raw",
+      sections: [
+        {
+          essays: [],
+          itemIds: [objective.id],
+          minutes: 1,
+          name: "Objective test",
+          questions: 1,
+          routing: null,
+        },
+        {
+          essays: [essay.id],
+          itemIds: [],
+          minutes: 1,
+          name: "Written test",
+          navigation: {
+            answerChanges: null,
+            forwardOnly: false,
+            itemSeconds: null,
+            mustAnswer: false,
           },
-          {
-            essays: [essay.id],
-            itemIds: [],
-            minutes: 1,
-            name: "Written test",
-            navigation: {
-              answerChanges: null,
-              forwardOnly: false,
-              itemSeconds: null,
-              mustAnswer: false,
-            },
-            questions: 0,
-            routing: null,
-          },
-        ],
-        shape: { area: null, day: null, kind: "full" },
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        writingAdmissionId: admission.id,
-        wrongPenalty: 1,
-      },
-      goalId: goal.id,
-      sectionIndex: 1,
-      sectionStartedAt: startedAt,
-      startedAt,
-      userId: user.id,
+          questions: 0,
+          routing: null,
+        },
+      ],
+      shape: { area: null, day: null, kind: "full" },
+      startTime: null,
+      timeZone: null,
+      timedOutSections: [],
+      writingAdmissionId: admission.id,
+      wrongPenalty: 1,
     },
+    goalId: goal.id,
+    sectionIndex: 1,
+    sectionStartedAt: startedAt,
+    startedAt,
+    userId: user.id,
   });
 
   return { mock, user };
@@ -99,7 +98,7 @@ test.describe("Mock essays grade after hand-in", () => {
     const where = { mockExamId: mock.id };
 
     try {
-      await prisma.mockExamAnswer.updateMany({ data: { durationMs: 0 }, where });
+      await prisma.orm.public.MockExamAnswer.where(where).updateAndCount({ durationMs: 0 });
       await page.clock.install();
       await page.goto(`/mock/${mock.id}`);
       const answer = page.getByRole("textbox");
@@ -108,13 +107,14 @@ test.describe("Mock essays grade after hand-in", () => {
       await answer.fill(OFFLINE_EDIT);
 
       await expect
-        .poll(() => prisma.mockExamAnswer.findFirstOrThrow({ where }))
+        .poll(() => prisma.orm.public.MockExamAnswer.where(where).firstOrThrow())
         .toMatchObject({ answer: { text: OFFLINE_EDIT } });
 
-      await prisma.mockExam.update({
-        data: { sectionStartedAt: new Date(Date.now() - 60_000) },
-        where: { id: mock.id },
-      });
+      await found(
+        prisma.orm.public.MockExam.where({ id: mock.id }).updateAll({
+          sectionStartedAt: new Date(Date.now() - 60_000),
+        }),
+      );
 
       await page.clock.fastForward(60_000);
 
@@ -122,7 +122,7 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await expect
         .poll(async () => {
-          const stored = await prisma.mockExamAnswer.findFirstOrThrow({ where });
+          const stored = await prisma.orm.public.MockExamAnswer.where(where).firstOrThrow();
           return stored.durationMs;
         })
         .toBeGreaterThan(45_000);
@@ -169,14 +169,14 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await expect(answer).toHaveValue(OFFLINE_EDIT);
 
-      await expect(prisma.mockExamAnswer.findFirstOrThrow({ where })).resolves.toMatchObject({
-        answer: { text: ESSAY_TEXT },
-      });
+      await expect(
+        prisma.orm.public.MockExamAnswer.where(where).firstOrThrow(),
+      ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
 
       offline = false;
 
       await expect
-        .poll(() => prisma.mockExamAnswer.findFirstOrThrow({ where }))
+        .poll(() => prisma.orm.public.MockExamAnswer.where(where).firstOrThrow())
         .toMatchObject({ answer: { text: OFFLINE_EDIT } });
 
       // Hold the next edit until the hand-in flushes it.
@@ -194,7 +194,7 @@ test.describe("Mock essays grade after hand-in", () => {
         await otherAnswer.fill(OTHER_DEVICE_EDIT);
 
         await expect
-          .poll(() => prisma.mockExamAnswer.findFirstOrThrow({ where }))
+          .poll(() => prisma.orm.public.MockExamAnswer.where(where).firstOrThrow())
           .toMatchObject({ answer: { text: OTHER_DEVICE_EDIT } });
       } finally {
         await other.context().close();
@@ -205,13 +205,13 @@ test.describe("Mock essays grade after hand-in", () => {
 
       await expect(page.getByText("An answer wasn’t saved.")).toBeVisible();
 
-      await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
-        status: "active",
-      });
+      await expect(
+        prisma.orm.public.MockExam.where({ id: mock.id }).first(),
+      ).resolves.toMatchObject({ status: "active" });
 
-      await expect(prisma.mockExamAnswer.findFirstOrThrow({ where })).resolves.toMatchObject({
-        answer: { text: OTHER_DEVICE_EDIT },
-      });
+      await expect(
+        prisma.orm.public.MockExamAnswer.where(where).firstOrThrow(),
+      ).resolves.toMatchObject({ answer: { text: OTHER_DEVICE_EDIT } });
     } finally {
       await page.context().close();
     }
@@ -260,10 +260,11 @@ test.describe("Mock essays grade after hand-in", () => {
       if (!expired) {
         await expect(page.getByRole("timer", { exact: true, name: "Time left" })).toBeVisible();
 
-        await prisma.mockExam.update({
-          data: { sectionStartedAt: new Date(Date.now() - 60_000) },
-          where: { id: mock.id },
-        });
+        await found(
+          prisma.orm.public.MockExam.where({ id: mock.id }).updateAll({
+            sectionStartedAt: new Date(Date.now() - 60_000),
+          }),
+        );
 
         await page.clock.fastForward(120_000);
       }
@@ -272,14 +273,17 @@ test.describe("Mock essays grade after hand-in", () => {
       await expect(page.getByLabel("Your answer")).toBeHidden();
 
       await expect(
-        prisma.mockExamAnswer.findFirstOrThrow({ where: { mockExamId: mock.id } }),
+        prisma.orm.public.MockExamAnswer.where({ mockExamId: mock.id }).firstOrThrow(),
       ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
 
-      await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
-        status: "active",
-      });
+      await expect(
+        prisma.orm.public.MockExam.where({ id: mock.id }).first(),
+      ).resolves.toMatchObject({ status: "active" });
 
-      await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(0);
+      await expect(
+        countRows(prisma.orm.public.Attempt.where({ mockExamId: mock.id })),
+      ).resolves.toBe(0);
+
       expect(gradingRequests).toHaveLength(0);
       expect(sectionRequests).toHaveLength(0);
 
@@ -288,7 +292,7 @@ test.describe("Mock essays grade after hand-in", () => {
       await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
 
       await expect
-        .poll(() => prisma.mockExam.findUnique({ where: { id: mock.id } }))
+        .poll(() => prisma.orm.public.MockExam.where({ id: mock.id }).first())
         .toMatchObject({ status: "finished" });
 
       await continueToStep(page, "Controle externo");
@@ -297,10 +301,16 @@ test.describe("Mock essays grade after hand-in", () => {
       await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
       expect(gradingRequests).toHaveLength(0);
       expect(sectionRequests).toHaveLength(1);
-      await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(1);
+
+      await expect(
+        countRows(prisma.orm.public.Attempt.where({ mockExamId: mock.id })),
+      ).resolves.toBe(1);
 
       // Simulate the workflow exhausting its attempts without saving a grade.
-      await prisma.followUp.deleteMany({ where: { key: mock.id, kind: "gradeMockEssays" } });
+      await prisma.orm.public.FollowUp.where({
+        key: mock.id,
+        kind: "gradeMockEssays",
+      }).deleteAndCount();
 
       await page.getByRole("button", { name: "Grade it" }).click();
 
@@ -316,7 +326,7 @@ test.describe("Mock essays grade after hand-in", () => {
       await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
 
       await expect(
-        prisma.mockExamAnswer.findFirstOrThrow({ where: { mockExamId: mock.id } }),
+        prisma.orm.public.MockExamAnswer.where({ mockExamId: mock.id }).firstOrThrow(),
       ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
 
       expect(gradingRequests).toHaveLength(1);

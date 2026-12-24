@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { expect, test } from "./fixtures";
 
@@ -59,14 +59,14 @@ test.describe("Learning an instrument", () => {
     await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     await expect(
-      prisma.attempt.findMany({ select: { answer: true }, where: { userId: noProgressUser.id } }),
+      prisma.orm.public.Attempt.where({ userId: noProgressUser.id }).select("answer").all(),
     ).resolves.toMatchObject([
       { answer: { kind: "played", listened: false } },
       { answer: { kind: "played", listened: false } },
     ]);
 
     await expect(
-      prisma.learnerSkill.count({ where: { userId: noProgressUser.id } }),
+      countRows(prisma.orm.public.LearnerSkill.where({ userId: noProgressUser.id })),
     ).resolves.toBeGreaterThan(0);
   });
 });

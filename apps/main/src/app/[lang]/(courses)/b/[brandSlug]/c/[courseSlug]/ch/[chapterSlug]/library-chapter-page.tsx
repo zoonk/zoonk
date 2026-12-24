@@ -20,6 +20,7 @@ import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
+import { listOf } from "@zoonk/db";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
@@ -36,14 +37,16 @@ async function ChapterObjectives({ chapter }: { chapter: LibraryChapterRoute["ch
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
   const minutes = chapter.lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0);
 
-  if (chapter.objectives.length === 0) {
+  const objectives = listOf(chapter.objectives);
+
+  if (objectives.length === 0) {
     return null;
   }
 
   return (
     <PointsSection
       id="objectives-title"
-      points={chapter.objectives}
+      points={objectives}
       scene={
         <Scene height={600} phone={330}>
           <Cast at={[150, 90, 400, 4]} name="zu-proud" phone={[95, 20, 210, 4]} />

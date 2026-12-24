@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -44,9 +44,8 @@ async function createLastLessonGoal(userId: string, kind: "exam" | "learn" = "le
     learningProfileFixture({ activeGoalId: goal.id, userId }),
   ]);
 
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { kind: "boss", planId: plan.id },
+  await prisma.orm.public.PlanItem.where({ kind: "boss", planId: plan.id }).updateAndCount({
+    status: "done",
   });
 
   return { course, goal, lesson, plan };
@@ -56,10 +55,9 @@ async function createLastLessonGoal(userId: string, kind: "exam" | "learn" = "le
 async function createFinishedLevelExamGoal(userId: string) {
   const { goal, plan } = await createLastLessonGoal(userId, "exam");
 
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { kind: { in: ["chapter", "lesson"] }, planId: plan.id },
-  });
+  await prisma.orm.public.PlanItem.where((row) =>
+    and(row.kind.in(["chapter", "lesson"]), row.planId.eq(plan.id)),
+  ).updateAndCount({ status: "done" });
 
   return goal;
 }
@@ -82,10 +80,9 @@ async function finishLastLesson(page: Page, lessonId: string) {
 }
 
 function readCertificate(goalId: string) {
-  return prisma.certificate.findFirstOrThrow({
-    select: { code: true, shownAt: true },
-    where: { courseLevel: "beginner", goalId, kind: "course" },
-  });
+  return prisma.orm.public.Certificate.where({ courseLevel: "beginner", goalId, kind: "course" })
+    .select("code", "shownAt")
+    .firstOrThrow();
 }
 
 test.describe("Course certificates", () => {
@@ -96,9 +93,12 @@ test.describe("Course certificates", () => {
   }) => {
     const [{ course, goal, lesson }, name] = await Promise.all([
       createLastLessonGoal(noProgressUser.id),
-      prisma.user.findUniqueOrThrow({ select: { name: true }, where: { id: noProgressUser.id } }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: noProgressUser.id, status: "active" },
+      prisma.orm.public.User.where({ id: noProgressUser.id }).select("name").firstOrThrow(),
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: noProgressUser.id,
+        status: "active",
       }),
     ]);
 
@@ -227,15 +227,14 @@ test("a finished goal offers its next level from Today and the Plan", async ({
 
   await Promise.all([
     courseChapterFixture({ chapterId: chapter.id, courseId: course.id, level: "intermediate" }),
-    prisma.goal.update({
-      data: {
+    found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         audience: "practitioner",
         details: { answered: [...ANSWERED, "placement"], courseLevel: "beginner", purpose: "deep" },
         subjectIsDiscipline: true,
-      },
-      where: { id: goal.id },
-    }),
-    prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } }),
+      }),
+    ),
+    prisma.orm.public.PlanItem.where({ planId: plan.id }).updateAndCount({ status: "done" }),
   ]);
 
   const other = await openAs(browser, noProgressUser);
@@ -254,7 +253,7 @@ test("a finished goal offers its next level from Today and the Plan", async ({
   await expect(keepGoing).toBeVisible();
 
   await keepGoing.click();
-  const readNext = () => prisma.goal.findUnique({ where: { replacesGoalId: goal.id } });
+  const readNext = () => prisma.orm.public.Goal.where({ replacesGoalId: goal.id }).first();
 
   await expect
     .poll(readNext)
@@ -266,7 +265,7 @@ test("a finished goal offers its next level from Today and the Plan", async ({
   await expect(other.getByRole("button", { name: /^Atoms up close\b/u })).toBeVisible();
 
   await expect(
-    prisma.userLearningProfile.findUnique({ where: { userId: noProgressUser.id } }),
+    prisma.orm.public.UserLearningProfile.where({ userId: noProgressUser.id }).first(),
   ).resolves.toMatchObject({ activeGoalId: next?.id });
 
   const planOffer = page
@@ -275,5 +274,7 @@ test("a finished goal offers its next level from Today and the Plan", async ({
 
   await planOffer.click();
 
-  await expect.poll(() => prisma.goal.count({ where: { userId: noProgressUser.id } })).toBe(2);
+  await expect
+    .poll(() => countRows(prisma.orm.public.Goal.where({ userId: noProgressUser.id })))
+    .toBe(2);
 });

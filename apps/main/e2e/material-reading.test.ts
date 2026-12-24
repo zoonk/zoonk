@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, newSource, prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -30,8 +30,8 @@ async function addUpload({
   title?: string;
   userId: string;
 }) {
-  const source = await prisma.source.create({
-    data: {
+  const source = await prisma.orm.public.Source.create(
+    newSource({
       contentHash: randomUUID(),
       extractedText,
       fetchedAt: new Date(),
@@ -43,10 +43,10 @@ async function addUpload({
       readState,
       title,
       visibility: "private",
-    },
-  });
+    }),
+  );
 
-  await prisma.learnerSource.create({ data: { origin: "upload", sourceId: source.id, userId } });
+  await prisma.orm.public.LearnerSource.create({ origin: "upload", sourceId: source.id, userId });
 
   return source;
 }
@@ -55,20 +55,18 @@ async function addUpload({
 async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; userId: string }) {
   const prompt = "test on Friday";
 
-  const draft = await prisma.onboardingDraft.create({
-    data: {
-      language: "en",
-      materialIntent: "exam",
-      prompt,
-      sourceIds,
-      status: "understood",
-      timeZone: "UTC",
-      userId,
-    },
+  const draft = await prisma.orm.public.OnboardingDraft.create({
+    language: "en",
+    materialIntent: "exam",
+    prompt,
+    sourceIds,
+    status: "understood",
+    timeZone: "UTC",
+    userId,
   });
 
-  await prisma.onboardingDraft.update({
-    data: {
+  await found(
+    prisma.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
       understanding: {
         goals: [
           {
@@ -90,9 +88,8 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
         ],
         status: "goals",
       },
-    },
-    where: { id: draft.id },
-  });
+    }),
+  );
 
   return draft;
 }
@@ -228,10 +225,12 @@ test.describe("Material that's read after it's added", () => {
 
     read = true;
 
-    await prisma.source.update({
-      data: { extractedText: NOTES, readState: "read" },
-      where: { id: photo.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: photo.id }).updateAll({
+        extractedText: NOTES,
+        readState: "read",
+      }),
+    );
 
     await expect(page.getByText("DNA is copied in S.")).toBeVisible();
     await expect(page.getByText("Reading your material…")).toBeHidden();
@@ -251,8 +250,8 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(DRAFT_URL);
 
     const [draft, upload] = await Promise.all([
-      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
-      prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
+      prisma.orm.public.OnboardingDraft.where({ prompt: words }).firstOrThrow(),
+      prisma.orm.public.LearnerSource.where({ origin: "upload", userId: user.id }).firstOrThrow(),
     ]);
 
     expect(draft.sourceIds).toEqual([upload.sourceId]);
@@ -286,8 +285,8 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(DRAFT_URL);
 
     const [draft, upload] = await Promise.all([
-      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
-      prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
+      prisma.orm.public.OnboardingDraft.where({ prompt: words }).firstOrThrow(),
+      prisma.orm.public.LearnerSource.where({ origin: "upload", userId: user.id }).firstOrThrow(),
     ]);
 
     expect(draft.sourceIds).toEqual([upload.sourceId]);
@@ -414,9 +413,9 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page).not.toHaveURL(new RegExp(draft.id, "u"));
 
-    const next = await prisma.onboardingDraft.findFirstOrThrow({
-      where: { id: { not: draft.id }, userId: user.id },
-    });
+    const next = await prisma.orm.public.OnboardingDraft.where((row) =>
+      and(row.id.neq(draft.id), row.userId.eq(user.id)),
+    ).firstOrThrow();
 
     expect(next.prompt).toBe(draft.prompt);
     expect(next.materialIntent).toBe("exam");
@@ -435,7 +434,7 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page).toHaveURL(DRAFT_URL);
 
-    const draft = await prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } });
+    const draft = await prisma.orm.public.OnboardingDraft.where({ prompt: words }).firstOrThrow();
 
     expect(draft.sourceIds).toStrictEqual([]);
   });
@@ -487,7 +486,10 @@ test.describe("Material that's read after it's added", () => {
 
         if (route === upload) {
           // A second device spent another upload between reads.
-          await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
+          await prisma.orm.public.UsageRecord.createAndCount([
+            uploadUse(user.id),
+            uploadUse(user.id),
+          ]);
         }
 
         await route.fulfill({
@@ -528,15 +530,15 @@ test.describe("Material that's read after it's added", () => {
   }) => {
     const limit = getFreePlanLimits().uploadsPerDay ?? 0;
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: limit - 2 }, () => uploadUse(user.id)),
-    });
+    await prisma.orm.public.UsageRecord.createAndCount(
+      Array.from({ length: limit - 2 }, () => uploadUse(user.id)),
+    );
 
     await page.goto("/start");
 
     await page.route("**/v1/uploads", async (route) => {
       // Another device took one slot and this request took the last before its response failed.
-      await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
+      await prisma.orm.public.UsageRecord.createAndCount([uploadUse(user.id), uploadUse(user.id)]);
       await route.fulfill({ json: {}, status: 503 });
     });
 
@@ -554,9 +556,9 @@ test.describe("Material that's read after it's added", () => {
     const limit = getFreePlanLimits().uploadsPerDay ?? 0;
     const previous = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: limit - 1 }, () => uploadUse(user.id)),
-    });
+    await prisma.orm.public.UsageRecord.createAndCount(
+      Array.from({ length: limit - 1 }, () => uploadUse(user.id)),
+    );
 
     await page.goto("/start");
 
@@ -568,7 +570,7 @@ test.describe("Material that's read after it's added", () => {
         : await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
 
       if (!repeated) {
-        await prisma.usageRecord.create({ data: uploadUse(user.id) });
+        await prisma.orm.public.UsageRecord.create(uploadUse(user.id));
       }
 
       await route.fulfill({
@@ -611,7 +613,7 @@ test.describe("Material that's read after it's added", () => {
     const source = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
 
     await page.route("**/v1/uploads", async (route) => {
-      await prisma.usageRecord.create({ data: uploadUse(user.id) });
+      await prisma.orm.public.UsageRecord.create(uploadUse(user.id));
 
       await route.fulfill({
         json: { source: { id: source.id, readStatus: "readable", title: source.title } },
@@ -654,7 +656,10 @@ test.describe("Material that's read after it's added", () => {
     await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
     await expect(page).toHaveURL(/\/start$/u);
     expect(actions).toEqual([]);
-    await expect(prisma.onboardingDraft.count({ where: { prompt: words } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.OnboardingDraft.where({ prompt: words })),
+    ).resolves.toBe(0);
   });
 });
 
@@ -691,10 +696,11 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
 test.describe("Today's upload request with material that's read after it's added", () => {
   test("a PDF for an existing goal shows the rolling upload limit", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
-      await prisma.goal.update({
-        data: { researchUploadReason: "noOfficialSource" },
-        where: { id: user.goalId },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: user.goalId }).updateAll({
+          researchUploadReason: "noOfficialSource",
+        }),
+      );
 
       await openUploads(page);
 
@@ -716,10 +722,11 @@ test.describe("Today's upload request with material that's read after it's added
 
   test("keeps notes typed before the page's code arrives and sends them", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
-      await prisma.goal.update({
-        data: { researchUploadReason: "noOfficialSource" },
-        where: { id: user.goalId },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: user.goalId }).updateAll({
+          researchUploadReason: "noOfficialSource",
+        }),
+      );
 
       const notes = await addUpload({ readState: "read", userId: user.id });
       const answers = await attachAs(page, { id: notes.id, readStatus: "readable" });
@@ -736,10 +743,11 @@ test.describe("Today's upload request with material that's read after it's added
 
   test("doesn't answer with an upload that has nothing to read", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
-      await prisma.goal.update({
-        data: { researchUploadReason: "noOfficialSource" },
-        where: { id: user.goalId },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: user.goalId }).updateAll({
+          researchUploadReason: "noOfficialSource",
+        }),
+      );
 
       const photo = await addUpload({ readState: "read", userId: user.id });
       const answers = await attachAs(page, { id: photo.id, readStatus: "unreadable" });

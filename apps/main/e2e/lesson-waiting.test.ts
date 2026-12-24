@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -107,7 +107,9 @@ async function writeLessonElsewhere(lessonId: string) {
     }),
   ]);
 
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+  await found(
+    prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({ contentStatus: "completed" }),
+  );
 }
 
 test("loading an unwritten lesson asks for nothing, and it opens once another app writes it, though this app saw it unwritten", async ({
@@ -164,10 +166,12 @@ test.describe("A lesson still being written", () => {
 
     const runId = `e2e-lesson-${randomUUID()}`;
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running" },
-      where: { id: unwritten.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: unwritten.id }).updateAll({
+        contentRunId: runId,
+        contentStatus: "running",
+      }),
+    );
 
     const asked = await answerLessonWriting(page, [{ events, id: runId }]);
     await confirmLessonWriter({ lessonId: unwritten.id, page, runId });
@@ -199,11 +203,15 @@ test.describe("A lesson still being written", () => {
     const events = [lessonStep("writeLesson", "started")];
 
     await Promise.all([
-      prisma.goal.update({ data: { openingLessonId: unwritten.id }, where: { id: goal.id } }),
-      prisma.lesson.update({
-        data: { contentRunId: runId, contentStatus: "running" },
-        where: { id: unwritten.id },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: unwritten.id }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: unwritten.id }).updateAll({
+          contentRunId: runId,
+          contentStatus: "running",
+        }),
+      ),
     ]);
 
     await answerLessonWriting(page, [{ events, id: runId }]);
@@ -327,10 +335,12 @@ test.describe("A lesson still being written", () => {
   }) => {
     const { unwritten, user } = await createWaitingLearner();
 
-    await prisma.lesson.update({
-      data: { contentStatus: "failed", setAsideAt: new Date() },
-      where: { id: unwritten.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: unwritten.id }).updateAll({
+        contentStatus: "failed",
+        setAsideAt: new Date(),
+      }),
+    );
 
     const page = await openAs(browser, user);
     const pageReads = countPageReads(page, unwritten.id);

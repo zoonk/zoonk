@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Locator } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, toJson } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -13,8 +13,8 @@ import { proposeMorePractice, stubBuddy, toProposal } from "./tutor-answer";
 const REPRICED = "Your plan changed since you saw this. Here’s what it does now.";
 
 function readChangeStatus(changeId: string) {
-  return prisma.planChange
-    .findUniqueOrThrow({ where: { id: changeId } })
+  return prisma.orm.public.PlanChange.where({ id: changeId })
+    .firstOrThrow()
     .then((change) => change.status);
 }
 
@@ -55,13 +55,13 @@ function conversationFixture({
   toolOffer?: TutorToolOffer;
   userId: string;
 }) {
-  return prisma.lessonQuestionThread.create({
-    data: {
-      createdAt: askedAt,
-      goalId,
-      kind: "plan",
-      questions: {
-        create: {
+  return prisma.orm.public.LessonQuestionThread.create({
+    createdAt: askedAt,
+    goalId,
+    kind: "plan",
+    questions: (questions) =>
+      questions.create([
+        {
           answer: `Answer to: ${question}`,
           contextKind: "plan",
           contextSnapshot: {},
@@ -71,12 +71,11 @@ function conversationFixture({
           requestFingerprint: randomUUID(),
           requestId: randomUUID(),
           status: "completed",
-          toolOffer,
+          toolOffer: toolOffer && toJson(toolOffer),
         },
-      },
-      updatedAt: askedAt,
-      userId,
-    },
+      ]),
+    updatedAt: askedAt,
+    userId,
   });
 }
 
@@ -97,12 +96,11 @@ test.describe("Buddy tab", () => {
         conversationFixture({ ...scope, question: "What is superposition?" }),
       ]);
 
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
+      const plan = await prisma.orm.public.Plan.where({ goalId: user.goalId }).firstOrThrow();
       const change = await proposeMorePractice(plan.id);
 
-      await prisma.lessonQuestion.updateMany({
-        data: { planChangeId: change.id },
-        where: { threadId: chat.id },
+      await prisma.orm.public.LessonQuestion.where({ threadId: chat.id }).updateAndCount({
+        planChangeId: change.id,
       });
 
       await page.goto(`/buddy/${chat.id}`);
@@ -148,10 +146,14 @@ test.describe("Buddy tab", () => {
         page.getByRole("region", { name: "Conversation with Otto" }).getByText("What is entropy?"),
       ).toBeVisible();
 
-      const threads = await prisma.lessonQuestionThread.findMany({
-        select: { questions: { select: { question: true } } },
-        where: { goalId: user.goalId, kind: "plan", userId: user.id },
-      });
+      const threads = await prisma.orm.public.LessonQuestionThread.where({
+        goalId: user.goalId,
+        kind: "plan",
+        userId: user.id,
+      })
+        .select("id")
+        .include("questions", (questions) => questions.select("question"))
+        .all();
 
       expect(
         threads.map(({ questions }) => questions.map(({ question }) => question).toSorted()),
@@ -297,15 +299,15 @@ test.describe("Buddy tab", () => {
 
       const other = await goalFixture({ userId: user.id });
 
-      await prisma.userLearningProfile.update({
-        data: { activeGoalId: other.id },
-        where: { userId: user.id },
-      });
+      await found(
+        prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+          activeGoalId: other.id,
+        }),
+      );
 
       await page.reload();
 
-      const plan = () =>
-        prisma.plan.findUniqueOrThrow({ select: { settings: true }, where: { goalId } });
+      const plan = () => prisma.orm.public.Plan.where({ goalId }).select("settings").firstOrThrow();
 
       const before = await plan();
 
@@ -316,7 +318,7 @@ test.describe("Buddy tab", () => {
       expect(await plan()).not.toStrictEqual(before);
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+        prisma.orm.public.UserLearningProfile.where({ userId: user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ activeGoalId: other.id });
     });
   });
@@ -361,7 +363,7 @@ test.describe("Buddy tab", () => {
       await expect(page).toHaveURL(/\/buddy\/[0-9a-f-]{36}$/u);
       await expect(composer).toBeFocused();
 
-      const created = new URL(page.url()).pathname.split("/").at(-1);
+      const created = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
       await expect(list.getByRole("link", { name: /^Why is light a wave\?/u })).toHaveAttribute(
         "aria-current",
@@ -370,9 +372,14 @@ test.describe("Buddy tab", () => {
 
       await expect
         .poll(() =>
-          prisma.lessonQuestionThread.count({
-            where: { goalId: user.goalId, id: created, kind: "plan", userId: user.id },
-          }),
+          countRows(
+            prisma.orm.public.LessonQuestionThread.where({
+              goalId: user.goalId,
+              id: created,
+              kind: "plan",
+              userId: user.id,
+            }),
+          ),
         )
         .toBe(1);
 
@@ -426,9 +433,13 @@ test.describe("Buddy tab", () => {
       });
 
       const countConversations = () =>
-        prisma.lessonQuestionThread.count({
-          where: { goalId: user.goalId, kind: "plan", userId: user.id },
-        });
+        countRows(
+          prisma.orm.public.LessonQuestionThread.where({
+            goalId: user.goalId,
+            kind: "plan",
+            userId: user.id,
+          }),
+        );
 
       await page.goto("/buddy/new");
 
@@ -500,9 +511,13 @@ test.describe("Buddy tab", () => {
       });
 
       const countConversations = () =>
-        prisma.lessonQuestionThread.count({
-          where: { goalId: user.goalId, kind: "plan", userId: user.id },
-        });
+        countRows(
+          prisma.orm.public.LessonQuestionThread.where({
+            goalId: user.goalId,
+            kind: "plan",
+            userId: user.id,
+          }),
+        );
 
       await page.goto("/buddy/new?ask=Why%20is%20the%20sky%20blue%3F");
 
@@ -563,7 +578,11 @@ test.describe("Buddy tab", () => {
       ]);
 
       const countAsked = () =>
-        prisma.lessonQuestion.count({ where: { thread: { userId: user.id } } });
+        countRows(
+          prisma.orm.public.LessonQuestion.where((row) =>
+            row.thread.some((thread) => thread.userId.eq(user.id)),
+          ),
+        );
 
       const asked = await countAsked();
 
@@ -601,7 +620,7 @@ test.describe("Buddy tab", () => {
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
+      const plan = await prisma.orm.public.Plan.where({ goalId: user.goalId }).firstOrThrow();
       const change = await proposeMorePractice(plan.id);
       const question = "Longer practice after your lessons?";
 
@@ -642,22 +661,27 @@ test.describe("Buddy tab", () => {
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
+      const plan = await prisma.orm.public.Plan.where({ goalId: user.goalId }).firstOrThrow();
       const change = await proposeMorePractice(plan.id);
 
-      await prisma.lessonQuestion.create({
-        data: {
-          answer: "Tap Change my plan for more practice.",
-          contextKind: "plan",
-          contextSnapshot: {},
-          goal: { connect: { id: user.goalId } },
-          planChange: { connect: { id: change.id } },
-          question: "I want more practice",
-          requestFingerprint: randomUUID(),
-          requestId: randomUUID(),
-          status: "completed",
-          thread: { create: { goalId: user.goalId, kind: "plan", userId: user.id } },
-        },
+      await prisma.orm.public.LessonQuestionThread.create({
+        goalId: user.goalId,
+        kind: "plan",
+        questions: (questions) =>
+          questions.create([
+            {
+              answer: "Tap Change my plan for more practice.",
+              contextKind: "plan",
+              contextSnapshot: {},
+              goalId: user.goalId,
+              planChangeId: change.id,
+              question: "I want more practice",
+              requestFingerprint: randomUUID(),
+              requestId: randomUUID(),
+              status: "completed",
+            },
+          ]),
+        userId: user.id,
       });
 
       const release = await holdScripts(page);
@@ -677,21 +701,25 @@ test.describe("Buddy tab", () => {
   }) => {
     // The persona's goal is in Portuguese, which names its countries; the app speaks English.
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const goal = await prisma.goal.findUniqueOrThrow({ where: { id: user.goalId } });
+      const goal = await prisma.orm.public.Goal.where({ id: user.goalId }).firstOrThrow();
       const details = isJsonObject(goal.details) ? goal.details : {};
 
-      await prisma.goal.update({
-        data: { contentCountry: "PT", details: { ...details, countryDependent: true } },
-        where: { id: goal.id },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          contentCountry: "PT",
+          details: { ...details, countryDependent: true },
+        }),
+      );
 
       const readCountry = async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
         return saved.contentCountry;
       };
 
       const readRebuilds = () =>
-        prisma.followUp.count({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } });
+        countRows(
+          prisma.orm.public.FollowUp.where({ key: goal.id, kind: "rebuildGoalCurriculum" }),
+        );
 
       await stubBuddy({
         answers: [

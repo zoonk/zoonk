@@ -16,10 +16,9 @@ export async function confirmLessonWriter({
   runId: string | null;
 }) {
   await page.route(`**/v1/library/lessons/${lessonId}/readiness`, async (route) => {
-    const { contentStatus } = await prisma.lesson.findUniqueOrThrow({
-      select: { contentStatus: true },
-      where: { id: lessonId },
-    });
+    const { contentStatus } = await prisma.orm.public.Lesson.where({ id: lessonId })
+      .select("contentStatus")
+      .firstOrThrow();
 
     const written = contentStatus === "completed";
     const writing = !written && runId !== null;

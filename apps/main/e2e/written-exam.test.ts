@@ -37,9 +37,9 @@ test.describe("Written exam practice", () => {
 
       await expect
         .poll(async () => {
-          const block = await prisma.studySessionBlock.findUniqueOrThrow({
-            where: { id: blockId },
-          });
+          const block = await prisma.orm.public.StudySessionBlock.where({
+            id: blockId,
+          }).firstOrThrow();
 
           return JSON.stringify(block.payload).includes(DRAFT);
         })

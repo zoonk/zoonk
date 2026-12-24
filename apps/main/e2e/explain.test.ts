@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -59,10 +59,9 @@ test.describe("Quick explanations", () => {
     await expect(page).toHaveURL(/\/explain\/[0-9a-f-]{36}$/u);
     await expect(page.getByRole("heading", { name: "How a microwave works" })).toBeVisible();
 
-    const goal = await prisma.goal.findFirstOrThrow({
-      include: { user: true },
-      where: { prompt: question },
-    });
+    const goal = await prisma.orm.public.Goal.where({ prompt: question })
+      .include("user")
+      .firstOrThrow();
 
     expect(goal).toMatchObject({ kind: "explain", title: "How a microwave works" });
     expect(goal.details).toMatchObject({ question });
@@ -112,10 +111,11 @@ test.describe("Quick explanations", () => {
         await release.promise;
 
         await Promise.all([
-          prisma.plan.update({
-            data: { graph: { skills: plannedSkills([skill]) } },
-            where: { id: plan.id },
-          }),
+          found(
+            prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+              graph: { skills: plannedSkills([skill]) },
+            }),
+          ),
           planItemFixture({
             kind: "lesson",
             lessonId: played.lesson.id,
@@ -204,10 +204,11 @@ test.describe("Quick explanations", () => {
     await page.route(
       `**/v1/generations/${runId}/events**`,
       async (route) => {
-        await prisma.goal.update({
-          data: { details: { declined: true, question: "how do I pick a lock?" } },
-          where: { id: goal.id },
-        });
+        await found(
+          prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+            details: { declined: true, question: "how do I pick a lock?" },
+          }),
+        );
 
         const events = [
           { entityId: goal.id, status: "started", step: "classifyQuestion" },

@@ -22,10 +22,9 @@ async function ask(page: Page, question: string) {
 function readGoal(page: Page) {
   const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-  return prisma.goal.findUniqueOrThrow({
-    select: { details: true, kind: true, prompt: true, title: true },
-    where: { id: goalId },
-  });
+  return prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "kind", "prompt", "title")
+    .firstOrThrow();
 }
 
 test.describe("Ask a question", () => {
@@ -46,11 +45,11 @@ test.describe("Ask a question", () => {
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
     await expect(
-      prisma.goal.findUniqueOrThrow({
-        select: { _count: { select: { goalSources: true } }, kind: true },
-        where: { id: goalId },
-      }),
-    ).resolves.toEqual({ _count: { goalSources: 1 }, kind: "explain" });
+      prisma.orm.public.Goal.where({ id: goalId })
+        .select("kind")
+        .include("goalSources", (sources) => sources.count())
+        .firstOrThrow(),
+    ).resolves.toEqual({ goalSources: 1, kind: "explain" });
   });
 
   test("a subject typed alone is explained, not turned into a study plan", async ({ page }) => {
