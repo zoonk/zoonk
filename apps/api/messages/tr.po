@@ -181,17 +181,17 @@ msgstr "Devam ederek <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlili
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "Diğer giriş yolları"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "Öğrenciyim"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "Davetim var"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Apple ile devam et"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Microsoft ile devam et"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
