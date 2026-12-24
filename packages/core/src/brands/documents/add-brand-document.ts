@@ -5,6 +5,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
@@ -192,6 +194,7 @@ export async function addDocumentFile({
     }
   }
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return documentId ? { documentId, status: "added" } : { status: "notFound" };
 }
 

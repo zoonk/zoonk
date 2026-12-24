@@ -3,7 +3,7 @@ import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
-import { BRAND_LIST_CACHE_TAG, siteHostTag, siteTag } from "../../cache/tags";
+import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteHostTag, siteTag } from "../../cache/tags";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
@@ -13,7 +13,7 @@ import { findBrandSubscription } from "./subscription";
 
 /** What a write to a company's page expires: its own reads and the list of brands that shows it. */
 export function sitePageTags(organizationId: string) {
-  return [siteTag(organizationId), BRAND_LIST_CACHE_TAG];
+  return [siteTag(organizationId), brandTeamTag(organizationId), BRAND_LIST_CACHE_TAG];
 }
 
 async function lookup(hostname: string) {

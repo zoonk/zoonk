@@ -10,7 +10,13 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
+import {
+  CompanyPageAsk,
+  CompanyPageMain,
+  CompanyPageTitle,
+} from "@zoonk/ui/patterns/company-page/company-page";
 import { getExtracted } from "next-intl/server";
+import { Arrives } from "./arrives";
 import { JobList } from "./job-list";
 import { NewsList } from "./news-list";
 import { PieceSlot } from "./piece-slot";
@@ -77,13 +83,13 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
   return (
     <SitePageFrame site={site}>
-      <main className="max-w-form mx-auto flex w-full flex-1 flex-col gap-10 px-(--page-gutter) pt-12 pb-10 sm:gap-14 sm:pt-20">
-        <div className="flex flex-col gap-8 sm:gap-10">
-          <h1 className="text-headline text-center text-balance wrap-anywhere">
-            {page?.question ?? site.name}
-          </h1>
-          <ProblemStart companySlug={site.slug} example={page?.example ?? ""} />
-        </div>
+      <CompanyPageMain>
+        <Arrives>
+          <CompanyPageAsk>
+            <CompanyPageTitle>{page?.question ?? site.name}</CompanyPageTitle>
+            <ProblemStart companySlug={site.slug} example={page?.example ?? ""} />
+          </CompanyPageAsk>
+        </Arrives>
 
         <PieceSlot
           piece={page?.piece && <Piece {...page.piece} />}
@@ -117,7 +123,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
             </PageSection>
           )}
         </PieceSlot>
-      </main>
+      </CompanyPageMain>
     </SitePageFrame>
   );
 }
