@@ -19,9 +19,11 @@ export function AskTeacher({ onBack }: { onBack: () => void }) {
         <span className="flex size-32 items-center justify-center rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           <HandIcon aria-hidden="true" className="size-16" strokeWidth={1.5} />
         </span>
-        <h1 className="max-w-xs text-3xl font-semibold tracking-tight text-balance" role="status">
-          {t("Put your hand up. Your teacher will let you in.")}
-        </h1>
+        <div role="status">
+          <h1 className="max-w-xs text-3xl font-semibold tracking-tight text-balance">
+            {t("Put your hand up. Your teacher will let you in.")}
+          </h1>
+        </div>
       </main>
     </div>
   );
