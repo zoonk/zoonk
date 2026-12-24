@@ -95,7 +95,6 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Speaking(
         val task: String? = null,
-        val history: Boolean = false,
     ) : AppRoute
 
     @Serializable

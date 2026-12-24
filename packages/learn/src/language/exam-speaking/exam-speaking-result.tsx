@@ -15,7 +15,7 @@ import { useSentenceSpace } from "../../_utils/locale";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { CallNote } from "../conversation/call-note";
-import { CallResultLink, CallResultSteps } from "../conversation/call-result-steps";
+import { CallResultSteps } from "../conversation/call-result-steps";
 import { ResultRow, ResultRows } from "../conversation/result-rows";
 import { CriteriaDetails } from "./exam-speaking-criteria";
 import {
@@ -182,7 +182,6 @@ export function ExamSpeakingResult({
   feedback,
   nextHref,
   nextTaskHref,
-  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -193,7 +192,6 @@ export function ExamSpeakingResult({
   feedback: ExamSpeakingFeedbackView | null;
   nextHref: string;
   nextTaskHref: string | null;
-  historyHref?: string;
 }) {
   const t = useExtracted();
   const scale = useLevelLine({ examTask });
@@ -223,7 +221,6 @@ export function ExamSpeakingResult({
       nextTaskHref={nextTaskHref}
       steps={steps}
     >
-      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
       {graded.length > 0 && (
         <CriteriaDetails scale={scale} graded={graded} level={examTask.level} />
       )}

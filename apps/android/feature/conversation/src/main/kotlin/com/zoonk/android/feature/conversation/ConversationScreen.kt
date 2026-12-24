@@ -230,14 +230,6 @@ private fun Conversation(
         ResultActions(
             onContinue = exits::close,
             onClose = exits::close,
-            yourCalls =
-                if (goalId == null || fromExam || fromMock || conversation.locked ||
-                    examTask?.sectionId != null
-                ) {
-                    null
-                } else {
-                    ({ exits.open(AppRoute.Speaking(history = true)) })
-                },
             nextTask =
                 examTask?.nextTask?.let { next ->
                     {

@@ -12,7 +12,6 @@ import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.screenKeys
 
@@ -24,7 +23,6 @@ internal fun CallResultSteps(
     wayOn: String,
     onWayOn: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    yourCalls: (() -> Unit)? = null,
     options: @Composable () -> Unit = {},
 ) {
     val pager = rememberResultSteps(steps, startAtEnd = page?.returned == true)
@@ -40,9 +38,6 @@ internal fun CallResultSteps(
         lonePage = true,
         bottomBar = {
             pager.Actions(ask = ask) { main ->
-                if (yourCalls != null) {
-                    OutlinedButton(onClick = yourCalls) { Text(stringResource(R.string.speaking_your_calls)) }
-                }
                 options()
                 if (earned != null) {
                     Button(onClick = { earned(steps.size) }, modifier = main) { Text(stringResource(R.string.steps_continue)) }

@@ -46,11 +46,10 @@ import com.zoonk.api.models.LanguageSpeakingMockFeedback
 import com.zoonk.api.models.SpeakingCriterion
 import kotlinx.serialization.Serializable
 
-/** What a result's last step offers besides Continue. */
+/** Where a result's last step can go. */
 internal class ResultActions(
     val onContinue: () -> Unit,
     val onClose: () -> Unit,
-    val yourCalls: (() -> Unit)? = null,
     val nextTask: (() -> Unit)?,
 )
 
@@ -98,7 +97,6 @@ internal fun ExamSpeakingResult(
         wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
         onWayOn = nextTask ?: actions.onContinue,
         ask = ask,
-        yourCalls = actions.yourCalls,
     ) {
         if (feedback != null && graded.isNotEmpty()) {
             EveryCriterion(
@@ -370,7 +368,6 @@ internal fun SpeakingMockResult(
         wayOn = stringResource(R.string.steps_continue),
         onWayOn = actions.onContinue,
         ask = ask,
-        yourCalls = actions.yourCalls,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {
             EveryCriterion(

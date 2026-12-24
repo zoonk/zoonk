@@ -1,11 +1,9 @@
 import SwiftUI
 
 struct ConversationResultView: View {
-  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   @State private var showsCriteria = false
   let conversation: LanguageConversation
-  let activeGoalID: String?
   /// Nil for a call opened later, which shows only its own result.
   var day: DayResult?
   let openNextTask: (CallSource) -> Void
@@ -97,33 +95,12 @@ struct ConversationResultView: View {
 
   @ViewBuilder
   private var finalOptions: some View {
-    if offersHistory {
-      PracticeSecondaryButton(
-        title: LocalizedStringResource(
-          "Your calls", table: "Voice", comment: "Past calls and feedback"), icon: nil
-      ) {
-        router.speakingShowsCalls = true
-        router.open(.speaking)
-      }
-    }
-
     if hasCriteriaDetails {
       PracticeSecondaryButton(
         title: LocalizedStringResource("See every criterion", table: "Voice"), icon: nil
       ) {
         showsCriteria = true
       }
-    }
-  }
-
-  private var offersHistory: Bool {
-    guard let activeGoalID, conversation.goalId == activeGoalID, !conversation.locked,
-      conversation.speakingTask?.sectionId == nil
-    else { return false }
-
-    switch router.shown.page {
-    case .place(.exam, _), .stack(.exam, _): return false
-    default: return true
     }
   }
 

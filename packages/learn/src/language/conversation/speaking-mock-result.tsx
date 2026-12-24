@@ -24,7 +24,7 @@ import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { BandScale } from "../../mock/band-scale";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { CallNote } from "./call-note";
-import { CallResultLink, CallResultSteps } from "./call-result-steps";
+import { CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
 import { useBandRange } from "./use-band-range";
@@ -171,7 +171,6 @@ export function SpeakingMockResult({
   exitHref,
   feedback,
   nextHref,
-  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -181,7 +180,6 @@ export function SpeakingMockResult({
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
-  historyHref?: string;
 }) {
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
@@ -217,7 +215,6 @@ export function SpeakingMockResult({
       nextHref={nextHref}
       steps={steps}
     >
-      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
       {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
     </CallResultSteps>
   );

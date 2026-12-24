@@ -85,7 +85,6 @@ internal fun ConversationResult(
         wayOn = stringResource(R.string.steps_continue),
         onWayOn = onContinue,
         ask = ask,
-        yourCalls = actions.yourCalls,
     )
 }
 
