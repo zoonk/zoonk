@@ -1436,15 +1436,21 @@ msgid "Only the team of {company} can open this page"
 msgstr "Seule l’équipe de {company} peut ouvrir cette page"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "xS9XSv"
-msgid "Ask an owner to invite you, or use the account they invited."
-msgstr "Demande à un propriétaire de t’inviter ou utilise le compte avec lequel tu as été invité."
-
-#: src/components/dashboard/dashboard-gate.tsx
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Se connecter"
+
+#. Title for someone logged in with an account that isn't on the team of the company whose page this is. The company isn't named, since it hasn't gone live yet.
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "RhrGFq"
+msgid "Only its team can open this page"
+msgstr "Seule son équipe peut accéder à cette page"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "xS9XSv"
+msgid "Ask an owner to invite you, or use the account they invited."
+msgstr "Demande à un propriétaire de t’inviter ou utilise le compte avec lequel tu as été invité."
 
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "83zjfE"

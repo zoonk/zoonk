@@ -1,5 +1,9 @@
 enum BrandSiteState {
   reading
+  /// Its website was read, so we know the company, and nothing is written yet.
+  found
+  /// Its academy is written, and only its own team sees it.
+  draft
   ready
   unreadable
   needsProof

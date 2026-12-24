@@ -9,6 +9,7 @@ import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
+import { isPrivateSite } from "./private-site";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
@@ -110,7 +111,11 @@ type Site = Awaited<ReturnType<typeof activeSite>>;
 export type LiveSite = NonNullable<Site>;
 
 async function visible(site: Site, request?: Headers) {
-  if (!site || site.claimed) {
+  if (!site || isPrivateSite(site)) {
+    return null;
+  }
+
+  if (site.claimed) {
     return site;
   }
 
@@ -132,6 +137,15 @@ async function visible(site: Site, request?: Headers) {
 
 export async function findLiveSite(hostname: string, request?: Headers) {
   return visible(await activeSite(hostname, await lookup(hostname)), request);
+}
+
+/**
+ * The same, with a company that hasn't gone live yet too, for the team's own screens and their
+ * sign-in. Whoever calls it checks that the person is on the team before showing what's inside.
+ */
+export async function findTeamSite(hostname: string, request?: Headers) {
+  const site = await activeSite(hostname, await lookup(hostname));
+  return site && isPrivateSite(site) ? site : visible(site, request);
 }
 
 async function readSite(hostname: string) {
@@ -157,6 +171,15 @@ export async function getRequestSite() {
   const request = await headers();
   const host = requestSiteHost(request);
   return host ? getSite(host, request) : null;
+}
+
+/** `findTeamSite` for the request's own host, from the cached read. */
+export async function getRequestTeamSite() {
+  "use cache: private";
+  const request = await headers();
+  const address = siteAddress(requestSiteHost(request) ?? "");
+  const site = address ? await readSite(address.hostname) : null;
+  return site && isPrivateSite(site) ? site : visible(site, request);
 }
 
 /** The page's own suggestions, then what the team added last. A product's page has them all. */

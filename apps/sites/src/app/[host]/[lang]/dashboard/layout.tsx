@@ -4,7 +4,8 @@ import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { PageRoom } from "@/components/dashboard/dashboard-page";
 import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import { MAIN_URL } from "@zoonk/utils/url";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Each page's own read checks the membership again: this only decides what is drawn around it. */
 async function TeamDashboard({ children }: { children: React.ReactNode }) {
-  const [site, dashboard] = await Promise.all([getRequestSite(), getBrandDashboard()]);
+  const [site, dashboard] = await Promise.all([getRequestTeamSite(), getBrandDashboard()]);
 
   // Only the company's zoonk.app address has a dashboard, since it holds the whole account's session.
   if (!site?.claimed || site.custom) {
@@ -31,7 +32,9 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   if (dashboard.status !== "ready") {
     return (
       <DashboardGate
-        company={{ color: site.color, logo: site.logo, name: site.name }}
+        company={
+          isPrivateSite(site) ? null : { color: site.color, logo: site.logo, name: site.name }
+        }
         loggedOut={dashboard.status === "unauthorized"}
       />
     );

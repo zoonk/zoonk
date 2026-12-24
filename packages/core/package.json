@@ -179,6 +179,7 @@
     "./brands/sites/get-dashboard": "./src/brands/sites/get-dashboard.ts",
     "./brands/sites/get-site": "./src/brands/sites/get-site.ts",
     "./brands/sites/host": "./src/brands/sites/host.ts",
+    "./brands/sites/private-site": "./src/brands/sites/private-site.ts",
     "./brands/sites/request": "./src/brands/sites/request.ts",
     "./brands/sites/sign-in": "./src/brands/sites/sign-in.ts",
     "./brands/sites/sign-in-company": "./src/brands/sites/sign-in-company.ts",

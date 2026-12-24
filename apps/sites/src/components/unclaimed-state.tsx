@@ -98,6 +98,8 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
 
   switch (site.state) {
     case "reading":
+    case "found":
+    case "draft":
     case "ready":
       return (
         <PageArriving

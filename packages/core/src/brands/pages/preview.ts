@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { NOT_PRIVATE } from "../sites/private-site";
 import { siteUrl } from "../sites/site-url";
 
 /** On a private link Admin opens for staff, so their look isn't taken for the company's. */
@@ -27,7 +28,7 @@ export async function checkBrandPreview({
 export async function findPrivatePage(previewKey: string): Promise<string | null> {
   const site = await prisma.brandSite.findUnique({
     select: { claimedAt: true, organization: { select: { slug: true } } },
-    where: { previewKey, removedAt: null },
+    where: { ...NOT_PRIVATE, previewKey, removedAt: null },
   });
 
   return (

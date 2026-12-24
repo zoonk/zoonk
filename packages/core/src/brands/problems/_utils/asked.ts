@@ -78,7 +78,14 @@ function toNeed(title: string) {
 
 /** A company whose page is up, and only in a language it offers. */
 function publicCompany(language: string) {
-  return { brandSite: { claimedAt: { not: null }, languages: { has: language }, removedAt: null } };
+  return {
+    brandSite: {
+      claimedAt: { not: null },
+      languages: { has: language },
+      removedAt: null,
+      state: "ready" as const,
+    },
+  };
 }
 
 async function readOpening(

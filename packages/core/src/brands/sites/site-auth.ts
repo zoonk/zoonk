@@ -1,7 +1,8 @@
 import "server-only";
 import { readSiteToken } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
-import { findLiveSite } from "./get-site";
+import { findTeamSite } from "./get-site";
+import { isPrivateSite } from "./private-site";
 import { SITE_COOKIE } from "./request";
 
 export function siteToken(request: Headers) {
@@ -20,7 +21,7 @@ export function siteToken(request: Headers) {
 }
 
 export async function siteIdentity({ host, request }: { host: string; request: Headers }) {
-  const resolved = await findLiveSite(host, request);
+  const resolved = await findTeamSite(host, request);
 
   if (!resolved) {
     return null;
@@ -46,7 +47,16 @@ export async function siteIdentity({ host, request }: { host: string; request: H
     return null;
   }
 
+  // Before a company goes live, its address is nobody's but its team's.
+  if (isPrivateSite(resolved) && !(await isOnTeam({ organizationId, userId: account.user.id }))) {
+    return null;
+  }
+
   return { ...account, site, subscribed: resolved.subscribed };
+}
+
+async function isOnTeam(organizationUser: { organizationId: string; userId: string }) {
+  return (await prisma.member.count({ where: organizationUser })) > 0;
 }
 
 export async function hasSiteConsent({

@@ -1436,15 +1436,21 @@ msgid "Only the team of {company} can open this page"
 msgstr "このページを開けるのは{company}のチームメンバーのみです"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "xS9XSv"
-msgid "Ask an owner to invite you, or use the account they invited."
-msgstr "オーナーに招待を依頼するか、招待されたアカウントを使ってください。"
-
-#: src/components/dashboard/dashboard-gate.tsx
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "ログイン"
+
+#. Title for someone logged in with an account that isn't on the team of the company whose page this is. The company isn't named, since it hasn't gone live yet.
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "RhrGFq"
+msgid "Only its team can open this page"
+msgstr "このページを開けるのはチームだけです"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "xS9XSv"
+msgid "Ask an owner to invite you, or use the account they invited."
+msgstr "オーナーに招待を依頼するか、招待されたアカウントを使ってください。"
 
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "83zjfE"
