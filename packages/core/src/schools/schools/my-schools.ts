@@ -8,6 +8,7 @@ import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { getSchoolRole } from "../roles/role-list";
+import { listAreasOff } from "../settings/tools";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
 export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
@@ -122,8 +123,8 @@ const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => are
 export type SchoolAreas = Partial<Record<SchoolArea, SchoolAction>>;
 
 /**
- * What the staff of a school may open there, so a menu shows only that. It opens nothing: each page and
- * each change asks for itself.
+ * What the staff of a school may open there, so a menu shows only that. What the school turned off is
+ * nobody's. It opens nothing: each page and each change asks for itself.
  */
 export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
   "use cache: private";
@@ -135,6 +136,8 @@ export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<Sc
   }
 
   const { schools } = reader;
+  const settings = schools.find(({ id }) => id === schoolId)?.settings;
+  const off = new Set<SchoolArea>(settings ? listAreasOff(settings) : []);
 
   const here = grants.filter(
     (grant) =>
@@ -150,7 +153,7 @@ export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<Sc
     );
 
   return Object.fromEntries(
-    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+    AREAS.filter((area) => !off.has(area)).flatMap((area): [SchoolArea, SchoolAction][] => {
       if (can(area, "change")) {
         return [[area, "change"]];
       }

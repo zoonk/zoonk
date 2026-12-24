@@ -3,6 +3,8 @@ import {
   areaSchema,
   attendanceSchema,
   curriculumChoiceSchema,
+  cycleSchema,
+  dayLengthSchema,
   localizedSchema,
   passingSchema,
   reportCardSchema,
@@ -14,7 +16,7 @@ import {
 import { placeWordsSchema } from "./place-words-schema";
 import { ruleFor } from "./rule-for";
 
-const schoolDaySchema = z.strictObject({
+export const schoolDaySchema = z.strictObject({
   date: z.iso.date(),
   for: z.array(z.string()).min(1).optional(),
   kind: z.enum(["event", "make-up", "no-class"]),
@@ -34,6 +36,8 @@ const yearShape = z.strictObject({
   areas: z.array(areaSchema),
   attendance: attendanceSchema,
   curricula: z.array(curriculumChoiceSchema),
+  cycle: cycleSchema.default({ by: "week", weeks: 1 }),
+  dayLength: z.array(dayLengthSchema).default([]),
   days: z.array(schoolDaySchema).describe("What the school adds: storms, strikes, make-up days"),
   ends: z.iso.date(),
   holidays: z.array(z.strictObject({ date: z.iso.date(), key: z.string(), name: localizedSchema })),
@@ -97,6 +101,7 @@ function findUnknownGrades(year: z.infer<typeof yearShape>): Issue[] {
   const reaching = {
     attendance: [...year.attendance.inMark, ...year.attendance.minimums, ...year.attendance.taken],
     curricula: year.curricula,
+    dayLength: year.dayLength,
     minimums: year.minimums,
     passing: year.passing,
     scales: year.scales,

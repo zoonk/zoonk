@@ -9,8 +9,6 @@ import { type FoundTarget, type SchoolTarget } from "./targets";
 /** Who is doing it, as they are at the school it's about. */
 export type SchoolActor = {
   audience: SchoolAudience;
-  /** What else their role lets them change, for a change that writes in more than one area. */
-  canChange: (area: SchoolArea) => boolean;
   /** Their id at the school that knows them, which for a town's people is the town. */
   personId: string;
   role: string;
@@ -75,6 +73,8 @@ type ChangeSpec<
     alsoChanges?: readonly SchoolArea[];
     /** A phone may send it late. After its person left, it's kept for the office instead of lost. */
     fromQueue?: boolean;
+    /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
+    inClosedYear?: boolean;
     /**
      * A student doing their own work, whose rows already say who and when. It writes no history, and only
      * that student's reads are read again instead of the whole school's.
@@ -111,7 +111,7 @@ type RunOne<Result> = (given: AboutOne) => Promise<Result>;
 
 type AboutMany = {
   now: Date;
-  /** Who they are at each school, by the ids of its people. */
+  /** The ids this person goes by at these schools, for what's theirs and not only within their reach. */
   personIds: readonly string[];
   reach: SchoolReach;
   schools: readonly SchoolFacts[];
@@ -148,6 +148,7 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
+  inClosedYear: boolean;
   /** Never left out, so a capability that asks for it can't lose it on the way to the runner. */
   needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
   timeout: number | undefined;
@@ -253,6 +254,7 @@ export function defineSchoolChange<
     action: "change",
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
+    inClosedYear: spec.inClosedYear ?? false,
     isOwnWork: spec.isOwnWork ?? false,
     kind: "one",
     needsSecondStepIn: spec.needsSecondStepIn ?? null,

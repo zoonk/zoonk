@@ -67,7 +67,7 @@ test("the office moves a child to another class, and takes it back", async ({
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Rita Nunes" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Rita Nunes" });
 
   await makeSchool({
     classes: [

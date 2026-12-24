@@ -38,7 +38,7 @@ export async function seedClassLesson({
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
     const { schoolClass } = await db.classSubject.update({
-      data: { grades: [{ courseId, gradeKey: "6" }] },
+      data: { grades: [{ course: courseId, grade: "6" }] },
       include: { schoolClass: { include: { year: true } } },
       where: { id: classSubjectId },
     });

@@ -2,7 +2,7 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { StudentSignInForm } from "@/components/settings/student-sign-in-form";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSignInSettings } from "@zoonk/core/schools/roles/get-access";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

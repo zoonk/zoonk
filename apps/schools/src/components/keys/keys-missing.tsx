@@ -8,13 +8,21 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
-import { LifeBuoyIcon, SchoolIcon } from "lucide-react";
+import { CalendarCheckIcon, LifeBuoyIcon, SchoolIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Why no student can sign in yet, and the one thing that changes it. */
-export function KeysMissing({ missing }: { missing: "helpers" | "records" }) {
+const ICONS = { helpers: LifeBuoyIcon, records: SchoolIcon, year: CalendarCheckIcon };
+
+/** Why no student can sign in, and the one thing that changes it. */
+export function KeysMissing({ missing }: { missing: keyof typeof ICONS }) {
   const t = useExtracted();
-  const Icon = missing === "helpers" ? LifeBuoyIcon : SchoolIcon;
+  const Icon = ICONS[missing];
+
+  const titles = {
+    helpers: t("Who answers when a student asks for help?"),
+    records: t("Students sign in once your school is confirmed"),
+    year: t("That school year is closed."),
+  };
 
   return (
     <Empty>
@@ -22,11 +30,7 @@ export function KeysMissing({ missing }: { missing: "helpers" | "records" }) {
         <EmptyMedia variant="icon">
           <Icon aria-hidden="true" />
         </EmptyMedia>
-        <EmptyTitle>
-          {missing === "helpers"
-            ? t("Who answers when a student asks for help?")
-            : t("Students sign in once your school is confirmed")}
-        </EmptyTitle>
+        <EmptyTitle>{titles[missing]}</EmptyTitle>
         {missing === "helpers" && (
           <EmptyDescription>{t("Your school picks two people first.")}</EmptyDescription>
         )}

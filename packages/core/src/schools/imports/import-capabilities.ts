@@ -4,8 +4,8 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { findOrOpenYear } from "../schools/open-first-year";
 import { findSchoolPlace } from "../schools/school-place";
+import { findOrOpenYear } from "../years/first-year";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepNeeded } from "./keep-needed";
@@ -150,7 +150,7 @@ export const saveImport = defineSchoolChange({
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
-  run: async ({ actor, db, now, school }, { importId: id }) => {
+  run: async ({ db, may, now, school }, { importId: id }) => {
     // Two taps wait here for each other, and the second finds it saved.
     const [row] = await db.$queryRaw<{ content: string }[]>`
       SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`;
@@ -168,9 +168,9 @@ export const saveImport = defineSchoolChange({
 
     const { filled, made } = await saveList({
       can: {
-        contacts: actor.canChange("contacts"),
-        custody: actor.canChange("custody"),
-        roles: actor.canChange("roles"),
+        contacts: may("change", "contacts"),
+        custody: may("change", "custody"),
+        roles: may("change", "roles"),
       },
       db,
       keepsRecords: school.keepsRecords,
@@ -204,7 +204,7 @@ export const undoImport = defineSchoolChange({
   name: "undoImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
-  run: async ({ actor, db, now }, { importId: id }) => {
+  run: async ({ db, may, now }, { importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string; made: unknown; savedAt: Date }[]>`
       SELECT content, made, saved_at AS "savedAt" FROM school_imports
       WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`;
@@ -222,7 +222,7 @@ export const undoImport = defineSchoolChange({
       made.roles.length > 0 && ("roles" as const),
     ].filter((area) => area !== false);
 
-    if (!areas.every((area) => actor.canChange(area))) {
+    if (!areas.every((area) => may("change", area))) {
       return refuse("notYours");
     }
 

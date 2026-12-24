@@ -24,7 +24,12 @@ export type Saving = {
   year: { id: string; startsOn: Date };
 };
 
-export type SavedClasses = { idOf: Map<string, string>; made: { id: string; key: string }[] };
+export type SavedClasses = {
+  idOf: Map<string, string>;
+  made: { id: string; key: string }[];
+  /** The subjects its grade gives each class it made. */
+  subjects: string[];
+};
 
 export type Ids = ReadonlyMap<string, string>;
 

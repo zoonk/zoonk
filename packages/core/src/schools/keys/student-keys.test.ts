@@ -1,11 +1,16 @@
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { signInToSchool, signInWithSchoolSession, signOutOfSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { YEAR_ENDED } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
+import { getMySchools } from "../schools/my-schools";
+import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
   listLockedOut,
   makeClassCards,
@@ -300,6 +305,106 @@ describe("how a student gets in", () => {
     );
 
     expect(new Set(all.map(({ status }) => status))).toStrictEqual(new Set(["ready"]));
+  });
+});
+
+describe("what opened a class whose year is over", () => {
+  const LIA = ["Lia", "Fontes"] as const;
+  const yesterday = new Date(Date.now() - MS_PER_DAY);
+
+  /** A school whose year ended yesterday, with what let Lia in all year. */
+  async function endYear() {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [LIA], subjects: ["math"] }],
+      staff: [{ name: ["Nadia", "Yoon"], role: "counselor" }],
+    });
+
+    const classId = school.classId("6A");
+    const enrollmentId = school.enrollmentId(LIA);
+    const { code } = ready(await changeSchool(openClassCode, { classId, isNew: false }));
+    const { card } = ready(await changeSchool(openStudentCard, { enrollmentId, isLost: false }));
+
+    const { pictures } = ready(
+      await changeSchool(openStudentPictures, { enrollmentId, isNew: false }),
+    );
+
+    await school.within(async (db) => {
+      await db.enrollment.updateMany({ data: { endsOn: yesterday, whyEnded: YEAR_ENDED } });
+      await db.schoolYear.update({ data: { endsOn: yesterday }, where: { id: school.yearId } });
+    });
+
+    const enter = async () => {
+      const [card1, number] = [
+        await signInWithCard({ isSharedDevice: true, link: card.link }),
+        await tap(code, AVA, pictures.join(" ")),
+      ];
+
+      return [card1.session.status, number.status];
+    };
+
+    return { ...school, classId, enter, findCode: () => findSignInClass(code) };
+  }
+
+  it("still opens it until it's closed, and then nothing does, whoever holds it", async () => {
+    const { classId, enter, findCode, personId, schoolId, within, yearId } = await endYear();
+    const keys = ready(await askSchool(seeClassKeys, { classId }));
+
+    expect(keys).toMatchObject({ missing: null, students: [{ name: "Lia Fontes" }] });
+
+    const token = await signInWithSchoolSession({ personId: personId(LIA), schoolId });
+    signOutOfSchool();
+
+    await expect(enter()).resolves.toStrictEqual(["ready", "ready"]);
+
+    await within((db) =>
+      db.schoolYear.update({ data: { state: "closed" }, where: { id: yearId } }),
+    );
+
+    await expect(enter()).resolves.toStrictEqual(["notFound", "notFound"]);
+    await expect(findCode()).resolves.toBeNull();
+
+    vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
+
+    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
+  });
+
+  it("isn't this year's child, who has another card in their new class", async () => {
+    const { enter, personId, within, yearId } = await endYear();
+
+    await within(async (db) => {
+      const { rules, schoolId } = await db.schoolYear.findUniqueOrThrow({ where: { id: yearId } });
+
+      const next = await db.schoolYear.create({
+        data: {
+          endsOn: new Date(Date.now() + MS_PER_DAY),
+          name: "Next",
+          rules: rules ?? {},
+          schoolId,
+          startsOn: yesterday,
+          state: "open",
+        },
+      });
+
+      const into = await db.schoolClass.create({
+        data: { gradeKeys: ["7"], name: "7A", yearId: next.id },
+      });
+
+      await db.enrollment.create({
+        data: {
+          classId: into.id,
+          gradeKey: "7",
+          kind: "main",
+          personId: personId(LIA),
+          startsOn: yesterday,
+        },
+      });
+
+      await db.schoolYear.update({ data: { state: "closed" }, where: { id: yearId } });
+    });
+
+    signOutOfSchool();
+
+    await expect(enter()).resolves.toStrictEqual(["notFound", "notFound"]);
   });
 });
 

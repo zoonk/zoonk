@@ -71,7 +71,7 @@ test("two children take turns on one tablet, and the second finds nothing of the
   context,
   page: teacher,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
   const key = uniqueTag();
 
   await makeSchool({
@@ -127,7 +127,7 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
   context,
   page: teacher,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
   const key = uniqueTag();
 
   await makeSchool({
@@ -146,12 +146,15 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
   await page.getByRole("textbox", { name: "Your classâ€™s code" }).fill(code);
   await page.getByRole("button", { exact: true, name: "1" }).click();
 
-  for (let tries = 1; tries < WRONG_TRIES; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- One try after another.
+  const missOnce = async () => {
     await tapPictures(page, wrong);
-    // oxlint-disable-next-line no-await-in-loop -- The answer to that try.
 
     await expect(page.getByText("Not those. Try again.")).toBeAttached();
+  };
+
+  for (let tries = 1; tries < WRONG_TRIES; tries += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- One try after another.
+    await missOnce();
   }
 
   await tapPictures(page, wrong);
@@ -174,9 +177,15 @@ test("someone whose last role ended hears it with their next tap, and their othe
   context,
   page: principal,
 }) => {
-  const dana = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email: dana } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
   const theirs = await openTablet(browser, baseURL);
-  const marina = await signInNewPerson({ baseURL, context: theirs.context, name: "Marina Alves" });
+
+  const { email: marina } = await signInNewPerson({
+    baseURL,
+    context: theirs.context,
+    name: "Marina Alves",
+  });
+
   const teaches = { email: marina, name: ["Marina", "Alves"], place: { inClass: "6A" } } as const;
 
   await Promise.all([

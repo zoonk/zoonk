@@ -1,5 +1,5 @@
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
-import { canOpenSettings } from "./can-open";
+import { canChangeRules, canKeepClasses, canOpenSettings } from "./can-open";
 
 const ID = /^[\da-f]{8}-[\da-f]{4}-/u;
 
@@ -9,10 +9,13 @@ const OPENS: Record<string, (areas: SchoolAreas) => boolean> = {
   "/people": ({ people }) => people === "change",
   "/people/invite": ({ roles }) => roles === "change",
   "/settings": canOpenSettings,
+  "/settings/grading": canChangeRules,
   "/settings/history": ({ history }) => history !== undefined,
   "/settings/roles": ({ roles }) => roles !== undefined,
-  "/settings/school": ({ settings }) => settings === "change",
-  "/settings/students": ({ settings }) => settings === "change",
+  "/settings/school": canChangeRules,
+  "/settings/students": canChangeRules,
+  "/settings/tools": canChangeRules,
+  "/settings/year": canKeepClasses,
 };
 
 /** `/people/<id>` is one school's person, so in another school the closest place is `/people`. */

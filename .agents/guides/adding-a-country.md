@@ -16,7 +16,8 @@ A country, or a region with rules of its own, is one file in [places/files](../.
 1. **Read its license before its text.** `textUse` is `show` only when the license allows a paid product to show it. With no license found, it's `own-words`: our short title, the code and a link.
 2. **Find the publisher's data file** and read it with a reader in [curricula/sources](../../packages/core/src/schools/curricula/sources/). A CASE file and a spreadsheet need no new one. A new reader maps the publisher's grades and subjects to the place's keys, and throws on a name it doesn't know.
 3. **Name it in the place's `curricula`,** by subject, grade and dates when they differ.
-4. **Credit it** in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) when its data is in the repository. A file as large as the US one stays out.
+4. **Load it** with `pnpm zoonk staff load-curricula`, which writes it for every school. A new source joins `readSource` in [official-curricula.ts](../../packages/core/src/schools/curricula/official-curricula.ts). Running it again changes nothing, and a new release keeps the rows classes point at. A school whose place names no curriculum follows its place's loaded ones from its first year.
+5. **Credit it** in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) when its data is in the repository. A file as large as the US one stays out.
 
 ## Before it goes live
 

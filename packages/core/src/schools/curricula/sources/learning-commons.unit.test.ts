@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { readLearningCommons } from "./learning-commons";
+
+const SCHOOL = ["K", "1", "2"];
+
+function toItemLine({
+  description,
+  grades = SCHOOL,
+  identifier,
+  type,
+}: {
+  description: string;
+  grades?: string[];
+  identifier: string;
+  type?: string;
+}) {
+  const properties = {
+    description,
+    gradeLevel: JSON.stringify(grades),
+    jurisdiction: "Oregon",
+    normalizedStatementType: type,
+  };
+
+  return JSON.stringify({ identifier, labels: ["StandardsFrameworkItem"], properties });
+}
+
+function toChildLine(source: string, target: string) {
+  return JSON.stringify({
+    label: "hasChild",
+    source_identifier: source,
+    target_identifier: target,
+  });
+}
+
+const FRAMEWORK = JSON.stringify({
+  identifier: "framework",
+  labels: ["StandardsFramework"],
+  properties: {
+    academicSubject: "Mathematics",
+    attributionStatement: "Credit",
+    author: "A state",
+    dateModified: "2026-01-01",
+    inLanguage: "en",
+    isCurrent: "true",
+    jurisdiction: "Oregon",
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    name: "Mathematics",
+  },
+});
+
+const LINES = {
+  nodes: [
+    FRAMEWORK,
+    toItemLine({ description: "Model it.", identifier: "practice", type: "Standard" }),
+    toItemLine({ description: "Grade 1", identifier: "grade" }),
+    toItemLine({ description: "Algebraic reasoning", identifier: "domain" }),
+    toItemLine({ description: "Add within 20.", identifier: "add", type: "Standard" }),
+    toItemLine({ description: "Grade 2", grades: ["2"], identifier: "own" }),
+    toItemLine({ description: "Tell time.", grades: ["1", "2"], identifier: "shared" }),
+  ],
+  relationships: [
+    toChildLine("framework", "practice"),
+    toChildLine("framework", "grade"),
+    toChildLine("grade", "domain"),
+    toChildLine("domain", "add"),
+    toChildLine("framework", "own"),
+    toChildLine("own", "shared"),
+  ],
+};
+
+describe(readLearningCommons, () => {
+  it("reads the grade from a heading that carries the whole school's, and leaves shared statements be", async () => {
+    const curricula = await Array.fromAsync(
+      readLearningCommons({
+        async *openLines(file) {
+          yield* LINES[file];
+        },
+      }),
+    );
+
+    const [curriculum] = curricula;
+
+    expect(curriculum?.items.map(({ grades, id }) => [id, grades])).toStrictEqual([
+      ["practice", ["K", "1", "2"]],
+      ["grade", ["1"]],
+      ["domain", ["1"]],
+      ["add", ["1"]],
+      ["own", ["2"]],
+      ["shared", ["1", "2"]],
+    ]);
+  });
+});

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
+import { YEAR_ENDED } from "./school-day";
 import { type FoundTarget } from "./targets";
 
 /**
@@ -46,7 +47,8 @@ export async function holdGrant({
 
   const enrollments = await db.$queryRaw<unknown[]>`
     SELECT id FROM enrollments WHERE id = ANY (${grant.from.enrollmentIds}::uuid[])
-      AND (ends_on IS NULL OR ends_on >= ${day}::date) FOR NO KEY UPDATE`;
+      AND (ends_on IS NULL OR ends_on >= ${day}::date OR why_ended = ${YEAR_ENDED})
+    FOR NO KEY UPDATE`;
 
   return enrollments.length > 0;
 }

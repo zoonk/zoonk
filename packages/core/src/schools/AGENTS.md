@@ -16,6 +16,8 @@ One question judges every change here: can one school's child ever show up anywh
 - **`load` reads what isn't the school's** (a lesson, a skill, a course) before the transaction, which has one connection. Nobody has been checked yet, so it reads only what anyone may, and `run` makes sure it belongs to the target. What it found never comes back through `input`.
 - **A change returns `before` and `after`,** and the runner writes the history, the receipt and the cleared reads. `alsoChanges` names other areas whose pages show it. `refuse("reason")` saves nothing and tells the screen why.
 - **Never catch a duplicate.** A failed query ends the transaction, and it then refuses to commit. `createMany` with `skipDuplicates`, then read.
+- **A closed year never changes.** The runner refuses every change about one of its classes, whatever the area. What may still be put right says `inClosedYear`. A change about the year itself takes it with `holdUnclosedYear` ([saved-year.ts](years/saved-year.ts)), which also keeps two people's changes to its rules apart.
+- **An enrollment that ends only because its year did** has `whyEnded: YEAR_ENDED`. `openOn` still counts it until the year is closed, for 90 days at most, and counts next year's from the day that year opens (a draft's places already have a last day, since a person has one open place), so the holidays between them put nobody out. Count a class's students with `inClassOn`.
 - **Private areas** (care, custody, health, support) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
 - **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([health-notes.ts](people/health-notes.ts)). `reach.personNote` shows a note only in its own area, and alerts in the others.
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
@@ -23,9 +25,11 @@ One question judges every change here: can one school's child ever show up anywh
 
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 
+**In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing.
+
 **Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there with the sweep that takes it, or it stays owed for good.
 
-**What opens is never stored.** A class's code, a card, three pictures and an invitation are worked out from their row's id with our own secret ([derive-key.ts](keys/derive-key.ts)), so a card prints again as it was and the row has only what finds it. Wrong tries are taken before they're compared ([daily-tries.ts](access/daily-tries.ts)). An invitation opens the very roles it was made for, so someone given another needs a new one.
+**What opens is never stored.** A class's code, a card, three pictures and an invitation are worked out from their row's id with our own secret ([derive-key.ts](keys/derive-key.ts)), so a card prints again as it was and the row has only what finds it. Wrong tries are taken before they're compared ([daily-tries.ts](access/daily-tries.ts)). An invitation opens the very roles it was made for, so someone given another needs a new one. Closing a year ends what its classes' cards, codes and pictures open, even for a child who is in the next one.
 
 **Nobody gives what they don't have,** and somebody who signs in can always change roles ([role-rules.ts](roles/role-rules.ts)). A change to `settings.roles` or to who has a role takes `holdRoles` first.
 
@@ -34,6 +38,10 @@ One question judges every change here: can one school's child ever show up anywh
 **What needs a second step** answers `secondStepNeeded`, and the app's `useSecondStep` asks and sends it again. `recordSecondStep` is only for tests and [pass-second-step.ts](access/pass-second-step.ts).
 
 **A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
+
+**What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
+
+**A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 

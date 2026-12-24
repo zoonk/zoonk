@@ -8,8 +8,7 @@ import { type Place, findPlace } from "../places/find-place";
 import { openYear } from "../places/open-year";
 import { localizedSchema } from "../places/place-schema";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
-import { findFirstYear } from "./first-year";
-import { findOrOpenYear } from "./open-first-year";
+import { findOrOpenYear, findYearFor } from "../years/first-year";
 import { findSchoolPlace } from "./school-place";
 import { readSchoolSettings } from "./school-settings";
 
@@ -92,10 +91,7 @@ async function readRules({
 
   return year
     ? { isDone: true, rules: yearRulesSchema.parse(year.rules) }
-    : {
-        isDone: false,
-        rules: findFirstYear({ changes: school.settings.place, place: school.place, today }),
-      };
+    : { isDone: false, rules: findYearFor({ day: today, ...school }) ?? refuse("rules") };
 }
 
 export const seeSchoolStart = defineSchoolRead({

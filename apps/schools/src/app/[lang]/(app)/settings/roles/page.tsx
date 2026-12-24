@@ -3,9 +3,10 @@ import { NewRole } from "@/components/roles/new-role";
 import { RoleTable } from "@/components/roles/role-table";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSchoolWords } from "@/lib/school-words";
 import { getRoles } from "@zoonk/core/schools/roles/get-access";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -19,8 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Roles({ school }: { school: MySchool }) {
+  const language = await getAppLocale();
+
   const [words, answer] = await Promise.all([
-    getSchoolWords(school.place),
+    getSchoolWords({ language, schoolId: school.id }),
     getRoles({ schoolId: school.id }),
   ]);
 
@@ -33,7 +36,7 @@ async function Roles({ school }: { school: MySchool }) {
           <NewRole schoolId={school.id} />
         </div>
       )}
-      <RoleTable marks={words.marks} roles={roles} />
+      <RoleTable marks={words?.marks ?? ""} roles={roles} />
     </div>
   );
 }

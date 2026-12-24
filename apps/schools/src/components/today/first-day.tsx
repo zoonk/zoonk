@@ -36,6 +36,16 @@ function NextJob({ action, href, icon: Icon, label }: Job) {
   );
 }
 
+export function hasFirstDay(facts: FirstDayFacts): boolean {
+  return (
+    !facts.hasYear ||
+    facts.students === 0 ||
+    facts.needsRest ||
+    facts.needsAgreement ||
+    facts.isChecking
+  );
+}
+
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
 export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; schoolId: string }) {
   const t = await getExtracted();

@@ -1,0 +1,216 @@
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { inClassOn } from "../attendance/expected-students";
+import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
+import { type GivenChoice, readGivenChoice } from "./read-given-choice";
+
+/** The class's latest work stands for the unit it's in. */
+const UNIT_DAYS = 45;
+const UNIT_WORK = 20;
+const STUCK_DAYS = 14;
+const MOST_SKILLS = 12;
+
+const learningSchema = z.object({
+  /** One at a time: the largest group nobody has given new practice since. */
+  group: z
+    .object({
+      /** What they all chose. Null when they missed the same skill in different ways. */
+      choice: z
+        .object({ misconception: z.string().nullable(), picked: z.string(), question: z.string() })
+        .nullable(),
+      personIds: z.array(z.string()),
+      skillId: z.string(),
+    })
+    .nullable(),
+  /** The unit's skills, in the order the class met them. */
+  skillIds: z.array(z.string()),
+  /** By person, one for each skill: knows it, is learning it, or nothing yet. */
+  students: z.record(z.string(), z.array(z.enum(["full", "half", "empty"]))),
+});
+
+async function listUnitSkills({
+  assignmentIds,
+  db,
+}: {
+  assignmentIds: string[];
+  db: SchoolsDb;
+}): Promise<string[]> {
+  const rows = await db.$queryRaw<{ first: Date; skillId: string }[]>`
+    SELECT skill_id AS "skillId", min(answered_at) AS first
+    FROM work_answers
+    WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND skill_id IS NOT NULL
+      AND verdict IN ('right', 'wrong')
+    GROUP BY skill_id
+    ORDER BY max(answered_at) DESC
+    LIMIT ${MOST_SKILLS}`;
+
+  return rows
+    .toSorted((a, b) => a.first.getTime() - b.first.getTime())
+    .map(({ skillId }) => skillId);
+}
+
+const pickedSchema = z.object({ given: z.object({ selectedIndex: z.int() }) });
+
+async function listLatestAnswers({
+  assignmentIds,
+  db,
+  personIds,
+  since,
+  skillIds,
+}: {
+  assignmentIds: string[];
+  db: SchoolsDb;
+  personIds: string[];
+  since: Date;
+  skillIds: string[];
+}): Promise<LatestAnswer[]> {
+  const rows = await db.$queryRaw<(Omit<LatestAnswer, "picked"> & { answer: unknown })[]>`
+    SELECT person_id AS "personId", skill_id AS "skillId", assignment_id AS "assignmentId",
+      question_key AS "questionKey", answered_at AS "answeredAt", verdict = 'right' AS "isRight", answer
+    FROM (
+      SELECT *, row_number() OVER (
+        PARTITION BY person_id, skill_id ORDER BY answered_at DESC, id DESC
+      ) AS place
+      FROM work_answers
+      WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND answered_at > ${since}::timestamp
+        AND skill_id = ANY(${skillIds}::uuid[]) AND person_id = ANY(${personIds}::uuid[])
+        AND verdict IN ('right', 'wrong')
+    ) latest
+    WHERE place <= 2`;
+
+  return rows.map(({ answer, ...row }) => ({
+    ...row,
+    picked: pickedSchema.safeParse(answer).data?.given.selectedIndex ?? null,
+  }));
+}
+
+/** Leaves out who has been given practice since the answers that put them there. */
+async function findNextGroup({
+  classSubjectId,
+  db,
+  enrollmentOf,
+  groups,
+  since,
+}: {
+  classSubjectId: string;
+  db: SchoolsDb;
+  enrollmentOf: ReadonlyMap<string, string>;
+  groups: readonly StuckGroup[];
+  since: Date;
+}): Promise<StuckGroup | null> {
+  if (groups.length === 0) {
+    return null;
+  }
+
+  const given = await db.assignment.findMany({
+    select: { createdAt: true, enrollmentIds: true },
+    where: {
+      classSubjectId,
+      createdAt: { gt: since },
+      enrollmentIds: { isEmpty: false },
+      kind: "practice",
+    },
+  });
+
+  return (
+    groups.find(
+      ({ answeredAt, personIds }) =>
+        !given.some(
+          ({ createdAt, enrollmentIds }) =>
+            createdAt > answeredAt &&
+            personIds.every((id) => enrollmentIds.includes(enrollmentOf.get(id) ?? "")),
+        ),
+    ) ?? null
+  );
+}
+
+/** What each student of a class knows of the unit it's in, and who needs a hand with the same thing. */
+export const seeClassLearning = defineSchoolRead({
+  area: "learning",
+  input: z.strictObject({ classSubjectId: uuidSchema() }),
+  name: "seeClassLearning",
+  output: learningSchema,
+  run: async ({ db, now, school, target }, { classSubjectId }) => {
+    const sinceDays = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
+
+    const enrollments = await db.enrollment.findMany({
+      select: { id: true, personId: true },
+      where: inClassOn({
+        classId: target.classId ?? "",
+        day: getSchoolDay({ now, timeZone: school.timeZone }),
+      }),
+    });
+
+    const work = await db.assignment.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+      take: UNIT_WORK,
+      where: {
+        classId: target.classId ?? "",
+        classSubjectId,
+        createdAt: { gt: sinceDays(UNIT_DAYS) },
+      },
+    });
+
+    const assignmentIds = work.map(({ id }) => id);
+    const skillIds = await listUnitSkills({ assignmentIds, db });
+    const personIds = enrollments.map(({ personId }) => personId);
+
+    if (skillIds.length === 0 || personIds.length === 0) {
+      return { group: null, skillIds: [], students: {} };
+    }
+
+    const masteries = await db.mastery.findMany({
+      select: { personId: true, skillId: true, state: true },
+      where: { personId: { in: personIds }, skillId: { in: skillIds } },
+    });
+
+    const stateOf = new Map(
+      masteries.map(({ personId, skillId, state }) => [`${personId}:${skillId}`, state]),
+    );
+
+    const answers = await listLatestAnswers({
+      assignmentIds,
+      db,
+      personIds,
+      since: sinceDays(STUCK_DAYS),
+      skillIds,
+    });
+
+    const group = await findNextGroup({
+      classSubjectId,
+      db,
+      enrollmentOf: new Map(enrollments.map(({ id, personId }) => [personId, id])),
+      groups: findStuckGroups({ answers, students: personIds.length }),
+      since: sinceDays(STUCK_DAYS),
+    });
+
+    const choice: GivenChoice | null = group?.choice
+      ? await readGivenChoice({ choice: group.choice, db })
+      : null;
+
+    return {
+      group: group && { choice, personIds: group.personIds, skillId: group.skillId },
+      skillIds,
+      students: Object.fromEntries(
+        personIds.map((personId) => [
+          personId,
+          skillIds.map((skillId) => {
+            const state = stateOf.get(`${personId}:${skillId}`) ?? "new";
+
+            if (state === "mastered" || state === "solid") {
+              return "full" as const;
+            }
+
+            return state === "learning" ? ("half" as const) : ("empty" as const);
+          }),
+        ]),
+      ),
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});

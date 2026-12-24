@@ -1,8 +1,10 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { normalizeString } from "@zoonk/utils/string";
+import { listSubjectKeys } from "../classes/subject-keys";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
+import { readYear } from "../years/saved-year";
 import { toClassKey } from "./existing-people";
 import { type ListClass, type ListStudent } from "./list-contract";
 import { type Ids, type SavedClasses, type Saving } from "./saving";
@@ -37,7 +39,23 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
     })),
   });
 
-  return { idOf: new Map([...idOf, ...made.map(({ id, key }) => [key, id] as const)]), made };
+  const { rules } = await readYear(db, year.id);
+
+  const subjects = made.flatMap(({ gradeKeys, id: classId }) =>
+    listSubjectKeys({ gradeKeys, rules }).map((subjectKey) => ({
+      classId,
+      id: randomUUIDv7(),
+      subjectKey,
+    })),
+  );
+
+  await db.classSubject.createMany({ data: subjects });
+
+  return {
+    idOf: new Map([...idOf, ...made.map(({ id, key }) => [key, id] as const)]),
+    made,
+    subjects: subjects.map(({ id }) => id),
+  };
 }
 
 function sortByRoll(students: ListStudent[], rollOrder: Place["rollOrder"]): ListStudent[] {

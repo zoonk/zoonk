@@ -5,12 +5,13 @@ import { HistoryRows } from "@/components/history/history-rows";
 import { HistorySearch } from "@/components/history/history-search";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSchoolWords } from "@/lib/school-words";
 import { HISTORY_KINDS, type HistoryKind } from "@zoonk/core/schools/history/see-history";
 import { getHistory } from "@zoonk/core/schools/roles/get-access";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -35,12 +36,15 @@ async function History({
   school,
   searchParams,
 }: Pick<Props, "searchParams"> & { school: MySchool }) {
+  const language = await getAppLocale();
+
   const [t, words, params] = await Promise.all([
     getExtracted(),
-    getSchoolWords(school.place),
+    getSchoolWords({ language, schoolId: school.id }),
     searchParams,
   ]);
 
+  const marks = words?.marks ?? "";
   const kind = isKind(params.kind) ? params.kind : null;
   const name = typeof params.find === "string" ? params.find : "";
   const after = isUuid(params.after) ? params.after : null;
@@ -50,7 +54,7 @@ async function History({
   const labels: Record<HistoryKind, string> = {
     access: t({ description: "Roles, sign-ins, settings and downloads.", message: "Access" }),
     health: t("Health"),
-    marks: words.marks,
+    marks,
     people: t("People"),
   };
 
@@ -77,7 +81,7 @@ async function History({
         ))}
       </PageTabs>
       {rows.length > 0 ? (
-        <HistoryRows marks={words.marks} rows={rows} school={school.name} timeZone={timeZone} />
+        <HistoryRows marks={marks} rows={rows} school={school.name} timeZone={timeZone} />
       ) : (
         <p className="text-muted-foreground text-sm" role="status">
           {t({

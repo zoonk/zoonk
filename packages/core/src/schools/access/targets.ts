@@ -10,7 +10,8 @@ export type SchoolTarget =
   | { enrollment: string }
   | { person: string }
   | { school: string }
-  | { work: string };
+  | { work: string }
+  | { year: string };
 
 export type FoundTarget = {
   classId: string | null;
@@ -132,6 +133,14 @@ const FINDERS: Record<
       }
     );
   },
+  year: async (db, id) => {
+    const row = await db.schoolYear.findUnique({
+      select: { id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, ...row };
+  },
 };
 
 export function toSchoolTarget(schoolId: string): FoundTarget {
@@ -171,5 +180,9 @@ export async function findTarget({
     return FINDERS.enrollment(db, target.enrollment);
   }
 
-  return "person" in target ? FINDERS.person(db, target.person) : FINDERS.work(db, target.work);
+  if ("person" in target) {
+    return FINDERS.person(db, target.person);
+  }
+
+  return "work" in target ? FINDERS.work(db, target.work) : FINDERS.year(db, target.year);
 }

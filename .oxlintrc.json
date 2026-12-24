@@ -379,6 +379,11 @@
       "rules": { "eslint/no-magic-numbers": "off" }
     },
     {
+      // A service worker is a classic script in every browser, so it has no import or export.
+      "files": ["apps/schools/public/sw.js"],
+      "rules": { "import/unambiguous": "off", "unicorn/consistent-function-scoping": "off" }
+    },
+    {
       "files": ["packages/core/src/schools/places/files/**"],
       "rules": { "eslint/max-lines": "off", "eslint/no-magic-numbers": "off" }
     },

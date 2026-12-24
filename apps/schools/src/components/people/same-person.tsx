@@ -1,6 +1,7 @@
 "use client";
 
 import { findStudentsAction, joinPeopleAction, splitPeopleAction } from "@/lib/people-actions";
+import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
   ListGroup,
@@ -27,7 +28,7 @@ import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { type ListedPeople } from "./people-list";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 const PAUSE_MS = 200;
 const SHOWN = 8;
@@ -109,19 +110,17 @@ function FindTwin({
 /** Two records of one child, joined by whoever knows them, and taken apart the same way. */
 export function SamePerson({ person }: { person: SeenPerson }) {
   const t = useExtracted();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [isOpen, setIsOpen] = useState(false);
 
   const split = (otherId: string) =>
-    change(
-      () => splitPeopleAction({ otherId, personId: person.id }),
-      () => showSuccessToast(t("Two people again")),
-    );
+    change(() => splitPeopleAction({ otherId, personId: person.id }), {
+      onDone: () => showSuccessToast(t("Two people again")),
+    });
 
   const join = (otherId: string, name: string) =>
-    change(
-      () => joinPeopleAction({ otherId, personId: person.id }),
-      () => {
+    change(() => joinPeopleAction({ otherId, personId: person.id }), {
+      onDone: () => {
         setIsOpen(false);
 
         showSuccessToast(t("{name} is now one person", { name }), {
@@ -129,7 +128,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
           onClick: () => split(otherId),
         });
       },
-    );
+    });
 
   return (
     <PageSection>
@@ -144,7 +143,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
                 </ListRowContent>
                 <Button
                   aria-label={t("{name} is someone else", { name })}
-                  disabled={isChanging}
+                  disabled={pending}
                   onClick={() => split(id)}
                   edge="end"
                   size="sm"
@@ -179,7 +178,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
             <DrawerTitle>{t("Who else is {name}?", { name: person.givenName })}</DrawerTitle>
           </DrawerHeader>
           <DrawerContent className="pt-2">
-            <FindTwin disabled={isChanging} onPick={join} person={person} />
+            <FindTwin disabled={pending} onPick={join} person={person} />
           </DrawerContent>
         </DrawerPopup>
       </Drawer>

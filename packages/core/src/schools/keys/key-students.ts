@@ -1,6 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, inClassOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 
 export const MOST_WRONG_TRIES = 5;
@@ -21,7 +21,7 @@ export function toFullName(name: Name): string {
   return [toFirstName(name), name.familyName].filter(Boolean).join(" ");
 }
 
-/** Everyone in a class today or soon, so a card is ready before a child's first day. */
+/** Everyone in a class today or soon, so a card is ready before a child's first day, or as its year ended. */
 export function listKeyStudents({
   classId,
   db,
@@ -38,7 +38,7 @@ export function listKeyStudents({
   return db.enrollment.findMany({
     orderBy: [{ number: { nulls: "last", sort: "asc" } }, { person: { searchName: "asc" } }],
     select: { gradeKey: true, id: true, number: true, person: { select: PERSON } },
-    where: { OR: [{ endsOn: null }, { endsOn: { gte: day } }], classId },
+    where: { ...inClassOn(day), classId },
   });
 }
 

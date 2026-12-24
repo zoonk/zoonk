@@ -1,4 +1,5 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
 import { isPrivateArea } from "./areas";
 import { givesArea } from "./covers";
@@ -147,9 +148,8 @@ async function runList({
       await narrow(only);
     }
 
+    const personIds = [...new Set(grants.map(({ personId }) => personId))];
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const personIds = reader.caller.places.map(({ personId }) => personId);
-
     const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
     if (isPrivate && grant && only) {
@@ -157,7 +157,7 @@ async function runList({
         db,
         entry: {
           ...asked,
-          actor: { ...toActor(grant, reader.schools), name },
+          actor: { ...toActor(grant), name },
           after: null,
           before: null,
           capability: capability.name,
@@ -170,6 +170,7 @@ async function runList({
   });
 }
 
+/** Nothing a school's code runs reaches a model, unless the school's own gate opens it inside. */
 export function runRead({
   capability,
   reader,
@@ -179,7 +180,9 @@ export function runRead({
   reader: SchoolReader;
   sent: unknown;
 }): Promise<Outcome> {
-  return capability.kind === "list"
-    ? runList({ capability, reader, sent })
-    : runSee({ capability, reader, sent });
+  return runWithAiClosed(() =>
+    capability.kind === "list"
+      ? runList({ capability, reader, sent })
+      : runSee({ capability, reader, sent }),
+  );
 }

@@ -33,6 +33,7 @@ export const UNITED_STATES: PlaceFile = {
     warnAt: { share: 0.5 },
   },
   code: "US",
+  dayLength: [{ minutes: 390 }],
   help: [
     {
       allDay: true,

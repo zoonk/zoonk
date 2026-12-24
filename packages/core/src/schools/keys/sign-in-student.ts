@@ -82,6 +82,11 @@ export async function findSignInClass(code: string): Promise<SignInClass | null>
 
     const students = await listStudents({ classId, db, now: new Date(), school });
 
+    // Its year is over for good, or everyone left.
+    if (students.length === 0) {
+      return null;
+    }
+
     return {
       code: readTypedCode(code),
       name,
@@ -294,10 +299,20 @@ export async function signInWithCard({
   const read =
     card &&
     (await workInSchool(card.schoolId, async ({ db, school }) => {
-      const { classId, gradeKey, personId } = await db.enrollment.findUniqueOrThrow({
-        select: { classId: true, gradeKey: true, personId: true },
+      const { classId, gradeKey, personId, schoolClass } = await db.enrollment.findUniqueOrThrow({
+        select: {
+          classId: true,
+          gradeKey: true,
+          personId: true,
+          schoolClass: { select: { year: { select: { state: true } } } },
+        },
         where: { id: card.enrollmentId },
       });
+
+      // Last year's card, in a drawer or on a street, isn't this year's child.
+      if (schoolClass.year.state === "closed") {
+        return null;
+      }
 
       const [code] = await listLiveKeys({
         db,

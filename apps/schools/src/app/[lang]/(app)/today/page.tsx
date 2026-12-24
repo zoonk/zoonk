@@ -2,10 +2,11 @@ import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { LockedOut } from "@/components/keys/locked-out";
-import { FirstDay } from "@/components/today/first-day";
-import { getCurrentSchool } from "@/lib/current-school";
+import { FirstDay, hasFirstDay } from "@/components/today/first-day";
+import { TeacherDay } from "@/components/today/teacher-day";
+import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
-import { getSignedInPerson } from "@/lib/signed-in-person";
+import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -27,29 +28,38 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function Today() {
-  const [t, person, current] = await Promise.all([
-    getExtracted(),
-    getSignedInPerson(),
-    getCurrentSchool(),
-  ]);
+/** What's left to set up, for whoever sets this school up. */
+async function readFirstDay({ areas, school }: CurrentSchool) {
+  const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
+  return answer?.status === "ready" && hasFirstDay(answer.data) ? answer.data : null;
+}
 
-  if (!person) {
+async function Today() {
+  const [answer, current] = await Promise.all([getToday(), getCurrentSchool()]);
+
+  if (answer.status !== "ready") {
     return <SignInGate next="/today" />;
   }
 
-  if (current) {
-    const schoolId = current.school.id;
-    const facts = await getFirstDay({ schoolId });
-
-    return (
-      <div className="flex flex-col gap-8">
-        <LeftSchool />
-        <LockedOut />
-        {facts.status === "ready" && <FirstDay facts={facts.data} schoolId={schoolId} />}
-      </div>
-    );
+  if (!current) {
+    return <NoSchool />;
   }
+
+  const firstDay = await readFirstDay(current);
+
+  // Someone who teaches has their day first: a class is on now, and the rest can wait.
+  return (
+    <div className="flex flex-col gap-10">
+      <LeftSchool />
+      <LockedOut />
+      {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
+      {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
+    </div>
+  );
+}
+
+async function NoSchool() {
+  const t = await getExtracted();
 
   return (
     <Empty>
@@ -79,10 +89,13 @@ async function Today() {
 
 function TodaySkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      <Skeleton className="size-6 rounded-md" />
-      <Skeleton className="h-4 w-48 rounded-sm" />
-      <Skeleton className="h-9 w-32 rounded-lg" />
+    <div aria-hidden="true" className="flex flex-col gap-10">
+      <Skeleton className="h-56 rounded-2xl sm:h-40" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-16 rounded-sm" />
+        <Skeleton className="h-4 w-56 rounded-sm" />
+        <Skeleton className="h-4 w-48 rounded-sm" />
+      </div>
     </div>
   );
 }

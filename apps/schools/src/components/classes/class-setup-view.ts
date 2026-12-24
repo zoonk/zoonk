@@ -1,0 +1,24 @@
+import { type getClassSetup } from "@zoonk/core/schools/classes/get-classes";
+
+type Answer = Awaited<ReturnType<typeof getClassSetup>>;
+export type SavedSetup = Extract<Answer, { data: unknown }>["data"];
+type SavedSubject = SavedSetup["subjects"][number];
+
+export type Named = { key: string; name: string };
+export type Person = { id: string; name: string };
+
+export type SubjectView = Omit<SavedSubject, "teacher"> & { name: string; teacher: Person | null };
+
+export type ClassView = Pick<
+  SavedSetup,
+  "cycle" | "gradeKeys" | "id" | "name" | "room" | "schoolId" | "shift" | "students" | "takesNames"
+> & {
+  canAdd: Named[];
+  curricula: { counts: { grade: string; subject: string }[]; name: string; publisherId: string }[];
+  grades: Named[];
+  isAlone: boolean;
+  /** Whether this person also gives out the ways to sign in. */
+  seesKeys: boolean;
+  subjects: SubjectView[];
+  teacher: Person | null;
+};

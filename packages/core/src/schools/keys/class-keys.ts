@@ -7,6 +7,7 @@ import {
   refuse,
 } from "../access/define-school-capability";
 import { letsStudentsIn } from "../access/grants";
+import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
 import { getSignInWay } from "./grade-way";
@@ -32,6 +33,19 @@ function mustLetStudentsIn(school: SchoolFacts): void {
   }
 }
 
+/** What has to happen before this class's students can sign in, or `year` when theirs is over for good. */
+function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFacts }) {
+  if (isClosed) {
+    return "year" as const;
+  }
+
+  if (!school.keepsRecords) {
+    return "records" as const;
+  }
+
+  return letsStudentsIn(school) ? null : ("helpers" as const);
+}
+
 /** How a class gets in, and who can't. Its code is here because the teacher writes it on the board. */
 export const seeClassKeys = defineSchoolRead({
   area: "keys",
@@ -41,7 +55,7 @@ export const seeClassKeys = defineSchoolRead({
     className: z.string(),
     code: z.string().nullable(),
     /** Null when nothing is missing for students to sign in. */
-    missing: z.enum(["helpers", "records"]).nullable(),
+    missing: z.enum(["helpers", "records", "year"]).nullable(),
     school: z.object({
       color: z.string().nullable(),
       crestUrl: z.string().nullable(),
@@ -61,7 +75,10 @@ export const seeClassKeys = defineSchoolRead({
   }),
   run: async ({ db, now, school }, { classId }) => {
     const [schoolClass, codes, students] = [
-      await db.schoolClass.findUniqueOrThrow({ select: { name: true }, where: { id: classId } }),
+      await db.schoolClass.findUniqueOrThrow({
+        select: { name: true, year: { select: { state: true } } },
+        where: { id: classId },
+      }),
       await listLiveKeys({ db, kind: "classCode", now, owners: [{ classId }] }),
       await listKeyStudents({ classId, db, now, school }),
     ];
@@ -72,12 +89,11 @@ export const seeClassKeys = defineSchoolRead({
     });
 
     const [code] = codes;
-    const missing = school.keepsRecords ? ("helpers" as const) : ("records" as const);
 
     return {
       className: schoolClass.name,
       code: code ? deriveCode(code) : null,
-      missing: letsStudentsIn(school) ? null : missing,
+      missing: findMissing({ isClosed: schoolClass.year.state === "closed", school }),
       school,
       students: students.map(({ gradeKey, id, number, person }) => {
         const way = getSignInWay({ gradeKey, school });
@@ -282,14 +298,14 @@ export const listLockedOut = defineSchoolList({
       schoolId: z.string(),
     }),
   ),
-  run: async ({ reach }) => {
+  run: async ({ now, reach, schools }) => {
     const enrollments = await reach.enrollment.findMany({
       include: {
         person: { select: { calledName: true, familyName: true, givenName: true } },
         schoolClass: { select: { name: true } },
       },
       orderBy: { person: { searchName: "asc" } },
-      where: { OR: LOCKED_OUT, endsOn: null },
+      where: { AND: [openOn({ now, schools }), { OR: LOCKED_OUT }] },
     });
 
     return enrollments.map(({ classId, id, person, schoolClass, schoolId }) => ({

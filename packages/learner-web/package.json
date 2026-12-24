@@ -141,6 +141,7 @@
     "./lib/posthog": "./src/lib/posthog.ts",
     "./lib/ready-lessons/read-ready-lessons": "./src/lib/ready-lessons/read-ready-lessons.ts",
     "./lib/refused-input": "./src/lib/refused-input.ts",
+    "./lib/run-when-idle": "./src/lib/run-when-idle.ts",
     "./lib/saved-lessons/saved-lessons-place": "./src/lib/saved-lessons/saved-lessons-place.ts",
     "./lib/session/tap-answer": "./src/lib/session/tap-answer.ts",
     "./lib/session/use-stop-taps": "./src/lib/session/use-stop-taps.ts",
