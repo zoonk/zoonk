@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyKind
@@ -194,7 +195,7 @@ internal fun RaceTrack(
                 val said = stringResource(R.string.school_room_table_place, table + 1, formatPercent(place, currentLocale()))
                 val share by animateFloatAsState((place / end).toFloat(), tween(700), label = "place")
                 Column(Modifier.clearAndSetSemantics { contentDescription = said }) {
-                    Row(Modifier.offset(x = track * share), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
+                    Row(Modifier.offset { IntOffset((track * share).roundToPx(), 0) }, Arrangement.spacedBy(8.dp), Alignment.Bottom) {
                         TableBuddy(table, height, isOver)
                         if (isOver && place == furthest && furthest > 0) {
                             Icon(painterResource(ZoonkR.drawable.ic_flag), contentDescription = null, Modifier.size(FLAG))
