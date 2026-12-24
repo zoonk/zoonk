@@ -245,7 +245,7 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
             {t({
               description:
                 "Row at the end of a course somebody took at work: opens the rest of it on their private Zoonk.",
-              message: "Keep going on your own Zoonk",
+              message: "Keep going by yourself",
             })}
           </ListRowTitle>
           <ListRowDescription>{t("What you did here doesn’t show there")}</ListRowDescription>

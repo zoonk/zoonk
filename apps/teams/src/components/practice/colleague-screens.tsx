@@ -5,6 +5,7 @@ import { getFirstName } from "@/lib/first-name";
 import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Checklist } from "@zoonk/learn/_components/checklist";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   ListGroup,
   ListRow,
@@ -99,7 +100,7 @@ export function OtherPersonPart({
       })}
     >
       <header className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-sm">
+        <Eyebrow>
           {partner
             ? t({
                 description:
@@ -108,7 +109,7 @@ export function OtherPersonPart({
                 values: { name: getFirstName(partner) },
               })
             : t("Don’t show this to your colleague")}
-        </p>
+        </Eyebrow>
         <h1 className="text-title text-balance">{title}</h1>
       </header>
       <PartFacts hides={hides} limit={limit} wants={wants} />
@@ -164,14 +165,14 @@ export function AnswererPart({
     >
       <header className="flex flex-col gap-3">
         {colleague && (
-          <p className="text-muted-foreground text-sm">
+          <Eyebrow>
             {t({
               description:
                 "A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.",
               message: "{colleague} is {name}",
               values: { colleague, name },
             })}
-          </p>
+          </Eyebrow>
         )}
         <h1 className="text-title text-balance">{title}</h1>
       </header>

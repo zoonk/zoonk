@@ -1,3 +1,4 @@
+import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
@@ -27,6 +28,7 @@ export function StepPage({
   children,
   end,
   mark,
+  subtitle,
   title,
   wide = false,
 }: {
@@ -37,6 +39,7 @@ export function StepPage({
   end?: React.ReactNode;
   /** Whose job it is, in place of our own mark. */
   mark?: React.ReactNode;
+  subtitle?: React.ReactNode;
   title: React.ReactNode;
   /** Two columns of words side by side on a laptop. */
   wide?: boolean;
@@ -59,6 +62,7 @@ export function StepPage({
         )}
       >
         <PageTitle variant="headline">{title}</PageTitle>
+        {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
         {children && <div className="mt-8 flex flex-col gap-10">{children}</div>}
       </main>
       {bar}

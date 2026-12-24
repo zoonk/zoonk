@@ -23,9 +23,8 @@ export function LinkEnded({
           </BottomBar>
         )
       }
+      subtitle={t("Ask whoever sent it for a new one.")}
       title={t("This link ended")}
-    >
-      <p className="text-muted-foreground">{t("Ask whoever sent it for a new one.")}</p>
-    </StepPage>
+    />
   );
 }
