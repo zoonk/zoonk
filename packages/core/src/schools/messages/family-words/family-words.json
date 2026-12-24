@@ -21,6 +21,8 @@
     "unknown": "لم أكن أعرف",
     "what": "ماذا حدث؟",
     "write": "اكتبوا هنا",
+    "year": "نتيجة {child} لهذا العام جاهزة",
+    "yearAgain": "تم تصحيح نتيجة {child} لهذا العام",
     "yes": "نعم",
     "yourChild": "طفلكم"
   },
@@ -46,6 +48,8 @@
     "unknown": "আমি জানতাম না",
     "what": "কী হয়েছে?",
     "write": "এখানে লিখুন",
+    "year": "{child}-এর এ বছরের ফলাফল এসে গেছে",
+    "yearAgain": "{child}-এর এ বছরের ফলাফল সংশোধন করা হয়েছে",
     "yes": "হ্যাঁ",
     "yourChild": "আপনার সন্তান"
   },
@@ -71,6 +75,8 @@
     "unknown": "Das wusste ich nicht",
     "what": "Was ist passiert?",
     "write": "Hier schreiben",
+    "year": "Das Jahresergebnis von {child} ist da",
+    "yearAgain": "Das Jahresergebnis von {child} wurde korrigiert",
     "yes": "Ja",
     "yourChild": "Ihr Kind"
   },
@@ -96,6 +102,8 @@
     "unknown": "I didn’t know",
     "what": "What happened?",
     "write": "Write here",
+    "year": "{child}’s result for the year is here",
+    "yearAgain": "{child}’s result for the year was corrected",
     "yes": "Yes",
     "yourChild": "Your child"
   },
@@ -121,6 +129,8 @@
     "unknown": "No lo sabía",
     "what": "¿Qué pasó?",
     "write": "Escriba aquí",
+    "year": "Ya está el resultado del año de {child}",
+    "yearAgain": "Se corrigió el resultado del año de {child}",
     "yes": "Sí",
     "yourChild": "Su hijo o hija"
   },
@@ -146,6 +156,8 @@
     "unknown": "خبر نداشتم",
     "what": "چه شده است؟",
     "write": "اینجا بنویسید",
+    "year": "نتیجهٔ سال تحصیلی {child} آماده است",
+    "yearAgain": "نتیجهٔ سال تحصیلی {child} اصلاح شد",
     "yes": "بله",
     "yourChild": "فرزند شما"
   },
@@ -171,6 +183,8 @@
     "unknown": "Je ne le savais pas",
     "what": "Que s’est-il passé ?",
     "write": "Écrivez ici",
+    "year": "Le résultat de l’année de {child} est là",
+    "yearAgain": "Le résultat de l’année de {child} a été corrigé",
     "yes": "Oui",
     "yourChild": "Votre enfant"
   },
@@ -196,6 +210,8 @@
     "unknown": "मुझे पता नहीं था",
     "what": "क्या हुआ?",
     "write": "यहाँ लिखें",
+    "year": "{child} का इस साल का नतीजा आ गया है",
+    "yearAgain": "{child} का इस साल का नतीजा सुधारा गया है",
     "yes": "हाँ",
     "yourChild": "आपका बच्चा"
   },
@@ -221,6 +237,8 @@
     "unknown": "Mwen pa t konnen",
     "what": "Kisa ki pase?",
     "write": "Ekri la a",
+    "year": "Rezilta ane a pou {child} pare",
+    "yearAgain": "Yo korije rezilta ane a pou {child}",
     "yes": "Wi",
     "yourChild": "Pitit ou"
   },
@@ -246,6 +264,8 @@
     "unknown": "Non lo sapevo",
     "what": "Che cosa è successo?",
     "write": "Scriva qui",
+    "year": "È arrivato il risultato dell’anno di {child}",
+    "yearAgain": "Il risultato dell’anno di {child} è stato corretto",
     "yes": "Sì",
     "yourChild": "Suo figlio o sua figlia"
   },
@@ -271,6 +291,8 @@
     "unknown": "知りませんでした",
     "what": "どうしましたか？",
     "write": "ここに書いてください",
+    "year": "{child}さんの1年の成績が出ました",
+    "yearAgain": "{child}さんの1年の成績が訂正されました",
     "yes": "はい",
     "yourChild": "お子さん"
   },
@@ -296,6 +318,8 @@
     "unknown": "몰랐어요",
     "what": "무슨 일인가요?",
     "write": "여기에 쓰세요",
+    "year": "{child} 학생의 학년 결과가 나왔습니다",
+    "yearAgain": "{child} 학생의 학년 결과가 정정되었습니다",
     "yes": "예",
     "yourChild": "자녀"
   },
@@ -321,6 +345,8 @@
     "unknown": "Nic o tym nie wiem",
     "what": "Co się stało?",
     "write": "Proszę napisać tutaj",
+    "year": "Jest już wynik roczny: {child}",
+    "yearAgain": "Poprawiono wynik roczny: {child}",
     "yes": "Tak",
     "yourChild": "Państwa dziecko"
   },
@@ -346,6 +372,8 @@
     "unknown": "Eu não sabia",
     "what": "O que aconteceu?",
     "write": "Escreva aqui",
+    "year": "O resultado do ano de {child} chegou",
+    "yearAgain": "O resultado do ano de {child} foi corrigido",
     "yes": "Sim",
     "yourChild": "Sua criança"
   },
@@ -371,6 +399,8 @@
     "unknown": "Nu am știut",
     "what": "Ce s-a întâmplat?",
     "write": "Scrieți aici",
+    "year": "Rezultatul anual este gata: {child}",
+    "yearAgain": "Rezultatul anual a fost corectat: {child}",
     "yes": "Da",
     "yourChild": "Copilul dumneavoastră"
   },
@@ -396,6 +426,8 @@
     "unknown": "Мне об этом неизвестно",
     "what": "Что случилось?",
     "write": "Напишите здесь",
+    "year": "Готов итог года: {child}",
+    "yearAgain": "Итог года исправлен: {child}",
     "yes": "Да",
     "yourChild": "Ваш ребёнок"
   },
@@ -421,6 +453,8 @@
     "unknown": "Hindi ko alam",
     "what": "Ano ang nangyari?",
     "write": "Sumulat dito",
+    "year": "Nandito na ang resulta ni {child} para sa taon",
+    "yearAgain": "Itinama ang resulta ni {child} para sa taon",
     "yes": "Oo",
     "yourChild": "Ang iyong anak"
   },
@@ -446,6 +480,8 @@
     "unknown": "Bilmiyordum",
     "what": "Ne oldu?",
     "write": "Buraya yazın",
+    "year": "Yıl sonu sonucu hazır: {child}",
+    "yearAgain": "Yıl sonu sonucu düzeltildi: {child}",
     "yes": "Evet",
     "yourChild": "Çocuğunuz"
   },
@@ -471,6 +507,8 @@
     "unknown": "Мені про це невідомо",
     "what": "Що сталося?",
     "write": "Напишіть тут",
+    "year": "Готовий підсумок року: {child}",
+    "yearAgain": "Підсумок року виправлено: {child}",
     "yes": "Так",
     "yourChild": "Ваша дитина"
   },
@@ -496,6 +534,8 @@
     "unknown": "مجھے معلوم نہیں تھا",
     "what": "کیا ہوا؟",
     "write": "یہاں لکھیں",
+    "year": "{child} کا اس سال کا نتیجہ آ گیا ہے",
+    "yearAgain": "{child} کے اس سال کے نتیجے میں تصحیح کی گئی ہے",
     "yes": "ہاں",
     "yourChild": "آپ کا بچہ"
   },
@@ -521,6 +561,8 @@
     "unknown": "Tôi không biết",
     "what": "Có chuyện gì vậy?",
     "write": "Viết ở đây",
+    "year": "Đã có kết quả cả năm của {child}",
+    "yearAgain": "Kết quả cả năm của {child} đã được sửa",
     "yes": "Có",
     "yourChild": "Con của quý vị"
   },
@@ -546,6 +588,8 @@
     "unknown": "我不知道",
     "what": "发生了什么事？",
     "write": "请写在这里",
+    "year": "{child}的学年成绩出来了",
+    "yearAgain": "{child}的学年成绩已更正",
     "yes": "是",
     "yourChild": "您的孩子"
   }

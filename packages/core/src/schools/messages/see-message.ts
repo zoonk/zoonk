@@ -31,6 +31,7 @@ const seenMessageSchema = z.object({
     "report",
     "signature",
     "tells",
+    "year",
     "yesNo",
   ]),
   /** The reader's. `writtenIn` is what the words are in, when nobody could translate them. */
@@ -44,12 +45,13 @@ const seenMessageSchema = z.object({
   ours: z.object({
     allChildren: z.string(),
     calling: z.string(),
+    open: z.string(),
     stop: z.string(),
     thanks: z.string(),
     write: z.string(),
     yourChild: z.string(),
   }),
-  /** Whose report it is, for the page that shows all of it. */
+  /** Whose report or year it is, for the page that shows all of it. */
   reportOf: z.string().nullable(),
   school: z.object({
     color: z.string().nullable(),
@@ -125,7 +127,7 @@ export const seeMessage = defineSchoolRead({
     const isAlarm = absence?.state === "alarm";
     const team = isAlarm ? await listAlarmTeam({ db, now, school }) : null;
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
-    const { allChildren, calling, stop, thanks, write, yourChild } = getFamilyWords(language);
+    const { allChildren, calling, open, stop, thanks, write, yourChild } = getFamilyWords(language);
     // A report has nothing of its own around what the teachers wrote.
     const written = [message.words, ...composed.lines.map(({ original }) => original)]
       .filter(Boolean)
@@ -150,8 +152,8 @@ export const seeMessage = defineSchoolRead({
       })),
       mayAnswer: await isStillHere({ childIds: allowed, db, now, school }),
       original: isTranslated && written ? { language: message.language, words: written } : null,
-      ours: { allChildren, calling, stop, thanks, write, yourChild },
-      reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
+      ours: { allChildren, calling, open, stop, thanks, write, yourChild },
+      reportOf: hasMarks ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
       schoolId: school.id,
       sender: sender ? getFullName(sender) : null,

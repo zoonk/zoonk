@@ -28,6 +28,8 @@ type SchoolDueKind =
   | "tellNewContact"
   /** A term's results a family may see now, to tell them once. */
   | "tellReport"
+  /** How a year ended, once a family may see it, to tell them it's there. */
+  | "tellYear"
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */
