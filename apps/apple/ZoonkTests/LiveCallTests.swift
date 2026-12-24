@@ -477,12 +477,77 @@ final class LiveCallTests: XCTestCase {
 
   // The ending's timelines, with the same numbers as main's `live-call-ending.test.ts`.
 
-  func testTheGoodbyeWaitsUntilALearnerWasAnswered() {
+  func testAOneMinuteCallsLearnerWhoFinishesAt45SecondsIsAnsweredWithAGoodbye() {
+    let run = EndingRun(
+      .greeting + .learnerSays(25_000, 45_000) + .characterSays(46_500, 51_000), talk: 60,
+      wrapUp: .oneMinute, until: 60_000)
+
+    XCTAssertEqual(run.goodbyes, [])
+    XCTAssertEqual(run.hangUp, .init(at: 54_000, reason: .time))
+  }
+
+  func testATwoMinuteCallAsksNothingNewInItsLast30SecondsOrMoreWhenItsRoundsTakeLonger() {
+    let slow = EndingRun(
+      .greeting + .rounds(4, of: 24_000), talk: 120, wrapUp: .twoMinutes, until: 130_000)
+    let quick = EndingRun(
+      .greeting + .rounds(10, of: 10_000), talk: 120, wrapUp: .twoMinutes, until: 130_000)
+
+    // 120 s, less one of the call's rounds and 8 s for the goodbye.
+    XCTAssertEqual(slow.lastReplyAt, 88_000)
+    XCTAssertEqual(slow.hangUp?.at, 102_000)
+    XCTAssertEqual(quick.lastReplyAt, 90_000)
+    XCTAssertEqual(quick.hangUp?.at, 106_000)
+  }
+
+  func testTheQuestionAlreadyAskedStillGetsItsTime() {
+    let run = EndingRun(
+      .greeting + .characterSays(18_000, 22_000), talk: 45, wrapUp: .twoMinutes, until: 46_000)
+
+    XCTAssertEqual(run.lastReplyAt, 15_000)
+    XCTAssertEqual(run.goodbyes, [45_000])
+  }
+
+  func testAQuestionWhoseWordsCameBeforeTheNoteIsntTheGoodbye() {
+    let run = EndingRun(
+      .greeting + .characterSays(18_000, 22_000) + [.init(at: 21_950, event: .lastReplyNext)],
+      talk: 45, wrapUp: .twoMinutes, until: 44_000)
+
+    XCTAssertNil(run.hangUp)
+  }
+
+  func testAnAnswerAlreadyGivenGetsItsReplyAndTheNextOneIsTheLast() {
+    let run = EndingRun(
+      .greeting + .learnerSays(6000, 13_800) + .characterSays(15_300, 20_000), talk: 45,
+      wrapUp: .twoMinutes, until: 30_000)
+
+    // Due at 15 s, between the learner's last word and the character's first.
+    XCTAssertEqual(run.lastReplyAt, 15_300)
+    XCTAssertFalse(run.ending.isSayingGoodbye)
+  }
+
+  func testAReplyTypedWithoutEndStillGetsAGoodbye() {
+    let run = EndingRun(
+      .greeting + .learnerTypes(7000, 53_000), talk: 10, hardStop: 55, until: 45_000)
+
+    XCTAssertEqual(run.goodbyes, [39_000])
+  }
+
+  func testAnAnswerWithNoEndIsStoppedInTimeToSayGoodbye() {
+    let run = EndingRun(
+      .greeting + .learnerSays(9000, 39_000) + .characterSays(42_000, 47_000), talk: 10,
+      hardStop: 55, until: 55_000)
+
+    XCTAssertEqual(run.stoppedListeningAt, 39_000)
+    XCTAssertEqual(run.hangUp, .init(at: 50_000, reason: .time))
+  }
+
+  func testALearnerWhoIsTalkingFinishesAndTheirAnswerIsTheGoodbye() {
     let run = EndingRun(
       .greeting + .learnerSays(8000, 16_000) + .characterSays(17_500, 19_000), talk: 10,
       until: 25_000)
 
-    XCTAssertEqual(run.goodbyes, [22_000])
+    XCTAssertEqual(run.goodbyes, [])
+    XCTAssertEqual(run.hangUp, .init(at: 22_000, reason: .time))
   }
 
   func testTheCharacterFinishesThenTheLearnerGets8SecondsToAnswer() {
@@ -491,12 +556,14 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(run.goodbyes, [20_000])
   }
 
-  func testAReplyBeingTypedHoldsTheGoodbyeUntilTheCharacterAnsweredIt() {
+  func testTheCallWaitsForAReplyBeingTypedWhoseAnswerIsTheGoodbye() {
     let typed: [TimedEvent] =
       .greeting + .learnerTypes(9000, 12_000) + [.init(at: 12_500, event: .sent)]
 
-    XCTAssertEqual(
-      EndingRun(typed + .characterSays(13_500, 15_000), talk: 10, until: 20_000).goodbyes, [18_000])
+    let answered = EndingRun(typed + .characterSays(13_500, 15_000), talk: 10, until: 20_000)
+
+    XCTAssertEqual(answered.goodbyes, [])
+    XCTAssertEqual(answered.hangUp?.at, 18_000)
     XCTAssertEqual(EndingRun(typed, talk: 10, until: 21_000).goodbyes, [20_500])
   }
 
@@ -510,13 +577,13 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(EndingRun(.greeting, talk: 20, until: 60_000).goodbyes, [20_000, 28_000])
   }
 
-  func testTheGoodbyeGoesOnceMoreWhenTheLearnerGotTheAnswerInstead() {
+  func testTheAnswerToALearnerWhoSpokeOverTheGoodbyeIsTheGoodbye() {
     let run = EndingRun(
-      .greeting + .learnerSays(12_000, 13_000) + .characterSays(15_000, 17_000)
-        + .characterSays(18_500, 20_000), talk: 11, until: 30_000)
+      .greeting + .learnerSays(12_000, 13_000) + .characterSays(15_000, 17_000), talk: 11,
+      until: 30_000)
 
-    XCTAssertEqual(run.goodbyes, [11_000, 17_000])
-    XCTAssertEqual(run.hangUp, .init(at: 23_000, reason: .time))
+    XCTAssertEqual(run.goodbyes, [11_000])
+    XCTAssertEqual(run.hangUp, .init(at: 20_000, reason: .time))
   }
 
   /// The goodbye goes at 11 s, 8 s after the greeting.
@@ -570,12 +637,13 @@ final class LiveCallTests: XCTestCase {
   private let greetingAndExchange: [TimedEvent] =
     .greeting + .learnerSays(4000, 7000) + .characterSays(8500, 10_000)
 
-  func testEveryGoalMetSaysGoodbyeOnceTheLearnerHadTheirLastWord() {
+  func testEveryGoalMetIsAnsweredWithAGoodbye() {
     let run = EndingRun(
       greetingAndExchange + .checked(11_500, goodbye: false, allMet: true)
         + .learnerSays(13_000, 15_000) + .characterSays(16_500, 18_000), talk: 120, until: 24_000)
 
-    XCTAssertEqual(run.goodbyes, [21_000])
+    XCTAssertEqual(run.goodbyes, [])
+    XCTAssertEqual(run.hangUp, .init(at: 21_000, reason: .done))
   }
 
   func testAMutualGoodbyeHangsUpWithoutACue() {
@@ -592,14 +660,6 @@ final class LiveCallTests: XCTestCase {
       talk: 120, until: 20_000)
 
     XCTAssertNil(run.hangUp)
-  }
-
-  func testAMutualGoodbyeThatCrossedTheTalkTimeWaitsForItsCheck() {
-    let run = EndingRun(
-      greetingAndExchange + .checked(12_500, goodbye: true), talk: 6, until: 25_000)
-
-    XCTAssertEqual(run.goodbyes, [])
-    XCTAssertEqual(run.hangUp, .init(at: 13_000, reason: .time))
   }
 
   func testAMutualGoodbyeAfterTheTalkTimeSkipsTheCue() {
@@ -723,6 +783,14 @@ final class FakeTransport: LiveCallTransport {
   }
 
   func say(_ text: String) {
+    sent.append(text)
+  }
+
+  func reply(_ text: String) {
+    sent.append(text)
+  }
+
+  func lastReply(_ text: String) {
     sent.append(text)
   }
 
@@ -860,9 +928,9 @@ extension Components.Schemas.LanguageConversationSetup {
       deadlineAt: .now.addingTimeInterval(165),
       script: .init(
         cues: .init(
-          checkIn: "Ask if they're there.", goodbye: "Say goodbye.", opening: "Greet them.",
-          typedReply: "They typed: "),
-        timing: .fixture),
+          checkIn: "Ask if they're there.", goodbye: "Say goodbye.", lastReply: "Say goodbye next.",
+          opening: "Greet them.", typedReply: "They typed: "),
+        timing: .fixture, wrapUp: .twoMinutes),
       seconds: talkSeconds + 45, sessionUrl: "/sdp", talkSeconds: talkSeconds)
   }
 }
@@ -871,6 +939,13 @@ extension LiveCallEnding.Timing {
   fileprivate static let fixture = Self(
     answerWaitMs: 8000, characterQuietMs: 1500, checkInMs: 25000, goodbyeQuietMs: 3000,
     goodbyeRetryMs: 8000, quietGoodbyeMs: 50000, quietHintMs: 12000)
+}
+
+extension LiveCallEnding.WrapUp {
+  fileprivate static let oneMinute = Self(goodbyeMs: 8000, roundMs: 7000)
+  fileprivate static let twoMinutes = Self(goodbyeMs: 8000, roundMs: 22_000)
+  /// An exam's part keeps its whole time.
+  fileprivate static let exam = Self(goodbyeMs: 8000)
 }
 
 extension LanguageConversation {
@@ -892,6 +967,11 @@ extension LanguageConversation {
 private struct TimedEvent {
   let at: Int
   let event: LiveCallEnding.Event
+
+  /// The note reaches the model with what the learner says or sends next.
+  var carriesNote: Bool {
+    event == .sent || event == .speech(speaking: true)
+  }
 }
 
 extension [TimedEvent] {
@@ -920,6 +1000,15 @@ extension [TimedEvent] {
     stride(from: from, to: to, by: 500).map { .init(at: $0, event: .typing) }
   }
 
+  /// Rounds from the greeting's end: 3 s to think, the answer, then the character for 5 s.
+  fileprivate static func rounds(_ count: Int, of roundMs: Int) -> Self {
+    (0..<count).flatMap { round -> Self in
+      let from = 3000 + round * roundMs
+      return learnerSays(from + 3000, from + roundMs - 7000)
+        + characterSays(from + roundMs - 5000, from + roundMs)
+    }
+  }
+
   /// A check that read the transcript as it was at 10 s.
   fileprivate static func checked(_ at: Int, goodbye: Bool, allMet: Bool = false) -> Self {
     [.init(at: at, event: .checked(goodbye: goodbye, allMet: allMet, snapshotAt: 10_000))]
@@ -937,10 +1026,16 @@ private struct EndingRun {
   private(set) var checkIns: [Int] = []
   private(set) var goodbyes: [Int] = []
   private(set) var hangUp: HangUp?
+  private(set) var lastReplyAt: Int?
+  private(set) var stoppedListeningAt: Int?
 
-  init(_ events: [TimedEvent], talk: Int, hardStop: Int = 165, until: Int) {
+  init(
+    _ events: [TimedEvent], talk: Int, hardStop: Int = 165,
+    wrapUp: LiveCallEnding.WrapUp = .exam, until: Int
+  ) {
     ending = LiveCallEnding(
-      timing: .fixture, liveAt: 0, talkEndsAt: talk * 1000, hardStopAt: hardStop * 1000)
+      timing: .fixture, wrapUp: wrapUp, liveAt: 0, talkEndsAt: talk * 1000,
+      hardStopAt: hardStop * 1000)
 
     let ticks = stride(from: 250, through: until, by: 250).map {
       TimedEvent(at: $0, event: .tick)
@@ -950,11 +1045,20 @@ private struct EndingRun {
       ($0.element.at, $0.offset) < ($1.element.at, $1.offset)
     }
 
+    var isNoted = false
+
     for (_, timed) in timeline {
+      if !isNoted, lastReplyAt != nil, timed.carriesNote {
+        isNoted = true
+        _ = ending.step(.lastReplyNext, at: timed.at)
+      }
+
       for command in ending.step(timed.event, at: timed.at) {
         switch command {
         case .send(.checkIn): checkIns.append(timed.at)
         case .send(.goodbye): goodbyes.append(timed.at)
+        case .lastReply: lastReplyAt = timed.at
+        case .stopListening: stoppedListeningAt = timed.at
         case .hangUp(let reason): hangUp = .init(at: timed.at, reason: reason)
         }
       }

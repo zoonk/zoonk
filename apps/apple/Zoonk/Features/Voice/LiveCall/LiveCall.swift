@@ -113,7 +113,6 @@ final class LiveCall {
   /// The server was told the call ended, once.
   @ObservationIgnored private var toldServer = false
   @ObservationIgnored private var script: LiveCallScript?
-  @ObservationIgnored private var talkEndsAt: Date?
   @ObservationIgnored private var hardStopAt: Date?
   @ObservationIgnored private var ending: LiveCallEnding?
   @ObservationIgnored private(set) var replyGaps = LiveCallReplyGaps()
@@ -251,7 +250,6 @@ final class LiveCall {
     }
 
     talkSeconds = setup.talkSeconds
-    talkEndsAt = now.addingTimeInterval(TimeInterval(setup.talkSeconds))
     hardStopAt = now.addingTimeInterval(TimeInterval(setup.seconds))
     script = setup.script
 
@@ -365,8 +363,9 @@ final class LiveCall {
       return
     }
 
-    transport?.say(script.typedReplyCue(trimmed))
+    // First, so a reply too late for another question goes with the note that says so.
     advance(.sent)
+    transport?.reply(script.typedReplyCue(trimmed))
   }
 
   /// A key typed in the reply field: the learner is answering.
@@ -485,6 +484,8 @@ final class LiveCall {
         replyGaps.characterSpoke(at: .now)
         advance(.characterSpoke)
       }
+    case .lastReplyNext:
+      advance(.lastReplyNext)
     case .turnEnded:
       advance(.turnEnded)
       checkExchange()
@@ -492,22 +493,28 @@ final class LiveCall {
   }
 
   private func goLive() {
-    guard let script, let talkEndsAt, let hardStopAt else {
+    guard let script, let hardStopAt else {
       return
     }
 
     let now = Date.now
     liveSince = now
+    // A new call's talk time begins as it goes live, so connecting takes none of it.
+    let talkEndsAt =
+      clockStart?.addingTimeInterval(TimeInterval(callSeconds))
+      ?? now.addingTimeInterval(TimeInterval(talkSeconds))
     clockStart = clockStart ?? now
     phase = .live
     reconnecting = false
     ending = LiveCallEnding(
-      timing: script.timing, liveAt: now.milliseconds, talkEndsAt: talkEndsAt.milliseconds,
+      timing: script.timing, wrapUp: script.wrapUp, liveAt: now.milliseconds,
+      talkEndsAt: talkEndsAt.milliseconds,
       hardStopAt: hardStopAt.milliseconds)
     sendCue(script.cues.opening)
+    advance(.tick)
 
     for reply in waitingReplies {
-      transport?.say(script.typedReplyCue(reply))
+      transport?.reply(script.typedReplyCue(reply))
     }
 
     waitingReplies = []
@@ -592,8 +599,8 @@ final class LiveCall {
     let next = Signals(
       hasGreeted: ending.hasGreeted, hasLearnerSpoken: ending.hasSpokenOutLoud,
       isCharacterTalking: ending.isCharacterSpeaking, isLearnerSpeaking: ending.isLearnerSpeaking,
-      isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isGoodbyeSaid,
-      wrapUp: ending.reason)
+      isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isSayingGoodbye,
+      wrapUp: ending.wrapUpReason)
 
     if next != signals {
       signals = next
@@ -605,6 +612,10 @@ final class LiveCall {
         sendCue(script.cues.checkIn)
       case .send(.goodbye):
         sendCue(script.cues.goodbye)
+      case .lastReply:
+        transport?.lastReply(script.cues.lastReply)
+      case .stopListening:
+        transport?.setMuted(true)
       case .hangUp(let reason):
         end(reason.map { EndReason($0) } ?? .hardStop)
       }

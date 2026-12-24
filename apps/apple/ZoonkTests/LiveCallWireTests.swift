@@ -51,6 +51,57 @@ struct LiveCallWireTests {
     #expect(JSONValue(message: wire.instruct("Say hello.")) == input)
   }
 
+  @Test func geminiLiveGetsTheLastReplyNoteOnlyWithWhatTheLearnerSaysOrTypes() throws {
+    let note = "Say goodbye next."
+    var spoken = try wire(.geminiLive)
+    _ = spoken.read(speaks("model"), at: 0)
+
+    #expect(spoken.lastReply(note) == .init())
+    #expect(spoken.read(speaks("model"), at: 1000).replies.isEmpty)
+    // An exchange that came whole was answered without the note.
+    let parts = [speaks("user"), Data(#"{"event_type":"output.transcript.stop"}"#.utf8)]
+      .compactMap { JSONValue(message: $0) }
+    let whole = JSONValue.object(["events": .array(parts)]).message
+    #expect(spoken.read(whole, at: 2000) == .init())
+
+    let heard = spoken.read(speaks("user"), at: 5000)
+    #expect(heard.events == [.lastReplyNext])
+    #expect(heard.replies.map(texts) == [[note]])
+    #expect(spoken.read(speaks("user"), at: 9000).replies.isEmpty)
+
+    var typed = try wire(.geminiLive)
+    _ = typed.lastReply(note)
+    #expect(texts(typed.say("Are they there?")) == ["Are they there?"])
+    #expect(typed.reply("They typed: hello").replies.map(texts) == [[note, "They typed: hello"]])
+
+    var answering = try wire(.geminiLive)
+    _ = answering.read(speaks("user"), at: 0)
+    #expect(answering.lastReply(note).replies.map(texts) == [[note]])
+
+    var answered = try wire(.geminiLive)
+    _ = answered.read(speaks("user"), at: 0)
+    _ = answered.read(Data(#"{"event_type":"output.transcript.stop"}"#.utf8), at: 0)
+    #expect(answered.lastReply(note) == .init())
+  }
+
+  @Test func gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedEvenWhenAReplyIsTypedOverIt() throws
+  {
+    let speaking: [GptLiveStep] = [
+      .character(1000, from: 800, "Do you cook?"), .init(at: 1500, does: .lastReply("Last one.")),
+    ]
+    let sent = "sent session.instructions.append | Last one."
+
+    #expect(
+      try runGptLive(speaking, until: 5000).suffix(3)
+        == ["3000 \(sent)", "3000 turnEnded", "3000 lastReplyNext"])
+    #expect(
+      try runGptLive(speaking + [.init(at: 2000, does: .reply("They typed: yes"))], until: 5000)
+        .suffix(4) == [
+          "2000 sent session.commentary.append | They typed: yes", "3000 \(sent)",
+          "3000 turnEnded", "3000 lastReplyNext",
+        ])
+  }
+
   @Test func gptLiveEndsTheCharactersTurnOnceItsWordsStoppedForTwoSeconds() throws {
     let log = try runGptLive(
       [
@@ -260,6 +311,20 @@ struct LiveCallWireTests {
     try LiveCallAnswer(_protocol: model, sdp: "answer").makeWire()
   }
 
+  private func speaks(_ source: String) -> Data {
+    Data(
+      #"{"event_type":"output.transcript.start","source":"\#(source)","transcript_id":"\#(source)"}"#
+        .utf8)
+  }
+
+  private func texts(_ message: Data) -> [String] {
+    guard case .array(let parts) = JSONValue(message: message)?["content"] else {
+      return []
+    }
+
+    return parts.compactMap { $0.string("text") }
+  }
+
   private func transcript(_ said: [Said], after turns: [TranscriptTurn] = []) -> [TranscriptTurn] {
     said.reduce(turns) {
       $0.adding($1.text, speaker: $1.speaker, id: $1.id, startMs: $1.startMs)
@@ -275,6 +340,8 @@ struct LiveCallWireTests {
       for step in steps where step.at == now {
         switch step.does {
         case .say(let text): log.append("\(now) sent \(line(wire.say(text)))")
+        case .reply(let text): log += lines(wire.reply(text), at: now)
+        case .lastReply(let text): log += lines(wire.lastReply(text), at: now)
         case .hear(let message): log += lines(wire.read(Data(message.utf8), at: now), at: now)
         }
       }
@@ -323,6 +390,8 @@ private struct GptLiveStep {
   enum Action {
     case hear(String)
     case say(String)
+    case reply(String)
+    case lastReply(String)
   }
 
   let at: Int

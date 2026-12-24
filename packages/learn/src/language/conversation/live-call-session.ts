@@ -202,6 +202,16 @@ export function createLiveCallSession({
     close,
     connect,
     instruct: (text: string): boolean => send(state.wire?.instruct(text)),
+    lastReply: (text: string) => {
+      if (state.wire) {
+        run(state.wire.lastReply(text));
+      }
+    },
+    reply: (text: string) => {
+      if (state.wire) {
+        run(state.wire.reply(text));
+      }
+    },
     say: (text: string): boolean => send(state.wire?.say(text)),
     setMuted: (muted: boolean) => {
       for (const { track } of peer.getSenders()) {

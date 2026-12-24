@@ -28,14 +28,19 @@ sealed interface LiveCallEvent {
         val startMs: Long?,
     ) : LiveCallEvent
 
+    /** The model has the [LiveCallWire.lastReply] note: what the character says next is its goodbye. */
+    data object LastReplyNext : LiveCallEvent
+
     data object Closed : LiveCallEvent
 }
 
-/** What the call hears, and what the model gets back without the call knowing. */
+/** What the call hears, and what the model gets. */
 data class WireStep(
     val events: List<LiveCallEvent> = emptyList(),
     val replies: List<String> = emptyList(),
-)
+) {
+    operator fun plus(next: WireStep) = WireStep(events + next.events, replies + next.replies)
+}
 
 /**
  * Everything one model's data channel needs, so nothing else in the call depends on which model is
@@ -43,8 +48,17 @@ data class WireStep(
  * same timelines on the three platforms.
  */
 interface LiveCallWire {
-    /** A message that has the character say something now: a cue, or its answer to a typed reply. */
+    /** A message that has the character say something now, whatever the learner does. */
     fun say(text: String): String
+
+    /** What the learner typed, which the character answers aloud. */
+    fun reply(text: String): WireStep
+
+    /**
+     * Makes the character's answer to the learner's next words its last. The note is held until it can
+     * only reach that answer: one sent as the character speaks has it ask, then answer itself.
+     */
+    fun lastReply(text: String): WireStep
 
     /** An exam's timed instruction, which the examiner acts on in its own words. */
     fun instruct(text: String): String
