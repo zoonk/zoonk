@@ -66,9 +66,8 @@ export async function findPeopleAction(
   );
 
   const people = found.flatMap((answer) => (answer.status === "ready" ? answer.data.people : []));
-  return [
-    ...new Map(people.toReversed().map((person) => [person.id, person])).values(),
-  ].toReversed();
+
+  return people.filter(({ id }, index) => people.findIndex((one) => one.id === id) === index);
 }
 
 const MOST_EMAILS = 400;
