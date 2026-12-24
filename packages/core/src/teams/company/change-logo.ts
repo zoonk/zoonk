@@ -15,7 +15,7 @@ export function getPublicFolder(organizationId: string): string {
 }
 
 /** Asked before any byte of theirs is kept. */
-export const seeLogoFolder = defineTeamsRead({
+const seeLogoFolder = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeLogoFolder",
   needs: "runs",

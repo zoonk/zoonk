@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeAll, describe, expect, it } from "vitest";
+import { innerOwn } from "../_test-utils/capabilities";
 import { playAs, writeCourse } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
-import { startMark } from "./answer-given";
 
 /** Nina answers in their own words, which only a reader could judge. */
 async function answerInWords(world: TeamsWorld) {
@@ -30,7 +30,11 @@ async function answerInWords(world: TeamsWorld) {
 
   const start = () =>
     world.as("nina", () =>
-      runOwnCapability({ capability: startMark, company: world.address, sent: marking }),
+      runOwnCapability({
+        capability: innerOwn("startMark"),
+        company: world.address,
+        sent: marking,
+      }),
     );
 
   return { start };

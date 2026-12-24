@@ -103,14 +103,3 @@ export const HISTORY_KINDS = [
 ] as const;
 
 export type HistoryKind = (typeof HISTORY_KINDS)[number];
-
-/** Kept, and left out of the page: a step on the way to a change that has its own line. */
-export const SILENT_KINDS: readonly string[] = [
-  "askSituationTest",
-  "claimSituation",
-  "markLessonRead",
-  "openProposalPart",
-  "sendToChat",
-  "startPastTraining",
-  "startPeopleList",
-];

@@ -20,7 +20,7 @@ import { toJson } from "./to-json";
 
 type SentAnswer = { answer: LessonStepAnswer; attemptId: string; retryRound?: number };
 
-export type AnswerOutcome =
+type AnswerOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" | "notFound" | "runEnded" };
 

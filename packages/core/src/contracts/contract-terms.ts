@@ -68,8 +68,6 @@ const priceSchema = z.strictObject({
   unit: z.enum(["everyone", "personMonth"]),
 });
 
-export type ContractPrice = z.output<typeof priceSchema>;
-
 /** Inside the price only up to an amount: with none, heavy use would be ours to pay. */
 const aiSchema = z
   .strictObject({

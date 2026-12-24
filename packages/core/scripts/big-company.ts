@@ -1,7 +1,11 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TeamsProof, type TeamsWork, prisma } from "@zoonk/db";
-import { type CompanyWriter, type SeededCompany, writeCompany } from "./write-company";
+import {
+  type CompanyWriter,
+  type SeededCompany,
+  writeCompany,
+} from "../src/teams/seed/write-company";
 
 const PEOPLE = 5000;
 const SHOPS = 125;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type ContractPrice, type ContractTerms } from "./contract-terms";
+import { type ContractTerms } from "./contract-terms";
 import { listPayments } from "./payment-days";
 
-const PRICE: ContractPrice = {
+const PRICE: ContractTerms["price"] = {
   amount: 10_000_000,
   currency: "BRL",
   payEveryMonths: 1,
@@ -57,7 +57,7 @@ describe(listPayments, () => {
   });
 
   it("leaves an amount open when it depends on how many used it", () => {
-    const price: ContractPrice = { ...PRICE, unit: "personMonth" };
+    const price: ContractTerms["price"] = { ...PRICE, unit: "personMonth" };
 
     expect(new Set(listPayments(agreed({ price })).map(({ amount }) => amount))).toStrictEqual(
       new Set([null]),

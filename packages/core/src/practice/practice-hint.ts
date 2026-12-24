@@ -10,7 +10,7 @@ import { lastState, playRun, readRun } from "./practice-run";
  * One hint for somebody stuck, only when they ask: the first of the page's three goals still to do. Our rules know
  * which, so it costs nothing. Whoever started hard gets none.
  */
-export const seePracticeHint = defineOwnRead({
+const seePracticeHint = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seePracticeHint",
   /** Null when all three are done and the other person still isn't sure. */

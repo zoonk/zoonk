@@ -52,7 +52,7 @@ export const callDoorInput = callLineInput.extend({
 });
 
 /** Keeps what the other person said on a call, after the line it answers. Theirs are words, never marks. */
-export const saveSaidOnCall = defineOwnChange({
+const saveSaidOnCall = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema(), words: z.string() }),
   name: "saveSaidOnCall",
   output: z.object({ isSaved: z.boolean() }),
@@ -182,7 +182,7 @@ const NOTHING_YET = "…";
  * Takes the words a line's answer goes on with, so they're paid for once however many ask: kept from then on
  * is what they started with, and `keepDoorWords` adds the rest.
  */
-export const claimCallDoor = defineOwnChange({
+const claimCallDoor = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), started: z.string() }),
   name: "claimCallDoor",
   output: z.object({ kept: z.string().nullable(), turn: turnSchema }),
@@ -216,7 +216,7 @@ export const claimCallDoor = defineOwnChange({
   },
 });
 
-export const keepDoorWords = defineOwnChange({
+const keepDoorWords = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), words: z.string().min(1) }),
   name: "keepDoorWords",
   output: z.object({ isKept: z.boolean() }),

@@ -93,7 +93,7 @@ export function toOwnProofFile(
 const folderSchema = z.object({ folder: z.string() });
 
 /** Where whoever leads may put the photo of a sheet. */
-export const seeProofFolder = defineTeamsRead({
+const seeProofFolder = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeProofFolder",
   needs: "leads",
@@ -104,7 +104,7 @@ export const seeProofFolder = defineTeamsRead({
 });
 
 /** Where somebody may put a certificate of their own. */
-export const seeMyProofFolder = defineOwnRead({
+const seeMyProofFolder = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyProofFolder",
   output: folderSchema,

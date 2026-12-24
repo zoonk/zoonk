@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { type TeamsText } from "@zoonk/db";
 import { type SystemDb } from "../access/system-db";
 
-export function hashText(words: string): string {
+function hashText(words: string): string {
   return createHash("sha256").update(words).digest("hex");
 }
 

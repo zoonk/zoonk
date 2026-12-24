@@ -65,7 +65,7 @@ async function readPeople(db: PeopleDb) {
 }
 
 /** Keeps a list of what people did before Zoonk, as code read it. Nothing counts until somebody adds it. */
-export const startPastTraining = defineTeamsChange({
+const startPastTraining = defineTeamsChange({
   input: z.strictObject({
     fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
     rows: z.array(z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS)).max(MAX_ROWS),

@@ -21,7 +21,7 @@ const PDF = "application/pdf";
  * Sets the company's money aside before a photo of theirs is opened, so many asked for at once stop at its limit.
  * Ours to name, never the page's: the same photo sent again is another reading.
  */
-export const startReadingPhoto = defineOwnChange({
+const startReadingPhoto = defineOwnChange({
   input: z.strictObject({ url: z.string() }),
   name: "startReadingPhoto",
   output: z.object({

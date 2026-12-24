@@ -10,12 +10,12 @@ import {
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { seeMyCourses } from "../today/see-my-courses";
 import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
 import { changeGroupPeople } from "./change-group-people";
 import { changeRole } from "./change-role";
 import { endLastDays } from "./end-last-days";
-import { seeMyPlace } from "./see-my-place";
 import { endStay, openStay, openWaitingStays } from "./stays";
 import { bringBackPerson, takeOutPerson } from "./take-out";
 
@@ -181,7 +181,7 @@ describe("somebody who comes and goes", () => {
 
     await expect(
       world.as("writer", () =>
-        runOwnCapability({ capability: seeMyPlace, company: world.address, sent: {} }),
+        runOwnCapability({ capability: seeMyCourses, company: world.address, sent: {} }),
       ),
     ).resolves.toStrictEqual({ status: "notFound" });
 

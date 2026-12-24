@@ -35,7 +35,7 @@ const askSchema = z.strictObject({
 });
 
 /** Sets the company's money aside for one answer, and reads what it's answered from. For `askHelp` alone. */
-export const startHelp = defineOwnChange({
+const startHelp = defineOwnChange({
   input: askSchema.pick({ givenId: true, lessonId: true, stepId: true, version: true }),
   load: loadToPlay,
   name: "startHelp",

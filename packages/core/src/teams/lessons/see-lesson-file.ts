@@ -63,7 +63,7 @@ async function isInTheirCourse(
 }
 
 /** Whether a private picture is in a lesson this person can open here, or began. */
-export const seeLessonFile = defineOwnRead({
+const seeLessonFile = defineOwnRead({
   input: z.strictObject({ pathname: z.string().min(1).max(MAX_PATH) }),
   name: "seeLessonFile",
   output: z.object({ isTheirs: z.boolean() }),

@@ -25,6 +25,8 @@ function readAct(url: string): Act | null {
 /**
  * EUR-Lex answers scripts with a challenge, whatever the address. The Publications Office's open service holds the
  * same texts under their CELEX number and says when one doesn't exist.
+ *
+ * @lintignore Knip's production run doesn't see the script that checks the cards' links.
  */
 export function getActAddress(url: string): string | null {
   const act = readAct(url);

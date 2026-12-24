@@ -65,7 +65,3 @@ export function toHeldPlan(stored: StoredPlan): HeldPlan | null {
     startsAt: periodStart,
   };
 }
-
-export function isHeldAt(plan: HeldPlan, now: Date): boolean {
-  return plan.startsAt <= now && (plan.endsAt === null || now < plan.endsAt);
-}
