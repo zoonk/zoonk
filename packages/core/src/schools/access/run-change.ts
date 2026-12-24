@@ -2,12 +2,20 @@ import "server-only";
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
-import { checkPlan } from "../plans/school-plan";
+import { refuseReadOnly } from "./check-open";
+import { refuseClosedYear } from "./closed-year";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
-import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
+import {
+  type Found,
+  findAllowed,
+  isPastSecondStep,
+  readActorName,
+  toAsked,
+  toGiven,
+} from "./find-allowed";
 import { holdGrant } from "./hold-grant";
 import { holdIfLate } from "./hold-late-change";
-import { type OpenedSchools, openSchools } from "./in-schools";
+import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
@@ -19,21 +27,10 @@ const PRACTICE_POLICY = 'row-level security policy "school_records';
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
 type SavedChange = { outcome: Outcome; tags: string[] };
 
-/** A lesson a student opened before the plan ended is still theirs to finish. */
-function isUnderway({
-  capability,
-  prepared,
-}: {
-  capability: ChangeCapability;
-  prepared: Prepared;
-}): boolean {
-  return capability.isOwnWork && "work" in prepared.target;
-}
+type Earlier = Awaited<ReturnType<typeof claimReceipt>>;
 
-/** What came of the same change the first time its device sent it. Null for the first. */
-async function answerEarlier(claim: Parameters<typeof claimReceipt>[0]): Promise<Outcome | null> {
-  const earlier = await claimReceipt(claim);
-
+/** What a change that was already sent answers. Null the first time. */
+function toEarlierAnswer(earlier: Earlier): Outcome | null {
   if (earlier.status === "first") {
     return null;
   }
@@ -45,6 +42,22 @@ async function answerEarlier(claim: Parameters<typeof claimReceipt>[0]): Promise
   return earlier.status === "held"
     ? { status: "held" }
     : { reason: "alreadySent", status: "refused" };
+}
+
+/** Neither a school whose plan is over nor a year that's closed is changed anymore. */
+async function refuseWhatIsOver({
+  capability,
+  db,
+  found: { school, target },
+  prepared,
+}: {
+  capability: ChangeCapability;
+  db: SchoolsDb;
+  found: Found;
+  prepared: Prepared;
+}): Promise<void> {
+  refuseReadOnly({ asked: toAsked(capability), capability, school, target: prepared.target });
+  await refuseClosedYear({ capability, db, target });
 }
 
 async function saveChange({
@@ -92,28 +105,28 @@ async function saveChange({
   const name = await readActorName({ db, personId: grant.personId });
   await narrow(school);
 
-  // A town's role is a row of the town's, which this school's change can't touch.
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
+  const holding = { day: getSchoolDay({ now, timeZone: school.timeZone }), db, grant, target };
 
-  if (isOwn && !(await holdGrant({ day, db, grant, target }))) {
+  // A town's role is a row of the town's, which this school's change can't touch.
+  if (isOwn && !(await holdGrant(holding))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
 
-  if (!isUnderway({ capability, prepared }) && checkPlan(school.plan, asked) === "readOnly") {
-    return { outcome: { reason: "planEnded", status: "refused" }, tags: [] };
-  }
+  await refuseWhatIsOver({ capability, db, found, prepared });
 
   const receipt = key && isOwn ? { key, personId: grant.personId } : null;
 
-  const earlier =
-    receipt &&
-    (await answerEarlier({
-      db,
-      sent: { ...receipt, capability: capability.name, sent: prepared.sent, targetId: target.id },
-    }));
+  const earlier = receipt
+    ? await claimReceipt({
+        db,
+        sent: { ...receipt, capability: capability.name, sent: prepared.sent, targetId: target.id },
+      })
+    : { status: "first" as const };
 
-  if (earlier) {
-    return { outcome: earlier, tags: [] };
+  const answered = toEarlierAnswer(earlier);
+
+  if (answered) {
+    return { outcome: answered, tags: [] };
   }
 
   const given = toGiven({ area: capability.area, db, found, grant, now });

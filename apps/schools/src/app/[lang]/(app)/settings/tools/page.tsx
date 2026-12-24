@@ -1,0 +1,50 @@
+import { SchoolOnly } from "@/components/app/school-only";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { ToolSwitches, ToolSwitchesSkeleton } from "@/components/settings/tool-switches";
+import { canChangeRules } from "@/lib/can-open";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getSchoolTools } from "@zoonk/core/schools/settings/get-settings";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("What does your school use?") };
+}
+
+async function Tools({ schoolId }: { schoolId: string }) {
+  const language = await getAppLocale();
+
+  const [answer, words] = await Promise.all([
+    getSchoolTools({ schoolId }),
+    getSchoolWords({ language, schoolId }),
+  ]);
+
+  const { tools } = readyOrMissing(answer);
+
+  if (tools.length === 0) {
+    notFound();
+  }
+
+  return (
+    words && <ToolSwitches key={schoolId} marks={words.marks} schoolId={schoolId} tools={tools} />
+  );
+}
+
+export default async function ToolsPage() {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage title={t("What does your school use?")}>
+      <Suspense fallback={<ToolSwitchesSkeleton />}>
+        <SchoolOnly can={canChangeRules} next="/settings/tools">
+          {({ school }) => <Tools schoolId={school.id} />}
+        </SchoolOnly>
+      </Suspense>
+    </SettingsPage>
+  );
+}

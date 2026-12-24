@@ -20,6 +20,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { UndoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { useSecondStep } from "../second-step/second-step-provider";
 
 /** The last list, for as long as it can be taken back. */
 export function UndoImport({ last, schoolId }: { last: LastImport; schoolId: string }) {
@@ -27,19 +28,22 @@ export function UndoImport({ last, schoolId }: { last: LastImport; schoolId: str
   const router = useRouter();
   const formatDate = useFormatIsoDate();
   const onFailed = useChangeSaveFailed();
+  const withSecondStep = useSecondStep();
   const [isOpen, setIsOpen] = useState(false);
   const [isUndoing, startTransition] = useTransition();
   const { importId, people, undoUntil } = last;
 
   function undo() {
     startTransition(async () => {
-      const { data } = await safeAsync(() => undoImportAction({ importId, schoolId }));
+      const { data } = await safeAsync(() =>
+        withSecondStep(() => undoImportAction({ importId, schoolId })),
+      );
 
       if (data?.status === "ready") {
         setIsOpen(false);
         showSuccessToast(t("Taken back"));
         router.refresh();
-      } else {
+      } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }
     });

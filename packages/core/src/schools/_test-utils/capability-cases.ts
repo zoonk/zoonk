@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
+import { DAY_CASES } from "./day-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
+import { YEAR_CASES } from "./year-cases";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
 export type CapabilityCase = {
@@ -11,6 +13,8 @@ export type CapabilityCase = {
   /** The same, for another class and child of that school. The same as `can` for what's the school's. */
   canElsewhere: readonly Persona[];
   input: (place: WorldPlace, world: SchoolWorld) => Record<string, unknown>;
+  /** For a list of every school someone is in, which answers anybody: what says this place is in it. */
+  shows?: (place: WorldPlace) => string;
   /** Puts back what the change did, when the next person's try needs it as it was. */
   undo?: (world: SchoolWorld) => Promise<unknown>;
 };
@@ -89,6 +93,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onPerson,
     input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
   },
+  ...DAY_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -241,6 +246,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  ...YEAR_CASES,
   seeSchoolStart: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,

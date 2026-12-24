@@ -75,6 +75,15 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
   [
+    "staff load-curricula",
+    {
+      arguments: "any",
+      build: ([source, release = null], { apply }) =>
+        post("/staff/curricula", { apply: apply === true, release, source }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
   ],

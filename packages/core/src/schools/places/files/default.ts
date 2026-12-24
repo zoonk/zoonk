@@ -93,6 +93,7 @@ export const DEFAULT_PLACE: PlaceFile = {
   },
   code: "default",
   curricula: [],
+  dayLength: [{ minutes: 300 }],
   help: [],
   holidays: [],
   languages: ["en"],

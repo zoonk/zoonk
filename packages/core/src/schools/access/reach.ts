@@ -73,6 +73,8 @@ type Listed =
   | "classSubject"
   | "concern"
   | "contact"
+  | "curriculumFramework"
+  | "curriculumItem"
   | "enrollment"
   | "guardian"
   | "mark"
@@ -177,6 +179,9 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   // Who asked for someone is read in its own area alone.
   concern: (scope) => (scope.area === "care" ? byPerson(scope) : []),
   contact: byPerson,
+  // A school's own curriculum. What's official is everyone's, and read from the shared library.
+  curriculumFramework: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
+  curriculumItem: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
   enrollment: (scope) => [...byClass(scope), { personId: { in: scope.personIds } }],
   guardian: (scope) => {
     const [bySchool = {}, ...rest] = people(scope);

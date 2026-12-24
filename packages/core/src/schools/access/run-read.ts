@@ -1,8 +1,8 @@
 import "server-only";
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
-import { checkPlan } from "../plans/school-plan";
 import { isPrivateArea } from "./areas";
+import { checkOpen } from "./check-open";
 import { givesArea } from "./covers";
 import { type ListCapability, type SeeCapability } from "./define-school-capability";
 import {
@@ -121,8 +121,9 @@ async function runList({
   const asked = toAsked(capability);
 
   const schools = reader.schools.filter(
-    ({ id, plan }) =>
-      (from === "everySchool" || id === from.school) && checkPlan(plan, asked) !== "absent",
+    (school) =>
+      (from === "everySchool" || school.id === from.school) &&
+      checkOpen(school, asked) !== "absent",
   );
 
   const [only] = schools;
@@ -171,8 +172,9 @@ async function runList({
       await narrow(only);
     }
 
+    const personIds = [...new Set(grants.map(({ personId }) => personId))];
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, reach, schools }));
+    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({

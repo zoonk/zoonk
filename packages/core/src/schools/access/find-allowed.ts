@@ -1,6 +1,6 @@
 import "server-only";
-import { checkPlan } from "../plans/school-plan";
-import { type SchoolArea, asksSecondStep } from "./areas";
+import { type SchoolAction, type SchoolArea, asksSecondStep } from "./areas";
+import { checkOpen } from "./check-open";
 import { type Asked, givesArea, reaches } from "./covers";
 import { type SchoolActor, type SchoolCapability } from "./define-school-capability";
 import { type Grant, listGrants } from "./grants";
@@ -61,8 +61,11 @@ async function listOpenClassIds({
   return enrollments.map(({ classId }) => classId);
 }
 
+type May = (action: SchoolAction, area: SchoolArea) => boolean;
+
 export type Found = {
   grants: Grant[];
+  may: May;
   school: SchoolFacts;
   /** Every school this person is in: a town's role is read by the town's own settings. */
   schools: readonly SchoolFacts[];
@@ -94,13 +97,28 @@ export async function findAllowed({
   const target = await findTarget({ db, schoolIds: schools.map(({ id }) => id), target: wanted });
   const school = target && schools.find(({ id }) => id === target.schoolId);
 
-  if (!target || !school || checkPlan(school.plan, asked) === "absent") {
+  if (!target || !school || checkOpen(school, asked) === "absent") {
     return null;
   }
 
   const openClassIds = await listOpenClassIds({ db, now, school, target });
   const grants = giving.filter((grant) => reaches({ grant, openClassIds, target }));
-  return grants.length > 0 ? { grants, school, schools, target } : null;
+
+  const may: May = (action, area) => {
+    const wants = { action, area, audiences: ["staff"] } as const;
+
+    return (
+      checkOpen(school, wants) === "open" &&
+      every.some(
+        (grant) =>
+          grant.audience === "staff" &&
+          givesArea({ asked: wants, grant, schools }) &&
+          reaches({ grant, openClassIds, target }),
+      )
+    );
+  };
+
+  return grants.length > 0 ? { grants, may, school, schools, target } : null;
 }
 
 export function toActor(grant: Grant, schools: readonly SchoolFacts[]): SchoolActor {
@@ -133,6 +151,7 @@ export async function readActorName({
 type Given = {
   actor: SchoolActor;
   db: SchoolsDb;
+  may: May;
   now: Date;
   reach: SchoolReach;
   school: SchoolFacts;
@@ -142,7 +161,7 @@ type Given = {
 export function toGiven({
   area,
   db,
-  found: { grants, school, schools, target },
+  found: { grants, may, school, schools, target },
   grant,
   now,
 }: {
@@ -153,5 +172,5 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant, schools), db, now, reach, school, target };
+  return { actor: toActor(grant, schools), db, may, now, reach, school, target };
 }

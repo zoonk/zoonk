@@ -68,7 +68,7 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
       guardians,
       people,
       roles,
-      subjects,
+      subjects: [...classes.subjects, ...subjects],
     },
   };
 }

@@ -75,6 +75,14 @@ Lessons to try
                                            One written or being written is skipped, so running it
                                            again writes nothing more.
 
+Official curricula
+  staff load-curricula bncc                List every curriculum schools can follow, with its items.
+  staff load-curricula bncc --apply        Load Brazil's, which comes with this release.
+  staff load-curricula learning-commons <release> --apply
+                                           Load the US states' from the publisher's own files, such
+                                           as v1.18.0. Running it again changes nothing, and a newer
+                                           release updates texts and names what replaced what. Free.
+
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            Draft activities for published lessons. A language

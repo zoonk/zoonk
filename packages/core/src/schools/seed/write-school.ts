@@ -4,6 +4,9 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
+import { type SchoolChanges } from "../places/place-schema";
+import { followPlaceCurricula } from "../years/place-curricula";
+import { nameYear } from "../years/saved-year";
 import {
   type SeededClass,
   type SeededName,
@@ -50,6 +53,8 @@ export type SeededSchool = {
   name: string;
   parentKey?: string;
   place: string;
+  /** What this school decided for itself, over its place's own rules. */
+  rules?: SchoolChanges;
   staff: readonly SeededAdult[];
   timeZone: string;
   year: number;
@@ -73,7 +78,7 @@ function toPerson(key: string, name: SeededName) {
 function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
   const row = {
     endsAt: endedAt,
-    id: seededId(key, "role", ...name, role ?? ""),
+    id: seededId(key, "role", ...name, role ?? "", JSON.stringify(place ?? null)),
     personId: seededPersonId(key, name),
     role: role ?? "",
     startsAt: new Date("2020-01-01"),
@@ -126,7 +131,10 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
       name: school.name,
       parentId: school.parentKey && seededId(school.parentKey, "school"),
       place: school.place,
-      settings: { helpers: helpers.map(({ name }) => seededPersonId(school.key, name)) },
+      settings: {
+        helpers: helpers.map(({ name }) => seededPersonId(school.key, name)),
+        place: school.rules,
+      },
       timeZone: school.timeZone,
     },
     skipDuplicates: true,
@@ -177,7 +185,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
     });
   }
 
-  const opened = openYear({ code: seeded.place, year: seeded.year });
+  const opened = openYear({ changes: seeded.rules, code: seeded.place, year: seeded.year });
 
   if (!opened.ok) {
     throw new Error(`${seeded.name}'s year doesn't open: ${opened.issues.join(", ")}`);
@@ -206,8 +214,8 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         data: {
           endsOn: new Date(rules.ends),
           id: yearId,
-          name: String(seeded.year),
-          rules,
+          name: nameYear(rules),
+          rules: await followPlaceCurricula(db, rules),
           startsOn: new Date(rules.starts),
           state: "open",
         },

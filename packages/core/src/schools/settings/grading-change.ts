@@ -1,0 +1,161 @@
+import { z } from "zod";
+import {
+  type Scale,
+  levelScaleSchema,
+  numberScaleSchema,
+  scaleSchema,
+} from "../places/place-schema";
+import { ruleFor } from "../places/rule-for";
+import { type YearRules } from "../places/year-schema";
+import { setRuleForGrades } from "./rule-by-grade";
+
+const share = z.number().min(0).max(1);
+
+const numberScale = z.strictObject({
+  bands: numberScaleSchema.shape.bands,
+  better: numberScaleSchema.shape.better,
+  kind: z.literal("number"),
+  max: z.number(),
+  min: z.number(),
+  pass: z.number().optional(),
+  step: z.number().positive(),
+});
+
+const levelScale = z.strictObject({
+  kind: z.literal("levels"),
+  levels: levelScaleSchema.shape.levels,
+  pass: levelScaleSchema.shape.pass,
+});
+
+/** What a person can change about how a grade is marked and passed. What's missing stays. */
+export const gradingChangeSchema = z.strictObject({
+  /** The least attendance to pass, or null when it doesn't decide. */
+  attendance: share.nullable().optional(),
+  passing: z
+    .discriminatedUnion("kind", [
+      z.strictObject({ kind: z.literal("always") }),
+      z.strictObject({
+        by: z.enum(["area", "subject", "year"]),
+        carry: z.int().min(0),
+        council: z.boolean(),
+        kind: z.literal("marks"),
+        recovery: z.enum(["average", "better", "latest"]).nullable(),
+      }),
+    ])
+    .optional(),
+  scale: z
+    .discriminatedUnion("kind", [
+      numberScale,
+      levelScale,
+      z.strictObject({ kind: z.literal("comment") }),
+    ])
+    .optional(),
+});
+export type GradingChange = z.infer<typeof gradingChangeSchema>;
+
+type GradingRules = Pick<YearRules, "attendance" | "passing" | "scales">;
+
+/** A key nobody uses yet: marks never name their scale, so it only tells two of them apart. */
+function nameScales(scales: Scale[]): Scale[] {
+  const keys = scales.map(({ key }) => key);
+
+  return scales.map((scale, index) =>
+    keys.indexOf(scale.key) === index ? scale : { ...scale, key: `${scale.key}-${index + 1}` },
+  );
+}
+
+function changeScales({
+  grades,
+  next,
+  rules: { scales, stages },
+}: {
+  grades: readonly string[];
+  next: NonNullable<GradingChange["scale"]>;
+  rules: YearRules;
+}): Scale[] {
+  const before = ruleFor({ grade: grades[0] ?? "", rules: scales, stages });
+  const kept = before?.kind === "number" && next.kind === "number" ? before : null;
+
+  const scale = scaleSchema.parse({
+    ...next,
+    ...(kept && { resultStep: kept.resultStep, rounding: kept.rounding }),
+    key: before?.key ?? next.kind,
+  });
+
+  return nameScales(setRuleForGrades({ grades, rule: scale, rules: scales, stages }));
+}
+
+/** The year's rules with the change on them, for the given grades alone. */
+export function applyGradingChange({
+  change: { attendance, passing, scale },
+  grades,
+  rules,
+}: {
+  change: GradingChange;
+  grades: readonly string[];
+  rules: YearRules;
+}): Partial<GradingRules> {
+  const { stages } = rules;
+  const [grade = ""] = grades;
+  const minimum = ruleFor({ grade, rules: rules.attendance.minimums, stages });
+  const passingNow = ruleFor({ grade, rules: rules.passing, stages });
+  const recovery = passingNow?.kind === "marks" ? passingNow.recovery : undefined;
+
+  return {
+    ...(attendance !== undefined && {
+      attendance: {
+        ...rules.attendance,
+        minimums: setRuleForGrades({
+          grades,
+          rule:
+            attendance === null
+              ? null
+              : {
+                  decides: true,
+                  over: minimum?.over ?? "year",
+                  planFrom:
+                    minimum?.planFrom !== undefined && minimum.planFrom < attendance
+                      ? minimum.planFrom
+                      : undefined,
+                  share: attendance,
+                },
+          rules: rules.attendance.minimums,
+          stages,
+        }),
+      },
+    }),
+    ...(passing && {
+      passing: setRuleForGrades({
+        grades,
+        rule:
+          passing.kind === "always"
+            ? { kind: "always" }
+            : {
+                ...passing,
+                recovery: passing.recovery
+                  ? { keep: passing.recovery, most: recovery?.most }
+                  : undefined,
+              },
+        rules: rules.passing,
+        stages,
+      }),
+    }),
+    ...(scale && { scales: changeScales({ grades, next: scale, rules }) }),
+  };
+}
+
+/** What a mark is, apart from how it reads. Once marks are given, this can't change under them. */
+export function isSameScale(a: Scale | null, b: Scale | null): boolean {
+  if (!a || !b || a.kind !== b.kind) {
+    return false;
+  }
+
+  if (a.kind === "number" && b.kind === "number") {
+    return a.better === b.better && a.max === b.max && a.min === b.min && a.step === b.step;
+  }
+
+  return a.kind === "levels" && b.kind === "levels"
+    ? a.levels.length === b.levels.length &&
+        a.levels.every(({ key }, index) => key === b.levels[index]?.key)
+    : a.kind === b.kind;
+}

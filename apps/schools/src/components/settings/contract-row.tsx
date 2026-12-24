@@ -1,0 +1,37 @@
+import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
+import {
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { FileTextIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+import { getLeftOut, getPlanName } from "./plan-words";
+
+/** The plan it has, and what that leaves out: the one place anybody at the school reads it. */
+export async function ContractRow({ schoolId }: { schoolId: string }) {
+  const [t, answer] = await Promise.all([getExtracted(), getSchoolContract({ schoolId })]);
+
+  if (answer.status !== "ready") {
+    return null;
+  }
+
+  const { ends, plan } = answer.data;
+  const [name, leftOut] = await Promise.all([getPlanName(plan), getLeftOut(plan)]);
+
+  return (
+    <ListRowLink href="/settings/contract">
+      <ListRowIcon>
+        <FileTextIcon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{t("Contract")}</ListRowTitle>
+        <ListRowDescription>
+          {ends ? t("Your plan ended") : [name, leftOut].filter(Boolean).join(". ")}
+        </ListRowDescription>
+      </ListRowContent>
+    </ListRowLink>
+  );
+}
