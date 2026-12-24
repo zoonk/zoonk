@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { formatCefrScore } from "@zoonk/utils/cefr";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getStatedLanguageScore, languagePlanningBand } from "../aims/language-aims";
@@ -40,6 +40,15 @@ function getPlanningScore({
   return [start === null ? lifted : Math.max(lifted, start + Math.min(0, row.score - tested))];
 }
 
+const readLanguageLevels = preparedRead(
+  { language: param.language, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.LanguageSkillLevel.where({ language: values.language, userId: values.userId })
+      .where((level) => level.skill.in([...TAP_ASSESSED_SKILLS]))
+      .select("raisedAt", "score", "skill", "startScore")
+      .prepared.all(),
+);
+
 export async function loadCurrentLanguageLevel(
   goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">,
   { db = prisma, forPlanning = false }: { db?: TransactionClient; forPlanning?: boolean } = {},
@@ -48,13 +57,7 @@ export async function loadCurrentLanguageLevel(
     return null;
   }
 
-  const rows = await db.orm.public.LanguageSkillLevel.where({
-    language: goal.targetLanguage,
-    userId: goal.userId,
-  })
-    .where((level) => level.skill.in([...TAP_ASSESSED_SKILLS]))
-    .select("raisedAt", "score", "skill", "startScore")
-    .all();
+  const rows = await readLanguageLevels({ language: goal.targetLanguage, userId: goal.userId }, db);
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 

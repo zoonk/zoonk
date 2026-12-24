@@ -1,10 +1,14 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { isGivenId, param, preparedRead, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { currentGoal, isListedGoal } from "../../goals/_utils/current-goal";
 import { getLearnerSession } from "../../users/get-session";
 import { type GoalSession, readOwnedGoal } from "./owned-goal";
+
+const readProfileRow = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.UserLearningProfile.where({ userId: values.userId }).prepared.first(),
+);
 
 /** Internal GET fact; the public capability derives the actor, including for a guest. */
 export async function readLearningProfile(userId: string) {
@@ -12,10 +16,7 @@ export async function readLearningProfile(userId: string) {
 
   cacheTag(getLearningProfileCacheTag(userId));
 
-  const [session, profile] = await Promise.all([
-    getLearnerSession(),
-    prisma.orm.public.UserLearningProfile.where({ userId }).first(),
-  ]);
+  const [session, profile] = await Promise.all([getLearnerSession(), readProfileRow({ userId })]);
 
   // Where they live is for zoonk.com: a company's site never answers it.
   return profile && session?.site ? { ...profile, homeCountry: null } : profile;
@@ -41,6 +42,15 @@ export async function readSelection(session: GoalSession) {
   return person?.currentGoalId ?? null;
 }
 
+const readGoalRows = preparedRead(
+  { organizationId: param.uuidOrNull, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.Goal.where({ userId: values.userId })
+      .where((goal, tools) => isGivenId(tools, goal.organizationId, values.organizationId))
+      .orderBy((row) => row.createdAt.asc())
+      .prepared.all(),
+);
+
 export async function readLearnerGoals(session: GoalSession) {
   "use cache: private";
 
@@ -49,10 +59,7 @@ export async function readLearnerGoals(session: GoalSession) {
 
   const organizationId = session.site?.organizationId;
 
-  return prisma.orm.public.Goal.where({ userId })
-    .with((query) => organizationId !== undefined && query.where({ organizationId }))
-    .orderBy((row) => row.createdAt.asc())
-    .all();
+  return readGoalRows({ organizationId: organizationId ?? null, userId });
 }
 
 export async function readCurrentGoal(session: GoalSession) {

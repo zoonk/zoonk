@@ -1,21 +1,46 @@
-import { type TransactionClient, and, countRows, prisma } from "@zoonk/db";
+import {
+  type IdValue,
+  type TransactionClient,
+  and,
+  isGivenId,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { type EntitlementTier } from "../contract";
 import { getActiveGoalLimit } from "../limits";
 
-/** The ids of the goals a company paid to start, which never take one of the learner's own places. */
-async function listSponsoredGoalIds(
-  db: TransactionClient,
-  { sponsorId, userId }: { sponsorId: string | null; userId: string },
-): Promise<string[]> {
-  const rows = await db.orm.public.UsageRecord.where({ kind: "goal", userId })
-    .where((row) =>
-      sponsorId ? row.sponsorOrganizationId.eq(sponsorId) : row.sponsorOrganizationId.isNotNull(),
-    )
-    .select("targetId")
-    .all();
+/** The goals this company paid to start, or any company with no `sponsorId`. */
+const readSponsoredGoals = preparedRead(
+  { sponsorId: param.uuidOrNull, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.UsageRecord.where({ kind: "goal", userId: values.userId })
+      .where((row, tools) =>
+        and(
+          isGivenId(tools, row.sponsorOrganizationId, values.sponsorId),
+          row.sponsorOrganizationId.isNotNull(),
+        ),
+      )
+      .select("targetId")
+      .prepared.all(),
+);
 
-  return rows.map(({ targetId }) => targetId);
-}
+const activeGoalsOf = (userId: IdValue) =>
+  prisma.orm.public.Goal.where({ status: "active", userId }).where((row) =>
+    row.kind.neq("explain"),
+  );
+
+const countGoalsAmong = preparedRead({ goalIds: param.uuids, userId: param.uuid }, (values) =>
+  activeGoalsOf(values.userId)
+    .where((row) => row.id.in(values.goalIds))
+    .prepared.aggregate((goals) => ({ count: goals.count() })),
+);
+
+const countGoalsExcept = preparedRead({ goalIds: param.uuids, userId: param.uuid }, (values) =>
+  activeGoalsOf(values.userId)
+    .where((row) => row.id.notIn(values.goalIds))
+    .prepared.aggregate((goals) => ({ count: goals.count() })),
+);
 
 /** A goal a company paid to start takes none of the learner's own places, paused or not. */
 export async function isSponsoredGoal({
@@ -45,15 +70,18 @@ export async function countActiveGoals({
   sponsorId?: string | null;
   userId: string;
 }): Promise<number> {
-  const sponsored = await listSponsoredGoalIds(db, { sponsorId, userId });
+  // The goals a company paid to start never take one of the learner's own places.
+  const rows = await readSponsoredGoals({ sponsorId, userId }, db);
+  const sponsored = rows.map(({ targetId }) => targetId);
 
-  return countRows(
-    db.orm.public.Goal.where({ status: "active", userId })
-      .where((row) =>
-        and(row.kind.neq("explain"), sponsorId ? row.id.in(sponsored) : row.id.notIn(sponsored)),
-      )
-      .with((goals) => exceptGoalId && goals.where((row) => row.id.neq(exceptGoalId))),
-  );
+  const { count } = sponsorId
+    ? await countGoalsAmong({ goalIds: sponsored.filter((id) => id !== exceptGoalId), userId }, db)
+    : await countGoalsExcept(
+        { goalIds: [...sponsored, ...(exceptGoalId ? [exceptGoalId] : [])], userId },
+        db,
+      );
+
+  return count;
 }
 
 /** Null when the plan has no cap. */

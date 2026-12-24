@@ -1,10 +1,10 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
-export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
-  return client.orm.public.Plan.where({ goalId })
+const readPlanWithItems = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.Plan.where({ goalId: values.goalId })
     .include("items", (items) =>
       items
         .orderBy((item) => item.position.asc())
@@ -24,7 +24,11 @@ export function loadSavedPlan(goalId: string, client: TransactionClient = prisma
           "titleSnapshot",
         ),
     )
-    .first();
+    .prepared.first(),
+);
+
+export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
+  return readPlanWithItems({ goalId }, client);
 }
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;

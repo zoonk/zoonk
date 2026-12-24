@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-item";
 import { type PathBlock } from "../../plans/path/path-stages";
 import { type PathFacts } from "./path-facts";
@@ -9,6 +9,10 @@ export function findShownLesson({ lessons }: PathBlock<PathItem>): PathItem | un
   return lessons.find((item) => item.status !== "skipped") ?? lessons[0];
 }
 
+const readChapterTitle = preparedRead({ chapterId: param.uuid }, (values) =>
+  prisma.orm.public.Chapter.where({ id: values.chapterId }).select("title").prepared.first(),
+);
+
 /** A block is named by its chapter, or by its topic where lessons have no chapter yet. */
 export async function loadBlockTitle({
   block,
@@ -16,13 +20,13 @@ export async function loadBlockTitle({
   facts,
 }: {
   block: PathBlock<PathItem>;
-  client: Pick<TransactionClient, "orm">;
+  client: TransactionClient;
   facts: Pick<PathFacts, "graph">;
 }): Promise<string | null> {
   const first = findShownLesson(block);
 
   const chapter = first?.chapterId
-    ? await client.orm.public.Chapter.where({ id: first.chapterId }).select("title").first()
+    ? await readChapterTitle({ chapterId: first.chapterId }, client)
     : null;
 
   const topic = facts.graph.skills.find((skill) => skill.skillId === first?.skillId);

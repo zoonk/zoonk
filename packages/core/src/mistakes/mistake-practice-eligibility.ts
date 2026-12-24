@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type IdList, param, preparedRead, prisma } from "@zoonk/db";
 import { MINUTES_PER_REVIEW } from "../learner/review-load";
 import {
   PRACTICE_MINUTES_PER_QUESTION,
@@ -56,6 +56,22 @@ export async function filterMistakesWithPracticeMaterial({
   });
 }
 
+function openMistakes(goal: Parameters<typeof mistakesOf>[0], skillIds: IdList) {
+  return prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where(mistakesOf(goal))
+    .where((row) => row.skillId.in(skillIds))
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()]);
+}
+
+const readOwnMistakes = preparedRead({ skillIds: param.uuids, userId: param.uuid }, (values) =>
+  openMistakes({ userId: values.userId }, values.skillIds).prepared.all(),
+);
+
+const readCompanyMistakes = preparedRead(
+  { organizationId: param.uuid, skillIds: param.uuids, userId: param.uuid },
+  (values) => openMistakes(values, values.skillIds).prepared.all(),
+);
+
 export async function loadPracticeMistakes({
   goal,
   skillIds,
@@ -63,11 +79,11 @@ export async function loadPracticeMistakes({
   goal: Pick<Goal, "organizationId" | "userId">;
   skillIds: readonly string[];
 }): Promise<TimedPracticeMistake[]> {
-  const mistakes = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
-    .where(mistakesOf(goal))
-    .where((row) => row.skillId.in([...skillIds]))
-    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
-    .all();
+  const { organizationId, userId } = goal;
+
+  const mistakes = await (organizationId
+    ? readCompanyMistakes({ organizationId, skillIds, userId })
+    : readOwnMistakes({ skillIds, userId }));
 
   return filterMistakesWithPracticeMaterial({ mistakes });
 }

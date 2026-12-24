@@ -1,9 +1,26 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { param, preparedRead, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { getCachedLearnerBlueprintRow } from "./_utils/cached-blueprint-row";
+
+const readExamWordsVersion = preparedRead(
+  { blueprintId: param.uuid, language: param.language },
+  (values) =>
+    prisma.orm.public.ExamBlueprintWords.where({
+      examBlueprintId: values.blueprintId,
+      language: values.language,
+    })
+      .select("updatedAt")
+      .prepared.first(),
+);
+
+const readExamVersion = preparedRead({ blueprintId: param.uuid }, (values) =>
+  prisma.orm.public.ExamBlueprint.where({ id: values.blueprintId })
+    .select("updatedAt")
+    .prepared.first(),
+);
 
 /**
  * The same row for everything a learner reads: its text is in `language`, the goal's. Internal GET
@@ -23,10 +40,8 @@ export async function readLearnerExamBlueprint({
   const code = getBaseLanguage(language);
 
   const [version, words] = await Promise.all([
-    prisma.orm.public.ExamBlueprint.where({ id: blueprintId }).select("updatedAt").first(),
-    prisma.orm.public.ExamBlueprintWords.where({ examBlueprintId: blueprintId, language: code })
-      .select("updatedAt")
-      .first(),
+    readExamVersion({ blueprintId }),
+    readExamWordsVersion({ blueprintId, language: code }),
   ]);
 
   return version

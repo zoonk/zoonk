@@ -1,23 +1,27 @@
 import "server-only";
-import { type TransactionClient, and, prisma } from "@zoonk/db";
+import { type TransactionClient, and, param, preparedRead, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
 import { parsePlanChangePayload } from "./plan-change-payload";
+
+const readUndoneChanges = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.PlanChange.where((row) =>
+    and(
+      row.kind.in(["testedOut", "relearn"]),
+      row.plan.some((entry) => entry.goalId.eq(values.goalId)),
+      row.status.eq("undone"),
+    ),
+  )
+    .select("createdAt", "payload")
+    .prepared.all(),
+);
 
 /** Every skill the goal's undone test-outs touched, whichever skills the caller asks about. */
 export async function loadUndoneTestOuts(
   goalId: string,
   { timeZone = "UTC", tx = prisma }: { timeZone?: string; tx?: TransactionClient } = {},
 ): Promise<ClaimEvent[]> {
-  const changes = await tx.orm.public.PlanChange.where((row) =>
-    and(
-      row.kind.in(["testedOut", "relearn"]),
-      row.plan.some((entry) => entry.goalId.eq(goalId)),
-      row.status.eq("undone"),
-    ),
-  )
-    .select("createdAt", "payload")
-    .all();
+  const changes = await readUndoneChanges({ goalId }, tx);
 
   const reclaim = changes.flatMap((change) => {
     const { livingPlanDay, recheckedSkillIds, undoneAt } = parsePlanChangePayload(change.payload);

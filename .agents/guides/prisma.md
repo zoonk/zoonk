@@ -11,6 +11,7 @@ We're on Prisma 8, whose API is newer than most models' training: read its own g
 - Await `.all()` into a variable before using it twice: its result can be read once.
 - A filter to share is a `Filter<"Goal">` function, passed to `.where()`. Name a callback's parameter after its model: a second `row` hides the first, and the column is then compared with itself.
 - A filter value that may be undefined is refused. Check a required one before the query; pass an optional one through `optionalFilters`.
+- **Prepare a read most pages make:** `const readPlan = preparedRead({ goalId: param.uuid }, (values) => prisma.orm.public.Plan.where({ goalId: values.goalId }).prepared.first())`, then `readPlan({ goalId }, tx)`. Prisma otherwise builds the SQL again on every call, which takes longer than the rest of its work. The SQL never changes, so a condition only some calls have is two prepared reads, or `isGivenId`; an id that may be null is compared with `isSameId`.
 - `include` with a callback types a required relation as maybe null: read it with `related(plan.goal)`.
 - A value inside a JSON column is `jsonAt(tools, row.contentIds, ["lessonId"])`; a list column is read with `listOf(row.objectives)`.
 

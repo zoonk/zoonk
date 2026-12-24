@@ -1,11 +1,14 @@
 import "server-only";
 import {
-  type Filter,
   type Goal,
+  type IdList,
+  type IdValue,
   type TransactionClient,
   and,
   likePattern,
   not,
+  param,
+  preparedRead,
   prisma,
   related,
 } from "@zoonk/db";
@@ -24,34 +27,28 @@ import {
 } from "../../library/curriculum/chapter-taught-lessons";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { readQuestionBank } from "../../library/items/load-question-bank";
-import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
+import {
+  LIBRARY_BANK,
+  type QuestionBank,
+  getBankLessonFilter,
+  isLibraryBank,
+} from "../../library/items/question-bank";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { withCourseLessonOrder } from "./course-lesson-order";
+import { loadCourseSkills } from "./course-skills";
 import { goalUsesTools } from "./goal-uses-tools";
 import { resolveMixedLessons } from "./mixed-chapter";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";
 
-async function loadLessons({
-  bank,
-  db,
-  skillCourses,
-  skillIds,
-  userId,
-  withToolChapters,
-}: {
-  bank: QuestionBank;
-  db: TransactionClient;
-  skillCourses: SkillCourses;
-  skillIds: string[];
-  userId: string | null;
-  withToolChapters: boolean;
-}): Promise<CourseOrderedLesson[]> {
-  const visible = libraryRowsVisibleTo(userId);
+type TaughtBy = { db: TransactionClient; skillIds: IdList; viewerId: IdValue | null };
 
-  const rows = await db.orm.public.LessonSkill.where(getBankLessonFilter(bank))
+function lessonsTeaching({ bank, db, skillIds, viewerId }: TaughtBy & { bank: QuestionBank }) {
+  const visible = libraryRowsVisibleTo(viewerId);
+
+  return db.orm.public.LessonSkill.where(getBankLessonFilter(bank))
     .where((tag, tools) =>
       and(
         tag.skillId.in(skillIds),
@@ -84,8 +81,32 @@ async function loadLessons({
                 ),
             ),
         ),
-    )
-    .all();
+    );
+}
+
+/** Zoonk's own lessons, which almost every goal is planned from. */
+const readLibraryLessons = preparedRead({ skillIds: param.uuids, viewerId: param.uuid }, (values) =>
+  lessonsTeaching({ ...values, bank: LIBRARY_BANK, db: prisma }).prepared.all(),
+);
+
+async function loadLessons({
+  bank,
+  db,
+  skillCourses,
+  skillIds,
+  userId,
+  withToolChapters,
+}: {
+  bank: QuestionBank;
+  db: TransactionClient;
+  skillCourses: SkillCourses;
+  skillIds: string[];
+  userId: string | null;
+  withToolChapters: boolean;
+}): Promise<CourseOrderedLesson[]> {
+  const rows = await (isLibraryBank(bank) && userId
+    ? readLibraryLessons({ skillIds, viewerId: userId }, db)
+    : lessonsTeaching({ bank, db, skillIds, viewerId: userId }).all());
 
   const taught = rows.flatMap((row) => {
     const lesson = related(row.lesson);
@@ -189,36 +210,10 @@ async function withGoalCourse({
     return skillCourses;
   }
 
-  const visible = libraryRowsVisibleTo(userId);
-
-  const inCourse: Filter<"Chapter"> = (chapter) =>
-    and(visible(chapter), chapter.courses.some({ courseId: primaryCourseId }));
-
-  const [byLesson, byChapter] = await Promise.all([
-    db.orm.public.LessonSkill.where((tag) =>
-      and(
-        tag.skillId.in(unlisted),
-        tag.lesson.some((lesson) =>
-          and(
-            visible(lesson),
-            lesson.chapters.some((entry) => entry.chapter.some(inCourse)),
-            lesson.setAsideAt.isNull(),
-          ),
-        ),
-      ),
-    )
-      .select("skillId")
-      .distinct("skillId")
-      .all(),
-    db.orm.public.ChapterSkill.where((tag) =>
-      and(tag.chapter.some(inCourse), tag.skillId.in(unlisted)),
-    )
-      .select("skillId")
-      .distinct("skillId")
-      .all(),
-  ]);
-
-  const taught = [...new Set([...byLesson, ...byChapter].map((row) => row.skillId))];
+  const taught = await loadCourseSkills(
+    { courseId: primaryCourseId, skillIds: unlisted, viewerId: userId },
+    db,
+  );
 
   return new Map([
     ...skillCourses,

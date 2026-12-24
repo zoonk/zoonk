@@ -1,4 +1,5 @@
 import "server-only";
+import { param, preparedRead, prisma } from "@zoonk/db";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
@@ -31,6 +32,12 @@ import {
 
 const NO_PROGRESS: StopProgress = { answered: 0, screens: null };
 
+const readStopLessons = preparedRead({ lessonIds: param.uuids }, (values) =>
+  prisma.orm.public.Lesson.where((row) => row.id.in(values.lessonIds))
+    .select("contentRunId", "contentStatus", "description", "id", "title")
+    .prepared.all(),
+);
+
 async function loadLessons({
   client,
   lessonIds,
@@ -38,12 +45,7 @@ async function loadLessons({
   client: StopClient;
   lessonIds: readonly string[];
 }): Promise<Map<string, StopLesson>> {
-  const rows =
-    lessonIds.length > 0
-      ? await client.orm.public.Lesson.where((row) => row.id.in([...lessonIds]))
-          .select("contentRunId", "contentStatus", "description", "id", "title")
-          .all()
-      : [];
+  const rows = lessonIds.length > 0 ? await readStopLessons({ lessonIds }, client) : [];
 
   return new Map(
     rows.map(({ contentRunId, contentStatus, id, ...lesson }) => [

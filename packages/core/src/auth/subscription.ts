@@ -1,4 +1,4 @@
-import { activeSubscriptions } from "@zoonk/auth/active-subscription";
+import { readActiveSubscriptionRow } from "@zoonk/auth/active-subscription";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag, io } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
@@ -22,7 +22,7 @@ export function findActiveSubscriptionForUser({
   now: Date;
   userId: string;
 }) {
-  return activeSubscriptions(client, { now, userId }).first();
+  return readActiveSubscriptionRow({ now, userId }, client);
 }
 
 export async function getActiveSubscription() {

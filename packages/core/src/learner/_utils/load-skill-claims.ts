@@ -1,5 +1,13 @@
 import "server-only";
-import { type Plan, type PlanItem, type TransactionClient, and, prisma } from "@zoonk/db";
+import {
+  type Plan,
+  type PlanItem,
+  type TransactionClient,
+  and,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPassedOverClaims } from "../../plans/_utils/load-passed-over-claims";
@@ -33,6 +41,12 @@ function isClaimingItem(item: ClaimPlan["items"][number]) {
   );
 }
 
+const readClaimLessonSkills = preparedRead({ lessonIds: param.uuids }, (values) =>
+  prisma.orm.public.LessonSkill.where((row) => row.lessonId.in(values.lessonIds))
+    .select("lessonId", "skillId")
+    .prepared.all(),
+);
+
 async function loadClaimLessonSkills({
   known,
   lessonIds,
@@ -46,12 +60,25 @@ async function loadClaimLessonSkills({
     return rows.filter((row) => wanted.has(row.lessonId));
   }
 
-  return lessonIds.length > 0
-    ? prisma.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
-        .select("lessonId", "skillId")
-        .all()
-    : [];
+  return lessonIds.length > 0 ? readClaimLessonSkills({ lessonIds }) : [];
 }
+
+const readClaimGraph = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.Plan.where({ goalId: values.goalId }).select("graph").prepared.first(),
+);
+
+const readClaimingItems = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.completedAt.isNotNull(),
+      row.kind.in([...LEARN_KINDS]),
+      row.plan.some((entry) => entry.goalId.eq(values.goalId)),
+      row.status.in(["done", "testedOut"]),
+    ),
+  )
+    .select("completedAt", "id", "lessonId", "skillId", "status")
+    .prepared.all(),
+);
 
 /** A test-out claims the skill tested, never skills later linked to its lesson. */
 async function loadPlanEvents({
@@ -65,19 +92,7 @@ async function loadPlanEvents({
 }): Promise<ClaimEvent[]> {
   const [items, plan] =
     known === undefined
-      ? await Promise.all([
-          prisma.orm.public.PlanItem.where((row) =>
-            and(
-              row.completedAt.isNotNull(),
-              row.kind.in([...LEARN_KINDS]),
-              row.plan.some((entry) => entry.goalId.eq(goalId)),
-              row.status.in(["done", "testedOut"]),
-            ),
-          )
-            .select("completedAt", "id", "lessonId", "skillId", "status")
-            .all(),
-          prisma.orm.public.Plan.where({ goalId }).select("graph").first(),
-        ])
+      ? await Promise.all([readClaimingItems({ goalId }), readClaimGraph({ goalId })])
       : [known?.items.filter((item) => isClaimingItem(item)) ?? [], known];
 
   const graphSkills = new Set(parsePlanGraph(plan?.graph).skills.map((skill) => skill.skillId));

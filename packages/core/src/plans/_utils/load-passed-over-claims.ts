@@ -1,11 +1,17 @@
 import "server-only";
-import { type Plan, prisma } from "@zoonk/db";
+import { type Plan, param, preparedRead, prisma } from "@zoonk/db";
 import { readSkillPrerequisiteMap } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
 import { listPassedOver } from "../path/graph-areas";
 import { parsePlanGraph, parsePlanSettings } from "../path/plan-state";
 import { toPassedOverClaims } from "./passed-over-claims";
 import { parsePlanChangePayload } from "./plan-change-payload";
+
+const readClaimPlan = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.Plan.where({ goalId: values.goalId })
+    .select("createdAt", "graph", "id", "settings")
+    .prepared.first(),
+);
 
 export async function loadPassedOverClaims({
   goalId,
@@ -16,12 +22,7 @@ export async function loadPassedOverClaims({
   known?: Pick<Plan, "createdAt" | "graph" | "id" | "settings"> | null;
   skillIds?: ReadonlySet<string>;
 }): Promise<ClaimEvent[]> {
-  const plan =
-    known === undefined
-      ? await prisma.orm.public.Plan.where({ goalId })
-          .select("createdAt", "graph", "id", "settings")
-          .first()
-      : known;
+  const plan = known === undefined ? await readClaimPlan({ goalId }) : known;
 
   const graph = parsePlanGraph(plan?.graph);
   const settings = parsePlanSettings(plan?.settings);

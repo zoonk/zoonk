@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type ReadingScript, getScriptChoices, getStoredScript } from "@zoonk/utils/reading-script";
 import { type ReaderScriptView } from "../reading-script-contract";
@@ -7,14 +7,18 @@ import { type ReaderScriptView } from "../reading-script-contract";
 /** The learner's choice per bare language; a language missing from it reads in its stored script. */
 export type ReadingScripts = Readonly<Record<string, ReadingScript>>;
 
+const readLearnerScripts = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.LearnerLanguage.where({ userId: values.userId })
+    .select("language", "readingScript")
+    .prepared.all(),
+);
+
 /** Fresh, for writes; GET paths read `readReadingScripts`. */
 export async function loadReadingScripts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<ReadingScripts> {
-  const rows = await db.orm.public.LearnerLanguage.where({ userId })
-    .select("language", "readingScript")
-    .all();
+  const rows = await readLearnerScripts({ userId }, db);
 
   return Object.fromEntries(rows.map((row) => [row.language, row.readingScript]));
 }

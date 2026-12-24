@@ -7,7 +7,8 @@ type OpenTransaction = { open: boolean };
 const transactions = new AsyncLocalStorage<OpenTransaction | null>();
 const secondConnections: Error[] = [];
 
-const QUERIES = ["execute", "orm", "query", "raw", "sql"] as const;
+/** A prepared read asks for the `runtime` only when it runs on the shared client. */
+const QUERIES = ["execute", "orm", "query", "raw", "runtime", "sql"] as const;
 
 /** Reported when the test ends, since the code under test may catch what its query throws. */
 function report(query: string) {
@@ -37,6 +38,19 @@ function watchQueries() {
       },
     });
   }
+}
+
+/** Building a prepared read uses the shared client's `orm` but sends nothing, wherever it first runs. */
+function allowPreparing() {
+  const prepare: unknown = Reflect.get(prisma, "prepare");
+
+  if (typeof prepare !== "function") {
+    throw new TypeError("Prisma's client has no prepare to allow");
+  }
+
+  Reflect.set(prisma, "prepare", function allowed(this: unknown, ...args: unknown[]): unknown {
+    return transactions.run(null, (): unknown => Reflect.apply(prepare, this, args));
+  });
 }
 
 function watchTransactions() {
@@ -72,6 +86,7 @@ function watchTransactions() {
 }
 
 watchQueries();
+allowPreparing();
 watchTransactions();
 
 function throwFirst() {

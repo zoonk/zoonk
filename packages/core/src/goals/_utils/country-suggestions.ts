@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, isGivenId, param, preparedRead, prisma } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getRegionChoices } from "@zoonk/utils/language-regions";
@@ -13,16 +13,22 @@ export type RecentCountries = readonly (Pick<
   "contentCountry" | "details" | "id" | "kind" | "language"
 > & { examBlueprint: Pick<ExamBlueprint, "country"> | null })[];
 
+const readGoalCountries = preparedRead(
+  { organizationId: param.uuidOrNull, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.Goal.where({ userId: values.userId })
+      .where((goal, tools) => isGivenId(tools, goal.organizationId, values.organizationId))
+      .orderBy((row) => row.updatedAt.desc())
+      .select("contentCountry", "details", "id", "kind", "language")
+      .include("examBlueprint", (examBlueprint) => examBlueprint.select("country"))
+      .prepared.all(),
+);
+
 export async function loadRecentCountries(
   userId: string,
   organizationId?: string,
 ): Promise<RecentCountries> {
-  return prisma.orm.public.Goal.where({ userId })
-    .with((query) => organizationId !== undefined && query.where({ organizationId }))
-    .orderBy((row) => row.updatedAt.desc())
-    .select("contentCountry", "details", "id", "kind", "language")
-    .include("examBlueprint", (examBlueprint) => examBlueprint.select("country"))
-    .all();
+  return readGoalCountries({ organizationId: organizationId ?? null, userId });
 }
 
 function recentCountry(goal: RecentCountries[number]): string | null {

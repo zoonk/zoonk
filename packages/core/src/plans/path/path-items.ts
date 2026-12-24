@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { readAdmittedGoal } from "../../learner/facts/owned-goal";
@@ -70,6 +70,10 @@ export async function loadPlanPathData({ context, now }: { context: PlanContext;
   };
 }
 
+const readGoalRow = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.Goal.where({ id: values.goalId }).prepared.first(),
+);
+
 /** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */
 export async function loadPathItems({
   client = prisma,
@@ -90,7 +94,7 @@ export async function loadPathItems({
     return toPathItems(plan.items);
   }
 
-  const goal = await client.orm.public.Goal.where({ id: goalId }).first();
+  const goal = await readGoalRow({ goalId }, client);
 
   const now = new Date();
   const context = goal ? await loadPlanContext({ goal, now, saved: plan }) : null;

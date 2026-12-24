@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { findActiveSubscription, findActiveSubscriptionForUser } from "../../auth/subscription";
 import { readSponsor } from "../../learner/facts/sponsor";
 import { readActiveSubscription } from "../../learner/facts/subscription";
@@ -44,14 +44,16 @@ export async function getEntitlementViewer(): Promise<EntitlementViewer | null> 
   };
 }
 
+const readGuestFlag = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.User.where({ id: values.userId }).select("isAnonymous").prepared.first(),
+);
+
 /** Internal fresh check for a learner ID from a session or the learner's own write. */
 export async function getEntitlementViewerFor(
   userId: string,
   tx?: TransactionClient,
 ): Promise<EntitlementViewer | null> {
-  const user = await (tx ?? prisma).orm.public.User.where({ id: userId })
-    .select("isAnonymous")
-    .first();
+  const user = await readGuestFlag({ userId }, tx ?? prisma);
 
   if (!user) {
     return null;

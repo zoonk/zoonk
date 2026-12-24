@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, and, prisma } from "@zoonk/db";
+import { type Goal, and, param, preparedRead, prisma } from "@zoonk/db";
 import { isListedGoal } from "../goals/_utils/current-goal";
 import {
   type GoalPlan,
@@ -13,6 +13,17 @@ import { visibleMistakeWhere } from "./_utils/visible-mistake";
 function listPlannedSkillIds(plan: GoalPlan): string[] {
   return plan.skills.flatMap((skill) => skill.memberSkillIds);
 }
+
+const readMissedElsewhere = preparedRead(
+  { plannedIds: param.uuids, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.Mistake.where(visibleMistakeWhere)
+      .where({ userId: values.userId })
+      .where((mistake) => mistake.skillId.notIn(values.plannedIds))
+      .select("skillId")
+      .distinct("skillId")
+      .prepared.all(),
+);
 
 /**
  * A goal's notebook holds the mistakes on its skills, and the ones on no goal the learner can
@@ -38,12 +49,7 @@ export async function loadNotebookSkillIds({
     return own;
   }
 
-  const outside = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
-    .where({ userId })
-    .where((mistake) => mistake.skillId.notIn(listPlannedSkillIds(plan)))
-    .select("skillId")
-    .distinct("skillId")
-    .all();
+  const outside = await readMissedElsewhere({ plannedIds: listPlannedSkillIds(plan), userId });
 
   if (outside.length === 0) {
     return own;

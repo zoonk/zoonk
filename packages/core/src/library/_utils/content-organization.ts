@@ -1,4 +1,4 @@
-import { type Filter, type LibraryVisibility, and, or, sql } from "@zoonk/db";
+import { type Filter, type IdValue, type LibraryVisibility, and, or, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 /**
@@ -41,7 +41,7 @@ export function getContentOwner({
 }
 
 /** Rows of the organizations whose team the viewer is on. */
-export function teamRowsVisibleTo(viewerId: string) {
+export function teamRowsVisibleTo(viewerId: IdValue) {
   return (row: Pick<Parameters<Filter<"Skill">>[0], "organization">) =>
     row.organization.some((organization) => organization.members.some({ userId: viewerId }));
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, param, preparedRead, prisma } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { loadGoalDateKind } from "../../../exams/_utils/goal-date-estimate";
@@ -36,6 +36,10 @@ function getDaysLeft({
   return daysLeft >= 0 ? daysLeft : null;
 }
 
+const readExamRows = preparedRead({ blueprintIds: param.uuids }, (values) =>
+  prisma.orm.public.ExamBlueprint.where((row) => row.id.in(values.blueprintIds)).prepared.all(),
+);
+
 export async function toSummaryGoals({
   activeGoalId,
   companies,
@@ -64,10 +68,7 @@ export async function toSummaryGoals({
     ),
   ];
 
-  const blueprints =
-    blueprintIds.length > 0
-      ? await prisma.orm.public.ExamBlueprint.where((row) => row.id.in(blueprintIds)).all()
-      : [];
+  const blueprints = blueprintIds.length > 0 ? await readExamRows({ blueprintIds }) : [];
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
 

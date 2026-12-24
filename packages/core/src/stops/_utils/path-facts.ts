@@ -4,6 +4,8 @@ import {
   type StudySessionBlock,
   type TransactionClient,
   and,
+  param,
+  preparedRead,
   prisma,
   queryRows,
   sql,
@@ -221,16 +223,10 @@ async function loadLongTaskFacts({
     : { ...facts, essayCadence: null };
 }
 
-async function loadActiveBlocks({
-  client,
-  goalId,
-}: {
-  client: StopClient;
-  goalId: string;
-}): Promise<ActiveBlock[]> {
-  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
+const readActiveBlocks = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.StudySessionBlock.where((row) =>
     and(
-      row.session.some((session) => session.goalId.eq(goalId)),
+      row.session.some((session) => session.goalId.eq(values.goalId)),
       row.status.eq("active"),
     ),
   )
@@ -245,7 +241,17 @@ async function loadActiveBlocks({
       "startedAt",
       "status",
     )
-    .all();
+    .prepared.all(),
+);
+
+async function loadActiveBlocks({
+  client,
+  goalId,
+}: {
+  client: StopClient;
+  goalId: string;
+}): Promise<ActiveBlock[]> {
+  const blocks = await readActiveBlocks({ goalId }, client);
 
   return blocks.map((block) => ({ ...block, payload: readBlockPayload(block) }));
 }

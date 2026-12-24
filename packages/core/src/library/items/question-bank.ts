@@ -23,6 +23,11 @@ export const LIBRARY_BANK: QuestionBank = {
   viewerId: null,
 };
 
+/** Every question is Zoonk's own, whoever asks. */
+export function isLibraryBank({ owner, owners }: QuestionBank): boolean {
+  return owner.organizationId === null && owners.size === 0;
+}
+
 export function companyBank(owner: ContentOwner, viewerId: string | null = null): QuestionBank {
   return { owner, owners: new Map(), viewerId };
 }

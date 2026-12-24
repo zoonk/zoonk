@@ -6,6 +6,8 @@ import {
   and,
   countRows,
   or,
+  param,
+  preparedRead,
   prisma,
   queryRows,
   sql,
@@ -54,6 +56,22 @@ const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
   "pronunciation",
 ]);
 
+const readFinishedBlocks = preparedRead(
+  { goalId: param.uuid, localDate: param.day, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.finishedOn.eq(values.localDate),
+        row.session.some((session) =>
+          and(session.goalId.eq(values.goalId), session.userId.eq(values.userId)),
+        ),
+        row.status.eq("completed"),
+      ),
+    )
+      .select("id", "kind", "payload")
+      .prepared.all(),
+);
+
 async function loadFinishedBlocks({
   client,
   goal,
@@ -63,20 +81,30 @@ async function loadFinishedBlocks({
   goal: ActivityGoal;
   localDate: Date;
 }): Promise<FinishedBlock[]> {
-  const rows = await client.orm.public.StudySessionBlock.where((row) =>
-    and(
-      row.finishedOn.eq(localDate),
-      row.session.some((session) =>
-        and(session.goalId.eq(goal.id), session.userId.eq(goal.userId)),
-      ),
-      row.status.eq("completed"),
-    ),
-  )
-    .select("id", "kind", "payload")
-    .all();
+  const rows = await readFinishedBlocks(
+    { goalId: goal.id, localDate, userId: goal.userId },
+    client,
+  );
 
   return rows.map((block) => ({ kind: block.kind, payload: readBlockPayload(block) }));
 }
+
+const readDayItems = preparedRead(
+  { from: param.date, goalId: param.uuid, lessonIds: param.uuids, to: param.date },
+  (values) =>
+    prisma.orm.public.PlanItem.where((row) =>
+      and(
+        or(
+          and(row.completedAt.gte(values.from), row.completedAt.lt(values.to)),
+          row.lessonId.in(values.lessonIds),
+        ),
+        row.kind.in([...LEARN_KINDS]),
+        row.plan.some((plan) => plan.goalId.eq(values.goalId)),
+      ),
+    )
+      .select("completedAt", "lessonId", "status")
+      .prepared.all(),
+);
 
 export async function loadDayActivity({
   client = prisma,
@@ -104,21 +132,7 @@ export async function loadDayActivity({
       kinds.some((kind) => BLOCK_MISSIONS.has(kind))
         ? loadFinishedBlocks({ client, goal, localDate })
         : [],
-    () =>
-      countsLessons
-        ? client.orm.public.PlanItem.where((row) =>
-            and(
-              or(
-                and(row.completedAt.gte(from), row.completedAt.lt(to)),
-                row.lessonId.in(lessonIds),
-              ),
-              row.kind.in([...LEARN_KINDS]),
-              row.plan.some((plan) => plan.goalId.eq(goalId)),
-            ),
-          )
-            .select("completedAt", "lessonId", "status")
-            .all()
-        : [],
+    () => (countsLessons ? readDayItems({ from, goalId, lessonIds, to }, client) : []),
     () =>
       kinds.includes("mock")
         ? countRows(

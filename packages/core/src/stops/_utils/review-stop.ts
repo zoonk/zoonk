@@ -1,4 +1,4 @@
-import { and } from "@zoonk/db";
+import { and, param, preparedRead, prisma } from "@zoonk/db";
 import "server-only";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { isReviewOff } from "../../plans/path/study-choices";
@@ -11,30 +11,40 @@ import { toReviewFields } from "./stop-view";
 /** Enough of the goal's latest finished lessons to tell whether one was finished today. */
 const RECENT_LESSONS = 5;
 
+const readFinishedLessonDays = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.kind.eq("learn"),
+      row.session.some((session) => session.goalId.eq(values.goalId)),
+      row.status.eq("completed"),
+    ),
+  )
+    .orderBy((row) => row.completedAt.desc())
+    .limit(RECENT_LESSONS)
+    .select("finishedOn")
+    .prepared.all(),
+);
+
+const readReviewRecord = preparedRead(
+  { goalId: param.uuid, localDate: param.day, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.StudySession.where({
+      goalId: values.goalId,
+      localDate: values.localDate,
+      userId: values.userId,
+    })
+      .select("id", "reviewClaimedAt")
+      .prepared.first(),
+);
+
 /**
  * The day's record of the goal, whether a lesson of the goal was finished on that day, and whether
  * the goal has a finished lesson at all.
  */
 async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) {
   const [record, lessons] = await Promise.all([
-    client.orm.public.StudySession.where({
-      goalId: goal.id,
-      localDate: facts.today,
-      userId: goal.userId,
-    })
-      .select("id", "reviewClaimedAt")
-      .first(),
-    client.orm.public.StudySessionBlock.where((row) =>
-      and(
-        row.kind.eq("learn"),
-        row.session.some((session) => session.goalId.eq(goal.id)),
-        row.status.eq("completed"),
-      ),
-    )
-      .orderBy((row) => row.completedAt.desc())
-      .limit(RECENT_LESSONS)
-      .select("finishedOn")
-      .all(),
+    readReviewRecord({ goalId: goal.id, localDate: facts.today, userId: goal.userId }, client),
+    readFinishedLessonDays({ goalId: goal.id }, client),
   ]);
 
   const lessonDone = lessons.some((block) => block.finishedOn?.getTime() === facts.today.getTime());

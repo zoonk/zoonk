@@ -1,4 +1,11 @@
-import { type LearnerSkill, type TransactionClient, and, prisma } from "@zoonk/db";
+import {
+  type LearnerSkill,
+  type TransactionClient,
+  and,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { reviewSkillMemory } from "../fsrs-scheduler";
@@ -26,6 +33,14 @@ export async function loadSkillSurvivors(
   return (skillId) => survivors.get(skillId) ?? skillId;
 }
 
+const readMergedSkills = preparedRead({ skillIds: param.uuids }, (values) =>
+  prisma.orm.public.Skill.where((row) =>
+    and(row.id.in(values.skillIds), row.mergedIntoId.isNotNull()),
+  )
+    .select("id", "mergedIntoId")
+    .prepared.all(),
+);
+
 export async function loadSkillSurvivorMap(
   skillIds: readonly string[],
   transaction: TransactionClient = prisma,
@@ -34,11 +49,7 @@ export async function loadSkillSurvivorMap(
     return new Map();
   }
 
-  const merged = await transaction.orm.public.Skill.where((row) =>
-    and(row.id.in([...skillIds]), row.mergedIntoId.isNotNull()),
-  )
-    .select("id", "mergedIntoId")
-    .all();
+  const merged = await readMergedSkills({ skillIds }, transaction);
 
   return new Map(merged.map((skill) => [skill.id, skill.mergedIntoId ?? skill.id]));
 }

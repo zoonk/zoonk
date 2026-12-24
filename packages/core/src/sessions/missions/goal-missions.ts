@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, and, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, param, preparedRead, prisma } from "@zoonk/db";
 import { type findActiveSubscription } from "../../auth/subscription";
 import {
   type UsageTotals,
@@ -45,6 +45,12 @@ type GoalMissionInput = MissionReads & {
   now: Date;
 };
 
+const readOnboardingEnd = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.OnboardingMissions.where({ userId: values.userId })
+    .select("resolvedAt")
+    .prepared.first(),
+);
+
 /**
  * Daily missions wait while the learner's onboarding missions last, and start the local day after
  * they end, so a day never changes its missions halfway. A company's plan has only daily ones.
@@ -54,9 +60,7 @@ async function isOnboardingDay({ goal, now }: Pick<GoalMissionInput, "goal" | "n
     return false;
   }
 
-  const onboarding = await prisma.orm.public.OnboardingMissions.where({ userId: goal.userId })
-    .select("resolvedAt")
-    .first();
+  const onboarding = await readOnboardingEnd({ userId: goal.userId });
 
   if (!onboarding) {
     return false;
@@ -147,9 +151,13 @@ async function loadOutsideCandidates({
   return [...open, ...done.filter((pick) => !open.some(({ kind }) => kind === pick.kind))];
 }
 
+const readPlanSettings = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.Plan.where({ goalId: values.goalId }).select("settings").prepared.first(),
+);
+
 /** A learner who took practice out of their plan isn't sent to practise by a mission either. */
 async function hasPracticeOff({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
-  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).select("settings").first();
+  const plan = await readPlanSettings({ goalId: goal.id });
 
   return (
     plan !== null &&
@@ -184,6 +192,22 @@ async function pickMissions(
     : pickGoalMissions(facts);
 }
 
+const readRecentMissions = preparedRead(
+  { before: param.day, goalId: param.uuid, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.StudySession.where((row) =>
+      and(
+        row.goalId.eq(values.goalId),
+        row.localDate.lt(values.before),
+        row.userId.eq(values.userId),
+      ),
+    )
+      .orderBy((row) => row.localDate.desc())
+      .limit(RECENT_SESSIONS)
+      .select("missions")
+      .prepared.all(),
+);
+
 /**
  * Internal. The day's three missions for the write that creates the goal's record of `now`'s day,
  * saved as its `missions`. Load them before the write's transaction.
@@ -207,17 +231,11 @@ export async function loadMissionDocument({
     input.next,
     listed,
     listed.then((read) => loadOutsideCandidates({ ...input, items: read })),
-    prisma.orm.public.StudySession.where((row) =>
-      and(
-        row.goalId.eq(goal.id),
-        row.localDate.lt(getActivityDay({ finishedAt: now, goal })),
-        row.userId.eq(goal.userId),
-      ),
-    )
-      .orderBy((row) => row.localDate.desc())
-      .limit(RECENT_SESSIONS)
-      .select("missions")
-      .all(),
+    readRecentMissions({
+      before: getActivityDay({ finishedAt: now, goal }),
+      goalId: goal.id,
+      userId: goal.userId,
+    }),
   ]);
 
   if (!next || next.status === "finished") {
@@ -241,6 +259,18 @@ export async function loadMissionDocument({
 
 export type DayMissionPick = { done: number; pick: MissionPick };
 
+const readDayMissions = preparedRead(
+  { goalId: param.uuid, localDate: param.day, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.StudySession.where({
+      goalId: values.goalId,
+      localDate: values.localDate,
+      userId: values.userId,
+    })
+      .select("missions")
+      .prepared.first(),
+);
+
 /**
  * Internal. The goal's picks on `now`'s day with how much of each was done, the same before and
  * after its first write saves them. They rest only on which stops are left.
@@ -250,13 +280,7 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   const localDate = getActivityDay({ finishedAt: now, goal });
 
   const readDocument = async () => {
-    const record = await prisma.orm.public.StudySession.where({
-      goalId: goal.id,
-      localDate,
-      userId: goal.userId,
-    })
-      .select("missions")
-      .first();
+    const record = await readDayMissions({ goalId: goal.id, localDate, userId: goal.userId });
 
     return readMissionDocument(record?.missions) ?? loadMissionDocument(input);
   };

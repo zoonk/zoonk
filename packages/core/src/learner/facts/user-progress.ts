@@ -1,7 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { param, preparedRead, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
+
+const readProgressRow = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.UserProgress.where({ userId: values.userId }).prepared.first(),
+);
 
 /** GET-only fact; authenticated capabilities must derive the userId. */
 export async function readUserProgress(userId: string) {
@@ -9,5 +13,5 @@ export async function readUserProgress(userId: string) {
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  return prisma.orm.public.UserProgress.where({ userId }).first();
+  return readProgressRow({ userId });
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type PlanItem, and, not, prisma, related } from "@zoonk/db";
+import { type PlanItem, and, not, param, preparedRead, prisma, related } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
@@ -41,6 +41,17 @@ export function getReviewHorizon({
   };
 }
 
+const readDueSkills = preparedRead({ skillIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.LearnerSkill.where((row) =>
+    and(
+      row.due.isNotNull(),
+      row.reps.gt(0),
+      row.skillId.in(values.skillIds),
+      row.userId.eq(values.userId),
+    ),
+  ).prepared.all(),
+);
+
 /** In the final stretch, review skills due before the exam early; still wait a local day between reviews of the same skill. */
 async function loadDueSkills({
   cap,
@@ -57,9 +68,7 @@ async function loadDueSkills({
 }) {
   const { todayStart, until } = horizon;
 
-  const rows = await prisma.orm.public.LearnerSkill.where((row) =>
-    and(row.due.isNotNull(), row.reps.gt(0), row.skillId.in([...skillIds]), row.userId.eq(userId)),
-  ).all();
+  const rows = await readDueSkills({ skillIds, userId });
 
   const candidates = rows.filter((row) => !isReviewedSince(row, todayStart));
 
@@ -110,6 +119,12 @@ export type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> 
   lessonId: string;
 };
 
+const readSkillNames = preparedRead({ skillIds: param.uuids }, (values) =>
+  prisma.orm.public.Skill.where((row) => row.id.in(values.skillIds))
+    .select("id", "name")
+    .prepared.all(),
+);
+
 /** Prefer a finished teaching lesson over a later unstarted lesson that happens to share the skill. */
 export async function loadCapsuleSources({
   bank,
@@ -121,9 +136,7 @@ export async function loadCapsuleSources({
   skillIds: readonly string[];
 }): Promise<DueSkill[]> {
   const [skills, lessonSkills] = await Promise.all([
-    prisma.orm.public.Skill.where((row) => row.id.in([...skillIds]))
-      .select("id", "name")
-      .all(),
+    readSkillNames({ skillIds }),
     prisma.orm.public.LessonSkill.where(getBankLessonFilter(bank))
       .where((row, tools) =>
         and(

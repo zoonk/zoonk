@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryVisibility, prisma, related } from "@zoonk/db";
+import { type LibraryVisibility, param, preparedRead, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import {
@@ -146,9 +146,13 @@ async function getCachedPlayableLesson({
   return toLoadedPlayableLesson(lesson, version !== null);
 }
 
+const readLessonSave = preparedRead({ lessonId: param.uuid }, (values) =>
+  prisma.orm.public.Lesson.where({ id: values.lessonId }).select("updatedAt").prepared.first(),
+);
+
 async function findLessonSave(lessonId: string, version: number | null): Promise<string | null> {
   const [lesson, steps] = await Promise.all([
-    prisma.orm.public.Lesson.where({ id: lessonId }).select("updatedAt").first(),
+    readLessonSave({ lessonId }),
     prisma.orm.public.Step.where({ lessonId })
       .where(stepsOfVersion(version))
       .aggregate((aggregate) => ({ updatedAt: aggregate.max("updatedAt") })),

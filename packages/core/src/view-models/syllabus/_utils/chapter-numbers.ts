@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, and, prisma } from "@zoonk/db";
+import { type Goal, and, param, preparedRead, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { hasSubjectPages } from "../subject-pages";
 import { buildSyllabus } from "./build-syllabus";
@@ -21,6 +21,15 @@ export type ChapterNumbering = (chapter: {
   planPosition: number;
 }) => ChapterNumber;
 
+const readCoursePlacements = preparedRead({ courseId: param.uuid, userId: param.uuid }, (values) =>
+  prisma.orm.public.CourseChapter.where((row) =>
+    and(row.chapter.some(libraryRowsVisibleTo(values.userId)), row.courseId.eq(values.courseId)),
+  )
+    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+    .select("chapterId")
+    .prepared.all(),
+);
+
 export async function loadCourseNumbers({
   courseId,
   userId,
@@ -32,12 +41,7 @@ export async function loadCourseNumbers({
     return new Map();
   }
 
-  const placements = await prisma.orm.public.CourseChapter.where((row) =>
-    and(row.chapter.some(libraryRowsVisibleTo(userId)), row.courseId.eq(courseId)),
-  )
-    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
-    .select("chapterId")
-    .all();
+  const placements = await readCoursePlacements({ courseId, userId });
 
   return new Map(placements.map((placement, index) => [placement.chapterId, index + 1]));
 }

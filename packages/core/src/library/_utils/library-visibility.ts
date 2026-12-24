@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type LibraryVisibility, and, or, prisma } from "@zoonk/db";
+import { type Filter, type IdValue, type LibraryVisibility, and, or, prisma } from "@zoonk/db";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
@@ -70,7 +70,7 @@ export function ownedRowsVisibleTo(viewerId: string | null) {
       : row.visibility.eq("public");
 }
 
-export function libraryRowsVisibleTo(viewerId: string | null) {
+export function libraryRowsVisibleTo(viewerId: IdValue | null) {
   return (row: LibraryRow) =>
     viewerId
       ? or(

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, and, or } from "@zoonk/db";
+import { type Filter, type IdValue, and, or } from "@zoonk/db";
 
 export const visibleMistakeWhere: Filter<"Mistake"> = (mistake) =>
   or(
@@ -19,8 +19,8 @@ export function mistakesOf({
   organizationId,
   userId,
 }: {
-  organizationId?: string | null;
-  userId: string;
+  organizationId?: IdValue | null;
+  userId: IdValue;
 }): Filter<"Mistake"> {
   return (mistake) =>
     organizationId

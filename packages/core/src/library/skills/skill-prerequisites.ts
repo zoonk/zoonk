@@ -1,5 +1,13 @@
 import "server-only";
-import { type TransactionClient, and, prisma } from "@zoonk/db";
+import { type TransactionClient, and, param, preparedRead, prisma } from "@zoonk/db";
+
+const readPrerequisiteEdges = preparedRead({ skillIds: param.uuids }, (values) =>
+  prisma.orm.public.SkillPrerequisite.where((row) =>
+    and(row.prerequisiteId.in(values.skillIds), row.skillId.in(values.skillIds)),
+  )
+    .select("prerequisiteId", "skillId")
+    .prepared.all(),
+);
 
 export async function loadSkillPrerequisites(
   skillIds: readonly string[],
@@ -9,11 +17,7 @@ export async function loadSkillPrerequisites(
     return new Map();
   }
 
-  const edges = await tx.orm.public.SkillPrerequisite.where((row) =>
-    and(row.prerequisiteId.in([...skillIds]), row.skillId.in([...skillIds])),
-  )
-    .select("prerequisiteId", "skillId")
-    .all();
+  const edges = await readPrerequisiteEdges({ skillIds }, tx);
 
   return edges.reduce((map, edge) => {
     map.set(edge.skillId, [...(map.get(edge.skillId) ?? []), edge.prerequisiteId]);

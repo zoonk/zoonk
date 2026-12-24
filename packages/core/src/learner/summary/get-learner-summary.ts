@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Subscription, prisma } from "@zoonk/db";
+import { type Goal, type Subscription, param, preparedRead, prisma } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getActiveSubscription } from "../../auth/subscription";
@@ -163,6 +163,12 @@ function toSiteFacts(facts: LearnerFacts): LearnerFacts {
   };
 }
 
+const readSummaryUser = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.User.where({ id: values.userId })
+    .select("analyticsDisabled", "image", "name", "username")
+    .prepared.first(),
+);
+
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
 export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSummary | null> {
   "use cache: private";
@@ -188,9 +194,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   );
 
   const [user, now, profile, goals, selection] = await Promise.all([
-    prisma.orm.public.User.where({ id: userId })
-      .select("analyticsDisabled", "image", "name", "username")
-      .first(),
+    readSummaryUser({ userId }),
     getRequestInstant(),
     readLearningProfile(userId),
     readLearnerGoals(session),

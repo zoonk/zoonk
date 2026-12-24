@@ -1,7 +1,11 @@
 import "server-only";
-import { prisma, related } from "@zoonk/db";
+import { param, preparedRead, prisma, related } from "@zoonk/db";
 import { findActiveSubscription } from "../auth/subscription";
 import { type EntitlementTier } from "../entitlements/contract";
+
+const readGuestFlag = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.User.where({ id: values.userId }).select("isAnonymous").prepared.first(),
+);
 
 /** Workflow bridge: userId must be the owner of the workflow's authorized goal. */
 export async function getLearnerTier(
@@ -9,7 +13,7 @@ export async function getLearnerTier(
   readSubscription: typeof findActiveSubscription = findActiveSubscription,
 ): Promise<EntitlementTier> {
   const [user, subscription] = await Promise.all([
-    prisma.orm.public.User.where({ id: userId }).select("isAnonymous").first(),
+    readGuestFlag({ userId }),
     readSubscription(userId),
   ]);
 

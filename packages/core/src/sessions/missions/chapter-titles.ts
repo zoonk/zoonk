@@ -1,6 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { param, preparedRead, prisma } from "@zoonk/db";
 import { type MissionPick } from "./catalog";
+
+const readChapterTitles = preparedRead({ chapterIds: param.uuids }, (values) =>
+  prisma.orm.public.Chapter.where((row) => row.id.in(values.chapterIds))
+    .select("id", "title")
+    .prepared.all(),
+);
 
 /** Language unit titles may require the library because their plan skills do not carry them. */
 export async function withChapterTitles(picks: readonly MissionPick[]): Promise<MissionPick[]> {
@@ -12,12 +18,7 @@ export async function withChapterTitles(picks: readonly MissionPick[]): Promise<
     ),
   ];
 
-  const chapters =
-    ids.length > 0
-      ? await prisma.orm.public.Chapter.where((row) => row.id.in(ids))
-          .select("id", "title")
-          .all()
-      : [];
+  const chapters = ids.length > 0 ? await readChapterTitles({ chapterIds: ids }) : [];
 
   return picks.map((pick) => {
     const title = pick.detail?.chapterTitle

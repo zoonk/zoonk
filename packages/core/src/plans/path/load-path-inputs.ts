@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, and, prisma } from "@zoonk/db";
+import { type TransactionClient, and, param, preparedRead, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
@@ -22,24 +22,41 @@ import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
 
-export async function loadStartedItemIds(
-  client: TransactionClient,
-  goalId: string,
-): Promise<string[]> {
-  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
+const readStartedBlocks = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.StudySessionBlock.where((row) =>
     and(
-      row.session.some((entry) => entry.goalId.eq(goalId)),
+      row.session.some((entry) => entry.goalId.eq(values.goalId)),
       row.startedAt.isNotNull(),
       row.status.eq("active"),
     ),
   )
     .select("id", "payload")
-    .all();
+    .prepared.all(),
+);
+
+export async function loadStartedItemIds(
+  client: TransactionClient,
+  goalId: string,
+): Promise<string[]> {
+  const blocks = await readStartedBlocks({ goalId }, client);
 
   return [
     ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
   ].toSorted();
 }
+
+const readOpenPractices = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.kind.eq("practice"),
+      row.session.some((entry) => entry.goalId.eq(values.goalId)),
+      row.startedAt.isNotNull(),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id", "payload")
+    .prepared.all(),
+);
 
 /**
  * A practice an earlier release's set opened and the learner hasn't finished has no place on the
@@ -56,22 +73,21 @@ async function hasOldPracticeOpen({
     return false;
   }
 
-  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
-    and(
-      row.kind.eq("practice"),
-      row.session.some((entry) => entry.goalId.eq(context.goal.id)),
-      row.startedAt.isNotNull(),
-      row.status.eq("active"),
-    ),
-  )
-    .select("id", "payload")
-    .all();
+  const blocks = await readOpenPractices({ goalId: context.goal.id }, client);
 
   return blocks.some((block) => {
     const payload = readBlockPayload(block);
     return !payload.planItemId && !payload.longTask && !payload.daily;
   });
 }
+
+const readHeldLessons = preparedRead({ lessonIds: param.uuids }, (values) =>
+  prisma.orm.public.Lesson.where((row) =>
+    and(row.id.in(values.lessonIds), row.setAsideAt.isNotNull()),
+  )
+    .select("id")
+    .prepared.all(),
+);
 
 async function loadHeldLessons({
   client,
@@ -84,11 +100,7 @@ async function loadHeldLessons({
     return new Set<string>();
   }
 
-  const rows = await client.orm.public.Lesson.where((row) =>
-    and(row.id.in([...new Set(lessonIds)]), row.setAsideAt.isNotNull()),
-  )
-    .select("id")
-    .all();
+  const rows = await readHeldLessons({ lessonIds: [...new Set(lessonIds)] }, client);
 
   return new Set(rows.map((lesson) => lesson.id));
 }

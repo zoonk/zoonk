@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, param, preparedRead, prisma } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -79,6 +79,13 @@ export async function loadMistakePracticeAvailability(scope: {
   return new Set(eligible.map((mistake) => mistake.id));
 }
 
+const readOpenMistake = preparedRead({ userId: param.uuid }, (values) =>
+  prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where({ userId: values.userId })
+    .select("id")
+    .prepared.first(),
+);
+
 export async function hasReadyMistakes({
   goalId,
   userId,
@@ -90,10 +97,7 @@ export async function hasReadyMistakes({
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const candidate = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
-    .where({ userId })
-    .select("id")
-    .first();
+  const candidate = await readOpenMistake({ userId });
 
   if (!candidate) {
     return false;

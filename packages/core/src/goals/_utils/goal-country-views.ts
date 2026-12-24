@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type UserLearningProfile, and, prisma } from "@zoonk/db";
+import { type Goal, type UserLearningProfile, and, param, preparedRead, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
@@ -140,6 +140,26 @@ export async function loadGoalRebuild(
   return state === "none" ? null : state;
 }
 
+const readAudienceGoals = preparedRead({ goalIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.Goal.where((row, tools) =>
+    and(AUDIENCE_GOALS(row, tools), row.id.in(values.goalIds), row.userId.eq(values.userId)),
+  )
+    .select("id")
+    .prepared.all(),
+);
+
+const readGoalRebuilds = preparedRead({ goalIds: param.texts, userId: param.uuid }, (values) =>
+  prisma.orm.public.FollowUp.where((row) =>
+    and(
+      row.key.in(values.goalIds),
+      row.kind.eq("rebuildGoalCurriculum"),
+      row.userId.eq(values.userId),
+    ),
+  )
+    .select("failedAt", "input", "key")
+    .prepared.all(),
+);
+
 /** GET callers pass `readRecentCountries`; writes read the goals fresh. */
 export async function loadGoalCountryViews({
   goals,
@@ -166,16 +186,8 @@ export async function loadGoalCountryViews({
       ? prisma.orm.public.UserLearningProfile.where({ userId }).first()
       : profile,
     readRecentCountries(userId, organizationId ?? undefined),
-    prisma.orm.public.FollowUp.where((row) =>
-      and(row.key.in(ids), row.kind.eq("rebuildGoalCurriculum"), row.userId.eq(userId)),
-    )
-      .select("failedAt", "input", "key")
-      .all(),
-    prisma.orm.public.Goal.where((row, tools) =>
-      and(AUDIENCE_GOALS(row, tools), row.id.in(ids), row.userId.eq(userId)),
-    )
-      .select("id")
-      .all(),
+    readGoalRebuilds({ goalIds: ids, userId }),
+    readAudienceGoals({ goalIds: ids, userId }),
   ]);
 
   const eligibleIds = new Set(audienceGoals.map(({ id }) => id));

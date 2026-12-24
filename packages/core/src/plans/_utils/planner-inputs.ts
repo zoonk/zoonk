@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type Goal, and, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, and, param, preparedRead, prisma } from "@zoonk/db";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
@@ -76,6 +76,13 @@ export function loadPlannerExamFacts({
   );
 }
 
+const readSkillBands = preparedRead({ skillIds: param.uuids }, (values) =>
+  prisma.orm.public.Skill.where((row) => row.id.in(values.skillIds))
+    .orderBy((row) => row.id.asc())
+    .select("id", "level", "mainMode")
+    .prepared.all(),
+);
+
 async function loadSkillBands({
   languageFocus,
   skillIds,
@@ -83,10 +90,7 @@ async function loadSkillBands({
   languageFocus: LanguageFocus;
   skillIds: string[];
 }): Promise<SkillBands> {
-  const skills = await prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
-    .orderBy((row) => row.id.asc())
-    .select("id", "level", "mainMode")
-    .all();
+  const skills = await readSkillBands({ skillIds });
 
   const bands = new Map(
     skills.flatMap((skill) => (skill.level ? [[skill.id, skill.level] as const] : [])),
@@ -99,6 +103,14 @@ async function loadSkillBands({
     ? { bands, spokenSkillIds: new Set(spoken.map((skill) => skill.id)) }
     : { bands };
 }
+
+const readLearnerSkills = preparedRead({ skillIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.LearnerSkill.where((row) =>
+    and(row.skillId.in(values.skillIds), row.userId.eq(values.userId)),
+  )
+    .orderBy((row) => row.skillId.asc())
+    .prepared.all(),
+);
 
 async function loadReadiness({
   skillIds,
@@ -113,11 +125,7 @@ async function loadReadiness({
     return new Map();
   }
 
-  const rows = await prisma.orm.public.LearnerSkill.where((row) =>
-    and(row.skillId.in(skillIds), row.userId.eq(userId)),
-  )
-    .orderBy((row) => row.skillId.asc())
-    .all();
+  const rows = await readLearnerSkills({ skillIds, userId });
 
   return new Map(
     rows.map((row) => {

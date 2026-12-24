@@ -1,5 +1,13 @@
 import "server-only";
-import { type CourseLevel, type Mistake, type TransactionClient, and, prisma } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type Mistake,
+  type TransactionClient,
+  and,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { readDatabaseFacts } from "../_utils/read-database-facts";
@@ -170,6 +178,14 @@ function originalItemReplay({
   return matchesMistakeSource({ replay, snapshot }) ? replay : null;
 }
 
+const readAnswers = preparedRead({ attemptIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.Attempt.where((row) =>
+    and(row.id.in(values.attemptIds), row.userId.eq(values.userId)),
+  )
+    .select("answer", "id")
+    .prepared.all(),
+);
+
 export async function loadMistakeReplays<TMistake extends ReplaySource & { id: string }>({
   mistakes,
   tx = prisma,
@@ -223,12 +239,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
             .all()
         : [],
     () => loadHiddenSources({ itemIds, lessonIds, tx, userId }),
-    () =>
-      attemptIds.length > 0
-        ? tx.orm.public.Attempt.where((row) => and(row.id.in(attemptIds), row.userId.eq(userId)))
-            .select("answer", "id")
-            .all()
-        : [],
+    () => (attemptIds.length > 0 ? readAnswers({ attemptIds, userId }, tx) : []),
   );
 
   const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt.answer]));

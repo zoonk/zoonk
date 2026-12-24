@@ -1,27 +1,19 @@
 import "server-only";
-import { type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, param, preparedRead, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type ClaimEvent } from "./skill-claims";
 
 const MAX_ANSWERS = 2000;
 
-export async function loadAnswerEvents({
-  skillIds,
-  tx = prisma,
-  userId,
-}: {
-  skillIds: readonly string[];
-  tx?: TransactionClient;
-  userId: string;
-}): Promise<ClaimEvent[]> {
-  const answers = await tx.orm.public.Attempt.where({ fromLesson: false, mockExamId: null, userId })
+const readTestAnswers = preparedRead({ skillIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.Attempt.where({ fromLesson: false, mockExamId: null, userId: values.userId })
     .where(NOT_MISTAKE_PRACTICE)
     .where((attempt, tools) =>
       and(
         jsonAt(tools, attempt.answer, ["courseSearch"]).isNull(),
         attempt.itemId.isNotNull(),
-        attempt.skillId.in([...skillIds]),
+        attempt.skillId.in(values.skillIds),
       ),
     )
     .orderBy([(attempt) => attempt.answeredAt.desc(), (attempt) => attempt.id.desc()])
@@ -37,7 +29,19 @@ export async function loadAnswerEvents({
       "studySessionId",
     )
     .include("item", (items) => items.select("content", "format"))
-    .all();
+    .prepared.all(),
+);
+
+export async function loadAnswerEvents({
+  skillIds,
+  tx = prisma,
+  userId,
+}: {
+  skillIds: readonly string[];
+  tx?: TransactionClient;
+  userId: string;
+}): Promise<ClaimEvent[]> {
+  const answers = await readTestAnswers({ skillIds, userId }, tx);
 
   return answers
     .toReversed()

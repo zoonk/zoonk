@@ -1,10 +1,25 @@
 import "server-only";
-import { CourseLevel, type TransactionClient, and, prisma, related } from "@zoonk/db";
+import {
+  CourseLevel,
+  type IdList,
+  type IdValue,
+  type TransactionClient,
+  and,
+  param,
+  preparedRead,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
-import { type QuestionBank, getBankChapterFilter } from "../items/question-bank";
+import {
+  LIBRARY_BANK,
+  type QuestionBank,
+  getBankChapterFilter,
+  isLibraryBank,
+} from "../items/question-bank";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
 
@@ -31,25 +46,21 @@ export type CourseOrderedLesson = PlannerLesson & { order: CourseOrder };
 
 type ChapterTaughtLesson = CourseOrderedLesson & { chapterId: string };
 
-export async function loadChapterTaughtLessons({
+function chaptersTeaching({
   bank,
-  db = prisma,
-  skillCourses = new Map(),
+  db,
   skillIds,
-  userId,
-  withToolChapters,
+  viewerId,
 }: {
   bank: QuestionBank;
-  db?: TransactionClient;
-  skillCourses?: SkillCourses;
-  skillIds: readonly string[];
-  userId: string | null;
-  withToolChapters: boolean;
-}): Promise<ChapterTaughtLesson[]> {
-  const visible = libraryRowsVisibleTo(userId);
+  db: TransactionClient;
+  skillIds: IdList;
+  viewerId: IdValue | null;
+}) {
+  const visible = libraryRowsVisibleTo(viewerId);
 
-  const rows = await db.orm.public.ChapterSkill.where(getBankChapterFilter(bank))
-    .where((tag) => and(tag.chapter.some(visible), tag.skillId.in([...skillIds])))
+  return db.orm.public.ChapterSkill.where(getBankChapterFilter(bank))
+    .where((tag) => and(tag.chapter.some(visible), tag.skillId.in(skillIds)))
     .select("skillId")
     .include("chapter", (taught) =>
       taught
@@ -68,8 +79,32 @@ export async function loadChapterTaughtLessons({
             .select("position")
             .include("lesson", (lesson) => lesson.select("estimatedMinutes", "id", "title")),
         ),
-    )
-    .all();
+    );
+}
+
+const readLibraryChapters = preparedRead(
+  { skillIds: param.uuids, viewerId: param.uuid },
+  (values) => chaptersTeaching({ ...values, bank: LIBRARY_BANK, db: prisma }).prepared.all(),
+);
+
+export async function loadChapterTaughtLessons({
+  bank,
+  db = prisma,
+  skillCourses = new Map(),
+  skillIds,
+  userId,
+  withToolChapters,
+}: {
+  bank: QuestionBank;
+  db?: TransactionClient;
+  skillCourses?: SkillCourses;
+  skillIds: readonly string[];
+  userId: string | null;
+  withToolChapters: boolean;
+}): Promise<ChapterTaughtLesson[]> {
+  const rows = await (isLibraryBank(bank) && userId
+    ? readLibraryChapters({ skillIds, viewerId: userId }, db)
+    : chaptersTeaching({ bank, db, skillIds, viewerId: userId }).all());
 
   const lessons = rows.flatMap((row) => {
     const chapter = related(row.chapter);

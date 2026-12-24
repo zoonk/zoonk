@@ -1,5 +1,13 @@
 import "server-only";
-import { type Sql, type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
+import {
+  type Sql,
+  type TransactionClient,
+  param,
+  preparedRead,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 
 /**
  * The learner's first or last attempt at each item, picked in SQL: Prisma's `distinct` reads every
@@ -33,6 +41,13 @@ export function loadAnswerPerItem<const Row extends Parameters<typeof queryRows>
   );
 }
 
+const readLastAnswerDates = preparedRead({ itemIds: param.uuids, userId: param.uuid }, (values) =>
+  prisma.orm.public.Attempt.where({ userId: values.userId })
+    .where((attempt) => attempt.itemId.in(values.itemIds))
+    .groupBy("itemId")
+    .prepared.aggregate((aggregate) => ({ answeredAt: aggregate.max("answeredAt") })),
+);
+
 /** Null means never answered. */
 export async function loadLastAnswers({
   itemIds,
@@ -47,10 +62,7 @@ export async function loadLastAnswers({
     return new Map();
   }
 
-  const rows = await tx.orm.public.Attempt.where({ userId })
-    .where((attempt) => attempt.itemId.in([...itemIds]))
-    .groupBy("itemId")
-    .aggregate((aggregate) => ({ answeredAt: aggregate.max("answeredAt") }));
+  const rows = await readLastAnswerDates({ itemIds, userId }, tx);
 
   return new Map(
     rows.flatMap((row) => (row.itemId && row.answeredAt ? [[row.itemId, row.answeredAt]] : [])),

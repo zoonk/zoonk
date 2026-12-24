@@ -1,4 +1,4 @@
-import { type TransactionClient, and, or, prisma } from "@zoonk/db";
+import { type TransactionClient, and, isSameId, or, param, preparedRead, prisma } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
 const membership = prisma.orm.public.Course.fragment((courses) =>
@@ -7,6 +7,24 @@ const membership = prisma.orm.public.Course.fragment((courses) =>
     .include("family", (families) =>
       families.select("id").include("courses", (editions) => editions.select("id")),
     ),
+);
+
+const readCourseGoals = preparedRead(
+  { organizationId: param.uuidOrNull, userId: param.uuid },
+  (values) =>
+    prisma.orm.public.Goal.where({ status: "active", userId: values.userId })
+      .where((goal, tools) =>
+        and(
+          isSameId(tools, goal.organizationId, values.organizationId),
+          or(goal.primaryCourseId.isNotNull(), goal.sourceCourseId.isNotNull()),
+          goal.kind.neq("explain"),
+        ),
+      )
+      .orderBy([(goal) => goal.createdAt.asc(), (goal) => goal.id.asc()])
+      .select("details", "id", "kind", "productId")
+      .include("primaryCourse", (courses) => courses.with(membership))
+      .include("sourceCourse", (courses) => courses.with(membership))
+      .prepared.all(),
 );
 
 /**
@@ -18,18 +36,7 @@ export async function getCourseGoalIds(
   db: TransactionClient,
   { organizationId, userId }: { organizationId: string | null; userId: string },
 ) {
-  const goals = await db.orm.public.Goal.where({ organizationId, status: "active", userId })
-    .where((goal) =>
-      and(
-        or(goal.primaryCourseId.isNotNull(), goal.sourceCourseId.isNotNull()),
-        goal.kind.neq("explain"),
-      ),
-    )
-    .orderBy([(goal) => goal.createdAt.asc(), (goal) => goal.id.asc()])
-    .select("details", "id", "kind", "productId")
-    .include("primaryCourse", (courses) => courses.with(membership))
-    .include("sourceCourse", (courses) => courses.with(membership))
-    .all();
+  const goals = await readCourseGoals({ organizationId, userId }, db);
 
   const matches = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>

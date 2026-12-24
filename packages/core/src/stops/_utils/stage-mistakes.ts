@@ -1,5 +1,15 @@
 import "server-only";
-import { type Goal, type Mistake, and, jsonAt, not, or } from "@zoonk/db";
+import {
+  type Goal,
+  type Mistake,
+  and,
+  jsonAt,
+  not,
+  or,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import {
   type GoalPlan,
@@ -51,18 +61,22 @@ export async function loadStartMistakesInputs(goal: Goal): Promise<MistakesInput
   return { ...inputs, canSpeak: () => Promise.resolve(canSpeak) };
 }
 
-/** The goal's started mistakes run, whichever stage it began in. */
-function findActiveMistakes({ client, goalId }: { client: StopClient; goalId: string }) {
-  return client.orm.public.StudySessionBlock.where((row) =>
+const readActiveMistakes = preparedRead({ goalId: param.uuid }, (values) =>
+  prisma.orm.public.StudySessionBlock.where((row) =>
     and(
       row.mistakesStage.isNotNull(),
-      row.session.some((session) => session.goalId.eq(goalId)),
+      row.session.some((session) => session.goalId.eq(values.goalId)),
       row.status.eq("active"),
     ),
   )
     .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
     .select("id", "mistakesStage", "payload", "sessionId", "status")
-    .first();
+    .prepared.first(),
+);
+
+/** The goal's started mistakes run, whichever stage it began in. */
+function findActiveMistakes({ client, goalId }: { client: StopClient; goalId: string }) {
+  return readActiveMistakes({ goalId }, client);
 }
 
 /**

@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type TransactionClient, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type TransactionClient, param, preparedRead, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { z } from "zod";
@@ -156,6 +156,17 @@ function hasUnnamedWrittenPart(structure: unknown): boolean {
   );
 }
 
+const readExamWords = preparedRead(
+  { examBlueprintId: param.uuid, language: param.language },
+  (values) =>
+    prisma.orm.public.ExamBlueprintWords.where({
+      examBlueprintId: values.examBlueprintId,
+      language: values.language,
+    })
+      .select("words")
+      .prepared.first(),
+);
+
 /**
  * The words to read an exam with in `language`; null when its documents are in that language and
  * name every part.
@@ -173,12 +184,10 @@ async function loadLearnerWords(
     return null;
   }
 
-  const row = await db.orm.public.ExamBlueprintWords.where({
-    examBlueprintId: blueprint.id,
-    language: getBaseLanguage(language),
-  })
-    .select("words")
-    .first();
+  const row = await readExamWords(
+    { examBlueprintId: blueprint.id, language: getBaseLanguage(language) },
+    db,
+  );
 
   const stored = toExamWords(row?.words);
 
@@ -198,6 +207,10 @@ export async function toLearnerBlueprint<
   return localizeBlueprint({ blueprint, language, wording, words });
 }
 
+const readExamRow = preparedRead({ examBlueprintId: param.uuid }, (values) =>
+  prisma.orm.public.ExamBlueprint.where({ id: values.examBlueprintId }).prepared.first(),
+);
+
 /** The exam's row with its text in `language`; null when there is no such exam. */
 export async function loadLearnerBlueprint(
   {
@@ -207,7 +220,7 @@ export async function loadLearnerBlueprint(
   }: { examBlueprintId: string; language: string; wording?: Wording },
   db: TransactionClient = prisma,
 ): Promise<LearnerBlueprint<ExamBlueprint> | null> {
-  const blueprint = await db.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
+  const blueprint = await readExamRow({ examBlueprintId }, db);
   return blueprint && toLearnerBlueprint({ blueprint, language, wording }, db);
 }
 

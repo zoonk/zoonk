@@ -1,4 +1,14 @@
-import { type TransactionClient, USAGE_KINDS, type UsageKind, and, or } from "@zoonk/db";
+import {
+  type TransactionClient,
+  USAGE_KINDS,
+  type UsageKind,
+  and,
+  isSameId,
+  or,
+  param,
+  preparedRead,
+  prisma,
+} from "@zoonk/db";
 import { getCallExposureMicros } from "../../language/conversations/_utils/live-call-money";
 import { FREE_LESSON_LIMIT, USAGE_WINDOW_MS } from "../limits";
 import { countActiveGoals } from "./active-goals-left";
@@ -60,6 +70,59 @@ function getLatest(dates: readonly (Date | null)[]): Date | null {
   );
 }
 
+const USAGE_VALUES = { sponsorId: param.uuidOrNull, userId: param.uuid } as const;
+
+/** Reservations count until they expire, so one held past this moment counts and none passes every date. */
+const COUNTS_NO_RESERVATION = new Date("9999-12-31");
+
+const readUsageByKind = preparedRead({ ...USAGE_VALUES, heldAfter: param.date }, (values) =>
+  prisma.orm.public.UsageRecord.where({ userId: values.userId })
+    .where((row, tools) =>
+      and(
+        isSameId(tools, row.sponsorOrganizationId, values.sponsorId),
+        or(row.expiresAt.isNull(), row.expiresAt.gt(values.heldAfter)),
+        row.releasedAt.isNull(),
+      ),
+    )
+    .groupBy("kind", "generated")
+    .prepared.aggregate((group) => ({ count: group.count(), lastUsedAt: group.max("createdAt") })),
+);
+
+const readUsageSince = preparedRead(
+  { ...USAGE_VALUES, heldAfter: param.date, since: param.date },
+  (values) =>
+    prisma.orm.public.UsageRecord.where({ userId: values.userId })
+      .where((row, tools) =>
+        and(
+          isSameId(tools, row.sponsorOrganizationId, values.sponsorId),
+          or(row.expiresAt.isNull(), row.expiresAt.gt(values.heldAfter)),
+          row.createdAt.gte(values.since),
+          row.releasedAt.isNull(),
+        ),
+      )
+      .groupBy("kind")
+      .prepared.aggregate((group) => ({ count: group.count(), seconds: group.sum("seconds") })),
+);
+
+const readSpendSince = preparedRead({ ...USAGE_VALUES, since: param.date }, (values) =>
+  prisma.orm.public.UsageRecord.where({ userId: values.userId })
+    .where((row, tools) =>
+      and(
+        isSameId(tools, row.sponsorOrganizationId, values.sponsorId),
+        row.createdAt.gte(values.since),
+      ),
+    )
+    .prepared.aggregate((total) => ({ costMicros: total.sum("costMicros") })),
+);
+
+const readCallsSince = preparedRead({ since: param.date, userId: param.uuid }, (values) =>
+  prisma.orm.public.LiveCallConnection.where((row) =>
+    and(row.createdAt.gt(values.since), row.userId.eq(values.userId)),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .prepared.all(),
+);
+
 /** The learner's own usage, or what `sponsorId` paid for them: neither counts against the other. */
 export async function loadUsageTotals({
   includeReservations = true,
@@ -76,35 +139,15 @@ export async function loadUsageTotals({
 }): Promise<UsageTotals> {
   const starts = getUsagePeriodStarts(now);
 
-  const records = client.orm.public.UsageRecord.where({ sponsorOrganizationId: sponsorId, userId });
-
-  const active = records.where((row) =>
-    and(
-      row.releasedAt.isNull(),
-      includeReservations
-        ? or(row.expiresAt.isNull(), row.expiresAt.gt(now))
-        : row.expiresAt.isNull(),
-    ),
-  );
+  const heldAfter = includeReservations ? now : COUNTS_NO_RESERVATION;
 
   const [allTime, rolling, today, activeGoals, connections, spend] = await Promise.all([
-    active
-      .groupBy("kind", "generated")
-      .aggregate((group) => ({ count: group.count(), lastUsedAt: group.max("createdAt") })),
+    readUsageByKind({ heldAfter, sponsorId, userId }, client),
     loadRollingUsage({ client, includeReservations, now, sponsorId, userId }),
-    active
-      .where((row) => row.createdAt.gte(starts.day))
-      .groupBy("kind")
-      .aggregate((group) => ({ count: group.count(), seconds: group.sum("seconds") })),
+    readUsageSince({ heldAfter, since: starts.day, sponsorId, userId }, client),
     countActiveGoals({ db: client, sponsorId, userId }),
-    client.orm.public.LiveCallConnection.where((row) =>
-      and(row.createdAt.gt(starts.rolling30Days), row.userId.eq(userId)),
-    )
-      .orderBy((row) => row.createdAt.desc())
-      .all(),
-    records
-      .where((row) => row.createdAt.gte(starts.day))
-      .aggregate((total) => ({ costMicros: total.sum("costMicros") })),
+    readCallsSince({ since: starts.rolling30Days, userId }, client),
+    readSpendSince({ since: starts.day, sponsorId, userId }, client),
   ]);
 
   const dayOf = new Map(today.map((group) => [group.kind, group]));
