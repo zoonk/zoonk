@@ -102,6 +102,11 @@ function addByContent(columns: Partial<Record<Column, number>>, people: Rows) {
   const width = Math.max(0, ...people.map((row) => row.length));
   const used = new Set(Object.values(columns));
 
+  // A list of one column holds names, addresses or both in a line, and a name is read out of any of them.
+  if (width === 1 && used.size === 0) {
+    return share(columnOf(people, 0), isWhoSomebodyIs) >= MOST ? { name: 0 } : {};
+  }
+
   const found = Array.from({ length: width }, (_, index) => index)
     .filter((index) => !used.has(index))
     .flatMap((index): [Column, number][] => {

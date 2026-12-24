@@ -1,7 +1,13 @@
 import { usePlaceNames } from "@/components/laws/law-words";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
-import { getLawLocales, getLawPath, listLawsByPlace, readWords } from "@/lib/laws";
+import {
+  getLawLocales,
+  getLawPath,
+  isForOtherStates,
+  listLawsByPlace,
+  readWords,
+} from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -37,12 +43,22 @@ export async function getRequiredMetadata(): Promise<Metadata> {
 function LawRow({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const name = readWords(card.name, locale);
   const shown = getLawLocales(card).includes(locale) ? undefined : DEFAULT_LOCALE;
 
   return (
     <li>
       <Link href={getLawPath(card)} locale={shown} prefetch={false}>
-        <span>{readWords(card.name, locale)}</span>
+        <span>
+          {isForOtherStates(card)
+            ? t({
+                description:
+                  "In a list of laws, beside the ones of New York, Illinois and others: the same training in every state with no law of its own. {name} is the training, such as “Harassment at work”.",
+                message: "{name}, the other states",
+                values: { name },
+              })
+            : name}
+        </span>
         <small>
           {hasLessons(card)
             ? t({

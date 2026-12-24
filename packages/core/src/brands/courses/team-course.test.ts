@@ -72,6 +72,13 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "spoken_takes.context",
     "spoken_takes.words",
   ],
+  "At a Teams company, which a page's team isn't": [
+    "practice_lines.marks",
+    "practice_runs.page",
+    "practice_runs.result",
+    "teams_own_answers.answer",
+    "teams_own_parts.place",
+  ],
   "Goes with the plan of the course": [
     "evaluation_runs.answers",
     "evaluation_runs.input",
@@ -90,6 +97,13 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "learning_events.place",
     "memory_facts.source_ref",
     "sources.reuse_policy",
+  ],
+  "What they did at another kind of company, one that trains its people": [
+    "practice_lines.marks",
+    "practice_runs.page",
+    "practice_runs.result",
+    "teams_own_answers.answer",
+    "teams_own_parts.place",
   ],
   "What they wrote, answered or uploaded": [
     "attempts.answer",

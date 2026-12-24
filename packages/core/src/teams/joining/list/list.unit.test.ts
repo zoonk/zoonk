@@ -109,6 +109,7 @@ describe("reading a list of people", () => {
     ],
     ["Nina Park, nina@finch.example; Leo Martins, leo@finch.example", ["Nina Park", "Leo Martins"]],
     ["Nina Park, Leo Martins, Ada Cole", ["Nina Park", "Leo Martins", "Ada Cole"]],
+    ["nina@finch.example, leo@finch.example, Ada Cole", ["Nina", "Leo", "Ada Cole"]],
     ["Nina Park, nina@finch.example", ["Nina Park"]],
   ])("reads everybody in one line: %s", async (line, names) => {
     const people = await readList(line);

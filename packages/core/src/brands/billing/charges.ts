@@ -40,14 +40,18 @@ function capToLimit({
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
 
+const PRACTICES = ["call", "chat"] as const;
+
 /** Null on the bill of a public page's company, which doesn't say. */
 function toWork({ product }: BillTerms, { workKey }: BrandHold): BrandChargeWork | null {
   if (product === "brands") {
     return null;
   }
 
-  if (workKey.startsWith(toWorkKey("practice", ""))) {
-    return "practice";
+  const practice = PRACTICES.find((kind) => workKey.startsWith(toWorkKey("practice", kind)));
+
+  if (practice) {
+    return practice;
   }
 
   return workKey.startsWith(toWorkKey("call", "")) ? "help" : "newLesson";

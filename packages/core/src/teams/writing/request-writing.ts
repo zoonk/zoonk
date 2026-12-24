@@ -9,6 +9,8 @@ import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
+const FREE_REWRITES = 2;
+
 type Asked = {
   now?: Date;
   payer: WritingPayer;
@@ -60,6 +62,19 @@ async function areTheirs(
   return found === lessonIds.length;
 }
 
+/** A lesson of the free course can be written over twice, to add what it left out. After that it takes a plan. */
+async function mayRewriteFree(
+  tx: TransactionClient,
+  lessonIds: readonly string[],
+): Promise<boolean> {
+  const { _max } = await tx.step.aggregate({
+    _max: { version: true },
+    where: { lessonId: { in: [...lessonIds] } },
+  });
+
+  return (_max.version ?? 0) <= FREE_REWRITES;
+}
+
 /**
  * Has lessons written, in the write that asks for them. Its payer is the caller's to name: it's never worked
  * out from who owns a lesson or who opens it. Every lesson is held for or none is, and one that's written or
@@ -67,7 +82,20 @@ async function areTheirs(
  */
 export async function requestWriting(
   tx: TransactionClient,
-  { lessons, now = new Date(), payer, userId }: Asked & { lessons: readonly string[] },
+  {
+    again = false,
+    courseId = null,
+    lessons,
+    now = new Date(),
+    payer,
+    userId,
+  }: Asked & {
+    /** Writes over what's there, such as to add a rule. Otherwise a written lesson is left out. */
+    again?: boolean;
+    /** The company's own course they're in, to read it against its documents afterwards. */
+    courseId?: string | null;
+    lessons: readonly string[];
+  },
 ): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
   const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
 
@@ -81,12 +109,15 @@ export async function requestWriting(
 
   const states = await getLessonGenerationStates(lessons, tx);
 
-  const lessonIds = [...states].flatMap(([id, state]) =>
-    state.status === "notStarted" || state.status === "failed" ? [id] : [],
-  );
+  const wanted = new Set(again ? ["ready"] : ["failed", "notStarted"]);
+  const lessonIds = [...states].flatMap(([id, { status }]) => (wanted.has(status) ? [id] : []));
 
   if (lessonIds.length === 0) {
     return { lessonIds, status: "owed" };
+  }
+
+  if (again && payer.kind === "free" && !(await mayRewriteFree(tx, lessonIds))) {
+    return { status: "freeUsed" };
   }
 
   const requestId = randomUUID();
@@ -96,10 +127,15 @@ export async function requestWriting(
     return held;
   }
 
-  await owe(tx, { input: { job: "writeLessons", lessons: held.lessons, requestId }, userId });
+  await owe(tx, {
+    input: { again, courseId, job: "writeLessons", lessons: held.lessons, requestId },
+    userId,
+  });
+
   return { lessonIds, status: "owed" };
 }
 
+/** The payer's own, with its lessons still to name: one that has them is never named again. */
 async function isOwnCourse(
   tx: TransactionClient,
   { courseId, payer }: { courseId: string; payer: WritingPayer },
@@ -108,7 +144,13 @@ async function isOwnCourse(
     payer.kind === "zoonk" ? { slug: ZOONK_TEAMS_SLUG } : { id: payer.organizationId };
 
   const count = await tx.course.count({
-    where: { archivedAt: null, id: courseId, organization, userId: null },
+    where: {
+      OR: [{ outlineStatus: null }, { outlineStatus: { not: "completed" } }],
+      archivedAt: null,
+      id: courseId,
+      organization,
+      userId: null,
+    },
   });
 
   return count > 0;

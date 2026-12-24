@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { type RequirementFacts } from "../../../requirements/applies-to";
 import { type Requirement } from "../../../requirements/requirement-contract";
-import { requirements } from "../../../requirements/requirements";
-import { type NeedsInput, listNeeds } from "./list-needs";
+import { findLawCard, requirements } from "../../../requirements/requirements";
+import { type NeedsInput, leastSeconds, listNeeds } from "./list-needs";
 
 const [CARD] = requirements;
+const BRAZIL: RequirementFacts = { place: { country: "BR" }, roles: [] };
 const from = [{ article: "1", text: "law" }];
 const SIGNED = { at: "2026-04-08T15:00:00.000Z", fileUrl: "https://files.example/sheet.jpg" };
 
@@ -25,7 +27,9 @@ function needs({
     card: null,
     channels: null,
     company: { callsOn: true, chatsOn: true },
+    facts: BRAZIL,
     hasEditions: true,
+    isFirstTime: true,
     isTicked: false,
     parts: [0, 1, 2].map((position) => ({
       doneAt: position < read ? new Date() : null,
@@ -60,25 +64,7 @@ describe("what a course waits for", () => {
   });
 
   it("is also a day in the room and a sheet signed by hand, where the law wants them", () => {
-    const machines = law({
-      asks: [
-        {
-          by: "person",
-          from,
-          id: "practice",
-          who: { en: "Somebody qualified" },
-          words: { en: "Practice on the machine" },
-        },
-      ],
-      places: [{ country: "BR" }],
-      proof: {
-        keep: [],
-        shows: [{ fields: ["personName", "personSignature"], from }],
-        words: { en: "A certificate" },
-      },
-    });
-
-    const done = { card: machines, read: 3 };
+    const done = { card: findLawCard("br-machines"), facts: BRAZIL, read: 3 };
 
     expect(needs({ ...done, work: { result: "passed" } })).toStrictEqual([
       "inPerson",
@@ -91,14 +77,49 @@ describe("what a course waits for", () => {
         work: { result: "passed", signature: { sheet: SIGNED }, taughtOn: new Date() },
       }),
     ).toStrictEqual([]);
+  });
 
-    // Elsewhere the same fields come from the record itself.
+  it("is only the day in the room, and its sheet, for a law we have no course for", () => {
+    const heights = {
+      card: findLawCard("br-heights"),
+      facts: BRAZIL,
+      hasEditions: false,
+      parts: [],
+      training: { mark: null, policyHash: null },
+    };
+
+    expect(needs(heights)).toStrictEqual(["inPerson", "signedSheet"]);
+    expect(needs({ ...heights, work: { taughtOn: new Date() } })).toStrictEqual(["signedSheet"]);
+  });
+
+  it("asks for the hours of the company’s own city, and more of whoever leads", () => {
+    const card = findLawCard("us-harassment-illinois");
+    const chicago = { city: "Chicago", country: "US", region: "IL" };
+
+    const leastIn = (facts: RequirementFacts) => leastSeconds({ card, facts, isFirstTime: true });
+
+    expect(leastIn({ place: chicago, roles: [] })).toBe(7200);
+    expect(leastIn({ place: chicago, roles: ["manager"] })).toBe(10_800);
+    expect(leastIn({ place: { country: "US", region: "IL" }, roles: [] })).toBeNull();
+  });
+
+  it("asks for a call center’s four hours the first time only", () => {
+    const calls = { card: findLawCard("br-call-center"), facts: BRAZIL };
+
+    expect(leastSeconds({ ...calls, isFirstTime: true })).toBe(14_400);
+    expect(leastSeconds({ ...calls, isFirstTime: false })).toBeNull();
+  });
+
+  it("asks for a part in person only in the country that wants it", () => {
+    const office = { card: findLawCard("eu-office-safety"), read: 3 };
+    const passed = { result: "passed" as const };
+
     expect(
-      needs({
-        ...done,
-        card: { ...machines, places: [{ country: "US" }] },
-        work: { result: "passed", taughtOn: new Date() },
-      }),
+      needs({ ...office, facts: { place: { country: "DE" }, roles: [] }, work: passed }),
+    ).toStrictEqual(["inPerson"]);
+
+    expect(
+      needs({ ...office, facts: { place: { country: "FR" }, roles: [] }, work: passed }),
     ).toStrictEqual([]);
   });
 

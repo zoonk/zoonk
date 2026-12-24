@@ -14,10 +14,16 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { listCourseRules } from "../../teams/trainings/training-need";
 import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
-import { loadAnswerPages, loadCulturePages, loadOpeningMaterial } from "./company-pages";
+import {
+  findAnsweringCompany,
+  loadAnswerPages,
+  loadCulturePages,
+  loadOpeningMaterial,
+} from "./company-pages";
 import { loadCustomersKnow } from "./readers-know";
 
 /**
@@ -77,6 +83,7 @@ async function loadAnswerPrompt({
   }
 
   const productIds = asked.products.map((product) => product.productId);
+  const reading = asked.teamId ? await findAnsweringCompany(courseId) : null;
 
   const [organization, customersKnow, products] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
@@ -105,6 +112,7 @@ async function loadAnswerPrompt({
       courseId,
       forTeam: asked.teamId !== null,
       organizationId: asked.organizationId,
+      pickedOnly: reading?.pickedOnly,
       productIds,
       query: [
         asked.need.title,
@@ -163,6 +171,7 @@ async function writeFor({
         company: prompt.company,
         need: prompt.problem,
         pages: prompt.pages,
+        rules: await listCourseRules(asked, courseId),
       })
     : answerBrandProblem({ ...prompt, ...options });
 }

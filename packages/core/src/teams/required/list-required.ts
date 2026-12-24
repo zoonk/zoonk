@@ -1,0 +1,117 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { isOrderedFor } from "../../requirements/company-laws";
+import { findLawCard, hasLessons } from "../../requirements/requirements";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { type Coverage, readCoverage } from "./_utils/coverage";
+import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { toRequirementFacts } from "./law-facts";
+
+const daySchema = z.iso.date();
+
+const rowSchema = z.object({
+  all: z.int().nonnegative(),
+  cardId: z.string().nullable(),
+  done: z.int().nonnegative(),
+  /** Every how many months, as it's given. Null: once. */
+  everyMonths: z.int().nullable(),
+  id: uuidSchema(),
+  /** A law orders it for them, so it counts in the number at the top. */
+  isOrdered: z.boolean(),
+  /** What the company has to say first is missing, so it can't be given. */
+  isWaiting: z.boolean(),
+  taught: z.enum(["here", "inPerson"]),
+  title: z.string(),
+});
+
+/** The soonest day somebody still has, and how many have it. What passed has no day: nothing here is late. */
+function findNext(counts: readonly Coverage[], today: Date) {
+  const waiting = counts.flatMap(({ missing }) => missing.filter(({ excused }) => !excused));
+  const people = (some: typeof waiting) => new Set(some.map(({ id }) => id)).size;
+  const passed = waiting.filter(({ dueOn }) => !dueOn || dueOn < today);
+
+  if (passed.length > 0) {
+    return { day: null, people: people(passed) };
+  }
+
+  const [first] = waiting.toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
+
+  return first?.dueOn
+    ? {
+        day: toIsoDay(first.dueOn),
+        people: people(waiting.filter(({ dueOn }) => Number(dueOn) === Number(first.dueOn))),
+      }
+    : null;
+}
+
+/** Everything a law or the company makes its people do, and how many have it today. */
+export const listRequired = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "listRequired",
+  needs: "runs",
+  output: z.object({
+    /** Of what laws ask alone: one for each person and training. */
+    law: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
+    next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
+    trainings: z.array(rowSchema),
+  }),
+  reach: "people",
+  run: async ({ db, now }) => {
+    const [company, trainings] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      db.teamsTraining.findMany({
+        include: {
+          assignments: {
+            orderBy: { createdAt: "asc" },
+            select: { everyMonths: true },
+            where: { stoppedAt: null },
+          },
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        where: {
+          OR: [
+            { cardId: { not: null } },
+            { assignments: { some: { everyMonths: { not: null }, stoppedAt: null } } },
+          ],
+          state: { not: "retired" },
+        },
+      }),
+    ]);
+
+    const today = getCompanyDay(company, now);
+    const facts = toRequirementFacts(company);
+    const coverage = await readCoverage(db, { today, trainingIds: trainings.map(({ id }) => id) });
+
+    const rows = trainings.map(({ assignments, cardId, id, state, title }) => {
+      const card = cardId ? findLawCard(cardId) : null;
+      const { all, done } = coverage(id);
+
+      return {
+        all,
+        cardId,
+        done,
+        everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
+        id,
+        isOrdered: card !== null && isOrderedFor(card, facts),
+        isWaiting: card !== null && state === "draft",
+        taught: card && !hasLessons(card) ? ("inPerson" as const) : ("here" as const),
+        title,
+      };
+    });
+
+    const ordered = rows.filter(({ isOrdered }) => isOrdered);
+
+    return {
+      law: {
+        all: ordered.reduce((sum, { all }) => sum + all, 0),
+        done: ordered.reduce((sum, { done }) => sum + done, 0),
+      },
+      next: findNext(
+        ordered.map(({ id }) => coverage(id)),
+        today,
+      ),
+      trainings: [...ordered, ...rows.filter(({ isOrdered }) => !isOrdered)],
+    };
+  },
+  tool: true,
+});

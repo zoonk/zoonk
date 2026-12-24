@@ -13,12 +13,18 @@ type Settings = Awaited<ReturnType<typeof listTeamsBillSettings>>[number];
 const WORK: Record<CompanyUse, HoldWork> = {
   call: "practice",
   chat: "practice",
+  chatTest: "practice",
   help: "call",
   newLesson: "lesson",
 };
 
+/** A practice says in its key whether it was by phone, which its charges copy. */
+function toWorkId(use: CompanyUse, id: string): string {
+  return WORK[use] === "practice" ? `${use}:${id}` : id;
+}
+
 function isUseOn({ callsOn, chatsOn, helpOn }: Settings, use: CompanyUse): boolean {
-  return { call: callsOn, chat: chatsOn, help: helpOn, newLesson: true }[use];
+  return { call: callsOn, chat: chatsOn, chatTest: chatsOn, help: helpOn, newLesson: true }[use];
 }
 
 export type SwitchedUse = "calls" | "chats" | "help";
@@ -92,7 +98,7 @@ export async function holdForCompany(
   }
 
   const placed = await placeHolds(tx, {
-    asks: [{ id, micros: USE_HOLDS[what], work: WORK[what] }],
+    asks: [{ id: toWorkId(what, id), micros: USE_HOLDS[what], work: WORK[what] }],
     lessonId,
     mustStart,
     now,

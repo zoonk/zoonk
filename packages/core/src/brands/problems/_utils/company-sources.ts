@@ -36,7 +36,14 @@ export type CompanyReading = {
 };
 
 /** The course it's read for: once pages were picked for it, only those are. */
-export type CourseReading = CompanyReading & { courseId: string | null };
+export type CourseReading = CompanyReading & {
+  courseId: string | null;
+  /**
+   * Nothing is read but what somebody picked for this course, files too, so a pay table is never quoted in a course
+   * on refunds. With no picks it reads nothing.
+   */
+  pickedOnly?: boolean;
+};
 
 /**
  * A company's pages for these uses, its products' own among what helps customers. Without `team`
@@ -98,16 +105,18 @@ async function listPickedIds({ courseId, where }: { courseId: string; where: Sou
 /** The web pages a course reads: those picked for it, or the first ones when nothing picked any. */
 async function whereOnTheWeb({
   pickedIds,
+  pickedOnly,
   uses,
   where,
 }: {
   pickedIds: readonly string[];
+  pickedOnly: boolean;
   uses: CompanyReading["uses"];
   where: SourceWhereInput;
 }): Promise<SourceWhereInput | null> {
   const pages = { AND: [where, NOT_A_FILE] };
 
-  if (pickedIds.length > 0) {
+  if (pickedOnly || pickedIds.length > 0) {
     return { AND: [pages, { id: { in: [...pickedIds] } }] };
   }
 
@@ -120,20 +129,25 @@ async function whereOnTheWeb({
 
 /**
  * What a course is written from, the most useful first: the company's files, whose names say too
- * little to pick by, and the web pages picked for the course.
+ * little to pick by, and the web pages picked for the course. `pickedOnly` leaves out every file
+ * nobody picked.
  */
-export async function loadCompanySources({ courseId, ...reading }: CourseReading) {
+export async function loadCompanySources({
+  courseId,
+  pickedOnly = false,
+  ...reading
+}: CourseReading) {
   const { organizationId, productIds, uses } = reading;
   const where = await whereReadable(reading);
   const pickedIds = courseId ? await listPickedIds({ courseId, where }) : [];
-  const web = await whereOnTheWeb({ pickedIds, uses, where });
+  const web = await whereOnTheWeb({ pickedIds, pickedOnly, uses, where });
 
   const [files, pages, productPages] = await Promise.all([
     prisma.source.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       select: READ_COLUMNS,
       take: MAX_SOURCES,
-      where: { AND: [where, FILE] },
+      where: { AND: [where, FILE, ...(pickedOnly ? [{ id: { in: pickedIds } }] : [])] },
     }),
     web
       ? prisma.source.findMany({

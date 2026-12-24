@@ -5,7 +5,10 @@ import {
   type TeamsTraining,
   type TeamsWork,
 } from "@zoonk/db";
-import { type Requirement } from "../../../requirements/requirement-contract";
+import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
+import { isSignedOnPaper } from "../../../requirements/certificate-fields";
+import { type LawCard } from "../../../requirements/requirement-contract";
+import { hasLessons } from "../../../requirements/requirements";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 
 const SECONDS_PER_MINUTE = 60;
@@ -18,12 +21,16 @@ export type FinishedWork = Pick<
 export type NeedsInput = {
   assignment: Pick<TeamsAssignment, "checkerId">;
   /** The law it answers. */
-  card: Requirement | null;
+  card: LawCard | null;
   company: Pick<TeamsCompany, "callsOn" | "chatsOn">;
   /** Null when no conversation opens the course. */
   channels: readonly string[] | null;
+  /** The company and this person, as the law asks about them. */
+  facts: RequirementFacts;
   /** Whether the course has a language of its own to read. A law's course has ours. */
   hasEditions: boolean;
+  /** Some laws set other hours for whoever took it before. */
+  isFirstTime: boolean;
   isTicked: boolean;
   parts: readonly Pick<TeamsOwnPart, "doneAt" | "isCheck" | "isOptional" | "seconds">[];
   training: Pick<TeamsTraining, "mark" | "policyHash"> | null;
@@ -38,37 +45,26 @@ export function canPractice({
   return channels !== null && (chatsOn || (callsOn && channels.includes("phone")));
 }
 
-/**
- * The clause that holds for everybody. One that depends on who somebody is, such as more hours for whoever
- * leads, is chosen by whoever gives the course to them.
- */
-function forEverybody<Clause extends { for?: unknown }>(clauses: readonly Clause[]): Clause[] {
-  return clauses.filter((clause) => !clause.for);
-}
-
-export function leastSeconds(card: Requirement | null): number | null {
-  const minutes = forEverybody(card?.time.minimum ?? []).flatMap((clause) =>
-    clause.minutes === "companySets" ? [] : [clause.minutes],
-  );
-
-  return minutes.length > 0 ? Math.max(...minutes) * SECONDS_PER_MINUTE : null;
+/** The least time the law sets for this person, in seconds. */
+export function leastSeconds({
+  card,
+  facts,
+  isFirstTime,
+}: Pick<NeedsInput, "card" | "facts" | "isFirstTime">): number | null {
+  const other = isFirstTime ? "again" : "first";
+  const clauses = card?.time.minimum.filter(({ round }) => round !== other) ?? [];
+  const minutes = pickClause(clauses, facts)?.minutes ?? "companySets";
+  return minutes === "companySets" ? null : minutes * SECONDS_PER_MINUTE;
 }
 
 export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): number {
   return parts.reduce((sum, { seconds }) => sum + seconds, 0);
 }
 
-/** Brazil's certificates carry a signature made by hand, on the sheet or on what's printed from the record. */
-function asksSheet(card: Requirement | null): boolean {
-  return (
-    card?.places.some(({ country }) => country === "BR") === true &&
-    forEverybody(card.proof.shows).some(({ fields }) => fields.includes("personSignature"))
-  );
-}
-
 /** What's left of the lessons themselves, the ones ours answer for included. */
-function listLessonNeeds({ card, parts, training, work }: NeedsInput): (WorkNeed | false)[] {
-  const least = leastSeconds(card);
+function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
+  const { parts, training, work } = input;
+  const least = leastSeconds(input);
   const hasPassed = work.result === "passed";
   const hasCheck = training?.mark !== null || parts.some(({ isCheck }) => isCheck);
   const needed = parts.filter(({ isOptional }) => !isOptional);
@@ -83,25 +79,28 @@ function listLessonNeeds({ card, parts, training, work }: NeedsInput): (WorkNeed
   ];
 }
 
-function listSigningNeeds({ card, training, work }: NeedsInput): (WorkNeed | false)[] {
+function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNeed | false)[] {
   const signature = signatureSchema.safeParse(work.signature).data;
   const policy = training?.policyHash ?? null;
 
   return [
     policy !== null && signature?.policy?.textHash !== policy && "signature",
-    asksSheet(card) && !signature?.sheet && "signedSheet",
+    isSignedOnPaper(card, facts) && !signature?.sheet && "signedSheet",
   ];
 }
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { card, hasEditions, work } = input;
-  const hasLessons = hasEditions || (card?.lessons.length ?? 0) > 0;
-  const isTaught = !hasLessons || card?.asks.some(({ by }) => by === "person") === true;
+  const { card, facts, hasEditions, work } = input;
+  const isRead = hasEditions || (card !== null && hasLessons(card));
+
+  const inPerson = card?.asks.some(
+    (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),
+  );
 
   return [
     canPractice(input) && !work.practicedOn && "practice",
-    ...(hasLessons ? listLessonNeeds(input) : []),
-    isTaught && !work.taughtOn && "inPerson",
+    ...(isRead ? listLessonNeeds(input) : []),
+    (!isRead || inPerson === true) && !work.taughtOn && "inPerson",
     ...listSigningNeeds(input),
   ];
 }

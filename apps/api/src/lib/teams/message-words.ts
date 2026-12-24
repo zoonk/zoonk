@@ -1,25 +1,7 @@
-import {
-  type TeamsMessageFacts,
-  type TeamsMessageKind,
-} from "@zoonk/core/teams/messages/message-facts";
+import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
 import { getExtracted } from "next-intl/server";
-
-export type MessageWords = {
-  action: { label: string; path: string };
-  lines: string[];
-  /** Under the button, small. */
-  note?: string;
-  subject: string;
-  /** The subject when it says enough. */
-  title?: string;
-};
-
-type Written<Kind extends TeamsMessageKind> = {
-  company: { address: string; name: string };
-  facts: TeamsMessageFacts[Kind];
-  locale: string;
-  personName: string;
-};
+import { writeBill } from "./bill-words";
+import { type MessageWords, type Written } from "./message-kind";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
@@ -31,6 +13,22 @@ function present(lines: readonly (string | null | false)[]): string[] {
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
+}
+
+/** A day as the person reads it. Days are UTC midnights. */
+function writeDay(day: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    weekday: "long",
+  }).format(day);
+}
+
+async function writeOpen(locale: string): Promise<string> {
+  const t = await getExtracted({ locale });
+
+  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
 }
 
 /** One for each kind of message, in the language of whoever gets it. */
@@ -80,6 +78,50 @@ export const MESSAGE_WRITERS: Writers = {
           "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}",
         values: { company: company.name, count: names.length },
       }),
+    };
+  },
+
+  bill: writeBill,
+
+  dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: titles,
+      subject: t({
+        description:
+          "Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
+        message: "For {day}",
+        values: { day: writeDay(dueOn, locale) },
+      }),
+    };
+  },
+
+  given: async ({ company, facts, locale }) => {
+    const t = await getExtracted({ locale });
+    const { by, dueOn, language, path } = facts;
+
+    const title =
+      facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      lines: present([
+        by &&
+          t({
+            description: "Email. {name} is whoever gave somebody a course or something to do.",
+            message: "From {name}.",
+            values: { name: by },
+          }),
+        dueOn &&
+          t({
+            description: "Email. {day} is a date, such as Friday, January 15.",
+            message: "It’s for {day}.",
+            values: { day: writeDay(dueOn, locale) },
+          }),
+      ]),
+      subject: title ?? company.name,
     };
   },
 
@@ -140,6 +182,34 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
+  leadWeek: async ({ company, facts: { waiting }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email: opens the page of the team somebody leads.",
+          message: "See my team",
+        }),
+        path: `/c/${company.address}/team`,
+      },
+      lines: waiting.map(({ dueOn, people, title }) =>
+        dueOn
+          ? t({
+              description:
+                "A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.",
+              message: "{title}: {count, plural, one {# person} other {# people}} to go, for {day}",
+              values: { count: people, day: writeDay(dueOn, locale), title },
+            })
+          : title,
+      ),
+      subject: t({
+        description: "Subject of an email on a Monday to whoever leads a team.",
+        message: "Your team this week",
+      }),
+    };
+  },
+
   notice: async ({ company, facts: { hasReadBefore }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -169,6 +239,21 @@ export const MESSAGE_WRITERS: Writers = {
             message: "What {company} sees about you",
             values: { company: company.name },
           }),
+    };
+  },
+
+  nudge: async ({ company, facts: { from, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: [],
+      subject: t({
+        description:
+          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+        message: "{name}: {title}",
+        values: { name: from, title },
+      }),
     };
   },
 };

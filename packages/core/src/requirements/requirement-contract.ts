@@ -118,7 +118,7 @@ const PROOF_FIELDS = [
   "testResult",
 ] as const;
 
-const NEEDS = [
+export const NEEDS = [
   "aiTools",
   "contacts",
   "dataOfficer",
@@ -293,7 +293,14 @@ export const requirementSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
   name: wordsSchema,
   /** What the company tells us before the course can be given. */
-  needs: z.array(z.strictObject({ id: z.enum(NEEDS), words: wordsSchema })),
+  needs: z.array(
+    z.strictObject({
+      id: z.enum(NEEDS),
+      /** Asked for, and the course can be given without it: "if you have them". */
+      isOptional: z.literal(true).optional(),
+      words: wordsSchema,
+    }),
+  ),
   /** Days people must hear about a change to the course or the policy before it applies. */
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
   /** The languages the training has to be offered in. */
@@ -339,6 +346,7 @@ export type LawCard = InPersonRequirement | Requirement;
 export type CompanyFact = (typeof COMPANY_FACTS)[number];
 export type KindOfWork = (typeof KINDS_OF_WORK)[number];
 export type RequirementRole = (typeof ROLES)[number];
+export type LawNeed = (typeof NEEDS)[number];
 export type ProofField = (typeof PROOF_FIELDS)[number];
 export type RequirementCondition = z.infer<typeof conditionSchema>;
 export type RequirementPlace = z.infer<typeof placeSchema>;

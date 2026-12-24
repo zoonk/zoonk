@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { reopenUntaughtPoints } from "./points/place-points";
 
 type Changed = {
   /** Somebody typed it, so they saw what they changed. */
@@ -77,6 +78,7 @@ export async function noteCourseChange(
   const db = systemDb(tx, organizationId);
   const lessonIds = idsOf(units, "lesson");
   await followArchive(tx, { changes, db });
+  await reopenUntaughtPoints(tx, { lessonIds, organizationId });
 
   const courses = await tx.course.findMany({
     select: { id: true },

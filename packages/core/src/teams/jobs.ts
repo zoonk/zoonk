@@ -25,6 +25,22 @@ export type HeldLesson = z.infer<typeof heldLessonSchema>;
 export const teamsJobSchema = z.discriminatedUnion("job", [
   /** Adds a list of people, or undoes one, whichever was asked last. */
   z.object({ job: z.literal("movePeople"), listId: uuidSchema(), organizationId: uuidSchema() }),
+  /** Plays a situation twenty times against three made-up trainees. `hash` is the page it was asked for. */
+  z.object({
+    hash: z.string(),
+    holdId: uuidSchema(),
+    job: z.literal("testSituation"),
+    organizationId: uuidSchema(),
+    situationId: uuidSchema(),
+  }),
+  /** Practice was turned off, so what waited only for it is done. */
+  z.object({ job: z.literal("finishWithoutPractice"), organizationId: uuidSchema() }),
+  /** Gives something to more people than one write holds. */
+  z.object({
+    assignmentId: uuidSchema(),
+    job: z.literal("giveToAll"),
+    organizationId: uuidSchema(),
+  }),
   /** Names a course's lessons, then writes every one. */
   z.object({
     courseId: uuidSchema(),
@@ -34,6 +50,10 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     requestId: uuidSchema(),
   }),
   z.object({
+    /** They're written already, and each keeps the screens it has until the new ones are there. */
+    again: z.boolean().default(false),
+    /** The course read against its documents' rules once they're written. */
+    courseId: uuidSchema().nullable(),
     job: z.literal("writeLessons"),
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),
@@ -47,6 +67,12 @@ export function getTeamsJobKey(job: TeamsJob): string {
   switch (job.job) {
     case "movePeople":
       return `${job.job}:${job.listId}`;
+    case "testSituation":
+      return `${job.job}:${job.situationId}:${job.hash}`;
+    case "finishWithoutPractice":
+      return `${job.job}:${job.organizationId}`;
+    case "giveToAll":
+      return `${job.job}:${job.assignmentId}`;
     case "writeCourse":
       return `${job.job}:${job.courseId}`;
     case "writeLessons":

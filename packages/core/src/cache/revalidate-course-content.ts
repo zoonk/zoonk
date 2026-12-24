@@ -4,7 +4,7 @@ import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
+import { COURSE_CACHE_SECRET_HEADER, isSharedTag } from "./course-content-tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
 const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites", "teams"]);
@@ -36,7 +36,7 @@ export function revalidateCourseContent(tags: readonly string[]): void {
     return;
   }
 
-  const contentTags = unique.filter((tag) => isCourseContentTag(tag));
+  const contentTags = unique.filter((tag) => isSharedTag(tag));
 
   if (contentTags.length === 0) {
     return;
