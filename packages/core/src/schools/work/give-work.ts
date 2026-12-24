@@ -255,7 +255,7 @@ export const takeBackWork = defineSchoolChange({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "takeBackWork",
   output: z.object({ takenBack: z.boolean() }),
-  run: async ({ db }, { assignmentId }) => {
+  run: async ({ db, may }, { assignmentId }) => {
     // Held, so a student who opens it at this moment waits to find it gone.
     await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
 
@@ -281,9 +281,19 @@ export const takeBackWork = defineSchoolChange({
       return refuse("graded");
     }
 
+    // Its column goes with it, which is for whoever may change the class's grades.
+    if (columns.titles.length > 0 && !may("change", "marks")) {
+      return refuse("inGrades");
+    }
+
     await dropWorkColumns(db, columns);
     await db.assignment.delete({ where: { id: assignmentId } });
-    return { after: { takenBack: true }, before: { kind, title }, output: { takenBack: true } };
+
+    return {
+      after: { takenBack: true },
+      before: { columns: columns.titles, kind, title },
+      output: { takenBack: true },
+    };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

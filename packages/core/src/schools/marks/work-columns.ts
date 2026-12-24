@@ -25,7 +25,7 @@ export async function isInClosedTerm(db: SchoolsDb, columnId: string): Promise<b
 export async function readWorkColumns(
   db: SchoolsDb,
   assignmentId: string,
-): Promise<{ askedByIds: string[]; isGraded: boolean; ownIds: string[] }> {
+): Promise<{ askedByIds: string[]; isGraded: boolean; ownIds: string[]; titles: string[] }> {
   const columns = await db.markColumn.findMany({
     include: { _count: { select: { marks: true } } },
     where: { assignmentId },
@@ -43,6 +43,7 @@ export async function readWorkColumns(
     askedByIds: columns.filter((column) => isByHand(column)).map(({ id }) => id),
     isGraded,
     ownIds: own.map(({ id }) => id),
+    titles: columns.map(({ title }) => title),
   };
 }
 

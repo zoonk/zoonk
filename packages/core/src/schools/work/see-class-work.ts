@@ -264,7 +264,8 @@ export const seeAssignment = defineSchoolRead({
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
 
-    const { isGraded } = await readWorkColumns(db, assignmentId);
+    const { isGraded, titles } = await readWorkColumns(db, assignmentId);
+    const mayFree = !isGraded && (titles.length === 0 || may("change", "marks"));
     const isRoom = row.kind === "quickCheck";
     const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
 
@@ -272,7 +273,7 @@ export const seeAssignment = defineSchoolRead({
       asked: isRoom
         ? tallyRoom({ answers: works.flatMap(({ answers }) => answers), room: row })
         : [],
-      canTakeBack: mayCheck && row.givenById !== null && works.length === 0 && !isGraded,
+      canTakeBack: mayCheck && row.givenById !== null && works.length === 0 && mayFree,
       classId: row.classId,
       className: schoolClass.name,
       classSubjectId: row.classSubjectId,
