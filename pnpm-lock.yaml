@@ -550,6 +550,9 @@ importers:
       '@vercel/blob':
         specifier: 3.0.0
         version: 3.0.0
+      '@vercel/functions':
+        specifier: 'catalog:'
+        version: 4.0.5(ws@8.23.4)
       '@workflow/errors':
         specifier: 5.3.2
         version: 5.3.2
@@ -580,6 +583,9 @@ importers:
       ai:
         specifier: 'catalog:'
         version: 7.1.15(zod@4.6.7)
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(arktype@2.2.10)(effect@4.2.0)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(postgres@3.4.8)(sql.js@1.17.0)(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)
       lucide-react:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
