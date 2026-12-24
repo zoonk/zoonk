@@ -59,6 +59,7 @@ A company trains its own people on any subject here. The public pages are static
 - **Nothing private wears a lock:** it reads as closed or paid. Where it matters, the row's small line says "Only you see it", and somebody's own Zoonk is "Learn anything you want".
 - **The search finds only what somebody can already open.** Each kind comes from the rule its own page reads by (`core/teams/search`), so a new kind joins there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
+- **A press that changes something calls `showChange()`, and one that leads to Stripe ends with `leaveFromAction`,** for the reasons the [company pages' guide](../sites/AGENTS.md) gives.
 - **A menu decides nothing.** Each page shows what one capability of `core/teams` answered, and that capability checks again who is asking.
 - **Sign-in is zoonk.com's,** which sends people back with a one-time token (`/login`, `/auth/callback`). Their own Zoonk is another address with a session of its own, so the way there is a plain link through its `/login`.
 - **Tests:** `pnpm e2e:teams`.

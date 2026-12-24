@@ -1,27 +1,23 @@
 "use client";
 
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
+import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 
-export function useOpenPage(open: () => Promise<string | null>) {
+/** `open` leaves for another site from inside its action, so it answers only when it couldn't. */
+export function useOpenPage(open: () => Promise<void>) {
   const onFailed = useChangeSaveFailed();
-  const { leave, leaving } = useLeavePage();
   const [pending, startTransition] = useTransition();
 
   const press = () =>
     startTransition(async () => {
-      const { data: url } = await safeAsync(open);
-
-      if (url) {
-        leave(url);
-      } else {
-        onFailed();
-      }
+      const { error } = await safeAsync(open);
+      unstable_rethrow(error);
+      onFailed();
     });
 
-  return { pending: pending || leaving, press };
+  return { pending, press };
 }
 
 export function useSave() {

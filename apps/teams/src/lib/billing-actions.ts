@@ -10,6 +10,7 @@ import {
   openCardPage,
   openCheckout,
 } from "@zoonk/core/teams/money/change-plan";
+import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -71,29 +72,36 @@ export async function setLimitAction(sent: Unchecked<z.input<typeof limitSchema>
     : { status: "failed" };
 }
 
-export async function openCheckoutAction(
-  sent: Unchecked<z.input<typeof checkoutSchema>>,
-): Promise<string | null> {
-  const { data } = checkoutSchema.safeParse(sent);
-
-  if (!data) {
-    return null;
+/** Leaves for the page Stripe opened. It returns only when there's none. */
+function leaveFor(opened: Awaited<ReturnType<typeof openCheckout>>): void {
+  if (opened.status === "open") {
+    leaveFromAction(opened.returnTo);
   }
-
-  const opened = await openCheckout({
-    company: data.company,
-    locale: data.locale,
-    page: data.page,
-    words: data.words,
-  });
-
-  return opened.status === "open" ? opened.returnTo : null;
 }
 
-export async function openCardPageAction(company: Unchecked<string>): Promise<string | null> {
+export async function openCheckoutAction(
+  sent: Unchecked<z.input<typeof checkoutSchema>>,
+): Promise<void> {
+  const { data } = checkoutSchema.safeParse(sent);
+
+  if (data) {
+    leaveFor(
+      await openCheckout({
+        company: data.company,
+        locale: data.locale,
+        page: data.page,
+        words: data.words,
+      }),
+    );
+  }
+}
+
+export async function openCardPageAction(company: Unchecked<string>): Promise<void> {
   const { data } = addressSchema.safeParse(company);
-  const opened = data ? await openCardPage(data) : null;
-  return opened?.status === "open" ? opened.returnTo : null;
+
+  if (data) {
+    leaveFor(await openCardPage(data));
+  }
 }
 
 export async function changePlanAction(
