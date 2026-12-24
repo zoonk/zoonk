@@ -4,7 +4,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
-import { cleanupVerifications, disconnectDb } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
@@ -36,10 +36,6 @@ async function signInToSetup({
 }
 
 test.describe("Profile Setup Flow", () => {
-  test.afterAll(async () => {
-    await disconnectDb();
-  });
-
   test("a name typed and sent before the page loaded is saved with a free username when another learner took the email's one meanwhile", async ({
     page,
   }) => {

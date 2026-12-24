@@ -2,7 +2,7 @@ import { type Page, type Route } from "@playwright/test";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
-import { cleanupVerifications, disconnectDb } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 const REDIRECT_URL = `${E2E_MAIN_APP_URL}/test`;
@@ -18,10 +18,6 @@ async function holdRequests(page: Page, url: string) {
 }
 
 test.describe("OTP Login Flow", () => {
-  test.afterAll(async () => {
-    await disconnectDb();
-  });
-
   test("asks for the emailed code, which pasted signs a new account in to its setup", async ({
     page,
   }) => {

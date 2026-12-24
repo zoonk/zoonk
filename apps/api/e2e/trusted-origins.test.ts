@@ -2,7 +2,7 @@ import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-import { cleanupVerifications, disconnectDb } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 const TEST_EMAIL = `e2e-trusted-${Date.now()}@zoonk.test`;
@@ -12,7 +12,6 @@ const UNTRUSTED_URL = "https://evil-site.com/steal";
 test.describe("Trusted Origin Validation", () => {
   test.afterAll(async () => {
     await cleanupVerifications(TEST_EMAIL);
-    await disconnectDb();
   });
 
   test("returns an unauthenticated callback to sign-in with its destination preserved", async ({
