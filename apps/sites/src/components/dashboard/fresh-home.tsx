@@ -1,9 +1,10 @@
 "use client";
 
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
-import { Button } from "@zoonk/ui/components/button";
-import { Share2Icon } from "lucide-react";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { PrinterIcon, Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { CopyButton } from "./copy-button";
 import { type HomePictureCourse } from "./home-card-pictures";
@@ -60,6 +61,19 @@ export function FreshHome({
             {t("Share")}
           </Button>
           <CopyButton label={t("address")} value={url} />
+          {course && (
+            <LearnLink
+              aria-label={t({
+                description:
+                  "Names the button that opens a poster with a QR code, for a shop's counter or wall.",
+                message: "Print a poster",
+              })}
+              className={buttonVariants({ size: "icon-lg", variant: "ghost" })}
+              href="/setup/poster"
+            >
+              <PrinterIcon aria-hidden="true" className="text-muted-foreground" />
+            </LearnLink>
+          )}
         </div>
       </div>
     </section>

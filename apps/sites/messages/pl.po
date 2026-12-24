@@ -1583,6 +1583,12 @@ msgctxt "Oa_XSP"
 msgid "address"
 msgstr "adres"
 
+#. Names the button that opens a poster with a QR code, for a shop's counter or wall.
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "6yqpqK"
+msgid "Print a poster"
+msgstr ""
+
 #. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "1bl-Uc"
@@ -2897,6 +2903,22 @@ msgstr ""
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "Ta strona jest twoja"
+
+#. Printed on a company's poster beside a QR code, under the title of a course.
+#: src/components/poster/poster.tsx
+msgctxt "i7PdcD"
+msgid "Scan to learn"
+msgstr ""
+
+#: src/components/poster/poster.tsx
+msgctxt "apr6-g"
+msgid "QR code"
+msgstr ""
+
+#: src/components/poster/print-button.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr ""
 
 #. On a company's academy before it goes live, for its team: nobody else can open it yet.
 #: src/components/private-bar.tsx
