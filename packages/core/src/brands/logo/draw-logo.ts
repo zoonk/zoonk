@@ -1,5 +1,6 @@
 import sharp, { type Sharp } from "sharp";
 import { optimizeImage } from "../../images/optimize-image";
+import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { openIco } from "./read-ico";
 import { readPlainSvg } from "./read-plain-svg";
 
@@ -9,6 +10,9 @@ const EDGE = 512;
 const MOST_PIXELS = 50_000_000;
 /** The density an SVG's own size is written for, and the most sharp takes. */
 const DENSITY = { max: 100_000, own: 72 };
+/** Known by their first bytes; anything else must pass as an SVG before sharp opens it. */
+const BITMAPS = ["image/jpeg", "image/png", "image/webp"];
+
 const SAMPLE_EDGE = 64;
 const CHANNELS = 4;
 const VISIBLE = 128;
@@ -53,14 +57,16 @@ async function open(file: Uint8Array, limitInputPixels: number) {
   }
 
   const limits = { limitInputPixels };
-  const { format, height, width } = await sharp(picture, limits).metadata();
 
-  if (format !== "svg") {
+  if (BITMAPS.some((contentType) => matchesSourceImageSignature({ bytes: picture, contentType }))) {
     return { isVector: false, picture: sharp(picture, limits).autoOrient() };
   }
 
+  const plain = readPlainSvg(picture);
+  const { height, width } = await sharp(plain, limits).metadata();
+
   const density = Math.min((DENSITY.own * EDGE) / Math.max(height, width), DENSITY.max);
-  return { isVector: true, picture: sharp(readPlainSvg(picture), { ...limits, density }) };
+  return { isVector: true, picture: sharp(plain, { ...limits, density }) };
 }
 
 /** The drawing without the empty space around it: see-through or white, never a color of its own. */
