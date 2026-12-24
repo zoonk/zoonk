@@ -22,7 +22,7 @@ export type OwedBillNotice = {
 };
 
 /**
- * Takes every notice a company's owners haven't been emailed, so each is sent once however many
+ * Takes every notice the owners of a public page haven't been emailed, so each is sent once however many
  * runs look. A send nobody received puts its notice back with `returnBillNotice`.
  */
 export async function claimBillNotices(
@@ -30,7 +30,10 @@ export async function claimBillNotices(
 ): Promise<(OwedBillNotice & { periodId: string })[]> {
   const claimed = await prisma.brandBillNotice.updateManyAndReturn({
     data: { sentAt: new Date() },
-    where: { period: { closedAt: null, organizationId }, sentAt: null },
+    where: {
+      period: { closedAt: null, organization: { kind: { not: "teams" } }, organizationId },
+      sentAt: null,
+    },
   });
 
   if (claimed.length === 0) {

@@ -4,6 +4,7 @@ import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SystemDb } from "../access/system-db";
 import { digestToken, newToken } from "../joining/tokens";
+import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 
 /**
  * What each kind of message says, read when it leaves. A new kind is a line here, how it's read below, and its
@@ -11,6 +12,8 @@ import { digestToken, newToken } from "../joining/tokens";
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
+  /** To an owner, about the company's bill. */
+  bill: TeamsBillFacts;
   /** Somebody said yes to them. */
   approved: { by: string | null };
   /** To whoever runs it: people wait for a yes. */
@@ -83,6 +86,9 @@ export const MESSAGE_READERS: Readers = {
 
     return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
   },
+
+  bill: ({ message, now }) =>
+    readTeamsBillFacts({ now, organizationId: message.organizationId, what: message.about }),
 
   invite: async ({ db, message, now, person }) => {
     if (person.userId) {

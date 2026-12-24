@@ -7,6 +7,7 @@ import { everyCompanyDb, systemDb } from "../../access/system-db";
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
+      address: true,
       aiLimitMicros: true,
       callsOn: true,
       chatsOn: true,
@@ -43,4 +44,16 @@ export function listMonthStays(
       fromDay: { lt: endsAt },
     },
   });
+}
+
+export async function listOwnerIds(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<string[]> {
+  const owners = await systemDb(tx, organizationId).teamsPerson.findMany({
+    select: { id: true },
+    where: { leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+  });
+
+  return owners.map(({ id }) => id);
 }
