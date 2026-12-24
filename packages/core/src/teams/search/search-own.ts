@@ -8,15 +8,32 @@ import { type OwnDb } from "../access/own-db";
 import { getGivenId, outlineCourses } from "../lessons/given";
 import { readOwnProofs } from "../proof/sent-certificates";
 import { listMyCourses } from "../today/see-my-courses";
+import { getEditionTitles } from "../trainings/get-edition";
 import { pickFew, pickTitled, searchInput } from "./search-contract";
 
-/** Only the few that match are read whole, which is what tells whether somebody can open them. */
+/**
+ * By what each is called where they see it. Only the few that match are read whole, which is what tells whether
+ * somebody can open them.
+ */
 async function findCourses(
   db: OwnDb,
   { organizationId, search }: { organizationId: string; search: string },
 ) {
-  const courses = await listMyCourses(db);
-  const titled = courses.map((course) => ({ course, title: course.training.title }));
+  const [courses, person] = await Promise.all([listMyCourses(db), db.teamsPerson.findFirst()]);
+
+  const titles = await getEditionTitles({
+    asked: courses.map(({ training, work }) => ({
+      language: work?.language ?? person?.language ?? null,
+      trainingId: training.id,
+    })),
+    organizationId,
+  });
+
+  const titled = courses.map((course, index) => ({
+    course,
+    title: titles[index] ?? course.training.title,
+  }));
+
   const given = titled.filter(({ course }) => course.work !== null);
   const open = titled.filter(({ course }) => course.work === null);
 
@@ -55,7 +72,7 @@ export const searchOwn = defineOwnRead({
     const [courses, situations, proofs] = await Promise.all([
       findCourses(db, { organizationId, search }),
       readReadySituations(db),
-      readOwnProofs(db),
+      readOwnProofs(db, organizationId),
     ]);
 
     return {
@@ -64,7 +81,7 @@ export const searchOwn = defineOwnRead({
         givenId: getGivenId(course),
         isGiven: course.work !== null,
         isRequired: course.training.cardId !== null,
-        title: course.training.title,
+        title: course.title,
       })),
       practices: [
         ...pickTitled(

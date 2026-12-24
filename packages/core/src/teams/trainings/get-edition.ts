@@ -117,25 +117,59 @@ function pickEdition(
   return inLanguage(language) ?? inLanguage(main) ?? ready[0];
 }
 
+type AskedOf = { asked: readonly Asked[]; organizationId: string };
+
+/** The edition each one asked gets, in that order, and the company's main language. */
+async function pickEditions(tx: TransactionClient, { asked, organizationId }: AskedOf) {
+  const trainingIds = [...new Set(asked.map(({ trainingId }) => trainingId))];
+
+  const company = await readPlacedCompany(systemDb(tx, organizationId));
+  const holders = await findHolders(tx, { company, trainingIds });
+  const main = company.languages[0];
+
+  const picked = asked.map(({ language, trainingId }) => {
+    const holder = holders.get(trainingId);
+    const edition = holder && pickEdition(holder, { language, main });
+    return edition ? { edition, organizationId: holder.organizationId } : null;
+  });
+
+  return { main, picked };
+}
+
+/** What each course is called in what somebody reads, in the order asked. Null in the company's main language. */
+export async function getEditionTitles(
+  ask: AskedOf,
+  tx: TransactionClient = prisma,
+): Promise<(string | null)[]> {
+  if (ask.asked.length === 0) {
+    return [];
+  }
+
+  const { main, picked } = await pickEditions(tx, ask);
+
+  const others = picked.map((one) =>
+    one && one.edition.language !== main ? one.edition.courseId : null,
+  );
+
+  const courses = await tx.course.findMany({
+    select: { id: true, title: true },
+    where: { id: { in: others.filter((id) => id !== null) } },
+  });
+
+  const titleOf = new Map(courses.map(({ id, title }) => [id, title]));
+  return others.map((id) => (id && titleOf.get(id)) ?? null);
+}
+
 /** The same for many courses of one company, read together: one for each asked, in that order. */
 export async function getEditions(
-  { asked, organizationId }: { asked: readonly Asked[]; organizationId: string },
+  { asked, organizationId }: AskedOf,
   tx: TransactionClient = prisma,
 ): Promise<(Edition | null)[]> {
   if (asked.length === 0) {
     return [];
   }
 
-  const trainingIds = [...new Set(asked.map(({ trainingId }) => trainingId))];
-
-  const company = await readPlacedCompany(systemDb(tx, organizationId));
-  const holders = await findHolders(tx, { company, trainingIds });
-
-  const picked = asked.map(({ language, trainingId }) => {
-    const holder = holders.get(trainingId);
-    const edition = holder && pickEdition(holder, { language, main: company.languages[0] });
-    return edition ? { edition, organizationId: holder.organizationId } : null;
-  });
+  const { main, picked } = await pickEditions(tx, { asked, organizationId });
 
   // Whose rows hold a course decides which it may name, so ours are asked for as ours.
   const byHolder = Map.groupBy(
@@ -167,7 +201,7 @@ export async function getEditions(
           language: one.edition.language,
           lessons: course.lessons,
           organizationId: one.organizationId,
-          title: one.edition.language === company.languages[0] ? null : course.title,
+          title: one.edition.language === main ? null : course.title,
         }
       : null;
   });

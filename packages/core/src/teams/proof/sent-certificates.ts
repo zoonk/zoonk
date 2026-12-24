@@ -12,6 +12,7 @@ import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { toIsoDay } from "../required/_utils/today";
+import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { toOwnProofFile } from "./proof-files";
@@ -107,17 +108,38 @@ const mineSchema = z.object({
   validUntil: daySchema.nullable(),
 });
 
-/** What they have a proof of, newest first. A corrected one stands for the one it corrects. */
-export async function readOwnProofs(db: OwnDb) {
-  const proofs = await db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }, { id: "desc" }] });
-  const replaced = new Set(proofs.map(({ correctsId }) => correctsId));
+/** Whether it's ours to vouch for. One from elsewhere is called what its own paper says. */
+function isOurs({ source }: { source: string }): boolean {
+  return source === "here" || source === "inPerson";
+}
 
-  return proofs
-    .filter(({ id }) => !replaced.has(id))
-    .map(({ code, source, ...proof }) => ({
-      ...proof,
-      code: source === "here" || source === "inPerson" ? code : null,
-    }));
+/**
+ * What they have a proof of, newest first. A corrected one stands for the one it corrects. What they took here is
+ * called what they saw it called, whatever language the record is in.
+ */
+export async function readOwnProofs(db: OwnDb, organizationId: string) {
+  const [proofs, person] = await Promise.all([
+    db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }, { id: "desc" }] }),
+    db.teamsPerson.findFirst(),
+  ]);
+
+  const replaced = new Set(proofs.map(({ correctsId }) => correctsId));
+  const kept = proofs.filter(({ id }) => !replaced.has(id));
+
+  const taken = kept.flatMap(({ id, language, source, trainingId }) =>
+    isOurs({ source }) && trainingId
+      ? [{ id, language: language ?? person?.language ?? null, trainingId }]
+      : [],
+  );
+
+  const titles = await getEditionTitles({ asked: taken, organizationId });
+  const titleOf = new Map(taken.map(({ id }, index) => [id, titles[index]]));
+
+  return kept.map((proof) => ({
+    ...proof,
+    code: isOurs(proof) ? proof.code : null,
+    title: titleOf.get(proof.id) ?? proof.title,
+  }));
 }
 
 /** Everything they have a proof of, and what waits for a yes. */
@@ -127,7 +149,7 @@ export const seeMyCertificates = defineOwnRead({
   output: z.object({ certificates: z.array(mineSchema) }),
   run: async ({ actor, db }) => {
     const [proofs, sent] = await Promise.all([
-      readOwnProofs(db),
+      readOwnProofs(db, actor.organizationId),
       systemDb(prisma, actor.organizationId).teamsImport.findMany({
         orderBy: { createdAt: "desc" },
         where: {
