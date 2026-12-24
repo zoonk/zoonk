@@ -73,7 +73,7 @@ type Claim =
 type SpentRow = { costUsd: number | null; forecastUsd: number };
 
 /** What was spent, with what's set aside for whatever is still being written. */
-export function sumSpent(rows: readonly SpentRow[]): number {
+function sumSpent(rows: readonly SpentRow[]): number {
   return sumOf(rows.map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd));
 }
 
