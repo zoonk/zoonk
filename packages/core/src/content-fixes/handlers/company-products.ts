@@ -58,7 +58,7 @@ export async function findProductWebsite(
     website,
   }: {
     /** Where the product is now. Research can have found it on a domain of its own. */
-    current?: string;
+    current?: Pick<Product, "website" | "websiteDocumentId">;
     organizationId: string;
     website: string;
   },
@@ -67,10 +67,15 @@ export async function findProductWebsite(
   const found = findWebsiteOf({ domain, url: website, websites });
 
   const asked = toRegistrableDomain(website);
-  const known = [domain, current ? toRegistrableDomain(current) : null];
+  const known = [domain, current ? toRegistrableDomain(current.website) : null];
 
-  if (found || (asked !== null && known.includes(asked))) {
-    return { websiteDocumentId: found?.id ?? null };
+  if (found) {
+    return { websiteDocumentId: found.id };
+  }
+
+  // Elsewhere on its own domain it stays with the website that brought it, and leaves with it.
+  if (asked !== null && known.includes(asked)) {
+    return { websiteDocumentId: current?.websiteDocumentId ?? null };
   }
 
   const own = [...known, ...websites.map(({ url }) => new URL(url).hostname)].filter(Boolean);

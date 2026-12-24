@@ -56,7 +56,7 @@ async function companyProductProblem(
   }
 
   const place = await findProductWebsite(db, {
-    current: text.parse(row.website),
+    current: { website: text.parse(row.website), websiteDocumentId: null },
     organizationId,
     website: text.parse(next.website),
   });
@@ -71,8 +71,8 @@ async function moved(tx: TransactionClient, { id, website }: { id: string; websi
   }
 
   const product = await tx.product.findUniqueOrThrow({ where: { id } });
-  const { organizationId, website: current, websiteDocumentId } = product;
-  const place = await findProductWebsite(tx, { current, organizationId, website });
+  const { organizationId, websiteDocumentId } = product;
+  const place = await findProductWebsite(tx, { current: product, organizationId, website });
 
   return "problem" in place || place.websiteDocumentId === websiteDocumentId
     ? {}

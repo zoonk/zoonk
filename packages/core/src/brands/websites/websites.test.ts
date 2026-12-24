@@ -4,7 +4,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
-import { companyWorld } from "../../_test-utils/company-world";
+import { companyWorld, subscribe } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { giveBrandPage } from "../pages/give-page";
 import { takeBackDomain } from "./drop-proofs";
@@ -215,6 +215,43 @@ describe("a domain or a page that changes hands", () => {
 
     await expect(listFrom(world.website.id)).resolves.toStrictEqual([]);
     await expect(take(world, ["Tidewater Reports"])).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it("takes back a product its company moved elsewhere on that domain", async () => {
+    const domain = `tidewater-${randomUUID()}.example`;
+    const world = await connected({ provedDomain: domain });
+    const { organizationId, website } = world;
+
+    await prisma.brandDocument.update({
+      data: { url: `https://${domain}/shop` },
+      where: { id: website.id },
+    });
+
+    await take(world, ["Tidewater Cards"]);
+    await subscribe(organizationId);
+
+    const product = await prisma.product.findFirstOrThrow({
+      where: { websiteDocumentId: website.id },
+    });
+
+    const set = { website: `https://${domain}/elsewhere` };
+
+    await expect(
+      publishBrandChanges({
+        input: { fixes: [{ changes: [{ id: product.id, model: "Product", set }] }] },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const owner = await brandSiteFixture();
+
+    await prisma.$transaction((tx) =>
+      takeBackDomain(tx, { domain, organizationId: owner.organization.id }),
+    );
+
+    const after = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+
+    expect(after).toMatchObject({ archivedAt: expect.any(Date), ...set });
   });
 
   it("brings no products back with a website that was lost while it was out", async () => {
