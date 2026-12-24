@@ -1,6 +1,6 @@
 "use client";
 
-import { type FileAnswer } from "@zoonk/core/schools/work/assignment-content";
+import { type FileAnswer } from "@zoonk/core/schools/work/file-answers";
 import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
 import { formatClock } from "@zoonk/learn/_utils/clock";
 import { useCanRecord, useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";

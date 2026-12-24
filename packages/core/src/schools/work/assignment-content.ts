@@ -4,6 +4,7 @@ import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
 import { askedQuestionSchema } from "./asked-question";
+import { FILE_ANSWERS } from "./file-answers";
 import { countChoices } from "./question-choices";
 
 /**
@@ -98,11 +99,6 @@ const readAloudSchema = z.strictObject({
   text: z.string(),
   title: z.string(),
 });
-
-export const FILE_ANSWERS = ["photo", "text", "voice", "file"] as const;
-export type FileAnswer = (typeof FILE_ANSWERS)[number];
-
-export const MAX_PROMPT = 4000;
 
 const fileSchema = z.strictObject({
   accepts: z.array(z.enum(FILE_ANSWERS)).min(1),

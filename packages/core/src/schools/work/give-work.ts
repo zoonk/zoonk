@@ -7,12 +7,8 @@ import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions"
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { toInstant } from "../day/school-time";
-import {
-  FILE_ANSWERS,
-  FIRST_VERSION,
-  MAX_PROMPT,
-  assignmentContentSchemas,
-} from "./assignment-content";
+import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
+import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
 import { pinLesson } from "./give-lesson";
 import { toLessonContent } from "./given-lesson";
 import { pickReceivers, readClassToGive } from "./given-to";

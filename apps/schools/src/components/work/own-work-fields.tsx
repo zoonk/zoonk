@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  FILE_ANSWERS,
-  type FileAnswer,
-  MAX_PROMPT,
-} from "@zoonk/core/schools/work/assignment-content";
+import { FILE_ANSWERS, type FileAnswer, MAX_PROMPT } from "@zoonk/core/schools/work/file-answers";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";

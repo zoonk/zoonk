@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { localizedSchema } from "../places/place-schema";
-import { FILE_ANSWERS } from "./assignment-content";
+import { FILE_ANSWERS } from "./file-answers";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { findStudentInClass } from "./student-in-class";
 import { findLatestTry, isWorkDone, readWorkDecision } from "./work-decision";
