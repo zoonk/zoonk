@@ -14,14 +14,12 @@ import {
   TaskBody,
 } from "@zoonk/learn/_components/task-layout";
 import { DrawnCertificate } from "@zoonk/learn/certificates/certificate-drawing";
-import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { MomentHeader } from "@zoonk/learn/session/moment-header";
-import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { AnswerMarks } from "../work/answer-marks";
+import { LessonResult } from "../lesson/lesson-result";
 
 type Certificate = NonNullable<TrainingLessonEnd["certificate"]>;
 
@@ -96,49 +94,33 @@ function TrainingEnd({
   }) {
   const t = useExtracted();
 
-  if (completion.status === "failed") {
-    return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
-  }
-
-  if (completion.status === "saving" || !end) {
-    return <PendingMoment action={t("Next lesson")} />;
-  }
-
-  if (end.certificate && !next) {
+  if (end?.certificate && !next && completion.status === "saved") {
     return <CourseEnd certificate={end.certificate} />;
   }
 
   return (
-    <>
-      <TaskBody className="gap-8">
-        <MomentHeader title={title} />
-        <AnswerMarks finished={end.finished} />
-        {next && (
-          <p className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{next.title}</span>
-          </p>
-        )}
-      </TaskBody>
-      <TaskActionBar>
-        <TaskActions>
-          {next && <DoneLink />}
-          <EnterLink
-            href={next ? getTrainingLessonPath({ courseId, lessonId: next.id }) : HOME}
-            link={SchoolLink}
-          >
-            <TaskActionLabel>
-              {next
-                ? t("Next lesson")
-                : t({
-                    description: "[button] Leaves a finished lesson for the Today page.",
-                    message: "Done",
-                  })}
-            </TaskActionLabel>
-          </EnterLink>
-        </TaskActions>
-      </TaskActionBar>
-    </>
+    <LessonResult
+      completion={completion}
+      finished={end?.finished}
+      next={next?.title}
+      onRetry={onRetry}
+      title={title}
+    >
+      {next && <DoneLink />}
+      <EnterLink
+        href={next ? getTrainingLessonPath({ courseId, lessonId: next.id }) : HOME}
+        link={SchoolLink}
+      >
+        <TaskActionLabel>
+          {next
+            ? t("Next lesson")
+            : t({
+                description: "[button] Leaves a finished lesson for the Today page.",
+                message: "Done",
+              })}
+        </TaskActionLabel>
+      </EnterLink>
+    </LessonResult>
   );
 }
 
