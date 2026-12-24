@@ -59285,9 +59285,9 @@
                 "type": "string",
                 "enum": [
                   "kind",
+                  "where",
                   "subject",
-                  "when",
-                  "where"
+                  "when"
                 ]
               },
               "is": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type QuestionWish, getNextStep } from "./board-sender";
+import { type QuestionWish, getNextStep } from "./board-wish";
 
 const wish: QuestionWish = {
   answer: null,
