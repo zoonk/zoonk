@@ -9,8 +9,6 @@ import { CpuIcon, HashIcon } from "lucide-react";
 
 /** What this learner's own AI calls cost: the total, then the tasks it went to, most first. */
 export async function UserAiSpend({ userId }: { userId: string }) {
-  "use cache: private";
-
   const { days, tasks } = await getUserAiSpend(userId);
   const calls = sumOf(tasks.map((row) => row.calls));
 

@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
-export const getAiSpendSummary = cacheAdminData(async (days: number) => {
+export async function getAiSpendSummary(days: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const since = await getAiSpendSince(days);
 
   const [totals, unpriced] = await Promise.all([
@@ -42,4 +45,4 @@ export const getAiSpendSummary = cacheAdminData(async (days: number) => {
     outputTokens: totals._sum.outputTokens ?? 0,
     unpricedCalls: unpriced,
   };
-});
+}

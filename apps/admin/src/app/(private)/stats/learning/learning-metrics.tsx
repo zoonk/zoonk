@@ -33,8 +33,6 @@ export async function LearningMetrics({
   statsPeriod: StatsPeriod;
   view: LearningAnalysisView;
 }) {
-  "use cache: private";
-
   if (view.id === "weekly-active-learners") {
     return <ActiveLearnerRhythmAnalysis rhythm="weekly" statsPeriod={statsPeriod} />;
   }

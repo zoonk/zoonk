@@ -51,8 +51,6 @@ export async function ContentMetrics({
   statsPeriod: StatsPeriod;
   view: ContentAnalysisView;
 }) {
-  "use cache: private";
-
   if (view.id === "activity-use") {
     return <ActivityUseAnalysis statsPeriod={statsPeriod} />;
   }

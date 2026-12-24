@@ -8,6 +8,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { getLessonQuestion } from "@/data/questions/get-lesson-question";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -17,7 +18,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DismissAiFailureButton } from "../../ai/dismiss-ai-failure-button";
@@ -94,7 +94,7 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
         facts={[
           {
             content: (
-              <Link className={LINK_CLASS} href={`/users/${user.id}`} prefetch>
+              <Link className={LINK_CLASS} href={`/users/${user.id}`}>
                 {user.email}
               </Link>
             ),

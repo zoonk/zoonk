@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { getContentFixBatch } from "@/data/content-fixes/get-content-fix";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { languagePairName } from "@/lib/language-filter";
@@ -15,7 +16,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../../_components/content-fix-changes";
@@ -160,7 +160,6 @@ function FixRow({
           <Link
             className={cn(LINK_CLASS, "font-medium wrap-break-word")}
             href={`/content-fixes/${fix.id}`}
-            prefetch
           >
             {subject}
           </Link>
@@ -171,7 +170,7 @@ function FixRow({
             {revert && (
               <>
                 <span className="text-muted-foreground"> · </span>
-                <Link className={LINK_CLASS} href={`/content-fixes/${revert.id}`} prefetch>
+                <Link className={LINK_CLASS} href={`/content-fixes/${revert.id}`}>
                   The fix that undoes it
                 </Link>
               </>

@@ -1,6 +1,7 @@
 import "server-only";
 import { endSiteLogins } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
@@ -19,11 +20,15 @@ export type SharedCompanies =
  * `getSession` answers nobody on a company's site, so no company learns about another.
  */
 export async function listSharedCompanies(): Promise<SharedCompanies> {
+  "use cache: private";
+
   const session = await getSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
+
+  cacheTag(getFollowedBrandsCacheTag(session.user.id));
 
   const agreed = { some: { ...AGREED, userId: session.user.id } };
 

@@ -14,8 +14,6 @@ const PERCENT = 100;
 
 /** How learners did on it. Accounts left out of analytics aren't counted. */
 export async function ItemAnswers({ itemId }: { itemId: string }) {
-  "use cache: private";
-
   const [answerStats, mistakes] = await Promise.all([
     getItemAnswerStats([itemId]),
     countItemMistakes(itemId),

@@ -1,5 +1,10 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getExamDaysLookupForAdmin } from "@zoonk/core/library/exams/exam-days-lookup-view";
 
-export const getExamDaysLookup = cacheAdminData(getExamDaysLookupForAdmin);
+export async function getExamDaysLookup(examBlueprintId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return getExamDaysLookupForAdmin(examBlueprintId);
+}

@@ -1,25 +1,32 @@
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import "server-only";
 import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
 import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 /** Reads the learning ledger, so the trend survives lessons being deleted. */
-export const getCompletionRateTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
-    const range = getZonedRange({ end, start, timeZone });
+export async function getCompletionRateTrend(
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const dateBucketSql = getStatsTimestampBucketSql({
-      column: sql`learning_events.started_at`,
-      period,
-      timeZone,
-    });
+  const range = getZonedRange({ end, start, timeZone });
 
-    const results = await prisma.$queryRaw<RateTrendRow[]>`
+  const dateBucketSql = getStatsTimestampBucketSql({
+    column: sql`learning_events.started_at`,
+    period,
+    timeZone,
+  });
+
+  const results = await prisma.$queryRaw<RateTrendRow[]>`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (WHERE learning_events.ended_at IS NOT NULL) AS numerator,
@@ -35,6 +42,5 @@ export const getCompletionRateTrend = cacheAdminData(
       ORDER BY 1 ASC
     `;
 
-    return toRateTrendPoints(results);
-  },
-);
+  return toRateTrendPoints(results);
+}

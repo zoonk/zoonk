@@ -1,18 +1,20 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { lessonRunSql, timedLessonSql } from "@/data/stats/_utils/lesson-run";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
 /** The ledger keeps lesson-kind snapshots after their lessons are deleted. */
-export const getAvgTimeByLessonKind = cacheAdminData(
-  async (start: Date, end: Date, timeZone: string) => {
-    const range = getZonedRange({ end, start, timeZone });
+export async function getAvgTimeByLessonKind(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const results = await prisma.$queryRaw<
-      { kind: string; avg_duration: number | null; completed: bigint; started: bigint }[]
-    >`
+  const range = getZonedRange({ end, start, timeZone });
+
+  const results = await prisma.$queryRaw<
+    { kind: string; avg_duration: number | null; completed: bigint; started: bigint }[]
+  >`
     SELECT
       COALESCE(learning_events.lesson_kind, 'unknown') AS kind,
       AVG(learning_events.seconds) FILTER (WHERE ${timedLessonSql}) AS avg_duration,
@@ -29,12 +31,11 @@ export const getAvgTimeByLessonKind = cacheAdminData(
     ORDER BY avg_duration DESC NULLS LAST
   `;
 
-    return results.map((row) => ({
-      avgDuration: row.avg_duration === null ? null : Math.round(row.avg_duration),
-      completionCount: Number(row.completed),
-      completionRate: (Number(row.completed) / Number(row.started)) * 100,
-      kind: row.kind,
-      startedCount: Number(row.started),
-    }));
-  },
-);
+  return results.map((row) => ({
+    avgDuration: row.avg_duration === null ? null : Math.round(row.avg_duration),
+    completionCount: Number(row.completed),
+    completionRate: (Number(row.completed) / Number(row.started)) * 100,
+    kind: row.kind,
+    startedCount: Number(row.started),
+  }));
+}

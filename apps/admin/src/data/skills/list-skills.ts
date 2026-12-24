@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
@@ -46,37 +46,38 @@ async function countSkillRows(skillIds: string[]) {
   });
 }
 
-const cachedListSkills = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    includeMerged: boolean,
-    language?: string,
-    visibility?: LibraryVisibility,
-    search?: string,
-  ) => {
-    const where = {
-      language,
-      visibility,
-      ...(includeMerged ? {} : { mergedIntoId: null }),
-      ...(search ? { normalizedName: { contains: escapeLike(normalizeString(search)) } } : {}),
-    };
+async function cachedListSkills(
+  limit: number,
+  offset: number,
+  includeMerged: boolean,
+  language?: string,
+  visibility?: LibraryVisibility,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [skills, total] = await Promise.all([
-      prisma.skill.findMany({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.skill.count({ where }),
-    ]);
+  const where = {
+    language,
+    visibility,
+    ...(includeMerged ? {} : { mergedIntoId: null }),
+    ...(search ? { normalizedName: { contains: escapeLike(normalizeString(search)) } } : {}),
+  };
 
-    const counts = await countSkillRows(skills.map((skill) => skill.id));
+  const [skills, total] = await Promise.all([
+    prisma.skill.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.skill.count({ where }),
+  ]);
 
-    return { skills: skills.map((skill) => ({ ...skill, _count: counts(skill.id) })), total };
-  },
-);
+  const counts = await countSkillRows(skills.map((skill) => skill.id));
+
+  return { skills: skills.map((skill) => ({ ...skill, _count: counts(skill.id) })), total };
+}
 
 export type ListedSkill = Awaited<ReturnType<typeof listSkills>>["skills"][number];
 

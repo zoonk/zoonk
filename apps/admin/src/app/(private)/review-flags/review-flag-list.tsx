@@ -1,10 +1,10 @@
 import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { type AdminReviewFlag, listOpenReviewFlags } from "@/data/review-flags/list-review-flags";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import { getItemLabel } from "@/lib/item-label";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import Link from "next/link";
 import { ReviewFlagActions } from "./review-flag-actions";
 
 const LINK_CLASS = "hit-area relative underline-offset-3 hover:underline";
@@ -14,7 +14,7 @@ function FlaggedContent({ flag }: { flag: AdminReviewFlag }) {
   if (flag.lesson) {
     return (
       <>
-        <Link className={LINK_CLASS} href={`/lessons/${flag.lesson.id}`} prefetch={false}>
+        <Link className={LINK_CLASS} href={`/lessons/${flag.lesson.id}`}>
           {flag.lesson.title}
         </Link>
         <span className="text-muted-foreground block text-xs">Lesson</span>
@@ -25,11 +25,7 @@ function FlaggedContent({ flag }: { flag: AdminReviewFlag }) {
   if (flag.item) {
     return (
       <>
-        <Link
-          className={`${LINK_CLASS} line-clamp-2`}
-          href={`/items/${flag.item.id}`}
-          prefetch={false}
-        >
+        <Link className={`${LINK_CLASS} line-clamp-2`} href={`/items/${flag.item.id}`}>
           {getItemLabel(flag.item)}
         </Link>
         <span className="text-muted-foreground block text-xs">
@@ -52,7 +48,6 @@ async function NoticeFacts({ notice }: { notice: AdminReviewFlag["notice"] }) {
       <Link
         className={`${LINK_CLASS} text-foreground`}
         href={exam ? `/exams/${exam.id}` : `/sources/${notice.source.id}`}
-        prefetch={false}
       >
         {exam ? exam.name : notice.source.title}
       </Link>

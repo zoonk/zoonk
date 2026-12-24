@@ -1,9 +1,12 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
-const cachedGetUser = cacheAdminData(async (id: string) =>
-  prisma.user.findUnique({
+export async function getUser(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.user.findUnique({
     include: {
       _count: { select: { ownedCourses: true } },
       accounts: { select: { providerId: true } },
@@ -12,11 +15,5 @@ const cachedGetUser = cacheAdminData(async (id: string) =>
       sessions: { orderBy: { updatedAt: "desc" }, select: { updatedAt: true }, take: 1 },
     },
     where: { id },
-  }),
-);
-
-export async function getUser(id: string) {
-  "use cache: private";
-
-  return cachedGetUser(id);
+  });
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getLearnerSession } from "../../users/get-session";
@@ -57,11 +58,15 @@ export type BrandFollow =
 
 /** What a page about one brand needs to draw its Follow button. */
 export async function getBrandFollow({ brandId }: { brandId: string }): Promise<BrandFollow> {
+  "use cache: private";
+
   const tie = await readTie(brandId);
 
   if (tie.status !== "ready") {
     return tie;
   }
+
+  cacheTag(getFollowedBrandsCacheTag(tie.organizationUser.userId));
 
   const [brand, subscription, person] = await Promise.all([
     findPublicBrand(brandId),

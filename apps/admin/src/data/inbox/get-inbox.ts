@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
 import { prisma } from "@zoonk/db";
@@ -12,7 +12,10 @@ const waiting = { _count: { id: true }, _min: { createdAt: true } } as const;
  * How much waits in each queue, and since when. The sidebar and Home both read it, once per
  * request.
  */
-export const getInbox = cacheAdminData(async () => {
+export async function getInbox() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [
     feedback,
     disputedRecordings,
@@ -51,6 +54,6 @@ export const getInbox = cacheAdminData(async () => {
     pageDisputes: { count: pageDisputes._count.id, oldest: pageDisputes._min.createdAt },
     sourceChanges: { count: sourceChanges._count.id, oldest: sourceChanges._min.createdAt },
   } satisfies Record<string, InboxQueue>;
-});
+}
 
 export type InboxQueueName = keyof Awaited<ReturnType<typeof getInbox>>;

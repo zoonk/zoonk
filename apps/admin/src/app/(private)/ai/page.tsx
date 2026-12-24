@@ -2,12 +2,12 @@ import { AdminNotice } from "@/components/admin-notice";
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { Link } from "@/components/link";
 import { STUCK_RUNNING_MINUTES, countGenerationFailures } from "@/data/ai/get-generation-failures";
 import { formatCount } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
 import { sumOf } from "@zoonk/utils/number";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { parseAiPeriodDays } from "./_utils/ai-period";
 import { AI_TABS } from "./_utils/ai-tabs";
@@ -36,9 +36,7 @@ async function AiTabs({ searchParams }: { searchParams: PageProps<"/ai">["search
         >
           {failed.toLocaleString("en")} failed. {stuck.toLocaleString("en")} started over{" "}
           {formatCount(STUCK_RUNNING_MINUTES / MINUTES_PER_HOUR, "hour")} ago and never finished.{" "}
-          <Link href="/ai?tab=failed" prefetch>
-            See them
-          </Link>
+          <Link href="/ai?tab=failed">See them</Link>
         </AdminNotice>
       ) : null}
 

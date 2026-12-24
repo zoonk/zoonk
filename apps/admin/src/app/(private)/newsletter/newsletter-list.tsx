@@ -8,7 +8,6 @@ import { AdminPagination } from "@/components/pagination";
 import { listNewsletterSubscribers } from "@/data/newsletter/list-newsletter-subscribers";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { type NewsletterSource } from "@zoonk/db/enums";
 import { getNewsletterQueryParams, parseNewsletterFilters } from "./_utils/newsletter-list-params";
 import { NewsletterRow } from "./newsletter-row";
 
@@ -20,39 +19,12 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "", size: "text" },
 ];
 
-/** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function NewsletterList({
   searchParams,
 }: Pick<PageProps<"/newsletter">, "searchParams">) {
   const params = await searchParams;
   const { limit, page } = parseSearchParams(params);
   const { language, search, source } = parseNewsletterFilters(params);
-
-  return (
-    <CachedNewsletterList
-      language={language}
-      limit={limit}
-      page={page}
-      search={search}
-      source={source}
-    />
-  );
-}
-
-async function CachedNewsletterList({
-  language,
-  limit,
-  page,
-  search,
-  source,
-}: {
-  language?: string;
-  limit: number;
-  page: number;
-  search?: string;
-  source?: NewsletterSource;
-}) {
-  "use cache: private";
 
   const {
     subscribers,

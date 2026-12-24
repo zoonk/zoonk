@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@/components/link";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -11,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Fragment } from "react";
 import { type StatsAnalysisView } from "../_utils/stats-analysis";
 import { STATS_ANALYSIS_GROUPS } from "../_utils/stats-analysis-groups";
@@ -36,8 +36,6 @@ export function StatsAnalysisPicker({
   periodQuery: string;
   selectedView: StatsAnalysisView;
 }) {
-  const router = useRouter();
-
   return (
     <DropdownMenu key={selectedView.id}>
       <DropdownMenuTrigger
@@ -66,7 +64,7 @@ export function StatsAnalysisPicker({
                 <DropdownMenuItem
                   className="justify-between"
                   key={view.id}
-                  onClick={() => router.push(buildAnalysisHref({ periodQuery, view }))}
+                  render={<Link href={buildAnalysisHref({ periodQuery, view })} />}
                 >
                   <span>{view.label}</span>
                   {view.id === selectedView.id ? (
