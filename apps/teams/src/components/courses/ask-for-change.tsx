@@ -68,6 +68,10 @@ export function AskForChangeSheet({
   return (
     <EditTextDialog
       {...useAskWords()}
+      action={t({
+        description: "[button] Has AI write a lesson again, with what somebody asked for in it.",
+        message: "Write it again",
+      })}
       description={t({
         description:
           "Under “Ask for a change”: AI writes the closest lesson again. {price} is a price, such as About $0.60.",

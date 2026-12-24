@@ -195,6 +195,10 @@ export function DecisionBar({
       </BottomBarActions>
       {isDeclining && (
         <EditTextDialog
+          action={t({
+            description: "[button] Turns down what an AI asks for, with the reason just written.",
+            message: "Say no",
+          })}
           label={t({
             description: "A field: what an AI is told when somebody turns down what it asked for.",
             message: "Tell it why",

@@ -45,6 +45,16 @@ function OpenPoint({
   const { earlierWords, id, isLaw, words } = point;
   const isGone = words === "";
 
+  const leave = isGone
+    ? t({
+        description: "The document stopped saying something, and the lesson about it is fine.",
+        message: "Keep the lesson",
+      })
+    : t({
+        description: "Leaves something a document says out of a course, on purpose.",
+        message: "Leave out",
+      });
+
   return (
     <ListRow className="flex-wrap">
       <ListRowLeading>
@@ -83,16 +93,7 @@ function OpenPoint({
           </Button>
         ) : (
           <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
-            {isGone
-              ? t({
-                  description:
-                    "The document stopped saying something, and the lesson about it is fine.",
-                  message: "Keep the lesson",
-                })
-              : t({
-                  description: "Leaves something a document says out of a course, on purpose.",
-                  message: "Leave out",
-                })}
+            {leave}
           </Button>
         )}
         <Button disabled={isBusy || pending} onClick={onAdd} variant="outline">
@@ -106,6 +107,7 @@ function OpenPoint({
       </span>
       {isLeaving && (
         <EditTextDialog
+          action={leave}
           label={t({
             description: "A field: why something a document says isn't in a course.",
             message: "Why?",

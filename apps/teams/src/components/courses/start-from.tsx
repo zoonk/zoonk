@@ -88,6 +88,7 @@ export function StartFrom({
       )}
       {opened === "link" && (
         <EditTextDialog
+          action={t("Add")}
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={close}
@@ -102,6 +103,7 @@ export function StartFrom({
       )}
       {opened === "blank" && (
         <EditTextDialog
+          action={t("Start")}
           label={t("Name")}
           maxLength={MAX_TITLE}
           onClose={close}

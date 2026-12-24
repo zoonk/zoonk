@@ -87,6 +87,7 @@ export function AddDocument({
       </DropdownMenu>
       {isLinking && (
         <EditTextDialog
+          action={t("Add")}
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={() => setIsLinking(false)}

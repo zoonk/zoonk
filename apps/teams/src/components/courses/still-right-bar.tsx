@@ -30,6 +30,7 @@ function TellFixer({
   return (
     <EditTextDialog
       {...useAskWords()}
+      action={t("Send")}
       description={t({
         description:
           "Where somebody writes what's wrong in a course they can't change. {name} is whoever runs the company.",
