@@ -49,11 +49,12 @@ function useDraft({
       return;
     }
 
-    const draft = { assignmentId, pasted: paste.hasPasted(), text };
+    const pastes = paste.countPastes();
+    const draft = { assignmentId, pasted: pastes > 0, text };
     const answer = await changeOwnWork("keepDraft", draft, options);
 
     if (answer?.status === "ready") {
-      paste.forgetPaste();
+      paste.forgetPastes(pastes);
       onSaved(text);
     }
   };
@@ -238,15 +239,14 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
 
   const handIn = () =>
     startSending(async () => {
+      const pastes = paste.countPastes();
+
       const { data: answer } = await safeAsync(() =>
-        changeOwnWork("handIn", {
-          assignmentId,
-          pasted: paste.hasPasted(),
-          text: asksText ? text : null,
-        }),
+        changeOwnWork("handIn", { assignmentId, pasted: pastes > 0, text: asksText ? text : null }),
       );
 
       if (answer?.status === "ready") {
+        paste.forgetPastes(pastes);
         setWorkId(answer.data.workId);
         setSaved(text);
         setState("handedIn");
