@@ -29,7 +29,6 @@ export type HeldPlan = {
 
 export const HELD_PLAN_FIELDS = {
   cancelAt: true,
-  contract: { select: { coveredIds: true } },
   endedAt: true,
   id: true,
   periodEnd: true,

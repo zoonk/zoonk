@@ -22,20 +22,32 @@ export async function readHeldPlans({
   organizationIds,
   product,
 }: {
-  db?: Pick<TransactionClient, "subscription">;
+  db?: Pick<TransactionClient, "organizationContract" | "subscription">;
   organizationIds: readonly string[];
   product: ContractProduct;
 }): Promise<HeldPlan[]> {
-  const rows = await db.subscription.findMany({
-    orderBy: { periodStart: "desc" },
-    select: HELD_PLAN_FIELDS,
-    where: {
-      plan: { in: [...CONTRACT_PLANS[product]] },
-      referenceId: { in: [...organizationIds] },
-    },
-  });
+  const where = {
+    plan: { in: [...CONTRACT_PLANS[product]] },
+    referenceId: { in: [...organizationIds] },
+  };
 
-  return rows.map((row) => toHeldPlan(row)).filter((plan) => plan !== null);
+  // Every page of a school waits for this, and a contract read with its plan is a trip after it.
+  const [rows, contracts] = await Promise.all([
+    db.subscription.findMany({ orderBy: { periodStart: "desc" }, select: HELD_PLAN_FIELDS, where }),
+    db.organizationContract.findMany({
+      select: { coveredIds: true, subscriptionId: true },
+      where: { subscription: where },
+    }),
+  ]);
+
+  return rows
+    .map((row) =>
+      toHeldPlan({
+        ...row,
+        contract: contracts.find(({ subscriptionId }) => subscriptionId === row.id) ?? null,
+      }),
+    )
+    .filter((plan) => plan !== null);
 }
 
 function reaches(plan: HeldPlan, { id, lenderId }: Holder): boolean {
@@ -70,7 +82,7 @@ export async function findPlans<Id extends string>({
   now,
   product,
 }: {
-  db?: Pick<TransactionClient, "subscription">;
+  db?: Pick<TransactionClient, "organizationContract" | "subscription">;
   holders: readonly (Holder & { id: Id })[];
   now: Date;
   product: ContractProduct;
