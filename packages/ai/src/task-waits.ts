@@ -128,6 +128,7 @@ export const TASK_WAITS = {
   "practitioner-audience": "learner",
   "question-generality": "learner",
   "quick-explanation": "learner",
+  "read-certificate-photo": "learner",
   "read-data-table": "soon",
   "read-document-points": "soon",
   /** Read when a company's jobs page changes, with nobody waiting. */

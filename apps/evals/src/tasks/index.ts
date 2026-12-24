@@ -116,6 +116,7 @@ import { practiceChatTask } from "./practice-chat/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readCertificatePhotoTask } from "./read-certificate-photo/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
@@ -181,6 +182,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeBrandCultureTask,
       writeOpeningPathTask,
       writeTeamPathTask,
+      readCertificatePhotoTask,
       readJobPostingTask,
       changingFactsTask,
       goalSpecificityTask,

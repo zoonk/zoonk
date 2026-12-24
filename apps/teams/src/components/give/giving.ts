@@ -11,6 +11,8 @@ export type NamedThing = { thing: Thing; title: string };
 
 /** The button, the row or the page the sheet was opened from decides one of the two. */
 export type GiveFrom = {
+  /** What a law says of the thing given: for everybody, how often, and by when somebody new has it. */
+  law?: { days: number | null; everyMonths: number | null; everyone: boolean };
   group?: { id: string; name: string };
   /** Makes what's given, such as a course of ours that isn't the company's yet, before the sheet opens on it. */
   take?: (onReady: (what: NamedThing) => void) => void;

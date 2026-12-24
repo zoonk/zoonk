@@ -25,6 +25,7 @@ export const HISTORY_KINDS = [
   "changeGroupPeople",
   "changeLastDay",
   "changeInWords",
+  "changeLawCourse",
   "changeNoticeLine",
   "changeRole",
   "changeTraining",

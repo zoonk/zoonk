@@ -66,6 +66,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
   changeLastDay: { can: RUN, input: ({ people }) => ({ day: null, personId: people.noah.id }) },
+  // One of a law only a person teaches, which has no course of ours to change.
+  changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
@@ -171,6 +173,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  readSheets: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
   recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },
   recordTaught: {
     can: THEIR_LEAD,
@@ -221,8 +228,14 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  seeProofFile: {
+    can: THEIR_LEAD,
+    elsewhere: ({ warehouseProofId }) => ({ id: warehouseProofId }),
+    input: ({ correctedProofId }) => ({ id: correctedProofId }),
+  },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
+  seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
   seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },

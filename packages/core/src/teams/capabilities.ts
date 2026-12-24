@@ -77,6 +77,7 @@ import {
   readInspectorFile,
   stopInspectorLink,
 } from "./proof/inspector";
+import { seeProofFile, seeSentFile } from "./proof/open-file";
 import {
   addPastTraining,
   readPastTraining,
@@ -84,12 +85,14 @@ import {
   undoPastTraining,
 } from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import { startReadingPhoto } from "./proof/read-certificate-photo";
 import {
   answerCertificate,
   listSentCertificates,
   seeMyCertificates,
   sendCertificate,
 } from "./proof/sent-certificates";
+import { changeLawCourse } from "./required/change-law-course";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
 import { seeLawChange, tellLawChange } from "./required/law-changes";
@@ -97,6 +100,7 @@ import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
 import { readRequired } from "./required/read-required";
+import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
@@ -137,6 +141,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeCompanySettings,
   changeGroupPeople,
   changeLastDay,
+  changeLawCourse,
   changeNoticeLine,
   changeRole,
   changeWhoLearnsAlone,
@@ -183,6 +188,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   readPastTraining,
   readPeopleList,
   readRequired,
+  readSheets,
   recordPlanChange,
   recordTaught,
   renameGroup,
@@ -200,8 +206,10 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seePerson,
   seePlace,
   seeProgress,
+  seeProofFile,
   seeProofFolder,
   seeResults,
+  seeSentFile,
   seeShownPractice,
   seeSituationPage,
   seeTeamPractice,
@@ -284,4 +292,5 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   markNoticeRead,
   seeNotice,
   seeLeaving,
+  startReadingPhoto,
 ];

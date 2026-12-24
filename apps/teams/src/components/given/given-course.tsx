@@ -1,5 +1,6 @@
 import { ByDay, useDayWords } from "@/components/given/day";
 import { getLessonPath, getNextPath, getPracticePath } from "@/lib/learn-paths";
+import { getFinishPath } from "@/lib/required-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { type WorkNeed } from "@zoonk/core/teams/work/work-facts";
 import {
@@ -175,21 +176,25 @@ function useAsked(): Record<(typeof ASKED)[number], { icon: LucideIcon; title: s
   };
 }
 
-function AskedRows({ waitsFor }: Pick<SeenCourse, "waitsFor">) {
+function AskedRows({
+  company,
+  givenId,
+  waitsFor,
+}: InCompany & Pick<SeenCourse, "givenId" | "waitsFor">) {
   const asked = useAsked();
 
   return ASKED.filter((need) => waitsFor.includes(need)).map((need) => {
     const { icon: Icon, title } = asked[need];
 
     return (
-      <ListRow key={need}>
+      <ListRowLink href={getFinishPath(company, givenId)} key={need}>
         <ListRowIcon>
           <Icon aria-hidden="true" />
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
         </ListRowContent>
-      </ListRow>
+      </ListRowLink>
     );
   });
 }
@@ -239,7 +244,7 @@ export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
             lesson={lesson}
           />
         ))}
-        <AskedRows waitsFor={waitsFor} />
+        <AskedRows company={company} givenId={givenId} waitsFor={waitsFor} />
       </ListGroup>
     </>
   );
