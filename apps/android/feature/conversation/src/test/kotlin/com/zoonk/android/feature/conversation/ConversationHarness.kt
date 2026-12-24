@@ -267,14 +267,14 @@ internal fun conversation(id: UUID): LanguageConversation =
 
 private val CALL_RESULT =
     """
-    {"brainPower":12,"spokenSeconds":2,"feedback":{"kind":"call","communication":"You ordered a coffee with milk.",
+    {"brainPower":12,"spokenSeconds":2,"feedback":{"kind":"call","communication":"Você pediu um café com leite.",
     "strength":"Un café, por favor.","corrections":[],"pronunciation":[]}}
     """.trimIndent()
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
     val json = conversationJson(conversation.id, conversation.locked, conversation.kind, CALL_RESULT)
     return ApiJson.decodeFromString<CompletedLanguageConversation>(
-        json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
+        json.dropLast(1) + ""","ceremony":null,"certificates":[],"stageWon":{"id":"stage-65","brainPower":180,"lessonsDone":6,"next":{"lessons":5,"number":66,"title":"No mercado"},"number":65,"by":"call","kind":"stageWon"},"missionMoment":null,"reached":{"energy":null,"level":null}}""",
     )
 }
 
