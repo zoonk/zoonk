@@ -64,6 +64,8 @@ One question judges every change here: can one school's child ever show up anywh
 
 - **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Contract page says what's left out, to whoever handles the money.
 - **After it ends:** 30 days as before, then 90 when nothing changes (`planEnded`), then closed. Safety, access, money and taking the records out are never stopped.
+- **A student gets in until it's closed.** Then a class's code, a card and the pictures open nothing, a session already open ends, and the screen says the school isn't using Zoonk, never why. `letsStudentsIn` and `hasLeft` ([grants.ts](access/grants.ts)) are the one check.
+- **Our team invites only who runs a place nobody is in** ([invite-leaders.ts](staff/invite-leaders.ts)): a school's principal, or a town's office, with the invitation a school makes for its own staff. Whoever is in invites the rest. A code is only for the address it went to: another address, or another person, ends it.
 - **Nobody asks if it was paid,** or how many students there are. Both are notes for our team.
 - **A new way to get a plan** (a card, a trial) calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
 - **Our team's side is `staff/`:** counts and names of schools, never a person of one. A new number is counted inside the school by the nightly sweep ([count-school-use.ts](staff/count-school-use.ts)).

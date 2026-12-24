@@ -19,10 +19,12 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
+import { InviteSheet } from "./invite-sheet";
 import { toDraft, toFacts, withProposal } from "./plan-draft";
 import { PlanButton, PlanSheet } from "./plan-sheet";
 import { RequestSection, SchoolContract } from "./school-contract";
 import { SchoolHistory } from "./school-history";
+import { SchoolLeaders } from "./school-leaders";
 import { SchoolMenu } from "./school-menu";
 import { SchoolPlaces } from "./school-places";
 import { SchoolUse } from "./school-use";
@@ -41,6 +43,7 @@ function getTabs({ school, schools }: SchoolCustomerDetail) {
     ...(school.kind === "network"
       ? [{ count: schools.length, label: "Schools", value: "schools" as const }]
       : []),
+    ...(school.kind === "solo" ? [] : [{ label: "Who runs it", value: "people" as const }]),
     { label: "Use", value: "use" as const },
     { label: "History", value: "history" as const },
   ];
@@ -104,6 +107,10 @@ function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
 function SchoolTab({ customer, tab }: { customer: SchoolCustomerDetail; tab: string | undefined }) {
   if (tab === "schools") {
     return <SchoolPlaces customer={customer} />;
+  }
+
+  if (tab === "people") {
+    return <SchoolLeaders customer={customer} />;
   }
 
   if (tab === "use") {
@@ -181,19 +188,23 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
       running={customer.plans}
       schoolId={id}
       startsOpen={give !== undefined}
+      // With its plan, all it lacks is somebody in it.
+      thenOpen={customer.leaders.length === 0 ? `/schools/${id}?tab=people` : null}
     >
       <SchoolHeader customer={customer} />
-      <AdminDetailBody>
-        <WaitingJoins customer={customer} />
-        <WaitingAgreements customer={customer} />
-        <AdminRecordTabs
-          current={tab}
-          label={customer.school.name}
-          path={`/schools/${id}`}
-          tabs={tabs}
-        />
-        <SchoolTab customer={customer} tab={tab} />
-      </AdminDetailBody>
+      <InviteSheet school={customer.school}>
+        <AdminDetailBody>
+          <WaitingJoins customer={customer} />
+          <WaitingAgreements customer={customer} />
+          <AdminRecordTabs
+            current={tab}
+            label={customer.school.name}
+            path={`/schools/${id}`}
+            tabs={tabs}
+          />
+          <SchoolTab customer={customer} tab={tab} />
+        </AdminDetailBody>
+      </InviteSheet>
     </PlanSheet>
   );
 }

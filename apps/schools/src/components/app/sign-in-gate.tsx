@@ -1,4 +1,6 @@
+import { HandUp } from "@/components/enter/hand-up";
 import { hasDeviceClasses } from "@/lib/device-classes";
+import { isStudentsSchoolGone } from "@zoonk/core/schools/access/reader";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type AppHref, getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
@@ -14,6 +16,10 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { LockIcon, LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
+/** Where nothing around it is a page yet, it takes a page's own room. */
+const PAGE_ROOM_CLASS =
+  "[&:not([data-slot=page]_*)]:px-(--page-gutter) [&:not([data-slot=page]_*)]:pt-20";
+
 /** In place of what only signed-in people see; it comes back to `next`. */
 export async function SignInGate({
   isStudents = false,
@@ -23,17 +29,25 @@ export async function SignInGate({
   isStudents?: boolean;
   next: AppHref;
 }) {
-  const [t, locale, isShared] = await Promise.all([
+  const [t, locale, isShared, isGone] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     hasDeviceClasses(),
+    isStudentsSchoolGone(),
   ]);
+
+  if (isGone) {
+    return (
+      <HandUp className={PAGE_ROOM_CLASS}>
+        {t("Your school isn’t using Zoonk right now. Ask your teacher.")}
+      </HandUp>
+    );
+  }
 
   const isStudentFirst = isStudents || isShared;
 
   return (
-    // Where nothing around it is a page yet, it takes a page's own room.
-    <Empty className="[&:not([data-slot=page]_*)]:px-(--page-gutter) [&:not([data-slot=page]_*)]:pt-20">
+    <Empty className={PAGE_ROOM_CLASS}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <LockIcon aria-hidden="true" />

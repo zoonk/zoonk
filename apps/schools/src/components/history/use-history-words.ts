@@ -55,6 +55,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     handInFor: t("Work handed in for a student"),
     inviteFamilies: t("Families invited"),
+    inviteSchoolLeaders: t("Invited by Zoonk"),
     inviteStaff: t("Staff invited"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),

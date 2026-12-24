@@ -6,6 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signInWithSchoolSession, signOutOfSchool } from "../_test-utils/sign-in";
+import { isStudentsSchoolGone } from "../access/reader";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { YEAR_ENDED } from "../access/school-day";
@@ -523,6 +524,72 @@ describe("what opened a class whose year is over", () => {
     vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
 
     await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
+  });
+});
+
+describe("what a school opened before it left", () => {
+  it("opens nothing, says so, and ends who was in", async () => {
+    const ava = ["Ava", "Moss"] as const;
+
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ava], subjects: ["math"] }],
+      staff: [{ name: ["Nadia", "Yoon"], role: "counselor" }],
+    });
+
+    const { schoolId } = school;
+    const enrollmentId = school.enrollmentId(ava);
+
+    const { code } = ready(
+      await changeSchool(openClassCode, { classId: school.classId("6A"), isNew: false }),
+    );
+
+    const { card } = ready(await changeSchool(openStudentCard, { enrollmentId, isLost: false }));
+
+    const { pictures } = ready(
+      await changeSchool(openStudentPictures, { enrollmentId, isNew: false }),
+    );
+
+    const token = await signInWithSchoolSession({ personId: school.personId(ava), schoolId });
+
+    async function enter(daysSincePlan: number) {
+      await prisma.subscription.updateMany({
+        data: { periodEnd: new Date(Date.now() - daysSincePlan * MS_PER_DAY) },
+        where: { referenceId: schoolId },
+      });
+
+      signOutOfSchool();
+      const found = await findSignInClass(code);
+      const number = await tap(code, AVA, pictures.join(" "));
+      const { session } = await signInWithCard({ isSharedDevice: true, link: card.link });
+
+      vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
+      const [mine, isGone] = [await getMySchools(), await isStudentsSchoolGone()];
+
+      return {
+        card: session.status,
+        code: typeof found === "string" ? found : found?.name,
+        isGone,
+        isIn: mine !== null,
+        number: number.status,
+      };
+    }
+
+    // Its records can still be read, so its students still get in.
+    await expect(enter(119)).resolves.toStrictEqual({
+      card: "ready",
+      code: "6A",
+      isGone: false,
+      isIn: true,
+      number: "ready",
+    });
+
+    await expect(enter(121)).resolves.toStrictEqual({
+      card: "schoolLeft",
+      code: "schoolLeft",
+      isGone: true,
+      isIn: false,
+      number: "schoolLeft",
+    });
   });
 });
 

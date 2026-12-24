@@ -71,8 +71,8 @@ export function liveRole(now: Date) {
   return { OR: [{ endsAt: null }, { endsAt: { gt: now } }], startsAt: { lte: now } };
 }
 
-/** Somebody who signs in must still be able to change roles, or nobody ever could again. */
-export async function mustKeepSomeone({
+/** Whether somebody who signs in can change roles here. */
+export async function canSomeoneGiveRoles({
   db,
   now,
   school,
@@ -80,16 +80,21 @@ export async function mustKeepSomeone({
   db: SchoolsDb;
   now: Date;
   school: RoleSchool;
-}): Promise<void> {
+}): Promise<boolean> {
   const held = await db.schoolRole.findMany({
     distinct: ["role"],
     select: { role: true },
     where: { ...liveRole(now), person: { logins: { some: {} } }, reach: "school" },
   });
 
-  const isKept = held.some(({ role }) => getSchoolRole({ role, school }).access.roles === "change");
+  return held.some(({ role }) => getSchoolRole({ role, school }).access.roles === "change");
+}
 
-  if (!isKept) {
+/** Somebody who signs in must still be able to change roles, or nobody ever could again. */
+export async function mustKeepSomeone(
+  school: Parameters<typeof canSomeoneGiveRoles>[0],
+): Promise<void> {
+  if (!(await canSomeoneGiveRoles(school))) {
     refuse("lastOne");
   }
 }
