@@ -7,7 +7,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { CommandItem } from "@zoonk/ui/components/command";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { BookOpenIcon, ChevronRightIcon, PresentationIcon } from "lucide-react";
+import { BookOpenIcon, CalendarPlusIcon, ChevronRightIcon, PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "../library/item-code";
 import { useRoleName } from "../people/role-name";
@@ -73,6 +73,27 @@ function TaskText({
   );
 }
 
+function PlanText({
+  row: { className, day, title },
+}: {
+  row: Extract<SearchRow, { kind: "plan" }>;
+}) {
+  const t = useExtracted();
+  const formatDate = useFormatIsoDate();
+
+  const label = t({
+    description: "Opens a lesson plan about to be saved for one class, such as “7B”.",
+    message: "Plan for {className}",
+    values: { className },
+  });
+
+  return (
+    <RowText detail={[label, day && formatDate(day, "row")].filter(Boolean).join(", ")}>
+      <ItemLine text={title} />
+    </RowText>
+  );
+}
+
 function RowContent({ row }: { row: SearchRow }) {
   if (row.kind === "class") {
     return (
@@ -99,6 +120,15 @@ function RowContent({ row }: { row: SearchRow }) {
 
   if (row.kind === "person") {
     return <PersonText person={row.person} />;
+  }
+
+  if (row.kind === "plan") {
+    return (
+      <>
+        <CalendarPlusIcon aria-hidden="true" />
+        <PlanText row={row} />
+      </>
+    );
   }
 
   if (row.kind === "pick") {

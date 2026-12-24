@@ -1,4 +1,4 @@
-import { getClassPath, getItemPath, getStudentPath } from "@/lib/school-paths";
+import { getClassPath, getItemPath, getNewPlanPath, getStudentPath } from "@/lib/school-paths";
 import { filterClasses, findNamedClasses } from "@zoonk/core/schools/ask/find-classes";
 import { findDay } from "@zoonk/core/schools/ask/find-day";
 import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";
@@ -8,6 +8,7 @@ import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
 import { type Typed, readTyped } from "@zoonk/core/schools/ask/read-typed";
 import { matchWord, toWords } from "@zoonk/core/schools/ask/words";
 import { type LucideIcon } from "lucide-react";
+import { type PlanSaid } from "./read-plan-said";
 import { type ClassTask, type Filled } from "./use-class-tasks";
 import { type PageTask } from "./use-page-tasks";
 
@@ -22,6 +23,14 @@ export type SearchRow =
   | { href: string; id: string; kind: "class"; name: string }
   | { id: string; item: FoundTopics["items"][number]; href: string; kind: "item" }
   | { href: string; id: string; kind: "person"; person: FoundPerson }
+  | {
+      className: string;
+      day: string | undefined;
+      href: string;
+      id: string;
+      kind: "plan";
+      title: string;
+    }
   /** One of a student's own subjects, or a piece of its work. */
   | { href: string; id: string; kind: "subject"; name: string; subjectKey: string }
   | {
@@ -225,6 +234,30 @@ export function listTaskClasses({
     : [];
 }
 
+/** What a sentence plans, as a draft its page shows first. Saving it stays the teacher's. */
+function listPlanRows({
+  items,
+  plan: { classIds, day },
+}: {
+  items: FoundTopics["items"];
+  plan: PlanSaid;
+}): SearchRow[] {
+  return items
+    .flatMap(({ classes, id: itemId, title }) =>
+      classes
+        .filter(({ classId }) => classIds.length === 0 || classIds.includes(classId))
+        .map(({ className, gradeKey, subjectId }): SearchRow => ({
+          className,
+          day,
+          href: getNewPlanPath({ day, gradeKey, itemId, subjectId }),
+          id: `plan:${itemId}:${subjectId}:${gradeKey}`,
+          kind: "plan",
+          title,
+        })),
+    )
+    .slice(0, MOST_FILLED);
+}
+
 /**
  * Everything these words may mean, in groups, the one that explains most of them first: a name is a
  * person's, "print report cards for 6A" is a page's with 6A in it.
@@ -232,11 +265,14 @@ export function listTaskClasses({
 export function buildGroups({
   items,
   people,
+  plan,
   text,
   ...known
 }: Known & {
   items: FoundTopics["items"];
   people: readonly FoundPerson[];
+  /** What `items` were looked up for, when the sentence plans a class. */
+  plan: PlanSaid | null;
   text: string;
 }): SearchGroup[] {
   const typed = readTyped(text);
@@ -275,19 +311,22 @@ export function buildGroups({
     },
   ];
 
-  // The library answers after the rest, so its rows go under what may be pressed already.
-  const topics: SearchGroup = {
-    id: "items",
-    rows: items.map((item) => ({
-      href: getItemPath({ itemId: item.id }),
-      id: item.id,
-      item,
-      kind: "item",
-    })),
-  };
+  const others = groups.toSorted((a, b) => b.said - a.said).map(({ id, rows }) => ({ id, rows }));
+  const planRows = plan ? listPlanRows({ items, plan }) : [];
 
-  return [
-    ...groups.toSorted((a, b) => b.said - a.said).map(({ id, rows }) => ({ id, rows })),
-    topics,
-  ].filter(({ rows }) => rows.length > 0);
+  const itemRows = items.map((item): SearchRow => ({
+    href: getItemPath({ itemId: item.id }),
+    id: item.id,
+    item,
+    kind: "item",
+  }));
+
+  // Its draft is what the sentence is for. Any other topic goes under what may be pressed already, since the
+  // library answers after the rest.
+  const found: SearchGroup[] =
+    planRows.length > 0
+      ? [{ id: "items", rows: planRows }, ...others]
+      : [...others, { id: "items", rows: itemRows }];
+
+  return found.filter(({ rows }) => rows.length > 0);
 }

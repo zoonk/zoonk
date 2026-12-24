@@ -1,0 +1,71 @@
+import { sql } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { toDate } from "../day/day-date";
+
+/** What attendance can be split by, as the database says each one's key. */
+const KEYS = {
+  class: sql`class_id::text`,
+  day: sql`day::text`,
+  grade: sql`grade_key`,
+  month: sql`to_char(day, 'YYYY-MM')`,
+  whole: sql`'whole'`,
+} as const;
+
+const partSchema = z.object({
+  /** Times a student was away for a whole day. */
+  away: z.int(),
+  key: z.string(),
+  /** Days each student was expected, added up. */
+  of: z.int(),
+  students: z.int(),
+});
+
+export type AttendancePart = z.output<typeof partSchema>;
+
+/**
+ * How many came, by class, grade, day or month. A student counts once a day, however many lessons they had,
+ * and is away only when every one of them says so: the same count as on Today.
+ */
+export const countAttendanceBy = defineSchoolRead({
+  area: "attendance",
+  input: z.strictObject({
+    by: z.enum(["class", "day", "grade", "month", "whole"]),
+    /** One class, for whoever has no more. */
+    classId: uuidSchema().nullable(),
+    /** Only these, or every class when there are none. */
+    classIds: z.array(uuidSchema()),
+    from: z.iso.date(),
+    gradeKeys: z.array(z.string()),
+    schoolId: uuidSchema(),
+    to: z.iso.date(),
+  }),
+  name: "countAttendanceBy",
+  notOnPhone: "step",
+  output: z.object({ parts: z.array(partSchema) }),
+  run: async ({ db }, { by, classId, classIds, from, gradeKeys, to }) => {
+    const inClasses = classId ? [classId] : classIds;
+
+    const parts = await db.$queryRaw<AttendancePart[]>`
+      WITH came AS (
+        SELECT roll.day, roll.class_id, enrollment.grade_key, enrollment.person_id,
+          bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
+        FROM attendance_rolls roll
+          CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
+          JOIN enrollments enrollment ON enrollment.id = due.id
+          LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
+        WHERE roll.day BETWEEN ${toDate(from)}::date AND ${toDate(to)}::date
+          AND (${inClasses.length === 0} OR roll.class_id = ANY (${inClasses}::uuid[]))
+          AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${gradeKeys}::text[]))
+          AND mark.meaning IS DISTINCT FROM 'notExpected'
+        GROUP BY 1, 2, 3, 4
+      )
+      SELECT ${KEYS[by]} AS key, count(*)::int AS "of", (count(*) FILTER (WHERE is_away))::int AS away,
+        count(DISTINCT person_id)::int AS students
+      FROM came GROUP BY 1 ORDER BY 1`;
+
+    return { parts };
+  },
+  target: ({ classId, schoolId }) => (classId ? { class: classId } : { school: schoolId }),
+});
