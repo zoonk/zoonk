@@ -173,7 +173,18 @@ const sourceSchema = z
     excerpt: aimForCharacters(z.string().min(1), EXCERPT_TARGET),
     id: idSchema,
     passages: z
-      .array(z.object({ id: idSchema, isTarget: z.boolean(), text: optionTextSchema }).strict())
+      .array(
+        z.strictObject({
+          id: idSchema,
+          isTarget: z.boolean(),
+          miss: optionTextSchema
+            .optional()
+            .describe(
+              "Only on a passage that isn't the target: one short sentence on what it shows instead, for a learner who picks it.",
+            ),
+          text: optionTextSchema,
+        }),
+      )
       .min(1)
       .describe(aimForItems(PASSAGES_TARGET)),
   })

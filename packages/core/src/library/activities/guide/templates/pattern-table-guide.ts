@@ -8,6 +8,9 @@ type Line = Fields["rows"][number];
 
 const LINES_SHOWN = 4;
 
+/** With fewer gaps than this, filling the first one leaves too little to do. */
+const MIN_FOR_EXAMPLE = 3;
+
 function gloss(word: string, meaning: string | undefined): string {
   return meaning ? `${word} (${meaning})` : word;
 }
@@ -49,14 +52,25 @@ function pattern(
 export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => {
   const { fields, prompt } = content;
   const blanks = fields.rows.filter((line) => line.blank);
+  const examples = blanks.length >= MIN_FOR_EXAMPLE ? 1 : 0;
+  const endingOf = (line: Line) => patternEnding(fields.choices, line.answer) ?? "";
 
   return {
-    opening: pattern(fields, new Set()),
+    opening: pattern(fields, new Set(blanks.slice(0, examples)), blanks[examples - 1]),
     turns: [
-      ...blanks.map((line, index): GuideTurn => {
-        const ending = patternEnding(fields.choices, line.answer) ?? "";
+      ...blanks.slice(examples).map((line): GuideTurn => {
+        const ending = endingOf(line);
         const stem = line.answer.slice(0, line.answer.length - ending.length);
-        const filled = new Set(blanks.slice(0, index));
+        const filled = new Set(blanks.slice(0, blanks.indexOf(line)));
+
+        /** The line on the screen that takes this ending, for whoever gave it to another. */
+        const ownerOf = (choice: string) => {
+          const owner = fields.rows.find(
+            (row) => (!row.blank || filled.has(row)) && endingOf(row) === choice,
+          );
+
+          return owner ? `${owner.label} → ${owner.answer}` : null;
+        };
 
         return {
           ask: prompt,
@@ -65,6 +79,7 @@ export const patternTableGuide: GuideBuilder<"patternTable"> = ({ content }) => 
             fields.choices.map((choice) => ({
               id: choice,
               isCorrect: choice === ending,
+              line: choice === ending ? null : ownerOf(choice),
               scene: choice === ending ? pattern(fields, new Set([...filled, line]), line) : null,
               text: `${stem}${choice}`,
             })),

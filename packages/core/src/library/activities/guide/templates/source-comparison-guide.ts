@@ -36,10 +36,10 @@ export const sourceComparisonGuide: GuideBuilder<"sourceComparison"> = ({ conten
                 ask: markPrompt,
                 id: `source:${source.id}`,
                 move: tap(
-                  source.passages.map(({ id, isTarget, text }) => ({
+                  source.passages.map(({ id, isTarget, miss, text }) => ({
                     id,
                     isCorrect: isTarget,
-                    line: isTarget ? null : words.notHere,
+                    line: isTarget ? null : (miss ?? words.notHere),
                     text,
                   })),
                   words.notHere,

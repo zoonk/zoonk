@@ -16,6 +16,11 @@ const EXCERPT_TARGET = 350;
 
 const passage = z.strictObject({
   id: idSchema,
+  miss: optionTextSchema
+    .optional()
+    .describe(
+      "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them.",
+    ),
   occurrence: z
     .int()
     .positive()
