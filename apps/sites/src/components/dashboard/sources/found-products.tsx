@@ -2,6 +2,7 @@
 
 import { takeFindingsAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { CheckList } from "@zoonk/learn/onboarding/choice-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -74,7 +75,7 @@ export function FoundProducts({
               message: "No, thanks",
             })}
           </Button>
-          <Button
+          <EnterButton
             busy={publishing}
             disabled={picked.length === 0}
             onClick={() => take(picked)}
@@ -83,7 +84,7 @@ export function FoundProducts({
             {isOne
               ? t("Add to your page")
               : t("Add {count, number} to your page", { count: picked.length })}
-          </Button>
+          </EnterButton>
         </BottomBarActions>
       </BottomBar>
     </>
