@@ -1777,10 +1777,6 @@ msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "{arg1} ile {arg2} arasını gösteren bir zaman çizelgesi. {arg3}."
 
-msgctxt "TZV7DL"
-msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "Bu bağlantı artık açılmıyor. Okula sorun."
-
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -2232,6 +2228,10 @@ msgstr "Tur {arg1} / {arg2}"
 msgctxt "_x2Xcl"
 msgid "{arg1} to −{arg2}"
 msgstr "{arg1} ile −{arg2} arası"
+
+msgctxt "_yJcrq"
+msgid "That didn’t play. Try again."
+msgstr "Oynatılamadı. Tekrar deneyin."
 
 #. Uses email OTP when Apple deletion reauthorization is unavailable
 msgctxt "a-ndEm"

@@ -9,4 +9,6 @@
     <cache-path name="mock-exports" path="mock-exports/" />
     <!-- A document handed in or sent at a school, opened in the phone's own app for it. -->
     <cache-path name="work-files" path="work-files/" />
+    <!-- A child's report card, to share from the schools' app. -->
+    <cache-path name="papers" path="papers/" />
 </paths>

@@ -653,52 +653,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "classIds": {
-                    "minItems": 1,
-                    "maxItems": 60,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    }
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ClassPapers"
                   },
-                  "sides": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "enum": [
-                          1
-                        ]
-                      },
-                      {
-                        "type": "number",
-                        "enum": [
-                          2
-                        ]
-                      }
-                    ]
-                  },
-                  "termKey": {
-                    "nullable": true,
-                    "type": "string"
+                  {
+                    "$ref": "#/components/schemas/ChildPaper"
                   }
-                },
-                "required": [
-                  "classIds",
-                  "sides",
-                  "termKey"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Report cards, class after class",
+            "description": "Report cards, class after class, or one child's with what the school shared",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -26397,6 +26366,20 @@
         ],
         "additionalProperties": false
       },
+      "ChildPaper": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
       "ChoiceAnswer": {
         "anyOf": [
           {
@@ -26906,6 +26889,47 @@
         },
         "required": [
           "share"
+        ],
+        "additionalProperties": false
+      },
+      "ClassPapers": {
+        "type": "object",
+        "properties": {
+          "classIds": {
+            "minItems": 1,
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "sides": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              }
+            ]
+          },
+          "termKey": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "classIds",
+          "sides",
+          "termKey"
         ],
         "additionalProperties": false
       },
@@ -40397,6 +40421,9 @@
               }
             ]
           },
+          "schoolId": {
+            "type": "string"
+          },
           "terms": {
             "type": "array",
             "items": {
@@ -40478,6 +40505,7 @@
           "isYearForTeacher",
           "paper",
           "scale",
+          "schoolId",
           "terms",
           "tests",
           "atHome",
@@ -69629,6 +69657,9 @@
               }
             ]
           },
+          "schoolId": {
+            "type": "string"
+          },
           "terms": {
             "type": "array",
             "items": {
@@ -69646,6 +69677,7 @@
           "isYearForTeacher",
           "paper",
           "scale",
+          "schoolId",
           "terms",
           "tests"
         ],

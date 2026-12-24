@@ -2200,17 +2200,20 @@ msgctxt "wNm9JT"
 msgid "Let your AI tools see team-only courses and sources?"
 msgstr "AIツールにチーム限定のコースや資料を閲覧させますか？"
 
-#. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
-msgctxt "36I5wj"
-msgid "Change {name}"
-msgstr "{name}さんを変更"
+msgctxt "sPEM_n"
+msgid "Leave team"
+msgstr "チームから抜ける"
 
-#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
-msgctxt "JLO-zI"
-msgid "Make {role}"
-msgstr "{role}に変更"
+msgctxt "3yUC77"
+msgid "You lose access to this dashboard right away."
+msgstr "すぐにこのダッシュボードにアクセスできなくなります。"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "2zI7ER"
+msgid "Leave the team?"
+msgstr "チームから抜けますか？"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "Ly4uhK"
@@ -2227,6 +2230,18 @@ msgstr "この人は、すぐにダッシュボードにアクセスできなく
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
 msgstr "チームから{name}さんを削除しますか？"
+
+#. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "36I5wj"
+msgid "Change {name}"
+msgstr "{name}さんを変更"
+
+#. [appoint] Gives a person on the team another role, such as admin.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "JLO-zI"
+msgid "Make {role}"
+msgstr "{role}に変更"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"

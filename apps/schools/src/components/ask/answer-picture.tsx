@@ -21,7 +21,7 @@ export function AnswerPicture({
   const top = isWholeScale ? 1 : most || 1;
 
   return (
-    <ul className="-mx-bleed px-bleed flex gap-2 overflow-x-auto pb-1 sm:gap-4">
+    <ul className="scroll-fade-x -mx-bleed px-bleed flex gap-2 overflow-x-auto pb-1 sm:gap-4">
       {parts.map((part) => (
         <li className="flex max-w-24 min-w-12 flex-1 flex-col gap-2" key={part.key}>
           <span className="flex h-44 flex-col justify-end gap-2 sm:h-56">

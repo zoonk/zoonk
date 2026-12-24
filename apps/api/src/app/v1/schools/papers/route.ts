@@ -2,11 +2,17 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { papersRequestSchema } from "@/lib/schools/file-requests";
-import { PAPERS_MISSING_HEADER, printPapers } from "@zoonk/core/schools/marks/papers-to-print";
+import {
+  PAPERS_MISSING_HEADER,
+  printPapers,
+  printSharedPaper,
+} from "@zoonk/core/schools/marks/papers-to-print";
 import { type NextRequest } from "next/server";
 
 async function createPapers(request: NextRequest) {
-  const printed = await printPapers(await readBody(request, papersRequestSchema));
+  const asked = await readBody(request, papersRequestSchema);
+
+  const printed = await ("personId" in asked ? printSharedPaper(asked) : printPapers(asked));
 
   return printed
     ? new Response(printed.body, {

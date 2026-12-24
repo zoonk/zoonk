@@ -4,7 +4,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { ExternalLinkIcon } from "lucide-react";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { useExtracted } from "next-intl";
 
 export function OutsideToolRow({
@@ -24,10 +24,7 @@ export function OutsideToolRow({
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
       </ListRowContent>
-      <ExternalLinkIcon
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0 self-center"
-      />
+      <RowOutside />
       <span className="sr-only">{t("Opens in a new tab")}</span>
     </a>
   );

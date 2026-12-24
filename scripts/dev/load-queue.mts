@@ -110,6 +110,19 @@ function median(sorted: number[]): number {
     : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
+const RECENT_TURNS = 9;
+const ENOUGH_TURNS = 3;
+
+/** How long this command's latest turns usually ran, or undefined before it has run a few times. */
+export function usualSeconds(records: QueueRecord[], command: string): number | undefined {
+  const ran = records
+    .filter((record) => record.command === command)
+    .flatMap(({ ranSec }) => (ranSec === undefined ? [] : [ranSec]))
+    .slice(-RECENT_TURNS);
+
+  return ran.length < ENOUGH_TURNS ? undefined : median(ran.toSorted((a, b) => a - b));
+}
+
 function percentile(sorted: number[], fraction: number): number {
   if (sorted.length === 0) {
     return 0;

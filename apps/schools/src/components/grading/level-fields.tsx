@@ -113,6 +113,7 @@ export function LevelFields({
             <Button
               aria-label={t("Remove {name}", { name: label })}
               disabled={draft.levels.length <= FEWEST_LEVELS}
+              edge="end"
               onClick={() =>
                 onChange({ ...draft, levels: draft.levels.filter((level) => level.id !== id) })
               }

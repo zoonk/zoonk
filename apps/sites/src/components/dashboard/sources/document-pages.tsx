@@ -5,9 +5,8 @@ import {
   ListRow,
   ListRowContent,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ArrowUpRightIcon } from "lucide-react";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 
 /** What was read, each page opening where it was read. */
 export function DocumentPages({ rows }: { rows: DocumentPageRow[] }) {
@@ -25,9 +24,7 @@ export function DocumentPages({ rows }: { rows: DocumentPageRow[] }) {
             <ListRowContent>
               <ListRowTitle className="wrap-anywhere">{title}</ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing>
-              <ArrowUpRightIcon aria-hidden="true" className="size-4" />
-            </ListRowTrailing>
+            <RowOutside />
           </a>
         ) : (
           <ListRow key={id}>

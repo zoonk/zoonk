@@ -24,6 +24,7 @@ import com.zoonk.android.data.reachesLocalApi
 import com.zoonk.android.feature.activities.code.CodeRunUpdate
 import com.zoonk.android.feature.activities.code.CodeRuns
 import com.zoonk.android.feature.activities.code.CodeSandbox
+import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -33,17 +34,23 @@ import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
+import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.GivenLessonStore
 import com.zoonk.schools.data.KeptDay
 import com.zoonk.schools.data.KeptOwnDay
 import com.zoonk.schools.data.KeptThings
+import com.zoonk.schools.data.LinkedMessage
 import com.zoonk.schools.data.LiveAttendanceApi
+import com.zoonk.schools.data.LiveFamilyApi
+import com.zoonk.schools.data.LiveFamilyMessagesApi
 import com.zoonk.schools.data.LiveGivenLessonApi
 import com.zoonk.schools.data.LiveOwnTestApi
 import com.zoonk.schools.data.LiveOwnWorkApi
 import com.zoonk.schools.data.LivePracticeApi
 import com.zoonk.schools.data.LiveReadingApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
+import com.zoonk.schools.data.LiveTalksApi
 import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
@@ -59,11 +66,13 @@ import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
 import com.zoonk.schools.data.ServerClock
 import com.zoonk.schools.data.StudentStore
+import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.TestAnswerKind
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.files.OpenedFiles
+import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -90,16 +99,14 @@ class SchoolsContainer(
     val snackbars = AppSnackbars()
     val secondStep = SecondStep()
     private val apiRoot = "$apiBaseUrl/v1/".toHttpUrl()
-    private val api =
-        SchoolsClients(
-            apiRoot,
-            apiHttpClient {
-                reachesLocalApi()
-                addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
-            },
-            secondStep,
-        )
-    val images = PrivateImages(api.baseUrl, imageLoader(context, api.http), listOf("files", "schools/work-files", "schools/message-files"))
+    private val http =
+        apiHttpClient {
+            reachesLocalApi()
+            addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
+        }
+    private val api = SchoolsClients(apiRoot, http, secondStep)
+    val papers = PaperFiles(context)
+    val images = PrivateImages(api.baseUrl, imageLoader(context, http), listOf("files", "schools/work-files", "schools/message-files"))
 
     val sessions: SchoolSessions =
         SchoolSessions(
@@ -112,6 +119,7 @@ class SchoolsContainer(
             },
             onLeft = {
                 images.forget(it)
+                papers.forget()
                 voices.forget(it)
                 openedFiles.forget(it)
             },
@@ -126,6 +134,15 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val talks = TalksStore(LiveTalksApi(api), cache)
+    val family = FamilyStore(LiveFamilyApi(api), cache)
+    val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
+
+    /** With a client of its own, so the link goes with the message. */
+    fun openLink(link: String): LinkedMessage = LinkedMessage(link, LiveFamilyMessagesApi(SchoolsClients(apiRoot, http, secondStep)), scope)
+
+    /** One sound at a time, for the whole app. */
+    val sound: AudioOutput = ExoAudioOutput(context)
 
     /** What somebody wrote and the school doesn't have yet, sealed and theirs alone. */
     private val draftFiles = File(context.noBackupFilesDir, "drafts")
@@ -150,7 +167,7 @@ class SchoolsContainer(
         SpeechPlayer(
             clips = { _, _, _, _ -> throw ApiException(ApiError.Unavailable) },
             files = voices,
-            output = ExoAudioOutput(context),
+            output = sound,
             sessions = sessions,
             scope = scope,
         )
@@ -175,6 +192,7 @@ class SchoolsContainer(
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
 
     init {
+        scope.launch(Dispatchers.IO) { papers.forget() }
         scope.launch { waiting.load() }
         scope.launch { keptOwnDay.follow() }
         lessons.places.reconnect(drafts, networkAvailable(context))

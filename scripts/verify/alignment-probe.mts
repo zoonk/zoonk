@@ -779,8 +779,10 @@ export function readAlignment({
     const frame = column.getBoundingClientRect();
     const style = getComputedStyle(column);
     const { pixels } = globalThis.zoonkPage;
-    const left = frame.left + pixels(style.paddingLeft);
-    const right = frame.right - pixels(style.paddingRight);
+    // A sheet of paper drawn smaller (`zoom`) has a smaller margin than its style says.
+    const zoom = column.currentCSSZoom;
+    const left = frame.left + pixels(style.paddingLeft) * zoom;
+    const right = frame.right - pixels(style.paddingRight) * zoom;
     const measure = measureOf(element.parentElement ?? column);
 
     const grid = element.parentElement;
@@ -2041,6 +2043,8 @@ export function readAlignment({
     }
 
     return (
+      // The side menu's search box drops its key where longer words leave no room for it.
+      child.matches("[data-slot=shortcut-kbd]") ||
       (child.matches("span[aria-hidden=true]") && clip.matches("[data-slot=verdict-save]")) ||
       (style.height === "0px" && box.height === 0 && /^\s*·\s+\S/u.test(child.textContent ?? ""))
     );

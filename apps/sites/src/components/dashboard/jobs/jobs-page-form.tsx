@@ -2,7 +2,7 @@
 
 import { saveJobsPageAction } from "@/lib/dashboard/job-actions";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
-import { Button } from "@zoonk/ui/components/button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Field, FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
@@ -83,14 +83,20 @@ export function JobsPageForm({
             spellCheck={false}
             value={url}
           />
-          <Button busy={saving} className="h-control" disabled={!canSave} type="submit">
+          <EnterButton
+            busy={saving}
+            className="h-control"
+            disabled={!canSave}
+            size="lg"
+            type="submit"
+          >
             {isSame && problem
               ? t({ description: "Reads a website's pages again now.", message: "Read again" })
               : t({
                   description: "Saves the address of a company's own jobs page.",
                   message: "Save",
                 })}
-          </Button>
+          </EnterButton>
         </div>
         {problem && <FieldError>{problem}</FieldError>}
       </Field>

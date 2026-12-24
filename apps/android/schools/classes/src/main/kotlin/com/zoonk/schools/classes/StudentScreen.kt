@@ -66,6 +66,7 @@ import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR

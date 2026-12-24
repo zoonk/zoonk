@@ -73,6 +73,7 @@ export function NoteSettings({ schoolId, settings }: { schoolId: string; setting
         <Button
           aria-label={t("Remove {name}", { name })}
           disabled={kinds.length === 1}
+          edge="end"
           icon={<XIcon aria-hidden="true" />}
           onClick={() => setKinds((earlier) => earlier.filter(({ key }) => key !== kind.key))}
           size="icon-bar"

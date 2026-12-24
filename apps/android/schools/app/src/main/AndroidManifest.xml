@@ -4,10 +4,15 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- A student's card, and the photo of a page to hand in; asked on the screen that needs it. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- An answer said aloud; asked on the first tap. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- A Chromebook or a tablet with no camera signs a student in with their class's code. -->
     <uses-feature
         android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
 
     <!-- Who's signed in never leaves the phone: nothing is backed up or moved to another one. -->

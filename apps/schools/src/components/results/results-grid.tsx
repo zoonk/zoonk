@@ -62,7 +62,7 @@ export function ResultsGrid({
   const row = "sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4";
 
   return (
-    <div className="-mx-bleed px-bleed flex flex-col gap-4 overflow-x-auto pb-1 sm:gap-2">
+    <div className="scroll-fade-x -mx-bleed px-bleed flex flex-col gap-4 overflow-x-auto pb-1 sm:gap-2">
       <div aria-hidden="true" className={row}>
         <span />
         <span className="text-muted-foreground grid gap-1.5 text-sm sm:gap-2" style={columns}>

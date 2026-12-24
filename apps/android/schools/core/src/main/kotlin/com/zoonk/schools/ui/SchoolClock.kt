@@ -44,6 +44,24 @@ fun showSchoolTime(
     return formatTimeOfDay(time, currentLocale(), DateFormat.is24HourFormat(LocalContext.current))
 }
 
+/** A day on the school's own calendar. */
+@Composable
+fun showSchoolDay(
+    at: Instant,
+    timeZone: String,
+    style: DateStyle = DateStyle.Day,
+): String {
+    val zone = ZoneId.of(timeZone)
+    return formatDate(at.atZone(zone).toLocalDate(), currentLocale(), style, LocalDate.now(zone))
+}
+
+/** A day and a time on the school's own clock: "Dec 3, 2:15 PM". */
+@Composable
+fun showSchoolMoment(
+    at: Instant,
+    timeZone: String,
+): String = "${showSchoolDay(at, timeZone)}, ${showSchoolTime(at, timeZone)}"
+
 /** The moment, so the class on now changes by itself while the page is open. */
 @Composable
 fun rememberNow(): State<Instant> {

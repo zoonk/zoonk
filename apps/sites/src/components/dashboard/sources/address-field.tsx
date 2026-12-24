@@ -1,5 +1,6 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
@@ -58,14 +59,15 @@ export function AddressField({
           spellCheck={false}
           value={url}
         />
-        <Button
-          busy={busy}
-          disabled={!typed}
-          type="submit"
-          variant={isMain ? "default" : "outline"}
-        >
-          {action}
-        </Button>
+        {isMain ? (
+          <EnterButton busy={busy} className="h-control" disabled={!typed} size="lg" type="submit">
+            {action}
+          </EnterButton>
+        ) : (
+          <Button busy={busy} disabled={!typed} type="submit" variant="outline">
+            {action}
+          </Button>
+        )}
       </div>
       {note && <p className="text-muted-foreground text-sm">{note}</p>}
     </form>

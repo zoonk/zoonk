@@ -72,7 +72,7 @@ export function YourCalls({ history, more, resultHref }: HistoryProps) {
   };
 
   return (
-    <PageSection id="calls">
+    <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>{t("Your calls")}</PageSectionTitle>
       </PageSectionHeader>

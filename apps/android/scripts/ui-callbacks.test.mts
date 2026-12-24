@@ -90,15 +90,21 @@ const REASONS: Record<string, string> = {
   "feature/today UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
   "schools/core ClassesStore.read(operation)": "Private: the store's own read and write.",
+  "schools/core OwnTestStore.note(change)":
+    "Private: the store's own change to what the phone keeps of a test.",
   "schools/core OwnWorkStore.kept(change)": "Private: the store's own change to its cached work.",
   "schools/core PracticeStore.kept(change)":
     "Private: the store's own change to its cached practice.",
+  "schools/core FamilyStore.change(write)": "Private: the store's own write.",
   "schools/enter EnterViewModel.ask(onRefused, request)":
     "Private: the view model's own request, and where a refusal takes its own step.",
   "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
   "schools/enter EnterViewModel.send(try_)": "Private: the view model's own request.",
   "schools/enter SecondStepViewModel.ask(request)": "Private: the view model's own request.",
   "schools/student HandInViewModel.change(write)": "Private: the view model's own write.",
+  "schools/family AnswerViewModel.ask(request)": "Private: the view model's own request.",
+  "schools/family AnswerViewModel.send(onSaved)":
+    "Private: the view model's own change to the words and the voice it holds.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
