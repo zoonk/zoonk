@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// Over a school's messages, for whoever writes to families at the school the menu shows: a new one,
 /// which starts with the class it's about, and the times a teacher can meet.
