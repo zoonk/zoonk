@@ -23,7 +23,7 @@ A company is getting a learning page that shows what it offers and teaches its c
 
 - `name`: its own name, exactly as the pages write it, never a slogan, a file or a version.
 - `quote`: a passage copied word for word from the pages, at most 25 words, that shows the company offers this. It's checked in code, and a product whose quote or name isn't found on the pages is dropped.
-- `lines`: one short sentence on what it is, plain enough for someone who has never heard of it, written in each of these languages, by its code: {{LANGUAGES}}. Each says the same, the way that language's speakers talk. Only names stay as the pages write them.
+- `lines`: one short sentence on what it is, plain enough for someone who has never heard of it, written in each of these languages, by its code: {{LANGUAGES}}. It's always read right under the name, so it leaves the name out and starts with the thing itself: "An app for sharing bills with roommates", never its name and then "is an app for sharing bills". Each says the same, the way that language's speakers talk. Only names stay as the pages write them.
 - `customersKnow`: always in English, one sentence starting with "They" with what someone needs to have or know before they could use it, such as a machine it runs on or a trade it speaks to. Empty when anyone could start today.
 
 A line says only what the pages say. It holds no price, percentage, count, date, award, customer's name or guarantee, no praise ("leading", "best", "powerful", "seamless") and no promise of a result, above all about health, money or safety.
