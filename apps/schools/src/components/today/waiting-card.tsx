@@ -33,7 +33,9 @@ export function WaitingCard({
         >
           {title}
         </h2>
-        {end && <p className="text-muted-foreground font-mono text-sm wrap-anywhere">{end}</p>}
+        {end && !quantity?.startsWith(end) && (
+          <p className="text-muted-foreground font-mono text-sm wrap-anywhere">{end}</p>
+        )}
       </div>
       <EnterLink
         aria-label={`${action}: ${title}`}

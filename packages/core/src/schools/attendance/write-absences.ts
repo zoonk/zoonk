@@ -1,9 +1,15 @@
 import "server-only";
+import { type AbsenceWhereInput } from "@zoonk/db";
+import { closeAbsence } from "../absences/settle-absence";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 
-/** Long enough to put a wrong tap right before any family hears about it. */
-const BEFORE_TELLING_MS = 120_000;
+/**
+ * Long enough to put a wrong tap right before any family hears about it, with what's left of two minutes to
+ * get it to them.
+ */
+export const BEFORE_TELLING_MS = 105_000;
 
 /**
  * Starts the story of each absence nobody explained, and owes the message about it when it's today's. An
@@ -59,20 +65,30 @@ export async function writeAbsences({
   }
 }
 
+/** Absences the class seeing the child ends. One that's explained by an illness stays as it was told. */
+const ENDS_WHEN_SEEN = {
+  OR: [{ state: { in: ["alarm", "asked"] } }, { reason: "later", state: "explained" }],
+} satisfies AbsenceWhereInput;
+
 /**
  * Someone marked away by mistake, or who came in later. Nobody hears about an absence that hasn't been
- * told yet, and one that has is closed. It stays while another roll of the day still says they're away.
+ * told yet, and whoever heard of one hears that the child is there. It stays while another roll of the day
+ * still says they're away.
  */
 export async function endAbsences({
+  by,
   day,
   db,
   now,
   personIds,
+  school,
 }: {
+  by: string;
   day: Date;
   db: SchoolsDb;
   now: Date;
   personIds: string[];
+  school: SchoolFacts;
 }): Promise<void> {
   if (personIds.length === 0) {
     return;
@@ -84,29 +100,27 @@ export async function endAbsences({
   });
 
   const away = new Set(stillAway.map(({ enrollment }) => enrollment.personId));
+  const seen = personIds.filter((id) => !away.has(id));
+
+  // Held first, so a message on its way out either sees it's over or is known to have gone.
+  await db.$queryRaw`
+    SELECT id FROM absences WHERE person_id = ANY (${seen}::uuid[]) AND starts_on = ${day}::date
+    ORDER BY id FOR UPDATE`;
 
   const absences = await db.absence.findMany({
     include: { message: { select: { id: true } } },
-    where: {
-      endsOn: day,
-      personId: { in: personIds.filter((id) => !away.has(id)) },
-      startsOn: day,
-      state: "asked",
-    },
+    where: { ...ENDS_WHEN_SEEN, endsOn: day, personId: { in: seen }, startsOn: day },
   });
 
-  for (const { id } of absences) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await finishSchoolWork(db, { kind: "tellAbsence", rowId: id });
+  for (const { message, ...absence } of absences) {
+    if (message || absence.state !== "asked") {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await closeAbsence({ absence, by, db, now, school, step: "here" });
+    } else {
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await finishSchoolWork(db, { kind: "tellAbsence", rowId: absence.id });
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await db.absence.delete({ where: { id: absence.id } });
+    }
   }
-
-  const told = absences.filter(({ message }) => message);
-  const untold = absences.filter(({ message }) => !message);
-
-  await db.absence.deleteMany({ where: { id: { in: untold.map(({ id }) => id) } } });
-
-  await db.absence.updateMany({
-    data: { closedAt: now, state: "closed" },
-    where: { id: { in: told.map(({ id }) => id) } },
-  });
 }

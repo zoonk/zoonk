@@ -18,6 +18,7 @@ import {
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
+  MessageCircleIcon,
   NotebookPenIcon,
   SchoolIcon,
   SparklesIcon,
@@ -77,6 +78,11 @@ export async function SettingsList({
       href: "/settings/talk",
       icon: HeartHandshakeIcon,
       label: t("Who students can ask for"),
+    },
+    isTheirs && {
+      href: "/settings/messages",
+      icon: MessageCircleIcon,
+      label: t("Messages to families"),
     },
     isTheirs && {
       href: "/settings/notes",

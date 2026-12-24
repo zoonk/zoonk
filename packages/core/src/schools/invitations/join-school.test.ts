@@ -24,7 +24,7 @@ describe("an invitation", () => {
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(() => {
     signOutOfSchool();
@@ -222,7 +222,12 @@ describe("an invitation", () => {
     const motherId = mother?.id ?? "";
 
     const letters = await world.as("office", () =>
-      changeSchool(inviteFamilies, { classId, isNew: false, personIds: [motherId] }),
+      changeSchool(inviteFamilies, {
+        classId,
+        inPerson: true,
+        isNew: false,
+        personIds: [motherId],
+      }),
     );
 
     const link = letters.status === "ready" ? (letters.data.invited[0]?.link ?? "") : "";

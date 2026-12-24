@@ -222,10 +222,12 @@ function ComingClass({
   );
 }
 
-/** A class that's on comes before anything but a child who needs somebody. */
+/** Nobody finishes a class before a child who can't be found, or who asked for them. */
+const CANT_WAIT = new Set<WaitingLine["kind"]>(["ask", "missing"]);
+
 function splitLines({ isOn, lines }: { isOn: boolean; lines: readonly WaitingLine[] }) {
   const [first] = lines;
-  const top = first && (first.kind === "ask" || !isOn) ? first : null;
+  const top = first && (CANT_WAIT.has(first.kind) || !isOn) ? first : null;
   return { others: lines.filter((line) => line !== top), top };
 }
 

@@ -228,6 +228,12 @@ export type {
 } from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
+export type { AbsenceWhereInput } from "./generated/prisma/models/Absence";
+export type {
+  MessageDeliveryGetPayload,
+  MessageDeliveryInclude,
+} from "./generated/prisma/models/MessageDelivery";
+export type { SchoolMessageCreateManyInput } from "./generated/prisma/models/SchoolMessage";
 export type { SchoolCreateManyInput, SchoolWhereInput } from "./generated/prisma/models/School";
 export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";

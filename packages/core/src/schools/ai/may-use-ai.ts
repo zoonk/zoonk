@@ -10,7 +10,7 @@ import { isAiToolOn } from "./ai-tools";
 export const AI_CONSENT = "ai";
 
 /** A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on. */
-async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
+export async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
   const consent = await db.schoolConsent.findUnique({
     where: { personPurpose: { personId, purpose: AI_CONSENT } },
   });
@@ -61,7 +61,7 @@ async function findGrade({ db, enrollmentId, school }: Asked) {
 export async function mayTeacherUseAi({
   tool,
   ...asked
-}: Asked & { tool: Exclude<AiTool, "plansAndTests"> }): Promise<boolean> {
+}: Asked & { tool: Exclude<AiTool, "messages" | "plansAndTests"> }): Promise<boolean> {
   const found = isAiToolOn(asked.school.settings, tool) ? await findGrade(asked) : null;
   return found !== null && !(await familySaidNo(asked.db, found.personId));
 }

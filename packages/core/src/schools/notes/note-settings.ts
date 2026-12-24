@@ -49,7 +49,12 @@ function toStored({ isSerious, key }: Pick<NoteKind, "isSerious" | "key">) {
 }
 
 function toHistory(settings: Pick<SchoolSettings, "noteKinds">) {
-  return { noteKinds: listNoteKinds(settings).map(({ key }) => key) };
+  const kinds = listNoteKinds(settings);
+
+  return {
+    noteKinds: kinds.map(({ key }) => key),
+    seriousNoteKinds: kinds.flatMap(({ isSerious, key }) => (isSerious ? [key] : [])),
+  };
 }
 
 export const changeNoteKinds = defineSchoolChange({
@@ -67,6 +72,8 @@ export const changeNoteKinds = defineSchoolChange({
       .max(MOST),
   }),
   name: "changeNoteKinds",
+  // It can also stop somebody from hearing that a child was hurt.
+  needsSecondStep: () => true,
   output: z.object({}),
   run: async ({ db, school }, { kinds }) => {
     if (new Set(kinds.map(({ key }) => key.toLowerCase())).size !== kinds.length) {

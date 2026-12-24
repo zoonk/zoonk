@@ -1,7 +1,8 @@
 import "server-only";
+import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
+import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { readAskCount } from "../safety/read-talk";
 import { type AskCount } from "./use-ask-counts";
@@ -13,6 +14,27 @@ type Mine = NonNullable<Awaited<ReturnType<typeof getMySchools>>>;
 async function readDay({ id, kind }: Mine["schools"][number]): Promise<SchoolDay | null> {
   const answer = kind === "school" ? await getSchoolDay({ schoolId: id }) : null;
   return answer?.status === "ready" ? answer.data : null;
+}
+
+/** What families and the class's attendance left for whoever answers for a whole school. */
+async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "absent" | "families">> {
+  const [alarms, requests, waiting] = await Promise.all([
+    getAlarms({ schoolId }),
+    getFamilyRequests({ schoolId }),
+    getFamiliesWaiting({ schoolId }),
+  ]);
+
+  const missing = alarms.status === "ready" ? alarms.data.alarms.length : 0;
+
+  return {
+    absent: {
+      count: missing + (alarms.status === "ready" ? alarms.data.waiting : 0),
+      isAlarm: missing > 0,
+    },
+    families:
+      (requests.status === "ready" ? requests.data.length : 0) +
+      (waiting.status === "ready" ? waiting.data.waiting.length : 0),
+  };
 }
 
 async function readAsks(schoolIds: readonly string[]): Promise<AskCount[]> {
@@ -35,9 +57,10 @@ export async function readWaiting({
 }): Promise<{ asks: Promise<AskCount[]> | null; day: SchoolDay | null; schools: WaitingSchool[] }> {
   const working = mine.schools.filter(({ roles }) => roles.length > 0);
 
-  const [lockedOut, days, areas] = await Promise.all([
+  const [lockedOut, days, families, areas] = await Promise.all([
     getLockedOut(),
     Promise.all(working.map((school) => readDay(school))),
+    Promise.all(working.map(({ id }) => readFamilies(id))),
     Promise.all(working.map(({ id }) => getMyAreas({ schoolId: id }))),
   ]);
 
@@ -50,7 +73,9 @@ export async function readWaiting({
     asks: answering.length > 0 ? readAsks(answering) : null,
     day: days[working.findIndex(({ id }) => id === mine.current?.id)] ?? null,
     schools: working.map(({ color, crestUrl, id, name, roles }, index) => ({
+      absent: families[index]?.absent ?? { count: 0, isAlarm: false },
       crest: { color, crestUrl, name },
+      families: families[index]?.families ?? 0,
       goneHelper: id === mine.current?.id ? goneHelper : null,
       guessedAt: guessedAt.filter(({ schoolId }) => schoolId === id),
       id,

@@ -1,20 +1,31 @@
 "use client";
 
-import { getClassKeysPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
+import {
+  getClassKeysPath,
+  getFamiliesWaitingPath,
+  getNotTakenPath,
+  getRollPath,
+} from "@/lib/school-paths";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import {
   ClipboardListIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
+  MessageCircleIcon,
   ShieldAlertIcon,
+  UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type AskCount, useAskCounts } from "./use-ask-counts";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
+  /** Students who aren't here and nobody said why, and whether one of them can't be found. */
+  absent: { count: number; isAlarm: boolean };
   crest: { color: string | null; crestUrl: string | null; name: string };
+  /** Families who asked for something, and whom nobody read since yesterday. */
+  families: number;
   /** Someone students could ask for, who doesn't work there anymore. */
   goneHelper: string | null;
   guessedAt: { classId: string; className: string }[];
@@ -25,15 +36,42 @@ export type WaitingSchool = {
   reads: keyof typeof ORDER;
 };
 
-type LineKind = "ask" | "goneHelper" | "guessedAt" | "lockedOut" | "notTaken";
+type LineKind =
+  | "absent"
+  | "ask"
+  | "families"
+  | "goneHelper"
+  | "guessedAt"
+  | "lockedOut"
+  | "missing"
+  | "notTaken";
 
 /**
- * What comes first, by a fixed rule and never by a guess: a child who needs somebody, then what's unsafe,
- * then what stops a class or a child today, then the rest. A new kind of line takes its place here.
+ * What comes first, by a fixed rule and never by a guess: a child nobody can find, one who asked for somebody,
+ * then what's unsafe, then what stops a class or a child today, then the rest. A new kind of line takes its
+ * place here.
  */
 const ORDER = {
-  lead: ["ask", "guessedAt", "notTaken", "lockedOut", "goneHelper"],
-  office: ["ask", "guessedAt", "lockedOut", "notTaken", "goneHelper"],
+  lead: [
+    "missing",
+    "ask",
+    "absent",
+    "guessedAt",
+    "notTaken",
+    "lockedOut",
+    "families",
+    "goneHelper",
+  ],
+  office: [
+    "missing",
+    "ask",
+    "absent",
+    "lockedOut",
+    "families",
+    "guessedAt",
+    "notTaken",
+    "goneHelper",
+  ],
 } as const satisfies Record<string, readonly LineKind[]>;
 
 export type WaitingLine = {
@@ -84,6 +122,40 @@ function useDrawLines() {
               description: "To an adult at school whom students asked for.",
               message: "{count, plural, one {A student needs you} other {# students need you}}",
               values: { count: waiting },
+            }),
+          },
+        ];
+
+  const absent = ({ absent: { count }, id }: WaitingSchool): Drawn[] =>
+    count === 0
+      ? []
+      : [
+          {
+            action: t({ description: "[button] Opens who isn't at school.", message: "See who" }),
+            end: String(count),
+            href: `/absences?school=${id}`,
+            icon: UserXIcon,
+            quantity: t("{count, plural, one {# student} other {# students}}", { count }),
+            title: t({
+              description: "Students who aren't here and nobody said why.",
+              message: "Not here, and nobody said why",
+            }),
+          },
+        ];
+
+  const families = ({ families: count, id }: WaitingSchool): Drawn[] =>
+    count === 0
+      ? []
+      : [
+          {
+            action: open,
+            end: String(count),
+            href: getFamiliesWaitingPath(id),
+            icon: MessageCircleIcon,
+            quantity: t("{count, plural, one {# family} other {# families}}", { count }),
+            title: t({
+              description: "Families who wrote to the school or asked for something.",
+              message: "Waiting for an answer",
             }),
           },
         ];
@@ -155,7 +227,7 @@ function useDrawLines() {
       : [];
   };
 
-  return { ask, goneHelper, guessedAt, lockedOut, notTaken };
+  return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken };
 }
 
 /** What waits for this person in every school, the most urgent first. */
@@ -173,11 +245,16 @@ export function useWaitingLines({
   const draw = useDrawLines();
 
   const lines = schools.flatMap((school) => {
+    const absent = draw.absent(school);
+
     const drawn: Record<LineKind, Drawn[]> = {
+      absent: school.absent.isAlarm ? [] : absent,
       ask: counts.filter(({ schoolId }) => schoolId === school.id).flatMap((one) => draw.ask(one)),
+      families: draw.families(school),
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
       lockedOut: draw.lockedOut(school),
+      missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
     };
 

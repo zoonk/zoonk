@@ -13,6 +13,7 @@ type Asked = {
     | "outline-run"
     | "school-asks"
     | "school-drafts"
+    | "school-messages"
     | "school-papers";
   timeoutMs?: number;
 };

@@ -4,13 +4,16 @@ import { AdultParts } from "@/components/people/adult-parts";
 import { OfficeParts } from "@/components/people/office-parts";
 import { TeacherParts } from "@/components/student/teacher-parts";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPath, getStudentPath } from "@/lib/school-paths";
+import { getClassPath, getNewMessagePath, getStudentPath } from "@/lib/school-paths";
 import { getStudent } from "@zoonk/core/schools/day/get-day";
 import { getPerson } from "@zoonk/core/schools/people/get-people";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
+import { MessageCircleIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -51,6 +54,22 @@ async function Person({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
+      actions={
+        isStudent &&
+        schoolClass &&
+        areas.messages === "change" && (
+          <LearnLink
+            className={buttonVariants({ size: "bar", variant: "outline" })}
+            href={getNewMessagePath({ classId: schoolClass.id, personId })}
+          >
+            <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
+            {t({
+              description: "[button] Writes a message to one student's family.",
+              message: "Write to their family",
+            })}
+          </LearnLink>
+        )
+      }
       back={back}
       className="gap-10"
       measure={isStudent ? undefined : "column"}
