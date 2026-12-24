@@ -12,7 +12,7 @@ import { type answerMessage } from "@zoonk/core/schools/messages/answer-message"
 import { type StoredFile } from "@zoonk/core/schools/messages/message-files";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -181,6 +181,33 @@ function TheirReport({ isLinked, message }: { isLinked: boolean; message: SeenMe
   );
 }
 
+/** The year is on the child's page alone, past the code for whoever came by a link. */
+function TheirYear({ message, onOpen }: { message: SeenMessage; onOpen?: () => void }) {
+  const { language, ours, reportOf } = message;
+
+  const label = (
+    <span dir={getTextDirection(language)} lang={language}>
+      {ours.open}
+    </span>
+  );
+
+  if (onOpen) {
+    return (
+      <EnterButton className="self-start" onClick={onOpen} size="lg">
+        {label}
+      </EnterButton>
+    );
+  }
+
+  return (
+    reportOf && (
+      <EnterLink className="self-start" href={getReportPath(reportOf)} size="lg">
+        {label}
+      </EnterLink>
+    )
+  );
+}
+
 /**
  * One message as its person reads it, answers it and hears it, in their own language. The same on the page a
  * link opens and on the family's own.
@@ -189,10 +216,13 @@ export function MessageView({
   address,
   message,
   onAnswered,
+  onOpen,
 }: {
   address: MessageAddress;
   message: SeenMessage;
   onAnswered: () => Promise<unknown>;
+  /** Goes past the one message, for whoever came by its link. */
+  onOpen?: () => void;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -254,6 +284,7 @@ export function MessageView({
         />
       </div>
       {kind === "report" && <TheirReport isLinked={Boolean(address.link)} message={message} />}
+      {kind === "year" && <TheirYear message={message} onOpen={onOpen} />}
       <OriginalWords message={message} />
       {(isAnswered || state === "alarm") && (
         <AfterAnswer isCalling={state === "alarm"} message={message} />

@@ -16,6 +16,7 @@ import { NoPapers } from "./no-papers";
 import { ReportPaper } from "./paper-view";
 import { PickList } from "./pick-list";
 import { PrintSheet } from "./print-sheet";
+import { TalkFirst } from "./talk-first";
 import { YearBar } from "./year-bar";
 
 const WHOLE_YEAR = "";
@@ -99,6 +100,14 @@ export function PapersScreen({
       }
       title={words.reportCard}
     >
+      {papers.year.mayClose && papers.year.isClosed && (
+        <TalkFirst
+          onPick={(id) => setIndex(students.findIndex((one) => one.enrollmentId === id))}
+          students={students.filter(({ enrollmentId }) =>
+            papers.year.toTalkTo.includes(enrollmentId),
+          )}
+        />
+      )}
       <PickList
         current={student.enrollmentId}
         label={t("Students")}

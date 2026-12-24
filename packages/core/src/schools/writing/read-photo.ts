@@ -2,6 +2,7 @@ import "server-only";
 import { readHandwriting } from "@zoonk/ai/tasks/schools/read-handwriting";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { takeTry } from "../access/daily-tries";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -14,6 +15,9 @@ import { readStoredPhoto } from "../work/store-work-file";
 import { getWorkFileKind } from "../work/work-file-names";
 import { addPhotoRead } from "./text-place";
 
+/** For one student in 24 hours: a day of homework and a few blurred ones. Past it, a page is typed or handed in. */
+const MOST_A_DAY = 12;
+
 /** A page of theirs that may become text: one photo of a try that's still open. */
 export const seePhotoToRead = defineSchoolRead({
   area: "learning",
@@ -22,7 +26,12 @@ export const seePhotoToRead = defineSchoolRead({
   name: "seePhotoToRead",
   notOnPhone: "step",
   output: z
-    .object({ language: z.string(), pathname: z.string(), schoolId: uuidSchema() })
+    .object({
+      language: z.string(),
+      pathname: z.string(),
+      personId: uuidSchema(),
+      schoolId: uuidSchema(),
+    })
     .nullable(),
   run: async ({ db, school }, { name, workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
@@ -39,7 +48,9 @@ export const seePhotoToRead = defineSchoolRead({
 
     const { language } = readAssignmentContent({ content, kind });
 
-    return getWorkFileKind(name) === "photo" ? { language, pathname, schoolId: school.id } : null;
+    return getWorkFileKind(name) === "photo"
+      ? { language, pathname, personId: work.personId, schoolId: school.id }
+      : null;
   },
   target: ({ workId }) => ({ work: workId }),
 });
@@ -80,8 +91,12 @@ async function claimPhoto({
   return isFirst ?? false;
 }
 
+export type PhotoWords =
+  /** Nobody read it, or there was nothing to read: the photo is handed in as it is. */
+  { status: "none" } | { status: "enoughForToday" } | { status: "read"; text: string };
+
 /**
- * The words on a photo of a student's page, for them to correct. Null when the school, the place, the family or
+ * The words on a photo of a student's page, for them to correct. None when the school, the place, the family or
  * the picture says no: the photo is handed in as it is, and their teacher reads that. The picture goes as it
  * was taken, so a name written on the page goes with it, to a provider that keeps nothing.
  */
@@ -91,36 +106,44 @@ export async function readPhoto({
 }: {
   name: string;
   workId: string;
-}): Promise<string | null> {
+}): Promise<PhotoWords> {
   const seen = await runSchoolCapability({ capability: seePhotoToRead, sent: { name, workId } });
   const photo = seen.status === "ready" ? seePhotoToRead.output.parse(seen.data) : null;
 
   if (!photo) {
-    return null;
+    return { status: "none" };
   }
 
-  const { language, pathname, schoolId } = photo;
+  const { language, pathname, personId, schoolId } = photo;
 
   const read = await askAboutStudent({
-    ask: async () => {
-      const image = (await claimPhoto({ name, schoolId, workId }))
-        ? await readStoredPhoto(pathname)
-        : null;
+    ask: async (): Promise<PhotoWords> => {
+      if (!(await claimPhoto({ name, schoolId, workId }))) {
+        return { status: "none" };
+      }
 
-      return (
+      if (!(await takeTry({ key: `school-photo:${personId}`, limit: MOST_A_DAY }))) {
+        return { status: "enoughForToday" };
+      }
+
+      const image = await readStoredPhoto(pathname);
+
+      const said =
         image &&
-        readHandwriting({
+        (await readHandwriting({
           analytics: { contentScope: "personal" },
           image: { data: image, mediaType: "image/webp" },
           language,
-        })
-      );
+        }));
+
+      const text = said?.data.text.trim();
+      return text ? { status: "read", text } : { status: "none" };
     },
     tool: "handwriting",
     workId,
   });
 
-  return read?.data.text.trim() || null;
+  return read ?? { status: "none" };
 }
 
 export const readPhotoText = defineSchoolTask({
@@ -128,5 +151,11 @@ export const readPhotoText = defineSchoolTask({
   name: "readPhotoText",
   /** Null when the photo is handed in as it is. */
   output: z.object({ text: z.string().nullable() }),
-  run: async (asked) => ({ data: { text: await readPhoto(asked) }, status: "ready" }),
+  run: async (asked) => {
+    const read = await readPhoto(asked);
+
+    return read.status === "enoughForToday"
+      ? { status: "tooMany" }
+      : { data: { text: read.status === "read" ? read.text : null }, status: "ready" };
+  },
 });

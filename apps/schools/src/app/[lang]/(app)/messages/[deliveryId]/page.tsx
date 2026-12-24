@@ -32,7 +32,19 @@ async function OtherTalks({ currentId }: { currentId: string }) {
 }
 
 /** What asks for an answer, or came from the school itself, is read and answered as on its own link. */
-const ASKS = new Set(["absence", "choice", "file", "meeting", "report", "signature", "yesNo"]);
+const ASKS = new Set([
+  "absence",
+  "choice",
+  "file",
+  "meeting",
+  "report",
+  "signature",
+  "year",
+  "yesNo",
+]);
+
+/** Shown the same way, with nothing to write back under it. */
+const ONLY_READ = new Set(["meeting", "report", "year"]);
 
 async function OpenTalk({ params }: Pick<Props, "params">) {
   const [t, format, { deliveryId }] = await Promise.all([getExtracted(), getFormatter(), params]);
@@ -52,7 +64,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
 
   const school = mine?.schools.find(({ id }) => id === schoolId);
   const asked = messages.find(({ isMine, kind }) => !isMine && ASKS.has(kind));
-  const hasOwnField = asked !== undefined && asked.kind !== "meeting" && asked.kind !== "report";
+  const hasOwnField = asked !== undefined && !ONLY_READ.has(asked.kind);
 
   return (
     <PlaceChildPage

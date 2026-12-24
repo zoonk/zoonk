@@ -23,7 +23,7 @@ import { decideAnswer } from "../work/record-answers";
 import { toJson } from "../work/to-json";
 import { toUnsureRead } from "../writing/first-read";
 import { askForStudentLater, askForTeacher } from "./ask-about-student";
-import { listNamesAround, takeNamesOut } from "./names-around";
+import { type NamesAround, listNamesAround, takeNamesOut } from "./names-around";
 
 const KIND = "watchWords";
 const MOST_AT_ONCE = 60;
@@ -58,7 +58,7 @@ type Watched = {
   at: number | null;
   enrollmentId: string;
   is: "answer" | "text";
-  names: string[];
+  names: NamesAround;
   personId: string;
   question: string;
   words: string;
@@ -113,7 +113,13 @@ async function readQuestion({ is, question }: Watched): Promise<string> {
 /** Null when no model may look anymore. */
 async function look({ schoolId }: Words, watched: Watched) {
   const question = await readQuestion(watched);
-  const { texts } = takeNamesOut([watched.words, question], watched.names);
+
+  const { texts } = takeNamesOut({
+    names: watched.names,
+    of: "text",
+    texts: [watched.words, question],
+  });
+
   const [words = "", asked = ""] = texts;
 
   const ask = () =>
@@ -213,7 +219,7 @@ export async function watchWords(owed: Words): Promise<void> {
     return;
   }
 
-  const { at, is, personId } = watched;
+  const { at, personId, words } = watched;
 
   await workInSchool(schoolId, async ({ db }) => {
     const { at: atNow } = await holdWords(db, rowId);
@@ -223,8 +229,7 @@ export async function watchWords(owed: Words): Promise<void> {
     }
 
     if (said.needsPerson) {
-      const writtenIn = is === "text" ? { workId: rowId } : { answerId: rowId };
-      await reportWords({ db, now: new Date(), personId, writtenIn });
+      await reportWords({ db, now: new Date(), personId, words });
     }
   });
 

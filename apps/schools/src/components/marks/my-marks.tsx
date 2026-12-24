@@ -34,7 +34,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HowMade } from "./how-made";
 import { ResultText } from "./mark-text";
-import { MyYear } from "./my-year";
+import { MyYear, YearForTeacher } from "./my-year";
 
 type Term = SharedMarks["terms"][number];
 type Subject = Term["subjects"][number];
@@ -131,6 +131,7 @@ export function MyMarks({
   }
 
   const {
+    isYearForTeacher,
     paper: { languages, students, ...paper },
     scale,
     terms,
@@ -141,13 +142,17 @@ export function MyMarks({
 
   return (
     <>
-      <MyYear
-        nameOf={say}
-        scale={scale}
-        student={students[0]}
-        subjects={paper.subjects}
-        words={words ?? paper.words}
-      />
+      {isYearForTeacher ? (
+        <YearForTeacher words={words ?? paper.words} />
+      ) : (
+        <MyYear
+          nameOf={say}
+          scale={scale}
+          student={students[0]}
+          subjects={paper.subjects}
+          words={words ?? paper.words}
+        />
+      )}
       {newest && <NewestTest test={newest} />}
       {terms.map((term) => (
         <PageSection key={term.key}>

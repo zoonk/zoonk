@@ -1,6 +1,7 @@
 "use client";
 
 import { askMessage } from "@/lib/message-requests";
+import { getReportPath } from "@/lib/school-paths";
 import { type stopMessages } from "@zoonk/core/schools/messages/open-message";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -73,21 +74,22 @@ function StopHere({ link, message }: { link: string; message: SeenMessage }) {
 
 function OpenedLink({ link }: { link: string }) {
   const t = useExtracted();
-  const [isGoingOn, setIsGoingOn] = useState(false);
+  const [goingTo, setGoingTo] = useState<"/today" | ReturnType<typeof getReportPath> | null>(null);
   const { opened, read } = useMessage({ link });
   const message = opened.status === "ready" ? opened.message : null;
 
   // The link did its part. The same code as anything else beyond one message opens the rest.
-  if (isGoingOn || opened.status === "linkEnded") {
+  if (goingTo || opened.status === "linkEnded") {
     return (
       <FamilyCode
         link={link}
+        next={goingTo ?? "/today"}
         onBack={
           message && (
             <Button
               aria-label={t("Back")}
               edge="start"
-              onClick={() => setIsGoingOn(false)}
+              onClick={() => setGoingTo(null)}
               size="icon-bar"
               variant="ghost"
             >
@@ -96,6 +98,7 @@ function OpenedLink({ link }: { link: string }) {
           )
         }
         school={message?.school}
+        title={goingTo === "/today" ? undefined : message?.title}
       />
     );
   }
@@ -133,9 +136,14 @@ function OpenedLink({ link }: { link: string }) {
     <StepPage school={message?.school}>
       {message ? (
         <>
-          <MessageView address={{ link }} message={message} onAnswered={read} />
+          <MessageView
+            address={{ link }}
+            message={message}
+            onAnswered={read}
+            onOpen={() => setGoingTo(message.reportOf ? getReportPath(message.reportOf) : "/today")}
+          />
           <div className="flex flex-col items-start gap-1 border-t pt-5">
-            <Button edge="start" onClick={() => setIsGoingOn(true)} size="lg" variant="ghost">
+            <Button edge="start" onClick={() => setGoingTo("/today")} size="lg" variant="ghost">
               <span dir={getTextDirection(message.language)} lang={message.language}>
                 {message.ours.allChildren}
               </span>

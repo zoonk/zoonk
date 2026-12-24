@@ -113,10 +113,11 @@ async function read({ age, before, given, names, text }: ToRead) {
 
   const { language, prompt, rubric } = given;
 
-  const { putBack, texts } = takeNamesOut(
-    [text, prompt, before?.text ?? "", before?.teacherSaid ?? ""],
+  const { putBack, texts } = takeNamesOut({
     names,
-  );
+    of: "text",
+    texts: [text, prompt, before?.text ?? "", before?.teacherSaid ?? ""],
+  });
 
   const [ownWords = "", task = "", earlier = "", teacherSaid = ""] = texts;
 

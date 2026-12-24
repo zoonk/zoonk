@@ -35394,6 +35394,9 @@
       "OpenReportOutput": {
         "type": "object",
         "properties": {
+          "isYearForTeacher": {
+            "type": "boolean"
+          },
           "paper": {
             "$ref": "#/components/schemas/PaperFacts"
           },
@@ -35483,6 +35486,7 @@
           }
         },
         "required": [
+          "isYearForTeacher",
           "paper",
           "scale",
           "terms",
@@ -59645,6 +59649,7 @@
               "report",
               "signature",
               "tells",
+              "year",
               "yesNo"
             ]
           },
@@ -59703,6 +59708,9 @@
               "calling": {
                 "type": "string"
               },
+              "open": {
+                "type": "string"
+              },
               "stop": {
                 "type": "string"
               },
@@ -59719,6 +59727,7 @@
             "required": [
               "allChildren",
               "calling",
+              "open",
               "stop",
               "thanks",
               "write",
@@ -60318,6 +60327,12 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "toTalkTo": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "waiting": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -60329,6 +60344,7 @@
               "mayClose",
               "shown",
               "toDecide",
+              "toTalkTo",
               "waiting"
             ],
             "additionalProperties": false
@@ -62121,6 +62137,9 @@
       "SeeSharedMarksOutput": {
         "type": "object",
         "properties": {
+          "isYearForTeacher": {
+            "type": "boolean"
+          },
           "paper": {
             "$ref": "#/components/schemas/PaperFacts"
           },
@@ -62146,6 +62165,7 @@
           }
         },
         "required": [
+          "isYearForTeacher",
           "paper",
           "scale",
           "terms",

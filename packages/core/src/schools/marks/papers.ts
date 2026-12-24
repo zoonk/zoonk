@@ -9,6 +9,7 @@ import { paperFactsSchema } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
 import { readMarkBook } from "./read-mark-book";
+import { isHeldBack } from "./report-card";
 
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const wholeClass = ({ classId }: { classId: string }) => ({ wholeClass: classId });
@@ -51,6 +52,8 @@ export const seePapers = defineSchoolRead({
       shown: shownSchema.nullable(),
       /** Students whose year people decide together. */
       toDecide: z.int(),
+      /** By enrollment: who repeats the grade or has more to do, and hasn't seen it yet. */
+      toTalkTo: z.array(z.string()),
       /** Students with a term, a second exam or their attendance still missing. */
       waiting: z.int(),
     }),
@@ -59,6 +62,14 @@ export const seePapers = defineSchoolRead({
     const { book, facts } = await readClassPapers({ classId, db, now, school });
     const { rules, students, subjects, year } = book;
     const ends = await readYearEnds({ book, db });
+
+    const unseen = new Set(
+      ends.flatMap(({ isClosed, saved, student }) =>
+        isClosed && (!saved?.studentSeesAt || saved.studentSeesAt > now)
+          ? [student.enrollmentId]
+          : [],
+      ),
+    );
 
     return {
       classId,
@@ -82,6 +93,9 @@ export const seePapers = defineSchoolRead({
         mayClose: year.state !== "closed" && may("change", "marks") && may("see", "results"),
         shown: findShown({ now, years: ends.flatMap(({ saved }) => saved ?? []) }),
         toDecide: ends.filter(({ left }) => left === "decision").length,
+        toTalkTo: facts.students.flatMap((student) =>
+          unseen.has(student.enrollmentId) && isHeldBack(student) ? [student.enrollmentId] : [],
+        ),
         waiting: ends.filter(({ left }) => left === "marks").length,
       },
     };

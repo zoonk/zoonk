@@ -31,7 +31,7 @@ describe("what the schools' apps read", () => {
   it("is all still there", async () => {
     await expect(
       listBroken(readSchoolsContract()),
-      "An app in a store reads it. See .agents/guides/schools-api.md",
+      "An app in a store breaks. While none is there, run `node scripts/deploy/schools-contract.mts` (.agents/guides/schools-api.md)",
     ).resolves.toStrictEqual([]);
   });
 
