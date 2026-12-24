@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 
 const whoSchema = z.enum(["everyone", "someGroups", "nobody"]);
 const MAX_GROUPS = 500;
@@ -36,10 +37,15 @@ export const seeWhoLearnsAlone = defineTeamsRead({
   needs: "writes",
   output: z.object({
     groups: z.array(z.object({ hasOwnCourses: z.boolean(), id: uuidSchema(), name: z.string() })),
+    /** The company's date, which a sheet that gives something counts from. */
+    today: z.date(),
     who: whoSchema,
   }),
   reach: "company",
-  run: ({ db }) => read(db),
+  run: async ({ db, now }) => {
+    const [seen, { today }] = await Promise.all([read(db), readToday(db, now)]);
+    return { ...seen, today };
+  },
   tool: true,
 });
 

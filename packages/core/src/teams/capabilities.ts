@@ -32,6 +32,7 @@ import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
+import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "./cover/who-learns-alone";
 import { give } from "./giving/give";
 import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
@@ -133,6 +134,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeGroupPeople,
   changeNoticeLine,
   changeRole,
+  changeWhoLearnsAlone,
   changeWorkingHours,
   claimSituation,
   correctProof,
@@ -192,6 +194,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeShownPractice,
   seeSituationPage,
   seeTeamPractice,
+  seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
   setAiLimit,

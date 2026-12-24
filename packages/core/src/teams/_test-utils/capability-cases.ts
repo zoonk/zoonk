@@ -71,6 +71,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
   // Corrected once already, which whoever may correct one hears.
   correctProof: {
@@ -215,6 +216,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
+  seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },

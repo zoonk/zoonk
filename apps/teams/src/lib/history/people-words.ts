@@ -11,6 +11,7 @@ type Kind =
   | "changeGroupPeople"
   | "changeNoticeLine"
   | "changeRole"
+  | "changeWhoLearnsAlone"
   | "changeWorkingHours"
   | "declinePeople"
   | "inviteAgain"
@@ -79,6 +80,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         before: roles[toText(before.role)] ?? "",
         name: about ?? "",
       }),
+    changeWhoLearnsAlone: () => t("changed who can learn anything they want"),
     changeWorkingHours: ({ about }) =>
       about
         ? t("changed when messages may reach {team}", { team: about })

@@ -3,8 +3,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import { loadLibraryChapters } from "../trainings/find-library-chapters";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
+import { findNextChapterId } from "./next-chapter";
 
 const chapterSchema = z.object({
   id: uuidSchema(),
@@ -13,24 +15,6 @@ const chapterSchema = z.object({
   ),
   title: z.string(),
 });
-
-/** The chapter after this one in its course, when its lessons are named too. */
-async function findNextId({
-  chapterId,
-  courseId,
-}: {
-  chapterId: string;
-  courseId: string;
-}): Promise<string | null> {
-  const placed = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
-    where: { courseId },
-  });
-
-  const index = placed.findIndex((chapter) => chapter.chapterId === chapterId);
-  return index === -1 ? null : (placed[index + 1]?.chapterId ?? null);
-}
 
 /** One chapter of zoonk.com's with every lesson in it, and the next one, for whoever may want both. */
 export const seeLibraryChapter = defineTeamsRead({
@@ -41,9 +25,11 @@ export const seeLibraryChapter = defineTeamsRead({
     chapter: chapterSchema,
     course: z.object({ id: uuidSchema(), title: z.string() }),
     next: chapterSchema.nullable(),
+    /** The company's date, which the sheet that gives it counts from. */
+    today: z.date(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId } }, { chapterId }) => {
+  run: async ({ actor: { organizationId }, db, now }, { chapterId }) => {
     const [chapter] = await loadLibraryChapters({ chapterIds: [chapterId], courseIds: [] });
 
     const course =
@@ -58,7 +44,8 @@ export const seeLibraryChapter = defineTeamsRead({
       return notThere();
     }
 
-    const nextId = await findNextId({ chapterId, courseId: course.id });
+    const { today } = await readToday(db, now);
+    const nextId = await findNextChapterId(prisma, { chapterId, courseId: course.id });
 
     const [next] = nextId ? await loadLibraryChapters({ chapterIds: [nextId], courseIds: [] }) : [];
 
@@ -66,6 +53,7 @@ export const seeLibraryChapter = defineTeamsRead({
       chapter,
       course: { id: course.id, title: course.title },
       next: next?.course.id === course.id ? next : null,
+      today,
     };
   },
   tool: true,
