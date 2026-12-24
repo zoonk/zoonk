@@ -68,6 +68,7 @@ function aboutCall(more: Record<string, unknown> = {}): OwnCase {
 export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   claimCallDoor: aboutCall({ requestId: SAID_ID, started: "Well, it's..." }),
   claimOwnSituation: { input: () => ({ runId: randomUUID() }), isAboutTheirs: false },
+  claimPracticeAnswer: aboutRun(() => ({ requestId: SAID_ID })),
   claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
   claimPracticeReview: aboutRun(),
   deletePractice: {
@@ -90,6 +91,7 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   keepDoorWords: aboutCall({ requestId: SAID_ID, words: "Well, it's... Saturday." }),
   listMyPractices: { input: () => ({}), isAboutTheirs: false },
   listMyShown: { input: () => ({}), isAboutTheirs: false },
+  openColleagueCode: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },
   openTry: {
     input: ({ practice }) => ({
       channel: "chat",
@@ -102,13 +104,14 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   readCallPerson: aboutCall(),
   readPracticeForModel: aboutRun(),
+  releasePracticeAnswer: aboutRun(() => ({ claimedAt: 0 })),
+  releasePracticeLine: aboutRun(() => ({ claimedAt: new Date(0), requestId: SAID_ID })),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
     positions: [],
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
   saveSaidOnCall: aboutCall({ words: "Well, it's..." }),
-  seeColleagueInvite: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },
   seeColleaguePart: {
     input: ({ practice }, persona) => ({ runId: practice.colleagueRunOf(persona) }),
     isAboutTheirs: true,

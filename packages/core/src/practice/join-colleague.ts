@@ -1,12 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineOwnChange, defineOwnRead } from "../teams/access/define-teams-capability";
+import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { systemDb } from "../teams/access/system-db";
 import { type TeamsActor } from "../teams/access/teams-actor";
-import { notThere, refuse } from "../teams/access/teams-answer";
+import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
+import { countWrongCode, isPausedFromCodes } from "./_utils/code-tries";
 import { findWaitingWork } from "./_utils/find-waiting-work";
+import { runOwn } from "./_utils/run-own";
 import { CODE_MS, toColleagueCode } from "./colleague-code";
 import {
   type PracticeSide,
@@ -66,28 +68,62 @@ async function findInvite(
     : null;
 }
 
+/** The same, for whoever has only typed a few wrong ones lately. A wrong one counts, so its caller never throws. */
+async function tryCode(
+  tx: TransactionClient,
+  asked: { actor: TeamsActor; code: string; now: Date },
+): Promise<{ invite: Invite | null; isPaused: boolean }> {
+  const tried = { code: asked.code, now: asked.now, userId: asked.actor.userId };
+
+  if (await isPausedFromCodes(tx, tried)) {
+    return { invite: null, isPaused: true };
+  }
+
+  const invite = await findInvite(tx, asked);
+
+  if (!invite) {
+    await countWrongCode(tx, tried);
+  }
+
+  return { invite, isPaused: false };
+}
+
+const inviteSchema = z.object({
+  by: z.string(),
+  /** Who the one who plays is. */
+  person: z.string(),
+  side: z.enum(["answer", "play"]),
+  title: z.string(),
+});
+
+export type ColleagueInvite = z.output<typeof inviteSchema>;
+
 /** What a code opens, before anything starts: who asked, about what, and who this person would be. */
-export const seeColleagueInvite = defineOwnRead({
+export const openColleagueCode = defineOwnChange({
   input: codeInput,
-  name: "seeColleagueInvite",
-  output: z.object({
-    by: z.string(),
-    /** Who the one who plays is. */
-    person: z.string(),
-    side: z.enum(["answer", "play"]),
-    title: z.string(),
-  }),
-  run: async ({ actor, now }, { code }) => {
-    const invite = await findInvite(prisma, { actor, code, now });
+  name: "openColleagueCode",
+  output: z.object({ invite: inviteSchema.nullable(), isPaused: z.boolean() }),
+  run: async ({ actor, now, tx }, { code }) => {
+    const { invite, isPaused } = await tryCode(tx, { actor, code, now });
 
     if (!invite) {
-      return notThere();
+      return { invite: null, isPaused };
     }
 
     const { by, page, side } = invite;
-    return { by, person: page.scene.person.name, side, title: page.scene.title };
+    const { person, title } = page.scene;
+    return { invite: { by, person: person.name, side, title }, isPaused };
   },
 });
+
+/** For the page a code opens, which has a write in it: never call it inside a cache. */
+export function openCode(sent: {
+  code: string;
+  company: string;
+}): Promise<TeamsAnswer<z.output<typeof openColleagueCode.output>>> {
+  const { code, company } = sent;
+  return runOwn({ capability: openColleagueCode, company, sent: { code } });
+}
 
 /**
  * Opens the other side of a colleague's practice, on their own phone: the same person with the same secret. Each
@@ -96,12 +132,13 @@ export const seeColleagueInvite = defineOwnRead({
 export const joinColleague = defineOwnChange({
   input: codeInput,
   name: "joinColleague",
-  output: z.object({ runId: uuidSchema() }),
+  /** Null for a wrong code, or after too many. */
+  output: z.object({ runId: uuidSchema().nullable() }),
   run: async ({ actor, db, now, tx }, { code }) => {
-    const found = await findInvite(tx, { actor, code, now });
+    const { invite: found } = await tryCode(tx, { actor, code, now });
 
     if (!found) {
-      return notThere();
+      return { runId: null };
     }
 
     const system = systemDb(tx, actor.organizationId);
@@ -111,7 +148,7 @@ export const joinColleague = defineOwnChange({
     const invite = await findInvite(tx, { actor, code, now });
 
     if (!invite) {
-      return notThere();
+      return { runId: null };
     }
 
     const { by, page, result, runId: theirs, side, situationId } = invite;

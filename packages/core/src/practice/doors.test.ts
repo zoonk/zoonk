@@ -6,7 +6,7 @@ import { startPaying } from "../teams/_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { endPractice } from "./end-practice";
 import { hearLine } from "./hear-line";
-import { joinColleague, seeColleagueInvite } from "./join-colleague";
+import { joinColleague, openColleagueCode } from "./join-colleague";
 import { listMyPractices } from "./list-practices";
 import { seeColleaguePart } from "./play-colleague";
 import { readHint } from "./practice-hint";
@@ -48,6 +48,9 @@ describe("the doors to a practice", () => {
 
     return { code, runId };
   };
+
+  const join = (as: Persona, tried: string) =>
+    get(world, { as, capability: joinColleague, sent: { code: tried } });
 
   const tryIt = (as: Persona) =>
     world.as(as, () =>
@@ -107,37 +110,34 @@ describe("the doors to a practice", () => {
 
     const invite = await get(world, {
       as: "marcus",
-      capability: seeColleagueInvite,
+      capability: openColleagueCode,
       sent: { code },
     });
 
-    const joined = await get(world, { as: "marcus", capability: joinColleague, sent: { code } });
-    const again = await get(world, { as: "marcus", capability: joinColleague, sent: { code } });
+    const joined = await join("marcus", code);
+    const again = await join("marcus", code);
+    const theirs = joined.runId ?? "";
     const third = await ask(world, { as: "priya", capability: joinColleague, sent: { code } });
 
     const [first, second, part, peek] = [
       await see("nina", runId),
-      await see("marcus", joined.runId),
-      await get(world, {
-        as: "marcus",
-        capability: seeColleaguePart,
-        sent: { runId: joined.runId },
-      }),
+      await see("marcus", theirs),
+      await get(world, { as: "marcus", capability: seeColleaguePart, sent: { runId: theirs } }),
       await ask(world, { as: "nina", capability: seeColleaguePart, sent: { runId } }),
     ];
 
-    await get(world, { as: "marcus", capability: endPractice, sent: { runId: joined.runId } });
+    await get(world, { as: "marcus", capability: endPractice, sent: { runId: theirs } });
     await get(world, { as: "nina", capability: endPractice, sent: { runId } });
 
     const [ended, done] = [
-      await db.practiceRun.findMany({ where: { id: { in: [runId, joined.runId] } } }),
+      await db.practiceRun.findMany({ where: { id: { in: [runId, theirs] } } }),
       await db.teamsWork.findFirst({ where: { id: work.id } }),
     ];
 
-    const lines = await db.practiceLine.count({ where: { runId: { in: [runId, joined.runId] } } });
+    const lines = await db.practiceLine.count({ where: { runId: { in: [runId, theirs] } } });
     const late = await ask(world, { as: "priya", capability: joinColleague, sent: { code } });
 
-    expect(invite).toMatchObject({ by: "Nina Park", side: "play" });
+    expect(invite).toMatchObject({ invite: { by: "Nina Park", side: "play" }, isPaused: false });
     expect(again).toStrictEqual(joined);
     expect(third).toStrictEqual({ reason: "taken", status: "refused" });
     expect(first).toMatchObject({ code: null, partner: "Marcus Lee", side: "answer" });
@@ -147,7 +147,7 @@ describe("the doors to a practice", () => {
     expect(done?.practicedOn).not.toBeNull();
     expect(JSON.stringify(ended)).not.toMatch(/Nina|Marcus/u);
     expect(lines).toBe(0);
-    expect(late).toStrictEqual({ status: "notFound" });
+    expect(late).toStrictEqual({ data: { runId: null }, status: "ready" });
   });
 
   it("lets only one of two phones that send the same code at once in", async () => {
@@ -160,6 +160,48 @@ describe("the doors to a practice", () => {
     );
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+  });
+
+  it("pauses somebody after five wrong codes, even sent at once, and then the right one opens nothing", async () => {
+    const { code } = await startTogether("leo", "play");
+
+    const wrong = Array.from({ length: 12 }, (_, index) => String(index).padStart(6, "0")).filter(
+      (guess) => guess !== code,
+    );
+
+    const guess = (as: Persona, tried: string) =>
+      get(world, { as, capability: openColleagueCode, sent: { code: tried } });
+
+    const guesses = await Promise.all(wrong.map((tried) => guess("writer", tried)));
+    const right = await guess("writer", code);
+
+    const joined = await get(world, { as: "writer", capability: joinColleague, sent: { code } });
+
+    const somebodyElse = await guess("noah", code);
+
+    expect(guesses.filter(({ isPaused }) => !isPaused)).toHaveLength(5);
+    expect(right).toStrictEqual({ invite: null, isPaused: true });
+    expect(joined).toStrictEqual({ runId: null });
+    expect(somebodyElse).toMatchObject({ invite: { by: "Leo Martins" }, isPaused: false });
+  });
+
+  it("counts a wrong code sent to start with too, and one old link loaded again only once", async () => {
+    const { code } = await startTogether("leo", "play");
+
+    const reloads = Array.from({ length: 6 }, () => "000001");
+    const five = ["000002", "000003", "000004", "000005", "000006"];
+
+    await reloads.reduce<Promise<unknown>>(
+      async (earlier, tried) => [await earlier, await join("carla", tried)],
+      Promise.resolve(),
+    );
+
+    await Promise.all(five.map((tried) => join("elena", tried)));
+
+    const [afterReloads, afterFive] = [await join("carla", code), await join("elena", code)];
+
+    expect(afterReloads.runId).not.toBeNull();
+    expect(afterFive).toStrictEqual({ runId: null });
   });
 
   it("says the first goal still to do, and nothing to whoever started hard", async () => {
