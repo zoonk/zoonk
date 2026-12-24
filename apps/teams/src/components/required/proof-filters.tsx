@@ -44,7 +44,7 @@ export function ProofFilters({
     );
 
   return (
-    <div aria-busy={pending} className="flex flex-wrap gap-2">
+    <div aria-busy={pending} className="flex gap-2 *:min-w-0 *:first:flex-1 sm:*:first:flex-none">
       <NativeSelect
         aria-label={t({
           description: "Names a choice: which training's records are shown.",
@@ -74,7 +74,7 @@ export function ProofFilters({
         value={year}
       >
         <NativeSelectOption value="">
-          {t({ description: "Shows the records of every year.", message: "Every year" })}
+          {t({ description: "Shows the records of every year there is.", message: "All years" })}
         </NativeSelectOption>
         {listYears(today).map((shownYear) => (
           <NativeSelectOption key={shownYear} value={shownYear}>

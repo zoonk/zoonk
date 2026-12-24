@@ -11,6 +11,17 @@ export async function getRequiredTitle(): Promise<string> {
   });
 }
 
+/** What a company hands over when somebody asks for proof. */
+export async function getInspectorTitle(): Promise<string> {
+  const t = await getExtracted();
+
+  return t({
+    description:
+      "Row that opens what a company hands to a government inspector who asks for proof of training.",
+    message: "Proof for an inspector",
+  });
+}
+
 /** What's written and waits for a company to pick it. */
 export async function getLibraryTitle(): Promise<string> {
   const t = await getExtracted();

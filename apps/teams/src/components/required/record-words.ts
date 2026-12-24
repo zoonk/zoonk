@@ -45,13 +45,23 @@ export function useRecordShows(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ confirmedBy, fileName, source, taught }) => {
+  return ({ confirmedBy, doneOn, fileName, source, taught }) => {
     if (source === "inPerson" || (source === "here" && taught?.by)) {
+      // Its own column says that day already, unless this part was taught on another.
+      if (!taught?.on || taught.on === doneOn) {
+        return t({
+          description:
+            "What a record of training shows, about one a person taught in a room. {name} taught it, at {place}.",
+          message: "Taught in person by {name}, {place}",
+          values: { name: taught?.by ?? "", place: taught?.at ?? "" },
+        });
+      }
+
       return t({
         description:
           "What a record of training shows, about one a person taught in a room. {name} taught it, at {place}, on {day}.",
         message: "Taught in person by {name}, {place}, {day}",
-        values: { day: day(taught?.on ?? null), name: taught?.by ?? "", place: taught?.at ?? "" },
+        values: { day: day(taught.on), name: taught.by ?? "", place: taught.at ?? "" },
       });
     }
 

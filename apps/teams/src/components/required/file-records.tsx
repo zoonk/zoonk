@@ -25,6 +25,10 @@ export function FileRecords({
   const t = useExtracted();
   const [isWhole, setIsWhole] = useState(false);
 
+  if (records.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <RecordsTable

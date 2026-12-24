@@ -1,8 +1,18 @@
+import { PlaceBack } from "@zoonk/learn/shell/place-back";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** A page made to be printed: the same on a screen and on paper. */
-export function Paper({ bar, children }: { bar: React.ReactNode; children: React.ReactNode }) {
+/** A page made to be printed: the same on a screen and on paper, but for the way back and the bar. */
+export function Paper({
+  back,
+  bar,
+  children,
+}: {
+  back?: React.ComponentProps<typeof PlaceBack>;
+  bar: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div
       className={cn(
@@ -10,7 +20,17 @@ export function Paper({ bar, children }: { bar: React.ReactNode; children: React
         FRAME_GUTTER_CLASS,
       )}
     >
-      <main className="mx-auto w-full max-w-5xl flex-1 py-10 print:max-w-none print:py-0">
+      {back && (
+        <div className="contents print:hidden">
+          <PageTopBar back={<PlaceBack {...back} />} />
+        </div>
+      )}
+      <main
+        className={cn(
+          "mx-auto w-full max-w-5xl flex-1 pb-10 print:max-w-none print:py-0",
+          !back && "pt-10",
+        )}
+      >
         {children}
       </main>
       {bar}
