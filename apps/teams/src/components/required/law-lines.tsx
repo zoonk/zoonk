@@ -1,6 +1,7 @@
 import { useConditionWords } from "@/components/laws/law-words";
 import { listLessons } from "@/components/laws/list-lessons";
 import { readWords } from "@/lib/laws";
+import { getLawLessonPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import {
@@ -9,12 +10,14 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Building2Icon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -91,6 +94,36 @@ function LineWhere({
       });
 }
 
+/** One line. Where a lesson of ours covers it and can be read, it opens the first that does. */
+function LawLine({
+  children,
+  end,
+  href,
+}: {
+  children: React.ReactNode;
+  end: React.ReactNode;
+  href: string | null;
+}) {
+  return href ? (
+    <ListRowLink
+      end={
+        <ListRowTrailing className="shrink-0">
+          {end}
+          <RowChevron />
+        </ListRowTrailing>
+      }
+      href={href}
+    >
+      {children}
+    </ListRowLink>
+  ) : (
+    <ListRow className="items-center">
+      {children}
+      <ListRowTrailing className="shrink-0">{end}</ListRowTrailing>
+    </ListRow>
+  );
+}
+
 /** Each thing the law asks and where it is, so nobody has to believe us. */
 export function LawLines({
   action,
@@ -99,6 +132,7 @@ export function LawLines({
   hasPolicy = false,
   isTaughtHere = true,
   own,
+  readsAt,
 }: {
   /** What whoever runs training does with the course. */
   action?: React.ReactNode;
@@ -109,11 +143,18 @@ export function LawLines({
   /** Our lessons teach these. Without them the lines say only what to cover. */
   isTaughtHere?: boolean;
   own?: Own;
+  /** The company whose page opens our lessons, once they're written. The list of them is `LawLessons`. */
+  readsAt?: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const words = useConditionWords();
   const isSigned = ({ id }: Ask) => hasPolicy && id === POLICY;
+
+  const findLesson = (ask: Ask): string | null => {
+    const [place] = readsAt && ask.by === "lesson" ? listLessons(card, ask) : [];
+    return readsAt && place ? getLawLessonPath({ cardId: card.id, company: readsAt, place }) : null;
+  };
 
   return (
     <PageSection>
@@ -134,7 +175,21 @@ export function LawLines({
       </PageSectionHeader>
       <ListGroup>
         {asks.map((ask) => (
-          <ListRow className="items-center" key={ask.id}>
+          <LawLine
+            end={
+              isSigned(ask) ? (
+                t({
+                  description:
+                    "Beside a company's own policy, which its people read and sign here.",
+                  message: "Read and signed",
+                })
+              ) : (
+                <LineWhere ask={ask} card={card} isTaughtHere={isTaughtHere} own={own} />
+              )
+            }
+            href={findLesson(ask)}
+            key={ask.id}
+          >
             <ListRowLeading>
               {isSigned(ask) ? (
                 <DoneMark />
@@ -148,20 +203,9 @@ export function LawLines({
                 <ListRowDescription>{words(ask.for)}</ListRowDescription>
               )}
             </ListRowContent>
-            <ListRowTrailing className="shrink-0">
-              {isSigned(ask) ? (
-                t({
-                  description:
-                    "Beside a company's own policy, which its people read and sign here.",
-                  message: "Read and signed",
-                })
-              ) : (
-                <LineWhere ask={ask} card={card} isTaughtHere={isTaughtHere} own={own} />
-              )}
-            </ListRowTrailing>
-          </ListRow>
+          </LawLine>
         ))}
-        {isTaughtHere && hasLessons(card) && (
+        {isTaughtHere && !readsAt && hasLessons(card) && (
           <ListRow className="items-center">
             <ListRowLeading>
               <DoneMark />

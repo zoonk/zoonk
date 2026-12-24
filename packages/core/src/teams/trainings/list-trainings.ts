@@ -1,6 +1,7 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { findLawCourse } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readBrief } from "./brief";
 
@@ -9,6 +10,8 @@ const MAX_TRAININGS = 500;
 const trainingSchema = z.object({
   documents: z.int(),
   id: uuidSchema(),
+  /** A law's course they take as we wrote it. While it's a draft, it waits for the company's own part. */
+  isOurs: z.boolean(),
   /** A law asks for it. */
   isRequired: z.boolean(),
   keeper: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
@@ -101,14 +104,17 @@ export const listTrainings = defineTeamsRead({
     return trainings.map(({ _count, brief, cardId, editions, id, keeper, state, title }) => {
       const { documentIds, questions } = readBrief(brief);
       const size = sizes.get(editions[0]?.courseId ?? "");
+      const ours = cardId && editions.length === 0 ? findLawCourse({ id: cardId }) : null;
 
       return {
         documents: documentIds.length,
         id,
+        isOurs: cardId !== null && editions.length === 0,
         isRequired: cardId !== null,
         keeper: seesNames ? keeper : null,
         languages: editions.map(({ language }) => language),
-        lessons: size?.lessons ?? 0,
+        // Ours ends with the questions on all of it.
+        lessons: ours ? ours.lessons.length + 1 : (size?.lessons ?? 0),
         open: _count.points + questions.filter(({ answer }) => answer === null).length,
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,

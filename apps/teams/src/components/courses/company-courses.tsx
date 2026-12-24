@@ -120,7 +120,7 @@ async function listToRead(company: string, trainings: readonly Training[]): Prom
         title,
       })),
     ...trainings
-      .filter(({ state }) => state === "draft")
+      .filter(({ isOurs, state }) => state === "draft" && !isOurs)
       .map(({ id, lessons, title, writing }) => ({
         description: writing ? t("Being written") : null,
         end: lessons > 0 ? countLessons(lessons) : undefined,
@@ -156,12 +156,13 @@ function ToReadRow({ row: { description, end, href, icon: Icon, title } }: { row
 
 async function YourRow({
   company,
-  training: { id, isRequired, keeper, lessons, title },
+  training: { id, isRequired, keeper, lessons, state, title },
 }: {
   company: string;
   training: Training;
 }) {
   const t = await getExtracted();
+  const isWaiting = state === "draft";
 
   return (
     <ListRowLink
@@ -175,8 +176,17 @@ async function YourRow({
       href={getDraftPath({ company, trainingId: id })}
     >
       <ListRowIcon>{isRequired ? <ShieldCheckIcon /> : <BookOpenIcon />}</ListRowIcon>
-      <ListRowContent>
+      <ListRowContent className={isWaiting ? "py-2.5" : undefined}>
         <ListRowTitle>{title}</ListRowTitle>
+        {isWaiting && (
+          <ListRowDescription>
+            {t({
+              description:
+                "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
+              message: "Needs your part",
+            })}
+          </ListRowDescription>
+        )}
       </ListRowContent>
     </ListRowLink>
   );
@@ -191,7 +201,10 @@ export async function CompanyCourses({ company }: { company: string }) {
   }
 
   const toRead = await listToRead(company, found.data);
-  const yours = found.data.filter(({ open, state }) => state === "ready" && open === 0);
+  // A law's course of ours is never a draft to read: until it's given, it waits for the company's own part.
+  const yours = found.data.filter(
+    ({ isOurs, open, state }) => (isOurs || state === "ready") && open === 0,
+  );
 
   return (
     <>

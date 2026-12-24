@@ -3,6 +3,7 @@ import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import {
   ListGroup,
   ListRowContent,
@@ -12,17 +13,19 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { CalendarIcon, ClipboardCheckIcon } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";
 import { Coming } from "./coming";
 import { CoveredBar } from "./covered";
 import { LawColumns, LawFacts } from "./law-facts";
+import { LawLessons } from "./law-lessons";
 import { LawLines } from "./law-lines";
 import { MissingPeople } from "./missing-people";
 import { NoCourseNote } from "./no-course";
 import { PartRows } from "./part-rows";
 import { type Requirement, usePartRows } from "./part-words";
+import { RecordRow } from "./record-row";
 import { Reminder } from "./reminder";
 import { WaitingSheets } from "./waiting-sheets";
 
@@ -100,36 +103,6 @@ function GiveIt({ company, required }: Shown) {
   );
 }
 
-/** The part somebody teaches in a room, or all of it. */
-function RecordRow({ company, required }: Shown) {
-  const t = useExtracted();
-
-  return (
-    <ListGroup>
-      <ListRowLink href={getRequirementPath(company, required.id, "/taught")}>
-        <ListRowIcon>
-          <ClipboardCheckIcon aria-hidden="true" />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>
-            {required.taught === "elsewhere"
-              ? t({
-                  description:
-                    "Row that opens the page where somebody records who took a training outside Zoonk.",
-                  message: "Record who took it",
-                })
-              : t({
-                  description:
-                    "Row that opens the page where somebody records a training a person taught in a room.",
-                  message: "Record who was taught in person",
-                })}
-          </ListRowTitle>
-        </ListRowContent>
-      </ListRowLink>
-    </ListGroup>
-  );
-}
-
 function LawPart({ card, company, required }: Shown & { card: LawCard }) {
   const { id, part } = required;
   const rows = usePartRows(card, part);
@@ -142,7 +115,7 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
   const { isGiven, isReady, missing, today } = required;
   // A company's own copy is as long as the company makes it.
   const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-  const hasRoom = !isTaughtHere || card?.asks.some(({ by }) => by === "person");
+  const hasRoom = !card || !isTaughtHere || card.asks.some(({ by }) => by === "person");
   const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
 
   const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
@@ -157,7 +130,12 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
           <GiveIt company={company} required={required} />
         </div>
       )}
-      {isReady && hasRoom && <RecordRow company={company} required={required} />}
+      {isReady && hasRoom && (
+        <RecordRow
+          href={getRequirementPath(company, required.id, "/taught")}
+          isElsewhere={required.taught === "elsewhere"}
+        />
+      )}
       {waiting.length > 0 && (
         <WaitingSheets company={company} people={waiting} trainingId={required.id} />
       )}
@@ -166,13 +144,42 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
   );
 }
 
+/** What its law says from a day, while that's new, which opens what to do about it. */
+function LawChange({ card, company, required: { changesOn, id } }: Shown & { card: LawCard }) {
+  const locale = useAppLocale();
+  const change = changesOn && card.changes?.find(({ since }) => since === changesOn);
+
+  return (
+    change && (
+      <ListGroup>
+        <ListRowLink href={getRequirementPath(company, id, "/change")}>
+          <ListRowIcon>
+            <CalendarIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{readWords(change.words, locale)}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      </ListGroup>
+    )
+  );
+}
+
 /**
  * One thing a law or the company makes its people do. What it still needs comes first, then who has it, and what
  * the law asks beside the lesson that covers it.
  */
-export function RequirementView({ company, required, runs }: Shown & { runs: boolean }) {
-  const locale = useAppLocale();
-  const { askIds, cardId, changesOn, dates, isReady, keepYears, part } = required;
+export function RequirementView({
+  company,
+  lessons,
+  required,
+  runs,
+}: Shown & {
+  /** Ours, for a law's course they take as we wrote it. */
+  lessons: readonly OurLesson[] | null;
+  runs: boolean;
+}) {
+  const { askIds, cardId, dates, isReady, keepYears, part } = required;
   const card = cardId ? findLawCard(cardId) : null;
   const people = <PeoplePart card={card} company={company} required={required} />;
 
@@ -183,7 +190,6 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
   const said = runs && <LawPart card={card} company={company} required={required} />;
 
   const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-  const change = changesOn && card.changes?.find(({ since }) => since === changesOn);
 
   return (
     <LawColumns
@@ -197,18 +203,7 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
         />
       }
     >
-      {change && runs && (
-        <ListGroup>
-          <ListRowLink href={getRequirementPath(company, required.id, "/change")}>
-            <ListRowIcon>
-              <CalendarIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{readWords(change.words, locale)}</ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        </ListGroup>
-      )}
+      {runs && <LawChange card={card} company={company} required={required} />}
       {runs && <Coming card={card} />}
       {people}
       {!isReady && said}
@@ -230,7 +225,9 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
         hasPolicy={part.policy !== null}
         isTaughtHere={isTaughtHere}
         own={required.isOwnCourse ? { untaughtIds: required.untaughtIds } : undefined}
+        readsAt={lessons ? company : undefined}
       />
+      {lessons && <LawLessons cardId={card.id} company={company} lessons={lessons} />}
       {!isTaughtHere && <NoCourseNote card={card} taught={required.taught} />}
       {isReady && said}
     </LawColumns>

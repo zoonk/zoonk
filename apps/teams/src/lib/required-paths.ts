@@ -14,6 +14,19 @@ export function getReadyLawPath(company: string, cardId: string): string {
   return getRequiredPath(company, `/law/${cardId}`);
 }
 
+/** One of its lessons by its place, from 1, which is the same in every language it's in. */
+export function getLawLessonPath({
+  cardId,
+  company,
+  place,
+}: {
+  cardId: string;
+  company: string;
+  place: number;
+}): string {
+  return `${getReadyLawPath(company, cardId)}/lessons/${place}`;
+}
+
 /** What's left of something somebody was given, once its lessons are over. */
 export function getFinishPath(company: string, workId: string): string {
   return getCompanyPath(company, `/finish/${workId}`);
