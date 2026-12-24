@@ -1,11 +1,13 @@
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { quoteYear } from "../billing/quote";
 import { readPlanSurroundings } from "./plan-lender";
 import { READ_ONLY_AFTER_DAYS, TAKEN_AFTER_DAYS } from "./school-plan";
 
@@ -40,11 +42,28 @@ const contractSchema = z.object({
 const outputSchema = z.object({
   /** Null for a plan paid by card or lent by its network, whose price isn't this school's to see. */
   contract: contractSchema.nullable(),
+  /** Today and its last day included. Null unless it has a last day and hasn't reached it. */
+  daysLeft: z.number().nullable(),
   /** When it's over: the last day everything works, and the last day it can be read and taken. */
   ends: z.object({ endedOn: day, readUntil: day, worksUntil: day }).nullable(),
+  /** Paid by card, so its price and invoices are Stripe's to say. */
+  isCard: z.boolean(),
   /** The network that lends it, by name. */
   lentBy: z.string().nullable(),
-  plan: z.enum(["school", "schoolAndLessons"]).nullable(),
+  /** What a year of each plan costs with today's students. Null when there's nothing to pay for here. */
+  offers: z
+    .array(
+      z.object({
+        amount: z.number(),
+        currency: z.string(),
+        /** Null for the smallest bill. */
+        perStudent: z.number().nullable(),
+        plan: z.enum(CONTRACT_PLANS.schools),
+        students: z.number(),
+      }),
+    )
+    .nullable(),
+  plan: z.enum(CONTRACT_PLANS.schools).nullable(),
   state: z.enum(["active", "closed", "none", "notice", "readOnly"]),
   students: z.number().nullable(),
   /** The last day of a plan that hasn't ended. Null for one that renews. */
@@ -146,6 +165,33 @@ function toEnds({ plan: { endsAt, state }, timeZone }: SchoolFacts) {
   };
 }
 
+/** A school pays for itself, once no contract, network or card does. Its own trial can be paid any day. */
+function canPay({ id, kind, plan }: SchoolFacts): boolean {
+  const isOwnTrial = plan.isTrial && !plan.isCard && plan.signedById === id;
+  return kind === "school" && (plan.state !== "active" || isOwnTrial);
+}
+
+async function readOffers({
+  db,
+  school,
+  students,
+}: {
+  db: SchoolsDb;
+  school: SchoolFacts;
+  students: number | null;
+}) {
+  if (students === null || !canPay(school)) {
+    return null;
+  }
+
+  const { isPublic, place } = await db.school.findUniqueOrThrow({
+    select: { isPublic: true, place: true },
+    where: { id: school.id },
+  });
+
+  return CONTRACT_PLANS.schools.map((plan) => quoteYear({ isPublic, place, plan, students }));
+}
+
 /** What was agreed with us and what's owed, for whoever handles the school's money and nobody else. */
 export const seeContract = defineSchoolRead({
   area: "money",
@@ -165,17 +211,22 @@ export const seeContract = defineSchoolRead({
             where: { ...openOn({ now, schools: [school] }), kind: "main" },
           });
 
+    const until =
+      plan.state === "active" && plan.endsAt
+        ? getIsoDay({ now: new Date(plan.endsAt.getTime() - 1), timeZone })
+        : null;
+
     return {
       contract: await readContract({ db, schoolCount, subscriptionId: plan.subscriptionId, today }),
+      daysLeft: until ? daysBetweenIsoDays({ from: today, to: until }) + 1 : null,
       ends: toEnds(school),
+      isCard: plan.isCard,
       lentBy: isLent ? networkName : null,
+      offers: await readOffers({ db, school, students: own }),
       plan: plan.name,
       state: plan.state,
       students: own,
-      until:
-        plan.state === "active" && plan.endsAt
-          ? getIsoDay({ now: new Date(plan.endsAt.getTime() - 1), timeZone })
-          : null,
+      until,
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

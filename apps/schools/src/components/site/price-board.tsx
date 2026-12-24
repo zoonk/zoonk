@@ -1,6 +1,12 @@
 "use client";
 
-import { LARGE_SCHOOL, PRICES, type PaidPlan, type PricePlace, getYearPrice } from "@/lib/prices";
+import {
+  LARGE_SCHOOL,
+  PRICES,
+  type PricePlace,
+  getYearPrice,
+} from "@zoonk/core/schools/billing/prices";
+import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -114,7 +120,7 @@ function PaidCard({
   lines: readonly string[];
   name: string;
   place: PricePlace;
-  plan: PaidPlan;
+  plan: SchoolPlanName;
   students: number;
 }) {
   const t = useExtracted("prices");
@@ -129,7 +135,7 @@ function PaidCard({
       })}
       href={href}
       lines={lines}
-      main={plan === "lessons"}
+      main={plan === "schoolAndLessons"}
       name={name}
       price={
         <PriceTag
@@ -295,7 +301,7 @@ export function PriceBoard({
             message: "School and lessons",
           })}
           place={place}
-          plan="lessons"
+          plan="schoolAndLessons"
           students={students}
         />
       </div>

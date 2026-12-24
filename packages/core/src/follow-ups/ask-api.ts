@@ -12,6 +12,7 @@ type Asked = {
     | "mind-map-run"
     | "outline-run"
     | "school-asks"
+    | "school-billing"
     | "school-drafts"
     | "school-messages"
     | "school-papers"

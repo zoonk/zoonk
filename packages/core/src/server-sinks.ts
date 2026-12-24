@@ -54,7 +54,13 @@ export function registerServerSinks(): void {
     await owePlusMocks(tx, userId);
   });
 
-  registerCompanyEventHandler(async (event) => {
+  registerCompanyEventHandler(async (event, kind) => {
+    if (kind === "school") {
+      const { handleSchoolEvent } = await import("./schools/billing/sync-card-plan");
+      await handleSchoolEvent(event);
+      return;
+    }
+
     const { handleCompanyEvent } = await import("./brands/billing/handle-company-event");
     await handleCompanyEvent(event);
   });

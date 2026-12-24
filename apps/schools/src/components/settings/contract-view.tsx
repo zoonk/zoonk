@@ -1,3 +1,4 @@
+import { type SchoolBill } from "@zoonk/core/schools/billing/bill-ask";
 import { type SchoolContract } from "@zoonk/core/schools/plans/see-contract";
 import {
   ListGroup,
@@ -9,28 +10,37 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { BookOpenIcon, FileTextIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, ClockIcon, DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { BillToPay } from "./bill-to-pay";
+import { CardInvoices } from "./card-invoices";
+import { CardPlan } from "./card-plan";
 import { ContractPayments } from "./contract-payments";
 import { FileRow } from "./file-row";
+import { PlanOffers } from "./plan-offers";
 import { getLeftOut, getPlanName } from "./plan-words";
+import { RenewSwitch } from "./renew-switch";
 
 function toDate(isoDate: string, locale: string): string {
   return formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 }
 
-/** What was agreed to pay, or that it's a trial, over the day it goes until. */
+/** What was agreed to pay, or the days a trial still has, over the day it goes until. */
 async function Headline({
   contract,
+  daysLeft,
   until,
 }: {
   contract: NonNullable<SchoolContract["contract"]>;
+  daysLeft: number | null;
   until: string | null;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
@@ -59,8 +69,18 @@ async function Headline({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <BigQuantity>{t("Trial")}</BigQuantity>
-      {day && <span className="text-muted-foreground text-sm">{t("until {day}", { day })}</span>}
+      <BigQuantity>
+        {t("{count, plural, one {# day} other {# days}}", { count: daysLeft ?? 0 })}
+      </BigQuantity>
+      {day && (
+        <span className="text-muted-foreground text-sm">
+          {t({
+            description: "Under how many days a school's trial still has, and its last day.",
+            message: "left in your trial, until {day}",
+            values: { day },
+          })}
+        </span>
+      )}
     </div>
   );
 }
@@ -78,17 +98,23 @@ async function Ended({ contract: { ends, state } }: { contract: SchoolContract }
   const read = toDate(ends.readUntil, locale);
 
   return (
-    <p className="text-reading">
-      {state === "notice"
-        ? t(
-            "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
-            { ended, read, works },
-          )
-        : t(
-            "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
-            { ended, read },
-          )}
-    </p>
+    <div className="flex flex-col items-start gap-5">
+      <p className="text-reading">
+        {state === "notice"
+          ? t(
+              "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
+              { ended, read, works },
+            )
+          : t(
+              "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
+              { ended, read },
+            )}
+      </p>
+      <LearnLink className={buttonVariants({ variant: "outline" })} href="/settings/data">
+        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Download everything")}
+      </LearnLink>
+    </div>
   );
 }
 
@@ -143,7 +169,7 @@ async function Terms({
             <ListRowTitle>{t("Students")}</ListRowTitle>
           </ListRowContent>
           <ListRowTrailing>
-            {contract
+            {contract && contract.amount !== null
               ? t({
                   description: "How many students there are, of how many were agreed.",
                   message: "{now} of {agreed}",
@@ -162,30 +188,66 @@ async function Terms({
   );
 }
 
-/** What was agreed, and nothing to buy. */
-export async function ContractView({
-  contract,
-  schoolId,
-}: {
-  contract: SchoolContract;
-  schoolId: string;
-}) {
+/** The plan now: the days a trial has, a price and what it's for, or that it's over. */
+function PlanNow({ bill, contract: about, schoolId }: PlanProps) {
+  const { contract, daysLeft, ends, offers, plan, until } = about;
+
+  if (bill?.running && plan) {
+    const payUrl = bill.invoices.findLast(({ status }) => status === "due")?.url ?? null;
+    return <CardPlan payUrl={payUrl} plan={plan} running={bill.running} schoolId={schoolId} />;
+  }
+
+  // What it can pay for says the plans and the students itself.
+  const hasTerms = plan && (!offers || contract?.hasFile);
+
+  return (
+    <>
+      {ends && <Ended contract={about} />}
+      {!ends && contract && <Headline contract={contract} daysLeft={daysLeft} until={until} />}
+      {hasTerms && <Terms contract={about} schoolId={schoolId} />}
+    </>
+  );
+}
+
+type PlanProps = { bill: SchoolBill | null; contract: SchoolContract; schoolId: string };
+
+/** What it has and what it pays, however it pays, and what it can pay for when nothing does. */
+export async function ContractView({ bill, contract, schoolId }: PlanProps) {
   const t = await getExtracted();
   const payments = contract.contract?.payments ?? [];
   const currency = contract.contract?.currency;
 
   return (
     <div className="flex flex-col gap-8">
-      {contract.ends && <Ended contract={contract} />}
-      {!contract.ends && contract.contract && (
-        <Headline contract={contract.contract} until={contract.until} />
+      {bill?.waiting && (
+        <BillToPay icon={<ClockIcon aria-hidden="true" />} url={bill.waiting.url}>
+          {t("Your plan starts once we get your payment. It can take up to 3 days.")}
+        </BillToPay>
       )}
-      <Terms contract={contract} schoolId={schoolId} />
+      <PlanNow bill={bill} contract={contract} schoolId={schoolId} />
+      {contract.offers && !bill?.running && (
+        <PlanOffers
+          isWaiting={Boolean(bill?.waiting)}
+          offers={contract.offers}
+          schoolId={schoolId}
+          state={contract.state}
+          until={contract.until}
+        />
+      )}
       {currency && payments.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Payments")}</PageSectionTitle>
           <ContractPayments currency={currency} payments={payments} schoolId={schoolId} />
         </PageSection>
+      )}
+      {bill && bill.invoices.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Invoices")}</PageSectionTitle>
+          <CardInvoices invoices={bill.invoices} />
+        </PageSection>
+      )}
+      {bill?.running && (
+        <RenewSwitch schoolId={schoolId} stops={bill.running.stops} until={bill.running.lastDay} />
       )}
     </div>
   );
