@@ -1,6 +1,5 @@
 const MONTHS_PER_YEAR = 12;
 
-/** The same moment some months later, or that month's last day when it has no such day. */
 function addMonths(from: Date, months: number): Date {
   const day = Math.min(
     from.getUTCDate(),
@@ -21,8 +20,8 @@ function countMonths(from: Date, to: Date): number {
 }
 
 /**
- * The month of a contract that `now` is in, counted from its first moment, so no job has to move it forward. The
- * contract's last day isn't here: nothing closes on it until our team ends the contract.
+ * Counted from the contract's first moment, so no job has to move it forward. The contract's last day isn't
+ * here: nothing closes on it until our team ends the contract.
  */
 export function getContractMonth({ now, startsAt }: { now: Date; startsAt: Date }): {
   endsAt: Date;

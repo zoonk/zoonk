@@ -3,7 +3,7 @@ import { isFileInFolder } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/** The plans each product sells. A plan's name says its product, so no two products share one. */
+/** A plan's name says its product, so no two products share one. */
 export const CONTRACT_PLANS = {
   brands: ["company"],
   schools: ["school", "schoolAndLessons"],
@@ -26,7 +26,6 @@ export type PayWay = (typeof PAY_WAYS)[number];
 
 const HALF_A_YEAR = 6;
 
-/** How many months between payments. Without one it's paid at once. */
 export const PAY_EVERY_MONTHS = [1, 3, HALF_A_YEAR] as const;
 
 const MAX_NAME = 200;
@@ -47,7 +46,6 @@ export const contractFileSchema = z.strictObject({
     .describe("Where it is in our private storage"),
 });
 
-/** What can be added or corrected any day, since it changes no plan. */
 export const contractFactsSchema = z.strictObject({
   contactEmail: z.email().nullable(),
   contactName: text(MAX_NAME),
@@ -98,7 +96,6 @@ export type ContractTerms = z.output<typeof contractTermsSchema>;
 export const contractInputSchema = z.strictObject({
   coveredIds: z.array(uuidSchema()).describe("Which of theirs it covers. Empty means all"),
   facts: contractFactsSchema,
-  /** The request it answers, when they asked to talk first. */
   requestId: uuidSchema().nullable(),
   /** The plans staff were told would stop. A plan nobody told them about refuses this one. */
   stops: z.array(uuidSchema()),

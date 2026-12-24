@@ -16,13 +16,12 @@ type StoredPlan = Pick<
 export type HeldPlan = {
   /** Which of the signer's own it covers. Empty means all of them. */
   coveredIds: string[];
-  /** When it stops, not included. Null for one paid by card, which renews until it's canceled. */
+  /** Not included. Null for one paid by card, which renews until it's canceled. */
   endsAt: Date | null;
   id: string;
   isTrial: boolean;
   plan: string;
   provider: Subscription["provider"];
-  /** Who has it: a company, a school or a network. */
   referenceId: string;
   startsAt: Date;
 };
@@ -44,8 +43,7 @@ export const HELD_PLAN_FIELDS = {
 const NEVER_PAID = new Set(["incomplete", "incomplete_expired"]);
 
 /**
- * A plan's days, however it's paid. One given by hand ends on its own date. One paid by card renews, and
- * Stripe's row says when it ended, so a renewal we hear about late closes nothing.
+ * A plan by card renews, and Stripe's row says when it ended, so a renewal we hear about late closes nothing.
  */
 export function toHeldPlan(stored: StoredPlan): HeldPlan | null {
   const { cancelAt, contract, endedAt, periodEnd, periodStart, status } = stored;

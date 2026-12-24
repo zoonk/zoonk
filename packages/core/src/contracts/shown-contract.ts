@@ -11,7 +11,6 @@ export const SHOWN_CONTRACT_FIELDS = {
   subscription: { select: { plan: true } },
 } as const;
 
-/** A contract as a screen takes it. Amounts leave as plain numbers, which hold any contract to the cent. */
 export function toShownContract(
   { aiInsideUpTo, payments, price, subscription, ...contract }: StoredContract,
   today: string,

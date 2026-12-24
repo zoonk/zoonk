@@ -75,7 +75,6 @@ function toPrice({ ai, price }: ContractTerms) {
   };
 }
 
-/** A request this plan can answer: one from nobody we knew yet, or from this same organization. */
 function findableRequest({
   organizationId,
   product,
@@ -157,10 +156,10 @@ async function saveContract({
 }
 
 /**
- * What was agreed by phone or on paper becomes a plan, open from its first day whether it's paid or not.
+ * The plan is open from its first day whether it's paid or not.
  *
- * `findSigner` reads, for one product, everyone whose plan days could meet these: a company alone, or a
- * network with its schools. It answers null for an organization that product doesn't know.
+ * `findSigner` reads everyone whose plan days could meet these: a company alone, or a network with its
+ * schools. It answers null for an organization that product doesn't know.
  */
 export async function giveContract({
   approval,

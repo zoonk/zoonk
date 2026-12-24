@@ -33,10 +33,6 @@ async function readContractPrice(tx: TransactionClient, plan: LivePlan): Promise
     : null;
 }
 
-/**
- * What one person costs in the month about to open: the contract's price, what the checkout just said, or the
- * same as the month before. Null when a contract has one amount for everybody.
- */
 export async function readPersonCents(
   tx: TransactionClient,
   { agreed, plan }: { agreed?: number; plan: LivePlan },

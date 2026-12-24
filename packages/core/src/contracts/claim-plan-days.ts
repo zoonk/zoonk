@@ -5,17 +5,11 @@ import { type HeldPlan } from "./plan-days";
 
 const LOCK_NAMESPACE = 51_876;
 
-/** Everyone whose plans could cover the same place: a company alone, or a network and its schools. */
-export type PlanFamily = {
-  /** The company, the network, or a school that's in none. */
-  headId: string;
-  memberIds: readonly string[];
-};
+export type PlanFamily = { headId: string; memberIds: readonly string[] };
 
 type Days = { endsAt: Date | null; startsAt: Date };
 type Coverage = Pick<HeldPlan, "coveredIds" | "referenceId">;
 
-/** Everyone a plan reaches: the ones picked, all of a network's, or only whoever has it. */
 export function listCovered(
   { coveredIds, referenceId }: Coverage,
   family: PlanFamily,
@@ -52,9 +46,8 @@ export function findPlansOnDays({
 }
 
 /**
- * The plans already on these days for anyone the new one covers. Whoever makes a plan, by hand or from a card,
- * asks here first in the transaction that writes it. The lock lasts until it ends, so of two at the same
- * moment the second sees the first.
+ * Whoever makes a plan, by hand or from a card, asks here first in the transaction that writes it. The lock
+ * lasts until it ends, so of two at the same moment the second sees the first.
  */
 export async function claimPlanDays({
   asked,

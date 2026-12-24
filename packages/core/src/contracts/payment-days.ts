@@ -1,7 +1,6 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type ContractTerms } from "./contract-terms";
 
-/** The same day some months later, or that month's last day when it has no such day. */
 function addMonths(day: string, months: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   const monthEnd = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 0));
@@ -30,8 +29,8 @@ function listDueDays({ endsOn, startsOn }: ContractTerms, everyMonths: number | 
 }
 
 /**
- * When each payment is due, a month after what it pays for starts, and how much. The amounts add up to the
- * price to the cent. A price for each person is counted later, so its amounts are still unknown.
+ * The amounts add up to the price to the cent. A price for each person is counted later, so its amounts are
+ * still unknown.
  */
 export function listPayments(terms: ContractTerms): { amount: number | null; dueOn: string }[] {
   const { price } = terms;

@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { readExchangeRates } from "./read-exchange-rates";
 
-/** The day's rates, once: a day that's saved never changes. */
 export async function saveExchangeRates(): Promise<void> {
   const { day, rates } = await readExchangeRates();
 

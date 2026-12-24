@@ -17,10 +17,8 @@ import {
   getToolCaller,
 } from "./company-caller";
 
-/** Which of our products a company's organization is for, by its kind. */
 export type CompanyProduct = "brands" | "teams";
 
-/** What a change to a company's content needs to know of whoever makes, reads or decides it. */
 export type CompanyAuthor = CompanyCaller & {
   product: CompanyProduct;
   /** Left out, it's somebody who may do the least. */
@@ -29,16 +27,9 @@ export type CompanyAuthor = CompanyCaller & {
 };
 
 export type CompanyEditor = CompanyAuthor &
-  Pick<BrandActor, "role"> & {
-    /** The company's name in its own address: of its page, or after `/c/` in Teams. */
-    slug: string;
-    status: "ready";
-    /** The company pays now. */
-    subscribed: boolean;
-  };
+  Pick<BrandActor, "role"> & { slug: string; status: "ready"; subscribed: boolean };
 
 type EditorRequest = { organizationId?: string; role: BrandRole; toolScope?: BrandScope };
-/** `proposes`: an AI asks to suggest a change. */
 type Needs = { needsPlan: boolean; proposes: boolean; role: BrandRole };
 type EditorResult = CompanyEditor | CompanyRefusal | { status: "subscriptionNeeded" };
 
@@ -83,10 +74,9 @@ async function toEditor(
 }
 
 /**
- * Who reads or changes a company's courses, lessons and changes in this request, with at least
- * `role`. Every file that does so for a company's dashboard asks here, so another kind of company
- * lets its own people in from this one place. `needsPlan` is for changing content, which only a
- * company that pays does; one that stopped still reads.
+ * Every file that reads or changes a company's content for its dashboard asks here, so another kind of
+ * company lets its own people in from this one place. `needsPlan` is for changing content: a company that
+ * stopped paying still reads.
  */
 export function getCompanyEditor(
   request: EditorRequest & { needsPlan: true },
@@ -103,7 +93,6 @@ export async function getCompanyEditor({
   return toEditor(caller, { needsPlan, proposes, role });
 }
 
-/** The same, for a request only an AI tool or our command line makes. */
 export async function getToolEditor({
   organizationId,
   proposes,

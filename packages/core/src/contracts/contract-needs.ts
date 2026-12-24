@@ -1,10 +1,8 @@
 import { type ContractPayment, type OrganizationContract } from "@zoonk/db";
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 
-/** When our team hears that a contract is about to end. A trial is shorter, so later. */
 const SOON_DAYS = 60;
 const TRIAL_SOON_DAYS = 14;
-/** How long an ended one still asks for a call. */
 const JUST_ENDED_DAYS = 30;
 
 export type StoredContract = Pick<
@@ -21,7 +19,6 @@ export type ContractStage =
   | "trial"
   | "upcoming";
 
-/** What our team has to do about a customer. None of them closes anything. */
 export type ContractNeed =
   | { days: number; kind: "ended" | "endsSoon" | "late" | "trialEndsSoon" }
   | { kind: "asked"; since: Date }
@@ -55,7 +52,6 @@ export function getContractStage(contract: StoredContract, today: string): Contr
 
 const FIRST: ContractStage[] = ["active", "trial", "upcoming", "asked", "ended"];
 
-/** The one a customer's row is about: what runs now, then what comes, then what they had. */
 export function pickContract<Contract extends StoredContract>(
   contracts: readonly Contract[],
   today: string,
@@ -93,16 +89,13 @@ function findEnd(contracts: readonly StoredContract[], today: string): ContractN
   return days <= SOON_DAYS ? [{ days, kind: "endsSoon" }] : [];
 }
 
-/** Everything about one customer that needs a person, the most pressing first. */
 export function listContractNeeds({
   contracts,
   people,
   today,
 }: {
   contracts: readonly StoredContract[];
-  /** How many there are now. Null while nobody counted. */
   people: number | null;
-  /** The customer's own day. */
   today: string;
 }): ContractNeed[] {
   const asked = contracts
@@ -130,7 +123,6 @@ export function listContractNeeds({
   ];
 }
 
-/** The first day a plan can start without touching the one that runs. */
 export function getDayAfter(contract: Pick<StoredContract, "endsOn">): string | null {
   return contract.endsOn && addIsoDays({ day: toIsoDay(contract.endsOn), days: 1 });
 }
