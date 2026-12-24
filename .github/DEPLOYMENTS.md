@@ -109,6 +109,8 @@ The release job checks out only the deploy scripts, the contract's scripts, the 
 
 For a patch, branch from the last successfully deployed release tag, apply the fix, and push a new patch `v*` tag. CI runs for that commit, even when it is outside `main`. Publish its stable GitHub release; the release workflow waits for that commit's CI to succeed. Bring the fix back to `main` through a PR, using a cherry-pick when merging the hotfix branch would reintroduce unrelated release history. Hotfix branches must include this deployment automation; tags predating its introduction need the automation brought forward first.
 
+`db:deploy` (`packages/db/src/deploy-migrations.mts`) migrates every database. The first time it meets one that Prisma 7 migrated, it applies that history's remaining migrations, compares the whole schema with the contract, and signs the database, which changes no table; a schema that differs stops the release before any app deploys. After that only Prisma 8 migrates it. Rolling the apps back to a release on Prisma 7 needs nothing done to the database: it keeps its old history, and Prisma 8's records sit in a schema of their own.
+
 App builds generate Prisma but never migrate a database. Each deployment workflow migrates once before starting the builds. Migrations must support the previously deployed apps while the new builds run and switch domains. So before migrating, a production release stops if its apps serve different releases, as an outage between promotions can leave them, and moves each project's Skew Protection boundary to the deployment its domain serves, so open tabs stop reaching older deployments. Hotfix migrations must not depend on unreleased migrations from `main`.
 
 ## App builds and submissions

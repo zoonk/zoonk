@@ -17,7 +17,7 @@ The builder sends the bad requests first ([attack it](attack.md)); this review a
 
 ## Injection
 
-- SQL through Prisma or tagged `$queryRaw` templates only; HTML from learners or models is never rendered as HTML.
+- SQL through Prisma or our `sql` template only, and a name that varies through `sqlName`; HTML from learners or models is never rendered as HTML.
 - Learner text that reaches a prompt is data, not instructions: the prompt says so and the output is checked before it's saved or shown (prompt injection).
 - Server requests to a URL anyone chose go through `isPublicUrl` and `publicLookup` (`packages/core/src/library/sources/_utils/public-url.ts`), so they can't reach private networks.
 - Redirects go to this site's own paths only; blob and file keys never come from raw input.
