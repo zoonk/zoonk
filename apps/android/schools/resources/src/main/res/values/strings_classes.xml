@@ -15,7 +15,10 @@
     <string name="school_class_they_said">%1$s They said %2$s</string>
     <string name="school_class_two_wrong">Two wrong answers in a row</string>
     <!-- Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning. -->
-    <string name="school_class_knows">Knows %1$d of %2$d skills, learning %3$d</string>
+    <plurals name="school_class_knows">
+        <item quantity="one">Knows %1$d of %2$d skill, learning %3$d</item>
+        <item quantity="other">Knows %1$d of %2$d skills, learning %3$d</item>
+    </plurals>
     <string name="school_student_good_to_know">Good to know</string>
     <string name="school_student_knows">What they know</string>
     <string name="school_student_days">Days at school</string>
