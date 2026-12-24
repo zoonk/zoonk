@@ -56,7 +56,7 @@ export function runUnderPromptTrainingRule<T>({
 }
 
 /** For a call no middleware reaches, such as a transcript: what its request must carry, by whose words it holds. */
-export function getPrivacyRule(): GatewayProviderOptions {
+export function getPrivacyRule(): typeof KEEPS_NOTHING | typeof NO_PROMPT_TRAINING {
   return getAiLock()?.allows === "student" ? KEEPS_NOTHING : NO_PROMPT_TRAINING;
 }
 
