@@ -8,14 +8,12 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** The way to what's only theirs, on another address. Nobody at the company sees what's there. */
-export function OwnZoonkRow({ withWords = false }: { withWords?: boolean }) {
+export function OwnZoonkRow() {
   const t = useExtracted();
   const open = useCompany();
 
@@ -33,20 +31,16 @@ export function OwnZoonkRow({ withWords = false }: { withWords?: boolean }) {
             {t({
               description:
                 "Row that opens somebody's private learning on zoonk.com, apart from their company's.",
-              message: "Your own Zoonk",
+              message: "Learn anything you want",
             })}
           </ListRowTitle>
-          {withWords && <ListRowDescription>{t("Learn anything you want")}</ListRowDescription>}
-        </ListRowContent>
-        <ListRowTrailing>
-          <LockIcon aria-hidden="true" className="size-3.5" />
-          <span className="sr-only">
+          <ListRowDescription>
             {t({
-              description: "For screen readers: what's behind this row is private.",
+              description: "Under something at work that no company sees.",
               message: "Only you see it",
             })}
-          </span>
-        </ListRowTrailing>
+          </ListRowDescription>
+        </ListRowContent>
       </ListRowLink>
     </ListGroup>
   ) : null;

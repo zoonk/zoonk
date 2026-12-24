@@ -11,13 +11,12 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { QuietLine } from "./practice-parts";
 
 type Picks = z.output<typeof seeWhatToShow.output>;
 
@@ -77,20 +76,22 @@ export function PickScreen({ company, runs, title, to }: Picks & { company: stri
 
   return (
     <TaskFrame exitHref={getCompanyPath(company, "")} headerTitle={title}>
-      <h1 className="text-title text-balance">
-        {t({
-          description:
-            "Title over somebody's practices, to pick one. {name} is the colleague who sees it.",
-          message: "Which one do you show {name}?",
-          values: { name },
-        })}
-      </h1>
-      <QuietLine icon={<LockIcon aria-hidden="true" />}>
-        {t({
-          description: "Under “Which one do you show {name}?”: nobody sees the other practices.",
-          message: "The others stay yours alone",
-        })}
-      </QuietLine>
+      <header>
+        <h1 className="text-title text-balance">
+          {t({
+            description:
+              "Title over somebody's practices, to pick one. {name} is the colleague who sees it.",
+            message: "Which one do you show {name}?",
+            values: { name },
+          })}
+        </h1>
+        <PageSubtitle>
+          {t({
+            description: "Under “Which one do you show {name}?”: nobody sees the other practices.",
+            message: "The others stay yours alone",
+          })}
+        </PageSubtitle>
+      </header>
       <ListGroup>
         {runs.map((run) => (
           <RunRow company={company} key={run.runId} run={run} />

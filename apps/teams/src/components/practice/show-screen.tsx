@@ -50,7 +50,7 @@ export function ShowScreen({
       }
       headerTitle={title}
     >
-      <h1 className="text-title text-balance">{t("Show this one")}</h1>
+      <h1 className="text-title text-balance">{t("Who can read this?")}</h1>
 
       {to ? (
         <div

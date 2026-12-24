@@ -8,6 +8,7 @@ import { GoalMark } from "@/components/practice/practice-parts";
 import { TeamPractice } from "@/components/practice/team-practice";
 import { WaysToPractice } from "@/components/practice/ways-to-practice";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
 import {
@@ -25,7 +26,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { LockIcon, MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
+import { MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -93,12 +94,12 @@ async function OwnRuns({ company, mine }: { company: string; mine: Found["mine"]
   return (
     mine.length > 0 && (
       <PageSection>
-        <PageSectionTitle>{t("Only yours")}</PageSectionTitle>
+        <PageSectionTitle>{t("Only you see these")}</PageSectionTitle>
         <ListGroup>
           {mine.map(({ runId, title }) => (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}`)} key={runId}>
               <ListRowIcon>
-                <LockIcon />
+                <MessageCircleIcon />
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>{title}</ListRowTitle>
@@ -111,7 +112,14 @@ async function OwnRuns({ company, mine }: { company: string; mine: Found["mine"]
   );
 }
 
-type ShownRow = { answered: boolean; href: string; id: string; name: string; title: string };
+type ShownRow = {
+  answered: boolean;
+  href: string;
+  id: string;
+  /** Whose it is. Null under a title that says who can read it. */
+  name: string | null;
+  title: string;
+};
 
 async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
   const t = await getExtracted();
@@ -137,12 +145,18 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
               href={row.href}
               key={row.id}
             >
-              <ListRowLeading>
-                <PersonAvatar person={row} />
-              </ListRowLeading>
+              {row.name === null ? (
+                <ListRowIcon>
+                  <MessageCircleIcon />
+                </ListRowIcon>
+              ) : (
+                <ListRowLeading>
+                  <PersonAvatar person={{ name: row.name }} />
+                </ListRowLeading>
+              )}
               <ListRowContent>
                 <ListRowTitle>{row.title}</ListRowTitle>
-                <ListRowDescription>{row.name}</ListRowDescription>
+                {row.name !== null && <ListRowDescription>{row.name}</ListRowDescription>}
               </ListRowContent>
             </ListRowLink>
           ))}
@@ -178,19 +192,24 @@ async function Shown({ company }: { company: string }) {
           message: "Shown to you",
         })}
       />
-      <ShownRows
-        rows={shownByMe.map(({ answer, id, to, words }) => ({
-          answered: answer !== null,
-          href: getCompanyPath(company, `/practice/shown/${id}`),
-          id,
-          name: to,
-          title: words.title,
-        }))}
-        title={t({
-          description: "Title over the reader's own practices that a colleague can read now.",
-          message: "You’re showing",
-        })}
-      />
+      {[...Map.groupBy(shownByMe, ({ to }) => to)].map(([reader, shown]) => (
+        <ShownRows
+          key={reader}
+          rows={shown.map(({ answer, id, words }) => ({
+            answered: answer !== null,
+            href: getCompanyPath(company, `/practice/shown/${id}`),
+            id,
+            name: null,
+            title: words.title,
+          }))}
+          title={t({
+            description:
+              "Title over the reader's own practices that a colleague can read now. {name} is that colleague.",
+            message: "{name} can read",
+            values: { name: getFirstName(reader) },
+          })}
+        />
+      ))}
     </>
   );
 }

@@ -48,7 +48,7 @@ async function Courses({ params }: Pick<Props, "params">) {
       )}
       {isEmpty && !writes && <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />}
       <CertificatesRow company={address} />
-      <OwnZoonkRow withWords />
+      <OwnZoonkRow />
     </>
   );
 }
