@@ -173,7 +173,64 @@ public struct FollowedBrands: Equatable, Sendable {
   }
 }
 
+/// A course on a company's page.
+public struct BrandCourse: Equatable, Identifiable, Sendable {
+  public let id: String
+  /// Its address on the company's page, which never changes.
+  public let slug: String
+  public let title: String
+  public let line: String
+  /// Nil while its picture is being drawn.
+  public let imageURL: URL?
+  /// The lessons it promises, in order.
+  public let lessons: [String]
+  public let productName: String
+
+  public init(
+    id: String, slug: String, title: String, line: String, imageURL: URL?, lessons: [String],
+    productName: String
+  ) {
+    self.id = id
+    self.slug = slug
+    self.title = title
+    self.line = line
+    self.imageURL = imageURL
+    self.lessons = lessons
+    self.productName = productName
+  }
+}
+
+/// A company's courses for one kind of customer.
+public struct BrandShelf: Equatable, Identifiable, Sendable {
+  /// How to use one product, its courses in the order someone needs them.
+  public struct Guide: Equatable, Identifiable, Sendable {
+    public let id: String
+    public let productName: String
+    public let courses: [BrandCourse]
+
+    public init(id: String, productName: String, courses: [BrandCourse]) {
+      self.id = id
+      self.productName = productName
+      self.courses = courses
+    }
+  }
+
+  public let id: String
+  /// Who the courses are for.
+  public let title: String?
+  public let courses: [BrandCourse]
+  public let guides: [Guide]
+
+  public init(id: String, title: String?, courses: [BrandCourse], guides: [Guide]) {
+    self.id = id
+    self.title = title
+    self.courses = courses
+    self.guides = guides
+  }
+}
+
 public struct BrandProfile: Equatable, Sendable {
+  /// A public course Zoonk wrote about something the brand makes.
   public struct Course: Equatable, Identifiable, Sendable {
     public let id: String
     public let title: String
@@ -185,21 +242,31 @@ public struct BrandProfile: Equatable, Sendable {
   }
 
   public let brand: Brand
-  /// What the company's page opens with; nil for a brand without a page in the app's language.
-  public let question: String?
   /// The rest of a sentence that starts with "I want to".
   public let example: String?
   public let productNames: [String]
+  /// The company's own courses, in its page's order; empty before it has any, or a page in the
+  /// app's language.
+  public let shelves: [BrandShelf]
+  /// The first courses of the products with too few for a guide of their own.
+  public let firstCourses: [BrandCourse]
   public let courses: [Course]
 
   public init(
-    brand: Brand, question: String?, example: String?, productNames: [String], courses: [Course]
+    brand: Brand, example: String?, productNames: [String], shelves: [BrandShelf],
+    firstCourses: [BrandCourse], courses: [Course]
   ) {
     self.brand = brand
-    self.question = question
     self.example = example
     self.productNames = productNames
+    self.shelves = shelves
+    self.firstCourses = firstCourses
     self.courses = courses
+  }
+
+  /// Every course on the company's page.
+  public var ownCourses: [BrandCourse] {
+    shelves.flatMap { $0.courses + $0.guides.flatMap(\.courses) } + firstCourses
   }
 }
 

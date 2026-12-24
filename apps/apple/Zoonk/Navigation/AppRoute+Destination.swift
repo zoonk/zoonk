@@ -120,6 +120,8 @@ extension AppRoute {
       BrandsScreen()
     case .brand(let slug):
       BrandScreen(slug: slug)
+    case .brandCourse(let slug, let brandSlug):
+      BrandCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):
       JobScreen(slug: slug, brandSlug: brandSlug)
     case .certificates:

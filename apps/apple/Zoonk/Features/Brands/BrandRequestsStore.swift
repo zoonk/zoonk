@@ -52,9 +52,18 @@ final class BrandRequestsStore {
     return restarted
   }
 
+  func start(_ plan: CompanyPlan, at brandSlug: String, agreed: Bool) async throws
+    -> BrandPlanStart
+  {
+    switch plan {
+    case .course(let id): try await startCourse(id, at: brandSlug, agreed: agreed)
+    case .job(let slug): try await prepare(for: slug, at: brandSlug, agreed: agreed)
+    }
+  }
+
   /// Starts the plan that prepares the person for a job, or opens the one they have. It takes an
   /// account, so someone without a session is asked for one with nothing sent.
-  func prepare(for jobSlug: String, at brandSlug: String, agreed: Bool) async throws
+  private func prepare(for jobSlug: String, at brandSlug: String, agreed: Bool) async throws
     -> BrandPlanStart
   {
     guard cache.session.authenticatedSession != nil else {
@@ -66,6 +75,23 @@ final class BrandRequestsStore {
     ) { [api] identity in
       try await api.prepare(
         for: jobSlug, at: brandSlug, agreed: agreed, token: identity.bearerToken)
+    }
+  }
+
+  /// Starts one of the courses on a company's page, or opens the plan they have on it. A visitor
+  /// becomes a guest first, so the plan is theirs and moves to their account.
+  private func startCourse(_ id: BrandCourse.ID, at brandSlug: String, agreed: Bool) async throws
+    -> BrandPlanStart
+  {
+    guard await cache.session.continueAsGuest() else {
+      throw OnboardingError.failed(.unauthorized)
+    }
+
+    return try await cache.onboardingWrite(
+      invalidating: [.goals, .learningProfile, .allowance, .followedBrands]
+    ) { [api] identity in
+      try await api.startCourse(
+        id, at: brandSlug, agreed: agreed, token: identity.bearerToken)
     }
   }
 

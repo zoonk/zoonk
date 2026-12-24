@@ -26,6 +26,14 @@ final class BrandAnswersTests: XCTestCase {
     XCTAssertEqual(follow, .agreementNeeded)
   }
 
+  func testACourseTheCompanyTookAwayIsNotAFailedPlan() async throws {
+    let gone = try await startCourse(refused: 404, "NOT_FOUND")
+    XCTAssertEqual(gone, .courseGone)
+
+    let asked = try await startCourse(refused: 409, "CONSENT_NEEDED")
+    XCTAssertEqual(asked, .consentNeeded)
+  }
+
   func testAnAgreementThisVersionCantGiveSaysTheFollowDidntSaveInsteadOfAskingAgain() async throws {
     let store = BrandsStore(
       api: BrandsAPI(clients: refusing(409, "AGREEMENT_NEEDED")), language: "en",
@@ -45,6 +53,11 @@ final class BrandAnswersTests: XCTestCase {
   private func prepare(refused status: Int, _ code: String) async throws -> BrandPlanStart {
     try await BrandRequestsAPI(clients: refusing(status, code)).prepare(
       for: "mechanic", at: "bikes", agreed: false, token: "t")
+  }
+
+  private func startCourse(refused status: Int, _ code: String) async throws -> BrandPlanStart {
+    try await BrandRequestsAPI(clients: refusing(status, code)).startCourse(
+      "chain", at: "bikes", agreed: false, token: "t")
   }
 
   private func follow(refused status: Int, _ code: String) async throws -> FollowAnswer {
