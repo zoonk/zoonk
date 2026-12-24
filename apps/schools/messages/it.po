@@ -469,7 +469,7 @@ msgstr "Messaggi"
 #: src/components/search/use-page-tasks.ts
 msgctxt "dMaTpi"
 msgid "Meetings"
-msgstr "Riunioni"
+msgstr "Colloqui"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
