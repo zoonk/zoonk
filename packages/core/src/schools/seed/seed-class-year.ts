@@ -119,7 +119,18 @@ export async function seedClassYear({
           ? []
           : [
               {
-                calculated: { value: number },
+                calculated: {
+                  cells: {
+                    [column.id]: {
+                      from: null,
+                      isAsked: false,
+                      isTyped: true,
+                      state: "given",
+                      value: number,
+                    },
+                  },
+                  value: number,
+                },
                 classId,
                 classSubjectId,
                 closedAt,

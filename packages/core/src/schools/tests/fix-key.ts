@@ -3,6 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { whySchema } from "../marks/close-again";
+import { settleClosedTest } from "../marks/settle-test";
 import { type GivenQuestion } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
 import { TRUE_FALSE } from "../work/question-choices";
@@ -36,6 +38,19 @@ export function toRightKey(question: GivenQuestion, right: number | null): Given
     : { ...fixed, hasNoKey: true };
 }
 
+/** The right answer in words, for the history. */
+export function sayRight(question: GivenQuestion, right: number | null): string {
+  if (right === null) {
+    return "–";
+  }
+
+  if (question.format === "trueFalse") {
+    return String(TRUE_FALSE[right] ?? "");
+  }
+
+  return question.format === "multipleChoice" ? (question.content.options[right]?.text ?? "") : "";
+}
+
 /** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
 export async function fixTestQuestion({
   assignmentId,
@@ -54,7 +69,12 @@ export async function fixTestQuestion({
   /** Where the right choice is in the saved question. Null when nobody knows. */
   right: number | null;
   timeZone: string;
-}): Promise<{ itemId: string | null; title: string | null } | null> {
+}): Promise<{
+  isFound: boolean;
+  itemId: string | null;
+  right: string;
+  title: string | null;
+} | null> {
   const { content, row, rules } = await holdTest(db, assignmentId);
   const question = content.questions.find(({ id }) => id === questionId);
 
@@ -70,36 +90,46 @@ export async function fixTestQuestion({
   });
 
   const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
+  const found = rules.found.filter((one) => one.questionId !== questionId);
 
   await db.assignment.update({
     data: {
       rules: toJson({
         ...rules,
         fixed: [...fixed, { at: now.toISOString(), by, questionId }],
+        found,
       } satisfies TestRules),
     },
     where: { id: assignmentId },
   });
 
-  return { itemId: question.itemId, title: row.title };
+  return {
+    isFound: found.length < rules.found.length,
+    itemId: question.itemId,
+    right: sayRight(question, right),
+    title: row.title,
+  };
 }
 
 /**
  * The key of a question was wrong. Everyone gets its points, whoever's sheet is read later too, and it's the
- * only thing about a given test that ever changes.
+ * only thing about a given test that ever changes. In a closed term it takes what a closed mark takes.
  */
 export const fixKey = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks", "results"],
   area: "work",
   input: z.strictObject({
     assignmentId: uuidSchema(),
     questionId: uuidSchema(),
     /** The choice that's right, in the question's own order. Null when none is, or nobody can say. */
     right: z.int().min(0).nullable(),
+    /** Only where it moves a mark in a term that's closed. */
+    why: whySchema.optional(),
   }),
   name: "fixKey",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ itemId: z.string().nullable() }),
-  run: async ({ db, now, school }, { assignmentId, questionId, right }) => {
+  run: async ({ db, may, now, school }, { assignmentId, questionId, right, why }) => {
     const fixed = await fixTestQuestion({
       assignmentId,
       by: "teacher",
@@ -110,13 +140,24 @@ export const fixKey = defineSchoolChange({
       timeZone: school.timeZone,
     });
 
-    return fixed
-      ? {
-          after: { questionId, right, title: fixed.title },
-          before: null,
-          output: { itemId: fixed.itemId },
-        }
-      : refuse("otherQuestion");
+    if (!fixed) {
+      return refuse("otherQuestion");
+    }
+
+    const settled = await settleClosedTest({
+      assignmentId,
+      db,
+      now,
+      school,
+      who: { mayChangeClosed: may("see", "results"), why },
+    });
+
+    return {
+      after: { questionId, right: fixed.right, title: fixed.title, ...settled },
+      before: why ? {} : null,
+      // One we found ourselves is already right in the bank.
+      output: { itemId: fixed.isFound ? null : fixed.itemId },
+    };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

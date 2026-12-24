@@ -1,5 +1,6 @@
 "use server";
 
+import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { heardInPerson } from "@zoonk/core/schools/reading/heard-in-person";
 import { checkAnswer, checkWork, letGoAhead } from "@zoonk/core/schools/work/check-work";
@@ -31,10 +32,8 @@ export async function giveWorkAction(
 
 export async function checkAnswerAction(
   input: Unchecked<z.input<typeof checkAnswer.input>>,
-): Promise<boolean> {
-  const sent = checkAnswer.input.safeParse(input);
-  const answer = sent.success ? await changeSchool(checkAnswer, sent.data) : null;
-  return answer?.status === "ready";
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(checkAnswer, input);
 }
 
 export async function checkWorkAction(

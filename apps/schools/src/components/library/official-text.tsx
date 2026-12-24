@@ -3,19 +3,19 @@ import { ItemText } from "@zoonk/learn/questions/item-text";
 import { ExternalLinkIcon } from "lucide-react";
 import { ItemCode } from "./item-code";
 
-function SourceLink({ item: { framework, link } }: { item: LibraryItem }) {
-  return (
-    link && (
-      <a
-        className="text-muted-foreground hover:text-foreground hit-area focus-visible:ring-ring/50 relative flex w-fit items-center gap-1.5 rounded-sm text-xs outline-none focus-visible:ring-[3px]"
-        href={link}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
-        {framework}
-      </a>
-    )
+function Source({ item: { framework, link } }: { item: LibraryItem }) {
+  return link ? (
+    <a
+      className="text-muted-foreground hover:text-foreground hit-area focus-visible:ring-ring/50 relative flex w-fit items-center gap-1.5 rounded-sm text-xs outline-none focus-visible:ring-[3px]"
+      href={link}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+      {framework}
+    </a>
+  ) : (
+    <p className="text-muted-foreground text-xs">{framework}</p>
   );
 }
 
@@ -28,7 +28,7 @@ export function OfficialText({ item }: { item: LibraryItem }) {
   const text = item.text === title ? null : item.text;
 
   if (!(code || heading || text)) {
-    return <SourceLink item={item} />;
+    return <Source item={item} />;
   }
 
   return (
@@ -39,7 +39,7 @@ export function OfficialText({ item }: { item: LibraryItem }) {
         heading && <span className="text-muted-foreground text-xs">{heading}</span>
       )}
       {text && <ItemText className="text-base leading-7" locale={language} text={text} />}
-      <SourceLink item={item} />
+      <Source item={item} />
     </blockquote>
   );
 }

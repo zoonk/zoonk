@@ -8,6 +8,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { whySchema } from "../marks/close-again";
+import { settleClosedTest } from "../marks/settle-test";
 import { MOST_POINTS } from "../writing/rubric-point";
 import { type DecidedPoint, decidedPointSchema } from "../writing/writing-points";
 import { toWritingToCheck, writingToCheckSchema } from "../writing/writing-to-check";
@@ -18,6 +20,7 @@ import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
+import { getPoints, isForTeacher } from "./teacher-answer";
 import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
 import { getWorkFileKind } from "./work-file-names";
 
@@ -172,19 +175,6 @@ export const seeToCheck = defineSchoolRead({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
-/** Their own words, or what they wrote on paper: code never marked those. */
-function isForTeacher({ answer, words }: Pick<WorkAnswer, "answer" | "words">): boolean {
-  return words !== null || readSavedAnswer(answer).picture !== undefined;
-}
-
-function getPoints({ content, questionKey }: { content: unknown; questionKey: string }) {
-  const questions =
-    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
-
-  const found = questions.find((one: unknown) => isJsonObject(one) && one.id === questionKey);
-  return isJsonObject(found) && typeof found.points === "number" ? found.points : null;
-}
-
 /** Words a teacher sends back, kept with the try. Nothing written leaves what's there. */
 function toReply({ now, words }: { now: Date; words: string }) {
   return words ? { reply: words, sentAt: now } : {};
@@ -195,17 +185,20 @@ function toReply({ now, words }: { now: Date; words: string }) {
  * back as it was.
  */
 export const checkAnswer = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks", "results"],
   area: "work",
   input: z.strictObject({
     answerId: uuidSchema(),
     verdict: z.enum(["right", "waiting", "wrong"]),
+    /** Only where it moves a mark in a term that's closed. */
+    why: whySchema.optional(),
     words: wordsSchema,
     workId: uuidSchema(),
   }),
   name: "checkAnswer",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
-  run: async ({ actor, db, now, school }, { answerId, verdict, words, workId }) => {
+  run: async ({ actor, db, may, now, school }, { answerId, verdict, why, words, workId }) => {
     const held = await holdWork(db, workId);
     const answer = await db.workAnswer.findFirst({ where: { id: answerId, workId } });
 
@@ -233,8 +226,18 @@ export const checkAnswer = defineSchoolChange({
       where: { id: workId, state: { not: "started" } },
     });
 
+    const settled = await settleClosedTest({
+      assignmentId: held.assignment.id,
+      db,
+      enrollmentIds: [held.work.enrollmentId],
+      now,
+      school,
+      wasWaiting: answer.verdict === "waiting",
+      who: { mayChangeClosed: may("see", "results"), why },
+    });
+
     return {
-      after: { verdict, words: words || null },
+      after: { verdict, words: words || null, ...settled },
       before: { verdict: answer.verdict, words: held.work.reply },
       output: { verdict },
     };

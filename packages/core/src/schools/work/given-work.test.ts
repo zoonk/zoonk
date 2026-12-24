@@ -274,6 +274,8 @@ describe("work a teacher gives", () => {
 
     expect(seen?.questions).toHaveLength(2);
     expect(JSON.stringify(seen)).not.toMatch(/isCorrect|It follows the rule/u);
+    // The bank's own id would open what the rest of Zoonk says about the question.
+    expect(JSON.stringify(seen)).not.toContain(first.id);
 
     const { workId } = await ready(asAva(() => changeSchool(startPractice, { assignmentId })));
 

@@ -7,7 +7,9 @@ import {
   PlaceSideAccountSkeleton,
 } from "@zoonk/learn/shell/place-account";
 import { logout } from "@zoonk/learner-web/lib/logout";
+import { BusyIcon } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { Building2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useDashboard } from "./dashboard-context";
@@ -16,8 +18,10 @@ function YourCompanies({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
-    <DropdownMenuItem render={<a href={href} />}>
-      <Building2Icon aria-hidden="true" />
+    <DropdownMenuItem closeOnClick={false} render={<DocumentLink href={href} />}>
+      <BusyIcon>
+        <Building2Icon aria-hidden="true" />
+      </BusyIcon>
       {t("Your companies")}
     </DropdownMenuItem>
   );

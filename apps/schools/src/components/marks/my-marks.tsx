@@ -3,6 +3,7 @@
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
+import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import {
@@ -33,6 +34,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HowMade } from "./how-made";
 import { ResultText } from "./mark-text";
+import { MyYear } from "./my-year";
 
 type Term = SharedMarks["terms"][number];
 type Subject = Term["subjects"][number];
@@ -104,7 +106,14 @@ function SubjectSheet({
 }
 
 /** A student's own marks, once their teacher shared them: the newest test, then each term by subject. */
-export function MyMarks({ marks }: { marks: SharedMarks | null }) {
+export function MyMarks({
+  marks,
+  words,
+}: {
+  marks: SharedMarks | null;
+  /** In the reader's language. */
+  words: Words | null;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatNumber();
@@ -122,7 +131,7 @@ export function MyMarks({ marks }: { marks: SharedMarks | null }) {
   }
 
   const {
-    paper: { languages },
+    paper: { languages, students, ...paper },
     scale,
     terms,
     tests: [newest, ...tests],
@@ -132,6 +141,13 @@ export function MyMarks({ marks }: { marks: SharedMarks | null }) {
 
   return (
     <>
+      <MyYear
+        nameOf={say}
+        scale={scale}
+        student={students[0]}
+        subjects={paper.subjects}
+        words={words ?? paper.words}
+      />
       {newest && <NewestTest test={newest} />}
       {terms.map((term) => (
         <PageSection key={term.key}>

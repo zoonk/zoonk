@@ -7,14 +7,16 @@ import { sumOf } from "@zoonk/utils/number";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
+import { findPlanSize } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
-import { sumSpent } from "../../library/official-units/claim-writing";
+import { readSpent } from "../../library/official-units/claim-writing";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { readSharedLibrary } from "../access/shared-library";
 import { getPlanLimit } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
+import { isSchoolPlanName } from "../plans/school-plan";
 
 type Row = Pick<
   ContentWriting,
@@ -99,23 +101,36 @@ export async function getContentUse(id: string) {
   ]);
 
   await io();
-  const today = getIsoDay({ now: new Date(), timeZone: school?.timeZone ?? "UTC" });
+  const now = new Date();
+  const today = getIsoDay({ now, timeZone: school?.timeZone ?? "UTC" });
   const contract = pickContract(contracts, today);
 
-  if (!contract?.subscriptionId) {
+  const { plan: name } = contract?.subscription ?? {};
+
+  if (!contract?.subscriptionId || !name || !isSchoolPlanName(name)) {
     return null;
   }
 
-  const rows = await prisma.contentWriting.findMany({
-    orderBy: { createdAt: "asc" },
-    where: { subscriptionId: contract.subscriptionId },
+  const { subscriptionId } = contract;
+  const isTrial = contract.price === null;
+  const { contentUsd, students } = await findPlanSize(subscriptionId);
+
+  const limit = getPlanLimit({
+    now,
+    terms: { contentUsd, isTrial, name, students, subscriptionId },
   });
+
+  const [rows, spentUsd] = await Promise.all([
+    prisma.contentWriting.findMany({ orderBy: { createdAt: "asc" }, where: { subscriptionId } }),
+    readSpent(limit),
+  ]);
 
   return {
     contractId: contract.id,
     courses: toCourses(rows, await readPlaces(rows.map(({ itemId }) => itemId))),
-    limitUsd: getPlanLimit({ contract, isTrial: contract.price === null }),
-    spentUsd: sumSpent(rows),
+    isTrial,
+    limitUsd: limit.limitUsd,
+    spentUsd,
   };
 }
 

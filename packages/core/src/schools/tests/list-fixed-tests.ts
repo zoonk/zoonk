@@ -4,8 +4,10 @@ import { type SchoolReach } from "../access/reach";
 import { readTestRules } from "./test-rules";
 
 const SHOWN_DAYS = 3;
+/** Somebody above the teacher has to decide, which takes longer than reading that it's done. */
+const WAITING_DAYS = 14;
 
-/** Tests whose question we corrected lately, so whoever gave one hears that its scores changed. */
+/** Tests whose question we corrected lately, or found wrong in a closed term, so whoever gave one hears of it. */
 export async function listFixedTests({
   classSubjectIds,
   now,
@@ -14,12 +16,12 @@ export async function listFixedTests({
   classSubjectIds: readonly string[];
   now: Date;
   reach: SchoolReach;
-}): Promise<{ assignmentId: string; className: string; title: string }[]> {
+}): Promise<{ assignmentId: string; className: string; isWaiting: boolean; title: string }[]> {
   if (classSubjectIds.length === 0) {
     return [];
   }
 
-  const since = new Date(now.getTime() - SHOWN_DAYS * MS_PER_DAY);
+  const daysAgo = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
   const tests = await reach.assignment.findMany({
     orderBy: { updatedAt: "desc" },
@@ -33,17 +35,29 @@ export async function listFixedTests({
       classSubjectId: { in: [...classSubjectIds] },
       givenById: { not: null },
       kind: "test",
-      updatedAt: { gte: since },
+      updatedAt: { gte: daysAgo(WAITING_DAYS) },
     },
   });
 
-  return tests
-    .filter(({ rules }) =>
-      readTestRules(rules).fixed.some(({ at, by }) => by === "zoonk" && new Date(at) >= since),
-    )
-    .map(({ classSubject, id, title }) => ({
-      assignmentId: id,
-      className: classSubject.schoolClass.name,
-      title: title ?? "",
-    }));
+  return tests.flatMap(({ classSubject, id, rules, title }) => {
+    const { fixed, found } = readTestRules(rules);
+
+    const isFixed = fixed.some(
+      ({ at, by }) => by === "zoonk" && new Date(at) >= daysAgo(SHOWN_DAYS),
+    );
+
+    const isWaiting = found.some(({ at }) => new Date(at) >= daysAgo(WAITING_DAYS));
+
+    return isFixed || isWaiting
+      ? [
+          {
+            assignmentId: id,
+            className: classSubject.schoolClass.name,
+            /** In a closed term, where it waits for somebody to decide. */
+            isWaiting,
+            title: title ?? "",
+          },
+        ]
+      : [];
+  });
 }

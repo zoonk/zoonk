@@ -3,6 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { whySchema } from "../marks/close-again";
+import { settleClosedTest } from "../marks/settle-test";
 import { answerQuestions } from "../work/answer-questions";
 import { getQuestionPoints, gradeQuestion } from "../work/grade-question";
 import { getWorkFileName, getWorkFolder } from "../work/hand-in-task";
@@ -40,6 +42,8 @@ const saveSheetInput = z.strictObject({
   enrollmentId: uuidSchema(),
   /** What its printed code says. */
   sheet: z.int().min(1),
+  /** Only where it moves a mark in a term that's closed. */
+  why: whySchema.optional(),
 });
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
@@ -97,11 +101,12 @@ async function openSheetWork({
  * person who sees it was read wrong says so with `rereadSheet`.
  */
 export const saveSheet = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks", "results"],
   area: "work",
   fromQueue: true,
   input: saveSheetInput,
   name: "saveSheet",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),
@@ -109,8 +114,8 @@ export const saveSheet = defineSchoolChange({
     pictures: z.array(z.string()),
   }),
   run: async (
-    { actor, db, now, school, target },
-    { answers, assignmentId, at, by, enrollmentId, sheet: number },
+    { actor, db, may, now, school, target },
+    { answers, assignmentId, at, by, enrollmentId, sheet: number, why },
   ) => {
     if (by !== actor.personId) {
       return refuse("otherPerson");
@@ -157,9 +162,18 @@ export const saveSheet = defineSchoolChange({
       });
     }
 
+    const settled = await settleClosedTest({
+      assignmentId,
+      db,
+      enrollmentIds: [enrollmentId],
+      now,
+      school,
+      who: { mayChangeClosed: may("see", "results"), why },
+    });
+
     return {
-      after: { answers: fresh.length, enrollmentId, sheet: number },
-      before: null,
+      after: { answers: fresh.length, enrollmentId, sheet: number, ...settled },
+      before: why ? {} : null,
       output: {
         isNew: fresh.length > 0,
         pictures: answers
@@ -174,17 +188,23 @@ export const saveSheet = defineSchoolChange({
 
 /** What one row of a sheet really says, once a person looked at the paper. */
 export const rereadSheet = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks", "results"],
   area: "work",
   input: z.strictObject({
     assignmentId: uuidSchema(),
     choice: choiceSchema.nullable(),
     enrollmentId: uuidSchema(),
     questionId: uuidSchema(),
+    /** Only where it moves a mark in a term that's closed. */
+    why: whySchema.optional(),
   }),
   name: "rereadSheet",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({}),
-  run: async ({ actor, db, school }, { assignmentId, choice, enrollmentId, questionId }) => {
+  run: async (
+    { actor, db, may, now, school },
+    { assignmentId, choice, enrollmentId, questionId, why },
+  ) => {
     const { content } = await holdTest(db, assignmentId);
 
     const answer = await db.workAnswer.findFirst({
@@ -220,8 +240,17 @@ export const rereadSheet = defineSchoolChange({
       verdict,
     });
 
+    const settled = await settleClosedTest({
+      assignmentId,
+      db,
+      enrollmentIds: [enrollmentId],
+      now,
+      school,
+      who: { mayChangeClosed: may("see", "results"), why },
+    });
+
     return {
-      after: { enrollmentId, questionId, verdict },
+      after: { enrollmentId, questionId, verdict, ...settled },
       before: { verdict: answer.verdict },
       output: {},
     };

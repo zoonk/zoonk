@@ -9,9 +9,11 @@ import { changeContentLimitAction } from "./_actions/change-content-limit";
 
 export function EditContentLimit({
   contractId,
+  isTrial,
   limitUsd,
 }: {
   contractId: string;
+  isTrial: boolean;
   limitUsd: number;
 }) {
   const [open, setOpen] = useState(false);
@@ -38,7 +40,9 @@ export function EditContentLimit({
         title="Most to write on this contract"
       >
         <input name="contractId" type="hidden" value={contractId} />
-        <LabeledField label="Dollars, for all of its days">
+        <LabeledField
+          label={isTrial ? "Dollars, for all of its days" : "Dollars, in any 12 months"}
+        >
           {(id) => (
             <Input
               id={id}

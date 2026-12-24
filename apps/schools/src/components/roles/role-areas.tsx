@@ -37,7 +37,7 @@ export function RoleAreas({
       areas: ["teaching", "work", "learning", "attendance", "marks", "results"],
       title: t({ description: "What happens in the classroom.", message: "In class" }),
     },
-    { areas: ["notes", "care", "support", "health"], title: t("About each student") },
+    { areas: ["notes", "care", "health"], title: t("About each student") },
     {
       areas: ["people", "classes", "contacts", "custody", "messages", "keys"],
       title: t("People and families"),

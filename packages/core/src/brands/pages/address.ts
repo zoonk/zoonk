@@ -198,6 +198,8 @@ export async function listPageNames({
   slug,
   ...company
 }: Named & { organizationId: string; slug: string }): Promise<string[]> {
+  "use cache: private";
+
   const { short, whole } = namesOf(company);
   const isKept = slug.startsWith(whole.slice(0, SLUG_BASE_LIMIT));
   const names = isKept ? [...short, slug] : [slug, ...short];

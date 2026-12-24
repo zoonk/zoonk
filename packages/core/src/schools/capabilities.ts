@@ -83,12 +83,6 @@ import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { countAsks, seeAsks } from "./safety/see-asks";
 import { seeFirstDay } from "./schools/first-day";
-import {
-  addSchoolToNetwork,
-  joinNetwork,
-  leaveNetwork,
-  removeSchoolFromNetwork,
-} from "./schools/join-network";
 import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
@@ -137,7 +131,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   acceptAgreement,
   addContact,
   addGuardian,
-  addSchoolToNetwork,
   addStudent,
   answerGivenLesson,
   answerImport,
@@ -149,11 +142,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSchoolStart,
   fillImport,
   finishLesson,
-  joinNetwork,
   joinPeople,
   keepLessonClock,
   keepLessonPlace,
-  leaveNetwork,
   leaveSchool,
   listAlerts,
   listPeople,
@@ -161,7 +152,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   openFirstYear,
   openNextLesson,
   removeGuardian,
-  removeSchoolFromNetwork,
   saveHealthNote,
   saveImport,
   seeAgreement,

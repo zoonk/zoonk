@@ -6,10 +6,19 @@ import { type YearRules } from "../places/year-schema";
 import { findScale, readCell } from "./book-cell";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { readBroughtMark } from "./brought-marks";
-import { type Cell, addUpCells } from "./cell";
+import { type Cell, NOT_OWED, addUpCells } from "./cell";
+import { cellSchema } from "./cell-schema";
 import { type BookColumn, toBookColumn } from "./mark-columns";
 
-const calculatedSchema = z.object({ value: z.number().nullable() });
+/**
+ * A closed term as it was written down: the result, and each mark it was made from. Work that comes later, or
+ * changes, is on the work's own page and moves nothing here until someone above works the term out again.
+ */
+export const closedTermSchema = z.object({
+  /** By column. One they didn't owe isn't there. */
+  cells: z.record(z.string(), cellSchema).default({}),
+  value: z.number().nullable(),
+});
 
 export type TermPlace = { subjectKey: string; termKey: string };
 
@@ -112,21 +121,25 @@ export function readTerm({
   const row = resultOf.get(`${here?.id}:${subject?.id}:${termKey}`);
   const saved = { ...toSaved(row), isOurs: here?.classId === classId };
 
-  const parts = places.flatMap((place) =>
-    listColumns({ place, rows, subjectKey })
-      .filter((column) => !column.isRecovery && column.termKey === termKey)
-      .map((column) => ({ cell: readCell({ column, place, rows }), column: toBookColumn(column) }))
-      .filter(({ cell }) => cell.state !== "notOwed"),
-  );
+  const listParts = (toCell: (column: ColumnRow, place: Place) => Cell) =>
+    places.flatMap((place) =>
+      listColumns({ place, rows, subjectKey })
+        .filter((column) => !column.isRecovery && column.termKey === termKey)
+        .map((column) => ({ cell: toCell(column, place), column: toBookColumn(column) }))
+        .filter(({ cell }) => cell.state !== "notOwed"),
+    );
 
   if (row?.closedAt) {
-    const { value } = calculatedSchema.parse(row.calculated);
+    const { cells, value } = closedTermSchema.parse(row.calculated);
+    const parts = listParts(({ id }) => cells[id] ?? NOT_OWED);
     return { ...saved, missing: 0, parts, value, where: "here" };
   }
 
   if (term && wasElsewhere(places, term)) {
     return { ...saved, ...readBrought({ here, places, rows, subjectKey, termKey }) };
   }
+
+  const parts = listParts((column, place) => readCell({ column, place, rows }));
 
   const result = addUpCells({
     cells: parts.map(({ cell, column }) => ({ cell, weight: column.weight })),

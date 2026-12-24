@@ -2,8 +2,9 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { siteTag } from "../../cache/tags";
+import { brandTeamTag, siteTag } from "../../cache/tags";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
@@ -153,6 +154,7 @@ export async function requestCourse({
 
   if ("courseId" in parsed.data || ("words" in parsed.data && parsed.data.teamOnly)) {
     const courseId = await writeForTeam(parsed.data, editor);
+    revalidateCacheTags([brandTeamTag(editor.organizationId)]);
     return courseId ? { courseId, status: "ready" } : { status: "notFound" };
   }
 

@@ -269,6 +269,10 @@ describe("a school that pays by card", () => {
       { price: { unit_amount: 800 }, quantity: 200 },
     ]);
 
+    await expect(
+      prisma.subscription.findFirstOrThrow({ where: { stripeSubscriptionId: subscriptionId } }),
+    ).resolves.toMatchObject({ seats: 200 });
+
     await school.within((db) =>
       db.enrollment.updateMany({
         data: { endsOn: daysFromNow(-3) },

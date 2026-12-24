@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { type SeededAdult } from "../seed/write-school";
 import { type TestChange, changeTest, draftTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
 import { seeTestPaper } from "../tests/see-paper";
@@ -12,7 +13,7 @@ type Name = readonly [string, string];
 
 export const ANA: Name = ["Ana", "Sol"];
 export const BO: Name = ["Bo", "Lund"];
-const CY: Name = ["Cy", "Okafor"];
+export const CY: Name = ["Cy", "Okafor"];
 /** In another class. */
 export const DEE: Name = ["Dee", "Haddad"];
 
@@ -64,14 +65,17 @@ function paperOf(assignmentId: string) {
 }
 
 /** A school whose 6A can be given a test of three questions on one skill, with its principal signed in. */
-export async function makeTestSchool({ more = [] }: { more?: readonly Name[] } = {}) {
+export async function makeTestSchool({
+  more = [],
+  staff = [],
+}: { more?: readonly Name[]; staff?: readonly SeededAdult[] } = {}) {
   const school = await makeOneSchool({
     classes: [
       { grade: "6", name: "6A", students: [ANA, BO, CY, ...more], subjects: ["math"] },
       { grade: "6", name: "6B", students: [DEE], subjects: ["math"] },
     ],
     // Students sign in only where two people are named to answer them.
-    staff: [{ name: ["Carl", "Yoon"], role: "counselor" }],
+    staff: [{ name: ["Carl", "Yoon"], role: "counselor" }, ...staff],
   });
 
   const { id: skillId } = await skillFixture();

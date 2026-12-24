@@ -3,6 +3,7 @@
 import { fixKeyAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { useExtracted } from "next-intl";
@@ -17,7 +18,7 @@ const NONE = "none";
 export function FixKeySheet({
   assignmentId,
   onClose,
-  question: { choices, id: questionId, language, support, text },
+  question: { choices, found, id: questionId, language, support, text },
 }: {
   assignmentId: string;
   onClose: () => void;
@@ -25,8 +26,16 @@ export function FixKeySheet({
 }) {
   const t = useExtracted();
   const choiceText = useChoiceText();
+  const list = new Intl.ListFormat(useAppLocale(), { type: "conjunction" });
   const { change, pending } = useChange(useTestReasons());
-  const [right, setRight] = useState<string | null>(choices.length === 0 ? NONE : null);
+
+  const [right, setRight] = useState<string | null>(() => {
+    if (found) {
+      return found.right === null ? NONE : String(found.right);
+    }
+
+    return choices.length === 0 ? NONE : null;
+  });
 
   return (
     <FormSheet
@@ -36,11 +45,12 @@ export function FixKeySheet({
       onClose={onClose}
       onSubmit={() =>
         change(
-          () =>
+          (why) =>
             fixKeyAction({
               assignmentId,
               questionId,
               right: right === null || right === NONE ? null : Number(right),
+              why,
             }),
           { onDone: onClose },
         )
@@ -67,6 +77,14 @@ export function FixKeySheet({
           <span className="font-normal">{t("None of them")}</span>
         </RadioGroupOption>
       </RadioGroup>
+      {found && found.moves.length > 0 && (
+        <p className="text-sm">
+          {t("{count, plural, one {# test goes up} other {# tests go up}}: {names}", {
+            count: found.moves.length,
+            names: list.format(found.moves),
+          })}
+        </p>
+      )}
     </FormSheet>
   );
 }

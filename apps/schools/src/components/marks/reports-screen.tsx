@@ -170,7 +170,7 @@ export function ReportsScreen({
   const looksRight = () => {
     const said = text.trim();
 
-    change(() => saveCommentAction({ classSubjectId, enrollmentId, termKey, text: said }), {
+    change((why) => saveCommentAction({ classSubjectId, enrollmentId, termKey, text: said, why }), {
       onDone: () => {
         keep(enrollmentId, said);
         type(enrollmentId, null);
