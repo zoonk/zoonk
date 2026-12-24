@@ -24,7 +24,7 @@ export const euAiHiring: Requirement = {
         fr: "Pourquoi l’IA qui aide à choisir des personnes est classée à haut risque",
         it: "Perché l’IA che aiuta a scegliere le persone è considerata ad alto rischio",
         pl: "Dlaczego AI, która pomaga wybierać ludzi, to system wysokiego ryzyka",
-        pt: "Por que a IA que ajuda a escolher pessoas é considerada de alto risco",
+        pt: "Porque é que a IA que ajuda a escolher pessoas é considerada de risco elevado",
       },
     },
     {
@@ -38,7 +38,7 @@ export const euAiHiring: Requirement = {
         fr: "Aucune IA ne lit les émotions des candidats : c’est déjà interdit, en entretien aussi",
         it: "Nessuna IA legge le emozioni di chi si candida: è già vietato, anche al colloquio",
         pl: "Żadna AI nie odczytuje emocji kandydatów: to już zakazane, także na rozmowie",
-        pt: "Nenhuma IA lê as emoções de quem se candidata: já é proibido, também na entrevista",
+        pt: "Nenhuma IA pode ler as emoções de quem se candidata: já é proibido, também na entrevista",
       },
     },
     {
@@ -53,7 +53,7 @@ export const euAiHiring: Requirement = {
         fr: "Ce que l’IA sait faire ou non, et les signes que quelque chose cloche",
         it: "Che cosa l’IA sa e non sa fare, e i segnali che qualcosa non va",
         pl: "Co AI potrafi, czego nie i po czym poznać, że coś jest nie tak",
-        pt: "O que a IA consegue e não consegue fazer, e os sinais de que algo está errado",
+        pt: "O que a IA consegue e não consegue fazer, e os sinais de que algo está mal",
       },
     },
     {
@@ -68,7 +68,7 @@ export const euAiHiring: Requirement = {
         fr: "Ne pas suivre l’IA juste parce qu’elle le dit",
         it: "Non dare ragione all’IA solo perché lo dice",
         pl: "Nie zgadzać się z AI tylko dlatego, że coś podpowiada",
-        pt: "Não concordar com a IA só porque ela disse",
+        pt: "Não concordar com a IA só porque ela o diz",
       },
     },
     {
@@ -83,7 +83,7 @@ export const euAiHiring: Requirement = {
         fr: "Bien lire ce que dit un score ou un classement",
         it: "Leggere bene che cosa dice un punteggio o una classifica",
         pl: "Właściwie odczytać wynik lub ranking",
-        pt: "Ler direito o que diz uma pontuação ou um ranking",
+        pt: "Ler bem o que diz uma pontuação ou uma classificação",
       },
     },
     {
@@ -113,7 +113,7 @@ export const euAiHiring: Requirement = {
         fr: "Lui donner les bonnes données, la surveiller et signaler les problèmes",
         it: "Darle i dati giusti, tenerla d’occhio e segnalare i problemi",
         pl: "Dbać o właściwe dane, obserwować działanie AI i zgłaszać problemy",
-        pt: "Usar os dados certos, acompanhar a IA e avisar sobre problemas",
+        pt: "Usar os dados certos, acompanhar a IA e avisar dos problemas",
       },
     },
     {
@@ -128,7 +128,7 @@ export const euAiHiring: Requirement = {
         fr: "Dire aux candidats qu’une IA intervient, et leur expliquer une décision",
         it: "Dire a chi si candida che c’è un’IA, e spiegare una decisione",
         pl: "Mówić kandydatom, że bierze w tym udział AI, i wyjaśniać im decyzję",
-        pt: "Contar a quem se candidata que há uma IA, e explicar uma decisão",
+        pt: "Dizer a quem se candidata que há uma IA, e explicar uma decisão",
       },
     },
     {
@@ -142,7 +142,7 @@ export const euAiHiring: Requirement = {
         fr: "Quand une machine ne peut pas décider seule, et le droit de demander une personne",
         it: "Quando una macchina non può decidere da sola, e il diritto di chiedere una persona",
         pl: "Kiedy maszyna nie może decydować sama i prawo do rozmowy z człowiekiem",
-        pt: "Quando uma máquina não pode decidir sozinha, e o direito de pedir uma pessoa",
+        pt: "Quando uma máquina não pode decidir sozinha, e o direito a que uma pessoa intervenha",
       },
     },
     {
@@ -157,7 +157,7 @@ export const euAiHiring: Requirement = {
         fr: "Des personnes qui surveillent l’IA, avec les connaissances, la formation, l’autorité et le soutien nécessaires",
         it: "Persone che sorveglino l’IA, con competenze, formazione, autorità e sostegno",
         pl: "Osoby nadzorujące AI, z wiedzą, szkoleniem, uprawnieniami i wsparciem",
-        pt: "Pessoas para supervisionar a IA, com conhecimento, treinamento, autoridade e apoio",
+        pt: "Pessoas para supervisionar a IA, com conhecimento, formação, autoridade e apoio",
       },
     },
     {
@@ -172,7 +172,7 @@ export const euAiHiring: Requirement = {
         fr: "Prévenir d’abord les salariés et leurs représentants, si l’IA les concerne",
         it: "Avvisare prima chi lavora e i suoi rappresentanti, se l’IA li riguarda",
         pl: "Wcześniej poinformować pracowników i ich przedstawicieli, jeśli AI ma ich dotyczyć",
-        pt: "Avisar antes quem trabalha na empresa e seus representantes, se a IA for usada com eles",
+        pt: "Avisar antes quem trabalha na empresa e os seus representantes, se a IA for usada com eles",
       },
     },
     {
@@ -187,7 +187,7 @@ export const euAiHiring: Requirement = {
         fr: "Utiliser l’IA selon son mode d’emploi et garder ses journaux au moins six mois",
         it: "Usare l’IA secondo le istruzioni e conservare i suoi registri per almeno sei mesi",
         pl: "Używać AI zgodnie z instrukcją i przechowywać jej logi co najmniej sześć miesięcy",
-        pt: "Usar a IA como dizem as instruções e guardar seus registros por pelo menos seis meses",
+        pt: "Usar a IA como dizem as instruções e guardar os seus registos durante pelo menos seis meses",
       },
     },
   ],
@@ -205,7 +205,7 @@ export const euAiHiring: Requirement = {
         fr: "Des règles plus strictes ici",
         it: "Perché qui le regole sono più severe",
         pl: "Dlaczego tu zasady są surowsze",
-        pt: "Por que aqui as regras são mais rígidas",
+        pt: "Porque há aqui regras mais apertadas",
       },
     },
     {
@@ -264,7 +264,7 @@ export const euAiHiring: Requirement = {
     fr: "Surveiller l’IA dans le recrutement",
     it: "Sorvegliare l’IA nelle assunzioni",
     pl: "Nadzór nad AI w rekrutacji",
-    pt: "Supervisionar a IA na contratação",
+    pt: "Supervisionar a IA no recrutamento",
   },
   needs: [
     {
@@ -276,7 +276,7 @@ export const euAiHiring: Requirement = {
         fr: "Quelle IA aide au recrutement, et son mode d’emploi",
         it: "Quale IA aiuta nelle assunzioni, e le sue istruzioni",
         pl: "Jaka AI pomaga w rekrutacji i jaka jest jej instrukcja",
-        pt: "Que IA ajuda na contratação, e as instruções dela",
+        pt: "Que IA ajuda no recrutamento, e as suas instruções",
       },
     },
     {
@@ -288,7 +288,7 @@ export const euAiHiring: Requirement = {
         fr: "Qui prévenir en cas de problème avec l’IA",
         it: "Chi avvisare di un problema con l’IA",
         pl: "Komu zgłosić problem z AI",
-        pt: "Quem avisar sobre um problema com a IA",
+        pt: "Quem se deve avisar de um problema com a IA",
       },
     },
   ],
@@ -303,7 +303,7 @@ export const euAiHiring: Requirement = {
       fr: "Oui. La loi n’impose pas de format. La formation doit correspondre à l’IA utilisée.",
       it: "Sì. La legge non chiede un formato. La formazione deve riguardare l’IA che si usa.",
       pl: "Tak. Prawo nie narzuca formy. Szkolenie ma dotyczyć AI, której używacie.",
-      pt: "Sim. A lei não pede um formato. O treinamento precisa tratar da IA que se usa.",
+      pt: "Sim. A lei não pede um formato. A formação tem de tratar da IA que se usa.",
     },
   },
   places: [{ country: "EU" }],
@@ -317,7 +317,7 @@ export const euAiHiring: Requirement = {
       fr: "La loi ne cite aucun document pour la formation. Gardez la date, le contenu et le nom des participants.",
       it: "La legge non indica un documento per la formazione. Conservate la data, gli argomenti e chi ha partecipato.",
       pl: "Prawo nie wymienia dokumentu dla szkolenia. Warto zapisać datę, temat i listę osób.",
-      pt: "A lei não cita um documento para o treinamento. Guarde a data, o que foi ensinado e quem participou.",
+      pt: "A lei não refere um documento para a formação. Guarde a data, o que foi ensinado e quem participou.",
     },
   },
   subject: "aiOversight",
@@ -334,7 +334,7 @@ export const euAiHiring: Requirement = {
       fr: "À partir du 2 décembre 2027, avant qu’une personne commence à surveiller l’IA. La loi ne dit pas à quelle fréquence ensuite.",
       it: "Dal 2 dicembre 2027, prima che qualcuno inizi a sorvegliare l’IA. La legge non dice ogni quanto dopo.",
       pl: "Od 2 grudnia 2027 r., zanim ktoś zacznie nadzorować AI. Prawo nie mówi, jak często później.",
-      pt: "A partir de 2 de dezembro de 2027, antes que alguém comece a supervisionar a IA. A lei não diz de quanto em quanto tempo depois.",
+      pt: "A partir de 2 de dezembro de 2027, antes de alguém começar a supervisionar a IA. A lei não diz de quanto em quanto tempo se repete.",
     },
   },
   who: {
@@ -352,7 +352,7 @@ export const euAiHiring: Requirement = {
       fr: "Toute personne qui surveille l’IA utilisée pour recruter",
       it: "Chi sorveglia l’IA usata per assumere",
       pl: "Każdy, kto nadzoruje AI używaną w rekrutacji",
-      pt: "Quem supervisiona a IA usada para contratar",
+      pt: "Quem supervisiona a IA usada para recrutar",
     },
     words: {
       de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, die das Ergebnis nicht beeinflussen, zählen nicht, außer sie erstellen Profile von Menschen. Diese Regeln gelten ab dem 2. Dezember 2027. Ein Tool, das schon vorher auf dem Markt war, fällt erst darunter, wenn es stark verändert wird.",
@@ -361,7 +361,7 @@ export const euAiHiring: Requirement = {
       fr: "Les entreprises dont l’IA cible des offres d’emploi, trie des candidatures ou évalue des candidats. Les petites aides sans effet sur le résultat ne comptent pas, sauf si elles dressent le profil de personnes. Ces règles commencent le 2 décembre 2027. Un outil déjà sur le marché n’est concerné qu’après un changement important de sa conception.",
       it: "Aziende la cui IA indirizza annunci di lavoro, filtra candidature o valuta chi si candida. I piccoli aiuti che non influiscono sul risultato non contano, a meno che creino profili di persone. Queste regole iniziano il 2 dicembre 2027. Uno strumento già sul mercato rientra solo quando la sua progettazione cambia molto.",
       pl: "Firmy, których AI kieruje ogłoszenia o pracę, filtruje zgłoszenia lub ocenia kandydatów. Drobne ułatwienia bez wpływu na wynik się nie liczą, chyba że tworzą profile osób. Te zasady zaczną obowiązywać 2 grudnia 2027 r. Narzędzie, które było już wtedy na rynku, podlega im dopiero po dużej zmianie projektu.",
-      pt: "Empresas cuja IA direciona anúncios de vagas, filtra candidaturas ou avalia candidatos. Pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Essas regras começam em 2 de dezembro de 2027. Uma ferramenta que já estava no mercado só entra quando seu projeto muda muito.",
+      pt: "Empresas cuja IA dirige anúncios de emprego, filtra candidaturas ou avalia candidatos. As pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Estas regras começam a 2 de dezembro de 2027. Uma ferramenta que já estava no mercado só fica abrangida se a sua conceção mudar muito.",
     },
   },
 };

@@ -4,8 +4,9 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { askBilling } from "../../brands/billing/ask-billing";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
+import { changeTeams, getTeamsTag, runTeamsCapability } from "../access/run-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { oweMessages } from "../messages/owe-message";
@@ -161,6 +162,12 @@ export async function confirmPayment(company: string): Promise<boolean> {
 
   const { organizationId } = payer;
   const { isUnsaved } = await askBilling({ ask: "confirmCheckout", organizationId });
+
+  // The API saved it, and this app's pages still say nobody pays.
+  if (!isUnsaved) {
+    revalidateCacheTags([getTeamsTag(organizationId)]);
+  }
+
   return !isUnsaved;
 }
 

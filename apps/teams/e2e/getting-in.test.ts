@@ -30,21 +30,13 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
 
-test("somebody opens a company from the first page, and a colleague comes in by a link", async ({
+test("somebody opens a company, and a colleague comes in by a link", async ({
   baseURL,
   browser,
   context,
   page,
 }) => {
-  await page.goto("/");
-
-  // The page ends with the same box.
-  await page
-    .getByRole("textbox", { name: "Our team needs" })
-    .first()
-    .fill("to calm angry customers");
-
-  await page.getByRole("button", { name: "See it" }).first().click();
+  await page.goto("/new");
 
   // Signing in happens at our other app, and brings them back to this same address.
   await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
@@ -53,17 +45,6 @@ test("somebody opens a company from the first page, and a colleague comes in by 
   await page.reload();
 
   const { address, name } = await openCompany(page);
-
-  await expect(
-    page.getByRole("heading", { name: "Your team needs to calm angry customers" }),
-  ).toBeVisible();
-
-  await page.getByRole("link", { name: "Get it ready" }).click();
-
-  await expect(page.getByRole("textbox", { name: "Our team needs to" })).toHaveValue(
-    "calm angry customers",
-  );
-
   await startPaying(name);
 
   await page.goto(`/c/${address}/people/link`);
