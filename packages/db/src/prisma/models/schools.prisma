@@ -412,7 +412,6 @@ model SchoolConsent {
 enum PersonNoteArea {
   notes
   health
-  support
 }
 
 model PersonNote {
