@@ -255,7 +255,7 @@ export function PriceBoard({
           href={href}
           lines={[
             t("Lessons and plans for your curriculum"),
-            t("Worksheets, tests and paper cards"),
+            t("Worksheets and tests on paper"),
             t("Your own classes"),
           ]}
           name={t({

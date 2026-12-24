@@ -14,7 +14,9 @@ export const TEAM_BUDDIES = [
   "otto",
 ] as const satisfies readonly BuddyKind[];
 
-const ROOM_FOR_ONE = 11;
+/** What a buddy and the flag beside it take of a phone's width, so the end of the line still holds both. */
+const ROOM_FOR_ONE = 24;
+const PERCENT = 100;
 
 export function TeamBuddy({
   className,
@@ -71,28 +73,24 @@ export function RaceTrack({
           aria-label={t({
             description: "How far one table got in a race.",
             message: "Table {table, number}: {percent, number}%",
-            values: { percent: Math.round(place * 100), table: team + 1 },
+            values: { percent: Math.round(place * PERCENT), table: team + 1 },
           })}
           className="border-foreground/10 relative border-b-[0.35cqw]"
           key={TEAM_BUDDIES[team]}
         >
           <span
-            className="block w-fit transition-[margin] duration-700 ease-out motion-reduce:transition-none"
-            style={{ marginInlineStart: `${place * (100 - ROOM_FOR_ONE)}%` }}
+            className="flex w-fit items-end transition-[margin] duration-700 ease-out motion-reduce:transition-none"
+            style={{ marginInlineStart: `${place * (PERCENT - ROOM_FOR_ONE)}%` }}
           >
             <TeamBuddy
-              className={isOver ? "h-[9cqw] w-auto" : "h-[4.6cqw] w-auto"}
+              className={isOver ? "h-[max(3.5rem,9cqw)] w-auto" : "h-[max(2.5rem,4.6cqw)] w-auto"}
               isHappy={isOver}
               team={team}
             />
+            {isOver && place === furthest && furthest > 0 && (
+              <FlagIcon aria-hidden="true" className="size-[max(1.5rem,4cqw)]" />
+            )}
           </span>
-          {isOver && place === furthest && furthest > 0 && (
-            <FlagIcon
-              aria-hidden="true"
-              className="absolute bottom-0 size-[4cqw]"
-              style={{ insetInlineStart: `${place * (100 - ROOM_FOR_ONE) + ROOM_FOR_ONE - 1}%` }}
-            />
-          )}
         </li>
       ))}
     </ol>

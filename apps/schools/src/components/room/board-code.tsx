@@ -16,14 +16,16 @@ export function BoardCode({ isWrong = false }: { isWrong?: boolean }) {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 text-center">
       <SiteLogo className="size-10" />
       <h1 className="text-3xl font-semibold tracking-tight text-balance">{label}</h1>
-      <LetterCode
-        autoFocus
-        code={code}
-        isWrong={isWrong && code === ""}
-        label={label}
-        onChange={setCode}
-        onComplete={(typed) => router.replace(`/board/${typed}`)}
-      />
+      <div className="flex w-full max-w-md justify-center">
+        <LetterCode
+          autoFocus
+          code={code}
+          isWrong={isWrong && code === ""}
+          label={label}
+          onChange={setCode}
+          onComplete={(typed) => router.replace(`/board/${typed}`)}
+        />
+      </div>
       <p className="text-destructive-text min-h-6 text-base" role="status">
         {isWrong && code === "" && t("That code isn’t right, or it’s from another day.")}
       </p>

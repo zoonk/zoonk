@@ -1060,6 +1060,7 @@
     "./schools/places/place-words": "./src/schools/places/place-words.ts",
     "./schools/places/read-name": "./src/schools/places/read-name.ts",
     "./schools/room/board": "./src/schools/room/board.ts",
+    "./schools/room/board-lesson": "./src/schools/room/board-lesson.ts",
     "./schools/room/follow-board": "./src/schools/room/follow-board.ts",
     "./schools/room/get-room": "./src/schools/room/get-room.ts",
     "./schools/room/room-answers": "./src/schools/room/room-answers.ts",

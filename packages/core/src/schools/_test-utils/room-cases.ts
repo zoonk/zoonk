@@ -32,6 +32,11 @@ export const ROOM_CASES: Partial<Record<string, CapabilityCase>> = {
       teams: [],
     }),
   },
+  seeBoardLesson: {
+    can: ASKS,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId, given: { lessonId } }) => ({ classSubjectId, lessonId }),
+  },
   seeRoom: { can: ASKS, canElsewhere: LEADS, input: ({ classId }) => ({ classId }) },
   showOnBoard: {
     can: ASKS,

@@ -2,6 +2,7 @@ import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
+import { ResultsScene, SheetScene, showsCards } from "./paper-check";
 import { Cast, Piece } from "./pieces";
 
 export async function CodeIdea() {
@@ -51,7 +52,7 @@ export async function CodeIdea() {
 }
 
 export async function CardsIdea() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <IdeaField
@@ -62,24 +63,36 @@ export async function CardsIdea() {
         message: "No tablets? <em>No problem.</em>",
         values: { em },
       })}
-      lead={t({
-        description: "Under “No tablets? No problem.”",
-        message:
-          "Every student holds up a paper card. One phone reads the whole class, so everyone answers, not only the loudest.",
-      })}
+      lead={
+        hasCards
+          ? t({
+              description: "Under “No tablets? No problem.”",
+              message:
+                "Every student holds up a paper card. One phone reads the whole class, so everyone answers, not only the loudest.",
+            })
+          : t({
+              description: "Under “No tablets? No problem.”, where a class answers on paper",
+              message:
+                "Every student answers on a sheet. One phone reads the whole pile, so you know what everyone thinks, not only the loudest.",
+            })
+      }
       scene={
-        <Scene height={860} phone={620}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A phone reading the paper cards a class holds up.",
-            })}
-            at={[60, 60, 370, 4]}
-            name="cards"
-            phone={[60, 20, 260, 4]}
-          />
-          <Cast at={[438, 560, 180, 6]} layer={4} name="zu-wow" phone={[-18, 520, 82, -6]} />
-        </Scene>
+        hasCards ? (
+          <Scene height={860} phone={620}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "A phone reading the paper cards a class holds up.",
+              })}
+              at={[60, 60, 370, 4]}
+              name="cards"
+              phone={[60, 20, 260, 4]}
+            />
+            <Cast at={[438, 560, 180, 6]} layer={4} name="zu-wow" phone={[-18, 520, 82, -6]} />
+          </Scene>
+        ) : (
+          <SheetScene />
+        )
       }
       tone="sky"
     />
@@ -133,7 +146,7 @@ export async function AttendanceIdea() {
 }
 
 export async function PaperIdea() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <IdeaField
@@ -150,28 +163,32 @@ export async function PaperIdea() {
           "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again.",
       })}
       scene={
-        <Scene height={880} phone={640}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A phone reading a paper test.",
-            })}
-            at={[0, 80, 330, -5]}
-            name="paper"
-            phone={[14, 20, 220, -5]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "The test’s results, with the question to teach again first.",
-            })}
-            at={[280, 200, 330, 4]}
-            cut={652}
-            layer={3}
-            name="results"
-            phone={[156, 180, 215, 4]}
-          />
-        </Scene>
+        hasCards ? (
+          <Scene height={880} phone={640}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "A phone reading a paper test.",
+              })}
+              at={[0, 80, 330, -5]}
+              name="paper"
+              phone={[14, 20, 220, -5]}
+            />
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "The test’s results, with the question to teach again first.",
+              })}
+              at={[280, 200, 330, 4]}
+              cut={652}
+              layer={3}
+              name="results"
+              phone={[156, 180, 215, 4]}
+            />
+          </Scene>
+        ) : (
+          <ResultsScene />
+        )
       }
       tone="violet"
     />

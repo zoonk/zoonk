@@ -1,3 +1,4 @@
+import { SheetScene, showsCards } from "@/components/site/paper-check";
 import { Piece } from "@/components/site/pieces";
 import { Questions } from "@/components/site/questions";
 import { getZoonkUrl } from "@/components/site/site-links";
@@ -83,7 +84,7 @@ async function TownQuestions() {
           answer: t({
             description: "Answers “Our schools have few computers.” on the page for towns.",
             message:
-              "One phone and a printer are enough for a class. Students answer with printed cards and paper tests, and the phone reads them.",
+              "One phone and a printer are enough for a class. Students answer on paper, and the phone reads it.",
           }),
           question: t({
             description: "A worry a town brings, said as a statement.",
@@ -118,7 +119,7 @@ async function TownClosing() {
 }
 
 export default async function TownsPage() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <SitePage closing={<TownClosing />} current="/towns" tone="violet">
@@ -194,20 +195,24 @@ export default async function TownsPage() {
         lead={t({
           description: "Under “One phone is enough.”",
           message:
-            "Attendance, printed cards and paper tests need a teacher’s phone and a printer. Tablets help, and nobody waits for them.",
+            "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them.",
         })}
         scene={
-          <Scene height={860} phone={625}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "A phone reading the paper cards a class holds up.",
-              })}
-              at={[110, 60, 370, 4]}
-              name="cards"
-              phone={[50, 20, 270, 4]}
-            />
-          </Scene>
+          hasCards ? (
+            <Scene height={860} phone={625}>
+              <Piece
+                alt={t({
+                  description: "Describes a picture for people who can't see it.",
+                  message: "A phone reading the paper cards a class holds up.",
+                })}
+                at={[110, 60, 370, 4]}
+                name="cards"
+                phone={[50, 20, 270, 4]}
+              />
+            </Scene>
+          ) : (
+            <SheetScene />
+          )
         }
         tone="sky"
       />

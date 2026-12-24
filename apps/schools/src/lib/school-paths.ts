@@ -71,6 +71,19 @@ export function getAskPath({
   return `/classes/${classId}/ask${query.size > 0 ? `?${query.toString()}` : ""}` as const;
 }
 
+/** Going through a lesson with the class, on its board. */
+export function getShowLessonPath({
+  classId,
+  lessonId,
+  subjectId,
+}: {
+  classId: string;
+  lessonId: string;
+  subjectId: string;
+}) {
+  return `/classes/${classId}/show/${lessonId}?subject=${subjectId}` as const;
+}
+
 export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }

@@ -4,6 +4,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -12,6 +13,7 @@ import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { deriveCode } from "../keys/derive-key";
 import { toJson } from "../work/to-json";
+import { loadBoardLesson } from "./board-lesson";
 import { CARD_LETTERS, MOST_TEAMS } from "./room-answers";
 import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./room-set";
 
@@ -19,6 +21,7 @@ import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./roo
 const SHOWN_FOR_MS = MS_PER_HOUR;
 const MOST_IN_A_ROOM = 200;
 const MOST_QUESTIONS = 16;
+const MOST_SCREENS = 200;
 const MOST_SEALED = 200_000;
 
 const countSchema = z.int().min(0).max(MOST_IN_A_ROOM);
@@ -47,9 +50,11 @@ const boardSchema = z.object({
   className: z.string(),
   length: z.int().min(1),
   of: countSchema,
-  /** Null at the end of a race. */
+  /** Null at the end of a race, and while a lesson is there. */
   question: z.custom<RoomQuestionView>().nullable(),
   race: raceSchema.nullable(),
+  /** One screen of a lesson: the lesson, with only that one in it. */
+  screen: z.custom<PlayableLibraryLesson>().nullable(),
   /** Goes up with each change, so an older one that arrives late is dropped. */
   turn: z.int(),
   until: z.int(),
@@ -126,6 +131,12 @@ const shownSchema = z.discriminatedUnion("kind", [
     race: raceSchema.nullable(),
     sealed: z.string().max(MOST_SEALED),
   }),
+  z.strictObject({
+    at: z.int().min(0).max(MOST_SCREENS),
+    kind: z.literal("screen"),
+    lessonId: uuidSchema(),
+    version: z.int().positive(),
+  }),
   z.strictObject({ kind: z.literal("count") }),
   z.strictObject({ answer: answerSchema, kind: z.literal("answer"), race: raceSchema.nullable() }),
   z.strictObject({ kind: z.literal("finish"), race: raceSchema }),
@@ -163,30 +174,71 @@ function findQuestion({
   return asked ? showToRoom(asked) : null;
 }
 
-/** What changes on the wall. A count or an answer is about the question that's there. */
-function change({
-  question,
+type Loaded =
+  | { lesson: PlayableLibraryLesson; length: number }
+  | { question: RoomQuestionView }
+  | null;
+
+/** What's to be shown, read before the school's records open. */
+async function loadShown({
+  classSubjectId,
   shown,
-  was,
 }: {
-  question: RoomQuestionView | null;
-  shown: Exclude<Shown, { kind: "nothing" }>;
-  was: RoomBoard | null;
-}): Pick<RoomBoard, "answer" | "at" | "length" | "question" | "race"> | null {
+  classSubjectId: string;
+  shown: Shown;
+}): Promise<Loaded> {
   if (shown.kind === "question") {
-    const { at, length, race } = shown;
-    return question && { answer: null, at, length, question, race };
+    const question = findQuestion({ ...shown, classSubjectId });
+    return question && { question };
   }
 
-  if (!was) {
+  if (shown.kind !== "screen") {
     return null;
   }
 
-  if (shown.kind === "answer") {
-    return { ...was, answer: shown.answer, race: shown.race };
-  }
+  const lesson = await loadBoardLesson(shown);
+  const step = lesson?.steps[shown.at];
 
-  return shown.kind === "finish" ? { ...was, answer: null, question: null, race: shown.race } : was;
+  return lesson && step
+    ? { length: lesson.steps.length, lesson: { ...lesson, steps: [step] } }
+    : null;
+}
+
+type Said = Pick<RoomBoard, "answer" | "at" | "length" | "question" | "race" | "screen">;
+
+/** What changes on the wall. A count or an answer is about the question that's there. */
+function change({
+  loaded,
+  shown,
+  was,
+}: {
+  loaded: Loaded;
+  shown: Exclude<Shown, { kind: "nothing" }>;
+  was: RoomBoard | null;
+}): Said | null {
+  const empty = { answer: null, question: null, race: null, screen: null };
+
+  switch (shown.kind) {
+    case "answer":
+      return was && { ...was, answer: shown.answer, race: shown.race };
+    case "count":
+      return was;
+    case "finish":
+      return was && { ...was, ...empty, race: shown.race };
+    case "question": {
+      const { at, length, race } = shown;
+
+      return loaded && "question" in loaded
+        ? { ...empty, at, length, question: loaded.question, race }
+        : null;
+    }
+    case "screen":
+      return loaded && "lesson" in loaded
+        ? { ...empty, at: shown.at, length: loaded.length, screen: loaded.lesson }
+        : null;
+    default:
+      return shown satisfies never;
+  }
 }
 
 /** Puts something on the class's board, or changes it: what the teacher's phone says, as it happens. */
@@ -194,12 +246,11 @@ export const showOnBoard = defineSchoolChange({
   area: "teaching",
   input: showOnBoardInput,
   isPassing: true,
-  load: async ({ classSubjectId, shown }) =>
-    shown.kind === "question" ? findQuestion({ ...shown, classSubjectId }) : null,
+  load: ({ classSubjectId, shown }) => loadShown({ classSubjectId, shown }),
   name: "showOnBoard",
   output: z.object({}),
   run: async (
-    { db, loaded: question, now, school: { timeZone }, target },
+    { db, loaded, now, school: { timeZone }, target },
     { answered, classSubjectId, of, shown, turn },
   ) => {
     const nothing = { after: {}, before: null, output: {} };
@@ -224,7 +275,7 @@ export const showOnBoard = defineSchoolChange({
       return nothing;
     }
 
-    const next = change({ question, shown, was });
+    const next = change({ loaded, shown, was });
 
     if (!next) {
       return refuse("notThere");

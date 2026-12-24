@@ -186,7 +186,14 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
           {asked.isShown ? t("Next question") : t("Show the answer")}
         </EnterButton>
       }
-      board={{ ...wish, className: room.className, question: playing.question, turn: 0, until: 0 }}
+      board={{
+        ...wish,
+        className: room.className,
+        question: playing.question,
+        screen: null,
+        turn: 0,
+        until: 0,
+      }}
       exit={
         <Button
           aria-label={t("Leave the big screen")}

@@ -2,7 +2,7 @@
 
 import { SchoolLink } from "@/components/app/school-link";
 import { type RoomRun, type RoomSet, splitTeams, startRun } from "@/lib/room/room-run";
-import { getAskPath, getClassPath } from "@/lib/school-paths";
+import { getAskPath, getClassPath, getShowLessonPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CHECK_LENGTH, MOST_TEAMS } from "@zoonk/core/schools/room/room-answers";
@@ -13,8 +13,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FlagIcon, HandIcon, ListChecksIcon, SquareIcon } from "lucide-react";
+import { FlagIcon, HandIcon, ListChecksIcon, MonitorIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HoldCard } from "./hold-card";
@@ -91,14 +92,43 @@ function StartHeader({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   );
 }
 
-function NothingToAsk({ classId }: { classId: string }) {
+/** Any lesson the class is at can go on its board, one screen at a time. */
+function LessonsToShow({ room: { classId, classSubjectId, lessons } }: { room: RoomToAsk }) {
   const t = useExtracted();
 
   return (
-    <TaskFrame exitHref={getClassPath(classId)}>
+    lessons.length > 0 && (
+      <section className="flex flex-col gap-2">
+        <h2 className="text-base font-medium">{t("Show a lesson")}</h2>
+        <ul className="divide-border/60 flex flex-col divide-y">
+          {lessons.map(({ id, title }) => (
+            <li key={id}>
+              <SchoolLink
+                className="flex min-h-12 items-center gap-3 py-2 text-base"
+                href={getShowLessonPath({ classId, lessonId: id, subjectId: classSubjectId })}
+              >
+                <MonitorIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
+                <span className="min-w-0 flex-1">{title}</span>
+                <RowChevron />
+              </SchoolLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  );
+}
+
+function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
+  const t = useExtracted();
+
+  return (
+    <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={room.className}>
+      <StartHeader isKept={isKept} room={room} />
       <p className="text-muted-foreground m-auto max-w-72 text-center text-base text-balance">
-        {t("Give this class a lesson first, and its questions show up here.")}
+        {t("Pick a course for this class first. Its questions show up here.")}
       </p>
+      <LessonsToShow room={room} />
     </TaskFrame>
   );
 }
@@ -127,7 +157,7 @@ export function RoomStart({
       set={set}
     />
   ) : (
-    <NothingToAsk classId={room.classId} />
+    <NothingToAsk isKept={isKept} room={room} />
   );
 }
 
@@ -188,7 +218,7 @@ function StartWithSet({
           </ol>
         )}
       </section>
-      <div className="flex gap-2" role="radiogroup" aria-label={t("How to play")}>
+      <div aria-label={t("How to play")} className="flex gap-2" role="radiogroup">
         <Choice
           icon={<ListChecksIcon aria-hidden="true" data-icon="inline-start" />}
           isOn={!isRace}
@@ -229,6 +259,7 @@ function StartWithSet({
           {!isKept && <PrintAnswerCards className={className} place={place} students={students} />}
         </section>
       )}
+      {!isKept && <LessonsToShow room={room} />}
     </TaskFrame>
   );
 }

@@ -57,6 +57,7 @@ import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
 import { openBoard, showOnBoard } from "./room/board";
+import { seeBoardLesson } from "./room/board-lesson";
 import { saveRoom } from "./room/save-room";
 import { seeRoom } from "./room/see-room";
 import { askForPerson, countAsks, goToStudent, sayWeTalked, seeAsks, seeTalk } from "./safety/asks";
@@ -261,6 +262,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   // Asking the whole room at once.
   openBoard,
   saveRoom,
+  seeBoardLesson,
   seeRoom,
   showOnBoard,
 ];

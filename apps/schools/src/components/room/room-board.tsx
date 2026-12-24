@@ -8,6 +8,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { FitScreen } from "./fit-screen";
 import { RaceTrack } from "./race-track";
 import { useChoices } from "./use-choices";
 
@@ -178,7 +179,7 @@ export function RoomBoardView({
   board: RoomBoard;
   exit?: React.ReactNode;
 }) {
-  const { answer, answered, at, className, length, of, question, race } = board;
+  const { answer, answered, at, className, length, of, question, race, screen } = board;
 
   return (
     <div
@@ -188,13 +189,14 @@ export function RoomBoardView({
       <div className="flex min-h-0 flex-1 flex-col gap-[2cqw] px-[3cqw] py-[2.2cqw]">
         <header className="flex shrink-0 items-center gap-[1.6cqw]">
           {exit}
-          <BoardSteps at={question ? at : length} length={length} />
+          <BoardSteps at={question || screen ? at : length} length={length} />
           <span className="text-muted-foreground ms-auto text-[1.8cqw] leading-none">
             {className}
           </span>
         </header>
         <main aria-live="polite" className="flex min-h-0 flex-1 flex-col">
           <BoardQuestion board={board} />
+          {screen && <FitScreen lesson={screen} />}
           {race && !question && <RaceTrack isOver teams={race.teams} />}
         </main>
         <footer className="flex shrink-0 items-end gap-[3cqw]">

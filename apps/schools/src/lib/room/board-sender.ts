@@ -14,8 +14,13 @@ import {
 const REST_MS = 1000;
 const TRY_AGAIN_MS = 2000;
 
+/** A screen of a lesson. */
+type ScreenWish = { at: number; lessonId: string; version: number };
+
 /** What the board should say, whatever it says now. */
-export type BoardWish = {
+export type BoardWish = QuestionWish | ScreenWish;
+
+export type QuestionWish = {
   answer: Extract<ShowOnBoard["shown"], { kind: "answer" }>["answer"] | null;
   answered: number;
   at: number;
@@ -35,7 +40,7 @@ export function toBoardWish({
   of: number;
   run: RoomRun;
   set: RoomSet;
-}): BoardWish | null {
+}): QuestionWish | null {
   const asked = getCurrent(run);
   const question = findQuestion(set, asked?.questionId);
 
@@ -58,12 +63,11 @@ export function toBoardWish({
   };
 }
 
-/** The one step that takes the board from what it says to what it should. Null when it's there. */
-export function getNextStep(
-  says: BoardWish | null,
-  wish: BoardWish | null,
+function getQuestionStep(
+  says: QuestionWish | null,
+  wish: QuestionWish,
 ): ShowOnBoard["shown"] | null {
-  if (!wish || (wish.isOver && !wish.race)) {
+  if (wish.isOver && !wish.race) {
     return says ? { kind: "nothing" } : null;
   }
 
@@ -83,12 +87,30 @@ export function getNextStep(
   return says.answered === wish.answered ? null : { kind: "count" };
 }
 
+/** The one step that takes the board from what it says to what it should. Null when it's there. */
+export function getNextStep(
+  says: BoardWish | null,
+  wish: BoardWish | null,
+): ShowOnBoard["shown"] | null {
+  if (!wish) {
+    return says ? { kind: "nothing" } : null;
+  }
+
+  if ("lessonId" in wish) {
+    return says && "lessonId" in says && says.at === wish.at ? null : { ...wish, kind: "screen" };
+  }
+
+  return getQuestionStep(says && "questionId" in says ? says : null, wish);
+}
+
 function toSaid(shown: ShowOnBoard["shown"], wish: BoardWish | null): BoardWish | null {
   if (shown.kind === "nothing" || !wish) {
     return null;
   }
 
-  return shown.kind === "question" ? { ...wish, answer: null, isOver: false } : wish;
+  return shown.kind === "question" && "questionId" in wish
+    ? { ...wish, answer: null, isOver: false }
+    : wish;
 }
 
 /**
@@ -120,9 +142,9 @@ export function makeBoardSender(classSubjectId: string): {
       body: {
         change: "showOnBoard",
         input: {
-          answered: sent?.answered ?? 0,
+          answered: sent && "answered" in sent ? sent.answered : 0,
           classSubjectId,
-          of: sent?.of ?? 0,
+          of: sent && "of" in sent ? sent.of : 0,
           shown,
           turn,
         } satisfies ShowOnBoard,

@@ -28,6 +28,7 @@ import {
 import { seeRoom } from "./see-room";
 
 const RECENT_LESSONS = 6;
+const NEXT_LESSONS = 3;
 const MOST_SKILLS = 6;
 
 /** What a paper card can answer. */
@@ -36,7 +37,7 @@ const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
 type Seen = NonNullable<z.output<typeof seeRoom.output>>;
 
 export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
-  /** Lessons of the class to put on the board, the latest first. */
+  /** Lessons of the class to put on the board: its latest first, and then the next ones. */
   lessons: { id: string; title: string }[];
   /** Null when no skill of the class has a question a card can answer. */
   set: { questions: RoomQuestion[]; sealed: string; skillId: string; title: string } | null;
@@ -47,22 +48,21 @@ function getYoungest({ courses }: Seen): number | null {
   return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
 }
 
-/** The lessons a class is at: its latest ones, or the course's first before it had any. */
-async function listRecentLessons(room: Seen): Promise<string[]> {
-  if (room.lessonIds.length > 0) {
-    return room.lessonIds.slice(-RECENT_LESSONS).toReversed();
-  }
+/** The lessons a class is at, its latest first, and then the next ones, to see what it already knows. */
+async function listLessonsNow(room: Seen): Promise<string[]> {
+  const given = new Set(room.lessonIds);
 
   const courses = await Promise.all(
     toIdKey(room.courses.map(({ courseId }) => courseId)).map((id) => getCourseUnits(id)),
   );
 
-  return courses.flatMap(({ units }) =>
-    units
-      .flatMap(({ lessons }) => lessons)
-      .slice(0, RECENT_LESSONS)
-      .map(({ id }) => id),
-  );
+  const next = courses.flatMap(({ units }) => {
+    const inOrder = units.flatMap(({ lessons }) => lessons.map(({ id }) => id));
+    const last = inOrder.findLastIndex((id) => given.has(id));
+    return inOrder.slice(last + 1, last + 1 + NEXT_LESSONS);
+  });
+
+  return [...new Set([...room.lessonIds.slice(-RECENT_LESSONS).toReversed(), ...next])];
 }
 
 async function listSkills({ age, lessonIds }: { age: number; lessonIds: string[] }) {
@@ -164,7 +164,7 @@ export async function getRoom({
   const room = answer.data;
   const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room;
   const age = getYoungest(room);
-  const lessonIds = await listRecentLessons(room);
+  const lessonIds = await listLessonsNow(room);
 
   const [names, skills, subjects] = await Promise.all([
     getLessonNameRows(toIdKey(lessonIds)),

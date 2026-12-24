@@ -1,3 +1,4 @@
+import { ResultsScene, SheetScene, showsCards } from "@/components/site/paper-check";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
 import { SchoolBox } from "@/components/site/school-box";
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function CardsIdea() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <IdeaField
@@ -41,23 +42,35 @@ async function CardsIdea() {
         message: "Everyone answers. <em>On paper.</em>",
         values: { em },
       })}
-      lead={t({
-        description: "Under “Everyone answers. On paper.”",
-        message:
-          "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept.",
-      })}
+      lead={
+        hasCards
+          ? t({
+              description: "Under “Everyone answers. On paper.”",
+              message:
+                "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept.",
+            })
+          : t({
+              description: "Under “Everyone answers. On paper.”, where a class answers on a sheet",
+              message:
+                "Print one short sheet for each student. Your phone reads the whole pile, and no picture is kept.",
+            })
+      }
       scene={
-        <Scene height={860} phone={625}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A phone reading the paper cards a class holds up.",
-            })}
-            at={[60, 60, 370, 4]}
-            name="cards"
-            phone={[50, 20, 270, 4]}
-          />
-        </Scene>
+        hasCards ? (
+          <Scene height={860} phone={625}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "A phone reading the paper cards a class holds up.",
+              })}
+              at={[60, 60, 370, 4]}
+              name="cards"
+              phone={[50, 20, 270, 4]}
+            />
+          </Scene>
+        ) : (
+          <SheetScene />
+        )
       }
       tone="paper"
     />
@@ -100,7 +113,7 @@ async function AttendanceIdea() {
 }
 
 async function PaperIdea() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <IdeaField
@@ -117,28 +130,32 @@ async function PaperIdea() {
           "Your phone reads each sheet and stops only when a mark isn’t clear. The question to teach again comes first.",
       })}
       scene={
-        <Scene height={880} phone={640}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A phone reading a paper test.",
-            })}
-            at={[0, 80, 330, -5]}
-            name="paper"
-            phone={[14, 20, 220, -5]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "The test’s results, with the question to teach again first.",
-            })}
-            at={[280, 200, 330, 4]}
-            cut={652}
-            layer={3}
-            name="results"
-            phone={[156, 180, 215, 4]}
-          />
-        </Scene>
+        hasCards ? (
+          <Scene height={880} phone={640}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "A phone reading a paper test.",
+              })}
+              at={[0, 80, 330, -5]}
+              name="paper"
+              phone={[14, 20, 220, -5]}
+            />
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "The test’s results, with the question to teach again first.",
+              })}
+              at={[280, 200, 330, 4]}
+              cut={652}
+              layer={3}
+              name="results"
+              phone={[156, 180, 215, 4]}
+            />
+          </Scene>
+        ) : (
+          <ResultsScene />
+        )
       }
       tone="violet"
     />

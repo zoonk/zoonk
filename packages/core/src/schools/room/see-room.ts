@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { listExpectedStudents } from "../attendance/expected-students";
-import { roomSchema } from "../classes/class-shape";
+import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -88,9 +88,15 @@ export const seeRoom = defineSchoolRead({
 
     const own = subjects.filter(({ id }) => isTheirs(id));
 
+    // Its questions come from a course, so a subject that follows one goes first.
+    const following = own.filter(({ grades }) =>
+      subjectGradesSchema.parse(grades).some(({ course }) => course),
+    );
+
     const subject =
       own.find(({ id }) => id === asked) ??
-      own.find(({ assignments }) => assignments.length > 0) ??
+      following.find(({ assignments }) => assignments.length > 0) ??
+      following[0] ??
       own[0];
 
     if (!subject) {
