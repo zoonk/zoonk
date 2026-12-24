@@ -67,6 +67,9 @@ describe("a lesson from a teacher's own file", () => {
     answerWith([
       { ...TOPIC, item: 2, quote: "fast on the outside of the bend" },
       { canDo: "", item: null, quote: "sand is quartz", title: "What sand is made of" },
+      // No words at all, and words that are only part of the file's.
+      { canDo: "", item: null, quote: "...", title: "The rings of Saturn" },
+      { canDo: "", item: null, quote: "end", title: "How a river ends" },
       { canDo: "", item: 90, quote: "drops sand", title: "Where sand stays" },
     ]);
 

@@ -82,7 +82,7 @@ export const TEST_CASES: TestCase<MatchSpokenAnswerExpected, MatchSpokenAnswerPa
     id: "en-sick-or-later",
     language: "en",
     question: asked,
-    words: "a bit of a headache, maybe I'll bring ⟦0⟧ at noon or maybe not, I'll see",
+    words: "maybe the bus is late, maybe it's the headache from last night, I'm at work already",
   }),
   answerCase({
     choice: null,

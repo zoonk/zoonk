@@ -1,8 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { whyNotForget } from "../data/may-forget";
+import { localizedSchema } from "../places/place-schema";
+import { yearRulesSchema } from "../places/year-schema";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -14,6 +17,8 @@ const enrollmentSchema = z.object({
   className: z.string(),
   endsOn: z.iso.date().nullable(),
   gradeKey: z.string(),
+  /** Every one its class teaches. */
+  grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
   id: z.string(),
   kind: z.enum(["extra", "main"]),
   number: z.number().nullable(),
@@ -52,6 +57,21 @@ function toIsoDay(day: Date | null): string | null {
   return day?.toISOString().slice(0, 10) ?? null;
 }
 
+/** The grades of each year somebody was here, by the year's own names. */
+async function readGradeNames(db: SchoolsDb, yearIds: readonly string[]) {
+  const years = await db.schoolYear.findMany({
+    select: { id: true, rules: true },
+    where: { id: { in: [...new Set(yearIds)] } },
+  });
+
+  return new Map(
+    years.map(({ id, rules }) => [
+      id,
+      yearRulesSchema.parse(rules).stages.flatMap(({ grades }) => grades),
+    ]),
+  );
+}
+
 export const seePerson = defineSchoolRead({
   area: "people",
   input: z.strictObject({ personId: uuidSchema() }),
@@ -78,7 +98,7 @@ export const seePerson = defineSchoolRead({
     });
 
     const enrollments = await db.enrollment.findMany({
-      include: { schoolClass: { select: { name: true } } },
+      include: { schoolClass: { select: { gradeKeys: true, name: true, yearId: true } } },
       orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
       // Not a class they left before its first day.
       where: {
@@ -86,6 +106,11 @@ export const seePerson = defineSchoolRead({
         personId: { in: ids },
       },
     });
+
+    const gradesOf = await readGradeNames(
+      db,
+      enrollments.map(({ schoolClass }) => schoolClass.yearId),
+    );
 
     const why = await whyNotForget(db, { now, personId, school });
 
@@ -102,6 +127,9 @@ export const seePerson = defineSchoolRead({
         className: row.schoolClass.name,
         endsOn: toIsoDay(row.endsOn),
         gradeKey: row.gradeKey,
+        grades: (gradesOf.get(row.schoolClass.yearId) ?? []).filter(({ key }) =>
+          row.schoolClass.gradeKeys.includes(key),
+        ),
         id: row.id,
         kind: row.kind,
         number: row.number,

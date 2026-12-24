@@ -34,7 +34,7 @@ export type ReadRow = {
   adults: { adult: ListAdult; relation: string }[];
   classes: SaidClass[];
   staff: (Omit<ListStaff, "teaches"> & { subjects: string[] }) | null;
-  student: Omit<ListStudent, "adults" | "classKeys"> | null;
+  student: Omit<ListStudent, "adults" | "classKeys" | "grades"> | null;
 };
 
 export type ReadPeople = {

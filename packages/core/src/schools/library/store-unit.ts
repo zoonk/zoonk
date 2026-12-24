@@ -2,7 +2,6 @@ import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
-import { placeCourse } from "../../library/official-units/place-course";
 import {
   type ItemSkills,
   type TaughtProof,
@@ -15,20 +14,18 @@ import { READY_PLAN, planChecksSchema, planContentSchema, toItemsKey } from "./p
 
 type LibraryDb = Parameters<Parameters<typeof changeSharedLibrary>[0]>[0];
 
-/** What was written for some items, whole or a piece at a time, and the grade and subject it was for. */
+/** What was written for some items, whole or a piece at a time. */
 export type WrittenUnit = {
-  /** Null while nobody has written its lessons. */
-  courseId: string | null;
-  gradeKey: string;
   itemSkills: readonly ItemSkills[];
-  /** The items its codes stand for, or the publisher's id of the curriculum to find them in. */
-  items: { curriculumId: string; ids: Readonly<Record<string, string>> } | { curriculum: string };
+  /** The items its codes stand for, or where to find them: the publisher's id of a curriculum, a grade and a subject. */
+  items:
+    | { ids: Readonly<Record<string, string>> }
+    | { curriculum: string; gradeKey: string; subjectKey: string };
   lessons: readonly (Pick<UnitLesson, "lessonId"> & {
     proofs: readonly TaughtProof[];
     status: "ready" | "stopped";
   })[];
   plans: readonly TeachingPlan[];
-  subjectKey: string;
   unit: { model: string; promptVersion: string; runId: string };
 };
 
@@ -37,20 +34,20 @@ type ItemIds = ReadonlyMap<string, string>;
 /** Codes repeat between grades, so an item is found by its code, its grade and its subject. */
 async function findItems({
   db,
-  written: { gradeKey, items: asked, plans, subjectKey },
+  written: { items: asked, plans },
 }: {
   db: LibraryDb;
   written: WrittenUnit;
-}): Promise<{ frameworkId: string; ids: ItemIds }> {
+}): Promise<ItemIds> {
   if ("ids" in asked) {
-    return { frameworkId: asked.curriculumId, ids: new Map(Object.entries(asked.ids)) };
+    return new Map(Object.entries(asked.ids));
   }
 
-  const { curriculum } = asked;
+  const { curriculum, gradeKey, subjectKey } = asked;
   const codes = [...new Set(plans.flatMap((plan) => plan.codes))];
 
   const items = await db.curriculumItem.findMany({
-    select: { code: true, frameworkId: true, id: true },
+    select: { code: true, id: true },
     where: {
       code: { in: codes },
       framework: { publisherId: curriculum },
@@ -62,13 +59,12 @@ async function findItems({
 
   const ids = new Map(items.map(({ code, id }) => [code ?? "", id]));
   const lost = codes.filter((code) => !ids.has(code));
-  const [first] = items;
 
-  if (!first || lost.length > 0) {
+  if (lost.length > 0) {
     throw new Error(`${curriculum} has no ${lost.join(", ")} in ${subjectKey}, ${gradeKey}`);
   }
 
-  return { frameworkId: first.frameworkId, ids };
+  return ids;
 }
 
 /** A lesson teaches an item only once a reviewer said it does, part by part. */
@@ -184,10 +180,10 @@ export async function addPlanVersion({
  * behind each item. A run that saves twice saves once. Pass `tags` to `revalidateCourseContent`.
  */
 export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: string[] }> {
-  const { courseId, gradeKey, lessons, plans, subjectKey, unit } = written;
+  const { lessons, plans, unit } = written;
 
-  const frameworkId = await changeSharedLibrary(async (db) => {
-    const { frameworkId: found, ids } = await findItems({ db, written });
+  await changeSharedLibrary(async (db) => {
+    const ids = await findItems({ db, written });
     await linkLessons({ db, ids, lessons });
     await linkSkills({ db, ids, written });
 
@@ -225,13 +221,7 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
         });
       }
     }
-
-    return found;
   });
-
-  if (courseId) {
-    await placeCourse({ courseId, curriculumId: frameworkId, gradeKey, subjectKey });
-  }
 
   return { tags: [COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG] };
 }

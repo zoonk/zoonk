@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { isQuoted } from "@zoonk/ai/tasks/schools/file-topic-checks";
 import {
   type FileTopics,
   type FindFileTopicsParams,
@@ -11,10 +12,6 @@ const RIGHT = 10;
 /** The teacher adds a code that's missing. One that's wrong says a class was taught what it wasn't. */
 const MISSED = 6;
 const WRONG = 1;
-
-function toWords(text: string): string {
-  return text.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, " ");
-}
 
 const score: TaskScorer<FileTopicsExpected> = ({ output, testCase }) => {
   const { topics } = JSON.parse(output) as FileTopics;
@@ -34,7 +31,7 @@ const score: TaskScorer<FileTopicsExpected> = ({ output, testCase }) => {
     ...absent.filter((word) => words.includes(word)).map((word) => `A topic says "${word}".`),
     ...said.filter((item) => !items.includes(item)).map((item) => `Item ${item} isn't in it.`),
     ...topics
-      .filter(({ quote }) => !toWords(file).includes(toWords(quote).trim()))
+      .filter(({ quote }) => !isQuoted({ file, quote }))
       .map(({ title }) => `"${title}" quotes words the file doesn't have.`),
     ...(topics.length < least || topics.length > most ? [`It found ${topics.length} topics.`] : []),
   ];
