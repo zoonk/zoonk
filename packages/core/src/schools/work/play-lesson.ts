@@ -20,7 +20,7 @@ import { loadGivenRows } from "./given-lesson";
 import { loadToPlay } from "./load-to-play";
 import { moveLessonClock, saveLessonPlace } from "./move-in-lesson";
 import { isOldEnough } from "./old-enough";
-import { type GivenLessonRun, startGivenLesson, toGivenRun } from "./start-lesson";
+import { startGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
 const STUDENT = ["student"] as const;
@@ -35,7 +35,7 @@ export const startLesson = defineSchoolChange({
   isOwnWork: true,
   load: loadToPlay,
   name: "startLesson",
-  output: z.object({ clockId: uuidSchema(), run: shaped<GivenLessonRun>("GivenLessonRun") }),
+  output: z.object({ clockId: uuidSchema(), run: shaped("GivenLessonRun") }),
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { classId } = target;
     const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });

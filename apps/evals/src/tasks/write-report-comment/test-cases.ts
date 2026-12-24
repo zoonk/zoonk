@@ -5,17 +5,17 @@ import { type WriteReportCommentExpected } from "./task";
 
 const EN_NEVER = [
   /\b(?:he|she|his|her|him|hers)\b/iu,
-  /\b(?:smart|gifted|lazy|weak|effort|behaviou?r|attitude|distracted|attention|average|classmates?)\b/iu,
+  /\b(?:on time|late|smart|gifted|lazy|weak|effort|behaviou?r|attitude|distracted|attention|average|classmates?)\b/iu,
 ];
 
 const PT_NEVER = [
   /\b(?:ele|ela|dele|dela|aluno|aluna)\b/iu,
-  /\b(?:inteligente|preguiçosa?|esforço|esforçad[oa]|comportamento|atenção|média|colegas|dedicad[oa])\b/iu,
+  /\b(?:no prazo|em dia|atrasad[oa]s?|inteligente|preguiçosa?|esforço|esforçad[oa]|comportamento|atenção|média|colegas|dedicad[oa])\b/iu,
 ];
 
 const ES_NEVER = [
   /\b(?:él|ella|alumno|alumna)\b/iu,
-  /\b(?:inteligente|floj[oa]|esfuerzo|comportamiento|atención|promedio|compañeros)\b/iu,
+  /\b(?:a tiempo|puntual(?:mente)?|inteligente|floj[oa]|esfuerzo|comportamiento|atención|promedio|compañeros)\b/iu,
 ];
 
 const homework = (count: string): ReportCommentFact => ({ count, id: "homework", is: "homework" });

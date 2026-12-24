@@ -15,6 +15,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useOpenPoint } from "../writing/use-open-point";
 import { WritingToRead } from "../writing/writing-to-read";
 import { checkAnswerAction, checkWorkAction } from "./work-actions";
 import { WorkFiles, WorkTiles } from "./work-files";
@@ -157,6 +158,7 @@ export function CheckWork({
     item && setDrafts(new Map(drafts).set(getKey(item), { ...draft, ...next }));
 
   const withReason = useReason();
+  const open = useOpenPoint({ points, textId: item ? getKey(item) : "" });
 
   const send = async (read: Item, said: Said | null, at: number) => {
     const { data: isSaved } = await safeAsync(() => save(read, { said, withReason }));
@@ -175,7 +177,8 @@ export function CheckWork({
   };
 
   const say = (again: boolean) => {
-    if (item) {
+    // A text is graded on every point, or only written about.
+    if (item && !open.askForMissing()) {
       void send(item, { again, points, words: words.trim() }, index);
       setIndex(index + 1);
       globalThis.scrollTo({ top: 0 });
@@ -272,6 +275,7 @@ export function CheckWork({
           files={photos}
           key={getKey(item)}
           onChange={(next) => change({ points: next })}
+          open={open}
           points={points}
           rubric={rubric}
           text={text}
