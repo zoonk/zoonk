@@ -1,5 +1,6 @@
 import "server-only";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { type SchoolYear } from "@zoonk/db";
+import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -10,20 +11,39 @@ import { pickCurrentYear } from "./current-year";
 import { followPlaceCurricula } from "./place-curricula";
 import { nameYear } from "./saved-year";
 
-/** The year running on a day by the place's usual dates, or the next one to start. */
+/** A school that joins with less than this left is getting ready for the next one. */
+const DAYS_WORTH_OPENING = 30;
+
+/**
+ * The year somebody typed the dates of, else the one running on a day by the place's usual dates or the next
+ * one. In a year's last weeks a whole school gets the next, and a teacher alone tries it with today's class.
+ */
 export function findYearFor({
   day,
+  kind,
   place,
   settings,
-}: Pick<SchoolFacts, "place" | "settings"> & { day: string }): YearRules | null {
+}: Pick<SchoolFacts, "kind" | "place" | "settings"> & { day: string }): YearRules | null {
   const thisYear = Number(day.split("-", 1)[0]);
 
-  const years = [thisYear - 1, thisYear, thisYear + 1].flatMap((year) => {
+  const { firstYear } = settings;
+  const possible = firstYear ? [firstYear] : [thisYear - 1, thisYear, thisYear + 1];
+
+  const years = possible.flatMap((year) => {
     const opened = openYear({ changes: settings.place, code: place, year });
     return opened.ok ? [opened.rules] : [];
   });
 
-  return years.find(({ ends }) => ends >= day) ?? null;
+  const [first, second] = firstYear ? years : years.filter(({ ends }) => ends >= day);
+
+  const isEnding =
+    first &&
+    !firstYear &&
+    kind !== "solo" &&
+    first.starts <= day &&
+    daysBetweenIsoDays({ from: day, to: first.ends }) < DAYS_WORTH_OPENING;
+
+  return (isEnding ? second : null) ?? first ?? null;
 }
 
 /**
@@ -39,18 +59,14 @@ async function makeFirstYear({
   now: Date;
   school: SchoolFacts;
 }): Promise<string> {
-  const { place, settings, timeZone } = school;
+  const { kind, place, settings, timeZone } = school;
 
-  const saved = await db.schoolYear.findFirst({
-    orderBy: { startsOn: "desc" },
-    select: { id: true },
-  });
-
-  if (saved) {
-    return saved.id;
+  // A school whose every year is closed makes its next one from the last, never a first one again.
+  if ((await db.schoolYear.count()) > 0) {
+    return refuse("yearClosed");
   }
 
-  const rules = findYearFor({ day: getIsoDay({ now, timeZone }), place, settings });
+  const rules = findYearFor({ day: getIsoDay({ now, timeZone }), kind, place, settings });
 
   if (!rules) {
     return refuse("rules");
@@ -83,7 +99,7 @@ export async function findOrOpenYear({
   db: SchoolsDb;
   now: Date;
   school: SchoolFacts;
-}): Promise<{ id: string; startsOn: Date }> {
+}): Promise<Omit<SchoolYear, "rules">> {
   const years = await db.schoolYear.findMany({
     omit: { rules: true },
     where: { state: { not: "closed" } },

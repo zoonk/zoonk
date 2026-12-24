@@ -124,7 +124,7 @@ export function ContactRows({
                     {shown}
                   </ListRowTitle>
                 </ListRowContent>
-                {language && !isStopped && (
+                {!isStopped && (
                   <span className="text-muted-foreground text-sm">{names.of(language)}</span>
                 )}
                 {canChange && (

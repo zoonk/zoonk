@@ -42,7 +42,7 @@ export const listTeachers = defineSchoolRead({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
-type Given = { actor: SchoolActor; db: SchoolsDb; now: Date; school: SchoolFacts };
+type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
 
 function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
   const changes = Object.fromEntries(
@@ -58,16 +58,25 @@ type Place =
 
 /**
  * Hands a class or a subject to someone who already works here. The last teacher's role ends now and its row
- * stays, so what they did there is still theirs in the record.
+ * stays, so what they did there is still theirs in the record. Two people who pick at once wait for each
+ * other, and the second one's pick replaces the first's.
  */
 async function handOver({
   actor,
+  classId,
   db,
-  now,
   personId,
   place,
   school,
-}: Pick<Given, "actor" | "db" | "now" | "school"> & { personId: string | null; place: Place }) {
+}: Pick<Given, "actor" | "db" | "school"> & {
+  classId: string;
+  personId: string | null;
+  place: Place;
+}) {
+  await db.$queryRaw`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+  // Whoever we waited for began after this change did.
+  const now = new Date();
+
   // Whoever keeps the classes gives them to others. Marking one's own takes someone who already may mark.
   if (personId === actor.personId && !mayMark({ actor, school })) {
     return refuse("notYourself");
@@ -120,8 +129,15 @@ export const setClassTeacher = defineSchoolChange({
   name: "setClassTeacher",
   notOnPhone: "setup",
   output: z.object({}),
-  run: ({ actor, db, now, school }, { classId, personId: next }) =>
-    handOver({ actor, db, now, personId: next, place: { classId, reach: "schoolClass" }, school }),
+  run: ({ actor, db, school }, { classId, personId: next }) =>
+    handOver({
+      actor,
+      classId,
+      db,
+      personId: next,
+      place: { classId, reach: "schoolClass" },
+      school,
+    }),
   target: ({ classId }) => ({ class: classId }),
 });
 
@@ -132,11 +148,11 @@ export const setSubjectTeacher = defineSchoolChange({
   name: "setSubjectTeacher",
   notOnPhone: "setup",
   output: z.object({}),
-  run: ({ actor, db, now, school }, { classSubjectId, personId: next }) =>
+  run: ({ actor, db, school, target }, { classSubjectId, personId: next }) =>
     handOver({
       actor,
+      classId: target.classId ?? "",
       db,
-      now,
       personId: next,
       place: { classSubjectId, reach: "classSubject" },
       school,

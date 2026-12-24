@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
 import { toNameFields, toNumberFields } from "../people/person-fields";
+import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
 import { type ListAdult, type ListStaff, type ListStudent } from "./list-contract";
 import { namePractice } from "./practice-names";
@@ -14,29 +15,47 @@ function toDay(iso: string | null): Date | null {
   return iso ? new Date(`${iso}T00:00:00Z`) : null;
 }
 
-type Missing = Filled & {
-  names: ReturnType<typeof toNameFields> | null;
-  numbers: ReturnType<typeof toNumberFields> | null;
-};
+type Numbers = { officialNumberDigest: string | null; officialNumbers: string | null };
+type NumberBook = (numbers: Numbers) => Numbers;
+
+/**
+ * Two children who carry one number, such as their family's, each keep it, and only the first is found by
+ * it: whoever brought the list said they're two.
+ */
+export async function makeNumberBook(db: SchoolsDb): Promise<NumberBook> {
+  const rows = await db.schoolPerson.findMany({
+    select: { officialNumberDigest: true },
+    where: { officialNumberDigest: { not: null } },
+  });
+
+  const taken = new Set(rows.map(({ officialNumberDigest }) => officialNumberDigest));
+
+  return (numbers) => {
+    const { officialNumberDigest: digest } = numbers;
+    const isTaken = digest !== null && taken.has(digest);
+    taken.add(digest);
+    return isTaken ? { ...numbers, officialNumberDigest: null } : numbers;
+  };
+}
 
 /** Only what's empty in the school's record and there in the list. */
-function findMissing(row: SchoolPerson, said: ListStudent): Missing | null {
+function findMissing(row: SchoolPerson, said: ListStudent): Filled | null {
   const birthDate = row.birthDate ? null : said.birthDate;
-  const isNamed = !row.familyName && said.familyName !== null;
-  const numbers = row.officialNumbers === null ? toNumberFields(said.numbers) : null;
-  const numberDigest = numbers?.officialNumberDigest ?? null;
+  const numbers = row.officialNumbers === null ? said.numbers : [];
+  const { familyName, givenName } = said;
 
-  if (!birthDate && !isNamed && !numberDigest) {
+  const name =
+    !row.familyName && familyName ? { familyName, givenName, wasGivenName: row.givenName } : null;
+
+  if (!birthDate && !name && numbers.length === 0) {
     return null;
   }
 
   return {
     id: row.id,
-    names: isNamed ? toNameFields({ ...said, calledName: row.calledName }) : null,
-    numbers: numberDigest ? numbers : null,
     ...(birthDate && { birthDate }),
-    ...(numberDigest && { numberDigest }),
-    ...(isNamed && { givenName: said.givenName, wasNamed: row.givenName }),
+    ...(name && { name }),
+    ...(numbers.length > 0 && { numbers }),
   };
 }
 
@@ -45,10 +64,12 @@ export async function fillKnown({
   db,
   keepsRecords,
   known,
+  toOwnNumber,
 }: {
   db: SchoolsDb;
   keepsRecords: boolean;
   known: ListStudent[];
+  toOwnNumber: NumberBook;
 }): Promise<Filled[]> {
   if (!keepsRecords || known.length === 0) {
     return [];
@@ -59,15 +80,15 @@ export async function fillKnown({
 
   const missing = rows.flatMap((row) => {
     const student = said.get(row.id);
-    const found = student && findMissing(row, student);
-    return found ? [found] : [];
+    const filled = student && findMissing(row, student);
+    return filled ? [{ filled, row }] : [];
   });
 
-  const changes = missing.map(({ birthDate, id, names, numbers }) => ({
+  const changes = missing.map(({ filled: { birthDate, id, name, numbers }, row }) => ({
     birthDate,
     id,
-    ...names,
-    ...numbers,
+    ...(name && toNameFields({ ...name, calledName: row.calledName })),
+    ...(numbers && toOwnNumber(toNumberFields(numbers))),
   }));
 
   // A whole school at once, the day it's confirmed.
@@ -85,32 +106,38 @@ export async function fillKnown({
       "officialNumbers" text, "officialNumberDigest" text)
     WHERE school_people.id = said.id`;
 
-  return missing.map(({ names: _names, numbers: _numbers, ...filled }) => filled);
+  return missing.map(({ filled }) => filled);
 }
 
 export async function savePeople({
   adults,
   ids,
   saving: { db, keepsRecords, list },
+  toOwnNumber,
 }: {
   adults: ListAdult[];
   ids: Ids;
   saving: Saving;
+  toOwnNumber: NumberBook;
 }): Promise<string[]> {
   const practiceNames = keepsRecords ? [] : namePractice(list.students);
   const seen = new Set<string>();
 
-  const students = list.students.map((student, index) => ({
+  const named = list.students.map((student, index) => ({
+    practiceName: practiceNames[index] ?? student.givenName,
+    student,
+  }));
+
+  // Someone the school has keeps their own number, and it isn't taken by the line that found them.
+  const newStudents = named.filter(({ student }) => ids.has(student.id));
+
+  const students = newStudents.map(({ practiceName, student }) => ({
     ...(keepsRecords
       ? toNameFields(student)
-      : toNameFields({
-          calledName: null,
-          familyName: null,
-          givenName: practiceNames[index] ?? student.givenName,
-        })),
+      : toNameFields({ calledName: null, familyName: null, givenName: practiceName })),
     ...(keepsRecords && {
       birthDate: toDay(student.birthDate),
-      ...toNumberFields(student.numbers),
+      ...toOwnNumber(toNumberFields(student.numbers)),
     }),
     languages: keepsRecords ? student.languages : [],
     listId: student.id,
@@ -136,21 +163,27 @@ export async function savePeople({
 export async function saveContacts({
   adults,
   ids,
-  saving: { db, keepsRecords, list, place },
+  saving: { db, keepsRecords, list },
 }: {
   adults: ListAdult[];
   ids: Ids;
   saving: Saving;
 }): Promise<string[]> {
-  const [language] = place.languages;
+  // What a child speaks at home is what their family reads, when nobody said it of each adult.
+  const homeLanguages = new Map(
+    list.students.flatMap(({ adults: own, languages }) =>
+      own.map(({ adultId }) => [adultId, languages] as const),
+    ),
+  );
+
   const people = keepsRecords ? [...list.staff, ...adults, ...list.students] : list.staff;
 
-  const rows = people.flatMap(({ contacts, id }) =>
+  const rows = people.flatMap(({ contacts, id, languages }) =>
     contacts.map(({ address, channel }) => ({
       address,
       channel,
       id: randomUUIDv7(),
-      language,
+      language: findLanguage([...languages, ...(homeLanguages.get(id) ?? [])]),
       personId: ids.get(id) ?? id,
     })),
   );

@@ -51,6 +51,10 @@ export const schoolSettingsSchema = z.strictObject({
     .regex(CALM_TIME)
     .default("17:00")
     .describe("When shared marks reach students, by the school's clock. Families see them later"),
+  firstYear: z
+    .int()
+    .optional()
+    .describe("The calendar year its first one begins in, when somebody typed its dates"),
   helperMinutes: z
     .int()
     .min(MIN_HELPER_MINUTES)

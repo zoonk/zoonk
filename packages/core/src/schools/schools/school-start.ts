@@ -194,10 +194,15 @@ export const changeSchoolStart = defineSchoolChange({
         }),
     };
 
+    // Its months and days are every year's, and which year they were typed for is only the first one's.
+    const firstYear = dates
+      ? Number(dates.starts.slice(0, "YYYY".length))
+      : school.settings.firstYear;
+
     const opened = openYear({
       changes,
       code: school.place,
-      year: Number(dates?.starts.slice(0, "YYYY".length) ?? new Date().getUTCFullYear()),
+      year: firstYear ?? new Date().getUTCFullYear(),
     });
 
     if (!opened.ok) {
@@ -209,7 +214,7 @@ export const changeSchoolStart = defineSchoolChange({
       where: { id: school.id },
     });
 
-    const settings = { ...readSchoolSettings(before.settings), place: changes };
+    const settings = { ...readSchoolSettings(before.settings), firstYear, place: changes };
 
     await db.school.update({ data: { name, settings, town }, where: { id: school.id } });
 

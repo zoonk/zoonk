@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { normalizeString } from "@zoonk/utils/string";
+import { type SchoolsDb } from "../access/in-schools";
 import { type Place } from "../places/find-place";
 import { type ListStaff } from "./list-contract";
 import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
@@ -14,24 +15,48 @@ function findSubjects(place: Place): Map<string, string> {
   );
 }
 
-async function saveSubjects({
+type Assignment = { classId: string; subjectKey: string | null };
+
+/**
+ * What someone teaches, class by class. A line that names no subject is the whole class. One whose subject we
+ * don't know gives nothing until someone does: the whole class would be more than the list said.
+ */
+function listAssignments({
   classes,
-  saving: { db, list, place },
+  place,
+  teacher,
 }: {
   classes: SavedClasses;
-  saving: Saving;
-}): Promise<{ idOf: Map<string, string>; made: string[] }> {
+  place: Place;
+  teacher: ListStaff;
+}): Assignment[] {
   const known = findSubjects(place);
 
-  const wanted = list.staff.flatMap(({ classKeys, subjects }) =>
-    classKeys.flatMap((key) => {
-      const classId = classes.idOf.get(key);
+  const all = teacher.teaches.flatMap(({ classKeys, subjects }) => {
+    const subjectKeys =
+      subjects.length > 0
+        ? subjects.flatMap((subject) => known.get(normalizeString(subject)) ?? [])
+        : [null];
 
-      return subjects.flatMap((subject) => {
-        const subjectKey = known.get(normalizeString(subject));
-        return classId && subjectKey ? [{ classId, subjectKey }] : [];
-      });
-    }),
+    const classIds = classKeys.flatMap((key) => classes.idOf.get(key) ?? []);
+
+    return classIds.flatMap((classId) =>
+      subjectKeys.map((subjectKey): Assignment => ({ classId, subjectKey })),
+    );
+  });
+
+  return [...new Map(all.map((one) => [`${one.classId} ${one.subjectKey}`, one])).values()];
+}
+
+async function saveSubjects({
+  assignments,
+  db,
+}: {
+  assignments: Assignment[];
+  db: SchoolsDb;
+}): Promise<{ idOf: Map<string, string>; made: string[] }> {
+  const wanted = assignments.flatMap(({ classId, subjectKey }) =>
+    subjectKey ? [{ classId, subjectKey }] : [],
   );
 
   const rows = [
@@ -61,36 +86,24 @@ type RoleRow = {
 
 /** What a teacher teaches where the list says so, and otherwise nothing until someone gives them a class. */
 function toTeacherRoles({
-  classes,
+  assignments,
   personId,
-  place,
   subjectIds,
-  teacher,
 }: {
-  classes: SavedClasses;
+  assignments: Assignment[];
   personId: string;
-  place: Place;
   subjectIds: Ids;
-  teacher: ListStaff;
 }): RoleRow[] {
-  const known = findSubjects(place);
-
-  const rows = teacher.classKeys.flatMap((key): RoleRow[] => {
-    const classId = classes.idOf.get(key);
-
-    const own = teacher.subjects.flatMap((subject): RoleRow[] => {
-      const classSubjectId = subjectIds.get(`${classId} ${known.get(normalizeString(subject))}`);
-
-      return classSubjectId
-        ? [{ classSubjectId, personId, reach: "classSubject", role: "teacher" }]
-        : [];
-    });
-
-    if (own.length > 0) {
-      return own;
+  const rows = assignments.flatMap(({ classId, subjectKey }): RoleRow[] => {
+    if (!subjectKey) {
+      return [{ classId, personId, reach: "schoolClass", role: "teacher" }];
     }
 
-    return classId ? [{ classId, personId, reach: "schoolClass", role: "teacher" }] : [];
+    const classSubjectId = subjectIds.get(`${classId} ${subjectKey}`);
+
+    return classSubjectId
+      ? [{ classSubjectId, personId, reach: "classSubject", role: "teacher" }]
+      : [];
   });
 
   return rows.length > 0 ? rows : [{ personId, reach: "schoolClass", role: "teacher" }];
@@ -107,8 +120,12 @@ export async function saveRoles({
 }): Promise<{ roles: string[]; subjects: string[] }> {
   const { can, db, list, place } = saving;
 
+  const assignments = new Map(
+    list.staff.map((teacher) => [teacher.id, listAssignments({ classes, place, teacher })]),
+  );
+
   const subjects = can.roles
-    ? await saveSubjects({ classes, saving })
+    ? await saveSubjects({ assignments: [...assignments.values()].flat(), db })
     : { idOf: new Map<string, string>(), made: [] };
 
   const open = await db.schoolRole.findMany({
@@ -133,7 +150,11 @@ export async function saveRoles({
 
     const own: RoleRow[] =
       role === "teacher"
-        ? toTeacherRoles({ classes, personId, place, subjectIds: subjects.idOf, teacher: person })
+        ? toTeacherRoles({
+            assignments: assignments.get(person.id) ?? [],
+            personId,
+            subjectIds: subjects.idOf,
+          })
         : [{ personId, reach: "school", role }];
 
     return own.map((row) => ({ ...row, id: randomUUIDv7() }));

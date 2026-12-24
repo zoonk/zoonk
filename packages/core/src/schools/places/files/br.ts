@@ -222,7 +222,6 @@ export const BRAZIL: PlaceFile = {
     },
   ],
   privacy: {
-    consentUnder: 12,
     source: {
       at: "Lei 13.709/2018, art. 14, § 1º; Lei 8.069/1990, art. 2º",
       readOn: READ_ON,

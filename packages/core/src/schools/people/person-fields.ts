@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { digestSecret, seal } from "../access/seal";
+import { toNumberKey } from "../imports/compare-people";
 import { type OfficialNumber } from "../imports/existing-people";
 import { toSchoolSearch } from "../official-schools/official-school";
 
@@ -13,11 +14,6 @@ export function toNameFields({ calledName, familyName, givenName }: Name) {
     givenName,
     searchName: toSchoolSearch(givenName, familyName, calledName),
   };
-}
-
-/** "123.456-7" and "1234567" are one number. */
-export function toNumberKey(value: string): string {
-  return value.replaceAll(/[^\p{L}\p{N}]/gu, "").toUpperCase();
 }
 
 /** The first number finds them again, and none can be read in the table. */

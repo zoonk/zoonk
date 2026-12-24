@@ -1,7 +1,7 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, openOn } from "../access/school-day";
 import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
@@ -92,7 +92,7 @@ export const listMyWork = defineSchoolList({
 
     const enrollments = await reach.enrollment.findMany({
       include: { schoolClass: { include: { year: true } } },
-      where: { endsOn: null, personId: { in: [...personIds] } },
+      where: { AND: openOn({ now, schools }), personId: { in: [...personIds] } },
     });
 
     const [main] = enrollments.toSorted(
