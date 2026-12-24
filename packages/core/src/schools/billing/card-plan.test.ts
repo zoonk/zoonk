@@ -63,7 +63,6 @@ function change(schoolId: string, what: What, plan?: "school" | "schoolAndLesson
 
 function hear(subscriptionId: string) {
   const event = { data: { object: { id: subscriptionId, object: "subscription" } } };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The handler reads everything else fresh.
   return handleSchoolEvent(event as unknown as Stripe.Event);
 }
 
@@ -93,7 +92,6 @@ async function getPlan(schoolId: string) {
 function readItems(subscriptionId: string) {
   const row = fake.rows.subscriptions.find(({ id }) => id === subscriptionId);
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the fake wrote.
   const items = row?.items as { data: { price: { unit_amount: number }; quantity: number }[] };
   return items.data;
 }

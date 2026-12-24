@@ -148,7 +148,7 @@ export async function addLessons({
   try {
     await applyUpgrade({ language, schoolId, upgrade });
     return "done";
-    // oxlint-disable-next-line zoonk/no-silent-catch -- A refused card is the person's to know, and anything else throws again.
+    // A refused card is the person's to know, and anything else throws again.
   } catch (error) {
     if (error instanceof stripeClient.errors.StripeCardError) {
       return "cardFailed";

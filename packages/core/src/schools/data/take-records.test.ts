@@ -1,7 +1,7 @@
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
-import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
+import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { seal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
@@ -29,7 +29,7 @@ describe("taking a school's records out", () => {
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-    keepPrivateBlobsInMemory();
+    keepBlobStoreInMemory();
     const { classId, classSubjectId, enrollmentId, personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db }) => {

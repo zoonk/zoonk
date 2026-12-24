@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
+import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { seal } from "../access/seal";
@@ -143,10 +143,10 @@ async function findInDatabase(words: string): Promise<string[]> {
 
 describe("records whose time is over", () => {
   let world: SchoolWorld;
-  let blobs: ReturnType<typeof keepPrivateBlobsInMemory>;
+  let blobs: ReturnType<typeof keepBlobStoreInMemory>;
 
   beforeEach(async () => {
-    blobs = keepPrivateBlobsInMemory();
+    blobs = keepBlobStoreInMemory();
     vi.mocked(sendEmail).mockClear();
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
     world = await makeSchoolWorld();

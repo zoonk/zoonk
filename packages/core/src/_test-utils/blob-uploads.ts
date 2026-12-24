@@ -78,6 +78,13 @@ export function keepPrivateBlobsInMemory(
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
 
+  return blobs;
+}
+
+/** The same, for what also lists and deletes files. */
+export function keepBlobStoreInMemory() {
+  const blobs = keepPrivateBlobsInMemory();
+
   vi.mocked(list).mockImplementation(async ({ prefix = "" } = {}) => ({
     blobs: [...blobs]
       .filter(([pathname]) => pathname.startsWith(prefix))
