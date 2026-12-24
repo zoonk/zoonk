@@ -47,6 +47,14 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: draft.trainingId,
     }),
   },
+  changeInWords: {
+    can: WRITE,
+    input: ({ draft: { lessonId, trainingId } }) => ({
+      lessonId,
+      trainingId,
+      words: "Say what to do if they don't remember the day.",
+    }),
+  },
   changeTraining: {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
@@ -69,6 +77,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeWritingCost: { can: WRITE, input: () => ({}) },
   settlePoints: {
     can: WRITE,
     input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),

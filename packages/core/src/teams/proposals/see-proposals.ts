@@ -6,11 +6,12 @@ import { z } from "zod";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { givenBySchema } from "../giving/_utils/give-contract";
 import { closeProposal } from "./close-proposal";
 import { digestProposal, findProposal, findProposalProblem } from "./find-proposal";
-import { type ProposedTo, listParts, payloadSchema } from "./proposal-contract";
+import { type ProposedTo, listParts, payloadSchema, reachesPeople } from "./proposal-contract";
 
 const MAX_LISTED = 100;
 const MAX_WHY = 1000;
@@ -241,11 +242,19 @@ export const declineProposal = defineTeamsChange({
   needs: "writes",
   output: z.object({ state: z.enum(TeamsProposalState) }),
   reach: "company",
-  run: async ({ actor: { organizationId, personId, userId }, now, tx }, { proposalId, why }) => {
+  run: async ({ actor, now, tx }, { proposalId, why }) => {
+    const { organizationId, personId, userId } = actor;
     const proposal = await findProposal(tx, { id: proposalId, organizationId });
 
     if (!proposal) {
       return notThere();
+    }
+
+    const { decidedById, payload, state: before } = proposal;
+    const isAnothers = before === "approved" && decidedById !== personId;
+
+    if ((reachesPeople(payload) || isAnothers) && !holdsNeed(actor, "runs")) {
+      return refuse("notYours");
     }
 
     const state = await closeProposal(tx, { now, personId, proposal, userId, why });

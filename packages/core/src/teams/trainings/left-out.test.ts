@@ -21,9 +21,10 @@ import { listPointsToPlace, placePoints } from "./points/place-points";
 import { listPointBatches } from "./points/point-pages";
 import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./points/read-points";
 import { seeTraining } from "./see-training";
-import { addPoints, settlePoints } from "./settle-points";
+import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
 import { findGivingProblem } from "./whats-left";
+import { addPoints } from "./write-points";
 
 const RULES = Array.from(
   { length: 20 },

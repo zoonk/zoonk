@@ -90,6 +90,11 @@ export function listParts(payload: ProposalPayload): PartName[] {
   return ORDER.filter((name) => payload[name] !== null);
 }
 
+/** Whoever runs the company decides what reaches people. Lessons and conversations are whoever writes them. */
+export function reachesPeople(payload: ProposalPayload): boolean {
+  return payload.give !== null || payload.message !== null;
+}
+
 const KINDS = { give: "give", message: "reminder", situation: "situation" } as const;
 
 export function toProposalKind(payload: ProposalPayload) {

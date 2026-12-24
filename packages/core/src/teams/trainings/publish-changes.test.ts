@@ -20,8 +20,9 @@ import {
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { markLessonRead } from "./change-training";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
-import { addPoints, settlePoints } from "./settle-points";
+import { settlePoints } from "./settle-points";
 import { findGivingProblem } from "./whats-left";
+import { addPoints } from "./write-points";
 
 const run = { workflowRunId: "test" };
 

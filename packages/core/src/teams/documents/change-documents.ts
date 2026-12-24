@@ -28,13 +28,22 @@ const addedSchema = z.object({ documentId: uuidSchema() });
 /** Reading one can cost us, so a company with no plan has a few, for the course it tries. */
 async function checkMayAdd(
   tx: TransactionClient,
-  { now, organizationId }: { now: Date; organizationId: string },
+  {
+    isAnother = true,
+    now,
+    organizationId,
+  }: {
+    /** False when it takes another's place, or reads one again, which a company that doesn't pay can't repeat. */
+    isAnother?: boolean;
+    now: Date;
+    organizationId: string;
+  },
 ): Promise<void> {
   if (await hasLivePlan(organizationId, { db: tx, now })) {
     return;
   }
 
-  if (!(await isAlone(tx, organizationId))) {
+  if (!isAnother || !(await isAlone(tx, organizationId))) {
     refuse("noPlan");
   }
 
@@ -80,7 +89,7 @@ export const addDocumentFile = defineTeamsChange({
       return notThere();
     }
 
-    await checkMayAdd(tx, { now, organizationId });
+    await checkMayAdd(tx, { isAnother: !file.replaces, now, organizationId });
 
     const { documentId, passedOver } = await registerDocumentFile(tx, {
       file,
@@ -147,10 +156,13 @@ export const readDocumentAgain = defineTeamsChange({
   needs: "writes",
   output: addedSchema,
   reach: "company",
-  run: async ({ actor: { organizationId, userId }, tx }, { documentId }) =>
-    (await readAgain(tx, { documentId, organizationId, userId }))
+  run: async ({ actor: { organizationId, userId }, now, tx }, { documentId }) => {
+    await checkMayAdd(tx, { isAnother: false, now, organizationId });
+
+    return (await readAgain(tx, { documentId, organizationId, userId }))
       ? { aboutId: documentId, after: { again: true }, before: null, output: { documentId } }
-      : notThere(),
+      : notThere();
+  },
   tool: false,
 });
 

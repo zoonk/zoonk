@@ -12,7 +12,7 @@ export async function closeProposal(
   {
     now,
     personId,
-    proposal: { batchId, id, organizationId, state },
+    proposal: { batchId, decidedById, id, organizationId, state },
     userId,
     why,
   }: { now: Date; personId: string; proposal: Proposal; userId: string; why: string },
@@ -24,7 +24,8 @@ export async function closeProposal(
   const ended = state === "waiting" ? ("declined" as const) : ("applied" as const);
 
   const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
-    data: { decidedAt: now, decidedById: personId, state: ended, why: why || null },
+    // Whoever said yes to what was applied stays on it.
+    data: { decidedAt: now, decidedById: decidedById ?? personId, state: ended, why: why || null },
     where: { id, state },
   });
 

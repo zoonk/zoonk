@@ -18,7 +18,7 @@ import {
   findProposal,
   findProposalProblem,
 } from "./find-proposal";
-import { listParts } from "./proposal-contract";
+import { listParts, reachesPeople } from "./proposal-contract";
 import { readyNewCourse } from "./ready-new-course";
 
 type Decided = { status: "applied" } | { reason: string; status: "stopped" };
@@ -58,9 +58,7 @@ async function findForApprover({
     return { status: proposal ? "forbidden" : "notFound" };
   }
 
-  const reachesPeople = listParts(proposal.payload).some((part) => part !== "situation");
-
-  return reachesPeople && !holdsNeed(actor, "runs")
+  return reachesPeople(proposal.payload) && !holdsNeed(actor, "runs")
     ? { status: "forbidden" }
     : { actor, proposal, status: "found" };
 }

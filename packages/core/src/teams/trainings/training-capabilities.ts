@@ -22,10 +22,12 @@ import { listTrainings } from "./list-trainings";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
 import { seeCourseChanges } from "./see-course-changes";
 import { seeTraining } from "./see-training";
-import { addPoints, settlePoints } from "./settle-points";
+import { seeWritingCost } from "./see-writing-cost";
+import { settlePoints } from "./settle-points";
 import { startBlankCourse, startCourse } from "./start-course";
 import { takeLibraryCourse } from "./take-library-course";
 import { writeWhatFailed } from "./write-again";
+import { addPoints, changeInWords } from "./write-points";
 
 /** What whoever writes the company's courses can do with them. */
 export const TRAINING_CAPABILITIES = [
@@ -37,6 +39,7 @@ export const TRAINING_CAPABILITIES = [
   approveEdition,
   approveTraining,
   askColleague,
+  changeInWords,
   changeTraining,
   dropCourseChanges,
   listDocuments,
@@ -49,6 +52,7 @@ export const TRAINING_CAPABILITIES = [
   retireTraining,
   seeCourseChanges,
   seeTraining,
+  seeWritingCost,
   settlePoints,
   skipUnreadPages,
   startBlankCourse,

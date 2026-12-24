@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
@@ -39,12 +39,15 @@ describe("who can do what at a company", () => {
   let stranger: TeamsWorld;
 
   beforeAll(async () => {
-    signUploadPlaces();
-
     [world, stranger] = await Promise.all([
       makeTeamsWorld({ hasOwnThings: true }),
       makeTeamsWorld({ hasOwnThings: true }),
     ]);
+  });
+
+  // Every mock starts over with each test.
+  beforeEach(() => {
+    signUploadPlaces();
   });
 
   it("has one name and one case for each capability", () => {

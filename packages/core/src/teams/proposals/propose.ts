@@ -136,7 +136,13 @@ async function store(
 
   if (lessons) {
     await db.teamsProposal.updateMany({
-      data: { kind, payload, requestKey },
+      // Somebody who opened its lessons hasn't seen the conversation that came since, which goes by its own id.
+      data: {
+        kind,
+        openedIds: lessons.openedIds.filter((id) => id !== lessons.id),
+        payload,
+        requestKey,
+      },
       where: { id: lessons.id },
     });
 
