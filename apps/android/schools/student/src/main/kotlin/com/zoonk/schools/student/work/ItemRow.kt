@@ -2,7 +2,6 @@ package com.zoonk.schools.student.work
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -59,7 +58,7 @@ internal fun ItemRow(
 internal fun StartButton(
     item: DayItem,
     opener: ItemOpener,
-    modifier: Modifier = Modifier.fillMaxWidth(),
+    modifier: Modifier = Modifier,
 ) {
     Button(onClick = { opener.open(item) }, modifier = modifier, busy = opener.isOpening(item), size = ButtonSize.Large) {
         Text(stringResource(if (item.isStarted) R.string.school_study_continue else R.string.school_study_start))
