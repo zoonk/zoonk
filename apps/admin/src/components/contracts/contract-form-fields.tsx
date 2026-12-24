@@ -83,12 +83,14 @@ export function PlanFields({
 
   return (
     <>
-      <PickField
-        label="Plan"
-        onPick={(value) => onType({ plan: plans.find((plan) => plan === value) })}
-        options={plans.map((plan) => ({ label: PLAN_LABELS[plan], value: plan }))}
-        value={typed.plan}
-      />
+      {plans.length > 1 && (
+        <PickField
+          label="Plan"
+          onPick={(value) => onType({ plan: plans.find((plan) => plan === value) })}
+          options={plans.map((plan) => ({ label: PLAN_LABELS[plan], value: plan }))}
+          value={typed.plan}
+        />
+      )}
 
       <LabeledField label={people.many}>
         {(id) => (

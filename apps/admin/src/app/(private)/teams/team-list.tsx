@@ -28,7 +28,7 @@ const COLUMNS: AdminTableColumn[] = [
   { align: "right", label: "People", phone: "hide", size: "narrow" },
   { align: "right", label: "Learned", phone: "hide", size: "narrow" },
   { align: "right", label: "This month", phone: "hide" },
-  { label: "Pays by", phone: "hide" },
+  { label: "Pays by", phone: "hide", size: "wide" },
   { label: "Until", phone: "hide" },
   { label: "State", phone: "fact", size: "text" },
 ];

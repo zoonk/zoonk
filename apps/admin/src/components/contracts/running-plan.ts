@@ -38,7 +38,7 @@ export type PlanClash = { blocks: boolean; ids: string[]; words: string | null }
 function toWords(plan: RunningPlan, startsOn: string): string {
   if (plan.isCard) {
     return plan.isCardStoppedHere
-      ? `${plan.signer} pays by card. Stop the card first, in the menu beside this button.`
+      ? `${plan.signer} pays by card. Stop the card first, in this page’s ••• menu.`
       : `${plan.signer} pays by card until you cancel it in Stripe.`;
   }
 

@@ -6,6 +6,7 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { TableCell } from "@zoonk/ui/components/table";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 
 type Month = TeamsCustomerDetail["months"][number];
 
@@ -58,7 +59,7 @@ export function TeamUse({ months }: Pick<TeamsCustomerDetail, "months">) {
     <AdminTableColumns columns={COLUMNS} emptyLabel="Nothing yet." isEmpty={months.length === 0}>
       {months.map((month) => (
         <AdminTableRow key={month.id}>
-          <TableCell>{`${formatDay(month.startsAt)} to ${formatDay(month.endsAt)}`}</TableCell>
+          <TableCell>{`${formatDay(month.startsAt)} to ${formatDay(new Date(month.endsAt.getTime() - MS_PER_DAY))}`}</TableCell>
           <TableCell numeric>{month.people.count.toLocaleString("en")}</TableCell>
           <TableCell numeric>{formatMoney(month.people.cents, month.currency)}</TableCell>
           <TableCell numeric>{formatMoney(month.ai.cents, month.currency)}</TableCell>
