@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { GlobeIcon, PlusIcon } from "lucide-react";
@@ -12,7 +11,6 @@ import { AddRow } from "./material-rows";
 /** The company's own help center or shop, whose address its website already gave us. */
 export function SuggestedRow({ address }: { address: string }) {
   const t = useExtracted();
-  const router = useRouter();
   const addDocument = useAddDocument();
   const [pending, startTransition] = useTransition();
   const { host, pathname } = new URL(address);
@@ -20,13 +18,7 @@ export function SuggestedRow({ address }: { address: string }) {
 
   const add = () =>
     startTransition(async () => {
-      const { data } = await safeAsync(() =>
-        addDocument({ kind: "address", url: address }, "product"),
-      );
-
-      if (data) {
-        router.refresh();
-      }
+      await safeAsync(() => addDocument({ kind: "address", url: address }, "product"));
     });
 
   return (

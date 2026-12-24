@@ -35,7 +35,6 @@ export function WritingWait({ progress, writing }: { progress: string; writing: 
 
   const tryAgain = async () => {
     await safeAsync(buildAcademyAction);
-    router.refresh();
     wait.restart();
   };
 

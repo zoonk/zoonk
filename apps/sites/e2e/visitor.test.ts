@@ -274,7 +274,17 @@ test("an owner looks over the academy alone, and going live opens it to everyone
 
   await page.getByRole("link", { name: "Go live" }).click();
   await page.getByRole("textbox").fill(slug);
-  await page.getByRole("button", { name: "Go live" }).click();
+  const press = page.getByRole("button", { name: "Go live" });
+
+  await expect(press).toBeEnabled();
+
+  const answering = page.waitForResponse((response) => response.request().method() === "POST");
+  await press.click();
+  const answer = await answering;
+
+  // Safari and Firefox would cut a page drawn again off as they leave, and show an error instead.
+  expect(answer.headers()["x-action-redirect"]).toContain(url);
+  expect(answer.headers()["content-type"] ?? "").not.toContain("text/x-component");
 
   await expect(page.getByRole("heading", { name: "Your academy is live" })).toBeVisible();
 

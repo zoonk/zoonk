@@ -130,7 +130,6 @@ function Source({ onOpen, source }: { onOpen: (id: string) => void; source: Acad
 /** The company's own words for what it has, each a place where something is still missing. */
 function AddAddress({ kind, onClose }: { kind: "help" | "website"; onClose: () => void }) {
   const t = useExtracted();
-  const router = useRouter();
   const addDocument = useAddDocument();
 
   return (
@@ -138,15 +137,7 @@ function AddAddress({ kind, onClose }: { kind: "help" | "website"; onClose: () =
       label={t("Web address")}
       maxLength={MAX_ADDRESS}
       onClose={onClose}
-      onSave={async (url) => {
-        const added = await addDocument({ kind: "address", url }, "product");
-
-        if (added) {
-          router.refresh();
-        }
-
-        return added !== null;
-      }}
+      onSave={async (url) => (await addDocument({ kind: "address", url }, "product")) !== null}
       placeholder={kind === "help" ? "help.yourcompany.com" : "shop.yourcompany.com"}
       saveLabel={t("Add")}
       title={kind === "help" ? t("Help center or guides") : t("Another website")}

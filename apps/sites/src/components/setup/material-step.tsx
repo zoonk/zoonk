@@ -4,7 +4,6 @@ import { buildAcademyAction } from "@/lib/setup-actions";
 import { type AcademyMaterial } from "@zoonk/core/brands/pages/get-academy-material";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -22,7 +21,6 @@ export function MaterialStep({
   material: AcademyMaterial;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const files = useSendFiles();
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -33,12 +31,7 @@ export function MaterialStep({
     startTransition(async () => {
       const { data } = await safeAsync(buildAcademyAction);
 
-      if (data?.status === "building") {
-        router.refresh();
-        return;
-      }
-
-      setFailed(true);
+      setFailed(data?.status !== "building");
     });
   }
 

@@ -4,7 +4,6 @@ import { addQuestionsAction, importTicketsAction } from "@/lib/dashboard/ticket-
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   Drawer,
   DrawerContent,
@@ -25,7 +24,6 @@ import { MAX_TICKET_BYTES, useTicketFailureWords } from "../dashboard/ticket-imp
 export function AddQuestions({ onClose }: { onClose: () => void }) {
   const t = useExtracted();
   const id = useId();
-  const router = useRouter();
   const toWords = useTicketFailureWords();
   const [text, setText] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
@@ -48,7 +46,6 @@ export function AddQuestions({ onClose }: { onClose: () => void }) {
           }),
         );
       } else {
-        router.refresh();
         onClose();
       }
     });
