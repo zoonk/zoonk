@@ -17,13 +17,14 @@ export const getFeedbackMessage = cacheAdminData(async (id: string) => {
   }
 
   const context = parseFeedbackMessageContext(feedback.context);
-  const { contentId, contentKind } = context;
+  const { contentId, contentKind, schoolId } = context;
   const content = contentId && contentKind ? { contentId, contentKind } : null;
   const hrefs = content ? await findContentFeedbackHrefs([content]) : new Map<string, string>();
+  const schoolHref = schoolId && `/schools/${schoolId}`;
 
   return {
     ...feedback,
-    contentHref: content ? (hrefs.get(toContentKey(content)) ?? null) : null,
+    contentHref: content ? (hrefs.get(toContentKey(content)) ?? null) : schoolHref,
     context,
   };
 });

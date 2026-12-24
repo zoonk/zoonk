@@ -5,11 +5,12 @@ import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { getFirstCharge } from "../billing/first-charge";
 import { quoteYear } from "../billing/quote";
+import { countStudents } from "../people/count-students";
 import { readPlanSurroundings } from "./plan-lender";
-import { READ_ONLY_AFTER_DAYS, TAKEN_AFTER_DAYS } from "./school-plan";
+import { getLastDays } from "./school-plan";
 
 const MONTHS_A_YEAR = 12;
 const day = z.iso.date();
@@ -44,12 +45,19 @@ const outputSchema = z.object({
   contract: contractSchema.nullable(),
   /** Today and its last day included. Null unless it has a last day and hasn't reached it. */
   daysLeft: z.number().nullable(),
-  /** When it's over: the last day everything works, and the last day it can be read and taken. */
+  /**
+   * When it's over: the last day everything works, and the last day it can be read and taken, which isn't the
+   * last while another plan is on its way.
+   */
   ends: z.object({ endedOn: day, readUntil: day, worksUntil: day }).nullable(),
+  /** The first day a card pays when it's bought today, during its own trial. */
+  firstChargeOn: day.nullable(),
   /** Paid by card, so its price and invoices are Stripe's to say. */
   isCard: z.boolean(),
   /** The network that lends it, by name. */
   lentBy: z.string().nullable(),
+  /** The first day of the plan agreed for later. */
+  nextOn: day.nullable(),
   /** What a year of each plan costs with today's students. Null when there's nothing to pay for here. */
   offers: z
     .array(
@@ -81,19 +89,10 @@ function countCovered(coveredIds: readonly string[], schoolCount: number): numbe
   return coveredIds.length > 0 ? coveredIds.length : schoolCount;
 }
 
-async function readContract({
-  db,
-  schoolCount,
-  subscriptionId,
-  today,
-}: {
-  db: SchoolsDb;
-  schoolCount: number;
-  subscriptionId: string | null;
-  today: string;
-}): Promise<z.input<typeof contractSchema> | null> {
-  const row = subscriptionId
-    ? await db.organizationContract.findFirst({
+async function findContract(db: SchoolsDb, subscriptionId: string | null) {
+  return subscriptionId === null
+    ? null
+    : db.organizationContract.findFirst({
         select: {
           coveredIds: true,
           currency: true,
@@ -109,9 +108,18 @@ async function readContract({
           startsOn: true,
         },
         where: { subscriptionId },
-      })
-    : null;
+      });
+}
 
+function toContract({
+  row,
+  schoolCount,
+  today,
+}: {
+  row: Awaited<ReturnType<typeof findContract>>;
+  schoolCount: number;
+  today: string;
+}): z.input<typeof contractSchema> | null {
   if (!row?.startsOn || !row.endsOn) {
     return null;
   }
@@ -152,23 +160,25 @@ async function readContract({
 }
 
 function toEnds({ plan: { endsAt, state }, timeZone }: SchoolFacts) {
-  if (!endsAt || state === "active" || state === "none") {
-    return null;
-  }
-
-  const endedOn = getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
-
-  return {
-    endedOn,
-    readUntil: addIsoDays({ day: endedOn, days: TAKEN_AFTER_DAYS }),
-    worksUntil: addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS }),
-  };
+  return endsAt && state !== "active" && state !== "none"
+    ? getLastDays({ endsAt, timeZone })
+    : null;
 }
 
-/** A school pays for itself, once no contract, network or card does. Its own trial can be paid any day. */
-function canPay({ id, kind, plan }: SchoolFacts): boolean {
-  const isOwnTrial = plan.isTrial && !plan.isCard && plan.signedById === id;
-  return kind === "school" && (plan.state !== "active" || isOwnTrial);
+/**
+ * A school pays for itself, once no contract, network or card does, or will. Its own trial can be paid any day.
+ */
+function canPay({ kind, plan, ...school }: SchoolFacts): boolean {
+  return (
+    kind === "school" &&
+    !plan.nextStartsAt &&
+    (plan.state !== "active" || isOwnTrial({ plan, ...school }))
+  );
+}
+
+/** One it can pay to go on from, while it runs. */
+function isOwnTrial({ id, plan }: Pick<SchoolFacts, "id" | "plan">): boolean {
+  return plan.state === "active" && plan.isTrial && !plan.isCard && plan.signedById === id;
 }
 
 async function readOffers({
@@ -200,17 +210,17 @@ export const seeContract = defineSchoolRead({
   name: "seeContract",
   notOnPhone: "money",
   output: outputSchema,
-  run: async ({ db, loaded: { networkName, schoolCount, studentsInside }, now, school }) => {
+  run: async ({ db, loaded: { countInside, networkName, schoolCount }, now, school }) => {
     const { plan, timeZone } = school;
     const today = getIsoDay({ now, timeZone });
     const isLent = plan.signedById !== null && plan.signedById !== school.id;
 
+    const row = await findContract(db, plan.subscriptionId);
+
     const own =
       school.kind === "network"
-        ? studentsInside
-        : await db.enrollment.count({
-            where: { ...openOn({ now, schools: [school] }), kind: "main" },
-          });
+        ? countInside(row?.coveredIds ?? [])
+        : await countStudents(db, { now, school });
 
     const until =
       plan.state === "active" && plan.endsAt
@@ -218,11 +228,15 @@ export const seeContract = defineSchoolRead({
         : null;
 
     return {
-      contract: await readContract({ db, schoolCount, subscriptionId: plan.subscriptionId, today }),
+      contract: toContract({ row, schoolCount, today }),
       daysLeft: until ? daysBetweenIsoDays({ from: today, to: until }) + 1 : null,
       ends: toEnds(school),
+      firstChargeOn: isOwnTrial(school)
+        ? getFirstCharge({ now, timeZone, trialEndsAt: plan.endsAt }).on
+        : null,
       isCard: plan.isCard,
       lentBy: isLent ? networkName : null,
+      nextOn: plan.nextStartsAt && getIsoDay({ now: plan.nextStartsAt, timeZone }),
       offers: await readOffers({ db, school, students: own }),
       plan: plan.name,
       state: plan.state,

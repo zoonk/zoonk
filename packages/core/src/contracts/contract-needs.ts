@@ -1,5 +1,6 @@
 import { type ContractPayment, type OrganizationContract } from "@zoonk/db";
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { type PlanNow } from "./find-plans";
 
 /** When our team hears that a contract is about to end. A trial is shorter, so later. */
 const SOON_DAYS = 60;
@@ -9,7 +10,7 @@ const JUST_ENDED_DAYS = 30;
 
 export type StoredContract = Pick<
   OrganizationContract,
-  "createdAt" | "endsOn" | "id" | "people" | "price" | "startsOn" | "state"
+  "createdAt" | "endsOn" | "id" | "people" | "price" | "startsOn" | "state" | "subscriptionId"
 > & { payments: Pick<ContractPayment, "dueOn" | "paidOn">[] };
 
 export type ContractStage =
@@ -53,22 +54,26 @@ export function getContractStage(contract: StoredContract, today: string): Contr
   return price === null ? "trial" : "active";
 }
 
-const FIRST: ContractStage[] = ["active", "trial", "upcoming", "asked", "ended"];
-
-/** The one a customer's row is about: what runs now, then what comes, then what they had. */
+/**
+ * The one a customer's page is about: what runs now, then what comes, what they asked for and what they had.
+ * Null while something else runs, such as a card or their network's plan, and theirs are only history.
+ */
 export function pickContract<Contract extends StoredContract>(
   contracts: readonly Contract[],
-  today: string,
+  { current, last, next }: PlanNow,
 ): Contract | null {
-  const newest = contracts.toSorted(
-    (a, b) => Number(b.startsOn ?? b.createdAt) - Number(a.startsOn ?? a.createdAt),
-  );
+  const contractOf = (plan: PlanNow["current"]) =>
+    (plan && contracts.find(({ subscriptionId }) => subscriptionId === plan.id)) ?? null;
 
-  return (
-    FIRST.flatMap((stage) =>
-      newest.filter((contract) => getContractStage(contract, today) === stage),
-    )[0] ?? null
-  );
+  if (current) {
+    return contractOf(current);
+  }
+
+  const [asked] = contracts
+    .filter(({ state }) => state === "asked")
+    .toSorted((a, b) => Number(b.createdAt) - Number(a.createdAt));
+
+  return contractOf(next) ?? asked ?? contractOf(last);
 }
 
 function findEnd(contracts: readonly StoredContract[], today: string): ContractNeed[] {
@@ -97,11 +102,13 @@ function findEnd(contracts: readonly StoredContract[], today: string): ContractN
 export function listContractNeeds({
   contracts,
   people,
+  plan,
   today,
 }: {
   contracts: readonly StoredContract[];
-  /** How many there are now. Null while nobody counted. */
+  /** How many there are now where the running one covers. Null while nobody counted. */
   people: number | null;
+  plan: PlanNow;
   /** The customer's own day. */
   today: string;
 }): ContractNeed[] {
@@ -117,7 +124,8 @@ export function listContractNeeds({
     .map(({ dueOn }) => toIsoDay(dueOn))
     .toSorted();
 
-  const running = pickContract(agreed, today);
+  const running = plan.current && pickContract(agreed, plan);
+  const isOther = plan.current !== null && running === null;
   const over = people !== null && running?.people ? people - running.people : 0;
 
   return [
@@ -125,7 +133,7 @@ export function listContractNeeds({
     ...(oldestDue
       ? [{ days: daysBetweenIsoDays({ from: oldestDue, to: today }), kind: "late" as const }]
       : []),
-    ...findEnd(agreed, today),
+    ...(isOther ? [] : findEnd(agreed, today)),
     ...(over > 0 ? [{ kind: "over" as const, people: over }] : []),
   ];
 }

@@ -51,5 +51,7 @@ export type FeedbackTopic = z.infer<typeof feedbackTopicSchema>;
 /** What a message keeps beside the context it was sent with. */
 export type StoredFeedbackContext = FeedbackContext & {
   provenance?: Record<string, string | null>;
+  /** Whose people wrote it, as the server found out. A sender can't say it. */
+  schoolId?: string;
 };
 export type FeedbackMessageInput = z.infer<typeof feedbackMessageInputSchema>;

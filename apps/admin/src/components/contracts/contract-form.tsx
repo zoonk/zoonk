@@ -9,7 +9,13 @@ import { DrawerClose, DrawerContent, DrawerFooter } from "@zoonk/ui/components/d
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { startTransition, useState } from "react";
-import { type ContractDraft, type TypedContract, toContractInput, toTyped } from "./contract-draft";
+import {
+  type ContractDraft,
+  type TypedContract,
+  coversNone,
+  toContractInput,
+  toTyped,
+} from "./contract-draft";
 import { ContractFileField } from "./contract-file-field";
 import { PlanFields, PriceFields } from "./contract-form-fields";
 import { ContractPlaces, type Place, type PlaceWords } from "./contract-places";
@@ -71,6 +77,7 @@ export function ContractForm({
     report: "inline",
   });
 
+  const isEmpty = coversNone(typed);
   const problem = fileError ?? state.error;
 
   return (
@@ -115,7 +122,7 @@ export function ContractForm({
             className={cn("min-h-5 text-sm", problem && "text-destructive-text")}
             key={state.submissionId}
           >
-            {problem ?? clash.words}
+            {problem ?? (isEmpty ? `Pick at least one ${placeWords.one}.` : clash.words)}
           </p>
         }
       >
@@ -126,7 +133,7 @@ export function ContractForm({
             </Button>
           }
         />
-        <EnterButton busy={isGiving} disabled={clash.blocks} type="submit">
+        <EnterButton busy={isGiving} disabled={isEmpty || clash.blocks} type="submit">
           Give the plan
         </EnterButton>
       </DrawerFooter>

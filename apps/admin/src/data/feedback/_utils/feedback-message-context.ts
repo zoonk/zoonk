@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/feedback/contract";
 import { type FeedbackContentKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { isUuid } from "@zoonk/utils/uuid";
 
 type MessageProvenance = {
   model: string | null;
@@ -21,6 +22,7 @@ type FeedbackMessageContext = {
   platform: string | null;
   provenance: MessageProvenance | null;
   reportType: FeedbackReportType | null;
+  schoolId: string | null;
   screen: string | null;
   topic: FeedbackTopic | null;
   url: string | null;
@@ -62,6 +64,7 @@ export function parseFeedbackMessageContext(context: unknown): FeedbackMessageCo
     platform: readString(record, "platform"),
     provenance: readProvenance(record.provenance),
     reportType: feedbackReportTypeSchema.safeParse(record.reportType).data ?? null,
+    schoolId: isUuid(record.schoolId) ? record.schoolId : null,
     screen: readString(record, "screen"),
     topic: feedbackTopicSchema.safeParse(record.topic).data ?? null,
     url: readString(record, "url"),

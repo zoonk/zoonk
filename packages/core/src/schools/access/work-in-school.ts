@@ -10,11 +10,14 @@ import { type SchoolFacts, readSchoolFacts } from "./school-facts";
 export async function workInSchool<T>(
   schoolId: string,
   run: (input: { db: SchoolsDb; school: SchoolFacts }) => Promise<T>,
+  { timeout }: { timeout?: number } = {},
 ): Promise<T | null> {
   const school = await readSchoolFacts(schoolId);
 
   return (
     school &&
-    runWithAiClosed(() => inSchools({ change: school, read: [] }, (db) => run({ db, school })))
+    runWithAiClosed(() =>
+      inSchools({ change: school, read: [], timeout }, (db) => run({ db, school })),
+    )
   );
 }

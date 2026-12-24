@@ -169,6 +169,7 @@ export async function sendToEveryone({
   "asks" | "db" | "language" | "now" | "school" | "senderId" | "words"
 >) {
   const enrollments = await db.enrollment.findMany({
+    distinct: ["personId"],
     include: { person: true },
     where: { AND: openOn({ now, schools: [school] }), kind: "main" },
   });

@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { unseal } from "../access/seal";
+import { whyNotForget } from "../data/may-forget";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -28,6 +29,8 @@ const personSchema = z.object({
   enrollments: z.array(enrollmentSchema),
   familyName: z.string().nullable(),
   givenName: z.string(),
+  /** They studied here and don't anymore, today or in a year to come, so a family may ask to forget them. */
+  hasLeft: z.boolean(),
   id: z.string(),
   isJoinedTo: z.string().nullable(),
   joined: z.array(z.object({ id: z.string(), name: z.string() })),
@@ -52,7 +55,7 @@ export const seePerson = defineSchoolRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seePerson",
   output: personSchema,
-  run: async ({ db, may, school }, { personId }) => {
+  run: async ({ db, may, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
     const person = await db.schoolPerson.findUniqueOrThrow({
@@ -82,6 +85,8 @@ export const seePerson = defineSchoolRead({
       },
     });
 
+    const why = await whyNotForget(db, { now, personId, school });
+
     return {
       birthDate: toIsoDay(person.birthDate),
       calledName: person.calledName,
@@ -101,6 +106,7 @@ export const seePerson = defineSchoolRead({
       })),
       familyName: person.familyName,
       givenName: person.givenName,
+      hasLeft: why === null || why === "held",
       id: person.id,
       isJoinedTo: person.mergedIntoId,
       joined: person.merged.map((other) => ({ id: other.id, name: toShownName(other) })),

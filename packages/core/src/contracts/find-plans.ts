@@ -11,7 +11,11 @@ export type PlanNow = {
   current: HeldPlan | null;
   /** The one that ended last, when it has none now. */
   last: HeldPlan | null;
+  /** The first of those agreed for later. */
+  next: HeldPlan | null;
 };
+
+export const NO_PLANS: PlanNow = { current: null, last: null, next: null };
 
 export async function readHeldPlans({
   db = prisma,
@@ -49,7 +53,11 @@ function pickNow(plans: readonly HeldPlan[], now: Date): PlanNow {
     .filter(({ endsAt, startsAt }) => endsAt !== null && startsAt < endsAt && endsAt <= now)
     .toSorted((a, b) => Number(b.endsAt) - Number(a.endsAt));
 
-  return { current, last: current ? null : (over[0] ?? null) };
+  const [next] = plans
+    .filter(({ endsAt, startsAt }) => startsAt > now && (endsAt === null || startsAt < endsAt))
+    .toSorted((a, b) => Number(a.startsAt) - Number(b.startsAt));
+
+  return { current, last: current ? null : (over[0] ?? null), next: next ?? null };
 }
 
 /**
@@ -86,6 +94,32 @@ export async function findPlans<Id extends string>({
       return [holder.id, pickNow(sorted, now)];
     }),
   );
+}
+
+export async function findPlan({
+  holder,
+  ...asked
+}: {
+  holder: Holder;
+  now: Date;
+  product: ContractProduct;
+}): Promise<PlanNow> {
+  const plans = await findPlans({ holders: [holder], ...asked });
+  return plans.get(holder.id) ?? NO_PLANS;
+}
+
+/** The trial somebody signed for before they added a card. */
+export async function findOwnTrial(
+  organizationId: string,
+  product: ContractProduct,
+): Promise<string | null> {
+  const trial = await prisma.organizationContract.findFirst({
+    orderBy: { startsOn: "desc" },
+    select: { subscriptionId: true },
+    where: { organizationId, price: null, product, subscriptionId: { not: null } },
+  });
+
+  return trial?.subscriptionId ?? null;
 }
 
 /** How many people a plan is for: what its contract agreed, or what its card's bill counted. */

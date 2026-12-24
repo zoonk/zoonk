@@ -1,9 +1,68 @@
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { listWholePerson } from "../people/person-ids";
+
+/** The one lock of every hold and deletion of a school's records, held until the transaction ends. */
+export async function lockRecords(
+  db: Pick<SchoolsDb, "$queryRaw">,
+  schoolId: string,
+): Promise<void> {
+  await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`schoolRecords:${schoolId}`}, 0))::text`;
+}
+
+/** Its last day counts whole, wherever the school is. */
+function firstDayHeld(now: Date): Date {
+  return new Date(now.getTime() - 2 * MS_PER_DAY);
+}
+
+/** The ones that stop a deletion now. */
+export function heldNow(now: Date) {
+  return { endedAt: null, until: { gte: firstDayHeld(now) } };
+}
+
+export type Held = { everyone: boolean; ids: string[] };
+
+/** Whose records nobody may delete now, with every row a joined person has. */
+export async function readHeld(
+  db: Pick<SchoolsDb, "$queryRaw">,
+  { now, schoolId }: { now: Date; schoolId: string },
+): Promise<Held> {
+  const rows = await db.$queryRaw<{ id: string | null }[]>`
+    SELECT person.id FROM record_holds AS hold
+    LEFT JOIN school_people AS named ON named.id = hold.person_id
+    LEFT JOIN school_people AS person ON person.school_id = hold.school_id
+      AND COALESCE(person.merged_into_id, person.id) = COALESCE(named.merged_into_id, named.id)
+    WHERE hold.school_id = ${schoolId}::uuid AND hold.ended_at IS NULL
+      AND hold.until >= ${firstDayHeld(now)}::date`;
+
+  return {
+    everyone: rows.some(({ id }) => id === null),
+    ids: rows.map(({ id }) => id).filter((id) => id !== null),
+  };
+}
+
+/**
+ * Whether a deletion that began isn't over. What it takes is spread over other people's messages too, so nobody
+ * new is held in those seconds, but whoever the rest of a closed school goes around.
+ */
+async function isBeingDeleted(
+  db: SchoolsDb,
+  { now, personId, schoolId }: { now: Date; personId: string | null; schoolId: string },
+): Promise<boolean> {
+  const begun = await db.schoolDue.findMany({
+    where: { begunAt: { not: null }, kind: { in: ["deleteSchool", "forgetChild"] }, schoolId },
+  });
+
+  if (!personId || begun.some(({ kind }) => kind === "forgetChild")) {
+    return begun.length > 0;
+  }
+
+  const held = begun.length > 0 ? await readHeld(db, { now, schoolId }) : null;
+  return held !== null && !held.ids.includes(personId);
+}
 
 const MAX_WHY = 300;
 const MAX_ASKED_BY = 120;
@@ -28,12 +87,14 @@ export const holdRecords = defineSchoolChange({
   notOnPhone: "records",
   output: z.object({ id: uuidSchema() }),
   run: async ({ actor, db, now, school }, { askedBy, personId, until, why }) => {
+    await lockRecords(db, school.id);
+
     if (until < getIsoDay({ now, timeZone: school.timeZone })) {
       return refuse("past");
     }
 
-    if (personId && !(await db.schoolPerson.findUnique({ where: { id: personId } }))) {
-      return refuse("notFound");
+    if (await isBeingDeleted(db, { now, personId, schoolId: school.id })) {
+      return refuse("beingDeleted");
     }
 
     const { id } = await db.recordHold.create({
@@ -42,7 +103,9 @@ export const holdRecords = defineSchoolChange({
 
     return { after: { askedBy, until, why }, before: null, output: { id } };
   },
-  target: ({ schoolId }) => ({ school: schoolId }),
+  target: ({ personId, schoolId }) => (personId ? { person: personId } : { school: schoolId }),
+  // A batch of a deletion on its way ends first.
+  timeout: 30_000,
 });
 
 export const endHold = defineSchoolChange({
@@ -64,25 +127,3 @@ export const endHold = defineSchoolChange({
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
-
-const DAY_MS = 86_400_000;
-
-/** The ones that stop a deletion now. Its last day counts whole, wherever the school is. */
-export function heldNow(now: Date) {
-  return { endedAt: null, until: { gte: new Date(now.getTime() - 2 * DAY_MS) } };
-}
-
-export type Held = { everyone: boolean; ids: string[] };
-
-/** Whose records nobody may delete now, with every row a joined person has. */
-export async function readHeld(db: SchoolsDb, now: Date): Promise<Held> {
-  const holds = await db.recordHold.findMany({ where: heldNow(now) });
-  const ids: string[] = [];
-
-  for (const personId of holds.flatMap((hold) => hold.personId ?? [])) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection, and holds are few.
-    ids.push(...(await listWholePerson(db, personId)));
-  }
-
-  return { everyone: holds.some(({ personId }) => personId === null), ids };
-}

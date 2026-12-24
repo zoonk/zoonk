@@ -167,6 +167,22 @@ describe("a school our team sells to", () => {
       { id: networkId, needs: [], plan: "schoolAndLessons", schoolCount: 14, stage: "active" },
     ]);
 
+    // Twelve hold the 1,200 that were agreed. The other two are the town's, and nobody's to charge for.
+    const members = await prisma.school.findMany({ where: { parentId: networkId } });
+    const coveredIds = members.slice(0, 12).map(({ id }) => id);
+    const use = { attendance: 0, messages: 0, month: "2026-12", students: 100, work: 0 };
+
+    await prisma.school.updateMany({ data: { monthlyUse: [use] }, where: { parentId: networkId } });
+
+    const contract = { organizationId: networkId };
+    await prisma.organizationContract.updateMany({ data: { coveredIds }, where: contract });
+
+    await expect(find(town)).resolves.toMatchObject([{ needs: [], students: 1400 }]);
+
+    await prisma.organizationContract.updateMany({ data: { coveredIds: [] }, where: contract });
+
+    await expect(find(town)).resolves.toMatchObject([{ needs: [{ kind: "over", people: 200 }] }]);
+
     const [late = ""] = await addOfficialSchools(`${town} 2`, 1);
 
     const joined = await open({ officialSchoolIds: [late] });

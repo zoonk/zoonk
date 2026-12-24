@@ -3,23 +3,22 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { prisma } from "@zoonk/db";
 import { getPortalConfigurationId } from "../../brands/billing/open-billing-portal";
+import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getId, getItem, saveCardPlan } from "./save-card-plan";
+import { type SavedCardPlan, getId, getItem, keepCardPlan, saveCardPlan } from "./save-card-plan";
 import { findCustomer } from "./sync-card-plan";
 import type Stripe from "stripe";
 
 const EVERY_LESSON: SchoolPlanName = "schoolAndLessons";
 
-/** The school's plan by card, read fresh, while it still runs. */
+/** The plan it has now, when that's its own card's, read fresh. A bill that waits is none yet. */
 export async function findRunning(schoolId: string): Promise<SavedCardPlan | null> {
-  const row = await prisma.subscription.findFirst({
-    orderBy: { periodStart: "desc" },
-    select: { stripeSubscriptionId: true },
-    where: { endedAt: null, provider: "stripe", referenceId: schoolId },
-  });
+  const holder = { id: schoolId, lenderId: null };
+  const { current } = await findPlan({ holder, now: new Date(), product: "schools" });
 
+  const row = current && (await prisma.subscription.findUnique({ where: { id: current.id } }));
   const saved = row?.stripeSubscriptionId ? await saveCardPlan(row.stripeSubscriptionId) : null;
   return saved && !saved.isExtra && !saved.subscription.ended_at ? saved : null;
 }
@@ -41,16 +40,13 @@ export async function stopRenewing(schoolId: string): Promise<boolean> {
   return true;
 }
 
-export async function renewAgain(schoolId: string): Promise<boolean> {
+/** Refused once another plan is agreed for the days after this one. */
+export async function renewAgain(schoolId: string): Promise<"done" | "hasPlan" | "notYours"> {
   const running = await findRunning(schoolId);
 
-  if (!running || !isStopping(running.subscription)) {
-    return false;
-  }
-
-  await stripeClient.subscriptions.update(running.subscription.id, { cancel_at_period_end: false });
-  await saveCardPlan(running.subscription.id);
-  return true;
+  return running && isStopping(running.subscription)
+    ? keepCardPlan({ schoolId, subscriptionId: running.subscription.id })
+    : "notYours";
 }
 
 /** Lessons for the students already counted. Null for a plan that has them, or whose bill waits. */
