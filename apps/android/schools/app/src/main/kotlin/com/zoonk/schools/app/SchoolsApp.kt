@@ -128,7 +128,15 @@ private fun PersonApp(
                             AccountMenu(
                                 signedIn.person,
                                 onLogOut = leaving::sendThenLeave,
-                                face = { size -> StudentFace(initialsOf(signedIn.person.who.name.orEmpty()), size) },
+                                face = { size ->
+                                    StudentFace(
+                                        initialsOf(
+                                            signedIn.person.who.name
+                                                .orEmpty(),
+                                        ),
+                                        size,
+                                    )
+                                },
                             ) { close -> StudentMenuItems(navigator, close) { isPickingBuddy = true } }
                         } else {
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave)
