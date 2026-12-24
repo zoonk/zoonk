@@ -18,6 +18,8 @@ export type MyCompany = {
   language: SupportedLocale | null;
   /** They read what it sees of them, as it is today. */
   hasReadNotice: boolean;
+  /** It closed its account: everything can be read, and nothing new starts. */
+  isClosed: boolean;
   /** They lead at least one team. */
   leads: boolean;
   logo: string | null;
@@ -61,7 +63,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
 
   const people = await prisma.teamsPerson.findMany({
     include: {
-      company: { select: { address: true, color: true, noticeLine: true } },
+      company: { select: { address: true, closedAt: true, color: true, noticeLine: true } },
       groups: { select: { groupId: true }, take: 1, where: { leads: true } },
       stays: { select: { id: true }, take: 1, where: { toDay: null } },
     },
@@ -95,6 +97,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
         color: company.color,
         hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
         id: look.id,
+        isClosed: company.closedAt !== null,
         language: language && isValidLocale(language) ? language : null,
         leads: groups.length > 0,
         logo: look.logo,

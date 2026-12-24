@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Courses({ params }: Pick<Props, "params">) {
-  const [t, { address, leads, role }] = await Promise.all([
+  const [t, { address, isClosed, leads, role }] = await Promise.all([
     getExtracted(),
     getMyPlace({ params, place: "courses" }),
   ]);
@@ -40,7 +40,13 @@ async function Courses({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      {writes && <CompanyCourses company={address} seesProgress={leadsPeople({ leads, role })} />}
+      {writes && (
+        <CompanyCourses
+          canStart={!isClosed}
+          company={address}
+          seesProgress={leadsPeople({ leads, role })}
+        />
+      )}
       {!isEmpty && (
         <FreshVisit>
           <MyCourses company={address} {...seen.data} />

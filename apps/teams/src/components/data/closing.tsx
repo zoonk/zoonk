@@ -7,6 +7,7 @@ import {
   deleteCompanyAction,
   openAgainAction,
 } from "@/lib/actions/data-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -114,6 +115,18 @@ function DeleteEverything({ company, name }: { company: string; name: string }) 
         </ConfirmDialog>
       )}
     </>
+  );
+}
+
+/** The one step out of a closed account, where a page has nothing else to do. */
+export function OpenAgainButton({ company }: { company: string }) {
+  const t = useExtracted();
+  const { change, pending } = useChange();
+
+  return (
+    <EnterButton busy={pending} onClick={() => change(() => openAgainAction(company))}>
+      {t("Open it again")}
+    </EnterButton>
   );
 }
 

@@ -3,6 +3,7 @@ import { DayOne } from "@/components/company/day-one";
 import { NewPeopleToMe } from "@/components/path/new-people";
 import { QuestionsRow } from "@/components/required/questions-row";
 import { Home } from "@/components/results/home";
+import { ClosedToday } from "@/components/today/closed-today";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
 import { StillRightRows } from "@/components/today/still-right-rows";
 import { getOffer } from "@/lib/billing";
@@ -43,22 +44,31 @@ async function Title({ params }: Pick<Props, "params">) {
 
 /**
  * A new company's first day, then what waits for whoever runs it, and what was given to them after that, like
- * everybody's.
+ * everybody's. A closed one says so first.
  */
 async function Today({ params }: Pick<Props, "params">) {
   const company = await getMyPlace({ params, place: "today" });
-  const day = hasSettings(company) ? await getDayOne(company.address) : null;
+  const { address, isClosed, name, role } = company;
+  const day = hasSettings(company) && !isClosed ? await getDayOne(address) : null;
 
   if (day) {
     return <DayOne company={company} day={day} offer={await getOffer(params)} />;
   }
 
-  const { address, name, role } = company;
-  const runs = role === "runs" || role === "owns";
+  const runs = (role === "runs" || role === "owns") && !isClosed;
   const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
 
   if (mine.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
+  }
+
+  if (isClosed) {
+    return (
+      <>
+        <ClosedToday company={company} />
+        <MyTodayAfterHome company={address} {...mine.data} />
+      </>
+    );
   }
 
   if (!home) {

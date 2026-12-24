@@ -1,5 +1,6 @@
 "use client";
 
+import { OpenAgainButton } from "@/components/data/closing";
 import { type Offer } from "@/lib/billing";
 import { askOwnerAction, openCheckoutAction } from "@/lib/billing-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
@@ -202,17 +203,22 @@ export function StartPaying({
   const t = useExtracted();
   const owner = offer.ownerName?.split(/\s+/u)[0] ?? t("the owner");
 
+  const title = offer.isOwner
+    ? t("Bring your team in")
+    : t("{name} has to add a card", { name: owner });
+
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>
       <DrawerPopup opensOnField={false}>
         <DrawerHeader closeLabel={t("Close")}>
-          <DrawerTitle>
-            {offer.isOwner
-              ? t("Bring your team in")
-              : t("{name} has to add a card", { name: owner })}
-          </DrawerTitle>
+          <DrawerTitle>{offer.isClosed ? t("This company is closed") : title}</DrawerTitle>
         </DrawerHeader>
-        {offer.isOwner ? (
+        {offer.isClosed && offer.isOwner && (
+          <DrawerFooter>
+            <OpenAgainButton company={company} />
+          </DrawerFooter>
+        )}
+        {!offer.isClosed && offer.isOwner && (
           <>
             <DrawerContent className="pt-3">
               <OfferLines company={company} offer={offer} people={people} />
@@ -221,7 +227,8 @@ export function StartPaying({
               <AddCardButton company={company} offer={offer} page={page} />
             </DrawerFooter>
           </>
-        ) : (
+        )}
+        {!offer.isClosed && !offer.isOwner && (
           <AskOwner
             company={company}
             offer={offer}

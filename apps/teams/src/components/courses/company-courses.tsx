@@ -67,10 +67,10 @@ async function listToCheck(company: string, trainings: readonly Training[]): Pro
       description: via
         ? t({
             description: "Under something an AI asked for. {tool} is the AI, such as Claude.",
-            message: "From {tool}",
+            message: "Suggested by {tool}",
             values: { tool: via },
           })
-        : t("From your AI"),
+        : t("Suggested by your AI"),
       href: getProposalPath({ company, proposalId: id }),
       icon: SparklesIcon,
       id,
@@ -159,9 +159,12 @@ async function YourRow({
 
 /** Every course the company has, for whoever writes them: what waits for somebody first. */
 export async function CompanyCourses({
+  canStart,
   company,
   seesProgress,
 }: {
+  /** Off once the company closed: nothing new starts there. */
+  canStart: boolean;
   company: string;
   /** A course opens on how it goes. For whoever only writes, on its lessons. */
   seesProgress: boolean;
@@ -180,7 +183,7 @@ export async function CompanyCourses({
 
   return (
     <>
-      <CourseBox company={company} />
+      {canStart && <CourseBox company={company} />}
       {toCheck.length > 0 && (
         <PageSection>
           <PageSectionTitle>
@@ -199,7 +202,7 @@ export async function CompanyCourses({
       <PageSection>
         <PageSectionHeader>
           <PageSectionTitle>
-            {t({ description: "Title over the courses a company has.", message: "Yours" })}
+            {t({ description: "Title over the courses a company has.", message: "Your courses" })}
           </PageSectionTitle>
           <PageSectionLink href={getCompanyPath(company, DOCUMENTS_PATH)}>
             {t("Documents")}

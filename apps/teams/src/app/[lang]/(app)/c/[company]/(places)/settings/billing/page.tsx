@@ -5,6 +5,7 @@ import { MonthTotal } from "@/components/billing/month-total";
 import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
+import { OpenAgainButton } from "@/components/data/closing";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getClosing } from "@/lib/reads";
@@ -88,7 +89,12 @@ async function Bill({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-10">
       {isOffered && <TeamPrice params={params} />}
-      {closedAt && <p>{t("This company is closed.")}</p>}
+      {closedAt && (
+        <div className="flex flex-col items-start gap-5">
+          <p className="text-title text-balance">{t("This company is closed")}</p>
+          <OpenAgainButton company={company} />
+        </div>
+      )}
       {plan.kind !== "none" && (
         <>
           <PlanNotice company={company} plan={plan} />

@@ -26,6 +26,8 @@ export const seeOffer = defineTeamsRead({
     /** What each person costs in the month its card pays for now. Null before it pays, and with a contract. */
     cardCents: z.int().positive().nullable(),
     currency: z.string(),
+    /** It closed its account, so it opens again before anything else. */
+    isClosed: z.boolean(),
     /** Our team agreed on its price, so the list's isn't what it pays. */
     isContract: z.boolean(),
     isOwner: z.boolean(),
@@ -69,6 +71,7 @@ export const seeOffer = defineTeamsRead({
     return {
       cardCents: month?.personCents ?? null,
       currency,
+      isClosed: company.closedAt !== null,
       isContract: plan?.provider === "zoonk",
       isOwner: role === "owns",
       isPaying,
