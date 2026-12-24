@@ -1,11 +1,13 @@
 "use client";
 
 import { addStudentAction } from "@/lib/people-actions";
+import { getStudentPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { useChange } from "@/lib/use-change";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -38,6 +40,7 @@ function AddStudent({
 }) {
   const t = useExtracted();
   const id = useId();
+  const router = useRouter();
   const today = useIsoToday();
   const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
@@ -61,11 +64,16 @@ function AddStudent({
               startsOn,
             }),
           {
-            onDone: () => {
+            onDone: ({ personId }) => {
               showSuccessToast(t("{name} is in", { name: givenName.trim() }));
               setGivenName("");
               setFamilyName("");
               onClose();
+
+              // Their family, birth date and health are next, on the same enrollment form.
+              if (school.keepsRecords) {
+                router.push(getStudentPath(personId));
+              }
             },
           },
         )
