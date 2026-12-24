@@ -214,7 +214,7 @@ test("a list with a misspelled team asks once, and one press puts them in the ri
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Is this the same team?" })).toBeVisible();
-  await expect(page.getByText(`New teams: Night crew and ${misspelled}`)).toBeVisible();
+  await expect(page.getByText(`New teams: ${misspelled} and Night crew`)).toBeVisible();
   await expect(page.getByText(/^Mia Sol has no email/u)).toBeVisible();
   // Two pasted names say nothing of everybody else.
   await expect(page.getByRole("heading", { name: "Not on this list" })).toHaveCount(0);
