@@ -3,6 +3,7 @@
     "./documents/answer-cards": "./src/documents/answer-cards.tsx",
     "./documents/answer-sheet": "./src/documents/answer-sheet.tsx",
     "./documents/minutes": "./src/documents/minutes.tsx",
+    "./documents/notice": "./src/documents/notice.tsx",
     "./documents/report-card": "./src/documents/report-card.tsx",
     "./documents/test-key": "./src/documents/test-key.tsx",
     "./documents/test-paper": "./src/documents/test-paper.tsx",

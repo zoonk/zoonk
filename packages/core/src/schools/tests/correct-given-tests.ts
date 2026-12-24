@@ -13,7 +13,7 @@ import { askingKindSchema } from "../work/answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
 import { toJson } from "../work/to-json";
-import { fixTestQuestion, toRightKey } from "./fix-key";
+import { fixTestQuestion, sayRight, toRightKey } from "./fix-key";
 import { holdTest } from "./hold-test";
 import { type Key, readKey } from "./question-key";
 import { type TestRules } from "./test-rules";
@@ -126,7 +126,7 @@ async function correctOne({
     entry: {
       action: "change",
       actor: null,
-      after: { questionId: question.id, right, title },
+      after: { questionId: question.id, right: sayRight(question, right), title },
       area: "work",
       before: null,
       capability: "fixKey",

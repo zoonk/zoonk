@@ -38,6 +38,19 @@ export function toRightKey(question: GivenQuestion, right: number | null): Given
     : { ...fixed, hasNoKey: true };
 }
 
+/** The right answer in words, for the history. */
+export function sayRight(question: GivenQuestion, right: number | null): string {
+  if (right === null) {
+    return "–";
+  }
+
+  if (question.format === "trueFalse") {
+    return String(TRUE_FALSE[right] ?? "");
+  }
+
+  return question.format === "multipleChoice" ? (question.content.options[right]?.text ?? "") : "";
+}
+
 /** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
 export async function fixTestQuestion({
   assignmentId,
@@ -56,7 +69,12 @@ export async function fixTestQuestion({
   /** Where the right choice is in the saved question. Null when nobody knows. */
   right: number | null;
   timeZone: string;
-}): Promise<{ isFound: boolean; itemId: string | null; title: string | null } | null> {
+}): Promise<{
+  isFound: boolean;
+  itemId: string | null;
+  right: string;
+  title: string | null;
+} | null> {
   const { content, row, rules } = await holdTest(db, assignmentId);
   const question = content.questions.find(({ id }) => id === questionId);
 
@@ -85,7 +103,12 @@ export async function fixTestQuestion({
     where: { id: assignmentId },
   });
 
-  return { isFound: found.length < rules.found.length, itemId: question.itemId, title: row.title };
+  return {
+    isFound: found.length < rules.found.length,
+    itemId: question.itemId,
+    right: sayRight(question, right),
+    title: row.title,
+  };
 }
 
 /**
@@ -130,7 +153,7 @@ export const fixKey = defineSchoolChange({
     });
 
     return {
-      after: { questionId, right, title: fixed.title, ...settled },
+      after: { questionId, right: fixed.right, title: fixed.title, ...settled },
       before: why ? {} : null,
       // One we found ourselves is already right in the bank.
       output: { itemId: fixed.isFound ? null : fixed.itemId },

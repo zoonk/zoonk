@@ -1,0 +1,118 @@
+"use client";
+
+import { getNewcomerPath, getRollPath, getTestPath } from "@/lib/school-paths";
+import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { ClipboardListIcon, KeyRoundIcon, UserPlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { getMeetingKey } from "./pick-now";
+import { type WaitingLine } from "./use-waiting-lines";
+import { WaitingRow } from "./waiting-card";
+
+/** What waits besides the card: the school's own lines first, then this person's classes. */
+export function AlsoWaiting({
+  fixedTests,
+  isAlone,
+  lines,
+  newcomers,
+  untaken,
+}: Pick<Today, "fixedTests" | "newcomers"> & {
+  /** Nothing more urgent is above it. */
+  isAlone: boolean;
+  lines: readonly WaitingLine[];
+  untaken: TodayMeeting[];
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
+  if (fixedTests.length + lines.length + newcomers.length + untaken.length === 0) {
+    return null;
+  }
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{isAlone ? t("To check") : t("Also waiting")}</PageSectionTitle>
+      <ListGroup>
+        {lines.map((line) => (
+          <WaitingRow key={line.key} line={line} />
+        ))}
+        {untaken.map((meeting) => (
+          <ListRowLink
+            href={getRollPath({
+              classId: meeting.classId,
+              day: meeting.day,
+              slot: meeting.roll?.slot,
+            })}
+            key={getMeetingKey(meeting)}
+          >
+            <ListRowIcon>
+              <ClipboardListIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description: "A class whose attendance nobody took yet. {name} is the class.",
+                  message: "Attendance not taken, {name}",
+                  values: { name: meeting.className },
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+        {fixedTests.map(({ assignmentId, className, isWaiting, title }) => (
+          <ListRowLink href={getTestPath(assignmentId)} key={assignmentId}>
+            <ListRowIcon>
+              <KeyRoundIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {isWaiting
+                  ? t({
+                      description:
+                        "A question of a test in a closed term has a wrong answer key, and somebody has to decide. {title} is the test and {name} the class.",
+                      message: "A question in “{title}” has a wrong answer key, {name}",
+                      values: { name: className, title },
+                    })
+                  : t({
+                      description:
+                        "A question of a test had a wrong answer key, and every student got its point. {title} is the test and {name} the class.",
+                      message: "We corrected a question in “{title}”, {name}",
+                      values: { name: className, title },
+                    })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+        {newcomers.map(({ className, enrollmentId, name, startsOn }) => (
+          <ListRowLink href={getNewcomerPath(enrollmentId)} key={enrollmentId}>
+            <ListRowIcon>
+              <UserPlusIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description: "{name} is a new student and {className} the class.",
+                  message: "{name} joins {className}",
+                  values: { className, name },
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>
+              {formatIsoDate({ isoDate: startsOn, locale, today: startsOn })}
+            </ListRowTrailing>
+          </ListRowLink>
+        ))}
+      </ListGroup>
+    </PageSection>
+  );
+}

@@ -142,9 +142,10 @@ export function MyMarks({
   return (
     <>
       <MyYear
-        nameOf={(id) => say(paper.subjects.find((subject) => subject.id === id)?.name ?? {})}
+        nameOf={say}
         scale={scale}
         student={students[0]}
+        subjects={paper.subjects}
         words={words ?? paper.words}
       />
       {newest && <NewestTest test={newest} />}
