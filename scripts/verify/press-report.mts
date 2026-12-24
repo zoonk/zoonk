@@ -32,7 +32,7 @@ export function pressSection(
   return [
     "## Presses",
     "",
-    "Every control that stays on the page was pressed and undone: choices, switches, tabs, disclosures, menus, dialogs and panel toggles. Writes are aborted, so nothing is saved or generated. Links, submit buttons and other buttons are only held (hovered and pressed with the click swallowed): a link would leave the page, and a button may write or start a model call. A still picture can't show a press, so this is what covers one. In each picture the pressed control is outlined in dashed blue and what moved in red, before and after the press.",
+    "Every control that stays on the page was pressed and undone: choices, switches, tabs, disclosures, menus with each of their rows, dialogs and panel toggles. Other buttons were pressed too, one of each kind, to see what they open; what opened is pictured in each page's `opened.png`, once per run, to be looked at. Writes are aborted, so nothing is saved or generated, and what opens with a list it asks for by POST shows that list as failed. Links and submit buttons are only held (hovered and pressed with the click swallowed). A still picture can't show a press, so this is what covers one. In each picture the pressed control is outlined in dashed blue and what moved in red, before and after the press.",
     "",
     ...walked.flatMap((load) => {
       const coverage = load.walk?.presses;
@@ -42,16 +42,21 @@ export function pressSection(
         return [];
       }
 
+      const opened = load.walk?.opened ?? [];
+
       const held = [
-        coverage.held.link.length > 0 ? `${coverage.held.link.length} links (leave the page)` : "",
+        coverage.held.link.length > 0 ? `${coverage.held.link.length} that leave the page` : "",
         coverage.held.submit.length > 0
           ? `submit buttons (send a form): ${coverage.held.submit.join(", ")}`
+          : "",
+        coverage.held.missed.length > 0
+          ? `not pressed, no longer on the page when their turn came: ${coverage.held.missed.join(", ")}`
           : "",
         coverage.held.sent.length > 0
           ? `pressed but sent a request the walk blocked, so not judged (it may save or start a model call): ${coverage.held.sent.join(", ")}`
           : "",
         coverage.held.button.length > 0
-          ? `other buttons (may write or start a model call): ${coverage.held.button.join(", ")}`
+          ? `buttons that opened nothing, or one of a kind already pressed: ${coverage.held.button.join(", ")}`
           : "",
       ].filter(Boolean);
 
@@ -61,7 +66,13 @@ export function pressSection(
         ...(coverage.pressed.length > 0
           ? [`Pressed: ${[...new Set(coverage.pressed)].join(", ")}.`, ""]
           : []),
-        ...(held.length > 0 ? [`Held, not clicked: ${held.join("; ")}.`, ""] : []),
+        ...(opened.length > 0
+          ? [
+              `Opened: ${opened.map(({ files, how }) => `${how} (${files.map((file) => `\`${relative(out, file)}\``).join(", ")})`).join("; ")}.`,
+              "",
+            ]
+          : []),
+        ...(held.length > 0 ? [`Not judged: ${held.join("; ")}.`, ""] : []),
         ...records.flatMap((record) => [
           `- **${record.control}**`,
           ...record.faults.map((fault) => `  - ${fault}`),
