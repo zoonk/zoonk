@@ -14,6 +14,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { AddPage } from "../writing/add-page";
+import { PageNote } from "../writing/page-note";
 import { ReadFor } from "../writing/read-for";
 import { TextReply } from "../writing/text-reply";
 import { usePasted } from "../writing/use-pasted";
@@ -129,26 +130,6 @@ function Reply({ reply }: { reply: NonNullable<Task["reply"]> }) {
   );
 }
 
-/** While a photo of a page becomes words, and after: they're the student's to put right. */
-function PageNote({ isReading, wasRead }: { isReading: boolean; wasRead: boolean }) {
-  const t = useExtracted();
-
-  if (!isReading && !wasRead) {
-    return null;
-  }
-
-  return (
-    <p className="text-sm font-medium" role="status">
-      {isReading
-        ? t({
-            description: "A photo of a handwritten page is being turned into text.",
-            message: "Reading your page…",
-          })
-        : t("Read it through and fix what the photo got wrong")}
-    </p>
-  );
-}
-
 /** Once it's checked point by point, the reply already shows the text. */
 function isShownInReply({ state, task: { reply } }: { state: Task["state"]; task: Task }): boolean {
   return state === "checked" && reply !== null && reply.points.length > 0;
@@ -227,7 +208,7 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
 
   useDraft({ assignmentId, isOpen, onSaved: setSaved, paste, saved, text });
 
-  const { isReading, readPage, wasRead } = usePhotoText((words) =>
+  const { isEnough, isReading, readPage, wasRead } = usePhotoText((words) =>
     setText((before) => [before.trim(), words].filter(Boolean).join("\n\n")),
   );
 
@@ -306,7 +287,7 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
       {asksText && !isShownInReply({ state, task }) && (
         <WrittenAnswer isOpen={isOpen} onChange={setText} onPaste={paste.notePaste} text={text} />
       )}
-      {isOpen && <PageNote isReading={isReading} wasRead={wasRead} />}
+      {isOpen && <PageNote isEnough={isEnough} isReading={isReading} wasRead={wasRead} />}
 
       <Files
         files={files}
