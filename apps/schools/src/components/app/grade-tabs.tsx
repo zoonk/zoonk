@@ -21,7 +21,7 @@ export function GradeTabs({
 
   return (
     <Tabs onValueChange={(value) => onShow(String(value))} value={shown}>
-      <TabsList aria-label={t("Grades")} className="flex-wrap">
+      <TabsList aria-label={t("Grade levels")} className="flex-wrap">
         {groups.map(({ key, name }) => (
           <TabsTrigger
             className="min-h-control h-auto max-w-full py-1 text-start wrap-anywhere whitespace-normal"

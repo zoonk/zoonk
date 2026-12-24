@@ -14,5 +14,10 @@ export function useTestLength() {
           message: "{count, number} of {of, plural, one {# question} other {# questions}}",
           values: { count: questions, of },
         })
-      : t("{count, plural, one {# question} other {# questions}}", { count: questions });
+      : t({
+          description: "[assessment-count] How many questions a test has.",
+          id: "testQuestions",
+          message: "{count, plural, one {# question} other {# questions}}",
+          values: { count: questions },
+        });
 }

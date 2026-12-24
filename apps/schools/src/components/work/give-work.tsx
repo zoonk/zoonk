@@ -187,7 +187,7 @@ export function GiveWork({
 
   const names = {
     file: t("Something to hand in"),
-    writing: t({ description: "A text for students to write.", message: "Writing" }),
+    writing: t({ description: "A text for students to write.", message: "Something to write" }),
   };
 
   return (

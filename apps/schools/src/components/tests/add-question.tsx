@@ -146,7 +146,10 @@ function OwnQuestionSheet({
           { onDone: onClose },
         )
       }
-      title={t("Your question")}
+      title={t({
+        description: "A question a teacher wrote for a test.",
+        message: "Your own question",
+      })}
     >
       <OwnQuestionForm draft={draft} onChange={setDraft} />
     </FormSheet>
@@ -201,7 +204,13 @@ export function AddQuestion({
     <Drawer onOpenChange={(open) => !open && !isWriting && onClose()} open>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>{t("Add a question")}</DrawerTitle>
+          <DrawerTitle>
+            {t({
+              description: "[test-question] Puts one more question in a test.",
+              id: "addTestQuestion",
+              message: "Add a question",
+            })}
+          </DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-5 pt-2">
           <div className="flex flex-wrap gap-2">

@@ -163,8 +163,10 @@ export function ReadyList({
             href={hrefOf("check")}
             icon={ListChecksIcon}
             name={t("Quick check")}
-            size={t("{count, plural, one {# question} other {# questions}}", {
-              count: plan.content.check.length,
+            size={t({
+              description: "[practice-count] The questions of a quick check.",
+              message: "{count, plural, one {# question} other {# questions}}",
+              values: { count: plan.content.check.length },
             })}
           />
         )}
@@ -176,7 +178,7 @@ export function ReadyList({
             size={
               task.content.kind
                 ? kindNames[task.content.kind]
-                : t({ description: "A text for students to write.", message: "Writing" })
+                : t({ description: "A text for students to write.", message: "Something to write" })
             }
           />
         )}

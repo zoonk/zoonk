@@ -78,7 +78,7 @@ msgstr "Seu próprio plano do Zoonk"
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
 msgctxt "J3fNDZ"
 msgid "This month"
-msgstr "Neste mês"
+msgstr "Este mês"
 
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
 msgctxt "XoOjvk"
@@ -602,7 +602,7 @@ msgstr "Seu e-mail de trabalho"
 #: src/components/claim-form.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
-msgstr "Enviar um código"
+msgstr "Receber um código"
 
 #. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
 #: src/components/claim-form.tsx
@@ -1074,6 +1074,7 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "o pedido"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1230,7 +1231,7 @@ msgstr "Alterar “{title}”"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Ainda não foi criada"
+msgstr "Ainda não está pronto"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "6yJaqM"
@@ -2287,6 +2288,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "Alterar {name}"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"

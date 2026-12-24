@@ -92,7 +92,7 @@ function MoveForm({
             onClose();
 
             sayDone(
-              t("{name} is in {class}", { class: className, name: person.givenName }),
+              t("{name} is in class {class}", { class: className, name: person.givenName }),
               changeId,
             );
           },

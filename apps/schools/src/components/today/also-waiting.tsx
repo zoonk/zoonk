@@ -62,7 +62,7 @@ export function AlsoWaiting({
 
   return (
     <PageSection>
-      <PageSectionTitle>{isAlone ? t("To check") : t("Also waiting")}</PageSectionTitle>
+      <PageSectionTitle>{isAlone ? t("Waiting for you") : t("Also waiting")}</PageSectionTitle>
       <ListGroup>
         {lines.map((line) => (
           <WaitingRow key={line.key} line={line} />

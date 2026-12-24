@@ -74,7 +74,7 @@ export const BRAZIL: PlaceFile = {
       { key: "atraso", label: { en: "Late", pt: "Atraso" }, meaning: "late", short: "A" },
       {
         key: "nao-esperado",
-        label: { en: "Not expected", pt: "Não era esperado" },
+        label: { en: "Not expected", pt: "Dispensa" },
         meaning: "not-expected",
         short: "–",
       },

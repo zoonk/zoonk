@@ -14,6 +14,7 @@ import { getCurricula, getGrading } from "@zoonk/core/schools/settings/get-setti
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,6 +37,10 @@ async function Grading({ schoolId }: { schoolId: string }) {
     getSchoolWords({ language, schoolId }),
     getCalmTime({ schoolId }),
   ]);
+
+  if (!words) {
+    notFound();
+  }
 
   const { curricula: official, followed, languages, own, stages } = readyOrMissing(curricula);
   const { groups, state } = readyOrMissing(grading);
@@ -65,7 +70,7 @@ async function Grading({ schoolId }: { schoolId: string }) {
           const keys = grades.map(({ key }) => key);
           return { ...group, grades: keys, name: toGrades(keys) };
         })}
-        marks={words?.marks ?? ""}
+        words={words}
         yearId={yearId}
       />
       <CalmTime

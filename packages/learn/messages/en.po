@@ -2276,6 +2276,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copy link"
 
+#. A certificate's fact: the school that gave it to its teacher.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "School"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2447,6 +2453,16 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "For finishing this level, studying at least half of its lessons."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "A record of completion on Zoonk, not academic credit."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "For finishing every lesson and quiz of this level."
@@ -2455,11 +2471,6 @@ msgstr "For finishing every lesson and quiz of this level."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "For finishing every lesson and quiz of this plan."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "A record of completion on Zoonk, not academic credit."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -12625,12 +12636,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Learning tabs"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Search"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12688,6 +12693,12 @@ msgstr "Skip to content"
 msgctxt "JZy6jo"
 msgid "Sidebar"
 msgstr "Sidebar"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Search"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

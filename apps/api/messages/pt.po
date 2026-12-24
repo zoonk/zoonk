@@ -181,17 +181,17 @@ msgstr "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "Outras formas de entrar"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "Sou estudante"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "Tenho um convite"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Continuar com Apple"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Continuar com Microsoft"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
@@ -538,7 +538,7 @@ msgstr "Parcialmente certo"
 #: src/lib/mock-export/export-words.ts
 msgctxt "mockExportOutcomeRight"
 msgid "Right"
-msgstr "Certo"
+msgstr "Certa"
 
 #. [answer-status] How an answer went, in a learner's exported mock exam file.
 #: src/lib/mock-export/export-words.ts
