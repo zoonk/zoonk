@@ -196,11 +196,11 @@ extension View {
 }
 
 private struct FollowsLeftHanded: ViewModifier {
-  @Environment(SettingsStore.self) private var settings: SettingsStore?
+  @Environment(\.playPreferences) private var preferences
 
   func body(content: Content) -> some View {
     content
-      .environment(\.isLeftHanded, settings?.preferences.value?.leftHanded ?? false)
-      .loads(settings.map { [$0.preferences] } ?? [], refreshable: false)
+      .environment(\.isLeftHanded, preferences?.leftHanded() ?? false)
+      .loads(preferences?.resources ?? [], refreshable: false)
   }
 }

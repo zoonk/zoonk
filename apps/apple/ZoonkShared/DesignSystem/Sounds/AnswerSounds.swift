@@ -44,16 +44,16 @@ private struct AnswerSounds<Answer: PickableAnswer>: ViewModifier {
   let live: Bool
   let soundsEnabled: Bool?
 
-  @Environment(SettingsStore.self) private var settings
+  @Environment(\.playPreferences) private var preferences
 
   private var silent: Bool {
-    !(soundsEnabled ?? settings.preferences.value?.soundsEnabled ?? true)
+    !(soundsEnabled ?? preferences?.soundsEnabled() ?? true)
   }
 
   func body(content: Content) -> some View {
     content
       // Read as the run opens, so the end's story knows the setting too.
-      .loads(soundsEnabled == nil ? [settings.preferences] : [], refreshable: false)
+      .loads(soundsEnabled == nil ? preferences?.resources ?? [] : [], refreshable: false)
       .onChange(of: pick) { _, pick in
         if live, pick != nil {
           Sounds.shared.play(.select, silent: silent)

@@ -4,6 +4,7 @@ import SwiftUI
 /// leading page and the help the trailing one, where Ask opens beside it; without help it's one page.
 struct LessonMapStage: View {
   @Environment(\.lessonTutor) private var tutor
+  @Environment(\.lessonBuddy) private var buddy
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -17,7 +18,7 @@ struct LessonMapStage: View {
 
   @ViewBuilder
   private var stage: some View {
-    if tutor.panel != nil, !store.isGuest {
+    if tutor.panel != nil, buddy?.answers != false {
       PaneSplit(isSpread: true) {
         mapPage
           .bottomBar {

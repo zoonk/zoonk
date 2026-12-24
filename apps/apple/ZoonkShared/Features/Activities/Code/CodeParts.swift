@@ -114,7 +114,7 @@ struct CodeRunBar: View {
     ZStack {
       HStack(alignment: .top, spacing: 8) {
         if let limit, limit.hasWayOn {
-          LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+          HelpLimitNotice(limit: limit, kind: .runs, actionSize: .large)
         } else {
           runButton.buttonSizing(.flexible)
         }

@@ -219,7 +219,7 @@ struct ReopenSketch: View {
           Text("Try again", tableName: "Player")
         }.buttonStyle(.outline)
       } else {
-        if opened {
+        if opened, store.services.help.contains(.photos) {
           SketchPhotoButton(
             store: store, stepId: step.id, reopened: runId,
             remove: answer?.value["pathname"] != nil, change: edit
@@ -288,12 +288,10 @@ extension SketchFields {
 private struct SketchPhotoPreview: View {
   let path: String
   @Environment(\.imageLoader) private var images
-  @Environment(SessionStore.self) private var session
   var body: some View {
     if let images {
       LessonPrivatePicture(
-        loader: images, token: session.authenticatedSession?.bearerToken,
-        url: AppConfiguration.current.apiBaseURL.appending(path: "v1/files").appending(path: path),
+        loader: images, token: images.token(), url: images.url(forPath: path),
         placeholder: LessonPicturePlaceholder(alt: nil, isDrawing: false))
     }
   }

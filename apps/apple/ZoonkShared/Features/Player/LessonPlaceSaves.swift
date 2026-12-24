@@ -16,23 +16,18 @@ final class LessonPlaceSaves {
   private let visit = UUID()
   private let key: String
   private let defaults: UserDefaults
-  private let cache: AppCache
-  private let identity: AuthenticatedSession
-  private let api: LessonPlayerAPI
-  private let lessonId: String
+  private let session: LessonSession
+  private let services: any LessonServices
   private(set) var sending: Task<Void, Never>?
   private var later: Task<Void, Never>?
   private var sentAt: ContinuousClock.Instant?
 
   init?(
-    lessonId: String, identity: AuthenticatedSession, cache: AppCache, api: LessonPlayerAPI,
-    defaults: UserDefaults
+    lessonId: String, session: LessonSession, services: any LessonServices, defaults: UserDefaults
   ) {
-    guard let learnerId = cache.session.account?.user.id else { return nil }
-    self.lessonId = lessonId
-    self.identity = identity
-    self.cache = cache
-    self.api = api
+    guard let learnerId = services.learnerID else { return nil }
+    self.session = session
+    self.services = services
     self.defaults = defaults
     key = "lesson.place.\(learnerId).\(lessonId)"
   }
@@ -81,7 +76,7 @@ final class LessonPlaceSaves {
 
   /// `waits`: more places follow in a row, so the server gets only the latest every few seconds.
   func keep(_ place: LessonPlace, runId: String, waits: Bool = false) {
-    guard cache.session.authenticatedSession == identity else { return }
+    guard services.session == session else { return }
     let next = Pending(visit: visit, date: .now, input: .init(place: place, runId: runId))
     pending = pending.filter { $0.visit != visit } + [next]
 
@@ -126,12 +121,7 @@ final class LessonPlaceSaves {
       }) {
         tried.append(next)
         sentAt = .now
-        let result = await cache.mutate(invalidating: [.userProgress], wrote: { $0 }) { current in
-          guard current == identity else { throw CancellationError() }
-          return try await api.updatePlace(
-            id: lessonId, input: next.input, token: current.bearerToken)
-        }
-        switch result {
+        switch await services.keepPlace(next.input, for: session) {
         case .done: pending.removeAll { $0 == next }
         case .failed: continue
         case .obsolete: return

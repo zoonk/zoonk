@@ -68,7 +68,7 @@ struct LessonExampleLine: View {
 /// Help with a teaching screen on the learner's page of a spread, as main's aside offers it beside
 /// one on wide screens: two of the buddy's suggestions for the screen, or anything else.
 struct LessonScreenHelp: View {
-  @Environment(LearnerSummaryStore.self) private var learnerSummary
+  @Environment(\.lessonBuddy) private var buddy
 
   let store: LessonPlayerStore
 
@@ -76,7 +76,7 @@ struct LessonScreenHelp: View {
     VStack(alignment: .leading, spacing: 12) {
       Label {
         Text(
-          "Ask \(learnerSummary.buddyDisplayName) about this screen", tableName: "Player")
+          "Ask \(buddy?.name ?? "") about this screen", tableName: "Player")
       } icon: {
         Image(systemName: "bubble.left.and.text.bubble.right")
       }
@@ -113,7 +113,7 @@ struct LessonAskBuddyOffer: View {
   }
 
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(\.lessonBuddy) private var buddy
   @State private var isDismissed = false
 
   let reason: Reason
@@ -149,7 +149,7 @@ struct LessonAskBuddyOffer: View {
   }
 
   private var buddyName: String? {
-    learnerSummary?.summary.value?.buddyDisplayName
+    buddy?.knownName
   }
 
   static func message(_ reason: Reason, buddyName: String?) -> String {
@@ -190,7 +190,7 @@ extension View {
 
 private struct BuddyOfferAnnouncement: ViewModifier {
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(\.lessonBuddy) private var buddy
 
   let reason: LessonAskBuddyOffer.Reason
   let isShown: Bool
@@ -199,7 +199,7 @@ private struct BuddyOfferAnnouncement: ViewModifier {
     content.announcesStatus(
       isShown && tutor.panel != nil
         ? LessonAskBuddyOffer.message(
-          reason, buddyName: learnerSummary?.summary.value?.buddyDisplayName) : nil)
+          reason, buddyName: buddy?.knownName) : nil)
   }
 }
 
@@ -273,15 +273,13 @@ extension PlayableLesson {
 /// buddy's face beside their own words, as main's.
 struct LessonDidntGetIt: View {
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(\.lessonBuddy) private var buddy
 
   let store: LessonPlayerStore
 
   var body: some View {
     // A guest can't talk with the buddy yet: the tap would ask them to sign up instead.
-    if tutor.panel != nil, !store.isGuest {
-      let buddy = learnerSummary?.summary.value?.buddy ?? BuddyLook()
-
+    if tutor.panel != nil, buddy?.answers != false {
       Button {
         store.ask(suggestionId: "simpler", sendsAtOnce: true)
       } label: {
@@ -293,7 +291,7 @@ struct LessonDidntGetIt: View {
           )
           .underline()
         } icon: {
-          BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
+          LessonBuddyFace()
         }
       }
       .buttonStyle(.borderless)

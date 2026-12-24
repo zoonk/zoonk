@@ -25,6 +25,7 @@ struct LessonStageView: View {
   @Environment(\.windowHeight) private var windowHeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.lessonTutor) private var tutor
+  @Environment(\.lessonBuddy) private var buddy
   @Environment(\.lessonAudio) private var audio
   @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -109,11 +110,8 @@ struct LessonStageView: View {
   private func openExplain(_ shown: ShownVerdict, step: LessonStep) {
     store.explain(visit(step))
 
-    if let lessonId = store.lesson?.id {
-      UsageAnalytics.track(
-        .answerExplained(
-          lessonID: lessonId, stepKind: step.kind.rawValue, verdict: shown.verdict.name))
-    }
+    store.services.track(
+      .answerExplained(stepKind: step.kind.rawValue, verdict: shown.verdict.name))
   }
 
   var body: some View {
@@ -149,7 +147,7 @@ struct LessonStageView: View {
             primaryShare: 0.5, stacked: isStacked, window: window, hasPassage: step.hasPassage)
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
-          spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
+          spread != nil && step.teachesInText && tutor.panel != nil && buddy?.answers != false
         let recap = state.recap
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
@@ -349,7 +347,9 @@ struct LessonStageView: View {
       // as another screen would be, so its canvas starts over too.
       .modifier(
         LessonCodeHints(
-          state: state, step: step, work: work, onShown: { store.usedHint(on: step.id) }
+          isOffered: store.services.help.contains(.hints), state: state, step: step, work: work,
+          track: store.services.track,
+          onShown: { store.usedHint(on: step.id) }
         ) {
           request in
           await store.hint(stepId: step.id, request: request)
@@ -548,14 +548,16 @@ struct LessonActionBar: View {
       } else if state.practiceView == .exercise, let step,
         case .activity(let content) = step.content, content.template == SketchFields.template
       {
-        SketchPhotoButton(
-          store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
-        ) { photo in
-          guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
-            return
-          }
-          store.select(photo.map(LessonAnswer.activity))
-        }.disabled(state.phase != .playing)
+        if store.services.help.contains(.photos) {
+          SketchPhotoButton(
+            store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
+          ) { photo in
+            guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
+              return
+            }
+            store.select(photo.map(LessonAnswer.activity))
+          }.disabled(state.phase != .playing)
+        }
         BusyButton(
           isBusy: deferring,
           action: {

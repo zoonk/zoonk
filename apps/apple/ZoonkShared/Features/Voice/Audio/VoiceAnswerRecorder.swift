@@ -3,7 +3,8 @@ import SwiftUI
 /// Records an answer from the screen's bottom bar: Record is the bar's main action and the line
 /// about it (`RecordNote`) sits right over it, so the step draws only a limit here.
 struct VoiceAnswerRecorder<Grade: Sendable>: View {
-  @Environment(VoiceServices.self) private var voice
+  @Environment(SpeechPlayer.self) private var player: SpeechPlayer?
+  @Environment(\.helpLimitWords) private var limitWords
   @Environment(RecordInBar.self) private var bar: RecordInBar?
   @State private var recorder = VoiceRecorder()
   @State private var checking = false
@@ -14,7 +15,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   // Ask for a retake once per screen; grade later takes as heard.
   @State private var sendsStartup = true
 
-  let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
+  let grade: @MainActor (VoiceRecording) async -> GradeOutcome<Grade>
   /// With the take it graded, whose audio a dispute may send.
   let onGraded: @MainActor (Grade, VoiceRecording) -> Void
   var onCheckingChanged: ((Bool) -> Void)?
@@ -29,7 +30,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   var body: some View {
     VStack(alignment: .leading) {
       if case .limit(let limit) = issue, !recorder.isRecording {
-        LimitNotice(limit: limit)
+        HelpLimitNotice(limit: limit)
       }
     }
     // Record stays when the microphone is off, so it works once the learner turns it on.
@@ -87,13 +88,13 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
       return nil
     }
 
-    return limit.words().said
+    return limitWords?.said(limit, nil)
   }
 
   private func record() async {
     issue = nil
     failedTake = nil
-    voice.player.stopAny()
+    player?.stopAny()
 
     await recorder.start { recording in
       var recording = recording
@@ -113,7 +114,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     checking = true
     defer { checking = false }
 
-    switch await grade(voice, recording) {
+    switch await grade(recording) {
     case .graded(let value):
       onGraded(value, recording)
     case .noSpeech:
@@ -128,24 +129,6 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
       failedTake = recording
     case .obsolete:
       break
-    }
-  }
-}
-
-extension VoiceServices {
-  func gradeSpokenStep(
-    stepId: String,
-    studySessionId: String?,
-    recording: VoiceRecording,
-    mistake: SpokenMistakeTarget? = nil,
-    sayItBlockId: String? = nil
-  ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
-    await grade(
-      invalidating: [.learnerModel, .userProgress, .userSession], onNotFound: mistake?.onStale
-    ) { [api] token in
-      try await api.answerSpokenStep(
-        stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
-        mistake: mistake, sayItBlockId: sayItBlockId)
     }
   }
 }

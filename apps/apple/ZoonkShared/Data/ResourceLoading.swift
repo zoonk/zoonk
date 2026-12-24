@@ -36,7 +36,6 @@ private struct ResourceLoading: ViewModifier {
   @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.shownFailures) private var shownFailures
-  @Environment(SessionStore.self) private var session
 
   let resources: [any CachedResource]
   let refreshable: Bool
@@ -64,7 +63,7 @@ private struct ResourceLoading: ViewModifier {
       }
       .task(
         id: ResourceLoadingID(
-          resources: resources, session: session.authenticatedSession, isCovered: isCovered)
+          resources: resources, isCovered: isCovered)
       ) {
         guard !isCovered else {
           noteReads()
@@ -147,12 +146,13 @@ private struct ResourceLoading: ViewModifier {
 
 private struct ResourceLoadingID: Equatable {
   let resources: [ObjectIdentifier]
-  let session: AuthenticatedSession?
+  let reader: AnyHashable?
   let isCovered: Bool
 
-  init(resources: [any CachedResource], session: AuthenticatedSession?, isCovered: Bool) {
+  @MainActor
+  init(resources: [any CachedResource], isCovered: Bool) {
     self.resources = resources.map { ObjectIdentifier($0) }
-    self.session = session
+    reader = resources.first?.reader
     self.isCovered = isCovered
   }
 }

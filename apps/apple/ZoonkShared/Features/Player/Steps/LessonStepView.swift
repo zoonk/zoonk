@@ -57,8 +57,7 @@ struct LessonStepView: View {
         step: step, context: context, part: part,
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
-        waitForRun: { await store.ensureRunForAnswer() },
-        studySessionId: { store.studySessionId })
+        waitForRun: { await store.ensureRunForAnswer() })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)
       }
@@ -113,9 +112,6 @@ struct LessonQuestionStepView: View {
   @Binding var cantTalk: Bool
   @Binding var cantListen: Bool
   var waitForRun: @MainActor () async -> Bool = { true }
-  var studySessionId: @MainActor () -> String? = { nil }
-  var mistake: SpokenMistakeTarget? = nil
-  var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   var body: some View {
@@ -135,8 +131,7 @@ struct LessonQuestionStepView: View {
       SpokenAnswerStepView(
         step: step, content: content, listening: listening, context: context,
         cantTalk: $cantTalk, cantListen: $cantListen,
-        waitForRun: waitForRun, studySessionId: studySessionId, part: part, mistake: mistake,
-        onPracticeGraded: onPracticeGraded, onCheckingChanged: onCheckingChanged)
+        waitForRun: waitForRun, part: part, onCheckingChanged: onCheckingChanged)
     case .activity(let content):
       ActivityStepView(step: step, content: content, context: context, part: part)
     case .language(let exercise, let hints):
@@ -535,10 +530,7 @@ private struct SpokenAnswerStepView: View {
   @Binding var cantTalk: Bool
   @Binding var cantListen: Bool
   let waitForRun: @MainActor () async -> Bool
-  let studySessionId: @MainActor () -> String?
   let part: LessonStepPart
-  var mistake: SpokenMistakeTarget? = nil
-  var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   private var mode: SpokenAnswerMode {
@@ -593,9 +585,7 @@ private struct SpokenAnswerStepView: View {
             lessonId: context.lessonId, stepId: step.id, content: content,
             isLocked: context.isLocked,
             waitForRun: waitForRun,
-            studySessionId: studySessionId,
-            onGraded: context.resolveSpoken, mistake: mistake,
-            onPracticeGraded: onPracticeGraded,
+            onGraded: context.resolveSpoken,
             onCheckingChanged: onCheckingChanged))
       }
     case .typed:

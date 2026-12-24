@@ -1,46 +1,15 @@
 import Foundation
 import HTTPTypes
-import Observation
 import Synchronization
 
-/// The base maps' drawings, one cached request per map. A response that names a map (a lesson, a
-/// block, a mock, a challenge, a question) waits for its drawing before it's shown
-/// (`BaseMapMiddleware`), so a map figure is laid out once, with its shapes or, when the drawing
-/// can't load, as its legend alone. The next response naming it asks again.
-@MainActor
-@Observable
-final class BaseMapStore {
+extension BaseMapStore {
   /// Drawings change only with a release of the maps, and the route's ETag says when.
   private static let maxAge = Duration.seconds(24 * 60 * 60)
 
-  private let cache: AppCache
-  private let api: BaseMapAPI
-  @ObservationIgnored private var maps: [String: Resource<BaseMapGeometry>] = [:]
-
-  init(cache: AppCache, api: BaseMapAPI) {
-    self.cache = cache
-    self.api = api
-  }
-
-  func map(_ id: String) -> Resource<BaseMapGeometry> {
-    if let resource = maps[id] {
-      return resource
-    }
-
-    let resource: Resource<BaseMapGeometry> = cache.resource(
-      audience: .everyone, maxAge: Self.maxAge
-    ) { [api] _ in
-      try await api.getBaseMap(id: id)
-    }
-    maps[id] = resource
-    return resource
-  }
-
-  func load(_ ids: Set<String>) async {
-    await withTaskGroup(of: Void.self) { group in
-      for id in ids {
-        let resource = map(id)
-        group.addTask { await resource.load() }
+  convenience init(cache: AppCache, api: BaseMapAPI) {
+    self.init { id in
+      cache.resource(audience: .everyone, maxAge: BaseMapStore.maxAge) { _ in
+        try await api.getBaseMap(id: id)
       }
     }
   }

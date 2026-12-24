@@ -415,7 +415,7 @@ extension LessonPlayerStore {
     shown.explains(
       language: lesson?.language, answersOnCanvas: shown.answersOnCanvas(renderers),
       boardMisses: LessonExplainView.boardSays(shown, renderers: renderers, work: work),
-      hasRecap: state?.recap != nil, canExplainAnswer: true)
+      hasRecap: state?.recap != nil, canExplainAnswer: services.help.contains(.explanations))
   }
 }
 
@@ -494,7 +494,7 @@ struct LessonExplainView: View {
         LessonWordHints(hints: hints)
       }
 
-      if shown.canAskWhy, let store {
+      if shown.canAskWhy, let store, store.services.help.contains(.explanations) {
         LessonExplainAnswerView(step: shown.step, store: store)
       }
 
@@ -666,6 +666,8 @@ private struct LessonKeyPointsView: View {
 /// Written only on the learner's tap. After a failure or a refusal the button stays, so the learner
 /// can ask again, as on main.
 private struct LessonExplainAnswerView: View {
+  @Environment(\.helpLimitWords) private var limitWords
+
   let step: LessonStep
   let store: LessonPlayerStore
 
@@ -699,7 +701,7 @@ private struct LessonExplainAnswerView: View {
             .foregroundStyle(.mutedForeground)
         case .refused(let refusal):
           if let limit = refusal.limit {
-            LimitNotice(limit: limit, kind: .explanations)
+            HelpLimitNotice(limit: limit, kind: .explanations)
           }
         default:
           EmptyView()
@@ -712,7 +714,7 @@ private struct LessonExplainAnswerView: View {
   private var statusLine: String? {
     switch store.explanations[step.id] {
     case .failed: Self.failedLine
-    case .refused(let refusal): refusal.limit?.words(.explanations).said
+    case .refused(let refusal): refusal.limit.flatMap { limitWords?.said($0, .explanations) }
     default: nil
     }
   }

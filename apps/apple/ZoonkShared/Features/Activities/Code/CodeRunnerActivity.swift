@@ -217,6 +217,7 @@ private struct CodeRunnerCanvas: View {
 
   @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
+  @Environment(\.helpLimitWords) private var limitWords
   @Environment(\.codeRuns) private var codeRuns
   @State private var runner: CodeProgramRunner?
   @ActivityState("edits") private var edits: [Int: EditorSource] = [:]
@@ -398,7 +399,7 @@ private struct CodeRunnerCanvas: View {
         verbatim: SpokenCode.runnerSummary(
           language: language.name, lineCount: lines.count, expectedOutput: expectedOutput))
     )
-    .announcesStatus(refusal?.words(.runs).said)
+    .announcesStatus(refusal.flatMap { limitWords?.said($0, .runs) })
     .task(id: refusal) {
       isRefusalLifted = false
 
@@ -449,13 +450,13 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       runBar(limit: limit)
       if let limit, !limit.hasWayOn {
-        LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+        HelpLimitNotice(limit: limit, kind: .runs, actionSize: .large)
       }
     }
     // The notice leaves as a short break ends, so the bar, which stays, says that Run is back.
     .announcesStatus(
       refusal?.isShortBreak == true && isRefusalLifted
-        ? String(localized: HelpLimit.tryAgainNow) : nil)
+        ? limitWords.map { String(localized: $0.isBack) } : nil)
   }
 
   private func runBar(limit: HelpLimit?) -> some View {
@@ -708,7 +709,7 @@ private struct CodeRunnerCanvas: View {
     let comparable = result.stop == .done && !isOwnInput
     if comparable && ProgramOutput.same(result.output, fields.expectedOutput) {
       context.complete(.output(result.output, runID: result.runID, source: program))
-      if let hints { UsageAnalytics.track(.activitySelfChecked(lessonID: hints.lessonID)) }
+      hints?.selfChecked()
       return
     }
     if !isOwnInput || result.stop != .done { work?.progress(0, failed: true) }

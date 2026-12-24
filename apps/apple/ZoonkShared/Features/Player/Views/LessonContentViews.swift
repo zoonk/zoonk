@@ -241,7 +241,6 @@ struct LessonPictureView: View {
   /// What the opening guess's page holds besides its picture: the chip, a three-line question,
   /// three options and the action bar.
   @ScaledMetric(relativeTo: .title2) private var openingReserve: CGFloat = 520
-  @Environment(SessionStore.self) private var session
 
   let image: LessonStepImage?
   let alt: String?
@@ -299,7 +298,7 @@ struct LessonPictureView: View {
     return Group {
       if let images, images.requiresSession(url) {
         LessonPrivatePicture(
-          loader: images, token: session.authenticatedSession?.bearerToken, url: url,
+          loader: images, token: images.token(), url: url,
           placeholder: loading)
       } else {
         AsyncImage(url: url) { phase in

@@ -12,9 +12,9 @@ final class CodeHints {
   private(set) var request: CodeHintRequest?
   private(set) var problem: Problem?
   private var focus: Components.Schemas.ActivityHintFocus?
-  let lessonID: String
   let template: String
   private let onShown: () -> Void
+  private let track: (LessonEvent) -> Void
   let lastAuthored: String?
   private let work: ActivityWork?
   var isPractice: Bool { work != nil }
@@ -47,11 +47,11 @@ final class CodeHints {
   }
 
   init(
-    lessonID: String, template: String, work: ActivityWork? = nil, lastAuthored: String? = nil,
-    onShown: @escaping () -> Void
+    template: String, work: ActivityWork? = nil, lastAuthored: String? = nil,
+    track: @escaping (LessonEvent) -> Void = { _ in }, onShown: @escaping () -> Void
   ) {
     self.onShown = onShown
-    self.lessonID = lessonID
+    self.track = track
     self.template = template
     self.work = work
     self.lastAuthored = lastAuthored
@@ -87,14 +87,22 @@ final class CodeHints {
 
   func ask(work: () -> JSONValue, complete: (ActivityAnswer) -> Void) {
     if progress.solution {
-      UsageAnalytics.track(.activitySolutionShown(lessonID: lessonID, template: template))
+      track(.solutionShown(template: template))
       complete(ActivityAnswer(value: .object(["kind": .string("revealed")])))
       return
     }
     guard progress.ask() else { return }
     request = CodeHintRequest(previousHint: progress.previous, work: work())
-    UsageAnalytics.track(
-      .activityHintAsked(lessonID: lessonID, template: template, number: progress.written + 1))
+    track(.hintAsked(template: template, number: progress.written + 1))
+  }
+
+  /// The program printed what it should before the learner checked it.
+  func selfChecked() {
+    track(.selfChecked)
+  }
+
+  func matched() {
+    track(.matchedAfterHint(template: template))
   }
 
   func resolve(_ result: CodeHintOutcome?) {
@@ -106,8 +114,7 @@ final class CodeHints {
         problem = nil
         focus = hint.focus?.value1
         onShown()
-        UsageAnalytics.track(
-          .activityHintShown(lessonID: lessonID, template: template, number: progress.written))
+        track(.hintShown(template: template, number: progress.written))
       }
     case .alreadyAsked, nil:
       progress.cancel()
@@ -131,20 +138,21 @@ struct LessonCodeHints: ViewModifier {
   let load: (CodeHintRequest) async -> CodeHintOutcome?
 
   init(
-    state: LessonPlayerState, step: LessonStep, work: ActivityWork, onShown: @escaping () -> Void,
+    isOffered: Bool, state: LessonPlayerState, step: LessonStep, work: ActivityWork,
+    track: @escaping (LessonEvent) -> Void, onShown: @escaping () -> Void,
     load: @escaping (CodeHintRequest) async -> CodeHintOutcome?
   ) {
     personal = step.practice == nil || state.personalHints
     self.load = load
     result = state.currentResult
-    if state.quickCheck == nil, case .activity(let activity) = step.content,
+    if isOffered, state.quickCheck == nil, case .activity(let activity) = step.content,
       activity.renderer?.personalHints == true
     {
       _hints = State(
         initialValue: CodeHints(
-          lessonID: state.lessonId, template: activity.template,
+          template: activity.template,
           work: step.practice == nil ? nil : work, lastAuthored: step.practice?.hints.last?.text,
-          onShown: onShown))
+          track: track, onShown: onShown))
     }
   }
 
@@ -159,8 +167,7 @@ struct LessonCodeHints: ViewModifier {
       }
       .onChange(of: result?.isCorrect) { _, correct in
         guard let hints, correct == true, hints.progress.usedHelp else { return }
-        UsageAnalytics.track(
-          .activityMatchedAfterHint(lessonID: hints.lessonID, template: hints.template))
+        hints.matched()
       }
   }
 }
@@ -245,15 +252,13 @@ private struct CodeHintButton: View {
 }
 
 struct ActivityHintRow<Content: View>: View {
-  @Environment(LearnerSummaryStore.self) private var summary: LearnerSummaryStore?
   @ViewBuilder let content: Content
 
   var body: some View {
     Label {
       content.typeStyle(.body)
     } icon: {
-      let buddy = summary?.summary.value?.buddy ?? BuddyLook()
-      BuddyFace(kind: buddy.kind, glasses: buddy.glasses).frame(width: 24, height: 24)
+      LessonBuddyFace().frame(width: 24, height: 24)
         .accessibilityHidden(true)
     }
   }
@@ -261,6 +266,7 @@ struct ActivityHintRow<Content: View>: View {
 
 struct CodeHintNote: View {
   @Environment(CodeHints.self) private var hints: CodeHints?
+  @Environment(\.helpLimitWords) private var limitWords
   var checked = false
   var authored: String?
 
@@ -275,7 +281,7 @@ struct CodeHintNote: View {
       Group {
         switch problem {
         case .limit(let limit):
-          LimitNotice(limit: limit)
+          HelpLimitNotice(limit: limit)
             .task(id: limit) { await hints?.clearWhenAvailable(limit) }
         case .failed:
           Text(Self.failed).typeStyle(.note).foregroundStyle(.mutedForeground)
@@ -291,7 +297,7 @@ struct CodeHintNote: View {
 
   private func announcement(_ problem: CodeHints.Problem?, _ text: String?) -> String? {
     switch problem {
-    case .limit(let limit): limit.words().said
+    case .limit(let limit): limitWords?.said(limit, nil)
     case .failed: String(localized: Self.failed)
     case nil: text.map { LessonRichText.spoken($0) }
     }

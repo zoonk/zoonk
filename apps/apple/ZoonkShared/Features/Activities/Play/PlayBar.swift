@@ -191,7 +191,7 @@ struct PlayWords {
 
 /// What a set adds to its screen's "…".
 struct PlayMenuItems: View {
-  @Environment(SettingsStore.self) private var settings: SettingsStore?
+  @Environment(\.playPreferences) private var preferences
   let set: PlaySet
 
   var body: some View {
@@ -208,9 +208,9 @@ struct PlayMenuItems: View {
     if set.hasStrings {
       Toggle(
         isOn: Binding {
-          settings?.preferences.value?.leftHanded ?? false
+          preferences?.leftHanded() ?? false
         } set: { next in
-          Task { await settings?.updatePreferences(.leftHanded(next)) }
+          Task { await preferences?.saveLeftHanded(next) }
         }
       ) {
         Label {

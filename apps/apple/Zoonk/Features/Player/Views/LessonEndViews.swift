@@ -956,42 +956,6 @@ private struct LessonGuestEndingView: View {
   }
 }
 
-extension LessonRunRefusal {
-  /// The refusal as the limit every limit notice reads; a lesson that failed or is gone has none.
-  var limit: HelpLimit? {
-    switch self {
-    case .slowDown(let until):
-      .slowDown(until: until)
-    case .limitReached(let tier, .last30Days(let availableAt, _)):
-      .usedUp(tier: tier.learnerTier, availableAt: availableAt)
-    case .limitReached(let tier, let period):
-      .limitReached(period: period.helpPeriod, tier: tier.learnerTier)
-    case .failed, .notFound:
-      nil
-    }
-  }
-}
-
-extension LessonRunRefusal.Tier {
-  fileprivate var learnerTier: LearnerTier {
-    switch self {
-    case .guest: .guest
-    case .free: .free
-    case .plus: .plus
-    }
-  }
-}
-
-extension LessonRunRefusal.Period {
-  /// `last30Days` is read as `usedUp` before it gets here.
-  fileprivate var helpPeriod: HelpLimit.Period {
-    switch self {
-    case .day, .last30Days: .day
-    case .total: .total
-    }
-  }
-}
-
 /// Main's `useWaitWords`: how a lesson's wait names it.
 enum LessonWaitWords {
   static let notReady = LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
@@ -1009,7 +973,7 @@ enum LessonWaitWords {
 /// about to pick.
 struct FirstLessonWaitView: View {
   let outline: LessonOutline
-  let writing: LessonPlayerStore.LessonWriting
+  let writing: LessonWriting
   let progress: GenerationWait
   let goalID: String?
   let holding: WaitHolding?
@@ -1059,7 +1023,7 @@ struct FirstLessonWaitView: View {
 /// to do meanwhile. Only the learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
   let outline: LessonOutline
-  let writing: LessonPlayerStore.LessonWriting
+  let writing: LessonWriting
   let progress: GenerationWait
   var alternative: Components.Schemas.ReadyAlternative?
   /// The learner's active goal, whose clock the wait joins.
@@ -1323,6 +1287,13 @@ struct LessonGuestGateView: View {
   }
 }
 
+/// A public lesson's screens need a session. Without it, a visitor is asked to log in.
+struct LessonGuestStart: Sendable {
+  let start: (@MainActor @Sendable () async -> Bool)?
+
+  static let unavailable = LessonGuestStart(start: nil)
+}
+
 struct LessonPlayerRoutes: Sendable {
   let signIn: @MainActor @Sendable () -> Void
   /// "Build my plan" after a guest's lesson: the lesson's course as their goal, from its chapter
@@ -1334,5 +1305,6 @@ struct LessonPlayerRoutes: Sendable {
 }
 
 extension EnvironmentValues {
+  @Entry var lessonGuestStart: LessonGuestStart = .unavailable
   @Entry var lessonPlayerRoutes: LessonPlayerRoutes = .none
 }

@@ -1,53 +1,48 @@
 import SwiftUI
 
-extension LessonAudio {
-  static func voice(_ voice: VoiceServices) -> LessonAudio {
-    LessonAudio(
-      play: { url, rate, autoplay, owner in
-        await voice.player.play(.recording(url), rate: rate, owner: owner, autoplay: autoplay)
-        if case .failed = voice.player.state(for: owner) { return .failed }
-        return .ended
-      },
-      speak: { text, language, recording, rate, autoplay, owner in
-        await voice.player.play(
-          .word(text, recording: recording, language: language), rate: rate, owner: owner,
-          fallback: recording == nil ? nil : (text, language), autoplay: autoplay)
-      },
-      playTake: { data, milliseconds, owner in
-        try await voice.player.playTake(data, milliseconds: milliseconds, owner: owner)
-      },
-      stop: { owner in voice.player.stop(owner: owner) })
-  }
-}
-
 extension SpokenAnswerRecording {
   static let voice = SpokenAnswerRecording { context in
     AnyView(SpokenStepRecorder(context: context))
   }
 }
 
+/// The missed screen a spoken answer fixes, for the practice around its question.
+struct SpokenMistake {
+  let target: SpokenMistakeTarget
+  let onGraded: @MainActor (Components.Schemas.MistakePracticeFeedback) -> Void
+}
+
+extension EnvironmentValues {
+  @Entry var spokenMistake: SpokenMistake?
+  /// The lesson being played, whose study session its spoken answers count for once its run started.
+  @Entry var lessonVisit: LearnerLessonVisit?
+}
+
 private struct SpokenStepRecorder: View {
   @Environment(VoiceServices.self) private var voice
+  @Environment(\.spokenMistake) private var mistake
+  @Environment(\.lessonVisit) private var lessonVisit
   let context: SpokenAnswerContext
   @State private var held: (audio: Data, target: SpokenMistakeTarget)?
 
   var body: some View {
     if !context.isLocked {
       VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
-        grade: { voice, recording in
+        grade: { recording in
           guard await context.waitForRun() else { return .failed }
-          if var target = context.mistake, held?.audio != recording.audio {
+          if var target = mistake?.target, held?.audio != recording.audio {
             target.attemptId = UUID().uuidString.lowercased()
             target.practiceDurationMs = Int(
               Date.now.timeIntervalSince(target.questionStartedAt) * 1000)
             held = (recording.audio, target)
           }
           return await voice.gradeSpokenStep(
-            stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
+            stepId: context.stepId, studySessionId: lessonVisit?.studySessionID,
+            recording: recording,
             mistake: held?.target)
         },
         onGraded: { grade, recording in
-          if let practice = grade.practice { context.onPracticeGraded?(practice.value1) }
+          if let practice = grade.practice { mistake?.onGraded(practice.value1) }
           context.onGraded(
             SpokenAnswerVerdict(
               grade, dispute: voice.spokenTakeDispute(id: grade.disputeId, audio: recording.audio)))
@@ -83,4 +78,13 @@ extension SpokenHeard {
           })
       })
   }
+}
+
+struct SpokenMistakeTarget: Sendable {
+  let mistakeId: String
+  var attemptId: String
+  let run: MistakeRun
+  let onStale: @MainActor @Sendable () -> Void
+  let questionStartedAt: Date
+  var practiceDurationMs: Int? = nil
 }

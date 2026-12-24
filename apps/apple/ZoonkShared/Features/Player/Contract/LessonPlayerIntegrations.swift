@@ -127,15 +127,6 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
   var dispute: SpokenTakeDispute? = nil
 }
 
-struct SpokenMistakeTarget: Sendable {
-  let mistakeId: String
-  var attemptId: String
-  let run: MistakeRun
-  let onStale: @MainActor @Sendable () -> Void
-  let questionStartedAt: Date
-  var practiceDurationMs: Int? = nil
-}
-
 struct SpokenAnswerContext {
   let lessonId: String
   let stepId: String
@@ -143,11 +134,7 @@ struct SpokenAnswerContext {
   let isLocked: Bool
   /// Spoken grading waits for the lesson's run to start and for earlier disputes to settle.
   let waitForRun: @MainActor () async -> Bool
-  /// The run's session, once it started.
-  let studySessionId: @MainActor () -> String?
   let onGraded: @MainActor (SpokenAnswerVerdict) -> Void
-  var mistake: SpokenMistakeTarget? = nil
-  var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 }
 
@@ -193,16 +180,8 @@ struct LessonTutor: Sendable {
   static let unavailable = LessonTutor(panel: nil)
 }
 
-/// A public lesson's screens need a session. Without it, a visitor is asked to log in.
-struct LessonGuestStart: Sendable {
-  let start: (@MainActor @Sendable () async -> Bool)?
-
-  static let unavailable = LessonGuestStart(start: nil)
-}
-
 extension EnvironmentValues {
   @Entry var lessonAudio: LessonAudio = .system
   @Entry var spokenAnswerRecording: SpokenAnswerRecording = .typed
   @Entry var lessonTutor: LessonTutor = .unavailable
-  @Entry var lessonGuestStart: LessonGuestStart = .unavailable
 }

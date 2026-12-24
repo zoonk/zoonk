@@ -10,6 +10,9 @@ final class ImageLoader {
 
   private static let memoryLimit = 64 * 1024 * 1024
 
+  /// The session a private picture is read with, once the app has one.
+  var token: () -> String? = { nil }
+
   private let fetch: Fetch
   private let filesURL: URL
   private let cache = NSCache<NSString, UIImage>()
@@ -21,30 +24,17 @@ final class ImageLoader {
     cache.totalCostLimit = Self.memoryLimit
   }
 
-  static func live(configuration: AppConfiguration = .current) -> ImageLoader {
-    let sessionConfiguration = URLSessionConfiguration.ephemeral
-    sessionConfiguration.httpCookieAcceptPolicy = .never
-    sessionConfiguration.httpShouldSetCookies = false
-    sessionConfiguration.timeoutIntervalForRequest = 30
-    let privateSession = URLSession(configuration: sessionConfiguration)
-
-    // A request that carries the session never reaches the shared disk cache.
-    return ImageLoader(apiBaseURL: configuration.apiBaseURL) { request in
-      let session =
-        request.value(forHTTPHeaderField: "Authorization") == nil
-        ? URLSession.shared : privateSession
-      return try await ClientVersion.live.send(request, to: configuration.apiBaseURL) {
-        try await session.data(for: $0)
-      }
-    }
-  }
-
   /// The session is only ever sent to the API's own origin, never to a public image host.
   nonisolated func requiresSession(_ url: URL) -> Bool {
     url.scheme == filesURL.scheme
       && url.host() == filesURL.host()
       && url.port == filesURL.port
       && url.path().hasPrefix(filesURL.path() + "/")
+  }
+
+  /// Where a file the learner uploaded is read.
+  func url(forPath path: String) -> URL {
+    filesURL.appending(path: path)
   }
 
   /// Nil until the picture is loaded, or for a private picture without that session.

@@ -151,31 +151,6 @@ extension Collection where Element == SpokenTakeDispute {
   }
 }
 
-extension VoiceServices {
-  /// The dispute changes what the grade would have written; the recording changes nothing a
-  /// screen shows.
-  var spokenTakeRequests: SpokenTakeDispute.Requests {
-    SpokenTakeDispute.Requests(
-      dispute: { [api, cache] takeId in
-        await cache.mutate(
-          invalidating: [.learnerModel, .userProgress, .userSession], wrote: \.isDisputed
-        ) { identity in
-          try await api.disputeSpokenTake(takeId: takeId, token: identity.bearerToken)
-        }
-      },
-      send: { [api, cache] takeId, audio in
-        await cache.mutate { identity in
-          try await api.shareSpokenTakeRecording(
-            takeId: takeId, audio: audio, token: identity.bearerToken)
-        }
-      })
-  }
-
-  func spokenTakeDispute(id: String?, audio: Data) -> SpokenTakeDispute? {
-    id.map { SpokenTakeDispute(takeId: $0, audio: audio, requests: spokenTakeRequests) }
-  }
-}
-
 /// One take's dispute is itself, wherever it's passed.
 extension SpokenTakeDispute: Hashable {
   nonisolated static func == (lhs: SpokenTakeDispute, rhs: SpokenTakeDispute) -> Bool {

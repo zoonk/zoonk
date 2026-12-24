@@ -745,13 +745,14 @@ struct ArrangeWordsView: View {
             LessonPromptControls(url: url)
             if prompt.failed == url {
               if sentence.readsItself {
-                ListeningFailedNote(limit: nil)
+                AudioFailedNote()
+                  .frame(maxWidth: .infinity, alignment: .leading)
               } else {
                 let intro = String(
                   localized: "Here’s what it says:", table: "Player",
                   comment: "Introduces the sentence when the listening clip fails")
                 VStack(alignment: .leading, spacing: 4) {
-                  Text([ListeningFailedNote.audioDidntPlay, intro].joinedSentences())
+                  Text([AudioFailedNote.message, intro].joinedSentences())
                     .typeStyle(.note)
                     .foregroundStyle(.mutedForeground)
                   Text(sentence.sentence)

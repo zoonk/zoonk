@@ -12,6 +12,18 @@ enum SpokenSound: Hashable, Sendable {
   }
 }
 
+/// Where an app's spoken clips come from.
+struct SpeechClips: Sendable {
+  typealias Clip = (url: URL, checking: Bool)
+
+  /// The session's token, which a personal clip needs; nil while nobody is signed in.
+  let token: @MainActor @Sendable () -> String?
+  /// Only ever on a learner's tap. A clip still `checking` may be replaced by a new voicing.
+  let clip:
+    @Sendable (_ text: String, _ language: String, _ personal: Bool, _ token: String) async throws
+      -> Clip
+}
+
 @MainActor
 @Observable
 final class SpeechPlayer {
@@ -40,21 +52,18 @@ final class SpeechPlayer {
     return (player.currentTime, player.duration)
   }
 
-  @ObservationIgnored private let api: VoiceAPI
-  @ObservationIgnored private let session: SessionStore
+  @ObservationIgnored private let source: SpeechClips
   @ObservationIgnored private let files: VoiceFileCache
-  @ObservationIgnored private var clips: [ClipKey: Task<(url: URL, checking: Bool), any Error>] =
-    [:]
-  @ObservationIgnored private var clipsSession: AuthenticatedSession?
+  @ObservationIgnored private var clips: [ClipKey: Task<SpeechClips.Clip, any Error>] = [:]
+  @ObservationIgnored private var clipsSession: String?
   @ObservationIgnored private var takeEngine: AVAudioEngine?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var delegate: PlayerDelegate?
   @ObservationIgnored private var run = 0
   private var current: (owner: AnyHashable, state: State)?
 
-  init(api: VoiceAPI, session: SessionStore, files: VoiceFileCache) {
-    self.api = api
-    self.session = session
+  init(clips: SpeechClips, files: VoiceFileCache) {
+    source = clips
     self.files = files
   }
 
@@ -192,7 +201,7 @@ final class SpeechPlayer {
     case .text(let text, let language, let personal):
       let clip = try await clipURL(ClipKey(text: text, language: language, personal: personal))
       // A personal clip is the learner's private file: only the API's own origin gets the session.
-      let token = personal ? session.authenticatedSession?.bearerToken : nil
+      let token = personal ? source.token() : nil
       return try await files.file(for: clip, token: token)
     }
   }
@@ -200,7 +209,7 @@ final class SpeechPlayer {
   /// A failure isn't kept, so trying again asks again, and neither is a clip still being checked, so
   /// a replay gets the one that replaced it. Another session never reuses this one's clips.
   private func clipURL(_ key: ClipKey) async throws -> URL {
-    guard let owner = session.authenticatedSession else {
+    guard let owner = source.token() else {
       throw APIError.unauthorized
     }
 
@@ -217,10 +226,9 @@ final class SpeechPlayer {
       return try await task.value.url
     }
 
-    let api = api
+    let source = source
     let task = Task {
-      try await api.speechClip(
-        text: key.text, language: key.language, personal: key.personal, token: owner.bearerToken)
+      try await source.clip(key.text, key.language, key.personal, owner)
     }
 
     clips[key] = task
@@ -355,9 +363,17 @@ struct VoiceFileCache: Sendable {
   private let apiURL: URL
   private let directory: URL
   private let session: URLSession
+  private let prepare: @Sendable (URLRequest) -> URLRequest
+  private let heard: @Sendable (URLResponse, URLRequest) -> Void
 
-  init(apiURL: URL) {
+  /// `prepare` adds what an app sends with every request to its own API, and `heard` reads the answer.
+  init(
+    apiURL: URL, prepare: @escaping @Sendable (URLRequest) -> URLRequest = { $0 },
+    heard: @escaping @Sendable (URLResponse, URLRequest) -> Void = { _, _ in }
+  ) {
     self.apiURL = apiURL
+    self.prepare = prepare
+    self.heard = heard
     directory = URL.cachesDirectory.appending(path: "VoiceClips", directoryHint: .isDirectory)
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieAcceptPolicy = .never
@@ -388,9 +404,9 @@ struct VoiceFileCache: Sendable {
       request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
 
-    let (downloaded, response) = try await ClientVersion.live.send(request, to: apiURL) {
-      try await session.download(for: $0)
-    }
+    request = prepare(request)
+    let (downloaded, response) = try await session.download(for: request)
+    heard(response, request)
 
     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
       try? FileManager.default.removeItem(at: downloaded)

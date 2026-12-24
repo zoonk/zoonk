@@ -33,19 +33,21 @@ extension Text {
 /// version for this device. The store is asked as the screen appears and as the app returns to it.
 /// The button's room is there from the start, so the answer moves nothing.
 struct UpdateOffer: View {
-  @Environment(\.appUpdate) private var update
+  @Environment(\.storeUpdate) private var update
   @Environment(\.scenePhase) private var scenePhase
+
+  private var isOffered: Bool { update?.isOffered == true }
 
   var body: some View {
     UpdateAppButton { title, isBusy, open in
       BusyButton(isBusy: isBusy, action: open) { Text(title) }
     }
-    .opacity(update.isOffered ? 1 : 0)
-    .disabled(!update.isOffered)
-    .accessibilityHidden(!update.isOffered)
-    .task { await update.askStore() }
+    .opacity(isOffered ? 1 : 0)
+    .disabled(!isOffered)
+    .accessibilityHidden(!isOffered)
+    .task { await update?.askStore() }
     .onChange(of: scenePhase) {
-      if scenePhase == .active { Task { await update.askStore() } }
+      if scenePhase == .active { Task { await update?.askStore() } }
     }
   }
 }
