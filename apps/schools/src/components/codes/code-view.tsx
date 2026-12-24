@@ -23,7 +23,6 @@ function CodeHero({ page }: { page: PublicCodePage }) {
 
   return (
     <SplitHero
-      lead={item.text === item.title ? null : item.text}
       scene={
         <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
           <OfficialText item={item} />
@@ -46,9 +45,10 @@ function CodeHero({ page }: { page: PublicCodePage }) {
           item.title
         )
       }
+      size="section"
       tone="sky"
     >
-      <div className="flex flex-wrap gap-3">
+      <div className="st-start flex flex-wrap gap-3">
         <Link className="st-button" href={NEW_SCHOOL_PATH}>
           {t({
             description: "Starts a school, from the public page of a curriculum code.",
