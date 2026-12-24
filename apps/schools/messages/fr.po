@@ -195,7 +195,7 @@ msgstr "Paramètres de la classe"
 #: src/components/work/give-work.tsx
 msgctxt "2KSXxU"
 msgid "Give work"
-msgstr "Donner du travail"
+msgstr "Donner"
 
 #. [noun] A text a child reads out loud.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -395,7 +395,7 @@ msgstr "Connexion des élèves"
 #: src/components/search/search-dialog.tsx
 msgctxt "StcK67"
 msgid "Library"
-msgstr "Bibliothèque"
+msgstr "Ressources"
 
 #. [button] Starts giving a class something to write.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -641,7 +641,7 @@ msgstr "Suivant"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Élèves à suivre cette semaine"
+msgstr "À suivre cette semaine"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -1959,7 +1959,7 @@ msgstr "Grand écran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Interroger la classe"
+msgstr "Interroger"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -10689,7 +10689,7 @@ msgstr "Une leçon, une activité sans écran, une fiche d’exercices et des qu
 #: src/components/site/home-ideas.tsx
 msgctxt "j8gyx1"
 msgid "A curriculum code typed in the library, and what it finds."
-msgstr "Un code du programme tapé dans la bibliothèque, et ce qu’on y trouve."
+msgstr "Un code du programme tapé dans les ressources, et ce qu’on y trouve."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx

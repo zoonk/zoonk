@@ -249,7 +249,7 @@ msgstr "Henüz öğrenci yok"
 #: src/components/roles/use-area-names.ts
 msgctxt "F4uo6q"
 msgid "Logging in"
-msgstr "Oturum açma"
+msgstr "Öğrenci girişi"
 
 #. A page about one class.
 #. The class a student is in.
@@ -641,7 +641,7 @@ msgstr "Sonraki"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Bu hafta takip edilecek öğrenciler"
+msgstr "Bu hafta takip"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -1959,7 +1959,7 @@ msgstr "Büyük ekran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Herkese soru sor"
+msgstr "Sınıfa sor"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -3549,7 +3549,7 @@ msgstr "Notlar, devamsızlıklar, ödevler ve ailenin okuyabildiği gözlemler."
 #: src/components/data/hold-sheet.tsx
 msgctxt "gIKTju"
 msgid "Don’t delete yet"
-msgstr "Şimdilik silme"
+msgstr "Silinmesini beklet"
 
 #: src/components/data/family-asks.tsx
 msgctxt "sinoJl"
@@ -6732,7 +6732,7 @@ msgstr "Önceki okulundan"
 #: src/components/marks/result-sheet.tsx
 msgctxt "sjBl5S"
 msgid "Don’t count it"
-msgstr "Sayma"
+msgstr "Sayılmasın"
 
 #: src/components/marks/skill-sheet.tsx
 msgctxt "RGUC_e"
@@ -12207,7 +12207,7 @@ msgstr "Son gün: {day}"
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
-msgstr "{count, plural, one {# değerlendirilecek} other {# değerlendirilecek}}"
+msgstr "{count, plural, one {# bekliyor} other {# bekliyor}}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "syznXi"
