@@ -55,6 +55,7 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.shareLink
 import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.PublicMindMap

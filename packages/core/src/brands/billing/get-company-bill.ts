@@ -3,6 +3,8 @@ import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { cacheTag } from "next/cache";
+import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
@@ -106,11 +108,15 @@ async function toMonth(
 export async function getCompanyBill({ organizationId }: { organizationId?: string } = {}): Promise<
   BrandRefusal | { month: CompanyMonth | null; plan: CompanyPlanStatus; status: "ready" }
 > {
+  "use cache: private";
+
   const actor = await getBrandActor({ organizationId, role: "owner", toolScope: BRAND_READ_SCOPE });
 
   if (actor.status !== "ready") {
     return actor;
   }
+
+  cacheTag(brandTeamTag(actor.organizationId));
 
   const [subscription, period, terms] = await Promise.all([
     prisma.subscription.findFirst({
@@ -137,11 +143,15 @@ export async function listCompanyInvoices({
 }: { organizationId?: string } = {}): Promise<
   BrandRefusal | { invoices: CompanyInvoice[]; status: "ready" }
 > {
+  "use cache: private";
+
   const actor = await getBrandActor({ organizationId, role: "owner" });
 
   if (actor.status !== "ready") {
     return actor;
   }
+
+  cacheTag(brandTeamTag(actor.organizationId));
 
   const { invoices } = await askBilling({
     ask: "listInvoices",

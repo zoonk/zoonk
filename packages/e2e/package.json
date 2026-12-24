@@ -14,6 +14,7 @@
     "./fixtures/personas": "./src/fixtures/personas.ts",
     "./fixtures/seed": "./src/fixtures/seed.ts",
     "./fixtures/users": "./src/fixtures/users.ts",
+    "./full-prefetch": "./src/full-prefetch.ts",
     "./hydration": "./src/hydration.ts",
     "./page-translation": "./src/page-translation.ts",
     "./unique-tag": "./src/unique-tag.ts"

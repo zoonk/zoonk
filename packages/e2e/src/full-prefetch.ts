@@ -1,4 +1,4 @@
-import { type Page } from "./fixtures";
+import { type Page } from "@playwright/test";
 
 /**
  * `instant()` assumes the link's prefetch already finished, and Next.js starts a link's full prefetch

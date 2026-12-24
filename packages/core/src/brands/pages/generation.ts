@@ -12,12 +12,10 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { lockBrandProducts } from "../../library/products/brand-lock";
-import { copyBrandLogo } from "../../library/products/product-media";
 import { sitePageTags } from "../sites/get-site";
 import { keepBrandPageClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { buildExplorerActivity } from "./explorer-activity";
-import { readBrandIcon } from "./read-brand-icon";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
 import { type PageJob } from "./request-page";
 import { saveProducts } from "./save-products";
@@ -62,14 +60,7 @@ export async function beginPage(run: PageRun) {
     return {
       domain,
       language,
-      site: {
-        domain,
-        iconUrl: null,
-        pages: source.extractedText,
-        siteName: null,
-        themeColor: null,
-        url: source.url,
-      },
+      site: { domain, pages: source.extractedText, siteName: null, url: source.url },
       translation: true,
     };
   }
@@ -96,14 +87,7 @@ export async function beginPage(run: PageRun) {
     return {
       domain,
       language,
-      site: {
-        domain,
-        iconUrl: null,
-        pages: described.extractedText,
-        siteName: null,
-        themeColor: null,
-        url: `https://${domain}/`,
-      },
+      site: { domain, pages: described.extractedText, siteName: null, url: `https://${domain}/` },
       translation: false,
     };
   }
@@ -325,29 +309,6 @@ export async function checkPiece({
       organizationId,
     },
   });
-
-  revalidateCourseContent(sitePageTags(organizationId));
-}
-
-export async function saveIdentity({ site, organizationId, runId }: Reading) {
-  const icon = await readBrandIcon(site);
-
-  const color =
-    icon?.color ??
-    (site.themeColor && /^#[0-9a-f]{6}$/iu.test(site.themeColor) ? site.themeColor : null);
-
-  if (!color && !icon) {
-    return;
-  }
-
-  await prisma.brandSite.updateMany({
-    data: { color },
-    where: { color: null, organizationId, removedAt: null, runId },
-  });
-
-  if (icon && new URL(icon.url).protocol === "https:") {
-    await copyBrandLogo({ iconUrl: icon.url, organizationId, pageRunId: runId });
-  }
 
   revalidateCourseContent(sitePageTags(organizationId));
 }

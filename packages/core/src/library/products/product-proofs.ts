@@ -13,7 +13,6 @@ export type ProductSites = {
      * none.
      */
     evidence: string | null;
-    iconUrl: string | null;
     url: string;
   };
   product: { domain: string; imageUrl: string | null; links: string[]; url: string };

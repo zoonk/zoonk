@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.mindmaps
 
 import android.content.ClipData
-import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -108,6 +107,7 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.shareLink
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.NearMindMap
@@ -865,14 +865,4 @@ private fun DeleteDialog(
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.mindmaps_delete)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mindmaps_cancel)) } },
     )
-}
-
-/** The system's share sheet with the map's address. */
-internal fun android.content.Context.shareLink(url: String) {
-    val send =
-        Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, url)
-        }
-    startActivity(Intent.createChooser(send, null))
 }

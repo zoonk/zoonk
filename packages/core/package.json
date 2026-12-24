@@ -114,6 +114,7 @@
     "./brands/following/company-sharing": "./src/brands/following/company-sharing.ts",
     "./brands/following/follow-brand": "./src/brands/following/follow-brand.ts",
     "./brands/following/list-followed-brands": "./src/brands/following/list-followed-brands.ts",
+    "./brands/logo/save-brand-logo": "./src/brands/logo/save-brand-logo.ts",
     "./brands/numbers/get-brand-home": "./src/brands/numbers/get-brand-home.ts",
     "./brands/openings/contract": "./src/brands/openings/contract.ts",
     "./brands/openings/get-company-job": "./src/brands/openings/get-company-job.ts",

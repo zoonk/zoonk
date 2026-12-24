@@ -3,6 +3,7 @@ import { instant } from "@next/playwright";
 import { type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
+import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -17,7 +18,6 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
-import { waitForStaticPagePrefetch } from "./full-prefetch";
 
 async function createLibraryCourse() {
   const id = uniqueTag();

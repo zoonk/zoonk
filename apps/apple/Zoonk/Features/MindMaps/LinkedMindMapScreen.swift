@@ -248,7 +248,7 @@ private struct LinkedMapPage: View {
   }
 
   private var share: some View {
-    ShareLink(item: link) {
+    ShareLink(item: link, preview: SharePreview(link: content.title)) {
       Label {
         Text("Share", tableName: "MindMaps", comment: "Shares the learner's map")
       } icon: {
