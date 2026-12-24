@@ -171,6 +171,28 @@ describe(placeDocumentPoints, () => {
     ).resolves.toBe("taught");
   });
 
+  it.each([
+    ["Refunds close at 5 pm, and at 9:30 pm on Fridays.", "Fecham às 17h, e às 21h30 na sexta."],
+    ["Sign before 19:00.", "Sign before 7 p.m."],
+    ["Above $2,000, a lead has to agree.", "Au-delà de 2 000 $, un responsable valide."],
+    ["Above ¥15,000, a lead has to agree.", "1.5万円を超える場合はリーダーが承認します。"],
+    ["We insure up to 28 million euros.", "보험 한도는 2,800만 유로입니다."],
+  ])("knows the numbers of a rule in another language's lesson: %s", async (rule, text) => {
+    await expect(placeOne({ lessonWords: text, rule, text })).resolves.toBe("taught");
+  });
+
+  it("still misses a time or an amount that changed on the way to another language", async () => {
+    const text = "Fecham às 18h. Acima de 20.000, um líder concorda.";
+
+    await expect(
+      placeOne({ lessonWords: text, rule: "Refunds close at 5 pm.", text }),
+    ).resolves.toBe("missing");
+
+    await expect(
+      placeOne({ lessonWords: text, rule: "Above $2,000, a lead has to agree.", text }),
+    ).resolves.toBe("missing");
+  });
+
   it("finds a rule's words in another lesson than the one the model named", async () => {
     await answerOnceWith({
       rules: [answer({ lesson: 1, lessonWords: "Call Leo", rule: 1, says: "same" })],

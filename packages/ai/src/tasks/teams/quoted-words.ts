@@ -180,9 +180,43 @@ export function findTaughtWords(copy: { page: string; words: string }): string |
   return words && stillTeaches({ page, words }) ? words : null;
 }
 
+function withoutPlaces(text: string): string {
+  return PLACES.reduce((rest, place) => rest.replaceAll(place, " "), text);
+}
+
 export function listNumbers(text: string): string[] {
-  const rule = PLACES.reduce((rest, place) => rest.replaceAll(place, " "), text);
-  return [...new Set([...rule.matchAll(NUMBER)].map(([number]) => number))];
+  return [...new Set([...withoutPlaces(text).matchAll(NUMBER)].map(([number]) => number))];
+}
+
+const HOURS_IN_DAY = 24;
+const HALF_A_DAY = 12;
+const MILLION = 1_000_000;
+const TEN_THOUSAND = 10_000;
+const HUNDRED_MILLION = 100_000_000;
+/** As far as anything beside a number says what it counts. */
+const BESIDE = 12;
+
+/** The clock of 12 hours says which half of the day it means. */
+const HALF_DAY_BEFORE = /(?:午前|午後|오전|오후)\s*$/u;
+const HALF_DAY_AFTER = /^\s*[ap]\.?\s?m\b/iu;
+
+/** Japanese and Korean count in ten thousands: "2万" is 20,000. */
+const SCALES = [
+  [/^\s*(?:万|만)/u, TEN_THOUSAND],
+  [/^\s*(?:億|억)/u, HUNDRED_MILLION],
+  [/^\s*(?:mill?i?[oó]|milh|mily|mln|mio\b)/iu, MILLION],
+] as const;
+
+/** "17h30" is "17:30", and the space in "2 000" only groups its digits, as in French and Polish. */
+function joinNumbers(text: string): string {
+  return text
+    .replaceAll(
+      /(?<!\d)(?<hours>\d{1,2})\s?(?:h|時|시)\s?(?<minutes>\d{2})(?!\d)/gu,
+      "$<hours>:$<minutes>",
+    )
+    .replaceAll(/(?<![\d.,:])\d{1,3}(?:\s\d{3})+(?!\d)/gu, (number) =>
+      number.replaceAll(/\s/gu, ""),
+    );
 }
 
 /** "2,000.00", "2.000" and "2000" are one number, and so are "9:00" and "9". */
@@ -190,7 +224,59 @@ function toDigits(number: string): string {
   return number.replace(/[.,:]00$/u, "").replaceAll(/\D/gu, "");
 }
 
+type Written = { after: string; before: string; number: string };
+
+/** The same time by the other clock: "17" for "5 pm", and "930" for "21:30". */
+function listOtherClock({ after, before, number }: Written): string[] {
+  const time = /^(?<hours>\d{1,2})(?:[.:](?<minutes>\d{2}))?$/u.exec(number)?.groups;
+
+  const isTime = number.includes(":") || HALF_DAY_BEFORE.test(before) || HALF_DAY_AFTER.test(after);
+
+  return time && isTime
+    ? [toDigits(`${(Number(time.hours) + HALF_A_DAY) % HOURS_IN_DAY}:${time.minutes ?? "00"}`)]
+    : [];
+}
+
+function listScaled({ after, number }: Written): string[] {
+  const amount = Number(number.replaceAll(/[.,](?=\d{3})/gu, "").replace(",", "."));
+
+  return SCALES.flatMap(([unit, scale]) =>
+    unit.test(after) ? [String(Math.round(amount * scale))] : [],
+  );
+}
+
+/** Each number of a text, with every way a text in another language can write it. */
+function listValues(text: string): { number: string; values: string[] }[] {
+  return [...text.matchAll(NUMBER)].map(({ 0: number, index }) => {
+    const end = index + number.length;
+
+    const written = {
+      after: text.slice(end, end + BESIDE),
+      before: text.slice(Math.max(0, index - BESIDE), index),
+      number,
+    };
+
+    return {
+      number,
+      values: [toDigits(number), ...listOtherClock(written), ...listScaled(written)],
+    };
+  });
+}
+
+/** The numbers of a rule that a lesson doesn't say. The two can be in different languages. */
 export function findUnsaidNumbers({ lesson, rule }: { lesson: string; rule: string }): string[] {
-  const said = new Set([...lesson.matchAll(NUMBER)].map(([number]) => toDigits(number)));
-  return listNumbers(rule).filter((number) => !said.has(toDigits(number)));
+  const said = new Set(
+    [lesson, joinNumbers(lesson)].flatMap((text) =>
+      listValues(text).flatMap(({ values }) => values),
+    ),
+  );
+
+  const [asWritten = [], joined = []] = [withoutPlaces(rule), joinNumbers(withoutPlaces(rule))].map(
+    (text) =>
+      listValues(text).flatMap(({ number, values }) =>
+        values.some((value) => said.has(value)) ? [] : [number],
+      ),
+  );
+
+  return [...new Set(asWritten.length < joined.length ? asWritten : joined)];
 }
