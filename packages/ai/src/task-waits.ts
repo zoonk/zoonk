@@ -140,6 +140,8 @@ export const TASK_WAITS = {
   "speaking-mock-scenario": "soon",
   "speaking-score": "learner",
   "statute-drills": "soon",
+  /** Runs beside the grade the student waits for. */
+  "student-danger": "learner",
   "suggest-profile-tools": "soon",
   "teaching-chapters": "learner",
   "topic-skill-names": "learner",
