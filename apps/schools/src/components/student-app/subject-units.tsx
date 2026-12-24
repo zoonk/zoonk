@@ -80,6 +80,13 @@ export function SubjectUnits({ others, units }: Pick<MySubjectPage, "others" | "
           <ListGroup>
             {others.map(({ isDone, ...item }) => (
               <ItemRow
+                end={
+                  item.isAgain &&
+                  t({
+                    description: "Takes a test they already handed in once more.",
+                    message: "Try again",
+                  })
+                }
                 item={item}
                 key={item.key}
                 lead={

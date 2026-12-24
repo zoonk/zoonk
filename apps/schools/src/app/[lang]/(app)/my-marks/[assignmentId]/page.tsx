@@ -29,7 +29,13 @@ async function Review({
   }
 
   // Before its results are out, it reads as one that isn't there.
-  return <OwnTestReview back={back} test={readyOrMissing(answer) ?? notFound()} />;
+  return (
+    <OwnTestReview
+      assignmentId={assignmentId}
+      back={back}
+      test={readyOrMissing(answer) ?? notFound()}
+    />
+  );
 }
 
 export default async function OwnTestPage({ params }: Props) {

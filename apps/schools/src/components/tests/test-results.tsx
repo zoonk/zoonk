@@ -228,6 +228,7 @@ export function TestResults({
         isFirst={isFirst}
         mayChange={mayChange}
         students={students}
+        way={way}
       />
     </PlaceChildPage>
   );

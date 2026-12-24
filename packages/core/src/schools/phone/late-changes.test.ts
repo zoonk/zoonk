@@ -189,6 +189,7 @@ describe("what a phone sends late", () => {
         name: "answerTest",
         sent: {
           answer: { selectedIndex: 0 },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: open?.questions[0]?.questionId,
           submissionId: randomUUID(),

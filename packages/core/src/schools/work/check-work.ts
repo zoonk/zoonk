@@ -1,6 +1,5 @@
 import "server-only";
 import { DbNull, type WorkAnswer } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -10,17 +9,19 @@ import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/close-again";
 import { settleClosedTest } from "../marks/settle-test";
+import { endTry } from "../tests/end-try";
+import { isTryOver } from "../tests/test-clock";
 import { MOST_POINTS } from "../writing/rubric-point";
 import { type DecidedPoint, decidedPointSchema } from "../writing/writing-points";
 import { toWritingToCheck, writingToCheckSchema } from "../writing/writing-to-check";
 import { type RubricRow } from "./assignment-content";
-import { listQuestionTexts } from "./given-rows";
+import { WAITING_ANSWERS, findWorkState, listQuestionTexts } from "./given-rows";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
-import { getPoints, isForTeacher } from "./teacher-answer";
+import { getPoints, isForTeacher, listExpected } from "./teacher-answer";
 import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
 import { getWorkFileKind } from "./work-file-names";
 
@@ -53,32 +54,10 @@ const toCheckSchema = z.object({
 
 export type ToCheck = z.output<typeof toCheckSchema>;
 
-function listExpected(content: unknown): Map<string, string> {
-  const questions =
-    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
-
-  return new Map(
-    questions.flatMap((question: unknown) => {
-      if (!isJsonObject(question) || typeof question.id !== "string") {
-        return [];
-      }
-
-      const inside = isJsonObject(question.content) ? question.content : {};
-      const expected = [question.correctAnswer, inside.sampleAnswer];
-      const text = expected.find((one) => typeof one === "string");
-      return text ? [[question.id, text] as const] : [];
-    }),
-  );
-}
-
 /** What they wrote on paper for one question, cut out of their sheet. */
 function toAnswerFiles({ answer }: Pick<WorkAnswer, "answer">) {
   const { picture } = readSavedAnswer(answer);
   return picture ? [{ kind: getWorkFileKind(picture), name: picture }] : [];
-}
-
-function findWorks(personId: string | undefined) {
-  return { answers: { some: { verdict: "waiting" as const } }, personId };
 }
 
 /** What only a teacher can read, one question at a time and all its students together. */
@@ -94,18 +73,23 @@ export const seeToCheck = defineSchoolRead({
     const isHandIn = task !== null;
 
     const all = await db.work.findMany({
-      include: { answers: { where: { verdict: "waiting" } } },
-      where: { assignmentId, ...(isHandIn ? { personId } : findWorks(personId)) },
+      include: { ...WAITING_ANSWERS, answers: { where: { verdict: "waiting" } } },
+      where: { assignmentId, personId },
     });
 
-    // For one student, also what they handed in and was read already.
-    const found = isHandIn
-      ? all.filter(({ state }) => (personId ? state !== "started" : state === "handedIn"))
-      : all;
+    const works = [...Map.groupBy(all, ({ enrollmentId }) => enrollmentId).values()].flatMap(
+      (tries) => {
+        const state = findWorkState({ asked: assignment, now, tries });
+        const latest = findLatestTry(tries.filter((one) => !isHandIn || one.state !== "started"));
 
-    // An older try was already answered with "another try".
-    const works = [...Map.groupBy(found, ({ enrollmentId }) => enrollmentId).values()].flatMap(
-      (tries) => (task ? (findLatestTry(tries) ?? []) : tries),
+        // For one student, also what they handed in and was read already.
+        if (!latest || (state !== "toCheck" && !(isHandIn && personId))) {
+          return [];
+        }
+
+        // An older try of a task was answered with "another try", and of a test only the latest counts.
+        return isHandIn || assignment.kind === "test" ? [latest] : tries;
+      },
     );
 
     const students = await listExpectedStudents({
@@ -207,8 +191,19 @@ export const checkAnswer = defineSchoolChange({
       return refuse("notTheirs");
     }
 
+    const { assignment, work } = held;
+
+    // Until a test is over, what they wrote can still become something else.
+    if (assignment.kind === "test") {
+      if (!isTryOver({ closesAt: assignment.dueAt, now, work })) {
+        return refuse("notHandedIn");
+      }
+
+      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
+    }
+
     const { questionKey } = answer;
-    const worth = getPoints({ content: held.assignment.content, questionKey });
+    const worth = getPoints({ content: assignment.content, questionKey });
     const isUndone = verdict === "waiting";
     const points = { right: worth, waiting: null, wrong: worth && 0 }[verdict];
 
@@ -227,9 +222,9 @@ export const checkAnswer = defineSchoolChange({
     });
 
     const settled = await settleClosedTest({
-      assignmentId: held.assignment.id,
+      assignmentId: assignment.id,
       db,
-      enrollmentIds: [held.work.enrollmentId],
+      enrollmentIds: [work.enrollmentId],
       now,
       school,
       wasWaiting: answer.verdict === "waiting",
@@ -238,7 +233,7 @@ export const checkAnswer = defineSchoolChange({
 
     return {
       after: { verdict, words: words || null, ...settled },
-      before: { verdict: answer.verdict, words: held.work.reply },
+      before: { verdict: answer.verdict, words: work.reply },
       output: { verdict },
     };
   },

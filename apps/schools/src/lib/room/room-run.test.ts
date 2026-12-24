@@ -38,7 +38,7 @@ const start = (over: Partial<Parameters<typeof startRun>[0]> = {}) =>
 const play = (run: RoomRun, ...moves: RoomMove[]) =>
   moves.reduce((before, move) => moveRun({ move, now: 1, run: before, set }), run);
 
-const answer = (enrollmentId: string, choice: number | null, via: "card" | "tap" = "card") =>
+const answer = (enrollmentId: string, choice: number, via: "card" | "tap" = "card") =>
   ({ at: "2026-09-15T15:00:00.000Z", choice, enrollmentId, kind: "answer", via }) as const;
 
 describe("a room's questions on the teacher's phone", () => {
@@ -54,11 +54,14 @@ describe("a room's questions on the teacher's phone", () => {
     expect(getCurrent(run)?.answers.ana?.choice).toBe(1);
   });
 
-  it("keeps what the teacher tapped for a student whatever a card says, and can take it back", () => {
+  it("keeps what the teacher tapped for a student, whatever a card says before or after", () => {
     const tapped = play(start(), answer("bo", 2, "tap"), answer("bo", 0));
 
     expect(getCurrent(tapped)?.answers.bo).toMatchObject({ choice: 2, via: "tap" });
-    expect(getCurrent(play(tapped, answer("bo", null, "tap")))?.answers).toStrictEqual({});
+
+    const confirmed = play(start(), answer("bo", 2), answer("bo", 2, "tap"), answer("bo", 0));
+
+    expect(getCurrent(confirmed)?.answers.bo).toMatchObject({ choice: 2, via: "tap" });
   });
 
   it("sends each question once it's over, and never one that can still change", () => {

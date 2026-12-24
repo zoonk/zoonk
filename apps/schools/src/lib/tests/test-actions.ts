@@ -14,11 +14,8 @@ import {
 } from "@zoonk/core/schools/tests/make-test";
 import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 import { rereadSheet } from "@zoonk/core/schools/tests/save-sheet";
-import {
-  type TestOnPaper,
-  listTestsByNumber,
-  seeTestPaper,
-} from "@zoonk/core/schools/tests/see-paper";
+import { type TestOnPaper, seeTestPaper } from "@zoonk/core/schools/tests/see-paper";
+import { listTestsByNumber } from "@zoonk/core/schools/tests/see-pile";
 import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-student-test";
 import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";

@@ -1,4 +1,4 @@
-import { type TestOnPaper } from "@zoonk/core/schools/tests/see-paper";
+import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { type SheetPage, layoutSheet } from "@zoonk/paper-scan/layout-sheet";
 import { getPaper } from "@zoonk/print/paper";
 
@@ -11,7 +11,7 @@ export function getSheetPages({
   paper: { layouts, place },
   variant,
 }: {
-  paper: Pick<TestOnPaper, "layouts" | "place">;
+  paper: Pick<TestPile, "layouts" | "place">;
   variant: string;
 }): SheetPage[] {
   return layoutSheet({

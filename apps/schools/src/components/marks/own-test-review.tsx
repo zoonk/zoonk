@@ -1,5 +1,7 @@
 "use client";
 
+import { SchoolLink } from "@/components/app/school-link";
+import { getTestToTakePath } from "@/lib/school-paths";
 import { type OwnTest } from "@zoonk/core/schools/marks/see-own-test";
 import { AnswerPair } from "@zoonk/learn/_components/answer-pair";
 import {
@@ -19,6 +21,7 @@ import { useTrueFalseLabels } from "@zoonk/learn/questions/use-true-false-labels
 import { WorkedSteps } from "@zoonk/learn/session/question-block/question-feedback";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -26,13 +29,14 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleIcon, ClockIcon, ContrastIcon, XIcon } from "lucide-react";
+import { CheckIcon, CircleIcon, ClockIcon, ContrastIcon, MinusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 type Question = OwnTest["questions"][number];
 
 const MARKS = {
   blank: { className: "text-muted-foreground", icon: CircleIcon },
+  dropped: { className: "text-muted-foreground", icon: MinusIcon },
   partly: { className: "text-muted-foreground", icon: ContrastIcon },
   right: { className: "text-success-text", icon: CheckIcon },
   waiting: { className: "text-muted-foreground", icon: ClockIcon },
@@ -44,6 +48,10 @@ function useWentWords(): Record<Question["went"], string> {
 
   return {
     blank: t({ description: "[answer-status] A question left with no answer.", message: "Blank" }),
+    dropped: t({
+      description: "[answer-status] A question that turned out to have no right answer.",
+      message: "This question had a mistake",
+    }),
     partly: t({ description: "[answer-status] Some of the points.", message: "Partly right" }),
     right: t({
       description: "[answer-status] A question answered right.",
@@ -63,10 +71,11 @@ function useWentWords(): Record<Question["went"], string> {
 }
 
 function QuestionRow({ question }: { question: Question }) {
+  const t = useExtracted();
   const words = useWentWords();
   const format = useFormatNumber();
   const { answerText } = useTrueFalseLabels("trueFalse");
-  const { asked, outOf, points, right, steps, went, why, yours } = question;
+  const { asked, everyoneGot, outOf, points, right, steps, went, why, yours } = question;
   const { className, icon: Icon } = MARKS[went];
 
   const line = (text: string | null) => {
@@ -108,6 +117,9 @@ function QuestionRow({ question }: { question: Question }) {
               right={isRight ? line(yours ?? right) : line(right)}
               yours={isRight ? null : line(yours)}
             />
+            {everyoneGot && (
+              <p className="text-muted-foreground text-sm">{t("Everyone got the point")}</p>
+            )}
             <WorkedSteps steps={steps} />
             {why && <ItemText className="text-reading" text={why} />}
           </div>
@@ -117,11 +129,13 @@ function QuestionRow({ question }: { question: Question }) {
   );
 }
 
-/** A student's test after its results are out: how many, then each question with the right answer and why. */
+/** A student's test after its results are out: how many, then each question with the right answer and why, once it's their last try. */
 export function OwnTestReview({
+  assignmentId,
   back,
-  test: { outOf, points, questions, reply, title },
+  test: { mayTryAgain, outOf, points, questions, reply, title },
 }: {
+  assignmentId: string;
   back: { href: string; label: string };
   test: OwnTest;
 }) {
@@ -136,13 +150,30 @@ export function OwnTestReview({
       {reply && (
         <p className="max-w-column text-lg leading-8 wrap-anywhere whitespace-pre-line">{reply}</p>
       )}
-      <ListGroup>
-        <ol>
-          {questions.map((question) => (
-            <QuestionRow key={question.id} question={question} />
-          ))}
-        </ol>
-      </ListGroup>
+      {mayTryAgain ? (
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-muted-foreground text-base">
+            {t("You’ll see the right answers after your last try")}
+          </p>
+          <SchoolLink
+            className={buttonVariants({ size: "lg", variant: "outline" })}
+            href={getTestToTakePath(assignmentId)}
+          >
+            {t({
+              description: "Takes a test they already handed in once more.",
+              message: "Try again",
+            })}
+          </SchoolLink>
+        </div>
+      ) : (
+        <ListGroup>
+          <ol>
+            {questions.map((question) => (
+              <QuestionRow key={question.id} question={question} />
+            ))}
+          </ol>
+        </ListGroup>
+      )}
     </PlaceChildPage>
   );
 }
