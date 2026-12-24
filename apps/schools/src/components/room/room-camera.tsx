@@ -79,7 +79,7 @@ export function RoomCamera({
   most: number;
   onRead: (answers: { choice: number; enrollmentId: string }[]) => void;
   round: string;
-  students: readonly RoomStudent[];
+  students: readonly Pick<RoomStudent, "enrollmentId" | "isAway" | "name" | "number">[];
 }) {
   const t = useExtracted();
   const { retry, state, videoRef } = useCamera({ isOn });

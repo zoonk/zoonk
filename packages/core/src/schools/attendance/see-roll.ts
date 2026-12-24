@@ -9,6 +9,7 @@ import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
+import { findSchoolPlace } from "../schools/school-place";
 import { toMeaning } from "./attendance-codes";
 import { inClassOn, listExpectedStudents } from "./expected-students";
 import { type RollSlot, getTaken, listRollSlots } from "./roll-slots";
@@ -51,6 +52,8 @@ export const rollSchema = z.object({
   codes: z.array(codeSchema),
   day: z.iso.date(),
   every: z.enum(["day", "lesson", "session"]),
+  /** Its students have numbers, and cards with them that a phone reads. Never where cards aren't offered. */
+  hasCards: z.boolean(),
   /** False on a day without classes, and on one that hasn't come. */
   isOpen: z.boolean(),
   languages: z.array(z.string()),
@@ -180,6 +183,9 @@ export const seeRoll = defineSchoolRead({
       codes: rules.attendance.codes.map((code) => ({ ...code, meaning: toMeaning(code) })),
       day,
       every: getTaken({ grade, rules }).every,
+      hasCards:
+        findSchoolPlace(school).answerCards !== false &&
+        students.some(({ number }) => number !== null),
       isOpen: slots.length > 0 && day <= today,
       languages: rules.languages,
       revision: roll?.revision ?? 0,

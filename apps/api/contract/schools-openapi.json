@@ -64471,6 +64471,9 @@
               "session"
             ]
           },
+          "hasCards": {
+            "type": "boolean"
+          },
           "isOpen": {
             "type": "boolean"
           },
@@ -64648,6 +64651,7 @@
           "codes",
           "day",
           "every",
+          "hasCards",
           "isOpen",
           "languages",
           "revision",
