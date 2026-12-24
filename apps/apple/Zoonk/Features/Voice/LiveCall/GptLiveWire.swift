@@ -63,10 +63,8 @@ struct GptLiveWire: LiveCallWire {
   }
 
   mutating func reply(_ text: String) -> LiveCallWireStep {
-    var step = sendNote()
     dropOpening()
-    step.replies.append(append(.commentary, text))
-    return step
+    return .init(replies: [append(.commentary, text)])
   }
 
   mutating func lastReply(_ text: String) -> LiveCallWireStep {
@@ -113,18 +111,14 @@ struct GptLiveWire: LiveCallWire {
     return step
   }
 
-  private mutating func sendNote() -> LiveCallWireStep {
-    guard let note else {
+  /// Instructions are taken in without a word, so the note only waits for the character's turn.
+  private mutating func sendNoteBetweenTurns() -> LiveCallWireStep {
+    guard let note, turnAt == nil, opening == nil, !skipped else {
       return .init()
     }
 
     self.note = nil
     return .init(events: [.lastReplyNext], replies: [append(.instructions, note)])
-  }
-
-  /// Instructions are taken in without a word, so the note only waits for the character's turn.
-  private mutating func sendNoteBetweenTurns() -> LiveCallWireStep {
-    turnAt == nil && opening == nil && !skipped ? sendNote() : .init()
   }
 
   private mutating func settle(at now: Int) -> LiveCallWireStep {

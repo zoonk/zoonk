@@ -49,9 +49,8 @@ class GptLiveWire : LiveCallWire {
     }
 
     override fun reply(text: String): WireStep {
-        val noted = sendNote()
         dropOpening()
-        return noted + WireStep(replies = listOf(append("commentary", text)))
+        return WireStep(replies = listOf(append("commentary", text)))
     }
 
     override fun lastReply(text: String): WireStep {
@@ -100,14 +99,13 @@ class GptLiveWire : LiveCallWire {
 
     override fun tick(at: Long) = settle(at) + sendNoteBetweenTurns()
 
-    private fun sendNote(): WireStep {
-        val text = note ?: return WireStep()
+    /** Instructions are taken in without a word, so the note only waits for the character's turn. */
+    private fun sendNoteBetweenTurns(): WireStep {
+        val text = note
+        if (text == null || turnAt != null || opening != null || skipped) return WireStep()
         note = null
         return WireStep(listOf(LiveCallEvent.LastReplyNext), listOf(append("instructions", text)))
     }
-
-    /** Instructions are taken in without a word, so the note only waits for the character's turn. */
-    private fun sendNoteBetweenTurns() = if (turnAt == null && opening == null && !skipped) sendNote() else WireStep()
 
     private fun settle(at: Long): WireStep {
         if (skipped) return releaseGreeting(at)

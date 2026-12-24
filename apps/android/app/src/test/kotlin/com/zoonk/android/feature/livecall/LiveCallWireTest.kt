@@ -110,7 +110,7 @@ class LiveCallWireTest {
     }
 
     @Test
-    fun gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedOrWithATypedReply() {
+    fun gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedEvenWhenAReplyIsTypedOverIt() {
         val speaking = arrayOf(character(1000, 800, "Do you cook?"), Step(1500, lastReply = "Last one."))
         val sent = "sent session.instructions.append | Last one."
 
@@ -119,8 +119,8 @@ class LiveCallWireTest {
             runGptLive(*speaking, until = 5000).takeLast(3),
         )
         assertEquals(
-            listOf("2000 $sent", "2000 sent session.commentary.append | They typed: yes", "2000 LastReplyNext"),
-            runGptLive(*speaking, Step(2000, reply = "They typed: yes"), until = 2000).takeLast(3),
+            listOf("2000 sent session.commentary.append | They typed: yes", "3000 $sent", "3000 TurnEnded", "3000 LastReplyNext"),
+            runGptLive(*speaking, Step(2000, reply = "They typed: yes"), until = 5000).takeLast(4),
         )
     }
 

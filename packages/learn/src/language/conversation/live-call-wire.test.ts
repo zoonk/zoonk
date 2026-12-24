@@ -241,7 +241,7 @@ describe("the GPT-Live wire", () => {
     ).toStrictEqual(["3000 turnEnded"]);
   });
 
-  it("holds the last-reply note while the character speaks, or a typed reply needs it first", () => {
+  it("holds the last-reply note while the character speaks, a reply typed over it included", () => {
     const speaking = [character(1000, 800, "Do you cook?"), { at: 1500, lastReply: "Last one." }];
     const sent = "sent session.instructions.append | Last one.";
 
@@ -254,12 +254,13 @@ describe("the GPT-Live wire", () => {
     expect(
       runGptLive({
         steps: [...speaking, { at: 2000, reply: "They typed: yes" }],
-        until: 2000,
+        until: 5000,
       }).slice(2),
     ).toStrictEqual([
-      `2000 ${sent}`,
       "2000 sent session.commentary.append | They typed: yes",
-      "2000 lastReplyNext",
+      `3000 ${sent}`,
+      "3000 turnEnded",
+      "3000 lastReplyNext",
     ]);
   });
 

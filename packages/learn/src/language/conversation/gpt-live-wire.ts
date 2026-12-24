@@ -77,8 +77,9 @@ export function createGptLiveWire(): LiveCallWire {
   let skipped: { since: number | null } | null = null;
   let note: string | null = null;
 
-  const sendNote = (): WireStep => {
-    if (note === null) {
+  /** Instructions are taken in without a word, so the note only waits for the character's turn. */
+  const sendNoteBetweenTurns = (): WireStep => {
+    if (note === null || turnAt !== null || opening || skipped) {
       return { events: [], replies: [] };
     }
 
@@ -86,10 +87,6 @@ export function createGptLiveWire(): LiveCallWire {
     note = null;
     return { events: [{ type: "lastReplyNext" }], replies: [message] };
   };
-
-  /** Instructions are taken in without a word, so the note only waits for the character's turn. */
-  const sendNoteBetweenTurns = (): WireStep =>
-    turnAt === null && !opening && !skipped ? sendNote() : { events: [], replies: [] };
 
   /** The learner spoke or wrote first: the greeting would talk over them, so nobody waits for it. */
   const dropOpening = () => {
@@ -205,9 +202,8 @@ export function createGptLiveWire(): LiveCallWire {
       }
     },
     reply: (text) => {
-      const noted = sendNote();
       dropOpening();
-      return { ...noted, replies: [...noted.replies, append({ channel: "commentary", text })] };
+      return { events: [], replies: [append({ channel: "commentary", text })] };
     },
     say: (text) => {
       // The first thing the character is asked to say is the call's opening.

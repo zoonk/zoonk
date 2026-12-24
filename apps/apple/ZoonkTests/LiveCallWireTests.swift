@@ -84,7 +84,8 @@ struct LiveCallWireTests {
     #expect(answered.lastReply(note) == .init())
   }
 
-  @Test func gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedOrWithATypedReply() throws {
+  @Test func gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedEvenWhenAReplyIsTypedOverIt() throws
+  {
     let speaking: [GptLiveStep] = [
       .character(1000, from: 800, "Do you cook?"), .init(at: 1500, does: .lastReply("Last one.")),
     ]
@@ -94,10 +95,10 @@ struct LiveCallWireTests {
       try runGptLive(speaking, until: 5000).suffix(3)
         == ["3000 \(sent)", "3000 turnEnded", "3000 lastReplyNext"])
     #expect(
-      try runGptLive(speaking + [.init(at: 2000, does: .reply("They typed: yes"))], until: 2000)
-        .suffix(3) == [
-          "2000 \(sent)", "2000 sent session.commentary.append | They typed: yes",
-          "2000 lastReplyNext",
+      try runGptLive(speaking + [.init(at: 2000, does: .reply("They typed: yes"))], until: 5000)
+        .suffix(4) == [
+          "2000 sent session.commentary.append | They typed: yes", "3000 \(sent)",
+          "3000 turnEnded", "3000 lastReplyNext",
         ])
   }
 
