@@ -6,11 +6,16 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { writtenCourse } from "./course-of";
+import { makeOwnThings } from "./own-things";
 import { addRequired } from "./required-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
+
+/** What the last lesson of the course given to Support needs, in percent. */
+const MARK = 80;
 
 /** The request of the one line each of Support said in their chat. */
 export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
@@ -44,6 +49,9 @@ const SEATS = {
 } as const satisfies Record<string, Seat>;
 
 export type Persona = keyof typeof SEATS;
+
+/** Everybody who works in Support, whoever leads it included. */
+const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `SEATS`.
 export const PERSONAS = Object.keys(SEATS).toSorted() as Persona[];
@@ -112,7 +120,7 @@ async function seat(
 }
 
 /** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
-export async function makeTeamsWorld() {
+export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: boolean } = {}) {
   const company = await makeCompany();
   const { db } = company;
 
@@ -134,7 +142,15 @@ export async function makeTeamsWorld() {
 
   const groupId = (name: GroupName) => groupIds.get(name) ?? "";
 
-  const give = async ({ group, title, to }: { group: GroupName; title: string; to: Persona[] }) => {
+  const give = async ({
+    group,
+    title,
+    to,
+  }: {
+    group: GroupName;
+    title: string;
+    to: readonly Persona[];
+  }) => {
     const training = await db.teamsTraining.create({
       data: { keeperId: people.writer.id, state: "ready", title },
     });
@@ -170,13 +186,28 @@ export async function makeTeamsWorld() {
     };
   };
 
-  const refunds = await give({
-    group: "Support",
-    title: "Refunds after 30 days",
-    to: ["leo", "marcus", "nina", "noah", "priya", "writer"],
-  });
+  const [refunds, { courseId, lessons }] = await Promise.all([
+    give({ group: "Support", title: "Refunds after 30 days", to: SUPPORT }),
+    writtenCourse(company.organizationId),
+  ]);
+
+  const { trainingId } = refunds;
+
+  await Promise.all([
+    db.teamsTraining.updateMany({ data: { mark: MARK }, where: { id: trainingId } }),
+    db.teamsEdition.create({ data: { courseId, language: "en", readyAt: FIRST_DAY, trainingId } }),
+  ]);
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
+
+  const own = await makeOwnThings({
+    courseId,
+    db,
+    isEmpty: !hasOwnThings,
+    lessonId: lessons[0]?.id ?? "",
+    people,
+    personas: SUPPORT,
+  });
 
   const list = await db.teamsImport.create({
     data: {
@@ -199,11 +230,10 @@ export async function makeTeamsWorld() {
     },
   });
 
-  const practiced = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
   const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
 
   const runs = await db.practiceRun.createManyAndReturn({
-    data: practiced.map((persona) => ({
+    data: SUPPORT.map((persona) => ({
       channel: "chat" as const,
       mood: 3,
       page: { isHard: false, language: "en", scene },
@@ -238,6 +268,7 @@ export async function makeTeamsWorld() {
   return {
     ...company,
     ...required,
+    ...own,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,
     /** Runs as one of its people. */
@@ -251,7 +282,8 @@ export async function makeTeamsWorld() {
         runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       situationId: situation.id,
     },
-    refunds,
+    /** Given to Support, with three lessons. The last is a check. */
+    refunds: { ...refunds, courseId, lessons },
   };
 }
 

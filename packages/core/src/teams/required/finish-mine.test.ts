@@ -2,14 +2,17 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
-import { certificateOf } from "../_test-utils/capability-cases";
+import { certificateOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { companyDb } from "../access/company-db";
+import { endStay } from "../people/stays";
 import {
   answerCertificate,
   listSentCertificates,
   seeMyCertificates,
   sendCertificate,
 } from "../proof/sent-certificates";
+import { seeHome } from "../results/see-home";
 import { giveMissing } from "../work/give-missing";
 import { hashText } from "../work/texts";
 import { seeWhatsLeft, signPolicy } from "./finish-mine";
@@ -202,6 +205,51 @@ describe("a question about a course", () => {
   });
 });
 
+describe("a question that’s about whoever else answers", () => {
+  it("never reaches them, whoever runs the company, nor when the one she picked leaves", async () => {
+    const { trainingId, world } = await makeChicago(1);
+    const { elena, leo, nina } = world.people;
+    await world.db.teamsPerson.updateMany({ data: { role: "runs" }, where: { id: leo.id } });
+
+    const words = "What if it's about Leo?";
+
+    const { id } = await get(world, {
+      as: "nina",
+      capability: askAboutTraining,
+      sent: { showsName: true, toId: elena.id, trainingId, words },
+    });
+
+    const whatLeoSees = async () => {
+      const db = companyDb(prisma, {
+        organizationId: world.organizationId,
+        personId: leo.id,
+        reach: { kind: "everyone" },
+      });
+
+      const answers = [
+        await db.teamsNote.findMany(),
+        await get(world, { as: "leo", capability: seeHome }),
+        await get(world, { as: "leo", capability: seeQuestionsToMe }),
+      ];
+
+      return JSON.stringify(answers);
+    };
+
+    await expect(whatLeoSees()).resolves.not.toContain(words);
+
+    await prisma.$transaction((tx) =>
+      endStay(tx, { now: new Date(), organizationId: world.organizationId, personId: elena.id }),
+    );
+
+    await expect(whatLeoSees()).resolves.not.toContain(words);
+
+    // She hears that nobody has it, so she can ask somebody else.
+    await expect(
+      world.db.teamsMessage.findFirst({ where: { about: id, personId: nina.id } }),
+    ).resolves.toMatchObject({ kind: "answer" });
+  });
+});
+
 describe("a certificate from another school", () => {
   const said = {
     doneOn: "2025-09-14",
@@ -216,14 +264,23 @@ describe("a certificate from another school", () => {
     const { organizationId } = world;
     const file = certificateOf({ organizationId, personId: nina.id });
 
-    const send = (as: "nina" | "noah") =>
-      ask(world, { as, capability: sendCertificate, sent: { file, said } });
+    const send = (as: "nina" | "noah", url = file) =>
+      ask(world, { as, capability: sendCertificate, sent: { said, url } });
 
     await expect(send("noah")).resolves.toStrictEqual({ status: "notFound" });
 
     const answers = await Promise.all([send("nina"), send("nina")]);
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    // The same photo by other words is the same photo: turning one down could take the other's with it.
+    const { pathname } = new URL(file);
+    const other = `https://elsewhere.private.blob.vercel-storage.com${pathname}`;
+
+    const aliases = [`${file}?again`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
+    const again = await Promise.all(aliases.map((url) => send("nina", url)));
+
+    expect(again).toStrictEqual(aliases.map(() => ({ reason: "alreadySent", status: "refused" })));
 
     const waiting = await get(world, { capability: listSentCertificates });
     const hers = waiting.find(({ person }) => person.id === nina.id);

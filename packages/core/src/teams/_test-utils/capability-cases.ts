@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type Persona, SAID_ID, type TeamsWorld } from "./teams-world";
+import { sheetOf } from "./files-of";
+import { type Persona, type TeamsWorld } from "./teams-world";
 
 export type CapabilityCase = {
   /** Everybody who may, by hand and never worked out from the roles. */
@@ -17,14 +18,15 @@ const THEIR_LEAD = ["leo", ...RUN] as const;
 
 const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
 
-/** Where the photo of a signed sheet of this company is. */
-export function sheetOf(organizationId: string): string {
-  return `https://files.private.blob.vercel-storage.com/teams/${organizationId}/${randomUUID()}.jpg`;
-}
-
-/** Where the photo of somebody's own certificate is. */
-export function certificateOf(whose: { organizationId: string; personId: string }): string {
-  return `https://files.private.blob.vercel-storage.com/teams-people/${whose.organizationId}-${whose.personId}/${randomUUID()}.jpg`;
+/** Refunds, to one of its teams, by a day far off. */
+function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse") {
+  return {
+    by: { day: "2099-01-08", kind: "day" },
+    everyMonths: null,
+    to: { groupIds: [groupId(group)], kind: "some", personIds: [] },
+    what: { kind: "training", trainingId: refunds.trainingId },
+    whoeverJoins: true,
+  };
 }
 
 /** One for each capability of the company's. Without one, the permission test fails. */
@@ -66,6 +68,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
   // Corrected once already, which whoever may correct one hears.
   correctProof: {
     can: RUN,
@@ -89,17 +92,30 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       workId: refunds.workOf("priya"),
     }),
   },
+  give: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: (world) => giveTo(world, "Warehouse"),
+    input: (world) => giveTo(world, "Support"),
+  },
+  listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, input: () => ({}) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
+  listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: () => ({}),
   },
   listPeopleLists: { can: RUN, input: () => ({}) },
+  listProgress: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
   listRequired: { can: RUN, input: () => ({}) },
   listSentCertificates: { can: RUN, input: () => ({}) },
+  listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeInspectorLink: { can: RUN, input: () => ({ days: 7 }) },
@@ -107,6 +123,19 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["leo", ...RUN],
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), maxPeople: 5 }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
+  },
+  openPerson: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: ({ people }) => ({ personId: people.carla.id }),
+    input: ({ people }) => ({ personId: people.nina.id }),
+  },
+  previewGiving: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: (world) => ({
+      to: giveTo(world, "Warehouse").to,
+      what: giveTo(world, "Support").what,
+    }),
+    input: (world) => ({ to: giveTo(world, "Support").to, what: giveTo(world, "Support").what }),
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
   readInspectorFile: {
@@ -142,7 +171,29 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: forklifts.trainingId,
     }),
   },
+  seeAi: { can: RUN, input: () => ({}) },
+  seeBill: { can: ["victor"], input: () => ({}) },
+  seeGroup: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
+    input: ({ groupId }) => ({ groupId: groupId("Support") }),
+  },
+  seeHome: { can: RUN, input: () => ({}) },
+  seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  seePerson: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: ({ people }) => ({ personId: people.carla.id }),
+    input: ({ people }) => ({ personId: people.nina.id }),
+  },
+  seeProgress: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
   seeProofFolder: { can: LEAD, input: () => ({}) },
+  seeResults: { can: RUN, input: () => ({}) },
+  seeWorkingHours: { can: RUN, input: () => ({}) },
+  setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
   startPastTraining: {
     can: RUN,
@@ -158,92 +209,29 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
   },
-  stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // One already stopped, which whoever may stop it hears.
+  stopGiving: {
+    can: ["elena", ...RUN],
+    input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
+  },
+  stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
+  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
-};
-
-export type OwnCase = {
-  /** Asked by whoever it's about. */
-  input: (world: TeamsWorld, persona: Persona) => Record<string, unknown>;
-  /** Whether it names something that somebody else has too, so a colleague's id can be tried. */
-  isAboutTheirs: boolean;
-};
-
-/** Any of these about a run: a colleague's isn't there. */
-function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
-  return {
-    input: ({ practice }, persona) => ({ runId: practice.runOf(persona), ...more() }),
-    isAboutTheirs: true,
-  };
-}
-
-export const OWN_CASES: Partial<Record<string, OwnCase>> = {
-  answerQuestionToMe: {
-    input: ({ questionTo }, persona) => ({ answer: "By phone.", questionId: questionTo(persona) }),
-    isAboutTheirs: true,
-  },
-  askAboutTraining: {
-    input: ({ forklifts, people }) => ({
-      showsName: true,
-      toId: people.elena.id,
-      trainingId: forklifts.trainingId,
-      words: "Who checks the brakes?",
+  writeToPeople: {
+    can: LEAD.filter((persona) => persona !== "elena"),
+    elsewhere: ({ people, refunds }) => ({
+      about: { id: refunds.trainingId, kind: "training" },
+      personIds: [people.carla.id],
+      words: "Is anything in your way?",
     }),
-    isAboutTheirs: false,
-  },
-  claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
-  claimPracticeReview: aboutRun(),
-  dropPracticeLine: aboutRun(() => ({ position: 1 })),
-  endPractice: aboutRun(),
-  goBackInPractice: aboutRun(() => ({ position: 1 })),
-  readPracticeForModel: aboutRun(),
-  savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
-  savePracticeReview: aboutRun(() => ({
-    positions: [],
-    review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
-  })),
-  seeMyCertificates: { input: () => ({}), isAboutTheirs: false },
-  seeMyPlace: { input: () => ({}), isAboutTheirs: false },
-  seeMyProofFolder: { input: () => ({}), isAboutTheirs: false },
-  seeMyWork: {
-    input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
-    isAboutTheirs: true,
-  },
-  seePractice: aboutRun(),
-  seeQuestionsToMe: { input: () => ({}), isAboutTheirs: false },
-  seeWhatsLeft: {
-    input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
-    isAboutTheirs: true,
-  },
-  sendCertificate: {
-    input: ({ organizationId, people }, persona) => ({
-      file: certificateOf({ organizationId, personId: people[persona].id }),
-      said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },
+    input: ({ people, refunds }) => ({
+      about: { id: refunds.trainingId, kind: "training" },
+      personIds: [people.nina.id],
+      words: "Is anything in your way?",
     }),
-    isAboutTheirs: false,
-  },
-  settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
-  signPolicy: {
-    input: ({ refunds }, persona) => ({
-      how: "tap",
-      name: "Somebody",
-      textHash: "other words",
-      workId: refunds.workOf(persona),
-    }),
-    isAboutTheirs: true,
-  },
-  startPractice: {
-    input: ({ practice }) => ({
-      channel: "colleague",
-      isHard: false,
-      situationId: practice.situationId,
-      workId: null,
-    }),
-    isAboutTheirs: false,
   },
 };

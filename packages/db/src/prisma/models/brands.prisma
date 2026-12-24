@@ -436,7 +436,9 @@ enum BrandChargeKind {
 /// What AI was for, on the bill of a company that trains its people.
 enum BrandChargeWork {
   newLesson @map("new_lesson")
-  practice
+  /// Practice, by phone and by chat.
+  call
+  chat
   help
 }
 

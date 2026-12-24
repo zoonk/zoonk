@@ -51,14 +51,16 @@ describe("a company's money for AI", () => {
     });
 
     await settleHold(id);
+    await charge(await holdId({ organizationId, what: "call" }), 90_000);
     await charge(await holdId({ organizationId, what: "help" }), 2000);
     await charge(await holdId({ organizationId, what: "newLesson" }), 500_000);
 
     const charges = await listCharges(organizationId);
 
     expect(charges.map(({ amountMicros, work }) => [work, amountMicros])).toStrictEqual([
-      ["practice", 10_000n],
-      ["practice", 15_000n],
+      ["chat", 10_000n],
+      ["chat", 15_000n],
+      ["call", 90_000n],
       ["help", 2000n],
       ["newLesson", 500_000n],
     ]);

@@ -6,6 +6,17 @@ import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
 import { digestToken, newToken } from "../joining/tokens";
+import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
+import {
+  type DueSoonFacts,
+  type GivenFacts,
+  type LeadWeekFacts,
+  type NudgeFacts,
+  readDueSoon,
+  readGiven,
+  readLeadWeek,
+  readNudge,
+} from "./read-work-messages";
 
 /**
  * What each kind of message says, read when it leaves. A new kind is a line here, how it's read below, and its
@@ -13,12 +24,18 @@ import { digestToken, newToken } from "../joining/tokens";
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
-  /** To whoever asked about a course. */
-  answer: { answer: string; by: string | null; question: string; title: string };
+  /** To whoever asked about a course. `answer` is null when who they asked left without one. */
+  answer: { answer: string | null; by: string | null; question: string; title: string };
+  /** To an owner, about the company's bill. */
+  bill: TeamsBillFacts;
   /** Somebody said yes to them. */
   approved: { by: string | null };
   /** To whoever runs it: people wait for a yes. */
   asked: { names: string[] };
+  /** A week before a day and two days before it, with everything of theirs that has it. */
+  dueSoon: DueSoonFacts;
+  /** Somebody gave them something. */
+  given: GivenFacts;
   /** Their way in, which signs one person in once. */
   invite: {
     buddy: string | null;
@@ -30,15 +47,24 @@ export type TeamsMessageFacts = {
   };
   /** To one of the two who answer about a course. `from` is null when the name was left off. */
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
+  /** To whoever leads a team, on a Monday when somebody there needs them. */
+  leadWeek: LeadWeekFacts;
+  /** What whoever leads them wrote about something still open. */
+  nudge: NudgeFacts;
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
 
-type Given<Db> = { db: Db; message: TeamsRow<"TeamsMessage">; now: Date; person: TeamsPerson };
+export type MessageGiven<Db> = {
+  db: Db;
+  message: TeamsRow<"TeamsMessage">;
+  now: Date;
+  person: TeamsPerson;
+};
 
 /** It's about whoever gets it, and nobody else hears it. */
 type AboutThemselves<Facts> = {
-  read: (given: Given<SystemDb>) => Promise<Facts | null>;
+  read: (given: MessageGiven<SystemDb>) => Promise<Facts | null>;
   to: "themselves";
 };
 
@@ -47,7 +73,7 @@ type AboutThemselves<Facts> = {
  * whoever they reach on the day it leaves, as their pages are.
  */
 type AboutOthers<Facts> = {
-  read: (given: Given<PeopleDb>) => Promise<Facts | null>;
+  read: (given: MessageGiven<PeopleDb>) => Promise<Facts | null>;
   to: Extract<TeamsNeed, "leads" | "owns" | "runs">;
 };
 
@@ -105,9 +131,10 @@ export const MESSAGE_READERS: Readers = {
   answer: {
     read: async ({ db, message }) => {
       const note = await readQuestion(db, message.about);
+      const isOver = note && (note.answer ? !note.answerSeenAt : note.toId === null);
 
-      // Read on the page before this left, there's nothing to say.
-      return note?.answer && !note.answerSeenAt
+      // Read on the page before this left, or still with who they asked: there's nothing to say.
+      return isOver
         ? {
             answer: note.answer,
             by: note.to?.name ?? null,
@@ -135,6 +162,16 @@ export const MESSAGE_READERS: Readers = {
     },
     to: "leads",
   },
+
+  bill: {
+    read: ({ message, now }) =>
+      readTeamsBillFacts({ now, organizationId: message.organizationId, what: message.about }),
+    to: "owns",
+  },
+
+  dueSoon: { read: readDueSoon, to: "themselves" },
+
+  given: { read: readGiven, to: "themselves" },
 
   invite: {
     read: async ({ db, message, now, person }) => {
@@ -169,6 +206,10 @@ export const MESSAGE_READERS: Readers = {
     },
     to: "themselves",
   },
+
+  leadWeek: { read: readLeadWeek, to: "leads" },
+
+  nudge: { read: readNudge, to: "themselves" },
 
   question: {
     read: async ({ db, message }) => {

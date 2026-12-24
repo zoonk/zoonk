@@ -13,6 +13,7 @@ import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
+import { writePlan } from "./write-plan";
 
 /** Days before today, so a company looks the same whenever it's seeded. A negative one is ahead. */
 type DaysAgo = number;
@@ -353,8 +354,10 @@ export async function writeCompany(
   const writer = new CompanyWriter({ now, organizationId });
   await writer.db.teamsCompany.create({ data: company });
 
-  const { id } = await prisma.subscription.create({
+  // It started before the first of them, so everybody has a plan to come in on.
+  await prisma.subscription.create({
     data: {
+      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
       periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
       plan: "teams",
       provider: pays === "card" ? "stripe" : "zoonk",
@@ -365,14 +368,7 @@ export async function writeCompany(
 
   await writer.addPeople(people, groups);
 
-  // It started before the first of them, and is in this month now.
-  await prisma.subscription.update({
-    data: {
-      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-      periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-    },
-    where: { id },
-  });
+  await writePlan({ country: company.country, now, organizationId, pays, people: people.length });
 
   return writer;
 }

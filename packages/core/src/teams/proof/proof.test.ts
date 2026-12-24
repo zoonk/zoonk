@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
-import { sheetOf } from "../_test-utils/capability-cases";
+import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { recordTaught } from "../required/record-taught";

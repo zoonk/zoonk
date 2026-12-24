@@ -1,0 +1,117 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { toState, workStateSchema } from "./_utils/work-state";
+
+const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
+
+const workSchema = z.object({
+  doneOn: z.date().nullable(),
+  dueOn: z.date().nullable(),
+  id: uuidSchema(),
+  isRequired: z.boolean(),
+  kind: z.enum(KINDS),
+  language: z.string().nullable(),
+  /** Of a test, and only that. */
+  passed: z.enum(["notYet", "passed"]).nullable(),
+  state: workStateSchema,
+  title: z.string().nullable(),
+});
+
+/** What somebody was given and the day they finished each. How it went is theirs. */
+export const seePerson = defineTeamsRead({
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "seePerson",
+  needs: "leads",
+  output: z.object({
+    awayUntil: z.date().nullable(),
+    /** Training from elsewhere, or in person, that still counts. */
+    certificates: z.array(
+      z.object({ id: uuidSchema(), title: z.string(), validUntil: z.date().nullable() }),
+    ),
+    groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    id: uuidSchema(),
+    isAway: z.boolean(),
+    name: z.string(),
+    /** The practices they picked to show to whoever is asking. */
+    shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
+    works: z.array(workSchema),
+  }),
+  reach: "people",
+  run: async ({ db, now }, { personId }) => {
+    const [person, works, shown, proofs] = await Promise.all([
+      db.teamsPerson.findFirst({
+        include: { groups: { include: { group: { select: { id: true, name: true } } } } },
+        where: { id: personId, leftOn: null },
+      }),
+      db.teamsWork.findMany({
+        include: {
+          assignment: { select: { language: true, words: true } },
+          situation: { select: { title: true } },
+          training: { select: { cardId: true, title: true } },
+        },
+        orderBy: [{ doneOn: { nulls: "first", sort: "desc" } }, { dueOn: "asc" }, { id: "asc" }],
+        where: { personId },
+      }),
+      db.teamsShownPractice.findMany({
+        include: { situation: { select: { title: true } } },
+        orderBy: [{ createdAt: "desc" }],
+        where: { personId, until: { gt: now } },
+      }),
+      db.teamsProof.findMany({
+        orderBy: [{ doneOn: "desc" }],
+        where: {
+          OR: [{ validUntil: null }, { validUntil: { gte: now } }],
+          correctedBy: { none: {} },
+          personId,
+          source: { in: ["elsewhere", "inPerson"] },
+        },
+      }),
+    ]);
+
+    if (!person) {
+      return notThere();
+    }
+
+    return {
+      awayUntil: person.awayUntil,
+      certificates: proofs.map(({ id, title, validUntil }) => ({ id, title, validUntil })),
+      groups: person.groups.map(({ group }) => group),
+      id: person.id,
+      isAway: person.awayFrom !== null && person.awayFrom <= now,
+      name: person.name,
+      shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
+      works: works.map(({ assignment, id, kind, result, situation, training, ...work }) => ({
+        doneOn: work.doneOn,
+        dueOn: work.dueOn,
+        id,
+        isRequired: Boolean(training?.cardId),
+        kind,
+        language: assignment.language,
+        passed: result,
+        state: toState([work]),
+        title: training?.title ?? situation?.title ?? assignment.words,
+      })),
+    };
+  },
+  tool: false,
+});
+
+/** Somebody's page came on screen. A read can't say it, since pages are fetched before anybody taps. */
+export const openPerson = defineTeamsChange({
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "openPerson",
+  needs: "leads",
+  output: z.object({ personId: uuidSchema() }),
+  reach: "people",
+  run: async ({ db }, { personId }) => {
+    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
+
+    return person
+      ? { aboutId: personId, after: null, before: null, output: { personId } }
+      : notThere();
+  },
+  tool: false,
+});

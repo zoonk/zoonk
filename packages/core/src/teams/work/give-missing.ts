@@ -10,9 +10,6 @@ import {
   planWorks,
 } from "./_utils/plan-works";
 
-/** How many people one write gives to. A bigger group goes in lots, from a workflow. */
-export const GIVE_LOT = 500;
-
 type Returned = {
   /** Since when they were away, when this is about their coming back. */
   awayFrom: Date;

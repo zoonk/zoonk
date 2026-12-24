@@ -9,9 +9,9 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
-import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
@@ -425,6 +425,49 @@ describe("a company's invoices", () => {
     await reconcileCompanyBill(organizationId);
 
     expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+  });
+
+  it("gives back a plan paid by card beside a contract, and opens no checkout for one", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const customer = `cus_${organizationId}`;
+
+    await prisma.organization.update({
+      data: { stripeCustomerId: customer },
+      where: { id: organizationId },
+    });
+
+    await prisma.subscription.create({
+      data: {
+        periodEnd: new Date(Date.now() + 100 * MS_PER_DAY),
+        periodStart: new Date(Date.now() - MS_PER_DAY),
+        plan: "company",
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: "active",
+      },
+    });
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    const event = companyEvent("subscription", id);
+    await handleCompanyEvent(event);
+    await handleCompanyEvent(event);
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+
+    const actor = {
+      clientId: "dashboard",
+      organizationId,
+      role: "owner",
+      seesTeam: true,
+      slug: organization.slug,
+      userId: owner.id,
+    } as const;
+
+    await expect(subscribeCompany.bind({})?.run(actor)).resolves.toMatchObject({
+      problem: "alreadySubscribed",
+    });
   });
 
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {

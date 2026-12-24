@@ -3,6 +3,9 @@ import { LESSON_HOLD_MICROS } from "../../../brands/billing/_utils/bill-amounts"
 /** The plan's name in our subscription rows and its price's lookup key in Stripe. */
 export const TEAMS_PLAN = { lookupKey: "teams_monthly", name: "teams" } as const;
 
+/** Where a plan by card keeps the price of a person its owner agreed to, in Stripe. */
+export const PERSON_CENTS_KEY = "personCents";
+
 export const CHAT_HOLD_MICROS = 100_000;
 
 /** What's set aside for each use, in millionths of a dollar: more than most take, and the rest goes back. */

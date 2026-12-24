@@ -1,35 +1,12 @@
-import {
-  type TeamsMessageFacts,
-  type TeamsMessageKind,
-} from "@zoonk/core/teams/messages/message-facts";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { formatIsoDate } from "@zoonk/utils/date-format";
+import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
 import { getExtracted } from "next-intl/server";
-
-export type MessageWords = {
-  action: { label: string; path: string };
-  lines: string[];
-  /** Under the button, small. */
-  note?: string;
-  subject: string;
-  /** The subject when it says enough. */
-  title?: string;
-};
-
-type Written<Kind extends TeamsMessageKind> = {
-  company: { address: string; name: string };
-  facts: TeamsMessageFacts[Kind];
-  locale: string;
-  personName: string;
-};
+import { writeBill } from "./bill-words";
+import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeAnswer, writeQuestion } from "./question-words";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
 };
-
-function present(lines: readonly (string | null | false)[]): string[] {
-  return lines.filter((line) => typeof line === "string");
-}
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
@@ -37,38 +14,7 @@ function firstName(name: string): string {
 
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
-  answer: async ({ company, facts: { answer, by, question, title }, locale }) => {
-    const t = await getExtracted({ locale });
-
-    return {
-      action: {
-        label: t({
-          description: "Button in an email: opens the company's page.",
-          message: "Open it",
-        }),
-        path: `/c/${company.address}`,
-      },
-      lines: [
-        t({
-          description: "Email. Shows back the question somebody asked about a course.",
-          message: "You asked: {question}",
-          values: { question },
-        }),
-        answer,
-      ],
-      subject: by
-        ? t({
-            description: "Email subject. {name} answered a question about the course {title}.",
-            message: "{name} answered you about {title}",
-            values: { name: by, title },
-          })
-        : t({
-            description: "Email subject. {title} is a course somebody asked about.",
-            message: "Your answer about {title}",
-            values: { title },
-          }),
-    };
-  },
+  answer: writeAnswer,
 
   approved: async ({ company, facts: { by }, locale }) => {
     const t = await getExtracted({ locale });
@@ -115,6 +61,50 @@ export const MESSAGE_WRITERS: Writers = {
           "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}",
         values: { company: company.name, count: names.length },
       }),
+    };
+  },
+
+  bill: writeBill,
+
+  dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: titles,
+      subject: t({
+        description:
+          "Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
+        message: "For {day}",
+        values: { day: writeDay(dueOn, locale) },
+      }),
+    };
+  },
+
+  given: async ({ company, facts, locale }) => {
+    const t = await getExtracted({ locale });
+    const { by, dueOn, language, path } = facts;
+
+    const title =
+      facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      lines: present([
+        by &&
+          t({
+            description: "Email. {name} is whoever gave somebody a course or something to do.",
+            message: "From {name}.",
+            values: { name: by },
+          }),
+        dueOn &&
+          t({
+            description: "Email. {day} is a date, such as Friday, January 15.",
+            message: "It’s for {day}.",
+            values: { day: writeDay(dueOn, locale) },
+          }),
+      ]),
+      subject: title ?? company.name,
     };
   },
 
@@ -175,45 +165,48 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
-  question: async ({ company, facts: { answerBy, from, question, title }, locale }) => {
+  leadWeek: async ({ company, facts: { waiting }, locale }) => {
     const t = await getExtracted({ locale });
 
     return {
       action: {
         label: t({
-          description: "Button in an email: opens a question a colleague asked, to answer it.",
-          message: "Answer",
+          description: "Button in an email: opens the page of the team somebody leads.",
+          message: "See my team",
         }),
-        path: `/c/${company.address}/questions`,
+        path: `/c/${company.address}/team`,
       },
-      lines: present([
-        question,
-        answerBy &&
-          t({
-            description: "Email. {day} is a date, such as January 8.",
-            message: "They were told they’ll hear from you by {day}.",
-            values: {
-              day: formatIsoDate({
-                isoDate: getIsoDay({ now: answerBy, timeZone: "UTC" }),
-                locale,
-                role: "sentence",
-                today: getIsoDay({ now: answerBy, timeZone: "UTC" }),
-              }),
-            },
-          }),
-      ]),
-      subject: from
-        ? t({
-            description: "Email subject. {name} is a colleague and {title} a course.",
-            message: "{name} asked you about {title}",
-            values: { name: from, title },
-          })
-        : t({
-            description:
-              "Email subject. {title} is a course. Whoever asked left their name off, on purpose.",
-            message: "A question for you about {title}",
-            values: { title },
-          }),
+      lines: waiting.map(({ dueOn, people, title }) =>
+        dueOn
+          ? t({
+              description:
+                "A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.",
+              message: "{title}: {count, plural, one {# person} other {# people}} to go, for {day}",
+              values: { count: people, day: writeDay(dueOn, locale), title },
+            })
+          : title,
+      ),
+      subject: t({
+        description: "Subject of an email on a Monday to whoever leads a team.",
+        message: "Your team this week",
+      }),
     };
   },
+
+  nudge: async ({ company, facts: { from, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: [],
+      subject: t({
+        description:
+          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+        message: "{name}: {title}",
+        values: { name: from, title },
+      }),
+    };
+  },
+
+  question: writeQuestion,
 };

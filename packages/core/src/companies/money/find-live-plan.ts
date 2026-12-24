@@ -4,6 +4,7 @@ import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getContractMonth } from "./contract-month";
 
 export type LivePlan = {
+  /** Of its month, whole even when the plan ends inside it. */
   endsAt: Date;
   id: string;
   /** By card, or agreed with our team. */
@@ -52,7 +53,7 @@ async function findContractPlan(
 ): Promise<LivePlan | null> {
   const plan = await db.subscription.findFirst({
     orderBy: { periodStart: "desc" },
-    select: { canceledAt: true, id: true, periodEnd: true, periodStart: true },
+    select: { id: true, periodStart: true },
     where: {
       OR: [{ canceledAt: null }, { periodEnd: { gt: now } }],
       endedAt: null,
@@ -63,19 +64,9 @@ async function findContractPlan(
     },
   });
 
-  if (!plan?.periodStart) {
-    return null;
-  }
-
-  const month = getContractMonth({ now, startsAt: plan.periodStart });
-  const isEnding = plan.canceledAt && plan.periodEnd && plan.periodEnd < month.endsAt;
-
-  return {
-    endsAt: isEnding && plan.periodEnd ? plan.periodEnd : month.endsAt,
-    id: plan.id,
-    provider: "zoonk",
-    startsAt: month.startsAt,
-  };
+  return plan?.periodStart
+    ? { ...getContractMonth({ now, startsAt: plan.periodStart }), id: plan.id, provider: "zoonk" }
+    : null;
 }
 
 /** The plan a company has now, and the month of it that's running. */

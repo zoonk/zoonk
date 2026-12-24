@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
-import { sheetOf } from "../_test-utils/capability-cases";
+import { sheetOf } from "../_test-utils/files-of";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { excusePerson } from "./excuse";

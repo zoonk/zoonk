@@ -53,22 +53,28 @@ function getPersonFolder({
   return `teams-people/${organizationId}-${personId}/`;
 }
 
-function isInFolder(url: string, folder: string): boolean {
+const FILE_HOST = "https://files.private.blob.vercel-storage.com";
+
+/**
+ * The one way a file in this folder is written, or null for anything else. Another host, a query or an escaped
+ * letter would name the same file by other words, and a record compares words.
+ */
+function toFileIn(folder: string, url: string): string | null {
   const pathname = getPrivateBlobPathname(url);
-  return pathname !== null && isFileInFolder({ folder, pathname });
+  return pathname && isFileInFolder({ folder, pathname }) ? `${FILE_HOST}/${pathname}` : null;
 }
 
-/** One that this company's people put there. An address is a claim, whoever sends it. */
-export function isProofFile(organizationId: string, url: string): boolean {
-  return isInFolder(url, getCompanyFolder(organizationId));
+/** One that this company's people put there, as records name it. An address is a claim, whoever sends it. */
+export function toProofFile(organizationId: string, url: string): string | null {
+  return toFileIn(getCompanyFolder(organizationId), url);
 }
 
-/** One that this person put there. */
-export function isOwnProofFile(
+/** One that this person put there, as records name it. */
+export function toOwnProofFile(
   person: { organizationId: string; personId: string },
   url: string,
-): boolean {
-  return isInFolder(url, getPersonFolder(person));
+): string | null {
+  return toFileIn(getPersonFolder(person), url);
 }
 
 const folderSchema = z.object({ folder: z.string() });
@@ -129,19 +135,27 @@ export async function storeProofFile({
 
   const { folder } = folderSchema.parse(asked.data);
 
-  const { url } = await put(
-    `${folder}${crypto.randomUUID()}.${EXTENSIONS[type]}`,
-    Buffer.from(bytes),
-    {
-      access: "private",
-      addRandomSuffix: false,
-      contentType: type,
-      ttlDays: UNRECORDED_DAYS,
-      ...getPrivateBlobStore(),
-    },
-  );
+  const pathname = `${folder}${crypto.randomUUID()}.${EXTENSIONS[type]}`;
 
-  return { status: "ready", url };
+  await put(pathname, Buffer.from(bytes), {
+    access: "private",
+    addRandomSuffix: false,
+    contentType: type,
+    ttlDays: UNRECORDED_DAYS,
+    ...getPrivateBlobStore(),
+  });
+
+  return { status: "ready", url: `${FILE_HOST}/${pathname}` };
+}
+
+function toPathname(url: string): string {
+  const pathname = getPrivateBlobPathname(url);
+
+  if (!pathname) {
+    throw new Error("A proof's file is always in our private storage.");
+  }
+
+  return pathname;
 }
 
 /**
@@ -150,22 +164,16 @@ export async function storeProofFile({
  * recorded already.
  */
 export async function keepProofFile(url: string): Promise<void> {
-  await setTtl(url, { ttlDays: null, ...getPrivateBlobStore() });
+  await setTtl(toPathname(url), { ttlDays: null, ...getPrivateBlobStore() });
 }
 
 /** For the photo of a certificate that was turned down, once the change that forgot it is saved. */
 export async function removeUnusedFile(url: string): Promise<void> {
-  await del(url, getPrivateBlobStore());
+  await del(toPathname(url), getPrivateBlobStore());
 }
 
 /** The bytes of a file a record names. Whoever calls it has checked that this person may open that record. */
 export async function openProofFile(url: string) {
-  const pathname = getPrivateBlobPathname(url);
-
-  if (!pathname) {
-    return null;
-  }
-
-  const file = await get(pathname, { access: "private", ...getPrivateBlobStore() });
+  const file = await get(toPathname(url), { access: "private", ...getPrivateBlobStore() });
   return file?.stream ? { contentType: file.blob.contentType, stream: file.stream } : null;
 }

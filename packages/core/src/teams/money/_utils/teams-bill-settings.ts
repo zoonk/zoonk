@@ -1,11 +1,13 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
-import { everyCompanyDb } from "../../access/system-db";
+import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { toUTCMidnight } from "@zoonk/utils/date";
+import { everyCompanyDb, systemDb } from "../../access/system-db";
 
 /** What a bill needs of its company. Nothing else of it, and nobody in it. */
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
+      address: true,
       aiLimitMicros: true,
       callsOn: true,
       chatsOn: true,
@@ -17,4 +19,46 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
     },
     where: { organizationId: { in: [...organizationIds] } },
   });
+}
+
+/** Its first plan fixes it, by card or by contract. */
+export async function fixTeamsCurrency(
+  tx: TransactionClient,
+  { currency, organizationId }: { currency: string; organizationId: string },
+): Promise<void> {
+  await systemDb(tx, organizationId).teamsCompany.updateMany({
+    data: { currency },
+    where: { currency: null },
+  });
+}
+
+/** The days people were there in a month, and nothing of who they are. */
+export function listMonthStays(
+  tx: TransactionClient,
+  { endsAt, organizationId, startsAt }: BrandPeriod,
+): Promise<{ fromDay: Date; toDay: Date | null }[]> {
+  return systemDb(tx, organizationId).teamsStay.findMany({
+    select: { fromDay: true, toDay: true },
+    where: {
+      OR: [{ toDay: null }, { toDay: { gte: toUTCMidnight(startsAt) } }],
+      fromDay: { lt: endsAt },
+    },
+  });
+}
+
+export async function listOwnerIds(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<string[]> {
+  const owners = await systemDb(tx, organizationId).teamsPerson.findMany({
+    select: { id: true },
+    where: { leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+  });
+
+  return owners.map(({ id }) => id);
+}
+
+/** How many work there now. */
+export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
+  return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }

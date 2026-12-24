@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
-import { OWN_CASES, TEAMS_CASES } from "../_test-utils/capability-cases";
+import { TEAMS_CASES } from "../_test-utils/capability-cases";
+import { OWN_CASES } from "../_test-utils/own-cases";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
   PERSONAS,
@@ -37,7 +38,10 @@ describe("who can do what at a company", () => {
   let stranger: TeamsWorld;
 
   beforeAll(async () => {
-    [world, stranger] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    [world, stranger] = await Promise.all([
+      makeTeamsWorld({ hasOwnThings: true }),
+      makeTeamsWorld({ hasOwnThings: true }),
+    ]);
   });
 
   it("has one name and one case for each capability", () => {
@@ -112,7 +116,7 @@ describe("who can do what at a company", () => {
       const test = OWN_CASES[name];
 
       if (!test) {
-        throw new Error(`${name} has no case in capability-cases.ts`);
+        throw new Error(`${name} has no case in own-cases.ts`);
       }
 
       const run = (sent: unknown, company = world.address) =>

@@ -13,7 +13,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { toIsoDay } from "../required/_utils/today";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
-import { isOwnProofFile } from "./proof-files";
+import { toOwnProofFile } from "./proof-files";
 
 const MAX_TEXT = 200;
 const MOST_WAITING = 20;
@@ -43,11 +43,13 @@ function isInOrder({ doneOn, validUntil }: z.output<typeof saidSchema>): boolean
 
 /** Somebody's certificate from another school, with its photo. Whoever runs training says if it counts. */
 export const sendCertificate = defineOwnChange({
-  input: z.strictObject({ file: z.string(), said: saidSchema.refine(isInOrder) }),
+  input: z.strictObject({ said: saidSchema.refine(isInOrder), url: z.string() }),
   name: "sendCertificate",
   output: z.object({ id: uuidSchema() }),
-  run: async ({ actor, now, tx }, { file, said }) => {
-    if (!isOwnProofFile(actor, file)) {
+  run: async ({ actor, now, tx }, { said, url }) => {
+    const file = toOwnProofFile(actor, url);
+
+    if (!file) {
       return notThere();
     }
 
