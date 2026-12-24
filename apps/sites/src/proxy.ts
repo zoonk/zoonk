@@ -175,7 +175,7 @@ export default function proxy(request: NextRequest) {
   const key = address.slug && PRIVATE_LINK.exec(pathname)?.groups?.key;
 
   if (key) {
-    return openPrivatePage({ key, request });
+    return openPrivatePage({ key, origin, request });
   }
 
   if (pathname.startsWith("/v1/")) {
@@ -189,11 +189,18 @@ export default function proxy(request: NextRequest) {
  * A page's private link. Its key goes into a cookie and out of the address at once: every read of
  * the page checks it, so nothing has to start here first.
  */
-function openPrivatePage({ key, request }: { key: string; request: NextRequest }) {
-  const response = new NextResponse(null, {
+function openPrivatePage({
+  key,
+  origin,
+  request,
+}: {
+  key: string;
+  origin: string;
+  request: NextRequest;
+}) {
+  const response = NextResponse.redirect(new URL("/", origin), {
     headers: {
       "cache-control": "no-store",
-      location: "/",
       "referrer-policy": "no-referrer",
       "x-robots-tag": "noindex",
     },
