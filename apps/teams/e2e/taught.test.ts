@@ -1,0 +1,38 @@
+import { expect, test } from "@zoonk/e2e/fixtures";
+import { openShop } from "./_test-utils/shop";
+
+test("a lead teaches a course to the team in a room, and whoever was there has it", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const phone = await browser.newContext();
+
+  const { company, group, trainingId, worker } = await openShop({
+    baseURL,
+    lead: context,
+    worker: phone,
+  });
+
+  await page.goto(`/c/${company}/courses/${trainingId}`);
+  await page.getByRole("link", { name: "Record who was taught in person" }).click();
+  await page.getByLabel("Where").fill("The back room");
+  await page.getByLabel("Taught by").fill("Sam Okafor");
+  await page.getByRole("button", { name: "Add people" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: group }).click();
+
+  // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
+  await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
+
+  await page.getByRole("button", { name: worker }).click();
+  await page.getByRole("button", { name: "Record 1 person" }).click();
+
+  await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
+
+  // Nothing of it is left to do.
+  const theirs = await phone.newPage();
+  await theirs.goto(`/c/${company}`);
+
+  await expect(theirs.getByText(`Nothing from ${company} today`)).toBeVisible();
+});

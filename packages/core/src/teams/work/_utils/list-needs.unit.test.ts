@@ -81,6 +81,18 @@ describe("what a course waits for", () => {
     ).toStrictEqual([]);
   });
 
+  it("is nothing more for whoever was taught the company’s own course in a room, but what they sign", () => {
+    const work = { taughtOn: new Date() };
+
+    expect(needs({ channels: ["chat"], work })).toStrictEqual([]);
+
+    expect(needs({ training: { mark: 80, policyHash: "how-we-refund" }, work })).toStrictEqual([
+      "signature",
+    ]);
+
+    expect(needs({ card: law({}), read: 1, work })).toContain("lessons");
+  });
+
   it("is only the day in the room, and its sheet, for a law we have no course for", () => {
     const heights = {
       card: findLawCard("br-heights"),

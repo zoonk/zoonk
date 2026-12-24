@@ -78,6 +78,8 @@ export const seeProgress = defineTeamsRead({
   name: "seeProgress",
   needs: "leads",
   output: z.object({
+    /** Somebody can teach it whole in a room. What a law asks of its own says so on its page in Required. */
+    canTeach: z.boolean(),
     done: z.int(),
     /** The nearest day somebody still has. */
     dueOn: z.date().nullable(),
@@ -115,6 +117,7 @@ export const seeProgress = defineTeamsRead({
 
     return {
       ...countStates(works),
+      canTeach: training.state === "ready" && training.cardId === null,
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,

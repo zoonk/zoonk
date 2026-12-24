@@ -4,9 +4,17 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { takeMessage } from "../messages/send-messages";
+import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
-import { renew } from "../today/company-day";
+import { seeHome } from "../results/see-home";
+import { bringBackWhoIsDue, oweReminders, renew } from "../today/company-day";
 import { getEdition } from "../trainings/get-edition";
+import { listTrainings } from "../trainings/list-trainings";
+import { seeTraining } from "../trainings/see-training";
+import { listOurLessons } from "../try/our-lessons";
+import { addDays } from "../work/_utils/days";
+import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { changeLawCourse } from "./change-law-course";
 import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";
@@ -17,6 +25,8 @@ import { addSignedSheet, recordTaught } from "./record-taught";
 import { saveLawPart, setUpLaws } from "./set-up-laws";
 
 const YORK = "us-harassment-new-york";
+const NEW_YORK = { timeZone: "America/New_York" };
+const FIRST_DAY = new Date("2026-03-02");
 
 const PART = {
   reportingChannel: "Write to people@finch.example, or use the form by the lockers.",
@@ -305,13 +315,13 @@ describe("a day in the room", () => {
     expect(answers).toStrictEqual([itself, itself, itself]);
   });
 
-  it("leaves out somebody on leave until their day, with the reason", async () => {
+  it("leaves out somebody excused from it until their day, with the reason", async () => {
     const { missing } = await get(world, { capability: readRequired, sent: { trainingId } });
     const [person] = missing;
 
     await get(world, {
       capability: excusePerson,
-      sent: { until: "2099-01-01", why: "Parental leave", workId: person?.workId },
+      sent: { until: "2099-01-01", why: "Took it at Lakeside", workId: person?.workId },
     });
 
     await expect(
@@ -319,10 +329,152 @@ describe("a day in the room", () => {
     ).resolves.toMatchObject({
       all: 1,
       done: 1,
-      missing: [{ excused: { until: "2099-01-01", why: "Parental leave" }, name: person?.name }],
+      missing: [
+        { excused: { until: "2099-01-01", why: "Took it at Lakeside" }, name: person?.name },
+      ],
     });
 
     await expect(get(world, { capability: listRequired })).resolves.toMatchObject({ next: null });
+  });
+});
+
+describe("somebody who's away", () => {
+  it("isn't counted by any course nor written to, and comes back by themselves", async () => {
+    const world = await makeTeamsWorld();
+    const { db, organizationId, people, refunds } = world;
+    const { trainingId } = refunds;
+    const now = new Date();
+    const inDays = (days: number) => toIsoDay(addDays(getCompanyDay(NEW_YORK, now), days));
+    const due = new Date(inDays(7));
+
+    await db.teamsWork.updateMany({ data: { dueOn: due }, where: { trainingId } });
+    await db.teamsWork.updateMany({ data: { createdAt: FIRST_DAY }, where: {} });
+
+    const read = () => get(world, { capability: readRequired, sent: { trainingId } });
+    const before = await read();
+
+    await get(world, {
+      capability: sayAway,
+      sent: { away: { from: inDays(0), until: inDays(3) }, personId: people.nina.id },
+    });
+
+    await get(world, {
+      capability: excusePerson,
+      sent: { until: inDays(30), why: null, workId: refunds.workOf("noah") },
+    });
+
+    const during = await read();
+
+    const excusedOf = (name: string) =>
+      during.missing.find((person) => person.name === name)?.excused;
+
+    expect(during.all).toBe(before.all - 2);
+    expect(excusedOf("Nina Park")).toStrictEqual({ isAway: true, until: inDays(3), why: null });
+
+    expect(excusedOf("Noah Fischer")).toStrictEqual({
+      isAway: false,
+      until: inDays(30),
+      why: null,
+    });
+
+    await oweReminders({ now, organizationId });
+    const reminders = await db.teamsMessage.findMany({ where: { kind: "dueSoon" } });
+    const written = reminders.map(({ personId }) => personId);
+
+    expect(written).toContain(people.marcus.id);
+    expect(written).not.toContain(people.noah.id);
+
+    // Nina's waits until she's back, and by then her day moved.
+    await expect(
+      Promise.all(
+        reminders
+          .filter(({ personId }) => personId === people.nina.id)
+          .map(({ id }) => takeMessage({ id, now })),
+      ),
+    ).resolves.not.toContainEqual(expect.anything());
+
+    await bringBackWhoIsDue({ now: addDays(now, 3), organizationId });
+    const after = await read();
+
+    expect(after.all).toBe(before.all - 1);
+
+    expect(after.missing.find(({ id }) => id === people.nina.id)).toMatchObject({
+      dueOn: inDays(10),
+      excused: null,
+    });
+  });
+});
+
+describe("a company's own course taught in a room", () => {
+  it("is done for whoever was there, with who taught it on the proof, given before or not", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const personIds = [people.marcus.id, people.carla.id];
+
+    await expect(
+      get(world, {
+        capability: recordTaught,
+        sent: {
+          at: "Albany",
+          by: "Sam Okafor",
+          day: "2026-04-07",
+          personIds,
+          trainingId: refunds.trainingId,
+        },
+      }),
+    ).resolves.toStrictEqual({ done: 2, open: 0 });
+
+    const proofs = await db.teamsProof.findMany({
+      where: { personId: { in: personIds }, trainingId: refunds.trainingId },
+    });
+
+    expect(
+      proofs.map(({ result, source, taughtBy, title }) => ({ result, source, taughtBy, title })),
+    ).toStrictEqual(
+      personIds.map(() => ({
+        result: null,
+        source: "inPerson",
+        taughtBy: "Sam Okafor",
+        title: "Refunds after 30 days",
+      })),
+    );
+  });
+});
+
+describe("a law's course nobody changed", () => {
+  it("opens to read before it's given, and never as an empty draft", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, YORK);
+
+    const [training, trainings, home, lessons] = await Promise.all([
+      get(world, { as: "writer", capability: seeTraining, sent: { trainingId } }),
+      get(world, { as: "writer", capability: listTrainings }),
+      get(world, { capability: seeHome }),
+      listOurLessons({ cardId: YORK, locale: "en" }),
+    ]);
+
+    expect(training).toMatchObject({ editions: [], law: { cardId: YORK, taught: "here" } });
+    expect(lessons?.length).toBeGreaterThan(1);
+    expect(lessons?.every(({ id }) => id !== null)).toBe(true);
+
+    expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
+      isOurs: true,
+      lessons: lessons?.length,
+      state: "draft",
+    });
+
+    expect(home.decisions).toContainEqual({
+      id: trainingId,
+      kind: "yourPart",
+      title: training.title,
+    });
+
+    await get(world, { capability: changeLawCourse, sent: { trainingId } });
+
+    await expect(
+      get(world, { as: "writer", capability: seeTraining, sent: { trainingId } }),
+    ).resolves.toMatchObject({ law: null });
   });
 });
 
