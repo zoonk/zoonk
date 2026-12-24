@@ -18,14 +18,15 @@ const STYLE = `
   img { border: 1px solid #ccc; display: block; }
   .screen img { width: 240px; }
   .paint img { height: 200px; }
+  .wide img { width: 500px; }
 `;
 
 function document(title: string, body: string): string {
   return `<!doctype html><meta charset="utf-8"><style>${STYLE}</style><h1>${title}</h1>${body}`;
 }
 
-function figure(kind: "paint" | "screen", caption: string, file: string): string {
-  return `<figure class="${kind}"><figcaption>${caption}</figcaption><img src="${pathToFileURL(file).href}"></figure>`;
+function figure(kind: "paint" | "screen" | "wide", caption: string, file: string): string {
+  return `<figure class="${kind}"><figcaption>${caption.replaceAll("<", "&lt;")}</figcaption><img src="${pathToFileURL(file).href}"></figure>`;
 }
 
 async function shoot(browser: Browser, { file, html }: { file: string; html: string }) {
@@ -90,6 +91,29 @@ export async function renderSheets(
     ]);
 
     sheets.push(screensFile, paintsFile);
+
+    const opened = here
+      .filter((load) => load.walk?.opened?.length)
+      .map(
+        (load) =>
+          `<h2>${load.viewport}</h2><div class="row">${load.walk?.opened
+            ?.flatMap(({ files, how }) =>
+              files.map((file) => figure(load.viewport === "phone" ? "screen" : "wide", how, file)),
+            )
+            .join("")}</div>`,
+      );
+
+    if (opened.length > 0) {
+      const openedFile = join(directory, "opened.png");
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await shoot(browser, {
+        file: openedFile,
+        html: document(`${path}: what a press opens`, opened.join("")),
+      });
+
+      sheets.push(openedFile);
+    }
   }
 
   return sheets;

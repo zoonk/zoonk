@@ -10,11 +10,30 @@ import { LOAD_TIMEOUT_MS } from "./tap.mts";
  */
 const READS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/**
+ * What a page sends as it closes (a draft, a lesson's clock) goes out after Playwright stops
+ * seeing its requests, so nothing could abort it. The page never hears that it's closing instead:
+ * this listener is on the window before any of its own.
+ */
+function closeSilently() {
+  for (const type of ["beforeunload", "pagehide", "unload", "visibilitychange"]) {
+    globalThis.addEventListener(
+      type,
+      (event) => {
+        event.stopImmediatePropagation();
+      },
+      { capture: true },
+    );
+  }
+}
+
 export type WriteGuard = { blocked: () => number; loading: (on: boolean) => void };
 
 export async function guardWrites(page: Page): Promise<WriteGuard> {
   let blocked = 0;
   let loading = false;
+
+  await page.addInitScript(closeSilently);
 
   await page.route("**/*", async (route) => {
     if (loading || READS.has(route.request().method())) {

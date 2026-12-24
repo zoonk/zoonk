@@ -1,0 +1,92 @@
+import { createHash } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { type Page } from "@playwright/test";
+import { OVERLAY } from "./panels.mts";
+import { screenshot } from "./screenshot.mts";
+
+/** A sheet, dialog or menu a press opened: the presses that led to it, and its pictures. */
+export type Opened = { files: string[]; how: string };
+
+const PICTURE_DIGITS = 2;
+
+/** Less hidden than this is padding, not something to read. */
+const SCROLLED_PX = 8;
+
+/** What opened last says, and how far it scrolls; `toEnd` scrolls it there, or back to its start. */
+function readOpened({ selector, toEnd }: { selector: string; toEnd: boolean }) {
+  const box = [...document.querySelectorAll<HTMLElement>(selector)]
+    .toReversed()
+    .find((element) => element.checkVisibility());
+
+  if (!box) {
+    return null;
+  }
+
+  const scroller = [box, ...box.querySelectorAll<HTMLElement>("*")].find(
+    (element) =>
+      /auto|scroll/u.test(getComputedStyle(element).overflowY) &&
+      element.scrollHeight > element.clientHeight,
+  );
+
+  if (scroller) {
+    scroller.scrollTop = toEnd ? scroller.scrollHeight : 0;
+  }
+
+  return {
+    more: scroller ? scroller.scrollHeight - scroller.clientHeight : 0,
+    words: globalThis.zoonkPage.label(box, true),
+  };
+}
+
+/** The words on the screen, which say whether a press changed it. */
+export async function readScreen(page: Page) {
+  return page.evaluate(() => globalThis.zoonkPage.label(document.body, true));
+}
+
+/**
+ * Pictures each thing a press opens once per run and size, by its words with numbers left out, since
+ * most of a form's faults are seen, not measured: a sheet's title that says nothing, a field showing
+ * the wrong words, a cut label. One that scrolls is pictured at its end too.
+ */
+export function openingAlbum(
+  page: Page,
+  { folder, seen, size }: { folder: string; seen: Set<string>; size: string },
+) {
+  const opened: Opened[] = [];
+  const selector = OVERLAY.replaceAll(":visible", "");
+
+  return {
+    opened,
+    /** False when nothing is open, or this run already pictured it. */
+    async picture(how: string): Promise<boolean> {
+      const found = await page.evaluate(readOpened, { selector, toEnd: false });
+
+      const words = createHash("sha256")
+        .update(`${size} ${found?.words.replaceAll(/\d+/gu, "0")}`)
+        .digest("hex");
+
+      if (!found || seen.has(words)) {
+        return false;
+      }
+
+      seen.add(words);
+      await mkdir(folder, { recursive: true });
+      const number = String(opened.length + 1).padStart(PICTURE_DIGITS, "0");
+      const start = join(folder, `${number}.png`);
+      await screenshot(page, { path: start, scale: "css" });
+      const files = [start];
+
+      if (found.more > SCROLLED_PX) {
+        const end = join(folder, `${number}-end.png`);
+        await page.evaluate(readOpened, { selector, toEnd: true });
+        await screenshot(page, { path: end, scale: "css" });
+        await page.evaluate(readOpened, { selector, toEnd: false });
+        files.push(end);
+      }
+
+      opened.push({ files, how });
+      return true;
+    },
+  };
+}

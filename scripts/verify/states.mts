@@ -3,41 +3,31 @@ import { type Browser, type Locator, type Page } from "@playwright/test";
 import { type Finding } from "./checks.mts";
 import { pressKeys } from "./keys.mts";
 import { type Target, slug } from "./measure.mts";
+import { type Opened, openingAlbum, readScreen } from "./openings.mts";
 /* oxlint-disable max-lines-per-function -- The walk acts on one page, one step at a time, and its steps share that page and its counters. */
 import { installPageHelpers } from "./page-helpers.mts";
-import { OVERLAY, closeOverlay, focusCameBack, inspectPanel, panelFindings } from "./panels.mts";
+import { OVERLAY, closeOverlay, inspectPanel, overlayOpen } from "./panels.mts";
+import { controlName } from "./press-checks.mts";
 import { type PressCoverage, type PressRecord, pressWalk } from "./press-walk.mts";
-import { SCENARIOS } from "./scenarios/scenarios.mts";
 import { stateLeads } from "./states-checks.mts";
 import {
   type Action,
-  type Comparison,
-  compareLayout,
+  isMenuRow,
+  isRadio,
   markActions,
   otherSelectedTabId,
   pickedIds,
-  snapshotLayout,
+  swallowNextClick,
 } from "./states-probe.mts";
+import { walkSteps } from "./states-step.mts";
 import { settle } from "./states-wait.mts";
 import { VIEWPORTS, type ViewportName } from "./viewports.mts";
 import { type WriteGuard, guardWrites, loadPage } from "./walk-guard.mts";
 
-/** Every anchor a scenario declares: the walk never excuses one for holding what changed. */
-const ANCHORS = [
-  ...new Set(
-    SCENARIOS.flatMap((scenario) => scenario.anchors.flatMap((anchor) => anchor.web ?? [])),
-  ),
-].join(", ");
-
-/**
- * What one step did, in the words of a lead ("typing a character in", "opening"), and whether the
- * walk blocked a write it sent, so the screen shows what a failed save shows.
- */
-export type Step = { action: Action; blocked: boolean; comparison: Comparison; doing: string };
-
 export type WalkCoverage = {
   actionsTried: number;
   actionsSkipped: number;
+  opened?: Opened[];
   panelsOpened: number;
   presses?: PressCoverage;
 };
@@ -58,19 +48,17 @@ async function walk(
   {
     guard,
     phone,
-    pressFolder,
+    press,
     url,
     capture,
   }: {
     guard: WriteGuard;
     phone: boolean;
-    pressFolder?: string;
+    press?: { folder: string; pictured: Set<string>; size: ViewportName };
     url: string;
     capture?: (page: Page, state: string) => Promise<void>;
   },
 ): Promise<WalkReport> {
-  const steps: Step[] = [];
-  const findings: Finding[] = [];
   const coverage: WalkCoverage = { actionsSkipped: 0, actionsTried: 0, panelsOpened: 0 };
 
   const marked = (id: string) => page.locator(`[data-zoonk-act="${id}"]`).first();
@@ -81,59 +69,26 @@ async function walk(
     await page.evaluate(markActions, "body");
   }
 
-  const presses = pressFolder ? pressWalk(page, { folder: pressFolder, reload }) : null;
+  const presses = press ? pressWalk(page, { folder: `${press.folder}-presses`, reload }) : null;
 
-  async function step(
-    action: Action,
-    doing: string,
-    perform: () => Promise<unknown>,
-    ms: number,
-    phase?: "press" | "undo",
-    closingPanel?: Awaited<ReturnType<typeof inspectPanel>>,
-  ) {
-    const judged = presses ? phase : undefined;
-    const before = judged === "press" ? await presses?.begin(action) : undefined;
-    const from = judged === "undo" ? (presses?.undoFrom() ?? "step") : "step";
-    await page.evaluate(snapshotLayout, "step");
-    const writes = guard.blocked();
-    const performed = await perform();
-    await settle(page, ms);
+  const album = press
+    ? openingAlbum(page, {
+        folder: `${press.folder}-opened`,
+        seen: press.pictured,
+        size: press.size,
+      })
+    : null;
 
-    const comparison = await page.evaluate(compareLayout, {
-      anchors: ANCHORS,
-      from,
-      targetId: action.id,
-    });
+  const { findings, step, steps } = walkSteps(page, { guard, presses, reload, url });
 
-    // A judged press is held to the press rules instead of X3's leads.
-    if (!judged) {
-      steps.push({ action, blocked: guard.blocked() > writes, comparison, doing });
-    }
+  /** The presses that led to what's open now, outermost first. */
+  const trail: string[] = [];
+  const kinPressed = new Set<string>();
 
-    if (closingPanel) {
-      findings.push(
-        ...panelFindings({
-          ...closingPanel,
-          focusBack: performed ? await focusCameBack(page, action.id, action.returnTo) : null,
-        }),
-      );
-    }
-
-    const left = page.url() !== url;
-
-    if (left) {
+  /** Loads the page again when a press left it saying something else than it did `before`. */
+  async function putBack(before: string) {
+    if (page.url() !== url || (await overlayOpen(page)) || (await readScreen(page)) !== before) {
       await reload();
-    }
-
-    const sent = guard.blocked() > writes;
-
-    if (judged === "press" && before) {
-      await (left
-        ? presses?.navigated()
-        : presses?.pressed(action, { before, comparison, doing, sent }));
-    } else if (judged === "undo") {
-      // An undo that saves shows a failed save, so only the press it undoes is judged.
-      await presses?.undone(left || sent ? null : comparison);
     }
   }
 
@@ -156,11 +111,7 @@ async function walk(
 
   async function pick(action: Action, element: Locator) {
     // A radio is put back by picking the one that was picked; anything else by tapping again.
-    const radio = await element.evaluate(
-      (node) =>
-        node.matches("[role=radio], [role=option], input[type=radio]") ||
-        node.querySelector("input[type=radio]") !== null,
-    );
+    const radio = await element.evaluate(isRadio);
 
     const picked = await page.evaluate(pickedIds);
 
@@ -186,6 +137,8 @@ async function walk(
   }
 
   async function open(action: Action, element: Locator) {
+    const before = album ? await readScreen(page) : "";
+    trail.push(controlName(action));
     const tab = action.kind === "fold" && action.role === "tab";
     const selected = tab ? await element.evaluate(otherSelectedTabId) : null;
     const undo = tab ? actions.find((other) => other.id === selected) : action;
@@ -201,14 +154,22 @@ async function walk(
     const panel = await inspectPanel(page, phone, action.id);
     coverage.panelsOpened += panel ? 1 : 0;
     await capture?.(page, `opening ${action.id}`);
+    const isNew = await album?.picture(trail.join(" › "));
+    let rows: Action[] = [];
 
     // One level in: the choices and fields in what just opened, such as a dialog's options.
-    if ((await page.locator(OVERLAY).count()) > 0) {
+    if (await overlayOpen(page)) {
       const inside = await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
 
-      const choices = inside.filter((each) => each.kind !== "control" && each.kind !== "fold");
+      // A menu closes on its first row, so with --press its rows wait, and each opens it again.
+      rows = isNew && trail.length === 1 ? inside.filter((each) => isMenuRow(each)) : [];
 
-      coverage.actionsSkipped += inside.length - choices.length;
+      const choices = inside.filter(
+        (each) =>
+          each.kind !== "control" && each.kind !== "fold" && !(presses && each.role === "menuitem"),
+      );
+
+      coverage.actionsSkipped += inside.length - choices.length - rows.length;
 
       for (const nested of choices) {
         // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one choice at a time, and measures what each moved.
@@ -232,11 +193,47 @@ async function walk(
       "undo",
       panel,
     );
+
+    for (const row of rows) {
+      // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one row at a time.
+      await attempt(row, async () => openRow(action, row));
+      // oxlint-disable-next-line no-await-in-loop -- The next row starts from the page this one left.
+      await putBack(before);
+    }
+
+    trail.pop();
+  }
+
+  async function openRow(menu: Action, row: Action) {
+    await click(marked(menu.id));
+    await settle(page, STEP_SETTLE_MS);
+    const inside = await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
+    const again = inside.find((each) => each.name === row.name) ?? row;
+    coverage.actionsTried += 1;
+    await open(again, marked(again.id));
+  }
+
+  /**
+   * A button that doesn't say what it does is held like any control, then clicked, one of each kind,
+   * since most forms open behind one. The guard aborts what it sends, and the page loads again when
+   * the click changed it.
+   */
+  async function button(action: Action, element: Locator) {
+    await control(action, element);
+    const kin = action.kin ?? action.label;
+
+    if (kinPressed.has(kin)) {
+      presses?.hold(action);
+      return;
+    }
+
+    kinPressed.add(kin);
+    const before = await readScreen(page);
+    await open(action, element);
+    await putBack(before);
   }
 
   async function control(action: Action, element: Locator) {
-    presses?.hold(action);
-
     await step(
       action,
       "hovering",
@@ -251,16 +248,7 @@ async function walk(
     }
 
     // Held, then released with its click swallowed, so a press never follows a link or submits.
-    await page.evaluate(() => {
-      globalThis.addEventListener(
-        "click",
-        (event) => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        },
-        { capture: true, once: true },
-      );
-    });
+    await page.evaluate(swallowNextClick);
 
     await step(
       action,
@@ -276,6 +264,20 @@ async function walk(
     await closeOverlay(page);
   }
 
+  async function attempt(action: Action, run: () => Promise<void>) {
+    const depth = trail.length;
+
+    await run().catch((error: unknown) => {
+      trail.length = depth;
+
+      findings.push({
+        check: "Walk: action incomplete",
+        level: "warn",
+        message: `${action.label}: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    });
+  }
+
   async function act(action: Action) {
     const element = marked(action.id);
     // The pointer leaves the last control first, so its hover ending isn't this step's change.
@@ -289,10 +291,15 @@ async function walk(
 
     coverage.actionsTried += 1;
 
-    // A panel toggle is pressed only with --press: it folds a column away, which X3 leads to otherwise.
+    const clicks = presses !== null && action.effect === "button";
 
+    if (action.kind === "control" && !clicks) {
+      presses?.hold(action);
+    }
+
+    // A panel toggle is pressed only with --press: it folds a column away, which X3 leads to otherwise.
     const run = {
-      control,
+      control: clicks ? button : control,
       field,
       fold: open,
       overlay: open,
@@ -301,13 +308,7 @@ async function walk(
       search: field,
     }[action.kind];
 
-    await run(action, element).catch((error: unknown) => {
-      findings.push({
-        check: "Walk: action incomplete",
-        level: "warn",
-        message: `${action.label}: ${error instanceof Error ? error.message : String(error)}`,
-      });
-    });
+    await attempt(action, async () => run(action, element));
   }
 
   await presses?.reachDemoStep();
@@ -323,6 +324,7 @@ async function walk(
   return {
     ...coverage,
     findings: [...findings, ...(presses?.findings ?? []), ...stateLeads(steps)],
+    opened: album?.opened,
     pressRecords: presses?.records ?? [],
     presses: presses?.coverage,
   };
@@ -331,24 +333,28 @@ async function walk(
 /**
  * Tries what a person tries on a page (focus and type in each field, pick each choice, open and
  * close each fold, menu, tab and dialog, hover and press each control) in a page of its own, so the
- * load's measurements never see it, and leads to what jumped (X3).
+ * load's measurements never see it, and leads to what jumped (X3). With `press` it also clicks each
+ * plain button and menu row, and pictures what opens.
  */
 export async function walkStates(
   target: Target,
   {
     path,
-    pressIn,
+    press,
     viewport,
     capture,
   }: {
     path: string;
-    /** With `--press`, the browser to press in; every press is then judged and pictured. */
-    pressIn?: Browser;
+    /**
+     * With `--press`, the browser to press in, where every press is judged and what it opens
+     * pictured, and what the run has pictured so far.
+     */
+    press?: { browser: Browser; pictured: Set<string> };
     viewport: ViewportName;
     capture?: (page: Page, state: string) => Promise<void>;
   },
 ): Promise<WalkReport> {
-  const context = await (pressIn ?? target.browser).newContext({
+  const context = await (press?.browser ?? target.browser).newContext({
     ...VIEWPORTS[viewport],
     storageState: target.storageState,
   });
@@ -370,7 +376,11 @@ export async function walkStates(
       capture,
       guard,
       phone: viewport === "phone",
-      pressFolder: pressIn ? join(target.out, slug(path), `${viewport}-presses`) : undefined,
+      press: press && {
+        folder: join(target.out, slug(path), viewport),
+        pictured: press.pictured,
+        size: viewport,
+      },
       url: page.url(),
     });
 
