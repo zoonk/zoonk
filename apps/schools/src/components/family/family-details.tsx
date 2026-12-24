@@ -177,6 +177,9 @@ function WhoPicksUp({
     tooMany: t("The office still has to answer what you asked before."),
   });
 
+  // A list the school brought says who the parents are, and never who picks up.
+  const isSaid = adults.some(({ mayPickUp }) => mayPickUp);
+
   return (
     <PageSection>
       <PageSectionTitle>{t("Who can pick them up")}</PageSectionTitle>
@@ -193,7 +196,8 @@ function WhoPicksUp({
                   isMe
                     ? t({ description: "Beside the reader's own name.", message: "You" })
                     : nameRelation(relation),
-                  !mayPickUp && t("Can’t pick them up"),
+                  !mayPickUp &&
+                    (isSaid ? t("Can’t pick them up") : t("The office hasn’t said yet")),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
