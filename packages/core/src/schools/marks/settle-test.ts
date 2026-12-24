@@ -113,6 +113,28 @@ export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise
   };
 }
 
+/** Asked first, since a test's page is mostly opened while its term is open, and a whole book is a lot to read. */
+async function isClosedForSomebody(
+  db: SchoolsDb,
+  {
+    classId,
+    classSubject: { subjectKey },
+    termKey,
+  }: { classId: string; classSubject: { subjectKey: string }; termKey: string },
+): Promise<boolean> {
+  const closed = await db.termResult.findFirst({
+    select: { id: true },
+    where: {
+      classSubject: { subjectKey },
+      closedAt: { not: null },
+      enrollment: { person: { enrollments: { some: { classId } } } },
+      termKey,
+    },
+  });
+
+  return closed !== null;
+}
+
 /**
  * Whose score came in after their term closed and isn't in it: cards that reached us late, a sheet read
  * after, a second try, more time. It stays out by itself until somebody above counts it. A mark a person
@@ -120,9 +142,13 @@ export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise
  */
 export async function listCameAfter({ assignmentId, ...asked }: Asked): Promise<Set<string>> {
   const { db } = asked;
-  const saved = await db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
 
-  if (!saved) {
+  const saved = await db.markColumn.findFirst({
+    include: { classSubject: { select: { subjectKey: true } } },
+    where: { assignmentId, key: assignmentId },
+  });
+
+  if (!saved || !(await isClosedForSomebody(db, saved))) {
     return new Set();
   }
 
