@@ -138,7 +138,7 @@ export async function giveCourse(
   await page.getByRole("dialog").getByText(group, { exact: true }).click();
   await page.getByRole("button", { name: /^Give it to \d/u }).click();
 
-  await expect(page.getByText("2 people have it")).toBeVisible();
+  await expect(page.getByText("Given to 2 people")).toBeVisible();
 }
 
 /** Puts what somebody answered two days back, once it's saved. Answers how many there were. */

@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
+import { byName } from "../../people/_utils/by-name";
 import { countTargets } from "../give-out";
 
 /** More names than these are a number, on a page and in the history. */
@@ -20,17 +21,14 @@ export async function findNamed(
   db: PeopleDb,
   { groupIds, personIds }: { groupIds: readonly string[]; personIds: readonly string[] },
 ): Promise<Named[]> {
-  const byName = {
-    orderBy: [{ name: "asc" as const }, { id: "asc" as const }],
-    select: { id: true, name: true },
-  };
+  const select = { id: true, name: true };
 
   const [groups, people] = await Promise.all([
-    db.teamsGroup.findMany({ ...byName, where: { id: { in: [...groupIds] } } }),
-    db.teamsPerson.findMany({ ...byName, where: { id: { in: [...personIds] }, leftOn: null } }),
+    db.teamsGroup.findMany({ select, where: { id: { in: [...groupIds] } } }),
+    db.teamsPerson.findMany({ select, where: { id: { in: [...personIds] }, leftOn: null } }),
   ]);
 
-  return [...groups, ...people];
+  return [...groups.toSorted(byName), ...people.toSorted(byName)];
 }
 
 /**

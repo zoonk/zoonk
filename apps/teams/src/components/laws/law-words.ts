@@ -92,24 +92,42 @@ function useRoleNames(): Record<RequirementRole, string> {
   };
 }
 
-/** What a company does, as it says it about itself and as a law's line names it. */
-function useWorkNames(): Record<KindOfWork, string> {
+/** What a company does, as it says it about itself and as a law's line names it, on its own or after others. */
+function useWorkNames(place: "alone" | "inside" = "alone"): Record<KindOfWork, string> {
   const t = useExtracted();
 
   return {
-    callCenter: t("A call center"),
-    construction: t("Construction"),
-    consumerFinance: t("Loans, taxes or other finance for people"),
-    foodService: t("Making or serving food"),
-    forklifts: t("Forklifts"),
-    healthCare: t("Health care"),
-    heights: t("Work more than 2 meters up"),
-    machines: t("Machines"),
-    office: t("An office"),
-    protectiveEquipment: t("Protective equipment"),
-    restaurantOrBar: t("A restaurant or bar"),
-    retail: t("Shops"),
-    selfServiceStore: t("A self-service store with checkouts"),
+    callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
+    construction: t("{place, select, inside {construction} other {Construction}}", { place }),
+    consumerFinance: t(
+      "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}",
+      { place },
+    ),
+    foodService: t(
+      "{place, select, inside {making or serving food} other {Making or serving food}}",
+      { place },
+    ),
+    forklifts: t("{place, select, inside {forklifts} other {Forklifts}}", { place }),
+    healthCare: t("{place, select, inside {health care} other {Health care}}", { place }),
+    heights: t(
+      "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}",
+      { place },
+    ),
+    machines: t("{place, select, inside {machines} other {Machines}}", { place }),
+    office: t("{place, select, inside {an office} other {An office}}", { place }),
+    protectiveEquipment: t(
+      "{place, select, inside {protective equipment} other {Protective equipment}}",
+      { place },
+    ),
+    restaurantOrBar: t(
+      "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}",
+      { place },
+    ),
+    retail: t("{place, select, inside {shops} other {Shops}}", { place }),
+    selfServiceStore: t(
+      "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}",
+      { place },
+    ),
   };
 }
 
@@ -155,15 +173,16 @@ export function useConditionWords(): (condition: RequirementCondition) => string
   const companies = useCompanyNames();
   const roles = useRoleNames();
   const work = useWorkNames();
+  const later = useWorkNames("inside");
 
   return ({ company, people, places, roles: only, work: kinds }) =>
     [
       places?.map((place) => nameOf(place)).join(", "),
       company && companies[company],
-      kinds?.map((kind) => work[kind]).join(", "),
+      kinds?.map((kind, index) => (index === 0 ? work : later)[kind]).join(", "),
       only?.map((role) => roles[role]).join(", "),
-      people?.min && t("From {count} people", { count: String(people.min) }),
-      people?.max && t("Up to {count} people", { count: String(people.max) }),
+      people?.min && t("From {count, number} people", { count: people.min }),
+      people?.max && t("Up to {count, number} people", { count: people.max }),
     ]
       .filter(Boolean)
       .join(" · ");
