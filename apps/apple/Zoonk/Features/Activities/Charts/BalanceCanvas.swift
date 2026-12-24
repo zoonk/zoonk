@@ -68,7 +68,7 @@ private struct BlockBalance: View {
         ((wrongMoves - 1) % fields.hints.count + fields.hints.count) % fields.hints.count
       ].hint
 
-    BalanceScale(state: current, tilt: tilt, unknown: fields.unknown.symbol)
+    BalanceScale(frame: start, state: current, tilt: tilt, unknown: fields.unknown.symbol)
       .animation(reduceMotion ? nil : .snappy, value: current)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(verbatim: description(sides)))
@@ -230,89 +230,195 @@ private struct BlockBalance: View {
   }
 }
 
+/// Main's drawing, in its own coordinates and scaled to fit, so both lay the pans out alike.
 private struct BalanceScale: View {
+  private static let width = 350.0
+  private static let bottom = 250.0
+  private static let pivot = CGPoint(x: 175, y: 205)
+  private static let arm = 95.0
+  private static let plate = CGSize(width: 156, height: 7)
+  private static let plateLift = 22.0
+  private static let panPadding = 6.0
+  private static let itemsWidth = plate.width - panPadding * 2
+  /// Room for a pan that rises, and over it.
+  private static let headroom = 24.0
+  private static let widest = 384.0
+
+  /// Where the balance started, which sets its height, so nothing under it moves.
+  let frame: BalanceModel.State
   let state: BalanceModel.State
   let tilt: Double
   let unknown: String
 
+  private var top: Double {
+    let tallest = max(
+      PanLayout(frame.left, width: Self.itemsWidth).height,
+      PanLayout(frame.right, width: Self.itemsWidth).height, PanLayout.bag.height)
+    return Self.pivot.y - Self.plateLift - Self.plate.height - tallest - Self.headroom
+  }
+
   var body: some View {
-    let lift = CGFloat(sin(tilt * .pi / 180)) * 70
+    let size = CGSize(width: Self.width, height: Self.bottom - top)
 
-    VStack(spacing: 0) {
-      HStack(alignment: .bottom, spacing: 24) {
-        pan(state.left, isHeavier: tilt < 0)
-          .offset(y: lift)
-        pan(state.right, isHeavier: tilt > 0)
-          .offset(y: -lift)
-      }
-      .frame(minHeight: 120, alignment: .bottom)
-
-      Capsule()
-        .fill(.primary)
-        .frame(height: 4)
-        .rotationEffect(.degrees(tilt))
-        .padding(.horizontal, 8)
-
-      Triangle()
-        .fill(.mutedForeground)
-        .frame(width: 28, height: 24)
+    GeometryReader { place in
+      drawing
+        .offset(y: -top)
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .scaleEffect(place.size.width / size.width, anchor: .topLeading)
     }
-    .padding(.vertical, 8)
+    .aspectRatio(size, contentMode: .fit)
+    .frame(maxWidth: Self.widest)
+    .frame(maxWidth: .infinity)
+    .environment(\.layoutDirection, .leftToRight)
+    .dynamicTypeSize(.large)
+  }
+
+  private var drawing: some View {
+    let lift = sin(tilt * .pi / 180) * Self.arm
+
+    return ZStack(alignment: .topLeading) {
+      Path {
+        $0.move(to: Self.pivot)
+        $0.addLine(to: CGPoint(x: Self.pivot.x - 18, y: Self.pivot.y + 38))
+        $0.addLine(to: CGPoint(x: Self.pivot.x + 18, y: Self.pivot.y + 38))
+        $0.closeSubpath()
+      }
+      .fill(Color.mutedForeground.opacity(0.6))
+
+      bar(CGSize(width: 74, height: Self.plate.height), .mutedForeground)
+        .offset(x: Self.pivot.x - 37, y: Self.pivot.y + 38)
+
+      bar(
+        CGSize(width: Self.arm * 2 + Self.plate.height, height: Self.plate.height),
+        .mutedForeground
+      )
+      .rotationEffect(.degrees(tilt))
+      .offset(
+        x: Self.pivot.x - Self.arm - Self.plate.height / 2,
+        y: Self.pivot.y - Self.plate.height / 2)
+
+      pan(state.left, isHeavier: tilt < 0)
+        .offset(x: Self.pivot.x - Self.arm - Self.plate.width / 2, y: -lift)
+      pan(state.right, isHeavier: tilt > 0)
+        .offset(x: Self.pivot.x + Self.arm - Self.plate.width / 2, y: lift)
+
+      Circle()
+        .fill(Color(.foreground))
+        .frame(width: 14, height: 14)
+        .offset(x: Self.pivot.x - 7, y: Self.pivot.y - 7)
+    }
+  }
+
+  private func bar(_ size: CGSize, _ color: Color) -> some View {
+    Capsule().fill(color).frame(width: size.width, height: size.height)
   }
 
   private func pan(_ pan: BalanceModel.Pan, isHeavier: Bool) -> some View {
-    VStack(spacing: 4) {
+    let layout = PanLayout(pan, width: Self.itemsWidth)
+    let plateY = Self.pivot.y - Self.plateLift - Self.plate.height
+
+    return ZStack(alignment: .topLeading) {
+      Rectangle()
+        .fill(.mutedForeground)
+        .frame(width: 3.5, height: Self.plateLift)
+        .offset(x: Self.plate.width / 2 - 1.75, y: Self.pivot.y - Self.plateLift)
+      bar(Self.plate, Color(.foreground).opacity(0.7)).offset(y: plateY)
+
+      Group {
+        ForEach(Array(layout.bags.enumerated()), id: \.offset) { _, place in
+          bag.offset(x: place.x, y: -place.y)
+        }
+        ForEach(Array(layout.blocks.enumerated()), id: \.offset) { _, place in
+          RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(.vizHighlight)
+            .stroke(Color(.background), lineWidth: 1.5)
+            .frame(width: PanLayout.block, height: PanLayout.block)
+            .offset(x: place.x, y: -place.y)
+        }
+        if let place = layout.weight {
+          Text(verbatim: ActivityNumberFormat.format(pan.units))
+            .typeStyle(.body.weight(.semibold))
+            .foregroundStyle(Color(.background))
+            .frame(width: PanLayout.weight.width, height: PanLayout.weight.height)
+            .background(.vizHighlight, in: .rect(cornerRadius: 6, style: .continuous))
+            .offset(x: place.x, y: -place.y)
+        }
+      }
+      .offset(x: Self.panPadding, y: plateY)
+
       if isHeavier {
         Text("Heavier", tableName: "ActivitiesCharts")
-          .typeStyle(.small.weight(.semibold))
-          .foregroundStyle(.vizHighlight)
+          .typeStyle(.body.weight(.semibold))
+          .foregroundStyle(.destructiveText)
+          .frame(width: Self.plate.width)
+          .offset(y: Self.pivot.y + 20)
       }
-
-      FlowLayout(spacing: 3, alignment: .bottom) {
-        ForEach(0..<max(Int(pan.x), 0), id: \.self) { _ in
-          Text(verbatim: unknown)
-            .typeStyle(.body.bold().italic())
-            .foregroundStyle(Color(.background))
-            .offset(y: 4)
-            .frame(width: 34, height: 45)
-            .background {
-              svg(
-                "M13 2 H21 L19.5 8 C26 10 33 16 33 26 C33 37 26 43 17 43 C8 43 1 37 1 26 C1 16 8 10 14.5 8 Z"
-              )
-              .fill(.vizAccent)
-            }
-        }
-
-        if pan.units.rounded() == pan.units && pan.units <= 12 {
-          ForEach(0..<max(Int(pan.units), 0), id: \.self) { _ in
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-              .fill(Color.vizHighlight.opacity(0.8))
-              .frame(width: 18, height: 18)
-          }
-        } else if pan.units > 0 {
-          Text(verbatim: ActivityNumberFormat.format(pan.units))
-            .typeStyle(.meta.weight(.semibold).monospacedDigit())
-            .padding(.horizontal, 8)
-            .frame(minHeight: 28)
-            .background(Color.vizHighlight.opacity(0.8), in: .rect(cornerRadius: Radius.sm))
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .bottom)
-
-      Capsule().fill(.mutedForeground).frame(height: 3)
     }
-    .frame(maxWidth: .infinity)
+  }
+
+  private var bag: some View {
+    Text(verbatim: unknown)
+      .typeStyle(.body.weight(.semibold))
+      .foregroundStyle(Color(.background))
+      .offset(y: 5)
+      .frame(width: PanLayout.bag.width, height: PanLayout.bag.height)
+      .background {
+        svg(
+          "M13 2 H21 L19.5 8 C26 10 33 16 33 26 C33 37 26 43 17 43 C8 43 1 37 1 26 C1 16 8 10 14.5 8 Z"
+        )
+        .fill(.vizAccent)
+      }
   }
 }
 
-private struct Triangle: Shape {
-  func path(in rect: CGRect) -> Path {
-    Path { path in
-      path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-      path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-      path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-      path.closeSubpath()
+/// Where everything on a pan sits (main's `balance-layout.ts`): bags side by side, then the blocks in
+/// stacks to count. `y` is each one's top, up from the plate.
+private struct PanLayout {
+  static let bag = CGSize(width: 34, height: 44)
+  static let block = 22.0
+  static let weight = CGSize(width: 52, height: 30)
+
+  private static let bagStep = bag.width + 2
+  private static let blockStep = block + 1
+  private static let stacks = [3, 4, 5]
+  private static let groupGap = 6.0
+  private static let mostBlocks = 12.0
+
+  var bags: [CGPoint] = []
+  var blocks: [CGPoint] = []
+  var weight: CGPoint?
+
+  init(_ pan: BalanceModel.Pan, width: Double) {
+    let count = pan.x == pan.x.rounded() && pan.x > 0 ? Int(pan.x) : 0
+    let isBlocks = pan.units == pan.units.rounded() && (0...Self.mostBlocks).contains(pan.units)
+    let units = isBlocks ? Int(pan.units) : 0
+
+    func unitsWidth(_ stack: Int) -> Double {
+      guard pan.units > 0 else { return 0 }
+      return Self.groupGap
+        + (isBlocks
+          ? (Double(units) / Double(stack)).rounded(.up) * Self.blockStep : Self.weight.width)
     }
+
+    let fitting = Self.stacks.first { Double(count) * Self.bagStep + unitsWidth($0) <= width }
+    let stack = fitting ?? Self.stacks[0]
+    let room = Int((width - unitsWidth(stack)) / Self.bagStep)
+    let columns = max(fitting == nil ? min(count, room) : count, 1)
+    let left = count > 0 ? Double(min(columns, count)) * Self.bagStep + Self.groupGap : 0
+
+    bags = (0..<count).map {
+      CGPoint(
+        x: Double($0 % columns) * Self.bagStep, y: Double($0 / columns + 1) * Self.bag.height)
+    }
+    blocks = (0..<units).map {
+      CGPoint(
+        x: left + Double($0 / stack) * Self.blockStep, y: Double($0 % stack + 1) * Self.blockStep)
+    }
+    if !isBlocks, pan.units > 0 { weight = CGPoint(x: left, y: Self.weight.height) }
+  }
+
+  var height: Double {
+    (bags + blocks + [weight].compactMap(\.self)).map { Double($0.y) }.max() ?? 0
   }
 }
 

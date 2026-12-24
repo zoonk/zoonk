@@ -220,6 +220,14 @@ private struct ChanceSimulationView: View {
     .controlSize(.large)
   }
 
+  /// Each bar almost touches the next, so they read as one shape.
+  private func histogramBar(at outcome: Double, count: Int) -> some ChartContent {
+    let from = PlottableValue.value(Text(verbatim: "from"), outcome - 0.41)
+    let to = PlottableValue.value(Text(verbatim: "to"), outcome + 0.41)
+    return BarMark(xStart: from, xEnd: to, y: .value(verbatim: "count", count))
+      .cornerRadius(3)
+  }
+
   private func histogram(all: [Int], shown: [Int]) -> some View {
     let allCounts = ChanceModel.outcomeCounts(all)
     let first = allCounts.first?.outcome ?? 0
@@ -231,7 +239,7 @@ private struct ChanceSimulationView: View {
     let ticks = Array(Set([first, last] + (hitTicks.count == 1 ? hitTicks : []))).sorted()
 
     return Chart(bars, id: \.outcome) { bar in
-      BarMark(x: .value(verbatim: "outcome", bar.outcome), y: .value(verbatim: "count", bar.count))
+      histogramBar(at: Double(bar.outcome), count: bar.count)
         .foregroundStyle(
           ChanceModel.isHit(fields.model, bar.outcome)
             ? Color.vizHighlight : Color.mutedForeground.opacity(0.4)

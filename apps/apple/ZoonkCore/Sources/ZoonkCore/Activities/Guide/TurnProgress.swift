@@ -102,6 +102,11 @@ extension GuideTurn {
   }
 }
 
+extension PracticeGuide {
+  /// The tool's own answer closes the practice then, instead of its turns.
+  public var endsInGoal: Bool { turns.contains(where: \.isGoal) }
+}
+
 extension GuideMove.Rest.Range {
   public func holds(_ value: Double) -> Bool { value >= from && value <= to }
 }
@@ -151,6 +156,18 @@ extension GuideTurn {
       return [PressedNumber.write(typed.accepts.value)]
     case .look, .tool:
       return []
+    }
+  }
+
+  /// Everything the turn can draw once it's pressed, scene by scene.
+  public var laterScenes: [[GuideBlock]] {
+    switch move {
+    case .build(let build): build.order.map(\.scene)
+    case .look(let look): [look.after].compactMap(\.self)
+    case .type(let typed): [typed.after].compactMap(\.self)
+    case .pick(let pick): pick.options.compactMap(\.scene)
+    case .tap(let tap): tap.places.compactMap(\.scene)
+    case .set, .tool: []
     }
   }
 

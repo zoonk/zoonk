@@ -220,15 +220,22 @@ struct GeometryBoardCanvas: View {
     }
   }
 
+  /// A fine step draws only some of its lines, so they stay a grid instead of a gray field.
+  private static func gridLines(from: Double, to: Double, step: Double) -> [Double] {
+    let count = Int(((to - from) / step).rounded())
+    let every = Int((Double(count + 1) / 24).rounded(.up))
+    return Swift.stride(from: 0, through: count, by: every).map { from + Double($0) * step }
+  }
+
   private func draw(
     in canvas: inout GraphicsContext, transform: BoardTransform, reading: GeometryBoardModel.Reading
   ) {
     let grid = Path { path in
-      for x in stride(from: bounds.minX, through: bounds.maxX + 1e-9, by: step) {
+      for x in Self.gridLines(from: bounds.minX, to: bounds.maxX, step: step) {
         path.move(to: transform.point(x, bounds.minY))
         path.addLine(to: transform.point(x, bounds.maxY))
       }
-      for y in stride(from: bounds.minY, through: bounds.maxY + 1e-9, by: step) {
+      for y in Self.gridLines(from: bounds.minY, to: bounds.maxY, step: step) {
         path.move(to: transform.point(bounds.minX, y))
         path.addLine(to: transform.point(bounds.maxX, y))
       }

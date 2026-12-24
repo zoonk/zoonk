@@ -39,9 +39,15 @@ private struct TimelineCanvas: View {
 
     VStack(alignment: .leading, spacing: 16) {
       ChartsCanvas {
-        TimelineAxis(fields: fields, marks: marks, formatYear: formatYear)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(axisDescription)
+        Group {
+          if isExploring {
+            TimelineTrack(fields: fields)
+          } else {
+            TimelineAxis(fields: fields, marks: marks, formatYear: formatYear)
+          }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(axisDescription)
       }
 
       if !isExploring {
@@ -277,6 +283,116 @@ private struct TimelineCanvas: View {
   }
 }
 
+/// Every date down the page, each on its card, with the time between them in color. The gaps under
+/// it take the same colors.
+private struct TimelineTrack: View {
+  private struct Dated: Hashable {
+    let label: String
+    let year: Int
+  }
+
+  private static let leastHeight = 320.0
+  /// Clear space between two cards, so each stays near its own date.
+  private static let cardGap = 44.0
+  private static let dot = 12.0
+
+  @State private var tickWidth = 60.0
+  @State private var cardHeights: [Int: CGFloat] = [:]
+
+  let fields: TimelineFields
+
+  private var dated: [Dated] {
+    (fields.anchors.map { Dated(label: $0.label, year: $0.year) }
+      + fields.events.map { Dated(label: $0.label, year: $0.year) })
+      .sorted { $0.year < $1.year }
+  }
+
+  var body: some View {
+    let dated = dated
+    let gap = Double(cardHeights.values.max() ?? 0) + Self.cardGap
+    let height = max(Self.leastHeight, gap * Double(dated.count + 1))
+    // Half a card's room, so a card at either end sits level with its date.
+    let inset = gap / 2
+    let y = { (year: Int) in
+      inset + (height - inset * 2) * Double(TimelineScale.yearsBetween(fields.start, year))
+        / Double(max(TimelineScale.yearsBetween(fields.start, fields.end), 1))
+    }
+    let cards = TimelineScale.spread(
+      dated.map { y($0.year) }, gap: gap, top: inset, bottom: height - inset)
+    let axis = tickWidth + 12
+    let cardLeft = axis + 20
+
+    GeometryReader { place in
+      ForEach(TimelineScale.ticks(start: fields.start, end: fields.end), id: \.self) { tick in
+        Text(verbatim: fields.formatYear(tick))
+          .typeStyle(.meta.monospacedDigit())
+          .foregroundStyle(.mutedForeground)
+          .fixedSize()
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+          } action: {
+            tickWidth = max(tickWidth, $0)
+          }
+          .frame(width: tickWidth, alignment: .leading)
+          .position(x: tickWidth / 2, y: y(tick))
+      }
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+
+      line(from: CGPoint(x: axis, y: y(fields.start)), to: CGPoint(x: axis, y: y(fields.end)))
+        .stroke(.vizGrid, lineWidth: 2)
+
+      ForEach(Array(zip(dated, dated.dropFirst()).enumerated()), id: \.offset) { index, pair in
+        line(from: CGPoint(x: axis, y: y(pair.0.year)), to: CGPoint(x: axis, y: y(pair.1.year)))
+          .stroke(TimelineGaps.color(index), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+      }
+
+      ForEach(Array(dated.enumerated()), id: \.offset) { index, date in
+        line(
+          from: CGPoint(x: axis, y: y(date.year)), to: CGPoint(x: cardLeft, y: cards[index])
+        )
+        .stroke(.vizGrid, lineWidth: 1.5)
+
+        Circle()
+          .fill(Color(.foreground))
+          .stroke(Color(.background), lineWidth: 3)
+          .frame(width: Self.dot, height: Self.dot)
+          .position(x: axis, y: y(date.year))
+
+        card(date)
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            cardHeights[index] = $0
+          }
+          .frame(width: max(place.size.width - cardLeft, 0))
+          .position(x: (cardLeft + place.size.width) / 2, y: cards[index])
+      }
+    }
+    .frame(height: height)
+  }
+
+  private func line(from: CGPoint, to: CGPoint) -> Path {
+    Path {
+      $0.move(to: from)
+      $0.addLine(to: to)
+    }
+  }
+
+  private func card(_ date: Dated) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(verbatim: fields.formatYear(date.year))
+        .typeStyle(.meta.weight(.semibold).monospacedDigit())
+      LessonRichText(date.label).typeStyle(.body)
+    }
+    .foregroundStyle(Color(.foreground))
+    .padding(.horizontal, 12)
+    .padding(.vertical, 6)
+    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    .activityBox()
+    .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
 private struct TimelineAxis: View {
   struct Mark: Hashable {
     enum Kind {
@@ -415,8 +531,12 @@ extension TimelineFields {
 private struct TimelineGaps: View {
   let fields: TimelineFields
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.locale) private var locale
+
+  /// A gap's color, on the timeline and beside its words.
+  static func color(_ index: Int) -> Color {
+    index.isMultiple(of: 2) ? .vizHighlight : .vizSecondary
+  }
 
   var spoken: String {
     datedPairs.map(spokenGap).joined(separator: ". ")
@@ -431,46 +551,55 @@ private struct TimelineGaps: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 8) {
       ForEach(Array(datedPairs.enumerated()), id: \.offset) { index, pair in
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Circle()
-            .fill(index.isMultiple(of: 2) ? Color.vizHighlight : Color.vizSecondary)
-            .frame(width: 8, height: 8)
-            .accessibilityHidden(true)
+            .fill(Self.color(index))
+            .frame(width: 10, height: 10)
 
-          let line = gap(from: pair.earlier, to: pair.later)
-          RichInlineText(line)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: line.said))
+          VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: gapText(years(pair)).firstUppercased)
+              .typeStyle(.body.weight(.semibold))
+
+            // An event's label is a title, not a clause, so the two are side by side, never in a
+            // sentence.
+            FlowLayout(spacing: 6, alignment: .firstTextBaseline, rowSpacing: 2) {
+              RichInlineText(event(pair.earlier))
+              HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "arrow.right").imageScale(.small)
+                RichInlineText(event(pair.later))
+              }
+            }
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+          }
         }
-        .typeStyle(.body)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spokenGap(pair)))
       }
     }
   }
 
-  private func gap(from earlier: (String, Int), to later: (String, Int)) -> RichInline {
-    let years = TimelineScale.yearsBetween(earlier.1, later.1)
-    var distance = AttributedString(gapText(years))
-    distance.font = TypeStyle.body.weight(.semibold).runFont(legibility: legibilityWeight)
-    return RichInline(
+  private func years(_ pair: (earlier: (String, Int), later: (String, Int))) -> Int {
+    TimelineScale.yearsBetween(pair.earlier.1, pair.later.1)
+  }
+
+  private func event(_ dated: (String, Int)) -> RichInline {
+    RichInline(
       localized: LocalizedStringResource(
-        "\(placeholder: .object) from \(placeholder: .object) (\(placeholder: .object)) to \(placeholder: .object) (\(placeholder: .object))",
-        table: "Activities", locale: locale, comment: "The time between two dates of a timeline"),
+        "\(placeholder: .object) (\(placeholder: .object))", table: "Activities", locale: locale,
+        comment: "An event on a timeline, then its year"),
       inserting: [
-        RichInline(text: distance), LessonRichText.typeset(earlier.0),
-        RichInline(text: AttributedString(fields.formatYear(earlier.1))),
-        LessonRichText.typeset(later.0),
-        RichInline(text: AttributedString(fields.formatYear(later.1))),
+        LessonRichText.typeset(dated.0),
+        RichInline(text: AttributedString(fields.formatYear(dated.1))),
       ])
   }
 
   private func spokenGap(_ pair: (earlier: (String, Int), later: (String, Int))) -> String {
-    let years = TimelineScale.yearsBetween(pair.earlier.1, pair.later.1)
-
-    return String(
+    String(
       localized:
-        "\(gapText(years)) from \(LessonRichText.spoken(pair.earlier.0)) (\(fields.formatYear(pair.earlier.1))) to \(LessonRichText.spoken(pair.later.0)) (\(fields.formatYear(pair.later.1)))",
+        "\(gapText(years(pair))) from \(LessonRichText.spoken(pair.earlier.0)) (\(fields.formatYear(pair.earlier.1))) to \(LessonRichText.spoken(pair.later.0)) (\(fields.formatYear(pair.later.1)))",
       table: "Activities", comment: "The time between two dates of a timeline")
   }
 
@@ -484,5 +613,11 @@ private struct TimelineGaps: View {
       : String(
         localized: "about \(rounded) years", table: "Activities",
         locale: .appLanguage, comment: "A rounded number of years between two dates")
+  }
+}
+
+extension String {
+  fileprivate var firstUppercased: String {
+    prefix(1).uppercased(with: .appLanguage) + dropFirst()
   }
 }

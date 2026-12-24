@@ -106,7 +106,7 @@ struct GuideScreen<Ask: View>: View {
 
     if turn.tell != nil || asked != nil {
       VStack(alignment: .leading, spacing: 12) {
-        if play.index == 0 {
+        if play.index == 0, case .look = turn.move {
           Chip(
             Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
         }
@@ -213,11 +213,22 @@ enum GuideLit {
   static let id = "guide-lit"
 }
 
-extension View {
-  @ViewBuilder
-  func guideLit(_ isLit: Bool) -> some View {
-    if isLit { id(GuideLit.id) } else { self }
+extension EnvironmentValues {
+  /// A copy of a drawing that only holds its room.
+  @Entry var holdsRoom = false
+}
+
+private struct Lit: ViewModifier {
+  @Environment(\.holdsRoom) private var holdsRoom
+  let isLit: Bool
+
+  func body(content: Content) -> some View {
+    if isLit, !holdsRoom { content.id(GuideLit.id) } else { content }
   }
+}
+
+extension View {
+  func guideLit(_ isLit: Bool) -> some View { modifier(Lit(isLit: isLit)) }
 }
 
 /// Each press on a keyboard's turn sounds the keys that are down now, the same way Listen does.

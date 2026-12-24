@@ -485,7 +485,7 @@ private struct MoleculeDrawing: View {
       } label: {
         face
       }
-      .buttonStyle(.plain)
+      .buttonStyle(DrawnPartStyle())
       .accessibilityLabel(Text(verbatim: atomLabel(atom, build)))
       .accessibilityHint(Text(verbatim: atom.id == selectedId ? "" : bondHint ?? ""))
       .accessibilityAddTraits(atom.id == selectedId ? .isSelected : [])

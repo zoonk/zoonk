@@ -253,7 +253,7 @@ private struct MapExplorerCanvas: View {
         .frame(width: 44, height: 44)
         .contentShape(.circle)
     }
-    .buttonStyle(.plain)
+    .buttonStyle(DrawnPartStyle())
     .modifier(PickKey(index: number - 1))
     .accessibilityLabel(
       Text(

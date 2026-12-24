@@ -9,33 +9,97 @@ struct GuideScene: View {
 
   var body: some View {
     let scene = play.progress.scene
+    let later = play.turn.laterScenes
+    let places = ([scene.count] + later.map(\.count)).max() ?? 0
 
-    if !scene.isEmpty {
+    if places > 0 {
       VStack(spacing: 12) {
         // A turn's drawings keep their places while it's played.
-        ForEach(Array(scene.enumerated()), id: \.offset) { _, block in
-          drawing(block)
+        ForEach(0..<places, id: \.self) { index in
+          place(
+            scene.indices.contains(index) ? scene[index] : nil,
+            later: later.compactMap { $0.indices.contains(index) ? $0[index] : nil })
         }
       }
       .frame(maxWidth: .infinity)
     }
   }
 
+  /// One place in the drawing, as tall as the tallest thing a press can put there, so what's under
+  /// it holds still. A place with nothing yet, such as a query's result, is an empty box.
+  private func place(_ block: GuideBlock?, later: [GuideBlock]) -> some View {
+    let others = later.reduce(into: [GuideBlock]()) { others, next in
+      if next.holdsRoom, next != block, !others.contains(next) { others.append(next) }
+    }
+
+    return ZStack(alignment: .top) {
+      if let block {
+        drawing(block, later: later, taps: taps)
+      }
+      ForEach(Array(others.enumerated()), id: \.offset) { _, next in
+        drawing(next, later: later, taps: GuideTaps())
+          .environment(\.holdsRoom, true)
+          .hidden()
+          .accessibilityHidden(true)
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .background {
+      if block == nil { Color.clear.panel(fill: .muted) }
+    }
+  }
+
   @ViewBuilder
-  private func drawing(_ block: GuideBlock) -> some View {
+  private func drawing(_ block: GuideBlock, later: [GuideBlock], taps: GuideTaps) -> some View {
     switch block {
     case .amounts(let amounts): GuideAmountsView(amounts: amounts)
-    case .code(let code): GuideCodeView(code: code)
+    case .code(let code):
+      GuideCodeView(
+        code: code, later: later.compactMap { if case .code(let code) = $0 { code } else { nil } })
     case .facts(let facts): GuideFactsView(facts: facts)
     case .passage(let passage): GuidePassageView(passage: passage, taps: taps)
     case .picture:
       LessonPictureView(
         image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true,
         hero: true)
-    case .rows(let rows): GuideRowsView(rows: rows, taps: taps)
+    case .rows(let rows):
+      GuideRowsView(
+        rows: rows, later: later.compactMap { if case .rows(let rows) = $0 { rows } else { nil } },
+        taps: taps)
     case .screen(let screen): GuideScreenView(screen: screen)
-    case .table(let table): GuideTableView(table: table, taps: taps)
+    case .table(let table):
+      GuideTableView(
+        table: table,
+        later: later.compactMap { if case .table(let table) = $0 { table } else { nil } },
+        taps: taps)
     case .tool(let tool): GuideToolView(tool: tool, content: content, play: play, taps: taps)
+    }
+  }
+}
+
+extension GuideBlock {
+  /// A canvas keeps its own size, and two copies of a picture or a sound would load twice.
+  fileprivate var holdsRoom: Bool {
+    switch self {
+    case .picture, .tool: false
+    default: true
+    }
+  }
+}
+
+/// Words with the room of everything a press can put in their place.
+private struct Room<Words: View>: View {
+  var alignment = Alignment.topLeading
+  let text: String?
+  let later: [String]
+  @ViewBuilder let words: (String) -> Words
+
+  var body: some View {
+    ZStack(alignment: alignment) {
+      if let text { words(text) }
+      ForEach(Set(later).subtracting([text].compactMap(\.self)).sorted(), id: \.self) { other in
+        words(other).hidden().accessibilityHidden(true)
+      }
     }
   }
 }
@@ -238,6 +302,7 @@ private let shortText = 48
 /// from. A row alone is what the turn is about: a word to match, a problem to solve.
 private struct GuideRowsView: View {
   let rows: GuideBlock.Rows
+  let later: [GuideBlock.Rows]
   let taps: GuideTaps
 
   var body: some View {
@@ -300,7 +365,10 @@ private struct GuideRowsView: View {
           .accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 2) {
-        if let text = row.text { LessonRichText(text).typeStyle(.snugReading) }
+        Room(
+          text: row.text,
+          later: later.compactMap { $0.rows.first { $0.id == row.id }?.text }
+        ) { LessonRichText($0).typeStyle(.snugReading) }
         if let note = row.note {
           LessonRichText(note).typeStyle(.body).foregroundStyle(.mutedForeground)
         }
@@ -354,6 +422,7 @@ private struct GuidePartStyle: ButtonStyle {
 /// A small table. The whole of it, or one of its columns, can be the thing to press.
 private struct GuideTableView: View {
   let table: GuideBlock.Table
+  let later: [GuideBlock.Table]
   let taps: GuideTaps
 
   /// More columns than this need smaller words to fit a phone.
@@ -468,9 +537,11 @@ private struct GuideTableView: View {
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
     let column = table.columns.indices.contains(index) ? table.columns[index] : nil
 
-    return Group {
-      if let text = cell.text { words(text) } else { Color.clear.frame(height: 1) }
-    }
+    return Room(
+      alignment: alignment(at: index), text: cell.text,
+      later: later.compactMap { $0.rows.joined().first { $0.id == cell.id }?.text },
+      words: words
+    )
     .typeStyle((isSmall ? .body : TypeStyle.snugReading).monospacedDigit())
     .typeWeight(state == .done ? .medium : .regular)
     .foregroundStyle(state == .done ? Color.vizAccentText : Color(.foreground))
@@ -521,10 +592,14 @@ private struct GuideColumnBounds: PreferenceKey {
 
 /// A program, a query or a pattern, with the part the learner fills.
 private struct GuideCodeView: View {
+  /// The least room for what goes in a line, in characters.
+  private static let gapRoom = 7
+
   let code: GuideBlock.Code
+  let later: [GuideBlock.Code]
 
   var body: some View {
-    let lines = code.lines.map(tokens)
+    let lines = code.lines.enumerated().map { tokens($1, at: $0) }
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
 
     VStack(alignment: .leading, spacing: 8) {
@@ -566,21 +641,31 @@ private struct GuideCodeView: View {
     .activityBox()
   }
 
-  private func tokens(_ line: GuideBlock.Code.Line) -> [CodeHighlight.Token] {
+  private func tokens(_ line: GuideBlock.Code.Line, at index: Int) -> [CodeHighlight.Token] {
     func highlighted(_ text: String) -> [CodeHighlight.Token] {
       text.isEmpty ? [] : CodeHighlight.lines(of: text, language: code.language).first ?? []
+    }
+    func blank(_ count: Int) -> [CodeHighlight.Token] {
+      count > 0
+        ? [CodeHighlight.Token(kind: .plain, text: String(repeating: "\u{a0}", count: count))] : []
     }
 
     guard let gap = line.gap else { return highlighted(line.text) }
     let cut = String.Index(utf16Offset: min(gap.at, line.text.utf16.count), in: line.text)
-    // Room for what goes there, kept on one line.
-    var filled =
-      gap.text.map(highlighted)
-      ?? [CodeHighlight.Token(kind: .plain, text: String(repeating: "\u{a0}", count: 7))]
+    // As wide as the longest that can go there, so the line holds still when it does.
+    let longest =
+      later.compactMap { $0.lines.indices.contains(index) ? $0.lines[index].gap?.text?.count : nil }
+      .max() ?? 0
+    let spare = max(longest, Self.gapRoom) - (gap.text?.count ?? 0)
+    var filled = blank(spare / 2) + (gap.text.map(highlighted) ?? []) + blank(spare - spare / 2)
     for index in filled.indices {
       filled[index].gap = line.state == .wrong ? .wrong : gap.text == nil ? .open : .filled
     }
-    return highlighted(String(line.text[..<cut])) + filled + highlighted(String(line.text[cut...]))
+    let rest = String(line.text[cut...])
+    // Blanks at a line's end draw no line under them, so something unseen ends it.
+    let end =
+      rest.isEmpty ? [CodeHighlight.Token(kind: .plain, text: "\u{2060}")] : highlighted(rest)
+    return highlighted(String(line.text[..<cut])) + filled + end
   }
 
   private func spoken(_ line: GuideBlock.Code.Line) -> String {

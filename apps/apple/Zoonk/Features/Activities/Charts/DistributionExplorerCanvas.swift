@@ -343,9 +343,9 @@ struct DistributionExplorerCanvas: View {
     let value = handles[keyPath: key]
     let x = (proxy.position(forX: value) ?? 0) + plot.minX
     let lower = (proxy.position(forX: handles.from) ?? 0) + plot.minX
-    let crowded = key == \.to && x - lower < 44
+    let crowded = key == \.to && x - lower < Self.handleRoom
 
-    return ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
+    return handleMark(ActivityNumberFormat.format(value))
       .chartsAdjustable(
         label: label,
         value: String(
@@ -362,6 +362,22 @@ struct DistributionExplorerCanvas: View {
         move(key, to: value + Double(steps) * step, range: range)
       }
       .position(x: x, y: plot.maxY - (crowded ? 44 : 0))
+  }
+
+  /// Two handles closer than this sit one over the other.
+  private static let handleRoom = 52.0
+
+  /// A handle says where it stands, so words can point at it by its number.
+  private func handleMark(_ value: String) -> some View {
+    Text(verbatim: value)
+      .typeStyle(.body.weight(.semibold).monospacedDigit())
+      .foregroundStyle(Color(.background))
+      .fixedSize()
+      .padding(.horizontal, 9)
+      .frame(minHeight: 26)
+      .background(.vizAccent, in: .capsule)
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(.rect)
   }
 
   private func move(
