@@ -424,7 +424,6 @@ msgstr "Reuniões"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
-#: src/components/messages/new-message-menu.tsx
 msgctxt "BOGA9j"
 msgid "New message"
 msgstr "Nova mensagem"
@@ -2430,7 +2429,7 @@ msgstr "Não há nada aqui que responda a isso."
 #: src/components/search/search-dialog.tsx
 msgctxt "qBp_Uf"
 msgid "Ask the Zoonk team"
-msgstr "Pergunte para a equipe do Zoonk"
+msgstr "Perguntar à equipe do Zoonk"
 
 #. The field for a question about a school's own numbers, such as attendance.
 #: src/components/ask/ask-screen.tsx
@@ -6653,7 +6652,7 @@ msgstr "Não incluído: {values}"
 #: src/components/marks/use-shown-note.ts
 msgctxt "Zy4v6Z"
 msgid "Students see it {student}, families {family}"
-msgstr "Alunos veem {student}, famílias veem {family}"
+msgstr "Alunos: {student}. Famílias: {family}"
 
 #. Tells students, and then families, how the year ended.
 #: src/components/marks/year-bar.tsx
@@ -6796,6 +6795,12 @@ msgstr "Ainda disponível"
 msgctxt "9KuG0E"
 msgid "Take this time out"
 msgstr "Remover este horário"
+
+#. On the page of messages: writes to families.
+#: src/components/messages/new-message-menu.tsx
+msgctxt "k2veDA"
+msgid "Write"
+msgstr "Escrever"
 
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
@@ -11352,11 +11357,10 @@ msgid "Started"
 msgstr "Começou"
 
 #: src/components/tests/test-students.tsx
-#: src/components/today/also-waiting.tsx
 #: src/components/work/given-students.tsx
 msgctxt "zeRX9M"
 msgid "To check"
-msgstr "Para resolver"
+msgstr "Para corrigir"
 
 #. A student's points in a test, of how many there were.
 #: src/components/tests/test-students.tsx
@@ -11391,7 +11395,7 @@ msgstr "Versões"
 #: src/components/tests/test-ways.tsx
 msgctxt "BIbTiJ"
 msgid "No clock"
-msgstr "Sem cronômetro"
+msgstr "Sem limite"
 
 #. How many times a student may take a test.
 #: src/components/tests/test-ways.tsx
@@ -11499,6 +11503,11 @@ msgstr "Isso é para alunos mais velhos"
 msgctxt "EgsN8R"
 msgid "This year is closed"
 msgstr "Este ano está fechado"
+
+#: src/components/today/also-waiting.tsx
+msgctxt "7ifcSk"
+msgid "Waiting for you"
+msgstr "Esperando por você"
 
 #: src/components/today/also-waiting.tsx
 msgctxt "_b65yh"

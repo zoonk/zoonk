@@ -424,7 +424,6 @@ msgstr "Spotkania"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
-#: src/components/messages/new-message-menu.tsx
 msgctxt "BOGA9j"
 msgid "New message"
 msgstr ""
@@ -6797,6 +6796,12 @@ msgctxt "9KuG0E"
 msgid "Take this time out"
 msgstr ""
 
+#. On the page of messages: writes to families.
+#: src/components/messages/new-message-menu.tsx
+msgctxt "k2veDA"
+msgid "Write"
+msgstr ""
+
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
 msgid "Answer {number, number}"
@@ -11352,7 +11357,6 @@ msgid "Started"
 msgstr ""
 
 #: src/components/tests/test-students.tsx
-#: src/components/today/also-waiting.tsx
 #: src/components/work/given-students.tsx
 msgctxt "zeRX9M"
 msgid "To check"
@@ -11498,6 +11502,11 @@ msgstr ""
 #: src/components/work/use-give-work.ts
 msgctxt "EgsN8R"
 msgid "This year is closed"
+msgstr ""
+
+#: src/components/today/also-waiting.tsx
+msgctxt "7ifcSk"
+msgid "Waiting for you"
 msgstr ""
 
 #: src/components/today/also-waiting.tsx

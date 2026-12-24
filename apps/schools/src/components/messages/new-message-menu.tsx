@@ -26,7 +26,11 @@ export function NewMessageMenu({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const label = t({ description: "[button] Writes to families.", message: "New message" });
+
+  const label = t({
+    description: "On the page of messages: writes to families.",
+    message: "Write",
+  });
 
   if (classes.length === 0) {
     return null;
