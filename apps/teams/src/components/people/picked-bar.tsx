@@ -73,8 +73,8 @@ export function PickedBar({
             : t({
                 description:
                   "[button] Gives a course or something else to do to as many people as somebody picked.",
-                message: "Give to {count}",
-                values: { count: String(picked.length) },
+                message: "Give to {count, number}",
+                values: { count: picked.length },
               })}
         </Give>
       </BottomBarActions>

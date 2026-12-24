@@ -160,24 +160,24 @@ async function getListAndAnswerWords(
           ? t({
               description:
                 "In a company's history, after “added a list”: how many people the list added.",
-              message: "{count} new",
-              values: { count: String(added) },
+              message: "{count, number} new",
+              values: { count: added },
             })
           : null,
         changed
           ? t({
               description:
                 "In a company's history, after “added a list”: how many people the list changed.",
-              message: "{count} changed",
-              values: { count: String(changed) },
+              message: "{count, number} changed",
+              values: { count: changed },
             })
           : null,
         left
           ? t({
               description:
                 "In a company's history, after “added a list”: how many people left the company. Never how many remain.",
-              message: "{count} left",
-              values: { count: String(left) },
+              message: "{count, number} left",
+              values: { count: left },
             })
           : null,
       ].filter((part) => part !== null);

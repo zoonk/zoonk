@@ -35,13 +35,16 @@ function useRefusals(): Record<string, string> {
   };
 }
 
-/** Saves it, and says how many people have it now. */
+/** Saves it, and says how many people get it by this: whoever had it isn't counted again. */
 export function useGiveIt({
   company,
+  getting,
   onDone,
   waiting,
 }: {
   company: string;
+  /** As many as the button said. Null while they're counted. */
+  getting: number | null;
   onDone: () => void;
   /** Whoever gets it once it's written in their language. */
   waiting: number;
@@ -59,11 +62,13 @@ export function useGiveIt({
             ? t({
                 description:
                   "A course was just given to a very large group. It takes a few minutes.",
-                message: "On its way to everyone",
+                message:
+                  "{count, plural, one {On its way to # person} other {On its way to # people}}",
+                values: { count: getting ?? people },
               })
             : t(
-                "{count, plural, =0 {Whoever joins gets it} one {# person has it} other {# people have it}}",
-                { count: Math.max(0, people - waiting) },
+                "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}",
+                { count: Math.max(0, (getting ?? people) - waiting) },
               ),
         );
 

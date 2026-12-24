@@ -1,5 +1,6 @@
 import "server-only";
 import { type SystemDb } from "../../access/system-db";
+import { byName } from "./by-name";
 
 const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
@@ -38,7 +39,7 @@ export async function findLeadsOf(
       const theirs = leads
         .filter((lead) => lead.personId !== personId && groups.has(lead.groupId))
         .map(({ person }) => person)
-        .toSorted((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        .toSorted(byName);
 
       const unique = [...new Map(theirs.map((lead) => [lead.id, lead])).values()];
 

@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
+import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { getEdition } from "../trainings/get-edition";
 import { readTopics } from "./_utils/read-topics";
@@ -138,9 +139,7 @@ export const seeMyTeam = defineTeamsRead({
             ...toThing(nearest),
             dueOn,
             minutes: await readMinutes(nearest, actor),
-            people: nearest.open
-              .map(({ person }) => person)
-              .toSorted((a, b) => a.name.localeCompare(b.name)),
+            people: nearest.open.map(({ person }) => person).toSorted(byName),
           }
         : null,
       people: people.map(({ id, name }) => ({

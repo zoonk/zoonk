@@ -6,6 +6,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
+import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { measureCourses } from "../trainings/list-trainings";
 import { readRows } from "./_utils/month-rows";
@@ -36,12 +37,11 @@ async function readGivenTo(
   const live = givings.map(({ giving }) => giving).filter(({ whoeverJoins }) => whoeverJoins);
 
   const groups = await db.teamsGroup.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true },
     where: { id: { in: live.flatMap(({ groupIds }) => groupIds) } },
   });
 
-  return { everyone: live.some(({ forEveryone }) => forEveryone), groups };
+  return { everyone: live.some(({ forEveryone }) => forEveryone), groups: groups.toSorted(byName) };
 }
 
 function idsOf(rows: readonly Pick<SavedRow, "thing">[]) {

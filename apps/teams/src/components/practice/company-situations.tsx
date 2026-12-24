@@ -46,8 +46,8 @@ async function SituationRow({
               {t({
                 description:
                   "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
-                message: "{done} of {given}",
-                values: { done: String(done), given: String(given) },
+                message: "{done, number} of {given, number}",
+                values: { done, given },
               })}
             </>
           )}
