@@ -169,14 +169,14 @@ private fun AddTiles(
     accepts: List<SeeHandInOutput.Accepts>,
     picker: FilePicker,
     model: HandInViewModel,
-    tile: Modifier,
+    modifier: Modifier,
 ) {
     if (SeeHandInOutput.Accepts.PHOTO in accepts) {
-        AddFile(picker) { open -> AddTile(ZoonkR.drawable.ic_photo_camera, R.string.school_work_add_photo, tile, open) }
+        AddFile(picker) { open -> AddTile(ZoonkR.drawable.ic_photo_camera, R.string.school_work_add_photo, modifier, open) }
     }
-    if (SeeHandInOutput.Accepts.VOICE in accepts) RecordTile(model, tile)
+    if (SeeHandInOutput.Accepts.VOICE in accepts) RecordTile(model, modifier)
     if (SeeHandInOutput.Accepts.FILE in accepts) {
-        AddFile(picker, takesFiles = true) { open -> AddTile(ZoonkR.drawable.ic_attach_file, R.string.school_work_add_file, tile, open) }
+        AddFile(picker, takesFiles = true) { open -> AddTile(ZoonkR.drawable.ic_attach_file, R.string.school_work_add_file, modifier, open) }
     }
 }
 
@@ -184,11 +184,11 @@ private fun AddTiles(
 private fun AddTile(
     icon: Int,
     label: Int,
-    tile: Modifier,
+    modifier: Modifier,
     onClick: () -> Unit,
 ) {
     val words = stringResource(label)
-    Box(tile.dashed().clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = words }, Alignment.Center) {
+    Box(modifier.dashed().clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = words }, Alignment.Center) {
         MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -205,7 +205,7 @@ private fun Modifier.dashed(): Modifier {
 @Composable
 private fun RecordTile(
     model: HandInViewModel,
-    tile: Modifier,
+    modifier: Modifier,
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val startedAt = (status as? VoiceRecorder.Status.Recording)?.startedAt
@@ -226,7 +226,7 @@ private fun RecordTile(
             Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface, TILE).keepScreenOn()
         }
     Column(
-        tile
+        modifier
             .then(border)
             .clickable(role = Role.Button) { if (startedAt == null) record() else model.recorder.stop() }
             .semantics { contentDescription = words },
@@ -288,11 +288,11 @@ private fun HandedInFile(
     number: Int,
     url: String,
     app: SchoolsContainer,
-    tile: Modifier,
+    modifier: Modifier,
     onRemove: ((String) -> Unit)?,
 ) {
     val label = nameOf(file.kind, number)
-    Box(tile.muted(), Alignment.Center) {
+    Box(modifier.muted(), Alignment.Center) {
         when (file.kind) {
             WorkFile.Kind.PHOTO -> PhotoTile(url, label)
             WorkFile.Kind.VOICE -> VoiceTile(url, label, app)
@@ -414,10 +414,10 @@ private fun DocumentTile(
 private fun NotSentFile(
     one: UnsentFile,
     model: HandInViewModel,
-    tile: Modifier,
+    modifier: Modifier,
 ) {
     val name = one.file.name
-    Box(tile.muted(), Alignment.Center) {
+    Box(modifier.muted(), Alignment.Center) {
         if (one.file.type.startsWith("image/")) {
             AsyncImage(one.file.bytes, contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
