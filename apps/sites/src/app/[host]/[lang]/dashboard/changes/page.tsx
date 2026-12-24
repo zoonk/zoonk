@@ -48,7 +48,6 @@ export default async function ChangesPage({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/settings", label: t("Settings") }}
-      className="gap-10"
       measure="column"
       title={t("Changes")}
     >

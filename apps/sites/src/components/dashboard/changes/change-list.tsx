@@ -80,7 +80,7 @@ function RowText({
   return (
     <>
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>

@@ -61,12 +61,8 @@ export function BottomBarSpecimen() {
           <p className="text-muted-foreground flex-1 pt-4 text-sm">The screen scrolls here.</p>
           <BottomBar note={failed ? "We couldn't save that. Try again." : undefined}>
             <BottomBarActions>
-              <Button size="xl" variant="outline">
-                Skip
-              </Button>
-              <EnterButton enter="host" size="xl">
-                Continue
-              </EnterButton>
+              <Button variant="outline">Skip</Button>
+              <EnterButton enter="host">Continue</EnterButton>
             </BottomBarActions>
           </BottomBar>
         </div>

@@ -44,7 +44,6 @@ export default async function NewCoursePage() {
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
-      className="gap-10"
       measure="column"
       title={t("New course")}
     >
