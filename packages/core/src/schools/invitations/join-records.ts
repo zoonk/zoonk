@@ -1,4 +1,3 @@
-import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { liveRole } from "../roles/role-rules";
 

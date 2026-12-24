@@ -48,10 +48,6 @@ function others(pictures: readonly string[]): string {
   return pictures.map((name) => KEY_PICTURES.find((other) => other !== name)).join(" ");
 }
 
-function showCard(link: string) {
-  return signInWithCard({ isSharedDevice: true, link });
-}
-
 function tap(classCode: string, number: number, given: string) {
   return signInWithNumber({ classCode, given, isSharedDevice: true, number });
 }
@@ -326,7 +322,7 @@ describe("how a student gets in", () => {
 
     const old = await printCard(school.enrollmentId(LIA));
     signOutOfSchool();
-    const { session } = await showCard(old);
+    const { session } = await signInWithCard({ isSharedDevice: true, link: old });
 
     const asLia = () =>
       vi
@@ -352,8 +348,12 @@ describe("how a student gets in", () => {
     const next = await printCard(enrollmentId);
     signOutOfSchool();
 
-    await expect(showCard(old)).resolves.toMatchObject({ session: { status: "notFound" } });
-    await expect(showCard(next)).resolves.toMatchObject({ session: { status: "ready" } });
+    const [left, now] = [
+      await signInWithCard({ isSharedDevice: true, link: old }),
+      await signInWithCard({ isSharedDevice: true, link: next }),
+    ];
+
+    expect([left.session.status, now.session.status]).toStrictEqual(["notFound", "ready"]);
 
     asLia();
 

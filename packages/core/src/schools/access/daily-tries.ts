@@ -6,7 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 /** Something a person may get wrong only so often in 24 hours, whoever they say they are. */
 type Limited = { key: string; limit: number };
 
-function countTries(tx: Pick<TransactionClient, "verification">, key: string): Promise<number> {
+function countTries(tx: TransactionClient, key: string): Promise<number> {
   return tx.verification.count({ where: { expiresAt: { gt: new Date() }, identifier: key } });
 }
 

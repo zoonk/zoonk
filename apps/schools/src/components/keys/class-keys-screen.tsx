@@ -85,11 +85,11 @@ function ClassCode({ classId, code }: { classId: string; code: string | null }) 
 }
 
 /** Small enough for a row, and named for whoever can't see them. */
-function ThreePictures({ pictures }: { pictures: readonly KeyPicture[] }) {
+function ChildPictures({ pictures }: { pictures: readonly KeyPicture[] }) {
   const names = usePictureNames();
 
   return (
-    <span className="flex shrink-0 gap-2">
+    <span className="flex shrink-0 items-center gap-2">
       <span className="sr-only">{pictures.map((name) => names[name]).join(", ")}</span>
       {pictures.map((name, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- The same picture can come twice.
@@ -125,7 +125,7 @@ function StudentRow({
           </ListRowDescription>
         )}
       </ListRowContent>
-      {pictures.length > 0 && <ThreePictures pictures={pictures} />}
+      {pictures.length > 0 && <ChildPictures pictures={pictures} />}
     </ListRowButton>
   );
 }
