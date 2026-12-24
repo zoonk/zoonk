@@ -4591,6 +4591,87 @@
         }
       }
     },
+    "/schools/dropLateChange": {
+      "post": {
+        "operationId": "dropLateChange",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Drop late change",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DropLateChangeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DropLateChangeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/dropTest": {
       "post": {
         "operationId": "dropTest",
@@ -6347,6 +6428,87 @@
         }
       }
     },
+    "/schools/keepLateChange": {
+      "post": {
+        "operationId": "keepLateChange",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Keep late change",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepLateChangeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/KeepLateChangeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/keepLessonClock": {
       "post": {
         "operationId": "keepLessonClock",
@@ -6707,78 +6869,6 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/LetGoAheadOutput"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/SignedOut"
-          },
-          "402": {
-            "$ref": "#/components/responses/PlanEnded"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotThere"
-          },
-          "409": {
-            "$ref": "#/components/responses/Refused"
-          },
-          "428": {
-            "$ref": "#/components/responses/SecondStepNeeded"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyTries"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        }
-      }
-    },
-    "/schools/listAlerts": {
-      "post": {
-        "operationId": "listAlerts",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "schoolSession": []
-          }
-        ],
-        "summary": "List alerts",
-        "tags": [
-          "people"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ListAlertsInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Done",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ListAlertsOutput"
                     }
                   },
                   "required": [
@@ -10840,6 +10930,87 @@
         }
       }
     },
+    "/schools/removeHealthNote": {
+      "post": {
+        "operationId": "removeHealthNote",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove health note",
+        "tags": [
+          "health"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveHealthNoteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RemoveHealthNoteOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/removeMarkColumn": {
       "post": {
         "operationId": "removeMarkColumn",
@@ -14303,6 +14474,144 @@
         }
       }
     },
+    "/schools/seeHealth": {
+      "post": {
+        "operationId": "seeHealth",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See health",
+        "tags": [
+          "health"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeHealthInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeHealthOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeLateChanges": {
+      "post": {
+        "operationId": "seeLateChanges",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See late changes",
+        "tags": [
+          "people"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeLateChangesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeLateChangesOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeMeetingTimes": {
       "post": {
         "operationId": "seeMeetingTimes",
@@ -17592,6 +17901,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SendWorkFileOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/settleAskedAlert": {
+      "post": {
+        "operationId": "settleAskedAlert",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Settle asked alert",
+        "tags": [
+          "health"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleAskedAlertInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SettleAskedAlertOutput"
                     }
                   },
                   "required": [
@@ -22745,17 +23135,13 @@
       "AskToCorrectAlertInput": {
         "type": "object",
         "properties": {
-          "noteId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "personId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "words": {
+            "nullable": true,
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
@@ -25024,6 +25410,31 @@
         ],
         "additionalProperties": false
       },
+      "DropLateChangeInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "DropLateChangeOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "DropTestInput": {
         "type": "object",
         "properties": {
@@ -26471,6 +26882,16 @@
         "properties": {},
         "additionalProperties": false
       },
+      "HealthKind": {
+        "type": "string",
+        "enum": [
+          "allergy",
+          "medicine",
+          "condition",
+          "diet",
+          "other"
+        ]
+      },
       "HearMyAnswerInput": {
         "type": "object",
         "properties": {
@@ -27375,6 +27796,31 @@
         "required": [
           "workId"
         ],
+        "additionalProperties": false
+      },
+      "KeepLateChangeInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "KeepLateChangeOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "KeepLessonPlaceInput": {
@@ -33171,57 +33617,6 @@
         ],
         "additionalProperties": false
       },
-      "ListAlertsInput": {
-        "type": "object",
-        "properties": {
-          "classId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "personId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "schoolId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "schoolId"
-        ],
-        "additionalProperties": false
-      },
-      "ListAlertsOutput": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "personId": {
-              "type": "string"
-            },
-            "words": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "id",
-            "kind",
-            "personId",
-            "words"
-          ],
-          "additionalProperties": false
-        }
-      },
       "ListChildrenInput": {
         "type": "object",
         "properties": {},
@@ -34746,6 +35141,36 @@
               ],
               "additionalProperties": false
             }
+          },
+          "toCheck": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assignmentId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "classId": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "assignmentId",
+                "classId",
+                "className",
+                "count"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -34755,7 +35180,8 @@
           "meetings",
           "newcomers",
           "next",
-          "schools"
+          "schools",
+          "toCheck"
         ],
         "additionalProperties": false
       },
@@ -35854,6 +36280,9 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "hasCourse": {
+            "type": "boolean"
+          },
           "lessons": {
             "type": "array",
             "items": {
@@ -35910,6 +36339,7 @@
           "subjectName",
           "testDrafts",
           "today",
+          "hasCourse",
           "lessons",
           "skills"
         ],
@@ -56801,6 +57231,31 @@
         "properties": {},
         "additionalProperties": false
       },
+      "RemoveHealthNoteInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "noteId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId",
+          "noteId"
+        ],
+        "additionalProperties": false
+      },
+      "RemoveHealthNoteOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "RemoveMarkColumnInput": {
         "type": "object",
         "properties": {
@@ -57455,20 +57910,18 @@
       "SaveHealthNoteInput": {
         "type": "object",
         "properties": {
-          "isAlert": {
-            "type": "boolean"
-          },
-          "kind": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "noteId": {
+          "personId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "personId": {
+          "isAlert": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/HealthKind"
+          },
+          "noteId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -57480,9 +57933,9 @@
           }
         },
         "required": [
+          "personId",
           "isAlert",
           "kind",
-          "personId",
           "words"
         ],
         "additionalProperties": false
@@ -60165,6 +60618,9 @@
               "askRoom": {
                 "type": "boolean"
               },
+              "changeClass": {
+                "type": "boolean"
+              },
               "giveWork": {
                 "type": "boolean"
               },
@@ -60195,6 +60651,7 @@
             },
             "required": [
               "askRoom",
+              "changeClass",
               "giveWork",
               "plan",
               "seeAttendance",
@@ -61133,6 +61590,12 @@
               "additionalProperties": false
             }
           },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "asked": {
             "type": "array",
             "items": {
@@ -61159,6 +61622,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "askedAlert": {
+            "nullable": true,
+            "type": "string"
           },
           "contacts": {
             "type": "array",
@@ -61202,7 +61669,9 @@
         },
         "required": [
           "adults",
+          "alerts",
           "asked",
+          "askedAlert",
           "contacts",
           "language",
           "schoolId"
@@ -61226,44 +61695,80 @@
       "SeeFamilyRequestsOutput": {
         "type": "array",
         "items": {
-          "type": "object",
-          "properties": {
-            "by": {
-              "type": "string"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "child": {
+                  "type": "string"
+                },
+                "childId": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "add",
+                    "remove"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "child",
+                "childId",
+                "id",
+                "name",
+                "relation",
+                "what"
+              ],
+              "additionalProperties": false
             },
-            "child": {
-              "type": "string"
-            },
-            "childId": {
-              "type": "string"
-            },
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "relation": {
-              "type": "string"
-            },
-            "what": {
-              "type": "string",
-              "enum": [
-                "add",
-                "remove"
-              ]
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "child": {
+                  "type": "string"
+                },
+                "childId": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "alert"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "child",
+                "childId",
+                "id",
+                "what"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "by",
-            "child",
-            "childId",
-            "id",
-            "name",
-            "relation",
-            "what"
           ],
-          "additionalProperties": false
+          "type": "object"
         }
       },
       "SeeGivenLessonInput": {
@@ -61944,6 +62449,243 @@
           "workId"
         ],
         "additionalProperties": false
+      },
+      "SeeHealthInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeHealthOutput": {
+        "type": "object",
+        "properties": {
+          "asked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "by",
+                "id",
+                "words"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "isAlert": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/HealthKind"
+                },
+                "words": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "isAlert",
+                "kind",
+                "words"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "asked",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "SeeLateChangesInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeLateChangesOutput": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "away": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "attendance"
+                  ]
+                },
+                "late": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "away",
+                "kind",
+                "late"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "room"
+                  ]
+                },
+                "students": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "students"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "sheet"
+                  ]
+                },
+                "student": {
+                  "type": "string"
+                },
+                "test": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "student",
+                "test"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "type": "object"
+        }
       },
       "SeeMeetingTimesInput": {
         "type": "object",
@@ -67218,6 +67960,31 @@
         "required": [
           "token"
         ],
+        "additionalProperties": false
+      },
+      "SettleAskedAlertInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "SettleAskedAlertOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "SetupReadings": {

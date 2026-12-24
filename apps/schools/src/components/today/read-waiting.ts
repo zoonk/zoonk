@@ -4,6 +4,7 @@ import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-a
 import { getMySteps } from "@zoonk/core/schools/attention/get-talks";
 import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
+import { getLateChanges } from "@zoonk/core/schools/late/get-late-changes";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
@@ -26,6 +27,14 @@ async function readDay({ id, kind }: Mine["schools"][number]): Promise<SchoolDay
 async function countPlans(schoolId: string): Promise<number> {
   const answer = await getPlansToRead({ schoolId });
   return answer.status === "ready" ? answer.data.length : 0;
+}
+
+async function readLate(schoolId: string): Promise<WaitingSchool["late"]> {
+  const answer = await getLateChanges({ schoolId });
+
+  return answer.status === "ready"
+    ? answer.data.map(({ by, className }) => ({ by, className }))
+    : [];
 }
 
 /** What families and the class's attendance left for whoever answers for a whole school. */
@@ -96,10 +105,11 @@ export async function readWaiting({
 }> {
   const working = mine.schools.filter(({ roles }) => roles.length > 0);
 
-  const [lockedOut, days, families, areas] = await Promise.all([
+  const [lockedOut, days, families, late, areas] = await Promise.all([
     getLockedOut(),
     Promise.all(working.map((school) => readDay(school))),
     Promise.all(working.map(({ id }) => readFamilies(id))),
+    Promise.all(working.map(({ id }) => readLate(id))),
     Promise.all(working.map(({ id }) => getMyAreas({ schoolId: id }))),
   ]);
 
@@ -144,6 +154,7 @@ export async function readWaiting({
       guessedAt: guessedAt.filter(({ schoolId }) => schoolId === id),
       id,
       joinAsks: (joinAsks[index] ?? []).map((ask) => ({ id: ask.id, name: ask.name })),
+      late: late[index] ?? [],
       lockedOut: students.filter(({ schoolId }) => schoolId === id),
       notTaken: {
         today: days[index]?.today ?? "",

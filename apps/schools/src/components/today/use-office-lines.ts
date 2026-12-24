@@ -1,5 +1,6 @@
-import { FileTextIcon, UserPlusIcon } from "lucide-react";
+import { ClipboardClockIcon, FileTextIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { nameSome } from "./name-some";
 import { type DrawnLine, type WaitingSchool } from "./use-waiting-lines";
 
 export function useDrawPlans() {
@@ -47,4 +48,23 @@ export function useDrawJoinAsks() {
         ]
       : [];
   };
+}
+
+export function useDrawLate() {
+  const t = useExtracted();
+
+  return ({ id, late }: WaitingSchool): DrawnLine[] =>
+    [...Map.groupBy(late, ({ by }) => by)].map(([name, own]) => ({
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      end: nameSome([...new Set(own.map(({ className }) => className))]),
+      href: `/today/late?school=${id}`,
+      icon: ClipboardClockIcon,
+      quantity: null,
+      title: t({
+        description:
+          "Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.",
+        message: "Sent after {name}’s last day",
+        values: { name },
+      }),
+    }));
 }

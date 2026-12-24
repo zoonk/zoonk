@@ -1,4 +1,5 @@
 import "server-only";
+import { type SchoolArea } from "../access/areas";
 import { checkOpen } from "../access/check-open";
 import { type SchoolReach } from "../access/reach";
 import { getRoleAccess } from "../access/roles";
@@ -9,12 +10,20 @@ import { heldOn } from "./their-subjects";
 
 type HeldRole = { personId: string; role: string };
 
-function mayTakeAttendance({ role, school }: { role: string; school: SchoolFacts }): boolean {
+function mayChange({
+  area,
+  role,
+  school,
+}: {
+  area: SchoolArea;
+  role: string;
+  school: SchoolFacts;
+}): boolean {
   const changes = Object.fromEntries(
     Object.entries(school.settings.roles).map(([key, { access }]) => [key, access]),
   );
 
-  return getRoleAccess({ changes, role }).attendance === "change";
+  return getRoleAccess({ changes, role })[area] === "change";
 }
 
 /**
@@ -101,17 +110,19 @@ export async function listTaughtSubjects({
       return [];
     }
 
+    const mayDo = (area: SchoolArea) =>
+      checkOpen(school, { action: "change", area, audiences: ["staff"] }) === "open" &&
+      (isSolo ||
+        [...roles, ...schoolClass.roles].some(
+          (role) => isMe(role) && mayChange({ area, role: role.role, school }),
+        ));
+
     return [
       {
         className: schoolClass.name,
         gradeKeys: schoolClass.gradeKeys,
-        mayTake:
-          checkOpen(school, { action: "change", area: "attendance", audiences: ["staff"] }) ===
-            "open" &&
-          (isSolo ||
-            [...roles, ...schoolClass.roles].some(
-              (role) => isMe(role) && mayTakeAttendance({ role: role.role, school }),
-            )),
+        mayCheck: mayDo("work"),
+        mayTake: mayDo("attendance"),
         /** Its place among the class's subjects, which names a lesson nobody gave a time. */
         place: schoolClass.subjects.findIndex(({ id }) => id === subject.id) + 1,
         room: roomSchema.parse(schoolClass.room),

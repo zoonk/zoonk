@@ -18,8 +18,10 @@ import {
   UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useDrawJoinAsks, useDrawPlans } from "./use-office-lines";
+import { nameSome } from "./name-some";
+import { useDrawJoinAsks, useDrawLate, useDrawPlans } from "./use-office-lines";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
+import { type LineKind, WAITING_ORDER } from "./waiting-order";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
@@ -34,73 +36,15 @@ export type WaitingSchool = {
   id: string;
   /** Who says they work here, for whoever may invite them. */
   joinAsks: { id: string; name: string }[];
+  /** What a phone sent after its person left. */
+  late: { by: string; className: string }[];
   lockedOut: { classId: string; className: string; name: string }[];
   notTaken: Pick<SchoolDay, "today" | "untaken">;
   /** Plans teachers sent, where somebody reads them before class. */
   plansToRead: number;
   /** Whose order the page follows. */
-  reads: keyof typeof ORDER;
+  reads: keyof typeof WAITING_ORDER;
 };
-
-type LineKind =
-  | "absent"
-  | "ask"
-  | "families"
-  | "goneHelper"
-  | "guessedAt"
-  | "joinAsk"
-  | "lockedOut"
-  | "missing"
-  | "notTaken"
-  | "plansToRead"
-  | "talk";
-
-/**
- * What comes first, by a fixed rule and never by a guess: a child nobody can find, one who asked for somebody,
- * then what's unsafe, then what stops a class or a child today, then the rest. A new kind of line takes its
- * place here.
- */
-const ORDER = {
-  coordinator: [
-    "missing",
-    "ask",
-    "absent",
-    "talk",
-    "notTaken",
-    "guessedAt",
-    "lockedOut",
-    "plansToRead",
-    "families",
-    "joinAsk",
-    "goneHelper",
-  ],
-  lead: [
-    "missing",
-    "ask",
-    "absent",
-    "guessedAt",
-    "notTaken",
-    "lockedOut",
-    "families",
-    "talk",
-    "plansToRead",
-    "joinAsk",
-    "goneHelper",
-  ],
-  office: [
-    "missing",
-    "ask",
-    "absent",
-    "lockedOut",
-    "families",
-    "guessedAt",
-    "notTaken",
-    "talk",
-    "plansToRead",
-    "joinAsk",
-    "goneHelper",
-  ],
-} as const satisfies Record<string, readonly LineKind[]>;
 
 export type WaitingLine = {
   action: string;
@@ -115,13 +59,6 @@ export type WaitingLine = {
   school: WaitingSchool["crest"] | null;
   title: string;
 };
-
-const MOST_NAMED = 3;
-
-function nameSome(names: readonly string[]): string {
-  const more = names.length - MOST_NAMED;
-  return [names.slice(0, MOST_NAMED).join(", "), more > 0 && `+${more}`].filter(Boolean).join(" ");
-}
 
 export type DrawnLine = Omit<WaitingLine, "key" | "kind" | "school">;
 
@@ -254,9 +191,9 @@ function useDrawLines() {
 
   const notTaken = (school: WaitingSchool, now: number): DrawnLine[] => {
     const { today, untaken } = school.notTaken;
-    const late = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
-    const names = [...new Set(late.map(({ className }) => className))];
-    const [first] = late;
+    const overdue = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
+    const names = [...new Set(overdue.map(({ className }) => className))];
+    const [first] = overdue;
 
     return first
       ? [
@@ -293,6 +230,7 @@ export function useWaitingLines({
   const draw = useDrawLines();
   const drawPlans = useDrawPlans();
   const drawJoinAsks = useDrawJoinAsks();
+  const drawLate = useDrawLate();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
@@ -306,6 +244,7 @@ export function useWaitingLines({
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
       joinAsk: drawJoinAsks(school),
+      late: drawLate(school),
       lockedOut: draw.lockedOut(school),
       missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
@@ -313,7 +252,7 @@ export function useWaitingLines({
       talk: own.flatMap((one) => draw.talk(one)),
     };
 
-    return ORDER[school.reads].flatMap((kind, rank) =>
+    return WAITING_ORDER[school.reads].flatMap((kind, rank) =>
       drawn[kind].map((line, index) => ({
         ...line,
         key: `${school.id}:${kind}:${index}`,

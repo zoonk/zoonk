@@ -1,12 +1,15 @@
 import { SchoolOnly } from "@/components/app/school-only";
+import { AddStaff } from "@/components/invite/add-staff";
 import { AskedToJoin } from "@/components/invite/asked-to-join";
+import { EveryoneIsIn } from "@/components/invite/everyone-is-in";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
+import { type ClassChoice } from "@/components/roles/give-role";
 import { type getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
-import { getClassChoices } from "@zoonk/core/schools/people/get-people";
+import { getClassChoices, getPeople } from "@zoonk/core/schools/people/get-people";
 import {
   getFamiliesToInvite,
   getRoles,
@@ -28,23 +31,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Invite people") };
 }
 
-async function EveryoneIsIn() {
-  const t = await getExtracted();
-
-  return (
-    <p className="text-muted-foreground text-sm" role="status">
-      {t("Everyone here can already log in.")}
-    </p>
-  );
-}
-
 async function Asked({
   askedId,
   classes,
   schoolId,
 }: {
   askedId: string | undefined;
-  classes: readonly { id: string; name: string }[];
+  classes: readonly ClassChoice[];
   schoolId: string;
 }) {
   const [asks, roles] = await Promise.all([getJoinAsks({ schoolId }), getRoles({ schoolId })]);
@@ -62,18 +55,28 @@ async function Asked({
   ) : null;
 }
 
-async function Staff({ school }: { school: MySchool }) {
-  const staff = readyOrMissing(await getStaffToInvite({ schoolId: school.id }));
+async function Staff({ classes, school }: { classes: readonly ClassChoice[]; school: MySchool }) {
+  const { id: schoolId } = school;
 
-  return staff.length > 0 ? (
+  const [staff, seen, everyone] = await Promise.all([
+    getStaffToInvite({ schoolId }).then(readyOrMissing),
+    getRoles({ schoolId }).then(readyOrMissing),
+    getPeople({ kind: "staff", query: "", schoolId, skip: 0 }).then(readyOrMissing),
+  ]);
+
+  return (
     <InviteStaff
-      key={staff.map(({ personId }) => personId).join(",")}
+      hasOthers={everyone.counts.staff > 1}
       school={school}
-      schoolId={school.id}
+      schoolId={schoolId}
       staff={staff}
-    />
-  ) : (
-    <EveryoneIsIn />
+    >
+      <AddStaff
+        classes={classes}
+        roles={seen.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
+        schoolId={schoolId}
+      />
+    </InviteStaff>
   );
 }
 
@@ -146,7 +149,7 @@ async function Invite({
             classes={found.status === "ready" ? found.data : []}
             schoolId={school.id}
           />
-          <Staff school={school} />
+          <Staff classes={found.status === "ready" ? found.data : []} school={school} />
         </>
       )}
     </>

@@ -1,4 +1,5 @@
 import "server-only";
+import { type Enrollment } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
@@ -70,6 +71,28 @@ function readToday(said: readonly Said[]) {
   return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
 }
 
+type Place = Pick<Enrollment, "endsOn" | "personId" | "startsOn">;
+
+/**
+ * Each child once: two years are open from when an office opens the next one until it closes the last. It's the
+ * class they're in, or, on holidays between the two, the one they're going to.
+ */
+function keepOnePlace<One extends Place>(
+  places: readonly One[],
+  dayOf: (place: One) => Date,
+): One[] {
+  return [...Map.groupBy(places, ({ personId }) => personId).values()].flatMap((theirs) => {
+    const newest = theirs.toSorted((a, b) => b.startsOn.getTime() - a.startsOn.getTime());
+
+    const current = newest.find((place) => {
+      const day = dayOf(place);
+      return place.startsOn <= day && (!place.endsOn || place.endsOn >= day);
+    });
+
+    return current ?? newest[0] ?? [];
+  });
+}
+
 /**
  * All of a family's children, from every school they go to, each with today and what's coming. Nobody picks a
  * school first.
@@ -116,7 +139,13 @@ export const listChildren = defineSchoolList({
 
     const children: FamilyChild[] = [];
 
-    for (const { classId, gradeKey, id, person, schoolClass, schoolId } of enrollments) {
+    const zoneOf = new Map(schools.map((school) => [school.id, school.timeZone]));
+
+    const mains = keepOnePlace(enrollments, ({ schoolId }) =>
+      getSchoolDay({ now, timeZone: zoneOf.get(schoolId) ?? "UTC" }),
+    );
+
+    for (const { classId, gradeKey, id, person, schoolClass, schoolId } of mains) {
       const school = schools.find((one) => one.id === schoolId);
 
       if (school) {
@@ -145,7 +174,8 @@ export const listChildren = defineSchoolList({
 
         const calendar = buildCalendar({ grade: gradeKey, rules });
         const ahead = calendar.filter((one) => one.date > today && one.date <= last);
-        const isOff = calendar.some((one) => one.date === today && !hasClasses(one));
+        // Before the first day and after the last one the calendar has no day at all.
+        const isOff = !calendar.some((one) => one.date === today && hasClasses(one));
 
         const closed = ahead
           .filter((one) => !hasClasses(one) && (one.holiday ?? one.title))

@@ -6,7 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { inClassOn } from "../attendance/expected-students";
+import { readInClassNow } from "../attendance/expected-students";
 import { nameClassmates } from "../day/shown-name";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { readAnswer, readAsks } from "./message-asks";
@@ -30,12 +30,10 @@ export async function readClassmates({
   now: Date;
   school: SchoolFacts;
 }) {
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
-
   const enrollments = await db.enrollment.findMany({
     include: { person: true },
     orderBy: [{ number: "asc" }, { createdAt: "asc" }],
-    where: inClassOn({ classId, day }),
+    where: await readInClassNow({ classId, db, now, school }),
   });
 
   const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));

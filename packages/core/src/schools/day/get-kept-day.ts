@@ -40,7 +40,7 @@ export async function getKeptDay(): Promise<KeptDay | null> {
     return null;
   }
 
-  const today = { ...answer.data, fixedTests: [], newcomers: [] };
+  const today = { ...answer.data, fixedTests: [], newcomers: [], toCheck: [] };
 
   const asked = new Map(
     today.meetings.flatMap(({ classId, day, roll }) =>

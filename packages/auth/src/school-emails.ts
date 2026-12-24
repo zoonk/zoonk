@@ -91,6 +91,28 @@ export async function sendSchoolInvitation({
   });
 }
 
+/** To whoever accepted to answer for a school's records, once our team checked it's them. */
+export async function sendSchoolConfirmed({
+  email,
+  language,
+  school,
+  url,
+}: {
+  email: string;
+  language: string;
+  school: string;
+  url: string;
+}): Promise<void> {
+  const t = await getTranslation(language);
+  const fill = (text: string) => text.replace("{school}", () => school);
+
+  await send({
+    html: `<p style="margin:0 0 20px">${escapeHtml(t.schoolConfirmedIntro)}</p>${button(t.schoolConfirmedAction, url)}`,
+    subject: fill(t.schoolConfirmedSubject),
+    to: email,
+  });
+}
+
 /** Before someone who is already signed in opens or changes what few people may. */
 export async function sendSecondStepCode({
   code,

@@ -2,8 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 
 /** One answer, right or wrong, says nothing about a student yet. */
@@ -34,12 +33,10 @@ export const seeStanding = defineSchoolRead({
     skills: z.array(z.object({ id: z.string(), knows: z.int(), tried: z.int() })),
   }),
   run: async ({ db, now, school, target }, { skillIds }) => {
-    const students = await listExpectedStudents({
-      classId: target.classId ?? "",
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: await readInClassNow({ classId: target.classId ?? "", db, now, school }),
     });
 
     const personIds = students.map(({ personId }) => personId);
