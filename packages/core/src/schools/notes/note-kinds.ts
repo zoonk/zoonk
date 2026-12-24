@@ -23,3 +23,7 @@ export function listNoteKinds({ noteKinds }: Pick<SchoolSettings, "noteKinds">):
     ? noteKinds.map(({ isSerious, key, name = null }) => ({ isSerious, key, name }))
     : READY_NOTE_KINDS.map((kind) => ({ ...kind, name: null }));
 }
+
+export function isReadyNoteKind(key: string): boolean {
+  return READY_NOTE_KINDS.some((kind) => kind.key === key);
+}

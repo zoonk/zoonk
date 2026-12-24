@@ -6,6 +6,7 @@ import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import {
   BookOpenIcon,
+  ChartColumnIcon,
   MessageCircleIcon,
   PresentationIcon,
   SunIcon,
@@ -17,6 +18,7 @@ type Props = {
   areas?: SchoolAreas;
   /** A family has them everywhere, and the staff where the school keeps families. */
   hasMessages?: boolean;
+  hasResults?: boolean;
   isStudent?: boolean;
 };
 
@@ -26,6 +28,7 @@ const NOWHERE: SchoolAreas = {};
 function useSchoolPlaces({
   areas = NOWHERE,
   hasMessages = false,
+  hasResults = false,
   isStudent = false,
 }: Props): FramePlace[] {
   const t = useExtracted();
@@ -53,6 +56,14 @@ function useSchoolPlaces({
     // A teacher finds their own students in their classes.
     areas.people === "change"
       ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
+      : undefined,
+    hasResults
+      ? {
+          href: "/results",
+          icon: ChartColumnIcon,
+          label: t({ description: "How the whole school is doing.", message: "Results" }),
+          tab: false,
+        }
       : undefined,
   ];
 
