@@ -290,8 +290,11 @@ export function SidebarSearch({
         <BusyIcon className="shrink-0">
           <SearchIcon aria-hidden="true" className="size-4" />
         </BusyIcon>
-        <span className="flex-1 truncate text-left">{label}</span>
-        <ShortcutKbd shortcut="search" />
+        {/* Where longer words leave no room for the key, it wraps to a line nobody sees. */}
+        <span className="flex h-6 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 overflow-hidden">
+          <span className="max-w-full grow truncate text-left leading-6">{label}</span>
+          <ShortcutKbd shortcut="search" />
+        </span>
       </button>
     </SidebarTooltip>
   );

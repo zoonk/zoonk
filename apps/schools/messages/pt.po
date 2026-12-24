@@ -9446,7 +9446,7 @@ msgstr "{count, plural, =0 {por um ano} one {por um ano, para {amount} aluno} ot
 #: src/components/settings/card-plan.tsx
 msgctxt "_zo7KQ"
 msgid "Smallest bill"
-msgstr "Fatura mínima"
+msgstr "Valor mínimo"
 
 #. What a year of the plan costs for one student.
 #: src/components/settings/card-plan.tsx
@@ -9707,7 +9707,7 @@ msgstr "Adicionar outro"
 #: src/components/settings/plan-offers.tsx
 msgctxt "_A3ibb"
 msgid "a year, the smallest bill"
-msgstr "por ano, menor valor"
+msgstr "por ano, valor mínimo"
 
 #. Under a year's price for the whole school: what one student costs.
 #: src/components/settings/plan-offers.tsx
@@ -10648,7 +10648,7 @@ msgstr "Direção <em>vê quem precisa dela</em>"
 #: src/components/site/price-board.tsx
 msgctxt "prices.OU4F97"
 msgid "{bill} a year, the smallest bill"
-msgstr "{bill} por ano, o menor valor"
+msgstr "{bill} por ano, o valor mínimo"
 
 #. On a price card: a year for a large school, already with its discount.
 #: src/components/site/price-board.tsx
@@ -10689,7 +10689,7 @@ msgstr "Alunos da sua escola"
 #: src/components/site/price-board.tsx
 msgctxt "prices.StbI8V"
 msgid "The smallest bill is {bill} a year."
-msgstr "O menor valor é {bill} por ano."
+msgstr "O valor mínimo é {bill} por ano."
 
 #. Under the prices: a plan costs less for large schools and networks.
 #: src/components/site/price-board.tsx
