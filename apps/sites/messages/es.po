@@ -2108,6 +2108,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, one {# persona escribió en este idioma} other {# personas escribieron en este idioma}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "Se abre en una pestaña nueva"
+
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "ayl9xI"
 msgid "Use your own domain"
@@ -2236,11 +2241,6 @@ msgstr "Agrega nuestra nueva política de devoluciones al curso."
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "Listo. Aparecerá en tu página cuando tu equipo la apruebe."
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "Se abre en una pestaña nueva"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"

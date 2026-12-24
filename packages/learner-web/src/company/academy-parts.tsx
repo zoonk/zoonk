@@ -41,24 +41,25 @@ async function getGuideTitle(product: string) {
 const guideId = ({ product }: Guide) => `how-to-${product.slug}`;
 const shelfId = (index: number) => `courses-${index + 1}`;
 
-/** Where each part of the page is, for someone who knows what they came for. */
+/** Where each part of the page is, in its order, for someone who knows what they came for. */
 export async function AcademyPartLinks({ shelves }: Pick<Academy, "shelves">) {
   const t = await getExtracted();
 
-  const guides = await Promise.all(
-    shelves
-      .flatMap((shelf) => shelf.guides)
-      .map(async (guide) => ({
-        id: guideId(guide),
-        title: await getGuideTitle(guide.product.name),
-      })),
+  const groups = await Promise.all(
+    shelves.map(async ({ courses, guides, title }, index) => {
+      const lists = await Promise.all(
+        guides.map(async (guide) => ({
+          id: guideId(guide),
+          title: await getGuideTitle(guide.product.name),
+        })),
+      );
+
+      const isNamed = title && courses.length > 0 && shelves.length > 1;
+      return isNamed ? [{ id: shelfId(index), title }, ...lists] : lists;
+    }),
   );
 
-  const groups = shelves.flatMap(({ courses, title }, index) =>
-    title && courses.length > 0 && shelves.length > 1 ? [{ id: shelfId(index), title }] : [],
-  );
-
-  const parts = [...groups, ...guides];
+  const parts = groups.flat();
 
   return (
     parts.length > 1 && (

@@ -2108,6 +2108,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, other {#명이 이 언어로 글을 썼어요}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "새 탭에서 열기"
+
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "ayl9xI"
 msgid "Use your own domain"
@@ -2236,11 +2241,6 @@ msgstr "새 환불 정책을 코스에 추가해 주세요."
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "완료했어요. 팀에서 승인하면 페이지에 올라가요."
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "새 탭에서 열기"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"

@@ -11,7 +11,7 @@ import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { fillBoxLabel } from "./company-box-label";
+import { fillPageWords } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./write-brand-academy.prompt.md";
 
@@ -216,7 +216,7 @@ async function draftAcademy({
   reasoning = defaultReasoning,
   useFallback = true,
 }: WriteBrandAcademyParams) {
-  const systemPrompt = fillBoxLabel({
+  const systemPrompt = fillPageWords({
     language,
     prompt: fillPromptLanguages({
       learnerLanguage: language,

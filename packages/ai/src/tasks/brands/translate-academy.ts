@@ -9,7 +9,7 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
-import { fillBoxLabel } from "./company-box-label";
+import { fillPageWords } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./translate-academy.prompt.md";
 
@@ -51,7 +51,7 @@ async function draftLines({
   reasoning = defaultReasoning,
   useFallback = true,
 }: TranslateAcademyParams) {
-  const systemPrompt = fillBoxLabel({
+  const systemPrompt = fillPageWords({
     language,
     prompt: fillPromptLanguages({
       learnerLanguage: language,
