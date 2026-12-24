@@ -4,27 +4,43 @@ import { type Contribution } from "../marks/closed-term";
 import { type MarkBook } from "../marks/read-mark-book";
 import { findLetter, toLetterKey } from "../places/level-letters";
 import { type Scale } from "../places/place-schema";
-import { isMarked, showMark, toNumber } from "../places/scale-values";
+import { type MarkValue, isMarked, showMark, toNumber } from "../places/scale-values";
 import { type DiaryDocument } from "./diary-schema";
 import { type DiaryStudent } from "./read-diary-attendance";
 
 const DOESNT_COUNT = "–";
 
-function sayMark({
+/** A term's result, which is a number on any scale: a level's own value where the marks are levels. */
+function sayResult({
   language,
   scale,
   value,
 }: {
   language: string;
   scale: Scale | null;
-  value: number | string | null;
+  value: number | null;
 }): string {
   if (!isMarked(scale) || value === null) {
     return "";
   }
 
-  const { label, number } = showMark({ language, scale, value: toNumber({ scale, value }) });
+  const { label, number } = showMark({ language, scale, value });
   return [number, label].filter(Boolean).join(" ");
+}
+
+/** One mark as it was given: a number, or a level's key. */
+function sayMark({
+  scale,
+  value,
+  ...asked
+}: {
+  language: string;
+  scale: Scale | null;
+  value: MarkValue;
+}): string {
+  return isMarked(scale) && value !== null
+    ? sayResult({ ...asked, scale, value: toNumber({ scale, value }) })
+    : "";
 }
 
 function sayPart({
@@ -129,7 +145,7 @@ export function toDiaryMarks({
       number,
       result:
         term.closedAt !== null || term.where === "brought"
-          ? sayMark({ language, scale: findScale(rules, term), value: term.value })
+          ? sayResult({ language, scale: findScale(rules, term), value: term.value })
           : "",
     })),
   };

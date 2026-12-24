@@ -208,6 +208,47 @@ describe("a class diary", () => {
     expect(other).toStrictEqual({ data: null, status: "ready" });
   });
 
+  it("prints what a subject graded on levels was closed with", async () => {
+    const levels = [
+      { key: "needs-help", label: { en: "Needs help" }, value: 1 },
+      { key: "satisfactory", label: { en: "Satisfactory" }, value: 2 },
+      { key: "excellent", label: { en: "Excellent" }, value: 3 },
+    ];
+
+    const rubric = await makeOneSchool({
+      classes: [{ grade: "6", name: CLASS, students: [ANA, BO], subjects: ["math"] }],
+      place: "US",
+      rules: { scales: [{ key: "rubric", kind: "levels", levels, pass: "satisfactory" }] },
+    });
+
+    const [term] = rules.terms;
+    const termKey = term?.key ?? "";
+    goTo(term?.ends ?? "");
+
+    await writeColumns(rubric, [
+      {
+        className: CLASS,
+        marks: [
+          [ANA, "satisfactory"],
+          [BO, "excellent"],
+        ],
+        subject: "math",
+        termKey,
+      },
+    ]);
+
+    await closeTerms({ className: CLASS, school: rubric, subject: "math", termKeys: [termKey] });
+
+    const diary = await ready(
+      askSchool(seeDiary, { classId: rubric.classId(CLASS), term: termKey }),
+    );
+
+    expect(diary?.documents[0]?.marks[0]?.rows).toMatchObject([
+      { cells: ["Excellent"], name: "Bo Lund", result: "Excellent" },
+      { cells: ["Satisfactory"], name: "Ana Sol", result: "Satisfactory" },
+    ]);
+  });
+
   it("keeps a counselor who also teaches one subject to that one", async () => {
     await school.within((db) =>
       db.schoolRole.create({
