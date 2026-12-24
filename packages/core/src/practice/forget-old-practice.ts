@@ -1,11 +1,15 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SystemDb, everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { eraseRuns } from "./_utils/erase-runs";
 import { runResultSchema } from "./practice-run";
 
 const DAYS_KEPT = 30;
+
+/** A night after a busy month has thousands, and a write for each at once would leave no connection. */
+const REVIEWS_AT_ONCE = 5;
 
 /** A review always has a title until it's forgotten. */
 const HAS_REVIEW = { result: { gt: "", path: ["review", "title"] } };
@@ -19,21 +23,25 @@ async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
     where: { ...HAS_REVIEW, lines: { some: { createdAt: { lt: before } } } },
   });
 
-  await Promise.all(
-    runs.map(async ({ id, result: saved }) => {
-      const { review, ...result } = runResultSchema.parse(saved);
+  await chunk(runs, REVIEWS_AT_ONCE).reduce<Promise<unknown>>(async (earlier, some) => {
+    await earlier;
 
-      await db.practiceRun.updateMany({
-        data: {
-          result: {
-            ...result,
-            review: review && { ...review, note: null, title: "", tryThis: "" },
+    return Promise.all(
+      some.map(async ({ id, result: saved }) => {
+        const { review, ...result } = runResultSchema.parse(saved);
+
+        await db.practiceRun.updateMany({
+          data: {
+            result: {
+              ...result,
+              review: review && { ...review, note: null, title: "", tryThis: "" },
+            },
           },
-        },
-        where: { id },
-      });
-    }),
-  );
+          where: { id },
+        });
+      }),
+    );
+  }, Promise.resolve());
 
   return runs.length;
 }
