@@ -20,7 +20,11 @@ function TeamRow({
 
   return (
     <li
-      aria-label={t("Table {table, number}", { table: team + 1 })}
+      aria-label={t({
+        description: "A table students sit at, by its number.",
+        message: "Table number {table, number}",
+        values: { table: team + 1 },
+      })}
       className="bg-muted/60 flex items-center gap-3 rounded-2xl p-3"
     >
       <TeamBuddy className="h-14 w-auto shrink-0" team={team} />

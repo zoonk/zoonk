@@ -40,7 +40,8 @@ function PointFields({
         <div className="flex items-center gap-3">
           <Input
             aria-label={t({
-              description: "One thing a teacher reads a text for, by its number.",
+              description: "[criterion] One thing a teacher reads a text for, by its number.",
+              id: "rubricPoint",
               message: "Point {number, number}",
               values: { number },
             })}

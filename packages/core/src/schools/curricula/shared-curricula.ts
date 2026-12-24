@@ -25,7 +25,6 @@ export async function listFrameworks(
   where: { place?: { in: string[] }; publisherId?: { in: string[] }; schoolId: string },
 ): Promise<ListedFramework[]> {
   const frameworks = await db.curriculumFramework.findMany({
-    orderBy: { name: "asc" },
     select: { id: true, name: true, place: true, publisherId: true },
     where,
   });
@@ -36,12 +35,15 @@ export async function listFrameworks(
     WHERE is_teachable AND framework_id = ANY(${frameworks.map(({ id }) => id)}::uuid[])
     GROUP BY framework_id, grade, subject`;
 
-  return frameworks.map((framework) => ({
-    ...framework,
-    counts: counts
-      .filter(({ frameworkId }) => frameworkId === framework.id)
-      .map(({ grade, items, subject }) => ({ grade, items, subject })),
-  }));
+  // The database would put a name in capitals first, such as "BNCC" before "Base".
+  return frameworks
+    .toSorted((a, b) => a.name.localeCompare(b.name))
+    .map((framework) => ({
+      ...framework,
+      counts: counts
+        .filter(({ frameworkId }) => frameworkId === framework.id)
+        .map(({ grade, items, subject }) => ({ grade, items, subject })),
+    }));
 }
 
 /** The official curricula of a place and of the country it's in. */

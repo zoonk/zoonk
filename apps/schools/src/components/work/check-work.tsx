@@ -245,7 +245,8 @@ export function CheckWork({
             <Button onClick={() => say(true)} size="xl" variant="outline">
               {answer
                 ? t({
-                    description: "[pass-status] A student's answer isn't right yet.",
+                    description: "[work-status] A student's answer isn't right yet.",
+                    id: "workNotYet",
                     message: "Not yet",
                   })
                 : t("Another try")}

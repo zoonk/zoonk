@@ -78,7 +78,11 @@ async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
   return { OR: [{ personId: { in: ids } }, { actorId: { in: ids } }] };
 }
 
-const changeSchema = z.object({ after: z.string(), before: z.string() });
+const changeSchema = z.object({
+  after: z.union([z.number(), z.string()]),
+  before: z.union([z.number(), z.string()]),
+  isRole: z.boolean(),
+});
 
 const rowSchema = z.object({
   action: z.enum(["change", "see"]),

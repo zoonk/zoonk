@@ -174,7 +174,11 @@ export function TestDraft({
       readout={
         <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Add a question")}
+          {t({
+            description: "[test-question] Puts one more question in a test.",
+            id: "addTestQuestion",
+            message: "Add a question",
+          })}
         </Button>
       }
       subtitle={

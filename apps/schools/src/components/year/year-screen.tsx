@@ -35,7 +35,7 @@ export function YearScreen({
         <div className="flex flex-col gap-7">
           {year.calendars.length > 1 && (
             <Tabs onValueChange={(value) => setShown(Number(value))} value={String(shown)}>
-              <TabsList aria-label={t("Grades")}>
+              <TabsList aria-label={t("Grade levels")}>
                 {year.calendars.map(({ name }, index) => (
                   <TabsTrigger key={name} value={String(index)}>
                     {name}

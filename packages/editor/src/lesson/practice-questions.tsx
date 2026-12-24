@@ -206,7 +206,10 @@ export function PracticeQuestions({
             size="lg"
             variant="outline"
           >
-            {t("Add a question")}
+            {t({
+              description: "[practice-question] Puts one more question in a lesson's practice.",
+              message: "Add a question",
+            })}
           </Button>
         )}
       </div>

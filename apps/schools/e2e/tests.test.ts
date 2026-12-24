@@ -19,7 +19,7 @@ async function writeTest(page: Page, { classId }: { classId: string }): Promise<
     /* oxlint-disable no-await-in-loop -- A teacher writes one question after another. */
     await page.getByRole("button", { exact: true, name: "Add a question" }).click();
     await page.getByRole("button", { name: "Write your own" }).click();
-    await page.getByRole("textbox", { exact: true, name: "Your question" }).fill(text);
+    await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(text);
     await page.getByRole("textbox", { name: "Answer A" }).fill(answers[0] ?? "");
     await page.getByRole("textbox", { name: "Answer B" }).fill(answers[1] ?? "");
     await page.getByRole("button", { name: "Add to the test" }).click();

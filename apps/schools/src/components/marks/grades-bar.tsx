@@ -116,7 +116,7 @@ function SharingBar({
 
   const shareLabel = t({
     description: "Sends a class's results to students, then families.",
-    message: "Share",
+    message: "Share results",
   });
 
   return (

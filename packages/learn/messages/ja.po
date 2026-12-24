@@ -2276,6 +2276,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "リンクをコピーする"
 
+#. A certificate's fact: the school that gave it to its teacher.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr ""
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2447,6 +2453,16 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "このレベルのレッスンを半分以上学習し、レベルを終えたことを示します。"
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr ""
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Zoonkで学習を終えた記録で、学校などの単位にはなりません。"
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "このレベルのすべてのレッスンとクイズを完了した証明です。"
@@ -2455,11 +2471,6 @@ msgstr "このレベルのすべてのレッスンとクイズを完了した証
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "この学習計画のすべてのレッスンとクイズを完了した証明です。"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Zoonkで学習を終えた記録で、学校などの単位にはなりません。"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -12625,12 +12636,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "学習タブ"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "検索"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12672,7 +12677,7 @@ msgstr "登録する"
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "ログアウト"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
@@ -12682,12 +12687,18 @@ msgstr ""
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "本文に移動する"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "サイドバー"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

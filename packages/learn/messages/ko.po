@@ -2276,6 +2276,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "링크 복사"
 
+#. A certificate's fact: the school that gave it to its teacher.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr ""
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2447,6 +2453,16 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "이 레벨의 레슨을 절반 이상 공부하고 레벨을 마쳤다는 뜻이에요."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr ""
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Zoonk에서 학습을 마쳤다는 기록이며, 학점으로 인정되지는 않아요."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "이 레벨의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
@@ -2455,11 +2471,6 @@ msgstr "이 레벨의 모든 레슨과 퀴즈를 완료하면 받을 수 있어�
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "이 계획의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Zoonk에서 학습을 마쳤다는 기록이며, 학점으로 인정되지는 않아요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -12625,12 +12636,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "학습 탭"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "검색"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12672,7 +12677,7 @@ msgstr "구독하기"
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "로그아웃"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
@@ -12682,12 +12687,18 @@ msgstr ""
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "본문으로 바로 가기"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "사이드바"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "검색"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

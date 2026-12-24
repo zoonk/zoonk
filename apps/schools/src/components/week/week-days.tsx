@@ -19,7 +19,10 @@ export function WeekDays(cards: WeekCards) {
         .map(({ date, holiday }) => (
           <li className="flex flex-col gap-2" key={date}>
             <h2 className={cn("text-sm font-medium", !isToday(date) && "text-muted-foreground")}>
-              <span aria-current={isToday(date) ? "date" : undefined}>
+              <span
+                aria-current={isToday(date) ? "date" : undefined}
+                className="inline-block first-letter:uppercase"
+              >
                 {`${nameDay(date)} ${numberDay(date)}`}
               </span>
               {holiday && <span className="font-normal">{` · ${nameHoliday(holiday)}`}</span>}

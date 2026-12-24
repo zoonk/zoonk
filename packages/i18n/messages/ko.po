@@ -324,11 +324,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "{arg1} 목표를 보관할까요?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1}분"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -526,11 +521,6 @@ msgstr "말하기: 이 진단에 포함되지 않음"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "객관식 시험은 합쳐서 {arg1}점 이상을 받아야 하는데, 이번 모의고사에는 일부 시험이 빠져 있어요."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "이런 분을 위한 코스예요"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -813,11 +803,6 @@ msgstr "{count, plural, other {{arg1}에서 {arg2}점 이상을 받아야 하는
 msgctxt "Bm_1kB"
 msgid "Build your plan and Zoonk gets this course’s lessons ready, starting from what you already know."
 msgstr "계획을 세우면 Zoonk가 이미 아는 내용을 바탕으로 이 코스의 레슨을 준비해요."
-
-#. The red belt's color, under it on the belt rack
-msgctxt "BqFECA"
-msgid "Red"
-msgstr "빨간띠"
 
 #. A net-scored block with no right answers yet.
 msgctxt "By9Ofp"
@@ -1548,11 +1533,6 @@ msgctxt "P1xUeR"
 msgid "One reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 하루 한 번 알림을 보내요."
 
-#. Score chart axis: a week
-msgctxt "P6a1jp"
-msgid "Week"
-msgstr "주"
-
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "인증서를 불러오지 못했어요. 다시 시도해 보세요."
@@ -1632,11 +1612,6 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "오늘, 내 수준에 맞춰 시작하기"
 
-#. The gray belt's color, under it on the belt rack
-msgctxt "QqhI5T"
-msgid "Gray"
-msgstr "회색띠"
-
 msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
@@ -1674,10 +1649,6 @@ msgstr "{arg1} 목표 일시 정지"
 msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "알파벳: {arg1}"
-
-msgctxt "Rk1lxz"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, other {스킬 #개}}"
 
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
@@ -1994,11 +1965,6 @@ msgstr "문의하기"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "날짜"
 
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
@@ -2762,11 +2728,6 @@ msgctxt "hfsjQ3"
 msgid "Start this lesson"
 msgstr "이 레슨 시작하기"
 
-#. The yellow belt's color, under it on the belt rack
-msgctxt "hhQZrN"
-msgid "Yellow"
-msgstr "노란띠"
-
 #. The buddy's second stage
 #. The buddy's second growth stage
 msgctxt "hkgIYC"
@@ -3344,11 +3305,6 @@ msgstr "계획에 실제 시험 내용을 반영할 수 있도록 공식 안내�
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
 msgstr "{arg1}, 다시 공부하기"
-
-#. The purple belt's color, under it on the belt rack
-msgctxt "v2Hdvd"
-msgid "Purple"
-msgstr "보라띠"
 
 #. Loading failed
 msgctxt "v9PEe5"

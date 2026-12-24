@@ -2276,6 +2276,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Skopiuj link"
 
+#. A certificate's fact: the school that gave it to its teacher.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr ""
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2447,6 +2453,16 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr ""
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "Za ukończenie wszystkich lekcji i quizów na tym poziomie."
@@ -2455,11 +2471,6 @@ msgstr "Za ukończenie wszystkich lekcji i quizów na tym poziomie."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "Za ukończenie wszystkich lekcji i quizów w tym planie."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -12625,12 +12636,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Zakładki nauki"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Szukaj"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12672,7 +12677,7 @@ msgstr "Subskrybuj"
 #: src/shell/place-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "Wyloguj się"
 
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
@@ -12682,12 +12687,18 @@ msgstr ""
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "Przejdź do treści"
 
 #: src/shell/place-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "Panel boczny"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Szukaj"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"
