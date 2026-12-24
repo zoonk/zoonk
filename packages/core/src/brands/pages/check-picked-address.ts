@@ -7,7 +7,7 @@ import { type AddressOwner, checkAddress, findNamesInside } from "./address";
 import { saveVerdict, toAddressStatus } from "./address-verdict";
 
 /** New names judged for one company in a day, each a call to a model. */
-const MAX_DAILY_VERDICTS = 40;
+const MAX_DAILY_VERDICTS = 20;
 
 /**
  * `checkAddress` for a name someone just picked, asking a model whose name it is when nobody did
