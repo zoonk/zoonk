@@ -169,6 +169,10 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
 
     await db.schoolKey.create({ data: { digest: randomUUID(), enrollmentId, kind: "card" } });
 
+    await db.trainingLesson.create({
+      data: { ...about, courseId: randomUUID(), lessonId: randomUUID(), version: 1 },
+    });
+
     await oweSchoolWork(db, {
       dueAt: new Date("2099-01-01"),
       kind: "tellAbsence",
