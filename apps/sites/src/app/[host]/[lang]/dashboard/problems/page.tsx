@@ -71,7 +71,6 @@ export default async function ProblemsPage({ searchParams }: Props) {
           <TicketsLink />
         </Suspense>
       }
-      className="gap-10"
       title={t("Problems")}
     >
       <Suspense fallback={<RowsSkeleton />}>

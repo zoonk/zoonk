@@ -126,7 +126,7 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
       <ListRowIcon>
         <PlayIcon aria-hidden="true" />
       </ListRowIcon>
-      <ListRowContent className="py-2.5">
+      <ListRowContent>
         <ListRowTitle>
           {t({
             description:
@@ -199,7 +199,7 @@ export function MyTeam({
               <ListRowIcon>
                 <EarIcon aria-hidden="true" />
               </ListRowIcon>
-              <ListRowContent className="py-2.5">
+              <ListRowContent>
                 <ListRowTitle>
                   {t({
                     description: "Row with the subject most people of a team get wrong at first.",

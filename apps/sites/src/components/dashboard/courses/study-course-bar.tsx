@@ -38,7 +38,7 @@ export function StudyCourseBar({ courseId }: { courseId: string }) {
   return (
     <BottomBar>
       <BottomBarActions>
-        <EnterButton busy={starting} className="w-full lg:w-auto" onClick={study} size="lg">
+        <EnterButton busy={starting} onClick={study}>
           {t({ description: "Starts learning a course, or goes on with it.", message: "Study" })}
         </EnterButton>
       </BottomBarActions>

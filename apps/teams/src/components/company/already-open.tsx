@@ -4,6 +4,7 @@ import { useJoin } from "@/components/join/use-join";
 import { StepPage } from "@/components/steps/step-page";
 import { joinByDomainAction } from "@/lib/actions/start-actions";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
+import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -11,7 +12,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
@@ -41,13 +41,7 @@ export function AlreadyOpen({
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button
-                disabled={pending}
-                onClick={onOpenAnother}
-                size="xl"
-                type="button"
-                variant="outline"
-              >
+              <Button disabled={pending} onClick={onOpenAnother} type="button" variant="outline">
                 {t("Open another company")}
               </Button>
             }
@@ -69,25 +63,26 @@ export function AlreadyOpen({
       })}
     >
       {companies.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          {companies.map((company) => (
-            <Toggle
-              key={company.address}
-              onPressedChange={() => setAddress(company.address)}
-              pressed={company.address === address}
-              variant="outline"
-            >
-              <CompanyMark
-                className="size-5"
-                color={company.color}
-                isTiny
-                logo={company.logo}
-                name={company.name}
-              />
-              {company.name}
-            </Toggle>
-          ))}
-        </div>
+        <RadioChips
+          label={t("Your company")}
+          onPick={setAddress}
+          options={companies.map((company) => ({
+            label: (
+              <>
+                <CompanyMark
+                  className="size-5"
+                  color={company.color}
+                  isTiny
+                  logo={company.logo}
+                  name={company.name}
+                />
+                {company.name}
+              </>
+            ),
+            value: company.address,
+          }))}
+          value={address}
+        />
       )}
       <Field>
         <FieldLabel htmlFor={id}>{t("Your name")}</FieldLabel>

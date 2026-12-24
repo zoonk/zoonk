@@ -96,7 +96,7 @@ function PriceIdea({ currency }: { currency: BillCurrency }) {
         description:
           "Under “Every subject, one price.” {person} and {lesson} are prices, such as $5 and $0.60.",
         message:
-          "{person} a month for each person, however many courses they take. A lesson that’s already written costs nothing more. A new one is about {lesson} of AI, once.",
+          "{person} a month for each person, however many courses they take. A lesson that’s already written costs nothing more. A new one is about {lesson}, once.",
         values: {
           lesson: formatPrice(lesson, currency, locale),
           person: formatPrice(person, currency, locale),

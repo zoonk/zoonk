@@ -67,7 +67,7 @@ export function ToolGuide({
       {open && (
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href={open.href} link={DocumentLink} size="lg">
+            <EnterLink href={open.href} link={DocumentLink}>
               {open.label}
             </EnterLink>
           </BottomBarActions>

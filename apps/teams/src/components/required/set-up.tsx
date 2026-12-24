@@ -3,9 +3,9 @@
 import { useChange } from "@/components/use-change";
 import { setUpLawsAction } from "@/lib/actions/required-actions";
 import { getRequiredPath, getRequirementPath } from "@/lib/required-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Puts these laws on the company's list. One opens its own page, where what only the company can say goes. */
@@ -45,12 +45,7 @@ export function SetUp({
   return (
     <BottomBar>
       <BottomBarActions>
-        <EnterButton
-          busy={pending}
-          disabled={isDisabled || cardIds.length === 0}
-          onClick={setUp}
-          size="xl"
-        >
+        <EnterButton busy={pending} disabled={isDisabled || cardIds.length === 0} onClick={setUp}>
           {cardIds.length > 1
             ? t({
                 description: "[button] Adds the trainings listed on the page to the company's own.",

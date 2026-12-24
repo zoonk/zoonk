@@ -11,12 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { CollectionPreview } from "../_components/collection-preview";
-import {
-  DETAIL_PRIMARY_CLASS,
-  DetailAside,
-  DetailContent,
-  DetailLayout,
-} from "../_components/detail-page";
+import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -109,11 +104,9 @@ function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Note
     <BottomBar>
       <BottomBarActions>
         <EnterLink
-          className={DETAIL_PRIMARY_CLASS}
           href={hrefs.practice}
           // Practice picks a fresh set of mistakes when it opens, so it isn't prefetched.
           prefetch={false}
-          size="lg"
         >
           {resume
             ? t("Continue practice")

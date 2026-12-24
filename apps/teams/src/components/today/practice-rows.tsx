@@ -44,7 +44,7 @@ export function PracticeRows({
           <ListRowIcon>
             <SendIcon />
           </ListRowIcon>
-          <ListRowContent className="py-2.5">
+          <ListRowContent>
             <ListRowTitle>
               {t({
                 description:
@@ -62,7 +62,7 @@ export function PracticeRows({
           <ListRowIcon>
             <MessagesSquareIcon aria-hidden="true" />
           </ListRowIcon>
-          <ListRowContent className="py-2.5">
+          <ListRowContent>
             <ListRowTitle>{title}</ListRowTitle>
             <ListRowDescription>
               {t({

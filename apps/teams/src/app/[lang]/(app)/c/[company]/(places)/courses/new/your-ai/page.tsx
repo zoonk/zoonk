@@ -75,7 +75,6 @@ async function YourAiPart({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, NEW_COURSE_PATH), label: t("New course") }}
-      className="gap-10"
       title={t({
         description:
           "Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.",

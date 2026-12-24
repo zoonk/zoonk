@@ -62,7 +62,7 @@ function RunRow({
       <ListRowLeading>
         <PersonAvatar person={{ name }} />
       </ListRowLeading>
-      <ListRowContent className="py-2.5">
+      <ListRowContent>
         <ListRowTitle>{ended}</ListRowTitle>
         <ListRowDescription>{formatDate(endedAt, "row")}</ListRowDescription>
       </ListRowContent>

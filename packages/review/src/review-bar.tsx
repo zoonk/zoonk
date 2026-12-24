@@ -97,7 +97,7 @@ export function ReviewBar({
 
         {finish && approve && (
           <form action={finishAction} className={otherClass}>
-            <Button busy={isFinishing} size="xl" type="submit" variant="outline">
+            <Button busy={isFinishing} type="submit" variant="outline">
               {finish.label}
             </Button>
           </form>
@@ -111,7 +111,6 @@ export function ReviewBar({
               busy={isApproving}
               disabled={Boolean(waiting)}
               enter={waiting ? "off" : "bound"}
-              size="xl"
               type="submit"
             >
               {approve.label}
@@ -121,7 +120,7 @@ export function ReviewBar({
 
         {finish && !approve && (
           <form action={finishAction} className={mainClass}>
-            <EnterButton busy={isFinishing} size="xl" type="submit">
+            <EnterButton busy={isFinishing} type="submit">
               {finish.label}
             </EnterButton>
           </form>

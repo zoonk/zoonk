@@ -22,7 +22,7 @@ export default async function SettingsRootPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage title={t("Settings")}>
+    <CompanyRootPage measure="column" title={t("Settings")}>
       <Suspense fallback={<ListRowsSkeleton face={false} />}>
         <Settings params={params} />
       </Suspense>

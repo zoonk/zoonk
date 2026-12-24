@@ -81,11 +81,11 @@ function DroppedCallActions({
     <TaskActions
       secondary={
         <>
-          <Button className="shrink-0" onClick={onEnd} size="lg" variant="outline">
+          <Button className="shrink-0" onClick={onEnd} variant="outline">
             {t("Leave call")}
           </Button>
           {retry === "microphone" && (
-            <Button className="shrink-0" onClick={() => onStart(null)} size="lg" variant="outline">
+            <Button className="shrink-0" onClick={() => onStart(null)} variant="outline">
               {t("Try again")}
             </Button>
           )}

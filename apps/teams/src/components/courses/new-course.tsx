@@ -126,14 +126,14 @@ export function NewCourse({
         defaultValue={heldWords}
         example={t({
           description:
-            "The empty box's example on a company's New course page, after “Our team needs to”.",
-          message: "handle refunds after 30 days the new way…",
+            "The empty box's example on a company's New course page, after “Our team needs”.",
+          message: "to handle refunds after 30 days the new way…",
         })}
         goal={goal}
         label={t({
           description:
-            "Starts the sentence somebody finishes with what their team has to be able to do.",
-          message: "Our team needs to",
+            "Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.",
+          message: "Our team needs",
         })}
         material={
           material.chips.length > 0 && (

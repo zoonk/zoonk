@@ -8,6 +8,7 @@ import { useChange } from "@/components/use-change";
 import { givePathAction } from "@/lib/actions/path-actions";
 import { toIsoDay } from "@/lib/days";
 import { getFirstName } from "@/lib/first-name";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -24,7 +25,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";

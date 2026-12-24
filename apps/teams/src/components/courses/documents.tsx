@@ -91,7 +91,7 @@ function DocumentRow({ company, document }: { company: string; document: Documen
         {!isReading && problem && <CircleAlertIcon className="text-warning" />}
         {!isReading && !problem && <Icon />}
       </ListRowIcon>
-      <ListRowContent className={line ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {line && <ListRowDescription>{line}</ListRowDescription>}
       </ListRowContent>

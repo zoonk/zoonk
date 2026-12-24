@@ -1,7 +1,7 @@
 "use client";
 
 import { type GiveChoices, openGiveAction } from "@/components/give/give-actions";
-import { Button } from "@zoonk/ui/components/button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -47,9 +47,7 @@ export function GiveMonth(props: Parameters<typeof useGiveMonth>[0]) {
 
   return (
     <>
-      <Button onClick={open} size="xl">
-        {label}
-      </Button>
+      <EnterButton onClick={open}>{label}</EnterButton>
       {sheet}
     </>
   );

@@ -72,9 +72,10 @@ export function Fields({
                 message: "Change: {what}",
                 values: { what: field.label },
               })}
+              edge="end"
               icon={<PencilIcon aria-hidden="true" />}
               onClick={() => onEdit(field)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           </dd>

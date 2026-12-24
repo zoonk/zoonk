@@ -57,7 +57,7 @@ export default async function CoursesPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage className="gap-10" title={t("Courses")}>
+    <CompanyRootPage title={t("Courses")}>
       <Suspense fallback={<RowsSkeleton />}>
         <Courses params={params} />
       </Suspense>

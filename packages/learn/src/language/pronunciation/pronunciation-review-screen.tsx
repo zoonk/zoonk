@@ -252,7 +252,6 @@ function WordActions({
               className={TASK_WRAPPING_ACTION_CLASS}
               disabled={round.isPending}
               onClick={round.tryAgain}
-              size="lg"
               variant="outline"
             >
               <RotateCcwIcon aria-hidden="true" />

@@ -3,6 +3,7 @@
 import { useCompany } from "@/components/app/company-context";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -33,21 +34,22 @@ function GiveSheet({
   company,
   disabled = false,
   from,
+  isMain = false,
   onGiven,
   size,
   today,
-  variant = "outline",
 }: {
   /** What it gives is still being made. */
   busy?: boolean;
   company: string;
   disabled?: boolean;
   from: GiveFrom;
+  /** The page's main action, in its bottom bar. */
+  isMain?: boolean;
   /** Once somebody has it. */
   onGiven?: () => void;
   size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
-  variant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
@@ -72,6 +74,17 @@ function GiveSheet({
     showErrorToast(t("Something went wrong. Try again."));
   };
 
+  const words = hasWhom
+    ? t({
+        description:
+          "[button] On the page of a person or a team at work: opens what they can be given to learn or do.",
+        message: "Give a course",
+      })
+    : t({
+        description: "[button] Opens who gets a course, a conversation to practice or a language.",
+        message: "Give it to…",
+      });
+
   const press = () => {
     if (!from.take) {
       void open();
@@ -86,19 +99,15 @@ function GiveSheet({
 
   return (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
-        {hasWhom
-          ? t({
-              description:
-                "[button] On the page of a person or a team at work: opens what they can be given to learn or do.",
-              message: "Give a course",
-            })
-          : t({
-              description:
-                "[button] Opens who gets a course, a conversation to practice or a language.",
-              message: "Give it to…",
-            })}
-      </Button>
+      {isMain ? (
+        <EnterButton busy={busy} disabled={disabled} onClick={press}>
+          {words}
+        </EnterButton>
+      ) : (
+        <Button busy={busy} disabled={disabled} onClick={press} size={size} variant="outline">
+          {words}
+        </Button>
+      )}
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>

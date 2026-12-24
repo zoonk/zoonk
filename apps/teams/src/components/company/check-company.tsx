@@ -72,7 +72,7 @@ export function CheckCompany({
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button disabled={opening} onClick={onBack} size="xl" type="button" variant="outline">
+              <Button disabled={opening} onClick={onBack} type="button" variant="outline">
                 {t("Back")}
               </Button>
             }

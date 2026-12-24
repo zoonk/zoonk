@@ -233,9 +233,8 @@ export function FinishDraft({
           company={company}
           disabled={isWriting}
           from={isDraft || isLeft ? { take: (onReady) => finish(() => onReady(what)) } : { what }}
-          size="lg"
+          isMain
           today={today}
-          variant="default"
         />
       ) : (
         <EnterButton

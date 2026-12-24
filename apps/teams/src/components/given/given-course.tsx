@@ -3,6 +3,7 @@ import { getLessonPath, getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { type WorkNeed } from "@zoonk/core/teams/work/work-facts";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -14,9 +15,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import {
   ClockIcon,
@@ -294,9 +293,7 @@ export function CourseBar({
     href && (
       <BottomBar>
         <BottomBarActions>
-          <LearnLink className={buttonVariants({ size: "xl" })} href={href}>
-            {isStarted ? t("Continue") : t("Start")}
-          </LearnLink>
+          <EnterLink href={href}>{isStarted ? t("Continue") : t("Start")}</EnterLink>
         </BottomBarActions>
       </BottomBar>
     )

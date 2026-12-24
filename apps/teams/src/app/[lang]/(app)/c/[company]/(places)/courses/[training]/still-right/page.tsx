@@ -51,7 +51,6 @@ async function StillRight({ params }: Pick<Props, "params">) {
           <StillRightBar company={company} cost={cost} fixer={kept.fixer} trainingId={trainingId} />
         )
       }
-      measure="column"
       title={title}
     >
       <LessonRows

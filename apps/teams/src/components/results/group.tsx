@@ -85,7 +85,7 @@ function GivenRow({
       <ListRowIcon>
         <GivenIcon isRequired={given.isRequired} kind={given.kind} />
       </ListRowIcon>
-      <ListRowContent className={when ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>
           {given.trainingId ? (
             <LearnLink

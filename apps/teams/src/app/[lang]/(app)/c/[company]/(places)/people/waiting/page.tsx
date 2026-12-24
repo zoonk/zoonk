@@ -13,7 +13,13 @@ type Props = PageProps<"/[lang]/c/[company]/people/waiting">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Waiting for a yes") };
+
+  return {
+    title: t({
+      description: "Title over the people who asked to join a company.",
+      message: "Want to join",
+    }),
+  };
 }
 
 /** For whoever runs it, and for whoever leads the team they'd be in. */
@@ -35,7 +41,10 @@ async function Waiting({ params }: Pick<Props, "params">) {
           ? { href: getCompanyPath(address, "/people"), label: t("People") }
           : { href: getCompanyPath(address), label: t("Today") }
       }
-      title={t("Waiting for a yes")}
+      title={t({
+        description: "Title over the people who asked to join a company.",
+        message: "Want to join",
+      })}
     >
       <WaitingPeople company={address} people={people} />
     </PlaceChildPage>

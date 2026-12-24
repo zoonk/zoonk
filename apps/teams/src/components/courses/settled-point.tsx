@@ -42,7 +42,7 @@ export function SettledPoint({
           </ListRowIcon>
         )}
       </ListRowLeading>
-      <ListRowContent className={isTaught ? undefined : "py-2.5"}>
+      <ListRowContent>
         <ListRowTitle>{words}</ListRowTitle>
         {!isTaught && (
           <ListRowDescription>

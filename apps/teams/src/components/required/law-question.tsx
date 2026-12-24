@@ -5,10 +5,10 @@ import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
+import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -116,20 +116,19 @@ function WorkAnswer({
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <div className="flex flex-wrap gap-2">
+      <ChoiceChips>
         {options.map((kind) => (
-          <Toggle
+          <ChoiceChip
             key={kind}
             onPressedChange={(isOn) =>
               setWork(isOn ? [...work, kind] : work.filter((other) => other !== kind))
             }
             pressed={work.includes(kind)}
-            variant="outline"
           >
             {words[kind]}
-          </Toggle>
+          </ChoiceChip>
         ))}
-      </div>
+      </ChoiceChips>
       <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
         {work.length > 0
           ? t("Save")

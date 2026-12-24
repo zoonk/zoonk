@@ -48,7 +48,7 @@ export function ConnectOwnAi() {
         <ListRowIcon>
           <PlugIcon />
         </ListRowIcon>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>{t("ChatGPT, Grok, Muse and others")}</ListRowTitle>
           <ListRowDescription className="font-mono wrap-anywhere">{MCP_URL}</ListRowDescription>
         </ListRowContent>

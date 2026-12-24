@@ -2,7 +2,7 @@ import { ProgressNames } from "@/components/results/progress";
 import { getProgressPath, getTrainingPath } from "@/lib/lead-paths";
 import { getProgressNames } from "@/lib/lead-reads";
 import { WORK_STATES } from "@zoonk/core/teams/results/_utils/work-state";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
+import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -64,33 +64,35 @@ async function Names({ params, searchParams }: Props) {
           : t("People")
       }
     >
-      <PageTabs label={t("People")}>
-        <PageTab current={!state} href={getProgressPath({ about, company, trainingId })}>
-          {t({ description: "A tab: everybody who has a course.", message: "Everyone" })}
-        </PageTab>
-        {WORK_STATES.filter((item) => !about || item !== "started").map((item) => (
-          <PageTab
-            current={item === state}
-            href={getProgressPath({ about, company, state: item, trainingId })}
-            key={item}
-          >
-            {names[item]}
+      <PageTabsGroup>
+        <PageTabs label={t("People")}>
+          <PageTab current={!state} href={getProgressPath({ about, company, trainingId })}>
+            {t({ description: "A tab: everybody who has a course.", message: "Everyone" })}
           </PageTab>
-        ))}
-      </PageTabs>
-      {people.length > 0 ? (
-        <ProgressNames company={company} people={people} today={today} />
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("Nobody here")}</p>
-      )}
-      {next && (
-        <LearnLink
-          className={buttonVariants({ className: "w-fit", variant: "outline" })}
-          href={getProgressPath({ about, after: next, company, state, trainingId })}
-        >
-          {t({ description: "[navigation-action] Goes to a list's next page.", message: "Next" })}
-        </LearnLink>
-      )}
+          {WORK_STATES.filter((item) => !about || item !== "started").map((item) => (
+            <PageTab
+              current={item === state}
+              href={getProgressPath({ about, company, state: item, trainingId })}
+              key={item}
+            >
+              {names[item]}
+            </PageTab>
+          ))}
+        </PageTabs>
+        {people.length > 0 ? (
+          <ProgressNames company={company} people={people} today={today} />
+        ) : (
+          <p className="text-muted-foreground text-sm">{t("Nobody here")}</p>
+        )}
+        {next && (
+          <LearnLink
+            className={buttonVariants({ className: "w-fit", variant: "outline" })}
+            href={getProgressPath({ about, after: next, company, state, trainingId })}
+          >
+            {t({ description: "[navigation-action] Goes to a list's next page.", message: "Next" })}
+          </LearnLink>
+        )}
+      </PageTabsGroup>
     </PlaceChildPage>
   );
 }

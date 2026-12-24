@@ -2,6 +2,7 @@
 
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { Trash2Icon } from "lucide-react";
@@ -14,7 +15,6 @@ import {
   startCallAction,
   startChatAction,
 } from "./practice-actions";
-import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
 import { trySituationAction } from "./try-actions";
 import { usePracticeAction } from "./use-practice-action";
@@ -105,14 +105,8 @@ export function PracticeEndScreen({
     <TaskFrame
       exitHref={exitHref}
       footer={
-        <PracticeButtons>
-          <Button
-            busy={again.isBusy}
-            className="max-lg:flex-1"
-            onClick={() => startAgain(isWon || isHard)}
-            size="xl"
-            variant="outline"
-          >
+        <TaskActions>
+          <Button busy={again.isBusy} onClick={() => startAgain(isWon || isHard)} variant="outline">
             {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
@@ -129,7 +123,7 @@ export function PracticeEndScreen({
               })}
             </TaskMainButton>
           )}
-        </PracticeButtons>
+        </TaskActions>
       }
       headerTitle={title}
     >

@@ -16,7 +16,7 @@ function PersonRow({ person, showLearning }: { person: ListedPerson; showLearnin
   return (
     <ListRowLink href={`/dashboard/people/${person.id}`}>
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <span className="grid min-w-0 flex-1 items-center gap-x-6 py-3 lg:grid-cols-[11rem_16rem_minmax(0,1fr)]">
         <span className={cn("truncate text-sm font-medium", !email && "lg:col-span-2")}>

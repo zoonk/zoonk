@@ -160,7 +160,7 @@ export function Decisions({
               <ListRowIcon>
                 <Icon aria-hidden="true" />
               </ListRowIcon>
-              <ListRowContent className={description ? "py-2.5" : undefined}>
+              <ListRowContent>
                 <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
                 {description && (
                   <ListRowDescription className="line-clamp-1">{description}</ListRowDescription>

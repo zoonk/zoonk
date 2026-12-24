@@ -242,7 +242,7 @@ function Editor({
         <BottomBar note={preparing && t("Making the new pictures and audio. It takes a minute.")}>
           <BottomBarActions>
             {isChanged && !publishing && (
-              <Button onClick={discard} size="xl" variant="outline">
+              <Button onClick={discard} variant="outline">
                 {t({ description: "Throws away edits that aren't live yet.", message: "Discard" })}
               </Button>
             )}

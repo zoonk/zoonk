@@ -131,7 +131,6 @@ async function Approve({ params }: Pick<Props, "params">) {
           />
         )
       }
-      className="gap-10"
       title={name ?? titles[state]}
     >
       {name && (

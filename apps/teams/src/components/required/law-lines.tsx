@@ -7,6 +7,7 @@ import { hasLessons } from "@zoonk/core/requirements/requirements";
 import {
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -17,7 +18,6 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Building2Icon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -98,28 +98,25 @@ function LineWhere({
 function LawLine({
   children,
   end,
+  hasLinks,
   href,
 }: {
   children: React.ReactNode;
   end: React.ReactNode;
+  /** Others in the list open. */
+  hasLinks: boolean;
   href: string | null;
 }) {
   return href ? (
-    <ListRowLink
-      end={
-        <ListRowTrailing className="shrink-0">
-          {end}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       {children}
+      <ListRowTrailing className="shrink-0">{end}</ListRowTrailing>
     </ListRowLink>
   ) : (
     <ListRow className="items-center">
       {children}
-      <ListRowTrailing className="shrink-0">{end}</ListRowTrailing>
+      <ListRowTrailing className="shrink-0 font-sans">{end}</ListRowTrailing>
+      {hasLinks && <ListRowChevronSpace />}
     </ListRow>
   );
 }
@@ -187,6 +184,7 @@ export function LawLines({
                 <LineWhere ask={ask} card={card} isTaughtHere={isTaughtHere} own={own} />
               )
             }
+            hasLinks={asks.some((other) => findLesson(other) !== null)}
             href={findLesson(ask)}
             key={ask.id}
           >

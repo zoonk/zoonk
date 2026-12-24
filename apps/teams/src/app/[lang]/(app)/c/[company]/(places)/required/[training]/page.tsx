@@ -67,7 +67,6 @@ async function Requirement({ params }: Pick<Props, "params">) {
           ? { href: getRequiredPath(address), label: await getRequiredTitle() }
           : { href: getCompanyPath(address, "/team"), label: t("My team") }
       }
-      className="gap-9"
       title={required.title}
     >
       <RequirementView company={address} lessons={lessons} required={required} runs={runs} />

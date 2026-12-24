@@ -4,10 +4,10 @@ import { useChange } from "@/components/use-change";
 import { askForFixAction, sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
@@ -84,7 +84,7 @@ export function StillRightBar({
       <BottomBarActions
         secondary={
           (cost || fixer) && (
-            <Button onClick={() => setIsFixing(true)} size="xl" variant="outline">
+            <Button onClick={() => setIsFixing(true)} variant="outline">
               {fix}
             </Button>
           )
@@ -97,7 +97,6 @@ export function StillRightBar({
               onReady: () => router.push(getCompanyPath(company)),
             })
           }
-          size="xl"
         >
           {t({
             description: "[button] What a course teaches is still true.",

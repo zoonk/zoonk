@@ -175,9 +175,10 @@ export function CoursePractice({
                 description: "[button] Picks another conversation for a course to open with.",
                 message: "Change the practice",
               })}
+              edge="end"
               icon={<ArrowLeftRightIcon aria-hidden="true" />}
               onClick={() => setIsOpen(true)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           }

@@ -5,6 +5,7 @@ import { useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { changeCompanyAction } from "@/lib/actions/company-actions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
+import { CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LucideIcon, MapPinIcon, PlusIcon, StoreIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -26,10 +27,7 @@ function FactChip({
 }) {
   return (
     <button
-      className={cn(
-        "border-input press focus-visible:ring-ring/50 hover:bg-muted flex h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium outline-none focus-visible:ring-[3px]",
-        isSaid && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
-      )}
+      className={cn(CHOICE_CHIP_CLASS, "press", isSaid && PICKED_CHIP_CLASS)}
       onClick={onPress}
       type="button"
     >

@@ -17,7 +17,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -74,7 +73,7 @@ function AskedRow({
           <PersonAvatar person={{ name: personName }} />
         </ListRowLeading>
       )}
-      <ListRowContent className={isOnlyOne ? undefined : "py-2.5"}>
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {!isOnlyOne && (
           <ListRowDescription>
@@ -181,22 +180,16 @@ export async function NewPeople({ params }: { params: Promise<{ company: string 
       </PageSectionTitle>
       <ListGroup>
         {found.data.map(({ id, name, week }) => (
-          <ListRowLink
-            end={
-              <ListRowTrailing>
-                {week > 0 && t("Week {week}", { week: String(week) })}
-                <RowChevron />
-              </ListRowTrailing>
-            }
-            href={getFirstMonthPath(company, id)}
-            key={id}
-          >
+          <ListRowLink href={getFirstMonthPath(company, id)} key={id}>
             <ListRowLeading>
               <PersonAvatar person={{ name }} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
             </ListRowContent>
+            <ListRowTrailing>
+              {week > 0 && t("Week {week}", { week: String(week) })}
+            </ListRowTrailing>
           </ListRowLink>
         ))}
       </ListGroup>

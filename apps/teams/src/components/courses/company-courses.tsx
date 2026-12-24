@@ -20,10 +20,8 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { PageSectionLink } from "@zoonk/learn/_components/page-section-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
@@ -113,22 +111,15 @@ async function listToCheck(company: string, trainings: readonly Training[]): Pro
 
 function ToCheckRow({ row: { description, end, href, icon: Icon, title } }: { row: ToCheck }) {
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {end}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       <ListRowIcon>
         <Icon />
       </ListRowIcon>
-      <ListRowContent className={description ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
         {description && <ListRowDescription>{description}</ListRowDescription>}
       </ListRowContent>
+      <ListRowTrailing>{end}</ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -148,18 +139,9 @@ async function YourRow({
   const isWaiting = state === "draft" && open > 0;
 
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {lessons > 0 &&
-            t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
-          {keeper ? <PersonAvatar person={keeper} /> : <RowChevron />}
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       <ListRowIcon>{isRequired ? <ShieldCheckIcon /> : <BookOpenIcon />}</ListRowIcon>
-      <ListRowContent className={isWaiting ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {isWaiting && (
           <ListRowDescription>
@@ -167,6 +149,10 @@ async function YourRow({
           </ListRowDescription>
         )}
       </ListRowContent>
+      <ListRowTrailing>
+        {keeper && <PersonAvatar person={keeper} />}
+        {lessons > 0 && t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+      </ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -215,16 +201,9 @@ export async function CompanyCourses({
           <PageSectionTitle>
             {t({ description: "Title over the courses a company has.", message: "Yours" })}
           </PageSectionTitle>
-          <LearnLink
-            className={buttonVariants({
-              className: "edge -me-(--edge-pull)",
-              size: "sm",
-              variant: "ghost",
-            })}
-            href={getCompanyPath(company, DOCUMENTS_PATH)}
-          >
+          <PageSectionLink href={getCompanyPath(company, DOCUMENTS_PATH)}>
             {t("Documents")}
-          </LearnLink>
+          </PageSectionLink>
         </PageSectionHeader>
         <ListGroup>
           {yours.map((training) => (

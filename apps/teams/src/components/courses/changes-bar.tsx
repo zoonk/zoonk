@@ -114,7 +114,6 @@ export function ChangesBar(props: BarProps) {
           <Button
             disabled={pending}
             onClick={() => change(() => dropChangesAction(company, { trainingId }), { refusals })}
-            size="lg"
             variant="outline"
           >
             {t({

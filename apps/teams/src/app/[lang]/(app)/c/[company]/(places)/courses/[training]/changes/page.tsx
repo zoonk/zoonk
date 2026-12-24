@@ -27,7 +27,6 @@ async function Changes({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={seen.title}
     >
       <FreshVisit>

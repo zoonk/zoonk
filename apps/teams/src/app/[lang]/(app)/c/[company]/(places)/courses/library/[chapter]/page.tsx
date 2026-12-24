@@ -53,7 +53,6 @@ async function Chapter({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={back}
-      className="gap-10"
       subtitle={course.title === chapter.title ? undefined : course.title}
       title={chapter.title}
     >

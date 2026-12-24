@@ -1,5 +1,6 @@
 "use client";
 
+import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -7,6 +8,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -132,7 +134,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
   };
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <div className={cn(SIDE_COLUMN_CLASS, "items-start")}>
       <div className="flex min-w-0 flex-col gap-8">
         <OtherPerson
           name={page.person.name}
@@ -166,9 +168,10 @@ export function SituationEditor({ company, situation }: { company: string; situa
             <h2 className="text-sm font-semibold">{goals.label}</h2>
             <Button
               aria-label={t("Change: {what}", { what: goals.label })}
+              edge="end"
               icon={<PencilIcon aria-hidden="true" />}
               onClick={() => setEditing(goals)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           </span>

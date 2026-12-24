@@ -102,7 +102,7 @@ export function AskForChange(asked: Omit<Asked, "draft" | "lessonId">) {
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} size="lg" variant="outline">
+      <Button onClick={() => setIsOpen(true)} variant="outline">
         {label}
       </Button>
       {isOpen && <AskForChangeSheet {...asked} onClose={() => setIsOpen(false)} title={label} />}

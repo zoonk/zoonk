@@ -1,16 +1,17 @@
 "use client";
 
+import { useAddedPrice } from "@/components/billing/use-added-price";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
 import { makeLinkAction } from "@/lib/actions/company-actions";
+import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -42,12 +43,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button
-                icon={<CopyIcon aria-hidden="true" />}
-                onClick={copy}
-                size="xl"
-                variant="outline"
-              >
+              <Button icon={<CopyIcon aria-hidden="true" />} onClick={copy} variant="outline">
                 {t("Copy")}
               </Button>
             }
@@ -56,14 +52,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
           </BottomBarActions>
         </BottomBar>
       }
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={getCompanyPath(company.address)}
-        >
-          {t("Done")}
-        </LearnLink>
-      }
+      end={{ href: getCompanyPath(company.address), label: t("Done") }}
       mark={<CompanyName {...company} />}
       title={t("Your link is ready")}
     >
@@ -80,9 +69,12 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
 export function SendLink({
   company,
   groups,
+  offer,
 }: {
   company: MyCompany;
   groups: readonly { id: string; name: string }[];
+  /** For whoever runs it, who answers for the bill. */
+  offer: Offer | null;
 }) {
   const t = useExtracted();
   const id = useId();
@@ -91,6 +83,7 @@ export function SendLink({
   const [people, setPeople] = useState(USUAL);
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
   const [made, setMade] = useState<Made | null>(null);
+  const price = useAddedPrice(offer, Number(people));
 
   if (made) {
     return <LinkReady company={company} made={made} />;
@@ -124,27 +117,28 @@ export function SendLink({
             </BottomBarActions>
           </BottomBar>
         }
-        end={
-          <LearnLink
-            className={buttonVariants({ variant: "ghost" })}
-            href={getCompanyPath(company.address, runs ? "/people/add" : "")}
-          >
-            {t("Cancel")}
-          </LearnLink>
-        }
+        end={{
+          href: getCompanyPath(company.address, runs ? "/people/add" : ""),
+          label: t("Cancel"),
+        }}
         mark={<CompanyName {...company} />}
         title={t("A link for your group chat")}
       >
         <Field>
           <FieldLabel htmlFor={`${id}-people`}>{t("How many people are in it?")}</FieldLabel>
-          <Input
-            className="max-w-32"
-            id={`${id}-people`}
-            inputMode="numeric"
-            maxLength={4}
-            onChange={(event) => setPeople(event.target.value.replaceAll(DIGITS, ""))}
-            value={people}
-          />
+          <div className="flex items-center gap-4">
+            <Input
+              className="max-w-32"
+              id={`${id}-people`}
+              inputMode="numeric"
+              maxLength={4}
+              onChange={(event) => setPeople(event.target.value.replaceAll(DIGITS, ""))}
+              value={people}
+            />
+            <span aria-live="polite" className="text-muted-foreground text-sm">
+              {price && t("{price} a month", { price })}
+            </span>
+          </div>
         </Field>
         {groups.length > 0 && (
           <Field>

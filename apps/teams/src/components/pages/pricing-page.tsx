@@ -3,7 +3,8 @@ import { Questions } from "@/components/questions";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { TEAM_PRICES, toBillCents } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -18,13 +19,16 @@ export async function getPricingMetadata(currency: BillCurrency): Promise<Metada
     description: t({
       description: "The teams' prices page in search results. {person} is a price, such as $5.",
       message:
-        "{person} a month for each person, plus the AI you use, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing.",
+        "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing.",
       values: { person: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
     }),
     href: "/pricing",
     title: t("Pricing"),
   });
 }
+
+/** Reading a course's documents and naming its lessons rarely takes more, in US cents. */
+const READING_CENTS = 15;
 
 function PriceQuestions({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
@@ -47,14 +51,22 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
     {
       answer: t({
         description:
-          "Answers “How much is the AI?” {lesson}, {call} and {chat} are prices, such as $0.60.",
+          "Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.",
         message:
-          "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}.",
-        values: { call: price(call), chat: price(chat), lesson: price(lesson) },
+          "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}.",
+        values: {
+          call: price(call),
+          chat: price(chat),
+          help: price(1),
+          lesson: price(lesson),
+          picture: price(toBillCents({ currency, usdCents: BRAND_PRICES.newPictureAi })),
+          reading: price(toBillCents({ currency, usdCents: READING_CENTS })),
+        },
       }),
       question: t({
-        description: "A company asking about the AI on its bill.",
-        message: "How much is the AI?",
+        description:
+          "A company asking what's on its bill besides the price of each person: all of it is work AI does.",
+        message: "What else do we pay for?",
       }),
     },
     {
@@ -70,13 +82,13 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
     },
     {
       answer: t({
-        description: "Answers “Can the AI bill run away?”",
+        description: "Answers “Can the bill run away?”",
         message:
-          "Set a monthly limit, any amount. Only practice with a date, or something already started, can go past it.",
+          "Set a monthly limit on what our AI does, any amount. Only practice with a date, or something already started, can go past it.",
       }),
       question: t({
         description: "A company worried that the AI could cost far more than it expects.",
-        message: "Can the AI bill run away?",
+        message: "Can the bill run away?",
       }),
     },
     {

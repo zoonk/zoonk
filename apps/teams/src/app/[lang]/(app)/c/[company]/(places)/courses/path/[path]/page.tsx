@@ -90,7 +90,6 @@ async function SeenPath({ params }: Pick<Props, "params">) {
           </BottomBar>
         )
       }
-      className="gap-9"
       subtitle={<GivenTo givenTo={givenTo} />}
       title={title}
     >
