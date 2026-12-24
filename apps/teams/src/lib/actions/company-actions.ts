@@ -18,7 +18,7 @@ import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 import { writeNotice } from "../notice-words";
@@ -124,14 +124,23 @@ export async function sendNoticeAction(company: Unchecked<string>) {
   return typeof company === "string" ? changeTeams(sendNotice, { company, input: {} }) : NOT_FOUND;
 }
 
-/** The words kept are the ones our server writes for the version they had on screen, never any that are sent. */
-export async function markNoticeReadAction(company: Unchecked<string>, version: Unchecked<string>) {
-  if (typeof company !== "string" || typeof version !== "string") {
+/** The words kept are the ones our server writes for the page they had on screen, never any that are sent. */
+export async function markNoticeReadAction(
+  company: Unchecked<string>,
+  seen: Unchecked<{ locale: SupportedLocale; version: string }>,
+) {
+  if (typeof company !== "string" || typeof seen !== "object" || !("version" in seen)) {
     return NOT_FOUND;
   }
 
-  const [language, words] = await Promise.all([getAppLocale(), writeNotice(company)]);
-  return changeOwn(markNoticeRead, { company, input: { language, version, words } });
+  const { locale, version } = seen;
+
+  if (typeof version !== "string" || !isValidLocale(String(locale))) {
+    return NOT_FOUND;
+  }
+
+  const words = await writeNotice({ company, locale });
+  return changeOwn(markNoticeRead, { company, input: { language: locale, version, words } });
 }
 
 export async function readListAction(company: Unchecked<string>, form: Unchecked<FormData>) {

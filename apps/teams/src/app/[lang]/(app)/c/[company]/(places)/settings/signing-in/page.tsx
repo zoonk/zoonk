@@ -9,7 +9,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { DoorClosedIcon, LogInIcon, MailIcon } from "lucide-react";
+import { DoorClosedIcon, LogInIcon, type LucideIcon, MailIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -20,20 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Signing in") };
 }
 
-async function Ways() {
-  const t = await getExtracted();
+type Way = { icon: LucideIcon; line?: string; name: string };
 
-  const ways = [
-    { icon: LogInIcon, name: "Google" },
-    { icon: LogInIcon, name: "Apple" },
-    { icon: MailIcon, name: t("A code to their email") },
-    {
-      icon: DoorClosedIcon,
-      line: t("Everything closes for them on their next tap"),
-      name: t("When somebody leaves"),
-    },
-  ];
-
+function WayRows({ ways }: { ways: readonly Way[] }) {
   return (
     <ListGroup>
       {ways.map(({ icon: Icon, line, name }) => (
@@ -48,6 +37,31 @@ async function Ways() {
         </ListRow>
       ))}
     </ListGroup>
+  );
+}
+
+async function Ways() {
+  const t = await getExtracted();
+
+  return (
+    <>
+      <WayRows
+        ways={[
+          { icon: LogInIcon, name: "Google" },
+          { icon: LogInIcon, name: "Apple" },
+          { icon: MailIcon, name: t("A code to their email") },
+        ]}
+      />
+      <WayRows
+        ways={[
+          {
+            icon: DoorClosedIcon,
+            line: t("Everything closes for them on their next tap"),
+            name: t("When somebody leaves"),
+          },
+        ]}
+      />
+    </>
   );
 }
 

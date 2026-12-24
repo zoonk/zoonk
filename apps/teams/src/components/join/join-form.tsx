@@ -4,6 +4,7 @@ import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { joinWithLinkAction } from "@/lib/actions/start-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -27,6 +28,7 @@ export function JoinForm({
 }) {
   const t = useExtracted();
   const id = useId();
+  const locale = useAppLocale();
   const [name, setName] = useState(personName);
   const { join, pending } = useJoin();
 
@@ -34,7 +36,7 @@ export function JoinForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        join(() => joinWithLinkAction(token, name));
+        join(() => joinWithLinkAction(token, { locale, name }));
       }}
     >
       <StepPage

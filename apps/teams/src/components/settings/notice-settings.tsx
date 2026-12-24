@@ -84,7 +84,7 @@ export function NoticeSettings({
                 })
               }
             >
-              {t("{count, plural, one {Send it to the last one} other {Send it to the other #}}", {
+              {t("{count, plural, one {Send it to # person} other {Send it to # people}}", {
                 count: unread,
               })}
             </EnterButton>

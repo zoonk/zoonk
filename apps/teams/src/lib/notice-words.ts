@@ -5,12 +5,13 @@ import {
   ONLY_PERSON_SEES,
   type OnlyPersonSees,
 } from "@zoonk/core/teams/what-company-sees";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { getOwnNotice } from "./reads";
 
 /** The one list of what a company sees of somebody, in that person's words. */
-export async function getSeesWords() {
-  const t = await getExtracted();
+export async function getSeesWords(locale: SupportedLocale) {
+  const t = await getExtracted({ locale });
 
   const they: Record<CompanySees, string> = {
     given: t("What they gave you, the day you start and the day you finish"),
@@ -37,8 +38,14 @@ export async function getSeesWords() {
 }
 
 /** The same page as plain text, kept as what somebody read on that day. */
-export async function writeNotice(company: string): Promise<string> {
-  const [words, { line }] = await Promise.all([getSeesWords(), getOwnNotice(company)]);
+export async function writeNotice({
+  company,
+  locale,
+}: {
+  company: string;
+  locale: SupportedLocale;
+}): Promise<string> {
+  const [words, { line }] = await Promise.all([getSeesWords(locale), getOwnNotice(company)]);
 
   return [
     ...(line ? [line, ""] : []),

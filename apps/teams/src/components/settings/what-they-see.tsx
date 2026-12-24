@@ -13,6 +13,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import {
   AwardIcon,
@@ -86,7 +87,7 @@ function Side({
 
 /** Both sides, drawn from the list that decides what the company's pages can show at all. */
 export async function WhatTheySee({ line }: { line: string | null }) {
-  const words = await getSeesWords();
+  const words = await getSeesWords(await getAppLocale());
 
   return (
     <>

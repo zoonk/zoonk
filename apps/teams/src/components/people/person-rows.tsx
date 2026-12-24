@@ -71,7 +71,7 @@ export function PersonRows({ company, people }: { company: string; people: Perso
             <span className="text-muted-foreground hidden w-36 self-center truncate text-sm md:block">
               {person.lead}
             </span>
-            <ListRowTrailing className="min-w-20 justify-end">{toNote(person)}</ListRowTrailing>
+            <ListRowTrailing className="justify-end sm:w-28">{toNote(person)}</ListRowTrailing>
           </ListRowLink>
         );
       })}

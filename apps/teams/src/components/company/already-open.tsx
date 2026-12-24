@@ -5,6 +5,7 @@ import { StepPage } from "@/components/steps/step-page";
 import { joinByDomainAction } from "@/lib/actions/start-actions";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
@@ -28,6 +29,7 @@ export function AlreadyOpen({
 }) {
   const t = useExtracted();
   const id = useId();
+  const locale = useAppLocale();
   const [name, setName] = useState(personName);
   const [address, setAddress] = useState(companies[0]?.address ?? "");
   const { join, pending } = useJoin();
@@ -53,7 +55,7 @@ export function AlreadyOpen({
             <EnterButton
               busy={pending}
               disabled={name.trim() === ""}
-              onClick={() => join(() => joinByDomainAction(address, name))}
+              onClick={() => join(() => joinByDomainAction(address, { locale, name }))}
             >
               {t("Ask to join")}
             </EnterButton>

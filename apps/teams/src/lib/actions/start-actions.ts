@@ -4,7 +4,7 @@ import { type NewCompany, openCompany } from "@zoonk/core/teams/company/open-com
 import { readCompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { joinByDomain, joinWithLink } from "@zoonk/core/teams/joining/ask-to-join";
 import { acceptInvitation } from "@zoonk/core/teams/joining/invitation";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 
 export async function readSiteAction(typed: Unchecked<string>) {
@@ -16,15 +16,34 @@ export async function openCompanyAction(company: Unchecked<NewCompany>) {
   return openCompany(company as NewCompany);
 }
 
-export async function joinByDomainAction(address: Unchecked<string>, name: Unchecked<string>) {
-  return typeof address === "string" && typeof name === "string"
-    ? joinByDomain({ address, locale: await getAppLocale(), name })
+type Asked = {
+  /** The page's language, which an action can't read by itself. */
+  locale: SupportedLocale;
+  name: string;
+};
+
+function readAsked(asked: Unchecked<Asked>): Asked | null {
+  if (typeof asked !== "object" || !("name" in asked) || typeof asked.name !== "string") {
+    return null;
+  }
+
+  const { locale, name } = asked;
+  return { locale: isValidLocale(String(locale)) ? locale : DEFAULT_LOCALE, name };
+}
+
+export async function joinByDomainAction(address: Unchecked<string>, asked: Unchecked<Asked>) {
+  const person = readAsked(asked);
+
+  return typeof address === "string" && person
+    ? joinByDomain({ address, ...person })
     : { status: "ended" as const };
 }
 
-export async function joinWithLinkAction(token: Unchecked<string>, name: Unchecked<string>) {
-  return typeof token === "string" && typeof name === "string"
-    ? joinWithLink({ locale: await getAppLocale(), name, token })
+export async function joinWithLinkAction(token: Unchecked<string>, asked: Unchecked<Asked>) {
+  const person = readAsked(asked);
+
+  return typeof token === "string" && person
+    ? joinWithLink({ ...person, token })
     : { status: "ended" as const };
 }
 
