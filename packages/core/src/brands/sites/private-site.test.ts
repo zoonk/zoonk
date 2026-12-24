@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { getLearnerSession } from "../../users/get-session";
@@ -48,9 +49,13 @@ async function privateCompany(state: "draft" | "found") {
   return { ...world, host: `${slug}.zoonk.app`, opening, organizationId, slug };
 }
 
-function visitAs(user: { id: string }, headersSent: Record<string, string>) {
+function visitAs(
+  user: { id: string },
+  headersSent: Record<string, string>,
+  sessionId: string = randomUUID(),
+) {
   account.mockResolvedValue({
-    session: { id: randomUUID() },
+    session: { id: sessionId },
     user: { ...user, banned: false, isAnonymous: false },
   });
 
@@ -123,7 +128,13 @@ describe("a company that hasn't gone live", () => {
 
   it("opens its dashboard for its own team", async () => {
     const { host, organizationId, owner } = await privateCompany("draft");
-    visitAs(owner, { host });
+
+    // The dashboard reads the login itself, so it has to be a stored one.
+    const session = await prisma.session.create({
+      data: { expiresAt: new Date(Date.now() + MS_PER_DAY), token: randomUUID(), userId: owner.id },
+    });
+
+    visitAs(owner, { host }, session.id);
 
     await expect(getRequestTeamSite()).resolves.toMatchObject({ claimed: true, state: "draft" });
 
