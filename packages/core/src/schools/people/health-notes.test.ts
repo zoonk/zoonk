@@ -57,7 +57,7 @@ describe("a child's health", () => {
     const family = () => askSchool(seeFamily, { personId });
 
     await expect(world.as("mother", family)).resolves.toMatchObject({
-      data: { student: { alerts: [ALLERGY] } },
+      data: { alerts: [ALLERGY] },
     });
 
     await expect(world.as("father", family)).resolves.toStrictEqual({ status: "notFound" });
