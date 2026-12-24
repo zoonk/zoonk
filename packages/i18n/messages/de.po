@@ -1777,10 +1777,6 @@ msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "Ein Zeitstrahl von {arg1} bis {arg2}. {arg3}."
 
-msgctxt "TZV7DL"
-msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "Dieser Link funktioniert nicht mehr. Fragen Sie in der Schule nach."
-
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -2232,6 +2228,10 @@ msgstr "Runde {arg1} von {arg2}"
 msgctxt "_x2Xcl"
 msgid "{arg1} to −{arg2}"
 msgstr "{arg1} bis −{arg2}"
+
+msgctxt "_yJcrq"
+msgid "That didn’t play. Try again."
+msgstr "Das ließ sich nicht abspielen. Bitte noch einmal versuchen."
 
 #. Uses email OTP when Apple deletion reauthorization is unavailable
 msgctxt "a-ndEm"

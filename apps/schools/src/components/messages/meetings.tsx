@@ -235,6 +235,7 @@ export function Meetings({
                 <Button
                   aria-label={t("Take this time out")}
                   disabled={pending}
+                  edge="end"
                   onClick={() => change(() => cancelMeetingAction({ slotId: id }))}
                   size="icon-lg"
                   variant="ghost"

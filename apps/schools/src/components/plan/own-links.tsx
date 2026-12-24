@@ -61,6 +61,7 @@ function LinkRow({ link: { title, url }, onRemove }: { link: PlanLink; onRemove?
             values: { title },
           })}
           className="relative"
+          edge="end"
           icon={<XIcon aria-hidden="true" />}
           onClick={onRemove}
           size="icon-lg"

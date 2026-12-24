@@ -56,6 +56,7 @@ export function MySteps({ steps }: { steps: readonly MyStep[] }) {
                     values: { name },
                   })}
                   disabled={pending}
+                  edge="end"
                   icon={<CircleIcon aria-hidden="true" className="text-input size-6" />}
                   onClick={() =>
                     change(() => tickTalkAction({ isDone: true, nextStep: step, personId }), {

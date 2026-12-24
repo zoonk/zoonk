@@ -32,7 +32,7 @@ function StillToAnswer({
   return (
     <ul
       aria-label={t("Not answered yet")}
-      className="-mx-4 flex h-10 scrollbar-none gap-1.5 overflow-x-auto px-4 landscape:h-auto landscape:min-h-10 landscape:flex-1 landscape:flex-wrap landscape:content-start landscape:overflow-y-auto"
+      className="scroll-fade-x -mx-4 flex h-10 scrollbar-none gap-1.5 overflow-x-auto px-4 landscape:h-auto landscape:min-h-10 landscape:flex-1 landscape:flex-wrap landscape:content-start landscape:overflow-y-auto"
     >
       {students.map(({ enrollmentId, name }) => (
         <li className="shrink-0" key={enrollmentId}>
