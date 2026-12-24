@@ -28,7 +28,7 @@ import { EveryoneIsIn } from "./everyone-is-in";
 
 type Staff = z.output<typeof seeStaffToInvite.output>[number];
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 export function toInvitationCard({
   code,

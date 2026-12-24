@@ -127,11 +127,14 @@ describe("a test made from an official exam", () => {
     const { layouts, seenBy, sheets } = await ready(askSchool(seePile, { assignmentId }));
     const [sheet] = sheets;
     const percent = drafted.questions.find(({ text }) => text.includes("25% de desconto"));
+    // Its topic in the curriculum is perimeter, area, volume and units, each a code of its own in the exam.
+    const fence = drafted.questions.find(({ text }) => text.includes("metros de cerca"));
+    const missed = new Set([percent?.id, fence?.id]);
 
     await ready(
       changeSchool(saveSheet, {
         answers: (layouts[sheet?.variant ?? ""] ?? []).map(({ choices, questionId, right }) => ({
-          choice: questionId === percent?.id ? ((right ?? 0) + 1) % choices : right,
+          choice: missed.has(questionId) ? ((right ?? 0) + 1) % choices : right,
           id: randomUUID(),
           questionId,
         })),
@@ -151,6 +154,14 @@ describe("a test made from an official exam", () => {
     // One question, by the exam's code and by the curriculum's.
     expect(saeb?.rows.find(({ code }) => code === "D28")).toMatchObject({ of: 1, right: 0 });
     expect(bncc?.rows.find(({ code }) => code === "EF07MA02")).toMatchObject({ of: 1, right: 0 });
+
+    // Missing the fence says something of perimeters, and nothing of areas, volumes or units.
+    expect(saeb?.rows.filter(({ of, right }) => right < of).map(({ code }) => code)).toStrictEqual([
+      "D12",
+      "D28",
+    ]);
+
+    expect(saeb?.rows.reduce((sum, { of }) => sum + of, 0)).toBe(26);
     expect(bncc?.rows.reduce((sum, { of }) => sum + of, 0)).toBe(26);
   });
 

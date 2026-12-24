@@ -1,8 +1,8 @@
 import Foundation
 
 /// What a device holds for a room with no signal, sealed and two days at most, each for the one
-/// person who left it: first names, marks, choices and what a student wrote on a test. No health, no
-/// notes and no family's words.
+/// person who left it: first names, marks, choices, a student's own day and what they wrote. No health,
+/// no notes and no family's words.
 ///
 /// Whatever is asked of it is done in the order it was asked, so what's written of somebody never
 /// lands after they were forgotten. A device with no room left goes on from memory.
@@ -14,8 +14,9 @@ public final class KeptThings {
     let value: Value
   }
 
-  private struct Owner: Decodable {
+  private struct Label: Decodable {
     let owner: String
+    let until: Date
   }
 
   private static let keptFor: TimeInterval = 2 * 24 * 60 * 60
@@ -41,10 +42,20 @@ public final class KeptThings {
 
   /// They signed out, so nothing they left waits for the next person.
   public func forgetAll(of owner: String) {
+    forget { $0.owner == owner }
+  }
+
+  /// Someone who never came back reads nothing again, so what they left goes without them.
+  public func forgetExpired() {
+    let now = now()
+    forget { $0.until <= now }
+  }
+
+  private func forget(where isOver: @escaping @Sendable (Label) -> Bool) {
     next { files in
       for (name, content) in try await files.readAll(prefix: "") {
-        let left = try? JSONDecoder().decode(Owner.self, from: content)
-        if left == nil || left?.owner == owner { try await files.delete(name) }
+        let label = try? JSONDecoder().decode(Label.self, from: content)
+        if label.map(isOver) ?? true { try await files.delete(name) }
       }
     }
   }

@@ -117,6 +117,7 @@ private struct AccountMenu: View {
 
     Menu {
       Section(name) {
+        if person.who.kind == .student { StudentMenuItems() }
         Button {
           asksToLeave = true
         } label: {

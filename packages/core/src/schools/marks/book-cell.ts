@@ -1,6 +1,7 @@
 import "server-only";
 import { isOpenOnDay } from "../access/school-day";
 import { toDate } from "../day/day-date";
+import { isBySkill } from "../places/passing-rule";
 import { type Scale } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { isSameScale } from "../places/scale-values";
@@ -8,7 +9,7 @@ import { type YearRules } from "../places/year-schema";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { type Cell, type ColumnKind, toCell } from "./cell";
 import { type Contribution } from "./closed-term";
-import { getKind, isByHand, isHomework, toLine } from "./mark-columns";
+import { type BookColumn, getKind, isByHand, isHomework, toLine } from "./mark-columns";
 
 export function findScale(
   { scales, stages }: Pick<YearRules, "scales" | "stages">,
@@ -32,6 +33,30 @@ export function findColumnScale(
   const { reportCard, stages } = rules;
   const habits = ruleFor({ grade: gradeKey, rules: reportCard.habits, stages });
   return habits && { key: "habits", kind: "levels", levels: habits.levels };
+}
+
+/**
+ * What one grade is marked on in a column. An official skill is only for the grades it's of, and only where each
+ * skill has a level, so in a class of several grades nobody else has anything to be marked on there.
+ */
+export function findCellScale(
+  rules: ScaleRules,
+  { gradeKey }: Pick<Place, "gradeKey">,
+  { gradeKeys, kind }: Pick<BookColumn, "gradeKeys" | "kind">,
+): Scale | null {
+  const isAnothers =
+    kind === "skill" && !(gradeKeys?.includes(gradeKey) && isBySkill({ grade: gradeKey, rules }));
+
+  return isAnothers ? null : findColumnScale(rules, { gradeKey }, kind);
+}
+
+/** Whether a grade owes nothing in a column that counts for the subject, since each skill has a level instead. */
+function isWithoutSubject(
+  rules: ScaleRules,
+  { gradeKey }: Pick<Place, "gradeKey">,
+  kind: ColumnKind,
+): boolean {
+  return kind !== "habit" && kind !== "skill" && isBySkill({ grade: gradeKey, rules });
 }
 
 /**
@@ -98,8 +123,14 @@ function readCell({
 }): Cell {
   const { assignment, createdAt, hasMarks: hasOthers, markOf } = column;
   const { rules, toDayHere, work } = rows;
-  const scale = findColumnScale(rules, place, getKind(column));
+  const kind = getKind(column);
+  const scale = findCellScale(rules, place, { gradeKeys: column.gradeKeys, kind });
   const mark = markOf.get(place.id) ?? null;
+
+  // What a person wrote stays. A test the whole class took is only a mark for the grades that add marks up.
+  if (isWithoutSubject(rules, place, kind)) {
+    return toCell({ hasOthers, isOwed: false, mark, says: null, scale });
+  }
 
   const says = assignment && work.says(place.id, assignment);
 
@@ -153,7 +184,7 @@ export function readContribution({
     weight,
   };
 
-  if (isHomework(column)) {
+  if (isHomework(column) && !isWithoutSubject(rows.rules, last, base.kind)) {
     const typed = stays.findLast(({ id }) => markOf.has(id)) ?? last;
     const mark = markOf.get(typed.id) ?? null;
     const scale = findScale(rows.rules, typed);

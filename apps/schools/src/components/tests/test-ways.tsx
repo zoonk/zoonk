@@ -84,12 +84,12 @@ export function TestWays({
   const ways: { icon: React.ReactNode; name: string; way: TestWay }[] = [
     {
       icon: <PrinterIcon aria-hidden="true" data-icon="inline-start" />,
-      name: t({ description: "Students answer a test on paper.", message: "Paper" }),
+      name: t("On paper"),
       way: "paper",
     },
     {
       icon: <MonitorIcon aria-hidden="true" data-icon="inline-start" />,
-      name: t({ description: "Students answer a test on their screens.", message: "Screens" }),
+      name: t({ description: "Students answer a test on their screens.", message: "On screens" }),
       way: "screens",
     },
     ...(offersCards

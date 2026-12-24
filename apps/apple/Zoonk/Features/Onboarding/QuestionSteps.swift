@@ -1461,6 +1461,7 @@ struct BuddyQuestion: View {
   let onAnswer: ([String: Any]) -> Void
   var failures = 0
 
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.answerNote) private var note
   @State private var reportsSaveProblem = false
   @State var kind: BuddyKind = .zu
@@ -1474,9 +1475,11 @@ struct BuddyQuestion: View {
           "Your AI study buddy will guide you through your first lesson and plan.",
           tableName: "Onboarding", comment: "Under the buddy step"))
 
-      BuddyPickerSections(kind: $kind, name: $name)
-        .onSubmit(submit)
-        .locksWhileSaving()
+      BuddyPickerSections(
+        kind: $kind, name: $name, look: learner.summary.value?.buddy ?? BuddyLook()
+      )
+      .onSubmit(submit)
+      .locksWhileSaving()
     } buttons: {
       StepButtons(onContinue: submit)
     }

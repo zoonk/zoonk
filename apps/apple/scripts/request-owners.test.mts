@@ -32,6 +32,26 @@ const OWNERS: Record<string, string> = {
     "A sent message's page, with no split: taking it back still goes on.",
   "Today/HowItWentSheet.swift: change":
     "The diary's sheet, over any pane: closing it is leaving, and the line itself still saves.",
+  "Student/Buddy/OwnBuddy.swift: saving":
+    "The buddy's sheet, which the router presents: closing it is leaving, and the pick saves anyway.",
+  "Student/CatchUpScreen.swift: opener":
+    "What a student missed, a page with no split, above the rows that leave as they're scrolled.",
+  "Lesson/SchoolLessonEnd.swift: opening":
+    "A school lesson's end, which has no split: whoever leaves it isn't taken to the next lesson.",
+  "Student/Reading/ReadAloudScreen.swift: reading":
+    "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
+  "Student/SubjectScreen.swift: certificate, opener":
+    "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/TalkScreen.swift: asking":
+    "Asking for a person, a task with no split. The ask itself always goes on.",
+  "Student/Tests/OwnTestScreen.swift: starting":
+    "A test before it starts, a task with no split; the start itself goes on.",
+  "Student/Work/OwnWorkScreen.swift: flow, recorder":
+    "Something to hand in, a page with no split: its recording ends, and what's written is saved.",
+  "Student/Work/WorkFiles.swift: opening":
+    "A document's tile, whose only request is the copy it's about to show: another tap asks again.",
+  "Today/StudentDay.swift: opener":
+    "A student's Today, which has no split, above the rows that leave as they're scrolled.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":

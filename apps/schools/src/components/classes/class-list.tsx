@@ -7,7 +7,6 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
@@ -32,6 +31,10 @@ function ClassLink({ row: { href, name, progress, students, subject } }: { row: 
   const t = useExtracted();
   const format = useFormatter();
 
+  const size = t("{count, plural, =0 {# students} one {# student} other {# students}}", {
+    count: students,
+  });
+
   return (
     <ListRowLink href={href}>
       {subject && (
@@ -41,7 +44,7 @@ function ClassLink({ row: { href, name, progress, students, subject } }: { row: 
       )}
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        {subject && <ListRowDescription>{subject.name}</ListRowDescription>}
+        <ListRowDescription>{subject ? `${subject.name} · ${size}` : size}</ListRowDescription>
       </ListRowContent>
       {progress !== null && (
         <span className="flex w-20 shrink-0 items-center sm:w-64">
@@ -58,11 +61,6 @@ function ClassLink({ row: { href, name, progress, students, subject } }: { row: 
           </span>
         </span>
       )}
-      <ListRowTrailing className="w-24 justify-end">
-        {t("{count, plural, =0 {# students} one {# student} other {# students}}", {
-          count: students,
-        })}
-      </ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -96,7 +94,6 @@ export function ClassListSkeleton() {
             <Skeleton className={`${width} h-3.5 rounded-sm`} />
             <Skeleton className="mt-1 h-3 w-16 rounded-sm" />
           </ListRowContent>
-          <Skeleton className="h-3 w-20 rounded-sm" />
         </ListRow>
       ))}
     </ListGroup>

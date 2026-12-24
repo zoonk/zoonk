@@ -127,6 +127,25 @@ describe("the students a team talks about in its weekly meeting", () => {
     await expect(countRows()).resolves.toBe(0);
   });
 
+  it("reconsiders the pattern when a past Monday changes between late and excused", async () => {
+    const where = { enrollmentId: school.enrollmentId(AVA), roll: { day: toDate(FIRST_MONDAY) } };
+
+    const correct = (meaning: "excused" | "late") =>
+      school.within((db) =>
+        db.attendanceMark.updateMany({ data: { code: meaning, meaning }, where }),
+      );
+
+    await correct("late");
+
+    await expect(list()).resolves.toStrictEqual([]);
+
+    await correct("excused");
+
+    await expect(list()).resolves.toMatchObject([
+      { name: "Ava Moss", reasons: [{ away: 6, is: "awayWeekday", of: 9, weekday: 1 }] },
+    ]);
+  });
+
   it("gives the next step only to somebody who has the student, and never says them why", async () => {
     const plan = { ...ofAva(), nextStep: "Call home on Sunday", replaces: null };
 

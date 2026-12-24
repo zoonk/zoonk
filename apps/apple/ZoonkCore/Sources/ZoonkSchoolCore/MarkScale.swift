@@ -60,9 +60,23 @@ public enum MarkValue: Hashable, Sendable {
   case level(String)
 }
 
+/// A mark in two parts, for a row that draws them apart: "86" and its letter "B", or a level's words
+/// alone.
+public struct ShownMark: Hashable, Sendable {
+  public let number: String?
+  public let label: String?
+}
+
 extension MarkScale {
-  /// A result as its place writes it: "7,5", "86 B", or a level's own words. The web's `showMark`.
+  /// A result as its place writes it: "7,5", "86 B", or a level's own words.
   public func show(_ value: Double, locale: Locale) -> String? {
+    parts(of: value, locale: locale).map {
+      [$0.number, $0.label].compactMap(\.self).joined(separator: " ")
+    }
+  }
+
+  /// The web's `showMark`.
+  public func parts(of value: Double, locale: Locale) -> ShownMark? {
     switch self {
     case .number(let scale):
       let digits = Swift.min(scale.resultStep ?? scale.step, scale.step).decimals
@@ -73,11 +87,13 @@ extension MarkScale {
         scale.isLowerBetter ? value <= $0.from : value >= $0.from
       }
 
-      return [number, band?.label].compactMap(\.self).joined(separator: " ")
+      return ShownMark(number: number, label: band?.label)
     case .levels(let levels):
       guard let level = Self.closest(to: value, in: levels) else { return nil }
       let language = locale.language.languageCode?.identifier ?? ""
-      return level.label[language] ?? level.label.sorted { $0.key < $1.key }.first?.value
+      return ShownMark(
+        number: nil,
+        label: level.label[language] ?? level.label.sorted { $0.key < $1.key }.first?.value)
     case .comment: return nil
     }
   }

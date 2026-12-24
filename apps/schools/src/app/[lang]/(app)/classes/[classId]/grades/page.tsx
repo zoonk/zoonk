@@ -54,7 +54,7 @@ async function Grades({ params, searchParams }: Props) {
   const sheet = readyOrMissing(grades);
 
   const skills =
-    sheet.isBySkill && sheet.may.changeMarks
+    sheet.skillGrades.length > 0 && sheet.may.changeMarks
       ? readyOrMissing(await getSkillsToGrade({ classSubjectId: subject.id })).skills
       : [];
 

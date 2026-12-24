@@ -38,21 +38,19 @@ type Named = ReturnType<typeof nameItem>;
 /** An official code with the skills its questions are on. */
 export type CodedSkills = Named & { skillIds: string[] };
 
-/** Everything an exam asks one grade in one subject, in its own order, with the skills its codes lead to. */
-export async function listExamAsks({
-  framework,
-  gradeKey,
-  subjectKey,
-}: {
+type ExamList = {
   /** By the publisher's id. */
   framework: string;
   gradeKey: string;
   subjectKey: string;
-}): Promise<(CodedSkills & { topic: string | null })[]> {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
+};
 
+/** Everything an exam asks one grade in one subject, in its own order, with the skills its codes lead to. */
+export function readExamAsks({
+  framework,
+  gradeKey,
+  subjectKey,
+}: ExamList): Promise<(CodedSkills & { topic: string | null })[]> {
   return readSharedLibrary(async (db) => {
     const asks = await db.curriculumItem.findMany({
       orderBy: { position: "asc" },
@@ -81,6 +79,14 @@ export async function listExamAsks({
       };
     });
   });
+}
+
+export async function listExamAsks(list: ExamList) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
+
+  return readExamAsks(list);
 }
 
 /** The curriculum's items one code of an exam asks about, the latest grade first: what's nearest the exam. */

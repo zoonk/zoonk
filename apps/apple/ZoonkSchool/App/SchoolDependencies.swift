@@ -25,6 +25,11 @@ final class SchoolDependencies {
   let clock: SchoolClock
   let today: TodayStore
   let teacher: TeacherStores
+  let student: StudentStore
+  let testAnswers: SchoolTestAnswers
+  let drafts: OwnDrafts
+  let baseMaps: BaseMapStore
+  let schoolFiles: SchoolFiles
 
   init(
     client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles,
@@ -39,17 +44,32 @@ final class SchoolDependencies {
     kept = KeptThings(files: files)
     // Each part of the app adds its kind of change here.
     let teacherKinds = TeacherKinds(client: client)
-    waitingKinds = teacherKinds.all
+    let testAnswers = LiveOwnTestAPI.answers(client)
+    self.testAnswers = testAnswers
+    waitingKinds = teacherKinds.all + [testAnswers]
     waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
-    today = TodayStore(client: client, cache: cache)
+    today = TodayStore(client: client, cache: cache, kept: kept)
     teacher = TeacherStores(
       client: client, cache: cache, kept: kept, waiting: waiting, today: today,
       kinds: teacherKinds)
+    let student = StudentStore(client: client, cache: cache, kept: kept)
+    drafts = OwnDrafts(kept: kept, sessions: sessions)
+    self.student = student
+    let schoolFiles = SchoolFiles(client: client, sessions: sessions)
+    self.schoolFiles = schoolFiles
+    let maps = BaseMapStore(client: client, cache: cache)
+    baseMaps = maps
+    client.baseMaps.connect { await maps.load($0) }
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
+    sessions.whenLeft { _ in
+      student.forget()
+      schoolFiles.forgetAll()
+    }
+    sessions.whenSignedOut(LessonDefaults.forget)
   }
 
   static func live() -> SchoolDependencies {

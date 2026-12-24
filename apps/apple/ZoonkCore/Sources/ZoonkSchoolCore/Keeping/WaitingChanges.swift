@@ -307,9 +307,7 @@ public final class WaitingChanges {
     switch error {
     case is HeldForOffice: .saved
     // Somebody else is signed in where it went, or it's asked for later. Nothing is wrong with it.
-    case let refusal as SchoolRefusal:
-      refusal.reason == "otherPerson" || refusal.needsSecondStep || refusal.isTooManyTries
-        ? .notYet : .refused
+    case let refusal as SchoolRefusal: refusal.isForLater ? .notYet : .refused
     case APIError.notFound: .refused
     default: .notYet
     }
@@ -337,4 +335,9 @@ public final class WaitingChanges {
   private func name(of one: any WaitingChange) -> String {
     "\(Self.prefix)\(one.kind):\(one.owner):\(one.place)"
   }
+}
+
+extension SchoolRefusal {
+  /// Nothing is wrong with what was sent: it goes again.
+  var isForLater: Bool { reason == "otherPerson" || needsSecondStep || isTooManyTries }
 }

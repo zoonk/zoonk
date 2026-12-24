@@ -199,7 +199,7 @@ export function RubricFields({
               onClick={() => onChange([...points, EMPTY])}
               variant="outline"
             >
-              {t({ description: "One more thing to read a text for.", message: "Add a point" })}
+              {t("Add something to look for")}
             </Button>
           )}
         </>

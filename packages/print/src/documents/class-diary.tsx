@@ -6,6 +6,9 @@ import { type School, SchoolHeader } from "../school-header";
 /** A month of weekdays, or what fits beside the names with room for a code of two letters. */
 const MOST_TIMES = 23;
 const MOST_COLUMNS = 7;
+/** Levels are words, such as "Satisfactory", which a column for a number is too narrow for. */
+const MOST_COLUMNS_OF_WORDS = 4;
+const WORD = /\p{L}{5}/u;
 
 type Named = { name: string; number: number | null };
 
@@ -78,6 +81,14 @@ function cutColumns(count: number, most: number): Piece[] {
     isLast: index === pieces - 1,
     to: Math.round(((index + 1) * count) / pieces),
   }));
+}
+
+function countMostColumns({ rows }: Pick<Marks, "rows">): number {
+  const hasWords = rows.some(({ cells, result }) =>
+    [...cells, result].some((said) => WORD.test(said)),
+  );
+
+  return hasWords ? MOST_COLUMNS_OF_WORDS : MOST_COLUMNS;
 }
 
 function StudentHead({ name, number }: Named) {
@@ -291,7 +302,7 @@ export function ClassDiary({
       {marks.map((own) => (
         <div data-slot="diary-subject" key={own.subject}>
           {own.rows.length > 0 &&
-            cutColumns(own.columns.length, MOST_COLUMNS).map((piece) => (
+            cutColumns(own.columns.length, countMostColumns(own)).map((piece) => (
               <MarksTable key={piece.from} marks={own} piece={piece} words={words} />
             ))}
           <CodeKey codes={own.legend} />

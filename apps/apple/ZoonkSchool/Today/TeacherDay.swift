@@ -203,7 +203,7 @@ private struct ClassCard: View {
   var sayHowItWent: () -> Void = {}
 
   var body: some View {
-    TopCard(isOneElement: false) {
+    TopCard {
       FlowLayout(spacing: 10) {
         if let subjectName {
           SubjectLabel(
