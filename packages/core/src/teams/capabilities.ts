@@ -73,8 +73,8 @@ import { writeToPeople } from "./results/write-to-people";
 import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
 import { seeMyCourses } from "./today/see-my-courses";
 import { seeToday } from "./today/see-today";
+import { TRAINING_CAPABILITIES } from "./trainings/training-capabilities";
 import { seeMyWork } from "./work/see-my-work";
-
 /**
  * Everything somebody can see or change for a company. Its AI, its files and the tests that catch a leak run over
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
@@ -144,6 +144,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   takeOutPerson,
   undoPeopleList,
   writeToPeople,
+  ...TRAINING_CAPABILITIES,
 ];
 
 /** Everything somebody can see or do of their own at a company. */

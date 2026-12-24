@@ -132,6 +132,7 @@ export type {
   TeamsOwnAnswer,
   TeamsOwnPart,
   TeamsPerson,
+  TeamsPoint,
   TeamsProof,
   TeamsStay,
   TeamsText,

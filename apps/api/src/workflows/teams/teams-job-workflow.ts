@@ -3,7 +3,7 @@ import { testSituation } from "./test-situation";
 import { finishWithoutPractice } from "./finish-without-practice";
 import { giveToAll } from "./give-to-all";
 import { writeCourse } from "./write-course";
-import { writeLessons } from "./write-lessons";
+import { writeAskedLessons } from "./write-lessons";
 
 /** One run for each job, whoever asks for it and however many times. */
 export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
@@ -19,7 +19,7 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
     case "writeCourse":
       return writeCourse(job);
     case "writeLessons":
-      return writeLessons(job.lessons);
+      return writeAskedLessons(job);
     default:
       return job satisfies never;
   }

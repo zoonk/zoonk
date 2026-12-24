@@ -117,20 +117,24 @@ async function changedSinceApproval(
   return written + edited > 0;
 }
 
-/**
- * Opens an approved lesson to be written again, planned anew from what it teaches now. Someone in
- * the middle of it keeps the version they started. Null when it's gone, was archived, changed
- * since the approval or is already being written. A retry of the same approval gets the same answer.
- */
-export async function openLessonRewrite({
-  fixId,
-  lessonId,
-}: {
-  fixId: string;
+type Opening = {
   lessonId: string;
-}): Promise<EarlierLesson | null> {
-  const run = toRewriteRun(fixId);
+  /** Names who asked, so a retry gets the same answer. */
+  run: string;
+  /** What else has to be true, read under the same lock. */
+  stopped?: (tx: TransactionClient) => Promise<boolean>;
+};
 
+/**
+ * Opens a written lesson to be written again, planned anew from what it teaches now. Someone in
+ * the middle of it keeps the version they started. Null when it's gone, was archived or is already
+ * being written.
+ */
+export async function openWrittenLesson({
+  lessonId,
+  run,
+  stopped,
+}: Opening): Promise<EarlierLesson | null> {
   const earlier = await prisma.$transaction(async (tx) => {
     const lesson = await tx.lesson.findFirst({
       omit: { spec: true, summary: true },
@@ -142,7 +146,7 @@ export async function openLessonRewrite({
       },
     });
 
-    if (!lesson || (await changedSinceApproval(tx, { fixId, lessonId }))) {
+    if (!lesson || (await stopped?.(tx))) {
       return null;
     }
 
@@ -171,6 +175,21 @@ export async function openLessonRewrite({
   }
 
   return earlier;
+}
+
+/** The same for an approved change, unless the lesson changed since the approval. */
+export function openLessonRewrite({
+  fixId,
+  lessonId,
+}: {
+  fixId: string;
+  lessonId: string;
+}): Promise<EarlierLesson | null> {
+  return openWrittenLesson({
+    lessonId,
+    run: toRewriteRun(fixId),
+    stopped: (tx) => changedSinceApproval(tx, { fixId, lessonId }),
+  });
 }
 
 /**

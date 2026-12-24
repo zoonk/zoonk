@@ -1,0 +1,205 @@
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { readBrief } from "./brief";
+import { findTeachableCourse } from "./find-teachable-course";
+import { findNotYet, findWhatsLeft } from "./whats-left";
+
+const lessonSchema = z.object({
+  id: uuidSchema(),
+  /** Somebody opened it since it last changed. */
+  isRead: z.boolean(),
+  minutes: z.int(),
+  title: z.string(),
+  writing: z.enum(["failed", "notStarted", "written", "writing"]),
+});
+
+const editionSchema = z.object({
+  courseId: uuidSchema(),
+  id: uuidSchema(),
+  /** Another language changed and this one hasn't followed. */
+  isBehind: z.boolean(),
+  isReady: z.boolean(),
+  language: z.string(),
+  lessons: z.array(lessonSchema),
+  /** Whether its lessons are named yet. */
+  naming: z.enum(["done", "failed", "going"]),
+});
+
+const stateSchema = z.enum(["draft", "ready", "retired"]);
+const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+const reasonSchema = z.enum(["openPoints", "openQuestions", "unchecked", "unread", "unwritten"]);
+
+const questionSchema = z.object({
+  answer: z.string().nullable(),
+  /** Whoever was asked instead, while they haven't answered. */
+  asked: z.string().nullable(),
+  choices: z.array(z.string()),
+  id: uuidSchema(),
+  question: z.string(),
+});
+
+async function readEdition(
+  db: TransactionClient,
+  {
+    chapterIds,
+    courseId,
+    organizationId,
+    readLessonIds,
+  }: { chapterIds: string[]; courseId: string; organizationId: string; readLessonIds: string[] },
+) {
+  const [course, row] = await Promise.all([
+    findTeachableCourse(db, { chapterIds, courseId, organizationId }),
+    db.course.findUnique({ select: { outlineStatus: true }, where: { id: courseId } }),
+  ]);
+
+  const lessons = course?.lessons ?? [];
+
+  const states = await getLessonGenerationStates(
+    lessons.map(({ id }) => id),
+    db,
+  );
+
+  const read = new Set(readLessonIds);
+  const status = row?.outlineStatus;
+
+  return {
+    isOwn: course?.isOwn ?? true,
+    lessons: lessons.map(({ id, isWritten, minutes, title }) => {
+      const state = states.get(id)?.status;
+      const isGoing = state === "generating";
+
+      return {
+        id,
+        isRead: read.has(id),
+        minutes,
+        title,
+        writing:
+          (isWritten && ("written" as const)) ||
+          (isGoing && ("writing" as const)) ||
+          (state === "failed" && ("failed" as const)) ||
+          ("notStarted" as const),
+      };
+    }),
+    naming:
+      (status === "failed" && ("failed" as const)) ||
+      ((status === "pending" || status === "running") && ("going" as const)) ||
+      ("done" as const),
+  };
+}
+
+/** One of the company's trainings, as whoever writes it reads it: what's in it and what's left before a yes. */
+export const seeTraining = defineTeamsRead({
+  input: z.strictObject({ trainingId: uuidSchema() }),
+  name: "seeTraining",
+  needs: "writes",
+  output: z.object({
+    documents: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    editions: z.array(editionSchema),
+    id: uuidSchema(),
+    isOpen: z.boolean(),
+    /** Its lessons are the company's to change, not ones of Zoonk's it picked. */
+    isOwn: z.boolean(),
+    keeper: personSchema.nullable(),
+    left: z.object({
+      isUnchecked: z.boolean(),
+      openPoints: z.int(),
+      openQuestions: z.int(),
+      unread: z.int(),
+      unwritten: z.int(),
+    }),
+    /** The first thing between it and somebody's yes. Null once nothing is. */
+    notYet: reasonSchema.nullable(),
+    points: z.object({ all: z.int(), leftOut: z.int() }),
+    questions: z.array(questionSchema),
+    situation: z.object({ id: uuidSchema(), isRead: z.boolean(), title: z.string() }).nullable(),
+    state: stateSchema,
+    title: z.string(),
+    version: z.int(),
+  }),
+  reach: "company",
+  run: async ({ actor: { organizationId }, db }, { trainingId }) => {
+    const [training, left, points] = await Promise.all([
+      db.teamsTraining.findFirst({
+        include: {
+          editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+          keeper: { select: { id: true, name: true } },
+          situation: { select: { id: true, title: true } },
+        },
+        where: { id: trainingId },
+      }),
+      findWhatsLeft(prisma, { organizationId, trainingId }),
+      db.teamsPoint.groupBy({ _count: true, by: ["state"], where: { trainingId } }),
+    ]);
+
+    if (!training || !left) {
+      return notThere();
+    }
+
+    const { documentIds, questions } = readBrief(training.brief);
+
+    const [editions, documents] = await Promise.all([
+      Promise.all(
+        training.editions.map(async (edition) => ({
+          ...(await readEdition(prisma, { ...edition, organizationId })),
+          edition,
+        })),
+      ),
+      prisma.brandDocument.findMany({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, title: true },
+        where: { archivedAt: null, id: { in: documentIds }, organizationId },
+      }),
+    ]);
+
+    const counts = new Map(points.map(({ _count, state }) => [state, _count]));
+    const { id, isOpen, keeper, situation, state, title, version } = training;
+
+    return {
+      documents,
+      editions: editions.map(({ edition, lessons, naming }) => ({
+        courseId: edition.courseId,
+        id: edition.id,
+        isBehind: edition.behindSince !== null,
+        isReady: edition.readyAt !== null,
+        language: edition.language,
+        lessons,
+        naming,
+      })),
+      id,
+      isOpen,
+      isOwn: editions.every(({ isOwn }) => isOwn),
+      keeper,
+      left: {
+        isUnchecked: left.isUnchecked,
+        openPoints: left.openPoints,
+        openQuestions: left.openQuestions,
+        unread: left.unread.length,
+        unwritten: left.unwritten.length,
+      },
+      notYet: findNotYet(left),
+      points: {
+        all: points.reduce((sum, { _count }) => sum + _count, 0),
+        leftOut: counts.get("leftOut") ?? 0,
+      },
+      questions: questions.map(({ answer, choices, id: questionId, question }) => ({
+        answer,
+        asked: null,
+        choices,
+        id: questionId,
+        question,
+      })),
+      situation: situation && {
+        ...situation,
+        isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
+      },
+      state,
+      title,
+      version,
+    };
+  },
+  tool: true,
+});

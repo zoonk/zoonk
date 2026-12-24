@@ -4,6 +4,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { writtenCourse } from "./course-of";
+import { makeDraft } from "./draft-training";
 import { makeOwnThings } from "./own-things";
 import { makePractices } from "./practice-world";
 import { signedInAs } from "./sign-in";
@@ -220,8 +221,12 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
     data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
   });
 
+  const draft = await makeDraft(company);
+
   return {
     ...company,
+    /** A course nobody said yes to. */
+    draft,
     ...own,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,

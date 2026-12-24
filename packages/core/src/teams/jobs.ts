@@ -48,6 +48,10 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     requestId: uuidSchema(),
   }),
   z.object({
+    /** They're written already, and each keeps the screens it has until the new ones are there. */
+    again: z.boolean().default(false),
+    /** The course read against its documents' rules once they're written. */
+    courseId: uuidSchema().nullable(),
     job: z.literal("writeLessons"),
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),

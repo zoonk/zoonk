@@ -3,7 +3,7 @@ import { type CapabilityCase, type OwnCase } from "./capability-case";
 import { placeAt } from "./given-course";
 import { PRACTICE_OWN_CASES, PRACTICE_TEAMS_CASES } from "./practice-cases";
 import { type TeamsWorld } from "./teams-world";
-
+import { TRAINING_CASES } from "./training-cases";
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
 /** Whoever leads Support, about somebody in it. */
@@ -30,6 +30,7 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   ...PRACTICE_TEAMS_CASES,
+  ...TRAINING_CASES,
   addSignedSheet: {
     can: THEIR_LEAD,
     elsewhere: ({ lifting, organizationId }) => ({
