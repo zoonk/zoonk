@@ -198,14 +198,6 @@ function usePersonState(person: Person, today: Date): string | null {
       .join(". ");
   }
 
-  if (person.waitsForSheet) {
-    return t({
-      description:
-        "Beside somebody who finished a training whose certificate is signed on paper, until its photo is there.",
-      message: "Waiting for the signed sheet",
-    });
-  }
-
   return person.hasStarted
     ? t({ description: "Beside somebody who began a training.", message: "Started" })
     : null;

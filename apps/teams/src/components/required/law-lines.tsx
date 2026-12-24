@@ -99,6 +99,27 @@ export function LawLines({ asks, card }: { asks: readonly Ask[]; card: LawCard }
             </ListRowTrailing>
           </ListRow>
         ))}
+        {hasLessons(card) && (
+          <ListRow className="items-center">
+            <ListRowLeading>
+              <DoneMark />
+            </ListRowLeading>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description: "The end of a course on a law: a short test about all its lessons.",
+                  message: "Questions on all of it",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing className="shrink-0">
+              {t({
+                description: "Where a course's test is: after its last lesson.",
+                message: "At the end",
+              })}
+            </ListRowTrailing>
+          </ListRow>
+        )}
       </ListGroup>
     </PageSection>
   );

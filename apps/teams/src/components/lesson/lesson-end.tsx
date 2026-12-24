@@ -2,7 +2,8 @@
 
 import { TeamsLink } from "@/components/app/teams-link";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getGivenPath, getLessonPath, getPracticePath } from "@/lib/learn-paths";
+import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
+import { getFinishPath } from "@/lib/required-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -139,7 +140,7 @@ function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlac
 
   return waitsFor.length > 0
     ? {
-        href: getGivenPath(company, givenId),
+        href: getFinishPath(company, givenId),
         label: t({
           description: "[button] Opens a course's page, which says what's left of it.",
           message: "What’s left",

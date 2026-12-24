@@ -21,6 +21,7 @@ import { MissingPeople } from "./missing-people";
 import { PartRows } from "./part-rows";
 import { type Requirement, usePartRows } from "./part-words";
 import { Reminder } from "./reminder";
+import { WaitingSheets } from "./waiting-sheets";
 
 type Shown = { company: string; required: Requirement };
 
@@ -131,6 +132,11 @@ function LawPart({ card, company, required }: Shown & { card: LawCard }) {
 function PeoplePart({ card, company, required }: Shown & { card: LawCard | null }) {
   const { isGiven, isReady, missing, today } = required;
   const hasRoom = card?.asks.some(({ by }) => by === "person");
+  const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
+
+  const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
+    waitsForSheet && workId ? [{ id, name, workId }] : [],
+  );
 
   return (
     <>
@@ -141,7 +147,10 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
         </div>
       )}
       {isReady && hasRoom && <InPersonRow company={company} required={required} />}
-      {missing.length > 0 && <MissingPeople company={company} people={missing} today={today} />}
+      {waiting.length > 0 && (
+        <WaitingSheets company={company} people={waiting} trainingId={required.id} />
+      )}
+      {others.length > 0 && <MissingPeople company={company} people={others} today={today} />}
     </>
   );
 }

@@ -25,6 +25,7 @@ export const instant = {
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
         { name: "teams-company", value: null },
+        { name: "teams-inspector", value: null },
       ],
       headers: [
         ["authorization", null],

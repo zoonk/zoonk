@@ -4,6 +4,7 @@ import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { readPastFrom } from "@zoonk/core/teams/proof/past-training";
 import { keepSentFile, removeUnusedFile } from "@zoonk/core/teams/proof/proof-files";
+import { readMyCertificatePhoto } from "@zoonk/core/teams/proof/read-certificate-photo";
 import { answerCertificate, sendCertificate } from "@zoonk/core/teams/proof/sent-certificates";
 import { addSignedSheet, recordTaught } from "@zoonk/core/teams/required/record-taught";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -62,6 +63,16 @@ export async function sendCertificateAction(sent: Unchecked<z.input<typeof certi
 
   return (await keepSentFile({ company, url: input.url, whose: "person" }))
     ? changeOwn(sendCertificate, { company, input })
+    : NOT_FOUND;
+}
+
+/** Fills in what the photo they just sent says, for them to check. */
+export async function readCertificatePhotoAction(
+  company: Unchecked<string>,
+  url: Unchecked<string>,
+) {
+  return typeof company === "string" && typeof url === "string"
+    ? readMyCertificatePhoto({ company, url })
     : NOT_FOUND;
 }
 
