@@ -8,6 +8,7 @@ msgstr ""
 
 #. Students who aren't at school today.
 #: src/app/[lang]/(app)/absences/page.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
 msgctxt "N2hxSk"
 msgid "Not here"
@@ -15,6 +16,7 @@ msgstr "Faltou"
 
 #. The day's page, where the app opens.
 #: src/app/[lang]/(app)/absences/page.tsx
+#: src/app/[lang]/(app)/ask/page.tsx
 #: src/app/[lang]/(app)/asks/page.tsx
 #: src/app/[lang]/(app)/catch-up/page.tsx
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
@@ -35,6 +37,7 @@ msgstr "Faltou"
 #: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
 #: src/components/app/offline-app.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/ask/ask-screen.tsx
 #: src/components/attention/talks.tsx
 #: src/components/lesson/lesson-stops.tsx
 #: src/components/own-test/test-stops.tsx
@@ -44,6 +47,14 @@ msgstr "Faltou"
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Hoje"
+
+#. The page where somebody asks about their school's numbers.
+#. What a teacher asks a student.
+#: src/app/[lang]/(app)/ask/page.tsx
+#: src/components/plan/print-class.tsx
+msgctxt "ZT0z9z"
+msgid "Ask"
+msgstr "Perguntar"
 
 #. Students who asked for this adult.
 #: src/app/[lang]/(app)/asks/page.tsx
@@ -80,6 +91,7 @@ msgid "How {name} is doing"
 msgstr "Como {name} está na escola"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
 #: src/components/grading/grading-screen.tsx
 #: src/components/grading/passing-sheets.tsx
@@ -154,6 +166,7 @@ msgstr "Leitura em voz alta"
 #. What a school's results are counted by: the grades teachers gave.
 #. Over all of a student's marks.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
 #: src/components/grading/curriculum-choices.tsx
 #: src/components/grading/grading-screen.tsx
@@ -216,6 +229,7 @@ msgstr "Boletins"
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/library/library-home.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-page-tasks.ts
@@ -289,6 +303,7 @@ msgstr "Conferir"
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/help/page.tsx
 #: src/components/app/help-link.tsx
+#: src/components/search/use-page-tasks.ts
 msgctxt "SENRqu"
 msgid "Help"
 msgstr "Ajuda"
@@ -331,12 +346,19 @@ msgstr "Como os alunos entram"
 #: src/app/[lang]/(app)/library/training/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/library/item-view.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "StcK67"
 msgid "Library"
 msgstr "Biblioteca"
+
+#. [button] Starts giving a class something to write.
+#: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
+msgctxt "PR2IV_"
+msgid "Give it to {name}"
+msgstr "Passar para {name}"
 
 #. Questions a teacher asked the whole class at once.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -518,6 +540,7 @@ msgstr "Convide as pessoas"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
+#: src/components/ask/use-answer-words.ts
 #: src/components/attention/add-sheet.tsx
 #: src/components/class/class-page.tsx
 #: src/components/classes/names-field.tsx
@@ -552,8 +575,11 @@ msgid "To talk about"
 msgstr "Para falar sobre"
 
 #. Opens the page that lets staff and families in.
+#. Emails an invitation to one person.
 #: src/app/[lang]/(app)/people/page.tsx
+#: src/components/invite/asked-to-join.tsx
 #: src/components/today/first-day.tsx
+#: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "Convidar"
@@ -591,7 +617,7 @@ msgstr "Para falar sobre nesta semana"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
-#: src/components/today/use-waiting-lines.ts
+#: src/components/today/use-office-lines.ts
 msgctxt "4f_ooP"
 msgid "Plans to read"
 msgstr "Planos para ler"
@@ -2298,6 +2324,353 @@ msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Entrar"
 
+#: src/components/ask/answer-picture.tsx
+#: src/components/ask/use-answer-words.ts
+#: src/components/results/square-view.tsx
+#: src/components/results/use-change-text.ts
+msgctxt "S6WCG6"
+msgid "Too few students to say"
+msgstr "Poucos alunos para mostrar"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "-04q6_"
+msgid "How many came today, by class?"
+msgstr "Quantos alunos vieram hoje, por turma?"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "DE_79X"
+msgid "How was attendance each month?"
+msgstr "Como foi a frequência a cada mês?"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "v5gPtU"
+msgid "How many students are in each grade?"
+msgstr "Quantos alunos há em cada ano?"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "ynWMp2"
+msgid "Last week"
+msgstr "Semana passada"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "Neste mês"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "PtxhIN"
+msgid "This week"
+msgstr "Esta semana"
+
+#. Since the school year began.
+#: src/components/ask/ask-screen.tsx
+#: src/components/week/week-screen.tsx
+msgctxt "lPShsT"
+msgid "This year"
+msgstr "Este ano"
+
+#. Asks what somebody wants to know.
+#: src/components/ask/ask-screen.tsx
+msgctxt "9A9ZW1"
+msgid "What about it?"
+msgstr "O que você quer saber?"
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "10Wgmw"
+msgid "Which subject?"
+msgstr "Qual matéria?"
+
+#. Asks for which days somebody wants a number.
+#: src/components/ask/ask-screen.tsx
+msgctxt "b2yUQk"
+msgid "When?"
+msgstr "Quando?"
+
+#. Asks for which class or grade.
+#: src/components/ask/ask-screen.tsx
+msgctxt "PtLljQ"
+msgid "Which one?"
+msgstr "Qual turma ou ano?"
+
+#. A question couldn't be looked up, such as without internet.
+#: src/components/ask/ask-screen.tsx
+#: src/components/family/linked-message.tsx
+#: src/components/family/meeting-times.tsx
+#: src/components/family/message-view.tsx
+#: src/components/family/question-card.tsx
+#: src/components/family/say-more.tsx
+msgctxt "fbQNnp"
+msgid "That didn’t get through. Try again."
+msgstr "Não deu certo. Tente de novo."
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "VrHMfO"
+msgid "Nobody can count what hasn’t happened yet."
+msgstr "Não dá para contar o que ainda não aconteceu."
+
+#. Why a question about one teacher or student isn't answered with a number.
+#: src/components/ask/ask-screen.tsx
+msgctxt "i9s9u1"
+msgid "Numbers here are never about one person."
+msgstr "Os números daqui nunca são sobre uma pessoa só."
+
+#. Why a question about health, money or families isn't answered.
+#: src/components/ask/ask-screen.tsx
+msgctxt "8_m3_J"
+msgid "That’s private, so it isn’t counted here."
+msgstr "Isso é privado, então não entra na contagem."
+
+#: src/components/ask/ask-screen.tsx
+msgctxt "pdG4Cn"
+msgid "That’s a lot of questions for one day. Ask again tomorrow."
+msgstr "São muitas perguntas para um dia só. Pergunte de novo amanhã."
+
+#. A question about a school that our numbers can't answer.
+#: src/components/ask/ask-screen.tsx
+msgctxt "4o8MdK"
+msgid "There’s nothing here that answers that."
+msgstr "Não há nada aqui que responda a isso."
+
+#. Over what somebody typed, to send it to the people who make the app.
+#: src/components/ask/ask-screen.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "qBp_Uf"
+msgid "Ask the Zoonk team"
+msgstr "Pergunte para a equipe do Zoonk"
+
+#. The field for a question about a school's own numbers, such as attendance.
+#: src/components/ask/ask-screen.tsx
+#: src/components/search/search-dialog.tsx
+#: src/components/search/use-page-tasks.ts
+msgctxt "ILUiV0"
+msgid "Ask about your school"
+msgstr "Perguntar sobre a escola"
+
+#: src/components/ask/export-answer-button.tsx
+#: src/components/history/export-day.tsx
+#: src/components/results/export-results.tsx
+msgctxt "5q3qC0"
+msgid "Download"
+msgstr "Baixar"
+
+#. After what a number is about, such as “Term 4, compared with Term 3”. {before} is the term or the days before.
+#: src/components/ask/numbers-found.tsx
+msgctxt "ysu4DE"
+msgid "compared with {before}"
+msgstr "em comparação com {before}"
+
+#. [button] Opens who asked for this person.
+#. [button] Opens who isn't at school.
+#: src/components/ask/numbers-found.tsx
+#: src/components/today/use-waiting-lines.ts
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr "Ver quem"
+
+#. {day} is the next day a class has nothing planned, such as “tomorrow”.
+#: src/components/ask/plans-found.tsx
+msgctxt "33eY9j"
+msgid "Next free class: {day}"
+msgstr "Próximo dia sem aula: {day}"
+
+#. Every class of the next weeks has a plan.
+#: src/components/ask/plans-found.tsx
+msgctxt "FMSYQT"
+msgid "No free class soon"
+msgstr "Sem dia livre para as turmas em breve"
+
+#. How many classes a teacher has planned.
+#: src/components/ask/plans-found.tsx
+msgctxt "CwjCIZ"
+msgid "{count, plural, =0 {Nothing planned yet} one {# class planned} other {# classes planned}}"
+msgstr "{count, plural, =0 {Nada planejado ainda} one {# turma com aula planejada} other {# turmas com aula planejada}}"
+
+#. A lesson plan somebody can teach now.
+#: src/components/ask/topics-found.tsx
+msgctxt "JM10W-"
+msgid "Ready to teach"
+msgstr "Pronto para dar aula"
+
+#: src/components/ask/topics-found.tsx
+#: src/components/library/found-items.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "YkZ1cm"
+msgid "Nothing found. Try other words."
+msgstr "Nada encontrado. Tente outras palavras."
+
+#. None of some topics has a lesson plan.
+#: src/components/ask/topics-found.tsx
+msgctxt "tksLxA"
+msgid "None is ready yet"
+msgstr "Ainda não há nenhum pronto"
+
+#. How many of the topics below have a lesson plan.
+#: src/components/ask/topics-found.tsx
+msgctxt "zSxyAr"
+msgid "{count} of {total} ready to teach"
+msgstr "{count} de {total} prontos para dar aula"
+
+#. Over the days a student was away or late.
+#: src/components/ask/use-answer-words.ts
+#: src/lib/records/record-words.ts
+msgctxt "xRueo9"
+msgid "Absences"
+msgstr "Faltas"
+
+#: src/components/ask/use-answer-words.ts
+msgctxt "eSwDHT"
+msgid "Messages from families"
+msgstr "Mensagens das famílias"
+
+#. The next day a class has nothing planned.
+#: src/components/ask/use-answer-words.ts
+msgctxt "9P7vKf"
+msgid "Next free class"
+msgstr "Próximo dia sem aula"
+
+#. What a school's results are counted by: the questions its students got right.
+#: src/components/ask/use-answer-words.ts
+#: src/components/results/results-view.tsx
+#: src/components/results/square-view.tsx
+msgctxt "xVAxAz"
+msgid "Questions right"
+msgstr "Questões certas"
+
+#. Somebody asked if attendance is changing, and the school year just began.
+#: src/components/ask/use-answer-words.ts
+msgctxt "iPQWkE"
+msgid "Not enough months yet"
+msgstr "Ainda não há meses suficientes"
+
+#. Somebody asked what fell or rose, in a school's first term.
+#: src/components/ask/use-answer-words.ts
+msgctxt "IV2oIx"
+msgid "Nothing to compare with yet"
+msgstr "Ainda não há com o que comparar"
+
+#. No grade, class or subject has a lower number.
+#: src/components/ask/use-answer-words.ts
+msgctxt "Ay7dlG"
+msgid "None fell"
+msgstr "Nenhum caiu"
+
+#. No grade, class or subject has a higher number.
+#: src/components/ask/use-answer-words.ts
+msgctxt "gaD8BW"
+msgid "None rose"
+msgstr "Nenhum subiu"
+
+#. How many of some grades, classes or subjects have a lower number than before.
+#: src/components/ask/use-answer-words.ts
+msgctxt "zLwH6a"
+msgid "{count} of {total} fell"
+msgstr "{count} de {total} caíram"
+
+#. How many of some grades, classes or subjects have a higher number than before.
+#: src/components/ask/use-answer-words.ts
+msgctxt "YPtdx8"
+msgid "{count} of {total} rose"
+msgstr "{count} de {total} subiram"
+
+#. A share, such as attendance, ended where it began. {away} is how far it went in between.
+#: src/components/ask/use-answer-words.ts
+msgctxt "tFotU8"
+msgid "It’s back at {value}, after {away}"
+msgstr "Voltou a {value}, depois de chegar a {away}"
+
+#. A share, such as attendance or a class's grades, is lower than before.
+#: src/components/ask/use-answer-words.ts
+msgctxt "a0ENu_"
+msgid "It fell from {before} to {value}"
+msgstr "Caiu de {before} para {value}"
+
+#. A share, such as attendance or a class's grades, is higher than before.
+#: src/components/ask/use-answer-words.ts
+msgctxt "o8uyb-"
+msgid "It rose from {before} to {value}"
+msgstr "Subiu de {before} para {value}"
+
+#. A share, such as attendance, hardly changed.
+#: src/components/ask/use-answer-words.ts
+msgctxt "hVhg2C"
+msgid "It stayed at {value}"
+msgstr "Ficou em {value}"
+
+#. A share, such as attendance, hardly changed. The two are a point apart.
+#: src/components/ask/use-answer-words.ts
+msgctxt "2_F2DH"
+msgid "It stayed between {low} and {high}"
+msgstr "Ficou entre {low} e {high}"
+
+#: src/components/ask/use-answer-words.ts
+#: src/components/classes/names-field.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/today/late-changes.tsx
+#: src/components/today/use-waiting-lines.ts
+#: src/components/year/next-year.tsx
+msgctxt "jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr "{count, plural, one {# aluno} other {# alunos}}"
+
+#. How many students are away today without anybody saying why.
+#: src/components/ask/use-answer-words.ts
+msgctxt "ssZWDy"
+msgid "{count, plural, =0 {Nobody is away without a reason} one {# student is away and nobody said why} other {# students are away and nobody said why}}"
+msgstr "{count, plural, =0 {Ninguém faltou sem justificativa} one {# aluno faltou e ninguém informou o motivo} other {# alunos faltaram e ninguém informou o motivo}}"
+
+#. Messages from families that nobody at school opened since yesterday.
+#: src/components/ask/use-answer-words.ts
+msgctxt "3mJnFW"
+msgid "{count, plural, =0 {Every message from before today was opened} one {# family wrote before today and nobody opened it} other {# families wrote before today and nobody opened it}}"
+msgstr "{count, plural, =0 {Todas as mensagens de antes de hoje foram abertas} one {# família escreveu antes de hoje e ninguém abriu a mensagem} other {# famílias escreveram antes de hoje e ninguém abriu as mensagens}}"
+
+#. How many students missed one day of school.
+#: src/components/ask/use-answer-words.ts
+msgctxt "8-x6Mw"
+msgid "{count, plural, =0 {Nobody was away} one {# student was away} other {# students were away}}"
+msgstr "{count, plural, =0 {Ninguém faltou} one {# aluno faltou} other {# alunos faltaram}}"
+
+#. How many days students were away in some weeks, added up.
+#: src/components/ask/use-answer-words.ts
+msgctxt "YVIFKY"
+msgid "{count, plural, =0 {# absences} one {# absence} other {# absences}}"
+msgstr "{count, plural, =0 {# faltas} one {# falta} other {# faltas}}"
+
+#. What part of the students came to school.
+#: src/components/ask/use-answer-words.ts
+msgctxt "xUdpkN"
+msgid "{share} came"
+msgstr "{share} veio"
+
+#: src/components/ask/use-answer-words.ts
+msgctxt "WguTJx"
+msgid "Nothing to show for that yet"
+msgstr "Ainda não há nada para mostrar sobre isso"
+
+#. {name} is a grade or a subject whose result fell since last term. The rest are shares.
+#: src/components/ask/use-answer-words.ts
+msgctxt "2az27o"
+msgid "{name} fell the most, from {before} to {value}"
+msgstr "{name} caiu mais, de {before} para {value}"
+
+#. {name} is a grade or a subject whose result rose since last term. The rest are shares.
+#: src/components/ask/use-answer-words.ts
+msgctxt "w1QBym"
+msgid "{name} rose the most, from {before} to {value}"
+msgstr "{name} subiu mais, de {before} para {value}"
+
+#. {name} is a grade, a class, a subject or a day, and {value} its number.
+#: src/components/ask/use-answer-words.ts
+msgctxt "lm313c"
+msgid "{name} has the lowest: {value}"
+msgstr "{name} teve o menor número: {value}"
+
+#. {name} is a grade, a class, a subject or a day, and {value} its number.
+#: src/components/ask/use-answer-words.ts
+msgctxt "53rQ76"
+msgid "{name} has the highest: {value}"
+msgstr "{name} teve o maior número: {value}"
+
 #: src/components/attendance/attendance-day.tsx
 #: src/components/work/give-choices.tsx
 msgctxt "FjXjZg"
@@ -2539,6 +2912,7 @@ msgstr "Removido da lista"
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
 #: src/components/family/what-we-know.tsx
+#: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
 #: src/components/messages/new-message.tsx
 #: src/components/notes/quick-note.tsx
@@ -2861,15 +3235,6 @@ msgstr "Não entendemos “{words}”"
 msgctxt "ya9g8K"
 msgid "First names, or just how many there are"
 msgstr "Primeiros nomes ou só quantos alunos são"
-
-#: src/components/classes/names-field.tsx
-#: src/components/setup/class-doubts.tsx
-#: src/components/today/late-changes.tsx
-#: src/components/today/use-waiting-lines.ts
-#: src/components/year/next-year.tsx
-msgctxt "jWH4Ql"
-msgid "{count, plural, one {# student} other {# students}}"
-msgstr "{count, plural, one {# aluno} other {# alunos}}"
 
 #: src/components/classes/new-class.tsx
 msgctxt "AbPVIa"
@@ -3470,6 +3835,7 @@ msgstr "Entre ou crie uma conta para abrir o convite"
 #: src/components/enter/join-school.tsx
 #: src/components/people/person-health.tsx
 #: src/components/today/first-day.tsx
+#: src/components/today/use-office-lines.ts
 #: src/components/today/use-waiting-lines.ts
 msgctxt "JfG49w"
 msgid "Open"
@@ -3757,15 +4123,6 @@ msgstr "Pedir para remover {name}"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "Aguardando a secretaria"
-
-#: src/components/family/linked-message.tsx
-#: src/components/family/meeting-times.tsx
-#: src/components/family/message-view.tsx
-#: src/components/family/question-card.tsx
-#: src/components/family/say-more.tsx
-msgctxt "fbQNnp"
-msgid "That didn’t get through. Try again."
-msgstr "Não deu certo. Tente de novo."
 
 #: src/components/family/linked-message.tsx
 msgctxt "1LBny5"
@@ -4595,12 +4952,6 @@ msgid "Download a day"
 msgstr "Baixar um dia"
 
 #: src/components/history/export-day.tsx
-#: src/components/results/export-results.tsx
-msgctxt "5q3qC0"
-msgid "Download"
-msgstr "Baixar"
-
-#: src/components/history/export-day.tsx
 msgctxt "mEb8qW"
 msgid "Which day?"
 msgstr "Qual dia?"
@@ -4850,6 +5201,7 @@ msgid "More time in a test"
 msgstr "Mais tempo na prova"
 
 #: src/components/history/use-history-words.ts
+#: src/components/history/use-leader-history-words.ts
 msgctxt "13IhVG"
 msgid "Role given"
 msgstr "Função atribuída"
@@ -5093,6 +5445,17 @@ msgctxt "52d0lw"
 msgid "Weekly talk"
 msgstr "Conversa semanal"
 
+#. Somebody who asked to join a school was answered.
+#: src/components/history/use-leader-history-words.ts
+msgctxt "_QBIPj"
+msgid "Request to join answered"
+msgstr "Pedido para entrar respondido"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "5o_Ewl"
+msgid "Answer downloaded"
+msgstr "Resposta baixada"
+
 #: src/components/history/use-leader-history-words.ts
 msgctxt "VyjgSR"
 msgid "Results downloaded"
@@ -5289,6 +5652,85 @@ msgctxt "P3xf8z"
 msgid "Add someone who works here"
 msgstr "Adicionar alguém da equipe"
 
+#: src/components/invite/asked-to-join.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "Qual turma?"
+
+#. Somebody asked to join a school with the same name as someone on its list.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "i-5jPd"
+msgid "Is this someone on your list?"
+msgstr "Essa pessoa está na sua lista?"
+
+#. Nothing is picked yet in a list.
+#: src/components/invite/asked-to-join.tsx
+#: src/components/student/seat-beside.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "Escolher"
+
+#. Nobody on the school's list.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "L6EbQf"
+msgid "No, someone new"
+msgstr "Não, é alguém novo"
+
+#: src/components/invite/asked-to-join.tsx
+msgctxt "4gXpPi"
+msgid "Invitation sent to {email}"
+msgstr "Convite enviado para {email}"
+
+#: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-staff.tsx
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "Não foi possível enviar e-mail para {names}. Tente de novo."
+
+#. Another person already invited or turned down who asked to join.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "-q9mG6"
+msgid "Someone answered this already."
+msgstr "Outra pessoa já respondeu."
+
+#. Somebody who asked to join a school changed their name or email meanwhile.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "6SD8zX"
+msgid "Their name or email changed. Look again."
+msgstr "O nome ou o e-mail mudou. Confira de novo."
+
+#. Over someone's jobs at a school.
+#: src/components/invite/asked-to-join.tsx
+#: src/components/people/adult-parts.tsx
+msgctxt "d7YYDC"
+msgid "Works here as"
+msgstr "Trabalha aqui como"
+
+#. Somebody who asked to join a school was turned down.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "hk0ctN"
+msgid "{name} is off the list"
+msgstr "{name} não está na lista"
+
+#. People who say they work at this school.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "b1DVxk"
+msgid "Asked to join"
+msgstr "Pediram para entrar"
+
+#. [button] About somebody who says they work at this school.
+#: src/components/invite/asked-to-join.tsx
+msgctxt "xuRK-j"
+msgid "Doesn’t work here"
+msgstr "Não trabalha aqui"
+
+#: src/components/invite/asked-to-join.tsx
+msgctxt "spfuIR"
+msgid "Invite {name}"
+msgstr "Convidar {name}"
+
 #: src/components/invite/everyone-is-in.tsx
 msgctxt "7GnrXR"
 msgid "Everyone here can already log in."
@@ -5320,11 +5762,6 @@ msgstr "Imprimir os códigos"
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "E-mail de {name}"
-
-#: src/components/invite/invite-staff.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "Não foi possível enviar e-mail para {names}. Tente de novo."
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "G6Q2j7"
@@ -5522,12 +5959,6 @@ msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number} de {tried, number}"
 
-#: src/components/library/found-items.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "YkZ1cm"
-msgid "Nothing found. Try other words."
-msgstr "Nada encontrado. Tente outras palavras."
-
 #. [button] Opens the plan a class already has. {name} is the class.
 #: src/components/library/item-view.tsx
 msgctxt "r15EFa"
@@ -5627,6 +6058,22 @@ msgstr "{count, plural, one {# exercício} other {# exercícios}}"
 msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# pergunta} other {# perguntas}}"
+
+#. A text for students to write.
+#. How students answer a question.
+#: src/components/library/ready-list.tsx
+#: src/components/tests/own-question-form.tsx
+#: src/components/work/give-menu.tsx
+#: src/components/work/give-work.tsx
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr "Escrita"
+
+#. What students write about this topic is still being written by us.
+#: src/components/library/ready-list.tsx
+msgctxt "vr7CYL"
+msgid "Something to write on the way"
+msgstr "Algo para escrever a caminho"
 
 #: src/components/library/teacher-file.tsx
 msgctxt "s6rd8Z"
@@ -6702,12 +7149,6 @@ msgctxt "OfM-mo"
 msgid "A list"
 msgstr "Uma lista"
 
-#. Over someone's jobs at a school.
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "Trabalha aqui como"
-
 #: src/components/people/adult-parts.tsx
 msgctxt "riCszk"
 msgid "Takes care of"
@@ -7211,6 +7652,12 @@ msgctxt "HfnA-s"
 msgid "Careful"
 msgstr "Atenção"
 
+#. How many of the things under it a teacher brings.
+#: src/components/plan/bring-list.tsx
+msgctxt "nMUXe6"
+msgid "× {count, number}"
+msgstr "× {count, number}"
+
 #. [verb] What a teacher takes to class.
 #: src/components/plan/bring-list.tsx
 #: src/components/plan/print-class.tsx
@@ -7338,14 +7785,19 @@ msgid "Your school has used this year’s new lesson plans. You can still plan t
 msgstr "Sua escola já usou os novos planos de aula deste ano. Você ainda pode planejar este."
 
 #: src/components/plan/not-written.tsx
-msgctxt "FkRPGp"
-msgid "Plan it, and we write it from {day}."
-msgstr "Planeje, e a gente cria a partir de {day}."
+msgctxt "0j3Zb0"
+msgid "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it."
+msgstr "A gente cria o plano de aula, uma atividade, uma folha de atividades e algo para a turma escrever assim que você planeja a aula."
 
 #: src/components/plan/not-written.tsx
 msgctxt "uWUuSX"
 msgid "We write the lesson plan, an activity and a worksheet as soon as you plan it."
 msgstr "A gente cria o plano de aula, uma atividade e uma folha de atividades assim que você planeja."
+
+#: src/components/plan/not-written.tsx
+msgctxt "FkRPGp"
+msgid "Plan it, and we write it from {day}."
+msgstr "Planeje, e a gente cria a partir de {day}."
 
 #. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
 #: src/components/plan/pick-time.tsx
@@ -7435,12 +7887,6 @@ msgctxt "yHmL6S"
 msgid "This class has no free time in the next weeks."
 msgstr "Essa turma não tem horários livres nas próximas semanas."
 
-#. What a teacher asks a student.
-#: src/components/plan/print-class.tsx
-msgctxt "ZT0z9z"
-msgid "Ask"
-msgstr "Perguntar"
-
 #. The classroom's chalkboard.
 #: src/components/plan/print-class.tsx
 #: src/components/plan/step-list.tsx
@@ -7459,6 +7905,12 @@ msgstr "Erros comuns"
 msgctxt "oakP5u"
 msgid "Look for"
 msgstr "Observe"
+
+#. Who some things are for and how many to bring, on paper: “For each pair × 13”.
+#: src/components/plan/print-class.tsx
+msgctxt "nm6qWC"
+msgid "{who} × {count, number}"
+msgstr "{who} × {count, number}"
 
 #: src/components/plan/review-words.tsx
 msgctxt "aDaVYA"
@@ -7506,6 +7958,80 @@ msgstr "até {time}"
 msgctxt "fGb8JG"
 msgid "Leave the big screen"
 msgstr "Sair do telão"
+
+#. The whole class does an activity together.
+#. Every student of the class.
+#: src/components/plan/use-class-sets.ts
+#: src/components/tests/more-time.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "Todo mundo"
+
+#. Each student does an activity alone.
+#: src/components/plan/use-class-sets.ts
+msgctxt "1BqUpR"
+msgid "Alone"
+msgstr "Individualmente"
+
+#. Students do an activity two by two.
+#: src/components/plan/use-class-sets.ts
+msgctxt "X16fv0"
+msgid "In pairs"
+msgstr "Em duplas"
+
+#. Students do an activity in groups of {size}.
+#: src/components/plan/use-class-sets.ts
+msgctxt "EHAF34"
+msgid "In groups of {size, number}"
+msgstr "Em grupos de {size, number}"
+
+#. How many pairs a class makes for an activity.
+#: src/components/plan/use-class-sets.ts
+msgctxt "4YWApx"
+msgid "{count, plural, one {# pair} other {# pairs}}"
+msgstr "{count, plural, one {# dupla} other {# duplas}}"
+
+#. How many pairs a class with an odd number of students makes.
+#: src/components/plan/use-class-sets.ts
+msgctxt "N2hBgp"
+msgid "{count, plural, one {1 group of 3} other {# pairs, one of them with 3}}"
+msgstr "{count, plural, =1 {1 grupo de 3} one {# pares, com um grupo de 3} other {# pares, um deles com 3 pessoas}}"
+
+#. How many groups a class makes for an activity.
+#: src/components/plan/use-class-sets.ts
+msgctxt "Mg_9zT"
+msgid "{count, plural, one {# group of {size, number}} other {# groups of {size, number}}}"
+msgstr "{count, plural, one {# grupo de {size, number}} other {# grupos de {size, number}}}"
+
+#. How many groups a class makes when it doesn't divide evenly.
+#: src/components/plan/use-class-sets.ts
+msgctxt "n2REj1"
+msgid "{count, plural, one {# group of {size, number} or fewer} other {# groups of {size, number} or fewer}}"
+msgstr "{count, plural, one {# grupo de {size, number} pessoas ou menos} other {# grupos de {size, number} pessoas ou menos}}"
+
+#. What a teacher brings once, for everybody.
+#: src/components/plan/use-class-sets.ts
+msgctxt "Y8U0KI"
+msgid "For the class"
+msgstr "Para a turma"
+
+#. What a teacher brings for each group.
+#: src/components/plan/use-class-sets.ts
+msgctxt "z1fDlN"
+msgid "For each group"
+msgstr "Para cada grupo"
+
+#. What a teacher brings for each pair.
+#: src/components/plan/use-class-sets.ts
+msgctxt "W8yYoY"
+msgid "For each pair"
+msgstr "Para cada dupla"
+
+#. What a teacher brings for each student.
+#: src/components/plan/use-class-sets.ts
+msgctxt "HD7-SN"
+msgid "For each student"
+msgstr "Para cada aluno"
 
 #: src/components/plan/use-plan-actions.ts
 msgctxt "tVU_xe"
@@ -7697,13 +8223,6 @@ msgctxt "ywCVYD"
 msgid "This term is closed. Why change it?"
 msgstr "Este período está fechado. Por que mudar?"
 
-#. What a school's results are counted by: the questions its students got right.
-#: src/components/results/results-view.tsx
-#: src/components/results/square-view.tsx
-msgctxt "xVAxAz"
-msgid "Questions right"
-msgstr "Questões certas"
-
 #: src/components/results/results-view.tsx
 msgctxt "xk2tg-"
 msgid "What it’s counted by"
@@ -7721,12 +8240,6 @@ msgstr "Período"
 msgctxt "yeedKl"
 msgid "{share} last term"
 msgstr "{share} no período anterior"
-
-#: src/components/results/square-view.tsx
-#: src/components/results/use-change-text.ts
-msgctxt "S6WCG6"
-msgid "Too few students to say"
-msgstr "Poucos alunos para mostrar"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -7753,12 +8266,6 @@ msgstr "Quem?"
 msgctxt "SKadSf"
 msgid "What do they do?"
 msgstr "O que faz?"
-
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "Qual turma?"
 
 #: src/components/roles/give-role.tsx
 msgctxt "VAqLVa"
@@ -8363,12 +8870,6 @@ msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Busque ou pergunte…"
 
-#. Over what somebody typed, to send it to the people who make the app.
-#: src/components/search/search-dialog.tsx
-msgctxt "qBp_Uf"
-msgid "Ask the Zoonk team"
-msgstr "Pergunte para a equipe do Zoonk"
-
 #: src/components/search/search-dialog.tsx
 msgctxt "CxfKLC"
 msgid "Pages"
@@ -8404,6 +8905,12 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "abrir"
 
+#. Opens a lesson plan about to be saved for one class, such as “7B”.
+#: src/components/search/search-row.tsx
+msgctxt "mcVf5M"
+msgid "Plan for {className}"
+msgstr "Plano de aula para {className}"
+
 #. Writes something down about a student, for the school to remember.
 #: src/components/search/use-class-tasks.ts
 msgctxt "l_y0lT"
@@ -8434,13 +8941,13 @@ msgctxt "osyNB6"
 msgid "give homework, assign, assignment, make test, new test, exam, mock exam, practice test, quiz, practice, exercises, essay, writing, read aloud"
 msgstr "passar tarefa de casa, atribuir tarefa, tarefa, criar prova, nova prova, prova, simulado, prova de treino, quiz, prática, exercícios, redação, escrita, leitura em voz alta"
 
-#. [search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
+#. [search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “marks” for grades, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
-msgctxt "RFNyza"
-msgid "grades, enter grades, change grade, wrong grade, average, close term, gradebook, points, recovery"
-msgstr "notas, lançar notas, alterar nota, nota errada, média, fechar período, diário de classe, pontos, recuperação"
+msgctxt "p5KYkl"
+msgid "grades, marks, enter grades, enter marks, change grade, wrong grade, average, close term, gradebook, points, recovery"
+msgstr "notas, avaliações, lançar notas, inserir notas, alterar nota, nota errada, média, fechar período, diário de classe, pontos, recuperação"
 
-#. [search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
+#. [search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “sign in” for logging in, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "X9mhce"
 msgid "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access"
@@ -8460,21 +8967,27 @@ msgstr "anotação, anotar, comportamento, ocorrência, briga, elogio, registro"
 
 #. [search-words] What people at a school type to find the page that prints a class's report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
-msgctxt "6ySRG-"
-msgid "print report cards, report card, term report, transcript, final grades, print grades"
-msgstr "imprimir boletins, boletim, boletim do período, histórico escolar, notas finais, imprimir notas"
+msgctxt "IVo-Ta"
+msgid "print report cards, report card, print marks, term report, transcript, final grades, print grades"
+msgstr "imprimir boletins, boletim, imprimir notas, relatório do período, histórico escolar, notas finais"
 
-#. [search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
+#. [search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “class plan” for a lesson plan, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
-msgctxt "3TCij5"
-msgid "lesson plan, plan class, next class, already taught, diary, covered topics, syllabus"
-msgstr "plano de aula, planejar aula, próxima aula, já ensinado, diário de classe, conteúdos trabalhados, conteúdo programático"
+msgctxt "faWGXW"
+msgid "lesson plan, class plan, plan class, next class, already taught, diary, covered topics, syllabus"
+msgstr "plano de aula, planejamento de aula, planejar turma, próxima aula, já ensinado, diário de classe, conteúdos trabalhados, conteúdo programático"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "I2nHK7"
 msgid "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class"
 msgstr "professor da turma, trocar professor, adicionar matéria, remover matéria, grade de horários, horário, horas, renomear turma, excluir turma"
+
+#. [search-words] The small words around what a teacher wants to teach, as in “plan a lesson about fractions for 7B on Tuesday”. Not shown: list this language's own words for “a”, “the”, “about”, “for”, “with”, “in” and “on” in all their forms, with commas between them.
+#: src/components/search/use-class-words.ts
+msgctxt "BMc4uA"
+msgid "a, an, the, about, for, with, in, on, of, to, my, class, lesson, please"
+msgstr "um, uma, uns, umas, o, a, os, as, sobre, para, por, com, em, no, na, nos, nas, de, do, da, dos, das, ao, à, aos, às, meu, minha, meus, minhas, turma, aula, por favor"
 
 #. [search-words] What people at a school type to find the work a class was given and what students handed in. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -8484,9 +8997,9 @@ msgstr "tarefa de casa, entregue, corrigir tarefa, corrigir trabalho, resultados
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "Q_x_m6"
-msgid "grades, test results, scores, how did I do"
-msgstr "notas, resultados das provas, pontuação, como fui"
+msgctxt "V72G7-"
+msgid "grades, marks, test results, scores, how did I do"
+msgstr "notas, avaliações, resultados de provas, pontuação, como fui"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
@@ -8502,9 +9015,9 @@ msgstr "semana, minha semana, horário, grade de horários, amanhã"
 
 #. [search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
-msgctxt "P3hQGs"
-msgid "lesson plans, my plans, approve plans, read plans, taught"
-msgstr "planos de aula, meus planos, aprovar planos, ler planos, aulas dadas"
+msgctxt "XGKgf-"
+msgid "lesson plans, class plans, my plans, approve plans, read plans, taught"
+msgstr "planos de aula, planejamento de aula, meus planos, aprovar planos, ler planos, aulas dadas"
 
 #. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -8556,9 +9069,9 @@ msgstr "importar, planilha, lista de alunos, enviar lista, Excel, CSV, muitos al
 
 #. [search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
-msgctxt "SYyfvh"
-msgid "invite, invitation, new teacher, add teacher, new staff, family access, parent can’t log in, teacher can’t log in"
-msgstr "convidar, convite, professor novo, adicionar professor, equipe nova, acesso da família, responsável não consegue entrar, professor não consegue entrar"
+msgctxt "VsHqqY"
+msgid "invite, invitation, new teacher, add teacher, new staff, family access, parent can’t log in, teacher can’t log in, can’t sign in"
+msgstr "convidar, convite, novo professor, adicionar professor, nova equipe, acesso da família, responsável não consegue entrar, professor não consegue entrar, não consigo acessar"
 
 #. [search-words] What a school's team types to find the students it talks about in its weekly meeting. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -8578,11 +9091,23 @@ msgctxt "zh3ZsD"
 msgid "billing, invoice, pay, price, contract, subscription, cancel, trial, credit card"
 msgstr "cobrança, fatura, pagar, preço, contrato, assinatura, cancelar, teste grátis, cartão de crédito"
 
+#. [search-words] What people at a school type to find the page where they ask about its numbers. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-page-words.ts
+msgctxt "BLqVZb"
+msgid "ask question, how many, numbers, compare, trend"
+msgstr "fazer pergunta, quantos, números, comparar, tendência"
+
 #. [search-words] What people at a school type to find the list of its classes. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "zwap-M"
 msgid "classes, groups, homeroom, sections"
 msgstr "turmas, grupos, sala de referência, classes"
+
+#. [search-words] What people at a school type to write to the people who make the app. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-page-words.ts
+msgctxt "wC7VUV"
+msgid "help, support, contact, problem, not working, bug, suggestion"
+msgstr "ajuda, suporte, contato, problema, não funciona, erro, sugestão"
 
 #. [search-words] What teachers type to find the library of official topics, each with a lesson, an activity, a worksheet and a quick check. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -8604,9 +9129,9 @@ msgstr "pessoas, alunos, equipe, professores, aluno novo, adicionar aluno, matri
 
 #. [search-words] What principals type to find how the whole school is doing. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
-msgctxt "2WjoRH"
-msgid "results, performance, school average, statistics, charts, reports, compare grades"
-msgstr "resultados, desempenho, média da escola, estatísticas, gráficos, relatórios, comparar notas"
+msgctxt "dIDt_H"
+msgid "results, performance, school average, statistics, charts, reports, compare grades, marks"
+msgstr "resultados, desempenho, média da escola, estatísticas, gráficos, relatórios, comparar notas, avaliações"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -8628,15 +9153,15 @@ msgstr "baixar dados, exportar dados, backup, excluir aluno, apagar dados do alu
 
 #. [search-words] What principals type to find which official curriculum the school follows and how it grades. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
-msgctxt "ZY3ZWg"
-msgid "curriculum, standards, passing grade, grade scale, letters, weights, how we grade, minimum attendance"
-msgstr "currículo, habilidades, nota para passar, escala de notas, conceitos, pesos, como avaliamos, frequência mínima"
+msgctxt "57k5MJ"
+msgid "curriculum, standards, passing grade, grade scale, marks, mark scale, letters, weights, how we grade, minimum attendance"
+msgstr "currículo, padrões, nota mínima para passar, escala de notas, notas, escala de avaliação, conceitos, pesos, como avaliamos, frequência mínima"
 
 #. [search-words] What principals type to find who saw or changed something in the school's records. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
-msgctxt "dUzAJ3"
-msgid "history, log, audit, who changed, who saw, changed grade, deleted"
-msgstr "histórico, registro, auditoria, quem mudou, quem viu, nota alterada, excluído"
+msgctxt "x5UC1G"
+msgid "history, log, audit, who changed, who saw, changed grade, changed mark, deleted"
+msgstr "histórico, registro, auditoria, quem mudou, quem viu, nota alterada, avaliação alterada, excluído"
 
 #. [search-words] What principals type to find when families get messages from the school. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -8664,9 +9189,9 @@ msgstr "nome da escola, logo, brasão, cor, dados da escola"
 
 #. [search-words] What principals type to choose how each grade's students log in: with a card, pictures or a password. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
-msgctxt "hONqwL"
-msgid "choose cards, choose pictures, login settings, password settings"
-msgstr "escolher cartões, escolher imagens, configurações de acesso, configurações de senha"
+msgctxt "NKMY24"
+msgid "choose cards, choose pictures, login settings, sign in settings, password settings"
+msgstr "escolher cartões, escolher imagens, configurações de acesso, configurações de entrada, configurações de senha"
 
 #. [search-words] What principals type to choose the people a student can ask to talk to. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -8860,6 +9385,12 @@ msgstr "Destaca trechos e sugere o que dizer. O professor dá a nota."
 msgctxt "8xbMHp"
 msgid "Reads students’ writing first"
 msgstr "Lê primeiro o que os alunos escrevem"
+
+#. A school's settings: whether AI reads what somebody asks about its numbers, such as attendance.
+#: src/components/settings/ai-tool-switches.tsx
+msgctxt "5EQcBk"
+msgid "Reads questions about the school"
+msgstr "Lê perguntas sobre a escola"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4Vg0RQ"
@@ -10422,11 +10953,6 @@ msgctxt "a_Xhs5"
 msgid "Who sits beside them?"
 msgstr "Quem senta ao lado?"
 
-#: src/components/student/seat-beside.tsx
-msgctxt "TuQ18m"
-msgid "Choose"
-msgstr "Escolher"
-
 #. A student's days this term.
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
@@ -10622,12 +11148,6 @@ msgctxt "FY6igM"
 msgid "Minutes"
 msgstr "Minutos"
 
-#. Every student of the class.
-#: src/components/tests/more-time.tsx
-msgctxt "2XDuH4"
-msgid "Everyone"
-msgstr "Todo mundo"
-
 #: src/components/tests/own-question-form.tsx
 msgctxt "7T6KBK"
 msgid "Answers, with the right one picked"
@@ -10658,15 +11178,6 @@ msgstr "Como responder"
 msgctxt "H9AXsq"
 msgid "Picking one"
 msgstr "Escolher uma"
-
-#. How students answer a question.
-#. A text for students to write.
-#: src/components/tests/own-question-form.tsx
-#: src/components/work/give-menu.tsx
-#: src/components/work/give-work.tsx
-msgctxt "GoReDj"
-msgid "Writing"
-msgstr "Escrita"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "AIaZfU"
@@ -10745,6 +11256,7 @@ msgstr "Renomear a prova"
 
 #: src/components/tests/test-draft.tsx
 #: src/components/work/own-work-fields.tsx
+#: src/components/writing/texts-first-fields.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Título"
@@ -11236,17 +11748,31 @@ msgctxt "vhwYA0"
 msgid "Later today"
 msgstr "Mais tarde, hoje"
 
+#: src/components/today/use-office-lines.ts
+msgctxt "rH72Gq"
+msgid "{count, plural, one {# lesson plan} other {# lesson plans}}"
+msgstr "{count, plural, one {# plano de aula} other {# planos de aula}}"
+
+#: src/components/today/use-office-lines.ts
+msgctxt "zCAdMK"
+msgid "{count, plural, one {# person says} other {# people say}} they work here"
+msgstr "{count, plural, one {# pessoa diz} other {# pessoas dizem}} que trabalha aqui"
+
+#: src/components/today/use-office-lines.ts
+msgctxt "MR5VCV"
+msgid "{name} says they work here"
+msgstr "{name} diz que trabalha aqui"
+
+#. Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.
+#: src/components/today/use-office-lines.ts
+msgctxt "1gUxDx"
+msgid "Sent after {name}’s last day"
+msgstr "Enviado depois do último dia de {name}"
+
 #: src/components/today/use-waiting-lines.ts
 msgctxt "L6O_xy"
 msgid "{count, plural, one {# class} other {# classes}}"
 msgstr "{count, plural, one {# turma} other {# turmas}}"
-
-#. [button] Opens who asked for this person.
-#. [button] Opens who isn't at school.
-#: src/components/today/use-waiting-lines.ts
-msgctxt "IKaBOt"
-msgid "See who"
-msgstr "Ver quem"
 
 #. To an adult at school whom students asked for.
 #: src/components/today/use-waiting-lines.ts
@@ -11297,17 +11823,6 @@ msgctxt "L0c7Tl"
 msgid "{count, plural, one {# student} other {# students}} can’t log in"
 msgstr "{count, plural, one {# aluno não consegue entrar} other {# alunos não conseguem entrar}}"
 
-#. Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.
-#: src/components/today/use-waiting-lines.ts
-msgctxt "1gUxDx"
-msgid "Sent after {name}’s last day"
-msgstr "Enviado depois do último dia de {name}"
-
-#: src/components/today/use-waiting-lines.ts
-msgctxt "rH72Gq"
-msgid "{count, plural, one {# lesson plan} other {# lesson plans}}"
-msgstr "{count, plural, one {# plano de aula} other {# planos de aula}}"
-
 #: src/components/training/training-end.tsx
 msgctxt "3AFes8"
 msgid "Your certificate is ready"
@@ -11349,11 +11864,6 @@ msgstr "Certificados"
 msgctxt "VoDM1p"
 msgid "Move {title}"
 msgstr "Mover {title}"
-
-#: src/components/week/week-screen.tsx
-msgctxt "lPShsT"
-msgid "This year"
-msgstr "Este ano"
 
 #. How much of a year's topics was taught, such as 21 of 34.
 #: src/components/week/week-screen.tsx
@@ -11601,6 +12111,7 @@ msgstr "Foto"
 
 #. [reading-passage] Words a student types to hand in.
 #: src/components/work/own-work-fields.tsx
+#: src/components/writing/texts-first-fields.tsx
 msgctxt "aA8bDw"
 msgid "Text"
 msgstr "Texto"
@@ -11740,24 +12251,6 @@ msgctxt "Rcc6cz"
 msgid "Remove point {number, number}"
 msgstr "Remover ponto {number, number}"
 
-#. [noun] A text that argues for something.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "q6Tauw"
-msgid "Opinion"
-msgstr "Opinião"
-
-#. [noun] A text that explains something, such as a lab report.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "E1bF_X"
-msgid "Explanation"
-msgstr "Explicação"
-
-#. [noun] A made-up or true story a student writes.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "Bfq-7w"
-msgid "Story"
-msgstr "História"
-
 #. What a teacher looks at in a text.
 #: src/components/writing/rubric-fields.tsx
 msgctxt "KLe5Vt"
@@ -11805,6 +12298,43 @@ msgstr "Uma parte"
 msgctxt "thI20S"
 msgid "All of it"
 msgstr "Tudo"
+
+#. Texts a student reads before they write.
+#: src/components/writing/text-first.tsx
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "SN1NMD"
+msgid "Read first"
+msgstr "Leia antes"
+
+#. [button] Takes a text out of what a class reads first.
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "G5e8UX"
+msgid "Remove {title}"
+msgstr "Remover {title}"
+
+#. [button] Lets a teacher rewrite a text a class reads first.
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "ly9mWF"
+msgid "Change {title}"
+msgstr "Alterar {title}"
+
+#. [noun] A text that argues for something.
+#: src/components/writing/use-kind-names.ts
+msgctxt "q6Tauw"
+msgid "Opinion"
+msgstr "Opinião"
+
+#. [noun] A text that explains something, such as a lab report.
+#: src/components/writing/use-kind-names.ts
+msgctxt "E1bF_X"
+msgid "Explanation"
+msgstr "Explicação"
+
+#. [noun] A made-up or true story a student writes.
+#: src/components/writing/use-kind-names.ts
+msgctxt "Bfq-7w"
+msgid "Story"
+msgstr "História"
 
 #. A fact about a student's text: a long piece was pasted at {time}.
 #: src/components/writing/writing-to-read.tsx
@@ -12207,12 +12737,6 @@ msgstr "Anotações sobre os alunos e a saúde deles."
 msgctxt "0hVoH4"
 msgid "What teachers and families wrote to each other."
 msgstr "O que professores e famílias escreveram uns para os outros."
-
-#. Over the days a student was away or late.
-#: src/lib/records/record-words.ts
-msgctxt "xRueo9"
-msgid "Absences"
-msgstr "Faltas"
 
 #. How many of the times attendance was taken a student was there.
 #: src/lib/records/record-words.ts

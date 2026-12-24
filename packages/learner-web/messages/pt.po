@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr ""
+msgstr "Não foi possível entrar na sua conta."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx

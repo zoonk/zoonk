@@ -7361,7 +7361,7 @@ msgstr "Nível {level}"
 #: src/lib/certificates/certificate-view.ts
 msgctxt "Aw8XN7"
 msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
-msgstr ""
+msgstr "Concedido por concluir todas as aulas deste curso no Zoonk. O tempo de estudo é o tempo dedicado às aulas."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts

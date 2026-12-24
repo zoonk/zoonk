@@ -1470,7 +1470,7 @@ msgstr "Correto!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Seu professor vai ler isso"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2455,7 +2455,7 @@ msgstr "Por concluir este nível, estudando pelo menos metade das aulas."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgstr "Por concluir todas as aulas deste curso. O tempo de estudo é o tempo que você passou nas aulas, e deixar uma página aberta não conta."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -12682,7 +12682,7 @@ msgstr "Sair"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "Conta de {name}"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
