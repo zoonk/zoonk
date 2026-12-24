@@ -2,7 +2,6 @@
 
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useExtracted, useFormatter } from "next-intl";
-import { type List } from "./people-found";
 
 /** As many names as a line holds. */
 const NAMED = 5;
@@ -32,30 +31,30 @@ export function useNames() {
 
 /** What a list makes that nobody asked for by hand, by name: teams, and people who need another way in. */
 export function ListNotes({
-  answers,
-  list: { newTeams, teamDoubts, withoutEmail },
+  newTeams,
+  same,
+  withoutEmail,
 }: {
-  answers: Readonly<Record<string, boolean>>;
-  list: List;
+  newTeams: readonly string[];
+  same: number;
+  withoutEmail: readonly string[];
 }) {
   const t = useExtracted();
   const format = useFormatter();
   const toNames = useNames();
-  const joined = new Set(teamDoubts.flatMap(({ id, team }) => (answers[id] ? [team] : [])));
-  const made = newTeams.filter((team) => !joined.has(team));
 
-  if (made.length + withoutEmail.length === 0) {
+  if (newTeams.length + withoutEmail.length + same === 0) {
     return null;
   }
 
   return (
     <div className="text-muted-foreground flex flex-col gap-2 text-sm">
-      {made.length > 0 && (
+      {newTeams.length > 0 && (
         <p>
           {t({
             description: "Teams a list of people makes, which the company doesn't have yet.",
             message: "{count, plural, one {New team: {names}} other {New teams: {names}}}",
-            values: { count: made.length, names: toNames(made) },
+            values: { count: newTeams.length, names: toNames(newTeams) },
           })}
         </p>
       )}
@@ -78,6 +77,16 @@ export function ListNotes({
         >
           <p className="pt-2">{format.list(withoutEmail)}</p>
         </QuietDisclosure>
+      )}
+      {same > 0 && (
+        <p>
+          {t({
+            description: "How many people a new list of the company's leaves as they are.",
+            message:
+              "{count, plural, one {# person stays as they are} other {# people stay as they are}}",
+            values: { count: same },
+          })}
+        </p>
       )}
     </div>
   );

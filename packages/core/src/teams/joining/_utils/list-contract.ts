@@ -108,20 +108,34 @@ export const NOTHING_MADE: Made = {
 
 const sideSchema = z.object({ name: z.string(), team: z.string().nullable() });
 
+/** What a list says of somebody. */
+const readPersonSchema = z.object({
+  email: z.string().nullable(),
+  name: z.string(),
+  team: z.string().nullable(),
+});
+
 export const planSchema = z.object({
-  added: z.int().nonnegative(),
-  changed: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-  doubts: z.array(z.object({ first: sideSchema, id: z.string(), second: sideSchema })),
+  /** Everybody new, each with the first line they're on. */
+  added: z.array(readPersonSchema.extend({ row: z.int() })),
+  /** Whoever is there already, with only what's new of theirs. */
+  changed: z.array(
+    readPersonSchema.extend({
+      id: uuidSchema(),
+      number: z.string().nullable(),
+      place: z.string().nullable(),
+    }),
+  ),
+  doubts: z.array(
+    z.object({ first: sideSchema, id: z.string(), row: z.int(), second: sideSchema }),
+  ),
   fileName: z.string().nullable(),
   id: uuidSchema(),
   isFirst: z.boolean(),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
   newTeams: z.array(z.string()),
-  people: z.int().nonnegative(),
   same: z.int().nonnegative(),
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
-  teams: z.int().nonnegative(),
-  withoutEmail: z.array(z.string()),
 });

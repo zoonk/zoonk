@@ -28,7 +28,13 @@ export type KnownPerson = {
 type Side = { name: string; team: string | null };
 
 /** Two that may be one person. Nobody's joined to somebody else on a name alone. */
-type Doubt = { first: Side; id: string; second: Side };
+type Doubt = {
+  first: Side;
+  id: string;
+  /** The line that joins the other one when they are. */
+  row: number;
+  second: Side;
+};
 
 export type PersonChange = {
   after: Partial<
@@ -49,13 +55,14 @@ export type ListPlan = {
   missing: { id: string; name: string }[];
   /** The teams it makes, by name. */
   newTeams: string[];
-  people: number;
   same: number;
   teamDoubts: TeamDoubt[];
-  teams: string[];
-  /** Who comes in with no email, by name. */
-  withoutEmail: string[];
 };
+
+/** The first of the lines somebody is on. */
+export function firstRowOf({ rows }: { rows: readonly number[] }): number {
+  return rows[0] ?? 0;
+}
 
 /** What somebody answered to each doubt: whether it's the same person. */
 export type Answers = Readonly<Record<string, boolean>>;
@@ -137,7 +144,7 @@ function toSide({ name, teams }: { name: string; teams: readonly string[] }): Si
 }
 
 function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
-  return `${a.rows[0]}-${b.rows[0]}`;
+  return `${firstRowOf(a)}-${firstRowOf(b)}`;
 }
 
 type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
@@ -154,7 +161,10 @@ function addPerson({ doubts, people }: Joined, person: PlannedPerson, answers: A
 
   const id = lineDoubtId(other, person);
 
-  const asked = sure === -1 ? [{ first: toSide(other), id, second: toSide(person) }] : [];
+  const asked =
+    sure === -1
+      ? [{ first: toSide(other), id, row: firstRowOf(person), second: toSide(person) }]
+      : [];
 
   if (sure !== -1 || answers[id] === true) {
     return {
@@ -198,7 +208,7 @@ function joinLines(listed: readonly ListedPerson[], answers: Answers): Joined {
   return {
     doubts: joined.doubts,
     people: [...alone.map((person) => toPlanned(person)), ...joined.people].toSorted(
-      (a, b) => (a.rows[0] ?? 0) - (b.rows[0] ?? 0),
+      (a, b) => firstRowOf(a) - firstRowOf(b),
     ),
   };
 }
@@ -221,10 +231,10 @@ function findKnown(
     return { doubt: null, known: null };
   }
 
-  const id = `${maybe.id}-${person.rows[0]}`;
+  const id = `${maybe.id}-${firstRowOf(person)}`;
 
   return {
-    doubt: { first: toSide(maybe), id, second: toSide(person) },
+    doubt: { first: toSide(maybe), id, row: firstRowOf(person), second: toSide(person) },
     known: answers[id] === true ? maybe : null,
   };
 }
@@ -325,10 +335,7 @@ export function planList({
     isFirst: known.length <= 1,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
     newTeams: teams.filter((team) => !had.has(normalizeHeader(team))),
-    people: people.length,
     same: changes.length - changed.length,
     teamDoubts,
-    teams,
-    withoutEmail: added.flatMap(({ email, name }) => (email === null ? [name] : [])),
   };
 }

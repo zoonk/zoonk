@@ -15,7 +15,7 @@ import {
   planSchema,
 } from "./_utils/list-contract";
 import { matchColumns } from "./list/match-columns";
-import { planList } from "./list/plan-list";
+import { firstRowOf, planList } from "./list/plan-list";
 import { readPeople } from "./list/read-people";
 
 /** Keeps the lines of a list as code read them. Nothing changes until somebody adds them. */
@@ -69,7 +69,7 @@ export const readPeopleList = defineTeamsRead({
       return notThere();
     }
 
-    const { added, changed, teams, ...plan } = planList({
+    const { added, changed, ...plan } = planList({
       ...there,
       isFile: open.list.fileName !== null,
       listed: open.listed,
@@ -77,11 +77,22 @@ export const readPeopleList = defineTeamsRead({
 
     return {
       ...plan,
-      added: added.length,
-      changed: changed.map(({ id, name }) => ({ id, name })),
+      added: added.map(({ email, name, rows, teams: [team = null] }) => ({
+        email,
+        name,
+        row: firstRowOf({ rows }),
+        team,
+      })),
+      changed: changed.map(({ after, id, name, teams: [team = null] }) => ({
+        email: after.email ?? null,
+        id,
+        name,
+        number: after.number ?? null,
+        place: after.place ?? null,
+        team,
+      })),
       fileName: open.list.fileName,
       id: listId,
-      teams: teams.length,
     };
   },
   tool: false,

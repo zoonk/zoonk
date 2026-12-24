@@ -165,10 +165,10 @@ describe("what a list would do", () => {
           second: { name: "Dan Cho", team: "Warehouse" },
         },
       ],
-      people: 4,
-      teams: ["Support", "Drivers", "Warehouse", "Shops"],
-      withoutEmail: plan.added.flatMap(({ email, name }) => (email ? [] : [name])),
+      newTeams: ["Support", "Drivers", "Warehouse", "Shops"],
     });
+
+    expect(plan.added).toHaveLength(4);
 
     expect(plan.added.find(({ name }) => name === "Marcus Lee")?.teams).toStrictEqual([
       "Support",
@@ -178,7 +178,8 @@ describe("what a list would do", () => {
     const [doubt] = plan.doubts;
     const joined = planList({ answers: { [doubt?.id ?? ""]: true }, known: [], listed });
 
-    expect(joined.people).toBe(3);
+    expect(joined.added).toHaveLength(3);
+    expect(plan.added.map(({ rows }) => rows[0])).toContain(doubt?.row);
 
     expect(joined.added.find(({ name }) => name === "Daniel Cho")?.teams).toStrictEqual([
       "Drivers",
@@ -193,7 +194,7 @@ describe("what a list would do", () => {
 
     const plan = planList({ known: [], listed: two });
 
-    expect(plan.people).toBe(4);
+    expect(plan.added).toHaveLength(4);
 
     expect(plan.doubts).toMatchObject([
       { first: { name: "Shop One" }, second: { name: "Shop Two" } },

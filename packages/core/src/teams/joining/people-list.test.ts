@@ -166,7 +166,6 @@ describe("bringing people from a list", () => {
       const { listId, plan } = await readAs(world, payroll());
 
       expect(plan).toMatchObject({
-        added: 148,
         changed: [],
         doubts: [
           {
@@ -175,11 +174,12 @@ describe("bringing people from a list", () => {
           },
         ],
         missing: [],
-        people: 148,
-        teams: 6,
       });
 
-      expect(plan?.withoutEmail).toHaveLength(52);
+      expect(plan?.added).toHaveLength(148);
+      expect(plan?.added.filter(({ email }) => email === null)).toHaveLength(52);
+
+      expect(plan?.added[0]).toMatchObject({ email: "p0@finch.example", team: TEAMS[0] });
 
       const pressed = await Promise.all(
         [1, 2].map(() => addPeopleFromList({ answers: {}, company, left: [], listId })),
@@ -237,8 +237,8 @@ describe("bringing people from a list", () => {
       );
 
       expect(second.plan).toMatchObject({
-        added: 1,
-        changed: [{ name: "Ada Bell" }],
+        added: [{ email: "dee@finch.example", name: "Dee Fox", team: "Shops" }],
+        changed: [{ email: null, name: "Ada Bell", team: "Sales" }],
         missing: [{ name: "Bo Lin" }],
         same: 1,
       });
@@ -506,13 +506,10 @@ describe("bringing people from a list", () => {
       const { listId, plan } = await readAs(world, payroll({ count: 1200, withoutEmail: 400 }));
 
       expect(plan).toMatchObject({
-        added: 1200,
         doubts: [{ first: { name: "Dan Cho" }, second: { name: "Daniel Cho" } }],
-        people: 1200,
-        teams: 7,
       });
 
-      expect(plan?.withoutEmail).toHaveLength(400);
+      expect(plan?.added).toHaveLength(1200);
 
       const press = () => addPeopleFromList({ answers: {}, company, left: [], listId });
       const pressed = await Promise.all([press(), press()]);
