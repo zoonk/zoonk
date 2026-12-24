@@ -49,6 +49,7 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   sayItHelped: { ...TALKS_ABOUT, input: ({ personId }) => ({ helped: false, personId }) },
+  seeAbsenceNotice: { ...TALKS_ABOUT, input: ({ personId }) => ({ personId }) },
   seeFamiliesWaiting: {
     can: ["coordinator", "counselor", "office", "principal"],
     canElsewhere: ["coordinator", "counselor", "office", "principal"],

@@ -1,4 +1,5 @@
 import { type SchoolCapability } from "../access/define-school-capability";
+import { seeAbsenceNotice } from "../attention/absence-notice";
 import { addToTalk, endTalk, planTalk, sayItHelped, tickTalk } from "../attention/change-talks";
 import { listMySteps } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
@@ -15,6 +16,7 @@ export const LEADER_CAPABILITIES = [
   listMySteps,
   planTalk,
   sayItHelped,
+  seeAbsenceNotice,
   seeFamiliesWaiting,
   seeNoteSettings,
   seeSchoolDay,

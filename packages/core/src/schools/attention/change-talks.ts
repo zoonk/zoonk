@@ -13,6 +13,7 @@ import { toDate, toDay } from "../day/day-date";
 import { heldOn } from "../day/their-subjects";
 import { addSaid, holdTalks, openTalks } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
+import { TALKS } from "./talk-reasons";
 
 const MAX_WORDS = 500;
 const MAX_STEP = 120;
@@ -233,6 +234,8 @@ export const endTalk = defineSchoolChange({
         closedAt: { gte: new Date(now.getTime() - MINUTES_TO_UNDO * MS_PER_MINUTE) },
         helped: null,
         personId,
+        // Who asked for somebody was closed by whoever talked with them, and this never opens it again.
+        why: { in: TALKS },
       },
     });
 

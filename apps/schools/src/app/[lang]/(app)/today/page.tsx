@@ -4,6 +4,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyDay } from "@/components/family/family-day";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
+import { MySteps } from "@/components/today/my-steps";
 import { readWaiting } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
@@ -75,7 +76,7 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const facts = await readFirstDay(current);
   const firstDay = facts && hasFirstDay(facts) ? facts : null;
 
-  const { asks, day, schools } = await readWaiting({
+  const { counts, day, schools, steps } = await readWaiting({
     goneHelper: facts?.needsHelperFor ?? null,
     mine,
     ownClassIds: new Set(
@@ -89,7 +90,16 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   return (
     <div className="flex flex-col gap-10">
       <LeftSchool />
-      <TeacherDay asks={asks} hasMore={isNew} schools={schools} today={answer.data} />
+      {/* What's kept shows at once, and what never is joins it a moment later. */}
+      <Suspense fallback={<TeacherDay hasMore schools={schools} today={answer.data} />}>
+        <TeacherDay
+          counts={counts}
+          hasMore={isNew || steps.length > 0}
+          schools={schools}
+          today={answer.data}
+        />
+      </Suspense>
+      <MySteps steps={steps} />
       {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
       {day && <SchoolPicture day={day} />}
     </div>

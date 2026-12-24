@@ -12,6 +12,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const families = useFamilyHistoryWords();
   const marks = useMarksHistoryWords();
+  const talk = t("Weekly talk");
 
   const calendar = t("School calendar");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
@@ -32,6 +33,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
+    addToTalk: talk,
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
@@ -54,6 +56,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     dropDraftYear: t("Next year’s plan deleted"),
     dropRole: t("Role put back or deleted"),
     endRole: t("Role taken away"),
+    endTalk: talk,
     exportHistory: t("History downloaded"),
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),
@@ -86,6 +89,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     openSchoolYear: t("School year opened"),
     openStudentCard: t("Card printed"),
     openStudentPictures: t("Pictures shown"),
+    planTalk: talk,
     removeClass: t("Class removed"),
     removeClassSubject: setup,
     removeGuardian: t("Adult removed"),
@@ -101,13 +105,19 @@ export function useHistoryWords(): Partial<Record<string, string>> {
       message: "Lesson’s answers saved",
     }),
     sayHowItWent: t("How a lesson went"),
+    sayItHelped: talk,
     sayWeTalked: t({
       description:
         "After a student's name: an adult wrote that they talked, since the student asked to.",
       message: "Someone talked with them",
     }),
     seatNewcomer: t("New student placed"),
+    seeAbsenceNotice: t({
+      description: "[history] The letter the law asks for about a student's absences.",
+      message: "Notice of absences",
+    }),
     seeCustody: t("What an adult may do"),
+    seeToTalk: talk,
     setClassCurriculum: setup,
     setClassTeacher: teacher,
     setDayLength: calendar,
@@ -134,6 +144,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     takeBackWork: t("Work taken back"),
     takeCourseFromClass: t("Course taken back"),
     takeCourseFromGrade: t("Course taken back"),
+    tickTalk: talk,
     undoEnrollmentChange: t("Class change undone"),
     undoImport: t("List of people taken back"),
   };

@@ -5,6 +5,7 @@
   "exports": {
     "./documents/answer-cards": "./src/documents/answer-cards.tsx",
     "./documents/minutes": "./src/documents/minutes.tsx",
+    "./documents/notice": "./src/documents/notice.tsx",
     "./documents/report-card": "./src/documents/report-card.tsx",
     "./paper": "./src/paper.ts",
     "./print-area": "./src/print-area.tsx",

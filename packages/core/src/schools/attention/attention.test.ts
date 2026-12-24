@@ -185,6 +185,13 @@ describe("the students a team talks about in its weekly meeting", () => {
 
     await expect(list()).resolves.toMatchObject(listed);
 
+    // Somebody just talked with Ben, who had asked for a person. That isn't this list's to open again.
+    const asked = await school.within((db) =>
+      db.concern.create({
+        data: { ...ben, closedAt: new Date(), seen: [], why: "askedForPerson" },
+      }),
+    );
+
     await changeSchool(endTalk, { ...ben, isOver: true });
 
     await expect(list()).resolves.toStrictEqual([]);
@@ -192,5 +199,11 @@ describe("the students a team talks about in its weekly meeting", () => {
     await changeSchool(endTalk, { ...ben, isOver: false });
 
     await expect(list()).resolves.toMatchObject(listed);
+
+    const after = await school.within((db) =>
+      db.concern.findUniqueOrThrow({ where: { id: asked.id } }),
+    );
+
+    expect(after.closedAt).toStrictEqual(asked.closedAt);
   });
 });

@@ -233,13 +233,13 @@ function splitLines({ isOn, lines }: { isOn: boolean; lines: readonly WaitingLin
 
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 export function TeacherDay({
-  asks = null,
+  counts = null,
   hasMore = false,
   isKept = false,
   schools = NO_SCHOOLS,
   today,
 }: {
-  asks?: Parameters<typeof useWaitingLines>[0]["asks"];
+  counts?: Parameters<typeof useWaitingLines>[0]["counts"];
   /** Something else on the page is to do, so an empty day says nothing. */
   hasMore?: boolean;
   /** Drawn from what this phone kept, so attendance is all there is to open. */
@@ -250,7 +250,7 @@ export function TeacherDay({
 }) {
   const t = useExtracted();
   const now = useNow(today.asOf);
-  const lines = useWaitingLines({ asks, now, schools });
+  const lines = useWaitingLines({ counts, now, schools });
   const { waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 

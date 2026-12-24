@@ -278,7 +278,8 @@
   }
 }
 
-[data-kind="minutes"] section {
+[data-kind="minutes"] section,
+[data-kind="notice"] section {
   margin-top: 6mm;
 }
 

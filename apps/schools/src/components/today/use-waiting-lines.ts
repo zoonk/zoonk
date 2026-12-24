@@ -9,6 +9,7 @@ import {
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import {
   ClipboardListIcon,
+  EarIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
@@ -17,7 +18,7 @@ import {
   UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type AskCount, useAskCounts } from "./use-ask-counts";
+import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
@@ -44,7 +45,8 @@ type LineKind =
   | "guessedAt"
   | "lockedOut"
   | "missing"
-  | "notTaken";
+  | "notTaken"
+  | "talk";
 
 /**
  * What comes first, by a fixed rule and never by a guess: a child nobody can find, one who asked for somebody,
@@ -52,6 +54,17 @@ type LineKind =
  * place here.
  */
 const ORDER = {
+  coordinator: [
+    "missing",
+    "ask",
+    "talk",
+    "absent",
+    "notTaken",
+    "guessedAt",
+    "lockedOut",
+    "families",
+    "goneHelper",
+  ],
   lead: [
     "missing",
     "ask",
@@ -60,6 +73,7 @@ const ORDER = {
     "notTaken",
     "lockedOut",
     "families",
+    "talk",
     "goneHelper",
   ],
   office: [
@@ -70,6 +84,7 @@ const ORDER = {
     "families",
     "guessedAt",
     "notTaken",
+    "talk",
     "goneHelper",
   ],
 } as const satisfies Record<string, readonly LineKind[]>;
@@ -105,8 +120,11 @@ function useDrawLines() {
   const countClasses = (count: number) =>
     t("{count, plural, one {# class} other {# classes}}", { count });
 
-  const ask = ({ schoolId, waiting }: AskCount): Drawn[] =>
-    waiting === 0
+  const countStudents = (count: number) =>
+    t("{count, plural, one {# student} other {# students}}", { count });
+
+  const ask = ({ asks, schoolId }: PrivateCount): Drawn[] =>
+    asks === 0
       ? []
       : [
           {
@@ -121,7 +139,7 @@ function useDrawLines() {
             title: t({
               description: "To an adult at school whom students asked for.",
               message: "{count, plural, one {A student needs you} other {# students need you}}",
-              values: { count: waiting },
+              values: { count: asks },
             }),
           },
         ];
@@ -135,7 +153,7 @@ function useDrawLines() {
             end: String(count),
             href: `/absences?school=${id}`,
             icon: UserXIcon,
-            quantity: t("{count, plural, one {# student} other {# students}}", { count }),
+            quantity: countStudents(count),
             title: t({
               description: "Students who aren't here and nobody said why.",
               message: "Not here, and nobody said why",
@@ -156,6 +174,23 @@ function useDrawLines() {
             title: t({
               description: "Families who wrote to the school or asked for something.",
               message: "Waiting for an answer",
+            }),
+          },
+        ];
+
+  const talk = ({ schoolId, talks }: PrivateCount): Drawn[] =>
+    talks === 0
+      ? []
+      : [
+          {
+            action: open,
+            end: String(talks),
+            href: `/people/talks?school=${schoolId}`,
+            icon: EarIcon,
+            quantity: countStudents(talks),
+            title: t({
+              description: "Students the school's team talks about in its weekly meeting.",
+              message: "To talk about this week",
             }),
           },
         ];
@@ -227,35 +262,38 @@ function useDrawLines() {
       : [];
   };
 
-  return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken };
+  return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken, talk };
 }
 
 /** What waits for this person in every school, the most urgent first. */
 export function useWaitingLines({
-  asks,
+  counts,
   now,
   schools,
 }: {
-  /** Read apart from the rest and never kept. Null for whoever students don't ask for. */
-  asks: Promise<AskCount[]> | null;
+  /** Read apart from the rest and never kept. Null for whoever has none of it. */
+  counts: Promise<PrivateCount[]> | null;
   now: number;
   schools: readonly WaitingSchool[];
 }): WaitingLine[] {
-  const counts = useAskCounts(asks);
+  const latest = usePrivateCounts(counts);
   const draw = useDrawLines();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
 
+    const own = latest.filter(({ schoolId }) => schoolId === school.id);
+
     const drawn: Record<LineKind, Drawn[]> = {
       absent: school.absent.isAlarm ? [] : absent,
-      ask: counts.filter(({ schoolId }) => schoolId === school.id).flatMap((one) => draw.ask(one)),
+      ask: own.flatMap((one) => draw.ask(one)),
       families: draw.families(school),
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
       lockedOut: draw.lockedOut(school),
       missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
+      talk: own.flatMap((one) => draw.talk(one)),
     };
 
     return ORDER[school.reads].flatMap((kind, rank) =>

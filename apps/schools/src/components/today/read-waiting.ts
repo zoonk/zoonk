@@ -1,11 +1,14 @@
 import "server-only";
 import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
+import { getMySteps } from "@zoonk/core/schools/attention/get-talks";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
+import { readTalkCount } from "../attention/read-talk-count";
 import { readAskCount } from "../safety/read-talk";
-import { type AskCount } from "./use-ask-counts";
+import { type MyStep } from "./my-steps";
+import { type PrivateCount } from "./use-private-counts";
 import { type WaitingSchool } from "./use-waiting-lines";
 
 type Mine = NonNullable<Awaited<ReturnType<typeof getMySchools>>>;
@@ -37,10 +40,31 @@ async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "abse
   };
 }
 
-async function readAsks(schoolIds: readonly string[]): Promise<AskCount[]> {
+type Answers = { answers: boolean; id: string; talks: boolean };
+
+async function readCounts(schools: readonly Answers[]): Promise<PrivateCount[]> {
   return Promise.all(
-    schoolIds.map(async (schoolId) => ({ schoolId, waiting: await readAskCount(schoolId) })),
+    schools.map(async ({ answers, id: schoolId, talks }) => ({
+      asks: answers ? await readAskCount(schoolId) : 0,
+      schoolId,
+      talks: talks ? await readTalkCount(schoolId) : 0,
+    })),
   );
+}
+
+/** An office and a coordinator read the same page in the order of their own work. */
+function getOrder(roles: Mine["schools"][number]["roles"]): WaitingSchool["reads"] {
+  const own = new Set(roles.map(({ role }) => role));
+
+  if (own.has("principal")) {
+    return "lead";
+  }
+
+  if (own.has("coordinator")) {
+    return "coordinator";
+  }
+
+  return own.has("office") ? "office" : "lead";
 }
 
 /** What waits for this person at every school they work at, and the day of the one the menu shows. */
@@ -54,7 +78,13 @@ export async function readWaiting({
   mine: Mine;
   /** Classes whose attendance is already in their own day. */
   ownClassIds: ReadonlySet<string>;
-}): Promise<{ asks: Promise<AskCount[]> | null; day: SchoolDay | null; schools: WaitingSchool[] }> {
+}): Promise<{
+  counts: Promise<PrivateCount[]> | null;
+  day: SchoolDay | null;
+  schools: WaitingSchool[];
+  /** What the weekly talk left with this person. */
+  steps: MyStep[];
+}> {
   const working = mine.schools.filter(({ roles }) => roles.length > 0);
 
   const [lockedOut, days, families, areas] = await Promise.all([
@@ -67,10 +97,22 @@ export async function readWaiting({
   const { guessedAt, students } =
     lockedOut.status === "ready" ? lockedOut.data : { guessedAt: [], students: [] };
 
-  const answering = working.filter((_, index) => areas[index]?.asks).map(({ id }) => id);
+  const counted = working
+    .map(({ id }, index) => ({
+      answers: areas[index]?.asks !== undefined,
+      id,
+      talks: areas[index]?.care === "change",
+    }))
+    .filter(({ answers, talks }) => answers || talks);
+
+  const steps = await Promise.all(
+    working
+      .filter((_, index) => areas[index]?.notes === "change")
+      .map(({ id }) => getMySteps({ schoolId: id })),
+  );
 
   return {
-    asks: answering.length > 0 ? readAsks(answering) : null,
+    counts: counted.length > 0 ? readCounts(counted) : null,
     day: days[working.findIndex(({ id }) => id === mine.current?.id)] ?? null,
     schools: working.map(({ color, crestUrl, id, name, roles }, index) => ({
       absent: families[index]?.absent ?? { count: 0, isAlarm: false },
@@ -84,7 +126,8 @@ export async function readWaiting({
         today: days[index]?.today ?? "",
         untaken: (days[index]?.untaken ?? []).filter(({ classId }) => !ownClassIds.has(classId)),
       },
-      reads: roles.every(({ role }) => role === "office") ? "office" : "lead",
+      reads: getOrder(roles),
     })),
+    steps: steps.flatMap((answer) => (answer.status === "ready" ? answer.data.steps : [])),
   };
 }
