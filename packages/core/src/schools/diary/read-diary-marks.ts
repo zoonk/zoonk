@@ -1,7 +1,8 @@
 import "server-only";
 import { findColumnScale, findScale } from "../marks/book-cell";
-import { type Cell } from "../marks/cell";
+import { type Contribution } from "../marks/closed-term";
 import { type MarkBook } from "../marks/read-mark-book";
+import { findLetter, toLetterKey } from "../places/level-letters";
 import { type Scale } from "../places/place-schema";
 import { isMarked, showMark, toNumber } from "../places/scale-values";
 import { type DiaryDocument } from "./diary-schema";
@@ -26,18 +27,24 @@ function sayMark({
   return [number, label].filter(Boolean).join(" ");
 }
 
-function sayCell({
-  cell,
+function sayPart({
   language,
+  part,
   scale,
 }: {
-  cell: Cell | null;
   language: string;
+  part: Contribution | undefined;
   scale: Scale | null;
-}) {
-  return cell && cell.state !== "excused"
-    ? sayMark({ language, scale, value: cell.value })
-    : DOESNT_COUNT;
+}): string {
+  if (!part || part.cell.state === "excused") {
+    return DOESNT_COUNT;
+  }
+
+  const { value } = part.cell;
+
+  return part.kind === "habit"
+    ? (findLetter({ language, scale, value })?.letter ?? "")
+    : sayMark({ language, scale, value });
 }
 
 /**
@@ -87,6 +94,12 @@ export function toDiaryMarks({
     ({ term }) => term.parts.length > 0 || isMarked(findScale(rules, term)),
   );
 
+  const habitGrades = new Set(
+    marked.flatMap(({ term: { gradeKey, parts } }) =>
+      parts.some(({ kind }) => kind === "habit") ? [gradeKey] : [],
+    ),
+  );
+
   const hasResult = marked.some(({ term: { value } }) => value !== null);
 
   if (comments.length === 0 && listed.length === 0 && !hasResult) {
@@ -97,13 +110,17 @@ export function toDiaryMarks({
     classSubjectId,
     columns: listed,
     comments,
+    legend: toLetterKey(
+      [...habitGrades].map((gradeKey) => findColumnScale(rules, { gradeKey }, "habit")),
+      language,
+    ),
     rows: marked.map(({ student: { enrollmentId, name, number }, term }) => ({
       cells: listed.map(({ id }) => {
         const part = term.parts.find(({ columnId }) => columnId === id);
 
-        return sayCell({
-          cell: part?.cell ?? null,
+        return sayPart({
           language,
+          part,
           scale: part ? findColumnScale(rules, term, part.kind) : null,
         });
       }),

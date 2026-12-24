@@ -4,6 +4,7 @@ import { type OneSchool, closeTerms } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { writeItems } from "../_test-utils/written-item";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { seeDiary } from "../diary/see-diary";
 import { type SchoolChanges } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
 import { readYear } from "../years/saved-year";
@@ -200,7 +201,7 @@ describe("reports by skill", () => {
           { label: second.title, values: ["Beginning", "–"] },
         ],
       },
-      { heading: "Habits of work", rows: [{ label: HABIT, values: ["Excellent", "Excellent"] }] },
+      { heading: "Habits of work", rows: [{ label: HABIT, values: ["E", "E"] }] },
     ]);
 
     // Nobody stays in a grade because of a number nobody gave.
@@ -268,7 +269,24 @@ describe("reports by skill", () => {
 
     expect(card).toMatchObject({
       rows: [{ label: "Mathematics", values: ["90", "A"] }],
-      skills: [{ heading: "Habits of work", rows: [{ label: HABIT, values: ["Satisfactory"] }] }],
+      skillKey: [
+        { code: "E", label: "Excellent" },
+        { code: "S", label: "Satisfactory" },
+        { code: "N", label: "Needs improvement" },
+      ],
+      skills: [{ heading: "Habits of work", rows: [{ label: HABIT, values: ["S"] }] }],
+    });
+
+    const diary = await ready(
+      askSchool(seeDiary, { classId: school.classId(CLASS), classSubjectId, term: fall.key }),
+    );
+
+    expect(diary?.documents[0]?.marks[0]).toMatchObject({
+      legend: [{ code: "E" }, { code: "S" }, { code: "N" }],
+      rows: [
+        { cells: ["70 C", "E"], result: "70 C" },
+        { cells: ["90 A", "S"], result: "90 A" },
+      ],
     });
   });
 

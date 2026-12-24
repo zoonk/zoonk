@@ -9,6 +9,7 @@ import { HandIcon } from "lucide-react";
 import { createContext, use, useState } from "react";
 
 type Choice = {
+  isMath: boolean;
   isOn: boolean;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
@@ -25,6 +26,7 @@ export function useSigningChoice(): Choice | null {
 
 function KnownChoice({ children, signing }: { children: React.ReactNode; signing: Signing }) {
   const saveFailed = useChangeSaveFailed();
+  const [isMath, setIsMath] = useState(signing.isMath);
   const [isOn, setIsOn] = useState(signing.isOn);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -34,21 +36,27 @@ function KnownChoice({ children, signing }: { children: React.ReactNode; signing
     setIsOpen(next);
   };
 
+  const { classSubjectId, personId } = signing;
+
   const switchTo = async (next: boolean) => {
     show(next);
 
     const { data: saved } = await safeAsync(() =>
-      changeOwnWork("switchSigning", { isOn: next, personId: signing.personId }),
+      changeOwnWork("switchSigning", { classSubjectId, isOn: next, personId }),
     );
 
-    if (saved?.status !== "ready") {
+    if (saved?.status === "ready") {
+      setIsMath(saved.data.isMath);
+    } else {
       show(!next);
       saveFailed();
     }
   };
 
   return (
-    <ChoiceContext value={{ isOn, isOpen, setIsOpen, signing, switchTo }}>{children}</ChoiceContext>
+    <ChoiceContext value={{ isMath, isOn, isOpen, setIsOpen, signing, switchTo }}>
+      {children}
+    </ChoiceContext>
   );
 }
 

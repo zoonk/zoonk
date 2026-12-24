@@ -41,6 +41,8 @@ const marksSchema = z.object({
   columns: z.array(z.object({ id: z.string(), title: z.string(), weight: z.number() })),
   /** In a grade with words and no marks. */
   comments: z.array(z.object({ enrollmentId: z.string(), name: z.string(), text: z.string() })),
+  /** What each habit's letter stands for. */
+  legend: z.array(z.object({ code: z.string(), label: z.string() })),
   rows: z.array(
     z.object({
       ...studentRow,

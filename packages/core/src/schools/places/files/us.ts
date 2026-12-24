@@ -85,13 +85,16 @@ export const UNITED_STATES: PlaceFile = {
       },
     },
   ],
-  // By the letter a report prints: unsatisfactory, needs improvement, satisfactory and excellent.
   habitLevels: {
     levels: [
-      { key: "unsatisfactory", label: { en: "U" }, value: 1 },
-      { key: "needs-improvement", label: { en: "N" }, value: 2 },
-      { key: "satisfactory", label: { en: "S" }, value: 3 },
-      { key: "excellent", label: { en: "E" }, value: 4 },
+      { key: "unsatisfactory", label: { en: "Unsatisfactory", es: "Insatisfactorio" }, value: 1 },
+      {
+        key: "needs-improvement",
+        label: { en: "Needs improvement", es: "Debe mejorar" },
+        value: 2,
+      },
+      { key: "satisfactory", label: { en: "Satisfactory", es: "Satisfactorio" }, value: 3 },
+      { key: "excellent", label: { en: "Excellent", es: "Excelente" }, value: 4 },
     ],
     source: {
       at: "Guidelines for Report Cards, Grades 1-6, Work Habits and Behavior",
