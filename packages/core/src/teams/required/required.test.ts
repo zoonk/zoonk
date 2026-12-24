@@ -29,8 +29,10 @@ import { addSignedSheet, recordTaught } from "./record-taught";
 import { saveLawPart, setUpLaws } from "./set-up-laws";
 
 const YORK = "us-harassment-new-york";
+const CALIFORNIA = "us-work-violence-california";
 const NEW_YORK = { timeZone: "America/New_York" };
 const FIRST_DAY = new Date("2026-03-02");
+const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
 
 const PART = {
   reportingChannel: "Write to people@finch.example, or use the form by the lockers.",
@@ -525,9 +527,49 @@ async function readLeft(world: TeamsWorld, trainingId: string) {
   return { file: toLeft(file.trainings[0]?.missing ?? []), page: toLeft(missing) };
 }
 
-describe("what the company hears is left", () => {
-  const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+describe("a class in a room", () => {
+  it("is recorded only where it gives something, and the page says so first", async () => {
+    await writeOurTrainings(YORK, CALIFORNIA);
+    const world = await makeTeamsWorld();
+    const { db, forklifts, people, refunds } = world;
 
+    const record = async (trainingId: string) => {
+      await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
+
+      const { takesClass } = await get(world, { capability: readRequired, sent: { trainingId } });
+
+      const answer = await ask(world, {
+        capability: recordTaught,
+        sent: { ...ROOM, personIds: [people.carla.id], trainingId },
+      });
+
+      return { answer, takesClass };
+    };
+
+    const accepted = { answer: { status: "ready" }, takesClass: true };
+    const refused = { answer: { reason: "notInRoom", status: "refused" }, takesClass: false };
+
+    const york = await setUp(world, YORK);
+
+    await expect(record(york)).resolves.toStrictEqual(refused);
+
+    // Their own copy still has every lesson on a screen.
+    await get(world, { capability: changeLawCourse, sent: { trainingId: york } });
+
+    await expect(record(york)).resolves.toStrictEqual(refused);
+    await expect(db.teamsWork.count({ where: { trainingId: york } })).resolves.toBe(0);
+
+    await expect(record(refunds.trainingId)).resolves.toMatchObject(accepted);
+    await expect(record(forklifts.trainingId)).resolves.toMatchObject(accepted);
+
+    await db.teamsCompany.updateMany({ data: { region: "CA" }, where: {} });
+
+    // Its questions are for a person to answer.
+    await expect(record(await setUp(world, CALIFORNIA))).resolves.toMatchObject(accepted);
+  });
+});
+
+describe("what the company hears is left", () => {
   it("is the signature once it’s all that is, and never how far somebody is who learns alone", async () => {
     const world = await makeTeamsWorld();
     const { people, refunds } = world;
@@ -560,10 +602,11 @@ describe("what the company hears is left", () => {
   });
 
   it("is the same for everybody taught in a room, whatever they did of a law’s lessons", async () => {
-    await writeOurTrainings(YORK);
+    await writeOurTrainings(CALIFORNIA);
     const world = await makeTeamsWorld();
+    await world.db.teamsCompany.updateMany({ data: { region: "CA" }, where: {} });
     const { carla, elena } = world.people;
-    const trainingId = await setUp(world, YORK);
+    const trainingId = await setUp(world, CALIFORNIA);
     await askToSign(world, trainingId);
     const personIds = [carla.id, elena.id];
 
@@ -571,12 +614,11 @@ describe("what the company hears is left", () => {
       get(world, { capability: recordTaught, sent: { ...ROOM, personIds, trainingId } }),
     ).resolves.toStrictEqual({
       done: 0,
-      left: personIds.toSorted().map((personId) => ({ personId, what: "onScreen" })),
+      left: personIds.toSorted().map((personId) => ({ personId, what: "lessons" })),
     });
 
     await learnAlone(world, { hasTest: false, persona: "carla", trainingId });
-
-    const left = { Carla: "onScreen", Elena: "onScreen" };
+    const left = { Carla: "lessons", Elena: "lessons" };
 
     await expect(readLeft(world, trainingId)).resolves.toStrictEqual({ file: left, page: left });
   });

@@ -4,6 +4,7 @@ import { getGroups } from "@/lib/reads";
 import { getRequirement } from "@/lib/required-reads";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { RecordTaught } from "./record-taught";
 
 export async function getTaughtTitle(): Promise<string> {
@@ -15,7 +16,7 @@ export async function getTaughtTitle(): Promise<string> {
   });
 }
 
-/** Who was in the room, for any course a company has. It goes back where it was opened from. */
+/** Who was in the room, for any training a class counts for. It goes back where it was opened from. */
 export async function TaughtPage({
   back,
   company,
@@ -30,6 +31,10 @@ export async function TaughtPage({
     getRequirement(company, trainingId),
     getGroups(company),
   ]);
+
+  if (!required.takesClass) {
+    notFound();
+  }
 
   return (
     <PlaceChildPage back={{ href: back, label: required.title }} className="gap-9" title={title}>

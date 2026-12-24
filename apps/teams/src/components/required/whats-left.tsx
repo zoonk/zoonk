@@ -19,10 +19,15 @@ export function useWhatsLeftWords(): Record<WhatsLeft, string> {
   });
 
   return {
-    onScreen: t({
+    lessons: t({
       description:
-        "Beside somebody a person taught in a room, who still has the lessons, the test or the practice to do in the app, or before the names of several.",
-      message: "Taught in person, still to finish on Zoonk",
+        "Beside somebody a person taught in a room, who still has the course's lessons to do on a screen, or before the names of several.",
+      message: "Taught in person. Lessons left",
+    }),
+    practice: t({
+      description:
+        "Beside somebody a person taught in a room, who still has to practice a conversation, or before the names of several.",
+      message: "Taught in person. Practice left",
     }),
     sheet: signature,
     signature,

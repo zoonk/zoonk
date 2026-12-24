@@ -56,7 +56,11 @@ export async function readWhatsLeft(
 
   return new Map(
     works.flatMap((open) => {
-      const left = toWhatsLeft(listWorkNeeds(open), { wasTaught: open.work.taughtOn !== null });
+      const left = toWhatsLeft(listWorkNeeds(open), {
+        isLaw: open.card !== null,
+        wasTaught: open.work.taughtOn !== null,
+      });
+
       return left ? [[open.work.id, left] as const] : [];
     }),
   );

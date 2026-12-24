@@ -111,11 +111,10 @@ function LawPart({ card, company, required }: Shown & { card: LawCard }) {
 }
 
 /** Who has it, and what whoever leads them does next. */
-function PeoplePart({ card, company, required }: Shown & { card: LawCard | null }) {
+function PeoplePart({ company, required }: Shown) {
   const { isGiven, isReady, missing, today } = required;
   // A company's own copy is as long as the company makes it.
   const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-  const hasRoom = !card || !isTaughtHere || card.asks.some(({ by }) => by === "person");
   const others = missing.filter(({ left }) => left !== "sheet");
 
   const waiting = missing.flatMap(({ id, left, name, workId }) =>
@@ -130,7 +129,7 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
           <GiveIt company={company} required={required} />
         </div>
       )}
-      {isReady && hasRoom && (
+      {required.takesClass && (
         <RecordRow
           href={getRequirementPath(company, required.id, "/taught")}
           isElsewhere={required.taught === "elsewhere"}
@@ -181,7 +180,7 @@ export function RequirementView({
 }) {
   const { askIds, cardId, dates, isReady, keepYears, part } = required;
   const card = cardId ? findLawCard(cardId) : null;
-  const people = <PeoplePart card={card} company={company} required={required} />;
+  const people = <PeoplePart company={company} required={required} />;
 
   if (!card) {
     return people;

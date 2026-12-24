@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { type WorkNeed } from "../../work/work-facts";
 import { toWhatsLeft } from "./whats-left";
 
-const ALONE = { wasTaught: false };
-const IN_A_ROOM = { wasTaught: true };
+const ALONE = { isLaw: true, wasTaught: false };
+const IN_A_ROOM = { isLaw: true, wasTaught: true };
 
 /** Every point of a course somebody may be at, but the end of what they do on a screen. */
 const HALFWAY: WorkNeed[][] = [
@@ -25,7 +25,11 @@ describe(toWhatsLeft, () => {
 
   it("says the same of everybody taught in a room, however far they are on their own", () => {
     expect(new Set(HALFWAY.map((needs) => toWhatsLeft(needs, IN_A_ROOM)))).toStrictEqual(
-      new Set(["onScreen"]),
+      new Set(["lessons"]),
+    );
+
+    expect(toWhatsLeft(["practice", "signature"], { isLaw: false, wasTaught: true })).toBe(
+      "practice",
     );
   });
 

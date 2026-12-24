@@ -9,6 +9,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { toProofFile } from "../proof/proof-files";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
+import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
@@ -125,13 +126,22 @@ export const recordTaught = defineTeamsChange({
     const [company, here, training] = await Promise.all([
       db.teamsCompany.findFirstOrThrow(),
       db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
-      db.teamsTraining.findFirst({ where: { id: trainingId, state: "ready" } }),
+      db.teamsTraining.findFirst({
+        include: { editions: { select: { id: true } } },
+        where: { id: trainingId, state: "ready" },
+      }),
     ]);
 
     const file = sheet ? toProofFile(organizationId, sheet) : null;
 
     if (!training || here < ids.length || (sheet && !file)) {
       return notThere();
+    }
+
+    const card = training.cardId ? findLawCard(training.cardId) : null;
+
+    if (!takesClass({ law: card && { card, facts: toRequirementFacts(company) }, training })) {
+      return refuse("notInRoom");
     }
 
     if (taughtOn > getCompanyDay(company, now)) {
@@ -159,7 +169,9 @@ export const recordTaught = defineTeamsChange({
       const answer = answers[index];
 
       const what =
-        answer?.status === "open" ? toWhatsLeft(answer.waitsFor, { wasTaught: true }) : null;
+        answer?.status === "open"
+          ? toWhatsLeft(answer.waitsFor, { isLaw: card !== null, wasTaught: true })
+          : null;
 
       return what ? [{ personId, what }] : [];
     });

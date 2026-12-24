@@ -20,21 +20,37 @@ type Left = z.output<typeof recordTaught.output>["left"];
 function useStillHave(): (what: WhatsLeft, count: number) => string {
   const t = useExtracted();
 
-  return (what, count) =>
-    what === "onScreen"
-      ? t({
-          description:
-            "How many people who were taught in a room still have the lessons, the test or the practice to do in the app.",
-          message:
-            "{count, plural, one {# person still has to finish on Zoonk} other {# people still have to finish on Zoonk}}",
-          values: { count },
-        })
-      : t({
-          description: "How many people who were taught in a room still have something to sign.",
-          message:
-            "{count, plural, one {# person still has to sign} other {# people still have to sign}}",
-          values: { count },
-        });
+  return (what, count) => {
+    const values = { count };
+
+    const sign = t({
+      description: "How many people who were taught in a room still have something to sign.",
+      message:
+        "{count, plural, one {# person still has to sign} other {# people still have to sign}}",
+      values,
+    });
+
+    const words: Record<WhatsLeft, string> = {
+      lessons: t({
+        description:
+          "How many people who were taught in a room still have the course's lessons to do on a screen.",
+        message:
+          "{count, plural, one {# person still has the lessons} other {# people still have the lessons}}",
+        values,
+      }),
+      practice: t({
+        description:
+          "How many people who were taught in a room still have to practice a conversation.",
+        message:
+          "{count, plural, one {# person still has to practice} other {# people still have to practice}}",
+        values,
+      }),
+      sheet: sign,
+      signature: sign,
+    };
+
+    return words[what];
+  };
 }
 
 /** A class was recorded, and what it left somebody to do, with the way to it. */

@@ -12,6 +12,7 @@ import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
+import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
@@ -85,6 +86,8 @@ export const readRequired = defineTeamsRead({
     }),
     /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
+    /** A class in a room counts for something, so who was there can be recorded. */
+    takesClass: z.boolean(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
     /** The day it is at the company. */
@@ -158,6 +161,8 @@ export const readRequired = defineTeamsRead({
         policy,
       },
       selfId: holdsNeed(actor, "runs") ? null : actor.personId,
+      takesClass:
+        training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
       taught: card ? getWayTaught(card, facts) : "here",
       title: training.title,
       today,
