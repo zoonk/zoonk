@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -351,7 +352,14 @@ describe("a family that types the phone or email their school has", { timeout: 6
     const { childId, readRecords, shared } = await shareAddress();
     const attemptId = randomUUID();
     await ask(shared, attemptId);
-    await signInToSchool(world.accounts.father);
+
+    // It may even be the address of the father's own account.
+    const father = await prisma.user.update({
+      data: { email: shared },
+      where: { id: world.accounts.father.id },
+    });
+
+    await signInToSchool(father);
     const sent = { address: shared, attemptId, code: codeAt(shared) };
 
     await expect(pass(sent)).resolves.toBe("adultSignedIn");
@@ -385,6 +393,38 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await expect(pass(sent)).resolves.toBe("ready");
     await expect(seeChildren()).resolves.toStrictEqual([childId]);
     await expect(pass(sent)).resolves.toBe("gone");
+  });
+
+  it("makes a new account the parent it's named after, not the first one at that address", async () => {
+    const { schoolId, shared } = await shareAddress();
+
+    const fatherId = await inside(schoolId, async (db) => {
+      const row = await db.guardian.findFirstOrThrow({
+        where: { childId: world.home.personId, maySee: false },
+      });
+
+      await db.guardian.update({ data: { maySee: true }, where: { id: row.id } });
+
+      await db.contact.create({
+        data: { address: shared, channel: "email", personId: row.adultId },
+      });
+
+      return row.adultId;
+    });
+
+    await prisma.schoolLogin.deleteMany({ where: { personId: fatherId ?? "" } });
+
+    const attemptId = randomUUID();
+    await ask(shared, attemptId);
+    const account = await userFixture({ name: "frank moss" });
+    await signInToSchool(account);
+    const sent = { address: shared, attemptId, code: codeAt(shared), joinsAccount: true };
+
+    await expect(pass(sent)).resolves.toBe("joined");
+
+    await expect(
+      prisma.schoolLogin.findMany({ select: { personId: true }, where: { userId: account.id } }),
+    ).resolves.toStrictEqual([{ personId: fatherId }]);
   });
 
   it("joins a teacher's account to their own record as a parent, whoever else is at that address", async () => {
