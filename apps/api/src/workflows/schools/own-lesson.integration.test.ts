@@ -5,7 +5,7 @@ import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
 import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
-import { claimOwedContent } from "@zoonk/core/schools/content/take-content-work";
+import { claimOwedContent } from "@zoonk/core/schools/content/claim-owed-content";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
 import { askOwnLessonAgain } from "@zoonk/core/schools/library/own-lessons";
 import { readTeacherFile, writeOwnLessons } from "@zoonk/core/schools/library/teacher-file";

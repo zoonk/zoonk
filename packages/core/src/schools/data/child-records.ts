@@ -160,4 +160,5 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   },
   work_answers: "work",
   works: "work",
+  writing_tasks: "nobodys",
 };

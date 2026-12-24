@@ -86,11 +86,11 @@ function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
       publisher_id = next."publisherId", code = next.code, other_codes = next."otherCodes", text = next.text,
       short_title = next."shortTitle", kind = next.kind, parent_id = next."parentId",
       position = next.position, grade_keys = next."gradeKeys", subject_keys = next."subjectKeys",
-      is_teachable = next."isTeachable", replaced_by = next."replacedBy", updated_at = now()
+      is_teachable = next."isTeachable", is_writing = next."isWriting", replaced_by = next."replacedBy", updated_at = now()
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS next(
       id uuid, "publisherId" text, code text, "otherCodes" text[], text text, "shortTitle" text, kind text,
       "parentId" uuid, position int, "gradeKeys" text[], "subjectKeys" text[],
-      "isTeachable" boolean, "replacedBy" text)
+      "isTeachable" boolean, "isWriting" boolean, "replacedBy" text)
     WHERE item.id = next.id
     RETURNING item.id`;
 }

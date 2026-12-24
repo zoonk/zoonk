@@ -8,10 +8,10 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
+import { claimOwedContent } from "./claim-owed-content";
 import { getPlanLimit, getTrialsPot } from "./content-limits";
 import { findPayment } from "./content-payment";
 import { getItemWait } from "./get-item-wait";
-import { claimOwedContent } from "./take-content-work";
 import { tellNothingLeft } from "./tell-nothing-left";
 
 vi.mock("@zoonk/utils/logger", async (original) => ({
@@ -128,6 +128,7 @@ async function askForItem(school: School) {
         age: 11,
         isAsked: true,
         isShared: true,
+        isWriting: false,
         itemId: itemIds[0] ?? "",
         language: "en",
         schoolId: school.schoolId,

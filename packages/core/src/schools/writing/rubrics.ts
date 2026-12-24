@@ -1,11 +1,9 @@
+import { type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { type ReadyPoint, type RubricsByBand, type WritingBand } from "./rubric-bands";
 import { OPINION_POINTS } from "./rubric-opinion";
 import { REPORT_POINTS } from "./rubric-report";
 import { SHARED_POINTS } from "./rubric-shared";
 import { STORY_POINTS } from "./rubric-story";
-
-export const WRITING_KINDS = ["story", "opinion", "report"] as const;
-export type WritingKind = (typeof WRITING_KINDS)[number];
 
 const OWN: Record<WritingKind, RubricsByBand> = {
   opinion: OPINION_POINTS,

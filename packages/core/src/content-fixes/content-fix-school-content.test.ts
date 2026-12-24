@@ -7,6 +7,8 @@ import { writePlan } from "../schools/_test-utils/written-item";
 import { changeSharedLibrary } from "../schools/access/shared-library";
 import { listItemLessons } from "../schools/library/item-lessons";
 import { listItemNames, listItemPlans } from "../schools/library/shared-items";
+import { listItemTasks } from "../schools/library/shared-tasks";
+import { storeWritingTask } from "../schools/library/store-writing-task";
 import {
   approve,
   proposeFix,
@@ -110,6 +112,41 @@ describe("fixing what schools get", () => {
     await undo(fixId);
 
     await expect(readGoals()).resolves.toStrictEqual([goal, "Say which is smaller.", goal]);
+  });
+
+  it("puts wrong words in something to write right, and never an author's own", async () => {
+    const { itemIds } = await makeCurriculum({ isWriting: true, items: 1 });
+    const [itemId = ""] = itemIds;
+    const said = "The crow found four pitchers.";
+    const text = { author: null, source: null, text: said, textId: null, title: "Our crow" };
+
+    await storeWritingTask({
+      itemId,
+      task: {
+        findings: [],
+        fixes: 0,
+        kind: "story",
+        language: "en",
+        models: ["test"],
+        request: "Tell it from where it stops.",
+        stage: "youngTeens",
+        status: "ready",
+        texts: [text, { ...text, author: "Aesop", textId: "fable", title: "His crow" }],
+        title: "After the pitcher",
+      },
+    });
+
+    const [task] = await listItemTasks(itemId);
+    const swap = { from: "four pitchers", to: "one pitcher" };
+
+    await applyFix([{ correct: swap, id: task?.id, model: "WritingTask" }]);
+
+    const readTexts = async () => {
+      const [newest] = await listItemTasks(itemId);
+      return newest?.content.texts.map((one) => one.text);
+    };
+
+    await expect(readTexts()).resolves.toStrictEqual(["The crow found one pitcher.", said]);
   });
 
   it("refuses words the newest class doesn't say", async () => {

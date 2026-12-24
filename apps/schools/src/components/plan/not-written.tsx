@@ -5,7 +5,10 @@ import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 
-function useWaitWords(wait: ItemWait): { more: string; title: string } {
+function useWaitWords({ isWriting, wait }: { isWriting: boolean; wait: ItemWait }): {
+  more: string;
+  title: string;
+} {
   const t = useExtracted();
   const formatDay = useFormatIsoDate();
 
@@ -34,21 +37,28 @@ function useWaitWords(wait: ItemWait): { more: string; title: string } {
         more: t("Your school has used this year’s new lesson plans. You can still plan this one."),
         title: notYet,
       };
-    case "notWritten":
+    case "notWritten": {
+      const asSoon = isWriting
+        ? t(
+            "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it.",
+          )
+        : t("We write the lesson plan, an activity and a worksheet as soon as you plan it.");
+
       return {
         more: wait.opensOn
           ? t("Plan it, and we write it from {day}.", { day: formatDay(wait.opensOn, "sentence") })
-          : t("We write the lesson plan, an activity and a worksheet as soon as you plan it."),
+          : asSoon,
         title: notYet,
       };
+    }
     default:
       return wait satisfies never;
   }
 }
 
 /** Nobody has written it yet, or somebody is. It says what happens next, once. */
-export function NotWritten({ wait }: { wait: ItemWait }) {
-  const { more, title } = useWaitWords(wait);
+export function NotWritten({ isWriting, wait }: { isWriting: boolean; wait: ItemWait }) {
+  const { more, title } = useWaitWords({ isWriting, wait });
   useLookAgain(wait.kind === "writing");
 
   return (

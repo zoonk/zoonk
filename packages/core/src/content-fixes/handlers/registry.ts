@@ -36,7 +36,12 @@ import { mindMapSet } from "./mind-map";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { pronunciationSet } from "./pronunciation";
-import { officialItemSet, officialLessonSet, teachingPlanCorrect } from "./school-content";
+import {
+  officialItemSet,
+  officialLessonSet,
+  teachingPlanCorrect,
+  writingTaskCorrect,
+} from "./school-content";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
 import {
@@ -161,6 +166,7 @@ export const FIX_HANDLERS = [
   officialItemSet,
   officialLessonSet,
   teachingPlanCorrect,
+  writingTaskCorrect,
 ] as const;
 
 type FixableModels = ReadonlyMap<

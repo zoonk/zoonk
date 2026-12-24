@@ -18,7 +18,7 @@ import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
 import { describeSetup, listClassTexts, listStudentPieces, withoutHeard } from "./class-texts";
 import { type PlanFinding, type TaughtProof } from "./school-unit-contract";
-import { type SwappedClass, swapWords } from "./swap-words";
+import { type Swapped, swapWords } from "./swap-words";
 
 type Judged = { draft: DraftedClass; input: ClassInput };
 
@@ -76,7 +76,7 @@ export function swapCheckedWords({
   draft,
   findings,
   input,
-}: Judged & { findings: readonly PlanFinding[] }): SwappedClass {
+}: Judged & { findings: readonly PlanFinding[] }): Swapped<DraftedClass, PlanFinding> {
   return swapWords({
     draft,
     findings,

@@ -13,6 +13,8 @@ import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-
 import { workInSchool } from "../access/work-in-school";
 import { sayAiChoice } from "../ai/family-no";
 import { watchWords } from "../ai/watch-words";
+import { loadReadingTexts } from "../reading/load-reading-texts";
+import { listTextsFor } from "../reading/reading-texts";
 import { seeAsks } from "../safety/see-asks";
 import { listMyWork } from "../student/list-my-work";
 import { checkWork, seeToCheck } from "../work/check-work";
@@ -89,6 +91,18 @@ async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?:
 
   const ids = (content as { rubric: { id: string }[] }).rubric.map(({ id }) => id);
   return { assignmentId, ids };
+}
+
+/** Something to write with these to read first, as a page sends it. */
+function giveWith(texts: ({ text: string; title: string } | { textId: string })[]) {
+  return world.as("mathTeacher", () =>
+    changeSchool(giveWork, {
+      classSubjectId: world.home.classSubjectId,
+      dueOn: null,
+      enrollmentIds: [world.home.enrollmentId],
+      work: { kind: "writing", prompt: "Write to the principal.", texts, title: "Recess" },
+    }),
+  );
 }
 
 const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
@@ -251,6 +265,32 @@ describe("a text a student hands in", () => {
 
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({
       earlier: [{ reply: "Tell me what the plant makes.", text: TEXT }],
+    });
+  });
+
+  it("comes with what to read first, whose author's words are ours to say and never the page's", async () => {
+    await loadReadingTexts();
+    const texts = await listTextsFor({ age: 11, languages: ["en"] });
+    const fable = texts.find(({ author }) => author === "Aesop");
+
+    const own = { text: "Two classes tried it.", title: "What they tried" };
+
+    const { assignmentId } = ready<{ assignmentId: string }>(
+      await giveWith([own, { textId: fable?.id ?? "" }]),
+    );
+
+    const seen = ready<{ texts: object[] }>(
+      await asStudent(() => askSchool(seeHandIn, { assignmentId })),
+    );
+
+    expect(seen.texts).toStrictEqual([
+      { ...own, author: null, source: null },
+      { author: "Aesop", source: fable?.source, text: fable?.text, title: fable?.title },
+    ]);
+
+    await expect(giveWith([{ textId: randomUUID() }])).resolves.toMatchObject({
+      reason: "notThere",
+      status: "refused",
     });
   });
 

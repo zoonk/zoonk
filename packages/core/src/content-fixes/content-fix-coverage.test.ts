@@ -27,7 +27,12 @@ const OFFICIAL_LIST = "A publisher's own list, loaded again when they change it.
 const SCHOOL_OWN = "A school's own records, which no fix or staff command may reach.";
 
 /** Ours in the same tables, and fixed like the rest of what we write. */
-const SCHOOL_FIXED = new Set(["CurriculumItem", "CurriculumItemLesson", "TeachingPlan"]);
+const SCHOOL_FIXED = new Set([
+  "CurriculumItem",
+  "CurriculumItemLesson",
+  "TeachingPlan",
+  "WritingTask",
+]);
 
 const SCHOOL_LIBRARY: Record<string, string> = {
   CurriculumFramework: OFFICIAL_LIST,

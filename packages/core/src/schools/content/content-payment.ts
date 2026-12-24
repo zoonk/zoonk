@@ -41,7 +41,17 @@ export async function findPayment({
     : { limits: [own], organizationId: id, payer: "contract", subscriptionId };
 }
 
-/** Lessons are for a plan that has them. Any other gets what a teacher gives without one. */
-export function listPieces({ plan }: Pick<SchoolFacts, "plan">): ItemPiece[] {
-  return hasLessons(plan) ? ["classPlan", "lessons"] : ["classPlan"];
+/**
+ * What a school gets of an item. Lessons are for a plan that has them, and something to write is for an item
+ * that's about writing, whatever the plan.
+ */
+export function listPieces(
+  { plan }: Pick<SchoolFacts, "plan">,
+  { isWriting }: { isWriting: boolean },
+): ItemPiece[] {
+  return [
+    "classPlan",
+    ...(hasLessons(plan) ? (["lessons"] as const) : []),
+    ...(isWriting ? (["writingTask"] as const) : []),
+  ];
 }

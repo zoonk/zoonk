@@ -4,6 +4,11 @@ import { z } from "zod";
 import { inSharedLibrary } from "../../schools/access/shared-library";
 import { planContentSchema } from "../../schools/library/plan-content";
 import { correctPlan, findNewestPlan, swapText } from "../../schools/library/store-unit";
+import {
+  correctTask,
+  findNewestTask,
+  swapTaskText,
+} from "../../schools/library/store-writing-task";
 import { type Resolution, changedFields, nonEmptyText, refuse } from "../_utils/resolved-change";
 import {
   defineFixHandler,
@@ -18,6 +23,7 @@ import {
 const ITEM = "CurriculumItem" as const;
 const LESSON = "CurriculumItemLesson" as const;
 const PLAN = "TeachingPlan" as const;
+const TASK = "WritingTask" as const;
 
 /**
  * Nothing to lock here: this connection can't open the library's tables, so each write takes its own lock
@@ -256,4 +262,55 @@ export const teachingPlanCorrect = defineFixHandler({
   stored: planStored,
   targets: ({ id, swap }) => [{ id, model: PLAN, part: swap.from }],
   toProposed: ({ id, swap }) => ({ correct: swap, id, model: PLAN }),
+});
+
+const taskStored = planStored.extend({ model: z.literal(TASK) });
+type TaskChange = z.infer<typeof taskStored>;
+
+async function resolveTaskCorrection(
+  db: TransactionClient,
+  { id, swap }: { id: string; swap: TaskChange["swap"] },
+): Promise<Resolution<TaskChange>> {
+  const task = await inSharedLibrary(db, (library) => findNewestTask(library, id));
+
+  if (!task) {
+    return refuse(`No ${TASK} of ours with id ${id}.`);
+  }
+
+  return swapTaskText({ content: task.content, swap })
+    ? {
+        effects: [],
+        ok: true,
+        stored: { id: task.id, itemId: task.itemId, model: TASK, op: "correct", swap },
+        unit: { id: task.itemId, kind: "officialItem" },
+      }
+    : refuse(`The newest version doesn't say "${swap.from}", word for word, in words of ours.`);
+}
+
+/** Wrong words in something to write, put right for whoever gives it next. What a class was given stays as it was. */
+export const writingTaskCorrect = defineFixHandler({
+  ...UNLOCKED,
+  apply: async (tx, { id, swap }) => {
+    const isCorrected = await inSharedLibrary(tx, (library) =>
+      correctTask({ db: library, id, swap }),
+    );
+
+    if (!isCorrected) {
+      throw new Error(`The writing task ${id} changed since this fix was approved`);
+    }
+  },
+  model: TASK,
+  op: "correct",
+  proposal: {
+    example: { from: "for the four winners", to: "for the five winners" },
+    rules:
+      "{ correct: { from, to } } swaps exact words wherever the title, the request or a text of ours to read first says them. An author's own text never changes here. Quote enough words that nothing else matches.",
+    schema: z.object({ correct: swapSchema, id: idSchema, model: z.literal(TASK) }),
+  },
+  resolve: (db, { correct, id }) => resolveTaskCorrection(db, { id, swap: correct }),
+  revert: (db, { id, swap: { from, to } }) =>
+    resolveTaskCorrection(db, { id, swap: { from: to, to: from } }),
+  stored: taskStored,
+  targets: ({ id, swap }) => [{ id, model: TASK, part: swap.from }],
+  toProposed: ({ id, swap }) => ({ correct: swap, id, model: TASK }),
 });

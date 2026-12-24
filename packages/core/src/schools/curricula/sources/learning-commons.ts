@@ -131,6 +131,25 @@ function cleanText(text: string | undefined): string | null {
   );
 }
 
+/** What a state calls its strand of writing: "Writing Standards", "Composition - Grade 7", "Strand 3: Writing". */
+const WRITING_STRAND =
+  /^\W*(?:(?:strand|standard) \d+:\W*)?(?:(?:communicating through|creative|practical|technical and workplace) )?(?:composition|writing)\b/iu;
+
+/** Letters, spelling and handwriting, wherever they sit. */
+const FOUNDATIONS = /foundation/iu;
+
+/** Whether what's under a heading asks for writing. One that says nothing about it leaves what's above it. */
+function isWritingUnder({ above, node }: { above: boolean; node: ItemNode }): boolean {
+  const { description, normalizedStatementType } = node.properties;
+  const heading = normalizedStatementType === "Standard" ? null : cleanText(description);
+
+  if (heading === null) {
+    return above;
+  }
+
+  return !FOUNDATIONS.test(heading) && (above || WRITING_STRAND.test(heading));
+}
+
 const ONE_GRADE = /^(?:Grade (?<number>\d{1,2})|Kindergarten)$/u;
 
 /**
@@ -147,6 +166,7 @@ function readHeadingGrade({ properties }: ItemNode): string | null {
 
 function toItem({
   grade,
+  isWriting,
   node,
   order,
   parent,
@@ -155,6 +175,7 @@ function toItem({
 }: {
   /** The one its heading names. */
   grade: string | null;
+  isWriting: boolean;
   node: ItemNode;
   order: number;
   parent: string | null;
@@ -172,6 +193,7 @@ function toItem({
     code: codes[0] ?? null,
     grades: grade ? [grade] : properties.gradeLevel,
     id,
+    ...(isWriting && { isWriting }),
     kind: properties.statementType ?? "Standard",
     order,
     otherCodes: codes.slice(1),
@@ -193,10 +215,12 @@ function listItems({ framework, graph }: { framework: FrameworkNode; graph: Grap
   const visit = ({
     grade: above,
     id,
+    isWriting: isUnderWriting,
     parent,
   }: {
     grade: string | null;
     id: string;
+    isWriting: boolean;
     parent: string | null;
   }) => {
     const children = (graph.children.get(id) ?? [])
@@ -207,14 +231,20 @@ function listItems({ framework, graph }: { framework: FrameworkNode; graph: Grap
     for (const node of children) {
       if (!items.has(node.identifier)) {
         const grade = readHeadingGrade(node) ?? above;
-        const item = toItem({ grade, node, order: items.size, parent, place, subject });
-        items.set(node.identifier, item);
-        visit({ grade, id: node.identifier, parent: node.identifier });
+        const isWriting = isWritingUnder({ above: isUnderWriting, node });
+        const order = items.size;
+
+        items.set(
+          node.identifier,
+          toItem({ grade, isWriting, node, order, parent, place, subject }),
+        );
+
+        visit({ grade, id: node.identifier, isWriting, parent: node.identifier });
       }
     }
   };
 
-  visit({ grade: null, id: framework.identifier, parent: null });
+  visit({ grade: null, id: framework.identifier, isWriting: false, parent: null });
   return [...items.values()];
 }
 

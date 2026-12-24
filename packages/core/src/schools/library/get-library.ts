@@ -4,7 +4,7 @@ import { z } from "zod";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { getItemWait, hasLessonsToCome } from "../content/get-item-wait";
+import { getItemWait, listPiecesToCome } from "../content/get-item-wait";
 import { listOwnLessonStates } from "../content/own-lesson-work";
 import { defineSchoolTask } from "../phone/define-school-task";
 import {
@@ -29,10 +29,12 @@ import {
   itemWaitSchema,
   libraryItemSchema,
   sharedPlanSchema,
+  sharedTaskSchema,
   writtenLessonSchema,
 } from "./library-contract";
 import { listOwnLessons } from "./own-lessons";
 import { listItemPlans, pickPlan } from "./shared-items";
+import { listItemTasks } from "./shared-tasks";
 import { listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
@@ -166,11 +168,15 @@ const libraryPageSchema = z.object({
   lessons: z.array(writtenLessonSchema),
   /** Some of its lessons aren't ready, and the ones here can be used meanwhile. */
   moreLessons: z.boolean(),
+  /** Something to write is on its way, and the rest can be used meanwhile. */
+  moreWriting: z.boolean(),
   /** Another class of theirs that follows it too. */
   others: z.array(trackSchema),
   plan: sharedPlanSchema.nullable(),
   /** The plan it already has in this class. */
   planned: plannedSchema.nullable(),
+  /** Something to give the class to write, for an item about writing. */
+  task: sharedTaskSchema.nullable(),
   /** When the class would have it. */
   time: timeSchema.nullable(),
   track: trackSchema.nullable(),
@@ -204,10 +210,11 @@ export async function getLibraryPage({
   const schoolId = asked?.schoolId ?? openedIn;
   const tracks = all.filter((track) => track.schoolId === schoolId);
 
-  const [found, plans, shared, made] = await Promise.all([
+  const [found, plans, shared, tasks, made] = await Promise.all([
     readLibraryItem({ itemId, schoolId }),
     listItemPlans(itemId),
     listItemLessons(itemId),
+    listItemTasks(itemId),
     askSchool(listOwnLessons, { schoolId }),
   ]);
 
@@ -222,6 +229,7 @@ export async function getLibraryPage({
   const language = getTeachingLanguage(school?.languages ?? [item.language]);
   const age = track?.age ?? null;
   const plan = pickPlan({ age, language, plans });
+  const task = pickPlan({ age, language, plans: tasks });
 
   const own = await listWrittenLessons(
     made.status === "ready"
@@ -235,22 +243,34 @@ export async function getLibraryPage({
 
   const wait = plan
     ? null
-    : await getItemWait({ age, isAsked, isShared: item.isShared, itemId, language, schoolId });
+    : await getItemWait({
+        age,
+        isAsked,
+        isShared: item.isShared,
+        isWriting: item.isWriting,
+        itemId,
+        language,
+        schoolId,
+      });
 
   // Somebody writing its class says the same.
-  const saysMore = shared.length > 0 && wait?.kind !== "writing";
+  const hasSome = shared.length > 0 || plan !== null || task !== null;
+  const saysMore = hasSome && wait?.kind !== "writing";
+  const toCome = saysMore ? await listPiecesToCome({ age, itemId, language }) : [];
 
   return {
     data: {
       item,
       lessons: [...own, ...shared],
-      moreLessons: saysMore && (await hasLessonsToCome({ age, itemId, language })),
+      moreLessons: shared.length > 0 && toCome.includes("lessons"),
+      moreWriting: toCome.includes("writingTask"),
       others,
       plan,
       planned:
         track?.planned.find(
           ({ itemIds, state }) => state === "planned" && itemIds.includes(itemId),
         ) ?? null,
+      task,
       time: track && findFreeTime(track),
       track,
       wait,

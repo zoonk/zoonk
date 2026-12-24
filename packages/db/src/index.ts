@@ -178,6 +178,7 @@ export type {
   UserProgress,
   Work,
   WorkAnswer,
+  WritingTask,
 } from "./generated/prisma/client";
 
 export {

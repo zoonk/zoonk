@@ -149,6 +149,7 @@ export function getGivePath({
   make,
   skillId,
   subjectId,
+  taskId,
   textId,
 }: {
   classId: string;
@@ -156,6 +157,8 @@ export function getGivePath({
   make?: "file" | "readAloud" | "writing";
   skillId?: string;
   subjectId?: string;
+  /** Something of the library's to write. */
+  taskId?: string;
   /** Something to read aloud. */
   textId?: string;
 }) {
@@ -165,6 +168,7 @@ export function getGivePath({
       make,
       skill: skillId,
       subject: subjectId,
+      task: taskId,
       text: textId,
     }).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
@@ -228,7 +232,7 @@ export function getItemPath({
   return `/library/${itemId}${toQuery({ class: subjectId })}` as const;
 }
 
-export type ItemPiece = "activity" | "check" | "sheet";
+export type ItemPiece = "activity" | "check" | "sheet" | "writing";
 
 /** One thing that's ready for an item, to look at before it's used. */
 export function getPiecePath({

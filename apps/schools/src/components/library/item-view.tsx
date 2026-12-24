@@ -56,9 +56,9 @@ function PlanAction({ page: { item, planned, track } }: { page: LibraryPage }) {
 /** One page for an official item in any country: what it asks, what's ready, and one thing to do next. */
 export function ItemView({ page, standing }: { page: LibraryPage; standing: React.ReactNode }) {
   const t = useExtracted();
-  const { item, lessons, others, plan, track, wait } = page;
+  const { item, lessons, others, plan, task, track, wait } = page;
   const classes = track ? [track, ...others] : [];
-  const hasOurs = item.isShared && (plan !== null || lessons.length > 0);
+  const hasOurs = item.isShared && (plan !== null || task !== null || lessons.length > 0);
 
   const inOrder = classes.toSorted((a, b) =>
     a.className.localeCompare(b.className, undefined, { numeric: true }),
@@ -102,9 +102,9 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
         <div className="flex min-w-0 flex-col gap-9">
           <OfficialText item={item} />
           <ReadyList {...page} />
-          {wait && <NotWritten wait={wait} />}
+          {wait && <NotWritten isWriting={item.isWriting} wait={wait} />}
           <div className="flex flex-col gap-3 empty:hidden">
-            {plan && <WrittenWith sources={plan.content.sources} />}
+            {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
             <OfficialCredit item={item} />
           </div>
         </div>

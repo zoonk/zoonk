@@ -55,6 +55,33 @@ function findFirst({
   return first && { code: first.code, subject: first.subjects.includes(subject) };
 }
 
+/** Whether each of these Brazilian codes is about writing. */
+const areWriting = (codes: string[]) =>
+  codes.map((code) => Boolean(base?.items.find((item) => item.code === code)?.isWriting));
+
+describe("which items are about writing", () => {
+  it("knows Brazil's by the practice they sit under, and high school's by name", () => {
+    // A story, an opinion, and high school's planning and writing.
+    expect(areWriting(["EF67LP30", "EF35LP15", "EM13LP15"])).toStrictEqual([true, true, true]);
+    // Punctuation, reading a story, writing in English as a second language, and geometry.
+    expect(areWriting(["EF67LP33", "EF35LP26", "EF06LI15", "EF06MA22"])).toStrictEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("knows Common Core's by their strand", () => {
+    const items = states.flatMap((state) => state.items);
+    const writing = items.filter(({ isWriting, teachable }) => isWriting && teachable);
+
+    expect(new Set(writing.map(({ code }) => code))).toStrictEqual(
+      new Set(["W.6.1", "W.6.1.a", "W.6.1.b", "W.6.2", "W.6.2.a", "W.6.3", "W.6.3.a", "W.6.4"]),
+    );
+  });
+});
+
 describe("what a teacher types finds the right item first", () => {
   it.each<Typed>([
     ["ef06ma07", "6", "math", "EF06MA07"],

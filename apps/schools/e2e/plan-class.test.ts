@@ -1,39 +1,9 @@
-import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
-import { runInCore } from "./school";
-import { signInTeacher } from "./teacher";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { signInMathTeacher } from "./teacher";
 
 const DAYS_AHEAD = 9;
-
-/** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */
-async function signInMathTeacher(input: { baseURL: string | undefined; context: BrowserContext }) {
-  const [{ classSubjectId, schoolId }, written] = await Promise.all([
-    signInTeacher(input),
-    runInCore("write-curriculum.ts", null),
-  ]);
-
-  const { curriculum, first } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
-
-  await asSchool(schoolId, (db) =>
-    db.classSubject.update({
-      data: {
-        grades: [{ curriculum, grade: "6" }],
-        meets: Array.from({ length: DAYS_PER_WEEK }, (_, day) => ({
-          day: day + 1,
-          ends: "08:20",
-          starts: "07:30",
-        })),
-      },
-      where: { id: classSubjectId },
-    }),
-  );
-
-  return { classSubjectId, itemId: first };
-}
 
 test("a class goes from what's next to paper in four taps, and is there to teach", async ({
   baseURL,
@@ -59,6 +29,9 @@ test("a class goes from what's next to paper in four taps, and is there to teach
 
   await expect(page.locator("html[data-printed]")).toBeAttached();
   await expect(page.locator("[data-slot=print-area]")).toContainText("Fold the strip.");
+  // The plan says what a pair needs, and the paper counts the class's three students.
+  await expect(page.locator("[data-slot=print-area]")).toContainText("For each pair × 1");
+  await expect(page.locator("[data-slot=print-area]")).toContainText("1 group of 3");
 
   await page.goto("/plans");
   await page.getByRole("link", { name: /Item 1/u }).click();

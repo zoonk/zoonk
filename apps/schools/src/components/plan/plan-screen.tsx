@@ -115,7 +115,7 @@ function PlanBody({
   const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
 
   if (!content) {
-    return wait && <NotWritten wait={wait} />;
+    return wait && <NotWritten isWriting={item.isWriting} wait={wait} />;
   }
 
   return (

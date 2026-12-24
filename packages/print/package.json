@@ -14,6 +14,7 @@
     "./documents/test-key": "./src/documents/test-key.tsx",
     "./documents/test-paper": "./src/documents/test-paper.tsx",
     "./documents/worksheet": "./src/documents/worksheet.tsx",
+    "./documents/writing-sheet": "./src/documents/writing-sheet.tsx",
     "./paper": "./src/paper.ts",
     "./print-area": "./src/print-area.tsx",
     "./print-cards": "./src/print-cards.tsx",

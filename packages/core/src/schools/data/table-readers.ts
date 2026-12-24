@@ -49,4 +49,5 @@ export const TABLE_READERS: Record<
   term_results: (db, page) => db.termResult.findMany(page),
   work_answers: (db, page) => db.workAnswer.findMany(page),
   works: (db, page) => db.work.findMany(page),
+  writing_tasks: (db, page) => db.writingTask.findMany(page),
 };
