@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { del } from "@vercel/blob";
+import { del, setTtl } from "@vercel/blob";
 import { type BrandSite, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
@@ -139,7 +139,20 @@ describe("a company setting up its academy", () => {
       })),
     );
 
-    // One place is left, and two files are sent for it at once.
+    // One place is left, and two files are sent for it at once: both see it free, then both are kept.
+    const bothKept = Promise.withResolvers<null>();
+    const keep = vi.mocked(setTtl);
+    const keptBefore = keep.mock.calls.length;
+
+    keep.mockImplementation(async () => {
+      if (keep.mock.calls.length === keptBefore + 2) {
+        bothKept.resolve(null);
+      }
+
+      await bothKept.promise;
+      return [];
+    });
+
     const last = await Promise.all([addFile(pathnames[1]), addFile(pathnames[2])]);
 
     expect(last.map(({ status }) => status).toSorted()).toStrictEqual(["added", "setupFull"]);
