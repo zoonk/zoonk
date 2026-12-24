@@ -203,3 +203,30 @@ struct LevelBelt: View {
     return path
   }
 }
+
+extension ProgressBelt {
+  var color: Color {
+    switch self {
+    case .white:
+      Color(.beltWhite)
+    case .yellow:
+      Color(.beltYellow)
+    case .orange:
+      Color(.beltOrange)
+    case .green:
+      Color(.beltGreen)
+    case .blue:
+      Color(.beltBlue)
+    case .purple:
+      Color(.beltPurple)
+    case .brown:
+      Color(.beltBrown)
+    case .red:
+      Color(.beltRed)
+    case .gray:
+      Color(.beltGray)
+    case .black:
+      Color(.beltBlack)
+    }
+  }
+}

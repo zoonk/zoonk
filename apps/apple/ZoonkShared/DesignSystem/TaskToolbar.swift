@@ -283,3 +283,13 @@ extension EnvironmentValues {
   /// Options drawn beside the page title when the toolbar leaves them out.
   @Entry var pageOptions: AnyView?
 }
+
+extension EnvironmentValues {
+  var isToolbarVertical: Bool {
+    if #available(iOS 27.1, *) {
+      toolbarVerticalEdge != nil
+    } else {
+      false
+    }
+  }
+}

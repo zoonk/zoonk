@@ -52,7 +52,7 @@ const WRITERS = {
       ).matchAll(/^\s*case (?<name>\w+)/gmu),
     ].map((match) => match.groups?.name ?? ""),
     ...quoted(
-      source("apps/apple/Zoonk/Testing/LayoutCapture.swift"),
+      source("apps/apple/ZoonkShared/Testing/LayoutCapture.swift"),
       /"part": (?<value>[^,\]]+)/gu,
     ),
   ],

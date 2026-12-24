@@ -90,7 +90,8 @@ test("the CLI reports warnings but fails for errors and allows the shared module
 
   try {
     mkdirSync(path.join(temporary, "scripts"));
-    mkdirSync(path.join(temporary, "Zoonk/Features/Plan"), { recursive: true });
+    mkdirSync(path.join(temporary, "Zoonk"));
+    mkdirSync(path.join(temporary, "ZoonkShared/DesignSystem"), { recursive: true });
     const checker = path.join(temporary, "scripts/check-formatting.mts");
     const rules = path.join(temporary, "scripts/formatting-rules.mts");
     const source = readFileSync(new URL("formatting-rules.mts", import.meta.url), "utf8");
@@ -112,7 +113,7 @@ test("the CLI reports warnings but fails for errors and allows the shared module
     expect(spawnSync(process.execPath, [checker]).status).toBe(1);
 
     rmSync(path.join(temporary, "Zoonk/Screen.swift"));
-    writeFileSync(path.join(temporary, "Zoonk", FORMATTING_MODULE), "DateFormatter()");
+    writeFileSync(path.join(temporary, "ZoonkShared", FORMATTING_MODULE), "DateFormatter()");
 
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
   } finally {

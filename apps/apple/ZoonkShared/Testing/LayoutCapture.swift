@@ -12,7 +12,7 @@
     /// tests, which a shared simulator would otherwise run with the probes on.
     static let isOn =
       debugLaunchValue("ZOONK_LAYOUT_CAPTURE") != nil
-      || (!UITestConfiguration.isEnabled
+      || (!isUITesting()
         && FileManager.default.fileExists(atPath: folder.appending(path: "on").path))
   }
 
