@@ -80,7 +80,13 @@ fun TalksScreen(
                     val isSeveral = talks.distinctBy { it.schoolId }.size > 1
                     ColumnList(PAGE_WIDTH) {
                         item(contentType = "title") {
-                            PageTitleRow(stringResource(R.string.school_messages), Modifier.padding(bottom = 12.dp)) { actions() }
+                            PageTitleRow(
+                                stringResource(R.string.school_messages),
+                                Modifier.padding(bottom = 12.dp),
+                                Alignment.CenterVertically,
+                            ) {
+                                actions()
+                            }
                         }
                         itemsIndexed(talks, key = { _, talk -> talk.id }, contentType = { _, _ -> "talk" }) { index, talk ->
                             Column(Modifier.bleed(16.dp)) {
@@ -93,7 +99,7 @@ fun TalksScreen(
 
                 LoadState.Empty -> {
                     Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
-                        PageTitleRow(stringResource(R.string.school_messages)) { actions() }
+                        PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
                         StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
                     }
                 }

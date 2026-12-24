@@ -185,7 +185,7 @@ private fun Seen(
     ColumnList(PAGE_WIDTH) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
-                PageTitleRow(seen.name) {
+                PageTitleRow(seen.name, verticalAlignment = Alignment.CenterVertically) {
                     if (seen.may.askRoom) {
                         OutlinedButton(onClick = { onAsk(pickedId) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) {
                             Text(stringResource(R.string.school_room_ask))
