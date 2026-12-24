@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
@@ -7,6 +8,7 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { takeMessage } from "../messages/send-messages";
 import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
+import { readInspectorFile } from "../proof/inspector";
 import { seeHome } from "../results/see-home";
 import { bringBackWhoIsDue, oweReminders, renew } from "../today/company-day";
 import { retireTraining } from "../trainings/change-training";
@@ -253,15 +255,20 @@ describe("a day in the room", () => {
   it("counts for whoever was there once their signed sheet is, given before or not", async () => {
     await expect(
       get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
-    ).resolves.toStrictEqual({ done: 0, open: 2 });
+    ).resolves.toStrictEqual({
+      done: 0,
+      left: [world.people.carla.id, world.people.elena.id]
+        .toSorted()
+        .map((personId) => ({ personId, what: "sheet" })),
+    });
 
     const waiting = await get(world, { capability: readRequired, sent: { trainingId } });
 
     expect(waiting).toMatchObject({ all: 2, done: 0 });
 
-    expect(waiting.missing.map(({ name, waitsForSheet }) => [name, waitsForSheet])).toStrictEqual([
-      ["Carla Mendes", true],
-      ["Elena Petrova", true],
+    expect(waiting.missing.map(({ left, name }) => [name, left])).toStrictEqual([
+      ["Carla Mendes", "sheet"],
+      ["Elena Petrova", "sheet"],
     ]);
 
     const workIds = waiting.missing.flatMap(({ workId }) => workId ?? []);
@@ -445,7 +452,7 @@ describe("a company's own course taught in a room", () => {
           trainingId: refunds.trainingId,
         },
       }),
-    ).resolves.toStrictEqual({ done: 2, open: 0 });
+    ).resolves.toStrictEqual({ done: 2, left: [] });
 
     const proofs = await db.teamsProof.findMany({
       where: { personId: { in: personIds }, trainingId: refunds.trainingId },
@@ -461,6 +468,152 @@ describe("a company's own course taught in a room", () => {
         title: "Refunds after 30 days",
       })),
     );
+  });
+});
+
+/** Somebody did these lessons of a course on their own screen: all of them, or all but its test. */
+async function learnAlone(
+  { db, people }: TeamsWorld,
+  { hasTest, persona, trainingId }: { hasTest: boolean; persona: Persona; trainingId: string },
+): Promise<void> {
+  const { id: personId, userId } = people[persona];
+  const where = { doneOn: null, personId, trainingId };
+  const { id: workId } = await db.teamsWork.findFirstOrThrow({ where });
+
+  await db.teamsOwnPart.createMany({
+    data: [false, true].map((isCheck, position) => ({
+      doneAt: isCheck && !hasTest ? null : FIRST_DAY,
+      isCheck,
+      language: "en",
+      lessonId: crypto.randomUUID(),
+      lessonVersion: 1,
+      position,
+      trainingId,
+      userId,
+      workId,
+    })),
+  });
+
+  await db.teamsWork.updateMany({
+    data: { startedOn: FIRST_DAY, ...(hasTest && { result: "passed" }) },
+    where: { id: workId },
+  });
+}
+
+/** Rules to sign, on top of whatever the course has. */
+async function askToSign({ db }: TeamsWorld, trainingId: string): Promise<void> {
+  const text = { hash: "rules", kind: "policy" as const, language: "en", words: "Ask first." };
+  await db.teamsText.create({ data: text });
+
+  await db.teamsTraining.updateMany({
+    data: { policyHash: text.hash, state: "ready" },
+    where: { id: trainingId },
+  });
+}
+
+function toLeft(people: readonly { left: string | null; name: string }[]) {
+  return Object.fromEntries(people.map(({ left, name }) => [name.split(" ")[0] ?? "", left]));
+}
+
+/** What the page says, and an inspector's file, by the first name of whoever is missing. */
+async function readLeft(world: TeamsWorld, trainingId: string) {
+  const [{ missing }, file] = await Promise.all([
+    get(world, { capability: readRequired, sent: { trainingId } }),
+    get(world, { capability: readInspectorFile, sent: { shown: { trainingIds: [trainingId] } } }),
+  ]);
+
+  return { file: toLeft(file.trainings[0]?.missing ?? []), page: toLeft(missing) };
+}
+
+describe("what the company hears is left", () => {
+  const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+
+  it("is the signature once it’s all that is, and never how far somebody is who learns alone", async () => {
+    const world = await makeTeamsWorld();
+    const { people, refunds } = world;
+    const { trainingId } = refunds;
+    await askToSign(world, trainingId);
+
+    await expect(
+      get(world, {
+        capability: recordTaught,
+        sent: { ...ROOM, personIds: [people.marcus.id], trainingId },
+      }),
+    ).resolves.toStrictEqual({
+      done: 0,
+      left: [{ personId: people.marcus.id, what: "signature" }],
+    });
+
+    await learnAlone(world, { hasTest: false, persona: "nina", trainingId });
+    await learnAlone(world, { hasTest: true, persona: "noah", trainingId });
+
+    const left = {
+      Aisha: null,
+      Leo: null,
+      Marcus: "signature",
+      Nina: null,
+      Noah: "signature",
+      Priya: null,
+    };
+
+    await expect(readLeft(world, trainingId)).resolves.toStrictEqual({ file: left, page: left });
+  });
+
+  it("is the same for everybody taught in a room, whatever they did of a law’s lessons", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const { carla, elena } = world.people;
+    const trainingId = await setUp(world, YORK);
+    await askToSign(world, trainingId);
+    const personIds = [carla.id, elena.id];
+
+    await expect(
+      get(world, { capability: recordTaught, sent: { ...ROOM, personIds, trainingId } }),
+    ).resolves.toStrictEqual({
+      done: 0,
+      left: personIds.toSorted().map((personId) => ({ personId, what: "onScreen" })),
+    });
+
+    await learnAlone(world, { hasTest: false, persona: "carla", trainingId });
+
+    const left = { Carla: "onScreen", Elena: "onScreen" };
+
+    await expect(readLeft(world, trainingId)).resolves.toStrictEqual({ file: left, page: left });
+  });
+
+  it("is read as many times for everybody as for one", async () => {
+    const world = await makeTeamsWorld();
+    const { people, refunds } = world;
+    const { trainingId } = refunds;
+    await askToSign(world, trainingId);
+
+    const count = async () => {
+      const reads = await Promise.all([
+        countDatabaseStatements(() =>
+          get(world, { capability: readRequired, sent: { trainingId } }),
+        ),
+        countDatabaseStatements(() =>
+          get(world, {
+            capability: readInspectorFile,
+            sent: { shown: { trainingIds: [trainingId] } },
+          }),
+        ),
+      ]);
+
+      return reads.map(({ statements }) => statements);
+    };
+
+    const teach = (personas: readonly Persona[]) =>
+      get(world, {
+        capability: recordTaught,
+        sent: { ...ROOM, personIds: personas.map((persona) => people[persona].id), trainingId },
+      });
+
+    await teach(["marcus"]);
+    const forOne = await count();
+    await teach(["carla", "elena", "leo", "nina", "noah", "priya"]);
+
+    await expect(count()).resolves.toStrictEqual(forOne);
   });
 });
 

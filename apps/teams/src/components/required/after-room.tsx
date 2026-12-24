@@ -1,0 +1,112 @@
+"use client";
+
+import { Faces } from "@/components/app/faces";
+import { type recordTaught } from "@zoonk/core/teams/required/record-taught";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
+import { CheckIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { type z } from "zod";
+import { Reminder } from "./reminder";
+import { PrintSheets, type WhatsLeft } from "./whats-left";
+import { type Person } from "./who-was-there";
+
+const FACES = 4;
+
+type Left = z.output<typeof recordTaught.output>["left"];
+
+function useStillHave(): (what: WhatsLeft, count: number) => string {
+  const t = useExtracted();
+
+  return (what, count) =>
+    what === "onScreen"
+      ? t({
+          description:
+            "How many people who were taught in a room still have the lessons, the test or the practice to do in the app.",
+          message:
+            "{count, plural, one {# person still has to finish on Zoonk} other {# people still have to finish on Zoonk}}",
+          values: { count },
+        })
+      : t({
+          description: "How many people who were taught in a room still have something to sign.",
+          message:
+            "{count, plural, one {# person still has to sign} other {# people still have to sign}}",
+          values: { count },
+        });
+}
+
+/** A class was recorded, and what it left somebody to do, with the way to it. */
+export function AfterRoom({
+  back,
+  company,
+  left,
+  people,
+  title,
+  today,
+  trainingId,
+}: {
+  back: string;
+  company: string;
+  left: Left;
+  /** Whoever was there. */
+  people: readonly Person[];
+  title: string;
+  today: Date;
+  trainingId: string;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const stillHave = useStillHave();
+
+  return (
+    <>
+      <div className="flex flex-col gap-9" role="status">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <CheckIcon aria-hidden="true" className="text-success size-4" />
+          {t({
+            description: "A training taught in a room was just recorded.",
+            message: "Recorded",
+          })}
+        </p>
+        {[...Map.groupBy(left, ({ what }) => what)].map(([what, theirs]) => {
+          const ids = new Set(theirs.map(({ personId }) => personId));
+          const still = people.filter(({ id }) => ids.has(id));
+
+          return (
+            <PageSection key={what}>
+              <PageSectionTitle className="text-lg">{stillHave(what, ids.size)}</PageSectionTitle>
+              {what === "sheet" ? (
+                <div className="flex items-center justify-between gap-4">
+                  <Faces more={still.length - FACES} people={still.slice(0, FACES)} />
+                  <PrintSheets company={company} trainingId={trainingId} />
+                </div>
+              ) : (
+                <Reminder
+                  company={company}
+                  thing={{
+                    dueOn: null,
+                    id: trainingId,
+                    kind: "training",
+                    minutes: null,
+                    people: still,
+                    title,
+                  }}
+                  today={today}
+                />
+              )}
+            </PageSection>
+          );
+        })}
+      </div>
+      <BottomBar>
+        <BottomBarActions>
+          <EnterButton onClick={() => router.push(back)} size="xl">
+            {t("Done")}
+          </EnterButton>
+        </BottomBarActions>
+      </BottomBar>
+    </>
+  );
+}

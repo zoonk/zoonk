@@ -2,7 +2,6 @@
 
 import { useChange } from "@/components/use-change";
 import { addSignedSheetAction } from "@/lib/actions/proof-actions";
-import { getCompanyPath } from "@/lib/company-paths";
 import {
   ListGroup,
   ListRow,
@@ -11,12 +10,10 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PhotoField } from "./photo-field";
+import { PrintSheets } from "./whats-left";
 
 type Waiting = { id: string; name: string; workId: string };
 
@@ -82,16 +79,7 @@ export function WaitingSheets({
             message: "Waiting for the signed sheet",
           })}
         </PageSectionTitle>
-        <LearnLink
-          className={buttonVariants({ size: "sm", variant: "outline" })}
-          href={getCompanyPath(company, `/sheets/${trainingId}`)}
-        >
-          <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[button] Opens certificates to print and sign by hand.",
-            message: "Print them",
-          })}
-        </LearnLink>
+        <PrintSheets company={company} trainingId={trainingId} />
       </PageSectionHeader>
       <ListGroup>
         {people.map((person) => (

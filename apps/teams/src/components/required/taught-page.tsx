@@ -44,6 +44,7 @@ export async function TaughtPage({
             .filter(({ excused, id }) => !excused && id !== required.selfId)
             .map(({ id, name }) => ({ id, name }))}
           selfId={required.selfId}
+          title={required.title}
           today={toIsoDay(required.today)}
           trainingId={trainingId}
         />

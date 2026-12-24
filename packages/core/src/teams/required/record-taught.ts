@@ -11,6 +11,7 @@ import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
+import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
 import { getLawDates } from "./law-dates";
 import { toRequirementFacts } from "./law-facts";
 
@@ -110,8 +111,8 @@ export const recordTaught = defineTeamsChange({
   output: z.object({
     /** Whose training is over with it. */
     done: z.int().nonnegative(),
-    /** Who still has something left, such as the lessons or the sheet. */
-    open: z.int().nonnegative(),
+    /** Who still has something, and what the company may hear of it. */
+    left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { at, by, day, personIds, sheet, trainingId }) => {
@@ -141,7 +142,7 @@ export const recordTaught = defineTeamsChange({
 
     const works = await db.teamsWork.findMany({
       orderBy: { personId: "asc" },
-      select: { id: true },
+      select: { id: true, personId: true },
       where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
     });
 
@@ -154,13 +155,20 @@ export const recordTaught = defineTeamsChange({
       workIds: works.map(({ id }) => id),
     });
 
-    const done = countDone(answers);
+    const left = works.flatMap(({ personId }, index) => {
+      const answer = answers[index];
+
+      const what =
+        answer?.status === "open" ? toWhatsLeft(answer.waitsFor, { wasTaught: true }) : null;
+
+      return what ? [{ personId, what }] : [];
+    });
 
     return {
       aboutId: trainingId,
       after: { at, by, day, hasSheet: Boolean(file), people: ids.length },
       before: null,
-      output: { done, open: answers.length - done },
+      output: { done: countDone(answers), left },
     };
   },
   tool: false,

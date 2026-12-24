@@ -5,7 +5,9 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { readCoverage } from "../../required/_utils/coverage";
+import { readWhatsLeft } from "../../required/_utils/read-whats-left";
 import { getCompanyDay, toIsoDay } from "../../required/_utils/today";
+import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
@@ -24,6 +26,8 @@ const missingSchema = z.object({
   excused: z
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
+  /** Null: all of it, or a part that's theirs to say. */
+  left: z.enum(WHATS_LEFT).nullable(),
   name: z.string(),
 });
 
@@ -64,7 +68,11 @@ function toLaw(card: LawCard | null): { name: string; url: string } | null {
 /** Everything a company can show about what its people were taught. Whose records it has is the door's to say. */
 export async function readFile(
   db: PeopleDb,
-  { now, shown: { from, to, trainingIds } }: { now: Date; shown: Shown },
+  {
+    now,
+    organizationId,
+    shown: { from, to, trainingIds },
+  }: { now: Date; organizationId: string; shown: Shown },
 ): Promise<InspectorFile> {
   const [company, { name }, trainings] = await Promise.all([
     db.teamsCompany.findFirstOrThrow(),
@@ -93,13 +101,21 @@ export async function readFile(
     }),
   ]);
 
-  const texts = await db.teamsText.findMany({
-    orderBy: [{ title: "asc" }, { hash: "asc" }],
-    where: {
-      hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
-      kind: { in: ["lesson", "policy"] },
-    },
-  });
+  const [texts, left] = await Promise.all([
+    db.teamsText.findMany({
+      orderBy: [{ title: "asc" }, { hash: "asc" }],
+      where: {
+        hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
+        kind: { in: ["lesson", "policy"] },
+      },
+    }),
+    readWhatsLeft({
+      now,
+      organizationId,
+      personIds: [...new Set(ids.flatMap((id) => coverage(id).missing.map((person) => person.id)))],
+      trainingIds: ids,
+    }),
+  ]);
 
   return {
     company: name,
@@ -110,8 +126,9 @@ export async function readFile(
       cardId,
       id,
       law: toLaw(cardId ? findLawCard(cardId) : null),
-      missing: coverage(id).missing.map(({ excused, name: missing }) => ({
+      missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+        left: (workId && left.get(workId)) || null,
         name: missing,
       })),
       records: proofs

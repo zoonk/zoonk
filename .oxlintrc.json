@@ -648,7 +648,7 @@
         "packages/core/src/teams/proposals/find-proposal.ts",
         "packages/core/src/teams/proposals/propose.ts",
         "packages/core/src/teams/proposals/ready-new-course.ts",
-        "packages/core/src/teams/required/_utils/waiting-sheets.ts",
+        "packages/core/src/teams/required/_utils/read-whats-left.ts",
         "packages/core/src/teams/company/house-words.ts",
         "packages/core/src/teams/required/change-law-course.ts",
         "packages/core/src/teams/required/finish-mine.ts",

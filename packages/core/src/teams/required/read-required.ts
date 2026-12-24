@@ -11,8 +11,9 @@ import { readCoverage } from "./_utils/coverage";
 import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
+import { readWhatsLeft } from "./_utils/read-whats-left";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
-import { listWaitingSheets } from "./_utils/waiting-sheets";
+import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
@@ -29,7 +30,7 @@ const missingSchema = namedSchema.extend({
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
   hasStarted: z.boolean(),
-  waitsForSheet: z.boolean(),
+  left: z.enum(WHATS_LEFT).nullable(),
   workId: uuidSchema().nullable(),
 });
 
@@ -123,14 +124,12 @@ export const readRequired = defineTeamsRead({
 
     const { all, done, missing } = coverage(trainingId);
 
-    const sheets = new Set(
-      await listWaitingSheets({
-        now,
-        organizationId: actor.organizationId,
-        personIds: missing.map(({ id }) => id),
-        trainingId,
-      }),
-    );
+    const left = await readWhatsLeft({
+      now,
+      organizationId: actor.organizationId,
+      personIds: missing.map(({ id }) => id),
+      trainingIds: [trainingId],
+    });
 
     const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
@@ -155,7 +154,7 @@ export const readRequired = defineTeamsRead({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-        waitsForSheet: person.workId !== null && sheets.has(person.workId),
+        left: (person.workId && left.get(person.workId)) || null,
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
       part: {

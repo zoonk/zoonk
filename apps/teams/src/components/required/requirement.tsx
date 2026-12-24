@@ -45,7 +45,7 @@ function getNextDay({ missing, today }: Requirement): Date | null {
 function PeopleCovered({ company, required }: Shown) {
   const t = useExtracted();
   const { all, done, id, missing, title, today } = required;
-  const waiting = missing.filter(({ excused, waitsForSheet }) => !excused && !waitsForSheet);
+  const waiting = missing.filter(({ excused, left }) => !excused && left !== "sheet");
 
   return (
     <div className="flex flex-col gap-4">
@@ -116,10 +116,10 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
   // A company's own copy is as long as the company makes it.
   const isTaughtHere = required.taught === "here" || required.isOwnCourse;
   const hasRoom = !card || !isTaughtHere || card.asks.some(({ by }) => by === "person");
-  const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
+  const others = missing.filter(({ left }) => left !== "sheet");
 
-  const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
-    waitsForSheet && workId ? [{ id, name, workId }] : [],
+  const waiting = missing.flatMap(({ id, left, name, workId }) =>
+    left === "sheet" && workId ? [{ id, name, workId }] : [],
   );
 
   return (

@@ -7,11 +7,14 @@ import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { leastSeconds } from "../work/_utils/list-needs";
 import { type OpenWork, findLastDay, readOpenWorks } from "../work/_utils/open-works";
+import { readWhatsLeft } from "./_utils/read-whats-left";
 import { toIsoDay } from "./_utils/today";
-import { listWaitingSheets } from "./_utils/waiting-sheets";
 import { readCompanyPart } from "./company-part";
 
 const SECONDS_PER_MINUTE = 60;
+
+/** More than this at once is a company that prints them in lots. */
+const MOST = 200;
 
 const sheetSchema = z.object({
   /** The workplace, or the company's own city for lessons taken on a screen. */
@@ -83,12 +86,16 @@ export const readSheets = defineTeamsRead({
       return notThere();
     }
 
-    const workIds = await listWaitingSheets({
+    const left = await readWhatsLeft({
       now,
       organizationId,
       personIds: people.map(({ personId }) => personId),
-      trainingId,
+      trainingIds: [trainingId],
     });
+
+    const workIds = [...left]
+      .flatMap(([workId, what]) => (what === "sheet" ? [workId] : []))
+      .slice(0, MOST);
 
     const works = await readOpenWorks(systemDb(prisma, organizationId), { now, workIds });
     const [first] = works;
