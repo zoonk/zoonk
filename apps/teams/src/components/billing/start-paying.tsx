@@ -59,7 +59,7 @@ export function OfferLines({ company, offer, people }: Paying) {
         </span>
       </div>
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">{t("The AI you use")}</h3>
+        <h3 className="text-sm font-semibold">{t("What else you pay for")}</h3>
         <ListGroup>
           <ListRow className="items-center">
             <ListRowIcon>
@@ -115,7 +115,7 @@ export function AddCardButton({
     description:
       "On the payment page, above its button. The page itself says the plan is free, so this says what's charged. {price} is for one person.",
     message:
-      "{price} for each person, each month, by the day. The AI your team uses is added at the end of the month.",
+      "{price} for each person, each month, by the day. What our AI does for your team, such as new lessons and practice, is added at the end of the month.",
     values: { price: money(offer.personCents) },
   });
 
@@ -147,7 +147,7 @@ function AskOwner({
       description:
         "A message from whoever runs training to the company's owner, already written and theirs to change. {name} is the owner. {price} is for everybody for a month.",
       message:
-        "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus the AI we use.",
+        "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus new lessons and practice.",
       values: { count: people, name: owner, price: money(people * offer.personCents) },
     }),
   );

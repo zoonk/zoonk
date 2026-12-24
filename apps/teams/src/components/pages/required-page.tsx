@@ -1,6 +1,7 @@
 import { usePlaceNames } from "@/components/laws/law-words";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
+import { TeamBox } from "@/components/team-box";
 import {
   getLawLocales,
   getLawPath,
@@ -11,7 +12,7 @@ import {
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -31,7 +32,7 @@ export async function getRequiredMetadata(): Promise<Metadata> {
     description: t({
       description: "The page that lists the laws on training at work, in search results.",
       message:
-        "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a course already written for most of them.",
+        "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a link to every law.",
     }),
     href: "/required",
     title: t({
@@ -42,11 +43,11 @@ export async function getRequiredMetadata(): Promise<Metadata> {
   });
 }
 
-function LawRow({ card, isReady }: { card: LawCard; isReady: boolean }) {
+/** `course` is ours, once every lesson of it is written in the page's language. */
+function LawRow({ card, course }: { card: LawCard; course: Requirement | null }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const name = readWords(card.name, locale);
-  const course = findLawCourse(card);
   const shown = getLawLocales(card).includes(locale) ? undefined : DEFAULT_LOCALE;
 
   return (
@@ -64,7 +65,6 @@ function LawRow({ card, isReady }: { card: LawCard; isReady: boolean }) {
         </span>
         <small>
           {course &&
-            isReady &&
             t({
               description: "Beside a course's name: how many lessons it has.",
               message: "{count, plural, one {# lesson} other {# lessons}}",
@@ -87,6 +87,14 @@ function LawsByPlace({ ready }: { ready: Ready }) {
   const locale = useAppLocale();
   const names = usePlaceNames();
 
+  const listRows = (laws: readonly LawCard[]) =>
+    laws
+      .map((card) => ({
+        card,
+        course: ready[card.id]?.includes(locale) ? findLawCourse(card) : null,
+      }))
+      .toSorted((one, other) => Number(other.course !== null) - Number(one.course !== null));
+
   return (
     <Field tone="paper">
       <div className="st-wrap st-room teams-laws">
@@ -94,12 +102,8 @@ function LawsByPlace({ ready }: { ready: Ready }) {
           <section key={place}>
             <Headline size="small">{names[place]}</Headline>
             <ul>
-              {laws.map((card) => (
-                <LawRow
-                  card={card}
-                  isReady={ready[card.id]?.includes(locale) ?? false}
-                  key={card.id}
-                />
+              {listRows(laws).map((row) => (
+                <LawRow key={row.card.id} {...row} />
               ))}
             </ul>
           </section>
@@ -109,7 +113,7 @@ function LawsByPlace({ ready }: { ready: Ready }) {
   );
 }
 
-/** A law's row counts its lessons once they're all written, in the page's language. */
+/** The laws whose course is written come first in their place. */
 async function Laws() {
   return <LawsByPlace ready={await listReadyLaws()} />;
 }
@@ -125,7 +129,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         lead={t({
           description: "Under “What the law asks, already written.”, over a list of laws.",
           message:
-            "Who takes each training, how often and what to keep. Most have a course ready to give, and every page links to the law, so you can check.",
+            "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check.",
         })}
         scene={
           <Scene height={760} phone={470}>
@@ -149,7 +153,15 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         })}
         tone="mint"
       >
-        {null}
+        <TeamBox
+          currency={currency}
+          id="need"
+          placeholder={t({
+            description:
+              "Ends the sentence “Our team needs …”, in the box and as an example to press.",
+            message: "harassment training",
+          })}
+        />
       </SplitHero>
       <Laws />
     </SitePage>

@@ -30,6 +30,26 @@
   color: #10121e;
 }
 
+/* It, with a quiet link beside it. */
+.teams-starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 36px;
+
+  & .teams-start {
+    margin-top: 0;
+  }
+}
+
+/* “your team need?” keeps to one line on a phone. */
+.st-close .st-headline:lang(en) {
+  @media (width < 64rem) {
+    --fit: 0.86;
+  }
+}
+
 .teams-price {
   align-items: flex-end;
 
@@ -71,22 +91,12 @@
 }
 
 .teams-people {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  font-size: 15px;
-  color: var(--st-muted);
-
-  & h2 {
-    font-size: 26px;
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    color: var(--st-ink);
-  }
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-ink);
 }
 
 .st-plan-lines .teams-switch {
