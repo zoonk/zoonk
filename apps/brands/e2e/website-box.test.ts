@@ -135,3 +135,45 @@ test("a picked language stays on the next page, whatever the browser speaks", as
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
+
+/** Nobody has said yes here, so only where the law asks for none is a visit counted. */
+for (const { country, isCounted } of [
+  { country: "DE", isCounted: false },
+  { country: "US", isCounted: true },
+]) {
+  test(`a visit from ${country} is ${isCounted ? "" : "not "}counted before anybody is asked`, async ({
+    baseURL,
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      extraHTTPHeaders: { "x-vercel-ip-country": country },
+    });
+
+    const page = await context.newPage();
+    const counts: string[] = [];
+
+    page.on("request", (request) =>
+      counts.push(...(/\/_vercel\/insights\//u.exec(request.url()) ?? [])),
+    );
+
+    await page.goto("/pricing");
+    const asked = page.waitForResponse("**/api/country");
+    await page.mouse.move(100, 100);
+    await asked;
+
+    if (isCounted) {
+      await expect.poll(() => counts.length).toBeGreaterThan(0);
+    } else {
+      // The script would have been asked for by the time the next page is open.
+      await page.goto("/terms");
+      await page.mouse.move(200, 200);
+
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+      expect(counts).toStrictEqual([]);
+    }
+
+    await context.close();
+  });
+}
