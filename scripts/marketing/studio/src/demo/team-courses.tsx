@@ -21,6 +21,7 @@ import { OnboardingFrame, OnboardingPage } from "@zoonk/learn/onboarding/onboard
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, TeamChildPage, TeamPage, toId } from "./team-frame";
 import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
@@ -105,38 +106,43 @@ export function GivenCourses() {
   );
 }
 
+const MATERIAL: ComponentProps<typeof GoalEntry>["material"] = {
+  asksAccount: false,
+  chips: null,
+  notices: null,
+  onDropFiles: ignore,
+  onPaste: () => false,
+  onUndo: () => false,
+  paperclip: <Paperclip canAttach full={false} onAsk={ignore} onFiles={ignore} />,
+};
+
+/** The page itself, in the frame's own room. */
+function OwnStart() {
+  return (
+    <OnboardingPage backHref="#">
+      <OnboardingFrame>
+        <GoalEntry
+          defaultGoal=""
+          error={null}
+          goal={useGoalFieldAction({ onSend: ignore })}
+          hasAccount
+          material={MATERIAL}
+          signUpHref="#"
+        />
+      </OnboardingFrame>
+    </OnboardingPage>
+  );
+}
+
 /** What somebody meets on their own Zoonk, which the company pays for and never sees. */
 export function OwnCourses() {
-  const goal = useGoalFieldAction({ onSend: ignore });
-
   return (
     <DemoLearnProvider>
       <AllowanceProvider allowance={null} coveredBy={FINCH_HOME.name} refresh={ignore}>
         <LearnShell>
           <LearnShellContent>
             <LearnShellMain>
-              <OnboardingPage backHref="#">
-                <OnboardingFrame>
-                  <GoalEntry
-                    defaultGoal=""
-                    error={null}
-                    goal={goal}
-                    hasAccount
-                    material={{
-                      asksAccount: false,
-                      chips: null,
-                      notices: null,
-                      onDropFiles: ignore,
-                      onPaste: () => false,
-                      onUndo: () => false,
-                      paperclip: (
-                        <Paperclip canAttach full={false} onAsk={ignore} onFiles={ignore} />
-                      ),
-                    }}
-                    signUpHref="#"
-                  />
-                </OnboardingFrame>
-              </OnboardingPage>
+              <OwnStart />
             </LearnShellMain>
           </LearnShellContent>
         </LearnShell>

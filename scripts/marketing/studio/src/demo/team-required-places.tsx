@@ -10,7 +10,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
-import { ADDRESS, TODAY, TeamPage, toId } from "./team-frame";
+import { ADDRESS, TODAY, TeamPage } from "./team-frame";
 import { FINCH_HOME, MAYA } from "./team-people";
 
 /** The day the next of them have it by. */
@@ -32,7 +32,6 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
   const { everyMonths, isCompanysChoice } = getLawDates(card, { place });
 
   return {
-    card,
     row: {
       all,
       cardId,
@@ -40,12 +39,13 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       done,
       // Where the law leaves it to the company, this one asks for it every year.
       everyMonths: isCompanysChoice ? YEAR : everyMonths,
-      isCompanysChoice: false,
       id: cardId,
+      isCompanysChoice: false,
       isOrdered: card.basis === "law",
       isWaiting: false,
       taught: getWayTaught(card, { place }),
     },
+    title: card.name,
   };
 }
 
@@ -67,14 +67,14 @@ function RequiredPlace({
   laws,
   person,
   place,
-  ready = [],
+  ready,
 }: {
   company: { color: string; name: string };
   laws: readonly Trained[];
   person: string;
   place: Place;
   /** Written and not on their list, by their cards. */
-  ready?: readonly string[];
+  ready: readonly string[];
 }) {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
@@ -101,8 +101,8 @@ function RequiredPlace({
         sent={0}
         today={TODAY}
         trainings={laws.map((law) => {
-          const { card, row } = toTraining(law, place);
-          return { ...row, title: readWords(card.name, locale) };
+          const { row, title } = toTraining(law, place);
+          return { ...row, title: readWords(title, locale) };
         })}
       />
     </TeamPage>
@@ -123,6 +123,7 @@ export function RequiredBrazil() {
       ]}
       person="Luiza Prado"
       place={{ country: "BR" }}
+      ready={[]}
     />
   );
 }
@@ -172,6 +173,7 @@ export function RequiredKingdom() {
       ]}
       person="Isla Brennan"
       place={{ country: "GB", region: "ENG" }}
+      ready={[]}
     />
   );
 }

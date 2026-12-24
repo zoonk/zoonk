@@ -2,10 +2,11 @@ import { type ComponentType } from "react";
 import { BillingPage } from "./team-billing";
 import { HotelCallEnd, SofaCallEnd } from "./team-call-ends";
 import { HotelCall, SofaCall } from "./team-calls";
-import { ApproveCourse, CourseDraft, CourseStart, OwnAi } from "./team-course-making";
+import { CourseDraft, CourseStart } from "./team-course-making";
 import { GivenCourses, OwnCourses, ZoonkCourses } from "./team-courses";
 import { FirstDay, NewHire } from "./team-first-month";
 import { FormulaLesson } from "./team-lesson";
+import { ApproveCourse, OwnAi } from "./team-own-ai";
 import { PersonPage } from "./team-person";
 import { RequiredCourse, RequiredLibrary } from "./team-required";
 import {

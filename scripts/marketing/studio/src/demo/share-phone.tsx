@@ -15,6 +15,7 @@ export function SharePhoneScreen({
   return (
     <iframe
       className={`${FRAME_CLASS} ${className}`}
+      sandbox="allow-same-origin"
       src={`/${locale}/demo/${screen}`}
       title={screen}
     />

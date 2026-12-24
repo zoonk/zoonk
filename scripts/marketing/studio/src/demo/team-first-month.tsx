@@ -28,7 +28,7 @@ import { Row, TeamChildPage, TeamPage } from "./team-frame";
 import { LEO, NINA, NOAH } from "./team-people";
 
 /** Monday to Friday, as `Date` counts them. */
-const WEEKDAYS = [1, 2, 3, 4, 5];
+const WEEKDAYS = Array.from({ length: 5 }, (_, index) => index + 1);
 
 function Week() {
   const locale = useAppLocale();
@@ -134,7 +134,7 @@ export function FirstDay() {
   );
 }
 
-const WEEKS = [1, 2, 3, 4];
+const WEEKS = Array.from({ length: 4 }, (_, index) => index + 1);
 const WEEK = 2;
 
 function getWeekState(week: number) {
