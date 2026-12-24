@@ -61,11 +61,15 @@ export async function handInOnPaperAction(
   return answer?.status === "ready";
 }
 
-/** They read it to their teacher, and nothing was listened to. */
+/** They read it to their teacher, and nothing was listened to. One press is one reading, however often it's sent. */
 export async function heardInPersonAction(
+  key: Unchecked<string>,
   input: Unchecked<z.input<typeof heardInPerson.input>>,
 ): Promise<boolean> {
   const sent = heardInPerson.input.safeParse(input);
-  const answer = sent.success ? await changeSchool(heardInPerson, sent.data) : null;
+
+  const answer =
+    sent.success && isUuid(key) ? await changeSchool(heardInPerson, sent.data, { key }) : null;
+
   return answer?.status === "ready";
 }

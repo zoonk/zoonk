@@ -1,7 +1,6 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
@@ -9,7 +8,7 @@ import { mayUseAi } from "../ai/may-use-ai";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
 import { isOldEnough } from "./old-enough";
-import { type GivenLessonRun, readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
+import { readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
 const STUDENT = ["student"] as const;
@@ -27,12 +26,19 @@ export const seeGivenWork = defineSchoolRead({
     courseId: uuidSchema().nullable(),
     lesson: z.object(lessonAtVersion).nullable(),
   }),
-  run: async ({ actor, db, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId, classSubjectId, lessonId, lessonVersion } =
       await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
 
     const { personId } = actor;
-    const found = await findStudentInClass({ classId: target.classId ?? classId, db, personId });
+
+    const found = await findStudentInClass({
+      classId: target.classId ?? classId,
+      db,
+      now,
+      personId,
+      school,
+    });
 
     return {
       classSubjectId,
@@ -56,9 +62,9 @@ export const seeGivenLesson = defineSchoolRead({
       .object({
         /** Whether a model may help with it now, asked again before each time it does. */
         isAiOn: z.boolean(),
-        lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
+        lesson: shaped("PlayableLesson"),
         /** Null before they start. */
-        run: shaped<GivenLessonRun>("GivenLessonRun").nullable(),
+        run: shaped("GivenLessonRun").nullable(),
       })
       .nullable(),
     learnerId: uuidSchema(),
@@ -66,7 +72,7 @@ export const seeGivenLesson = defineSchoolRead({
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { personId } = actor;
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
-    const found = await findStudentInClass({ classId: target.classId, db, personId });
+    const found = await findStudentInClass({ classId: target.classId, db, now, personId, school });
 
     if (
       !loaded ||
@@ -102,9 +108,9 @@ export const seeNextLesson = defineSchoolRead({
   load: ({ courseId }) => loadCourseLessons(courseId),
   name: "seeNextLesson",
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
-  run: async ({ actor, db, loaded, target }, { classSubjectId, courseId }) => {
+  run: async ({ actor, db, loaded, now, school, target }, { classSubjectId, courseId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
     const { gradeKey = "", id: enrollmentId = "" } = found?.student ?? {};
 
     if (!found || (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId) {

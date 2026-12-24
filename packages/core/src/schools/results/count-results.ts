@@ -1,8 +1,7 @@
 import "server-only";
 import { sql } from "@zoonk/db";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDate } from "../day/day-date";
+import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
 
 /** One class in one subject and grade: `sum` over `count` is its average. */
@@ -20,14 +19,14 @@ export type ResultRow = {
 
 type Term = YearRules["terms"][number];
 
-/** Marks once a teacher closed them, each student's as the report card says it. */
+/** Marks once a teacher closed them, each student's as the report card says it, in the grade it was earned in. */
 export function countMarks(
   db: SchoolsDb,
   { last, term, yearId }: { last?: Term; term: Term; yearId: string },
 ): Promise<ResultRow[]> {
   return db.$queryRaw<ResultRow[]>`
     SELECT result.term_key = ${term.key} AS "isNow", result.class_id AS "classId",
-      enrollment.grade_key AS "gradeKey", subject.subject_key AS "subjectKey",
+      result.calculated->>'gradeKey' AS "gradeKey", subject.subject_key AS "subjectKey",
       count(*)::int AS count, array_agg(DISTINCT enrollment.person_id::text) AS people,
       sum((result.calculated->>'value')::float) AS sum
     FROM term_results result
@@ -49,11 +48,6 @@ const askedIn = (yearId: string) => sql`(
   OFFSET 0
 ) asked`;
 
-const toSpan = (term: Term) => ({
-  after: toDate(addIsoDays({ day: term.ends, days: 1 })),
-  from: toDate(term.starts),
-});
-
 /**
  * Questions answered in a term and the one before, the first time each was asked, and how many were right. A big school has a
  * million, so each piece of work is added up where it is, and only then is its student's grade looked up. The
@@ -62,11 +56,13 @@ const toSpan = (term: Term) => ({
  */
 export function countAnswers(
   db: SchoolsDb,
-  { last, term, yearId }: { last?: Term; term: Term; yearId: string },
+  { last, term, timeZone, yearId }: { last?: Term; term: Term; timeZone: string; yearId: string },
 ): Promise<ResultRow[]> {
-  const span = toSpan(term);
+  const span = getTermSpan({ term, timeZone });
   // Without a term before there's nothing between the two, and nothing earlier is read.
-  const before = last ? toSpan(last) : { after: span.from, from: span.from };
+  const before = last
+    ? getTermSpan({ term: last, timeZone })
+    : { after: span.from, from: span.from };
 
   return db.$queryRaw<ResultRow[]>`
     SELECT own.is_now AS "isNow", asked.class_id AS "classId", placed.grade_key AS "gradeKey",
@@ -96,9 +92,9 @@ export function countAnswers(
 /** What a term can be looked at by, before anything is counted. */
 export async function hasResults(
   db: SchoolsDb,
-  { term, yearId }: { term: Term; yearId: string },
+  { term, timeZone, yearId }: { term: Term; timeZone: string; yearId: string },
 ): Promise<{ answers: boolean; marks: boolean }> {
-  const { after, from } = toSpan(term);
+  const { after, from } = getTermSpan({ term, timeZone });
 
   const [has] = await db.$queryRaw<{ answers: boolean; marks: boolean }[]>`
     SELECT
@@ -130,9 +126,12 @@ export function countSkills(
     gradeKey,
     subjectKey,
     term,
+    timeZone,
     yearId,
-  }: { gradeKey: string; subjectKey: string; term: Term; yearId: string },
+  }: { gradeKey: string; subjectKey: string; term: Term; timeZone: string; yearId: string },
 ): Promise<SkillRow[]> {
+  const { after, from } = getTermSpan({ term, timeZone });
+
   return db.$queryRaw<SkillRow[]>`
     SELECT answer.skill_id AS "skillId", count(*)::int AS count,
       count(DISTINCT answer.person_id)::int AS students,
@@ -145,7 +144,7 @@ export function countSkills(
       JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
     WHERE class.year_id = ${yearId}::uuid AND enrollment.grade_key = ${gradeKey}
       AND answer.round = 1 AND answer.verdict IN ('right', 'wrong') AND answer.skill_id IS NOT NULL
-      AND answer.answered_at >= ${toDate(term.starts)}::timestamp
-      AND answer.answered_at < ${toDate(addIsoDays({ day: term.ends, days: 1 }))}::timestamp
+      AND answer.answered_at >= ${from}::timestamp
+      AND answer.answered_at < ${after}::timestamp
     GROUP BY 1`;
 }

@@ -1,19 +1,19 @@
 import "server-only";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { toDate, toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
+import { findScale, haveOneScale } from "../marks/book-cell";
+import { closedTermSchema } from "../marks/closed-term";
 import {
   type AttendanceCount,
   findAttendanceMinimum,
   getAttendanceStanding,
 } from "../places/attendance";
 import { hasClasses } from "../places/cycle";
-import { ruleFor } from "../places/rule-for";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import {
   type Rule,
@@ -29,8 +29,6 @@ import {
 const DAYS_BACK = 90;
 /** Work older than this isn't coming, and a teacher settled it another way. */
 const WORK_DAYS_BACK = 42;
-
-const calculatedSchema = z.object({ value: z.number().nullable() });
 
 /** When the team last ended a talk about each thing, so only what came after counts again. */
 export type TalkedAbout = ReadonlyMap<string, Partial<Record<Rule, { at: Date; seen: Seen[] }>>>;
@@ -89,10 +87,11 @@ async function readLateWork(
       LEFT JOIN LATERAL (
         SELECT work.state, work.decision FROM works work
         WHERE work.assignment_id = asked.id AND work.enrollment_id = enrollment.id
+          AND work.state <> 'started'
         ORDER BY work.try DESC LIMIT 1
       ) latest ON true
     WHERE enrollment.id = ANY(${ids}::uuid[])
-      AND (latest.state IS NULL OR latest.state = 'started' OR latest.decision->>'again' = 'true')
+      AND (latest.state IS NULL OR latest.decision->>'again' = 'true')
     GROUP BY enrollment.person_id`;
 
   return new Map(rows.map(({ due, personId }) => [personId, due]));
@@ -124,13 +123,23 @@ async function readClosedMarks(
 type Closed =
   Awaited<ReturnType<typeof readClosedMarks>> extends Map<string, infer Rows> ? Rows : never;
 
-function toSubjects(rows: Closed, rules: YearRules) {
+/** Each subject's terms. One they earned in a grade with another scale can't be compared, so it isn't there. */
+function toSubjects({
+  gradeKey,
+  rows,
+  rules,
+}: {
+  gradeKey: string;
+  rows: Closed;
+  rules: YearRules;
+}) {
   return [...Map.groupBy(rows, ({ classSubject }) => classSubject?.subjectKey ?? "")].map(
     ([key, own]) => ({
       key,
       values: rules.terms.map((term) => {
         const row = own.find(({ termKey }) => termKey === term.key);
-        return calculatedSchema.safeParse(row?.calculated).data?.value ?? null;
+        const closed = closedTermSchema.nullable().parse(row?.calculated ?? null);
+        return closed && haveOneScale(rules, [closed, { gradeKey }]) ? closed.value : null;
       }),
     }),
   );
@@ -323,8 +332,8 @@ export async function readNoticed({
       const fall =
         hasNews &&
         noticeFalls({
-          scale: ruleFor({ grade: gradeKey, rules: rules.scales, stages: rules.stages }),
-          subjects: toSubjects(marks, rules),
+          scale: findScale(rules, { gradeKey }),
+          subjects: toSubjects({ gradeKey, rows: marks, rules }),
           termsInYear: rules.terms.length,
         });
 

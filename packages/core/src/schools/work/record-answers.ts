@@ -183,12 +183,12 @@ export async function decideAnswer({
     where: { verdict: "waiting", workId: answer.workId },
   });
 
-  // Nothing is left for the teacher in work that has no mark or words of its own to wait for.
+  // Nothing is left for the teacher in work they don't read whole.
   if (waiting === 0) {
     await db.work.updateMany({
       data: { state: "finished" },
       where: {
-        assignment: { kind: { in: ["lesson", "practice", "quickCheck"] } },
+        assignment: { kind: { in: ["lesson", "practice", "quickCheck", "test"] } },
         id: answer.workId,
         state: "handedIn",
       },

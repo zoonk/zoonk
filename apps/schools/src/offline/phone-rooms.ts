@@ -12,8 +12,8 @@ export type PhoneRoom = { room: RoomToAsk; run: RoomRun };
 const PREFIX = "room:";
 const READY_PREFIX = "ready-room:";
 const LOCK = "zoonk-schools-waiting-rooms";
-/** After a call or a locked screen it goes on where it was. The next day it doesn't. */
-const GOES_ON_MS = 7_200_000;
+/** After a call or a locked screen it goes on where it was. The class's next hour starts anew. */
+const GOES_ON_MS = 3_600_000;
 
 let rooms: readonly PhoneRoom[] = [];
 const listeners = new Set<() => void>();
@@ -36,7 +36,9 @@ function show(next: readonly PhoneRoom[]) {
 export function putRoom(phone: PhoneRoom): void {
   show([...rooms.filter(({ run }) => run.id !== phone.run.id), phone]);
 
-  void safeAsync(() => keep(`${PREFIX}${phone.run.id}`, phone)).then(({ error }) => {
+  const kept = { room: toKept(phone.room), run: phone.run } satisfies PhoneRoom;
+
+  void safeAsync(() => keep(`${PREFIX}${phone.run.id}`, kept)).then(({ error }) => {
     if (error) {
       logWarning("What the class answered is only in this page's memory:", error);
     }
@@ -80,11 +82,30 @@ export async function loadPhoneRooms(personIds: readonly string[]): Promise<void
   show([...own.filter(({ run }) => !rooms.some((one) => one.run.id === run.id)), ...rooms]);
 }
 
-/** The class a teacher was in the middle of asking. */
-export function findOpenRoom({ classId, now }: { classId: string; now: number }): PhoneRoom | null {
+/**
+ * Whether what a teacher opens is what a run was asking: the same test, the same planned class's check, or else the
+ * same class and subject that day.
+ */
+function isOfRoom(run: RoomToAsk, opened: RoomToAsk): boolean {
+  const { classSubjectId, day, set, skills } = opened;
+  const isPlanned = set !== null && !skills.some(({ id }) => id === set.skillId);
+
+  return isPlanned
+    ? run.set?.skillId === set.skillId
+    : !run.set?.testId && run.classSubjectId === classSubjectId && run.day === day;
+}
+
+/** What a teacher was in the middle of asking, when they open the same again. */
+export function findOpenRoom({
+  now,
+  opened,
+}: {
+  now: number;
+  opened: RoomToAsk;
+}): PhoneRoom | null {
   return (
     rooms.findLast(
-      ({ room, run }) => room.classId === classId && !run.isOver && now - run.movedAt < GOES_ON_MS,
+      ({ room, run }) => isOfRoom(room, opened) && !run.isOver && now - run.movedAt < GOES_ON_MS,
     ) ?? null
   );
 }

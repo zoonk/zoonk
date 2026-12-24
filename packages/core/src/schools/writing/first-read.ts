@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createWritingQuoteLookup } from "../../exams/essays/_utils/writing-quotes";
 import { seal, unseal } from "../access/seal";
 import { type RubricRow } from "../work/assignment-content";
-import { type Span, levelSchema, spanSchema } from "./writing-points";
+import { type Span, spanSchema } from "./writing-points";
 
 /** Less than this says too little for anyone to stand behind a reading of it. */
 const FEWEST_WORDS = 20;
@@ -22,7 +22,7 @@ const storedSchema = z.object({
   isSure: z.boolean(),
   kind: z.literal("writing"),
   model: z.string().nullable(),
-  points: z.array(z.object({ id: uuidSchema(), level: levelSchema, span: spanSchema.nullable() })),
+  points: z.array(z.object({ id: uuidSchema(), span: spanSchema.nullable() })),
   /** Sealed: its words are about the student's. */
   said: z.string(),
 });
@@ -32,7 +32,7 @@ type StoredRead = z.infer<typeof storedSchema>;
 export type FirstRead = {
   isSure: boolean;
   note: string;
-  points: { id: string; level: number; reason: string; span: Span | null }[];
+  points: { id: string; reason: string; span: Span | null }[];
 };
 
 /** Whether a text can be asked about at all, before anything is spent on it. */
@@ -49,7 +49,7 @@ function toStored({ isSure, model, note, points }: FirstRead & { model: string |
     isSure,
     kind: "writing",
     model,
-    points: points.map(({ id, level, span }) => ({ id, level, span })),
+    points: points.map(({ id, span }) => ({ id, span })),
     said: seal(JSON.stringify({ note, reasons })),
   } satisfies StoredRead;
 }
@@ -83,7 +83,7 @@ export function toStoredRead({
     const reason = point?.reason.trim();
     const span = point ? locate(point.quote) : null;
     const isMadeUp = Boolean(point?.quote) && span === null;
-    return point && !again && reason && !isMadeUp ? [{ id, level: point.level, reason, span }] : [];
+    return point && !again && reason && !isMadeUp ? [{ id, reason, span }] : [];
   });
 
   const shown = points.filter(({ span }) => span !== null);

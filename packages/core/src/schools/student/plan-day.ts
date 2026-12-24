@@ -4,7 +4,6 @@ import { type CourseUnit } from "../../library/courses/load-course-lessons";
 import { isOldEnough } from "../work/old-enough";
 import { findOpenLessons } from "../work/open-lessons";
 import { type DayItem, type StudentDay } from "./day-contract";
-import { isOngoing } from "./is-ongoing";
 import { type MyWork } from "./list-my-work";
 
 type Subject = MyWork["subjects"][number];
@@ -21,7 +20,7 @@ export type Library = {
 };
 
 const REPLY_DAYS = 7;
-/** What a student does by themselves from Today. */
+/** What a student does by themselves from Today. A test, only while it's open on their screen. */
 const DONE_HERE = new Set<AssignmentKind>([
   "file",
   "lesson",
@@ -49,7 +48,9 @@ export function toItem({
   return {
     dueOn: given.dueOn,
     hasWords: given.repliedAt !== null,
-    isOpen: true,
+    isAgain: given.kind === "test" && given.isDone && given.isOpen,
+    isMissed: false,
+    isOpen: given.isOpen,
     isStarted: given.isStarted,
     key: given.id,
     kind: given.kind,
@@ -154,6 +155,8 @@ export function toLessonItem({
     : {
         dueOn: null,
         hasWords: false,
+        isAgain: false,
+        isMissed: false,
         isOpen: true,
         isStarted: false,
         key: `${subject.id}:${lesson.id}`,
@@ -177,6 +180,7 @@ function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
             one.classSubjectId === subject.id &&
             one.isGiven &&
             one.givenOn === day &&
+            one.isOpen &&
             DONE_HERE.has(one.kind),
         );
 
@@ -237,6 +241,34 @@ function findTop({ mine, open }: { mine: MyWork; open: readonly Given[] }): Give
   );
 }
 
+/**
+ * Tests that aren't the thing to do now: one that's coming, one they may take again, and one they weren't here for
+ * that only their teacher can give them.
+ */
+function listTests({
+  mine,
+  show,
+}: {
+  mine: MyWork;
+  show: (given: readonly Given[]) => DayItem[];
+}): DayItem[] {
+  const isAway = new Set(mine.awayOn.filter((day) => day < mine.today));
+  const isMissed = ({ givenOn, isOpen }: Given) => !isOpen && isAway.has(givenOn);
+
+  const all = mine.work.filter(({ kind }) => kind === "test");
+  const tests = all.filter(({ isDone }) => !isDone);
+
+  const coming = tests.filter(
+    (test) => !test.isOpen && !isMissed(test) && (test.dueAt ?? "") > mine.now,
+  );
+
+  return [
+    ...show(all.filter(({ isDone, isOpen }) => isDone && isOpen)),
+    ...show(tests.filter((test) => isMissed(test))).map((test) => ({ ...test, isMissed: true })),
+    ...show(coming.toSorted(byDue)),
+  ];
+}
+
 const NOTHING: StudentDay = {
   catchUp: null,
   due: [],
@@ -264,11 +296,9 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   const missed = listMissed({ library, mine });
   const isMissed = new Set(missed.flatMap(({ items }) => items.map(({ key }) => key)));
 
-  const ongoing = mine.work.filter((given) => isOngoing({ given, now: mine.now }));
-
-  const open = ongoing.filter(
-    ({ id, isGiven, isStarted, kind }) =>
-      DONE_HERE.has(kind) && (isGiven || isStarted) && !isMissed.has(id),
+  const open = mine.work.filter(
+    ({ id, isDone, isGiven, isOpen, isStarted, kind }) =>
+      isOpen && !isDone && DONE_HERE.has(kind) && (isGiven || isStarted) && !isMissed.has(id),
   );
 
   const top = findTop({ mine, open });
@@ -304,18 +334,12 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
       mine.work.filter(
         ({ isDone, repliedAt }) => isDone && repliedAt !== null && repliedAt > lately,
       ),
+    ).map((item) =>
+      item.kind === "test"
+        ? { ...item, isAgain: false, isOpen: true, opens: { resultsOf: item.key } }
+        : item,
     ),
-    tests: show(
-      mine.work
-        .filter(
-          ({ dueAt, id, isDone, kind }) =>
-            kind === "test" &&
-            !isDone &&
-            (dueAt ?? "") > mine.now &&
-            !open.some((one) => one.id === id),
-        )
-        .toSorted(byDue),
-    ).map((test) => ({ ...test, isOpen: false })),
+    tests: listTests({ mine, show }),
     top: show(top ? [top] : [])[0] ?? null,
   };
 }

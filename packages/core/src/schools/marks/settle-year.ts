@@ -4,7 +4,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweYearWords } from "../families/tell-year";
 import { toJson } from "../work/to-json";
-import { judgeYear, readYearAttendance, toClosedYear } from "./judge-year";
+import { judgeYear, readClosedYears, readYearAttendance, toClosedYear } from "./judge-year";
 import { planSharing } from "./plan-sharing";
 import { readMarkBook } from "./read-mark-book";
 
@@ -51,44 +51,26 @@ export async function shareYearAgain({
   });
 }
 
-/**
- * After a mark moved in a closed term: whoever's year was closed already has it worked out again. A year
- * that comes out the same is left alone.
- */
-export async function settleYear({
+type ClosedYear = Awaited<ReturnType<typeof readClosedYears>>[number];
+
+/** Works out the closed years of one class again, and saves the ones that come out another way. */
+async function settleClass({
   classId,
-  db,
-  now,
-  personIds,
-  school,
+  closed,
+  ...asked
 }: {
   classId: string;
+  closed: readonly ClosedYear[];
   db: SchoolsDb;
   now: Date;
-  personIds: readonly string[];
   school: SchoolFacts;
-}): Promise<void> {
-  await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
-
-  const closed = await db.termResult.findMany({
-    where: {
-      classId,
-      classSubjectId: null,
-      closedAt: { not: null },
-      enrollment: { personId: { in: [...personIds] } },
-      termKey: null,
-    },
-  });
-
-  if (closed.length === 0) {
-    return;
-  }
-
-  const book = await readMarkBook({ classId, db, now, school });
+}): Promise<string[]> {
+  const { db } = asked;
+  const book = await readMarkBook({ ...asked, classId });
   const attendance = await readYearAttendance({ book, db });
 
-  const changed = closed.flatMap(({ calculated, enrollmentId, id }) => {
-    const student = book.students.find((one) => one.enrollmentId === enrollmentId);
+  const changed = closed.flatMap(({ calculated, enrollment, enrollmentId, id }) => {
+    const student = book.students.find(({ personId }) => personId === enrollment.personId);
     const next = student && toJson(toClosedYear(judgeYear({ attendance, book, student })));
 
     return next && !isDeepStrictEqual(next, calculated)
@@ -101,10 +83,39 @@ export async function settleYear({
     await db.termResult.update({ data: { calculated }, where: { id } });
   }
 
-  await shareYearAgain({
-    db,
-    enrollmentIds: changed.map(({ enrollmentId }) => enrollmentId),
-    now,
-    school,
-  });
+  return changed.map(({ enrollmentId }) => enrollmentId);
+}
+
+/**
+ * After a mark moved in a closed term: whoever's year was closed already has it worked out again, in
+ * whichever class closed it. A year that comes out the same is left alone, and what people decided stays.
+ */
+export async function settleYear({
+  personIds,
+  yearId,
+  ...asked
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personIds: readonly string[];
+  school: SchoolFacts;
+  yearId: string;
+}): Promise<void> {
+  const { db, now, school } = asked;
+  const ids = [...personIds];
+
+  await db.$queryRaw`
+    SELECT id FROM school_classes WHERE year_id = ${yearId}::uuid AND id IN (
+      SELECT class_id FROM enrollments WHERE person_id = ANY (${ids}::uuid[])
+    ) ORDER BY id FOR UPDATE`;
+
+  const closed = await readClosedYears(db, { personIds, yearId });
+  const enrollmentIds: string[] = [];
+
+  for (const [classId, own] of Map.groupBy(closed, (one) => one.classId)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    enrollmentIds.push(...(await settleClass({ ...asked, classId, closed: own })));
+  }
+
+  await shareYearAgain({ db, enrollmentIds, now, school });
 }

@@ -54,6 +54,22 @@ export function StudentDay({
   const dueDay = ({ dueOn }: DayItem) =>
     dueOn && dueOn >= today ? showComingDay({ day: dueOn, locale, today }) : null;
 
+  const testEnd = (item: DayItem) => {
+    if (item.isAgain) {
+      return t({
+        description: "Takes a test they already handed in once more.",
+        message: "Try again",
+      });
+    }
+
+    return item.isMissed
+      ? t({
+          description: "A test a student missed, which only their teacher can give them.",
+          message: "With your teacher",
+        })
+      : dueDay(item);
+  };
+
   // The teacher wrote about it and would like another try.
   const dueEnd = (item: DayItem) => (
     <>
@@ -104,7 +120,7 @@ export function StudentDay({
         lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}
         title={t("From your teacher")}
       />
-      <Items endOf={dueDay} items={tests} title={t("Tests")} />
+      <Items endOf={testEnd} items={tests} title={t("Tests")} />
       <Items items={others} title={t("Next lessons")} />
     </div>
   );

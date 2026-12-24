@@ -237,7 +237,7 @@ async function openWorks({
  * showed no card has no answer, which is never a wrong one.
  */
 export const saveRoom = defineSchoolChange({
-  alsoChanges: ["learning", "work"],
+  alsoChanges: ["learning", "marks", "results", "work"],
   area: "teaching",
   fromQueue: true,
   input: saveRoomInput,

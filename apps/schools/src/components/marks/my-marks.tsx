@@ -3,6 +3,7 @@
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
+import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
@@ -75,7 +76,7 @@ function SubjectSheet({
 }: {
   name: string;
   onClose: () => void;
-  scale: SharedMarks["scale"];
+  scale: Scale | null;
   subject: Subject;
   termName: string;
 }) {
@@ -94,7 +95,7 @@ function SubjectSheet({
           )}
           {isMarked(scale) && (
             <HowMade
-              parts={subject.parts.map((part, index) => ({ ...part, key: String(index) }))}
+              parts={subject.parts.map((part) => ({ ...part, key: part.id }))}
               scale={scale}
               value={subject.value}
             />
@@ -138,6 +139,8 @@ export function MyMarks({
     tests: [newest, ...tests],
   } = marks;
 
+  /** The grade a term was earned in says what its marks are out of, whatever grade they're in now. */
+  const scaleOf = ({ gradeKey }: Subject) => paper.scales[gradeKey] ?? null;
   const say = (name: Subject["name"]) => readName({ language: locale, languages, name });
 
   return (
@@ -170,9 +173,9 @@ export function MyMarks({
                 <ListRowContent>
                   <ListRowTitle>{say(subject.name)}</ListRowTitle>
                 </ListRowContent>
-                {isMarked(scale) && (
+                {isMarked(scaleOf(subject)) && (
                   <ListRowTrailing className="text-foreground text-base">
-                    <ResultText scale={scale} value={subject.value} />
+                    <ResultText scale={scaleOf(subject)} value={subject.value} />
                   </ListRowTrailing>
                 )}
               </ListRowButton>
@@ -204,7 +207,7 @@ export function MyMarks({
         <SubjectSheet
           name={say(opened.subject.name)}
           onClose={() => setOpened(null)}
-          scale={scale}
+          scale={scaleOf(opened.subject)}
           subject={opened.subject}
           termName={say(opened.term.name)}
         />
