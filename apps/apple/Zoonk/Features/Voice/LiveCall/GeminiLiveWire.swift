@@ -51,7 +51,8 @@ struct GeminiLiveWire: LiveCallWire {
     switch event.string("event_type") {
     case "output.transcript.start":
       isLearnerSpeaking = event.string("source") == "user"
-    case "interaction.status_update" where event.string("status") == "idle":
+    case "output.transcript.stop":
+      // Their words are in, so the character is answering them.
       isLearnerSpeaking = false
     default:
       break

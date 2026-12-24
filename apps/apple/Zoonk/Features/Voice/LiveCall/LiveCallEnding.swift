@@ -132,7 +132,7 @@ struct LiveCallEnding {
       return [.hangUp(nil)]
     }
 
-    if now >= wrapUpAt {
+    if now >= wrapUpAt(now) {
       arm(.time, at: now)
     }
 
@@ -154,7 +154,7 @@ struct LiveCallEnding {
       commands.append(.send(.goodbye))
     }
 
-    if now >= hardStopAt - 2 * wrapUp.goodbyeMs, isListening, isLearnerSpeaking, !isGoodbyeSaid {
+    if isLastCall(at: now), isListening, isLearnerSpeaking, !isGoodbyeSaid {
       isListening = false
       commands.append(.stopListening)
     }
@@ -179,6 +179,8 @@ struct LiveCallEnding {
       wordsAt = now
     case .lastReplyNext:
       isGoodbyeNext = true
+      // What it was saying before it knew isn't the goodbye.
+      isCharacterSpeaking = false
     case .turnEnded:
       endTurn(at: now)
     case .speech(let speaking):
@@ -281,18 +283,27 @@ struct LiveCallEnding {
   }
 
   /// Past this, one more question would leave no time for its answer and the goodbye.
-  private var wrapUpAt: Int {
-    guard let expected = wrapUp.roundMs else {
+  private func wrapUpAt(_ now: Int) -> Int {
+    guard let least = wrapUp.roundMs else {
       return talkEndsAt
     }
 
-    let roundMs = rounds.count > 0 ? rounds.totalMs / rounds.count : expected
-    return talkEndsAt - roundMs - wrapUp.goodbyeMs
+    let measuredMs = rounds.count > 0 ? rounds.totalMs / rounds.count : now - turnEndedAt
+    return talkEndsAt - max(least, measuredMs) - wrapUp.goodbyeMs
+  }
+
+  /// The goodbye still fits before the hard stop, and nothing the learner does holds it anymore.
+  private func isLastCall(at now: Int) -> Bool {
+    now >= hardStopAt - 2 * wrapUp.goodbyeMs
   }
 
   /// The learner's next words get the goodbye as their answer; this is for a learner who stays
   /// quiet.
   private func isGoodbyeDue(at now: Int) -> Bool {
+    if goodbye == nil, !isInTurn, isLastCall(at: now) {
+      return true
+    }
+
     guard canSendCue(at: now) else {
       return false
     }

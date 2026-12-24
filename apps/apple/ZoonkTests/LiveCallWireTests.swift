@@ -72,6 +72,11 @@ struct LiveCallWireTests {
     var answering = try wire(.geminiLive)
     _ = answering.read(speaks("user"), at: 0)
     #expect(answering.lastReply(note).replies.map(texts) == [[note]])
+
+    var answered = try wire(.geminiLive)
+    _ = answered.read(speaks("user"), at: 0)
+    _ = answered.read(Data(#"{"event_type":"output.transcript.stop"}"#.utf8), at: 0)
+    #expect(answered.lastReply(note) == .init())
   }
 
   @Test func gptLiveGetsTheLastReplyNoteOnceTheCharacterStoppedOrWithATypedReply() throws {

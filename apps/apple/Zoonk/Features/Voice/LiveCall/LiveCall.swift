@@ -365,8 +365,9 @@ final class LiveCall {
       return
     }
 
-    transport?.reply(script.typedReplyCue(trimmed))
+    // First, so a reply too late for another question goes with the note that says so.
     advance(.sent)
+    transport?.reply(script.typedReplyCue(trimmed))
   }
 
   /// A key typed in the reply field: the learner is answering.
@@ -508,6 +509,7 @@ final class LiveCall {
       talkEndsAt: talkEndsAt.milliseconds,
       hardStopAt: hardStopAt.milliseconds)
     sendCue(script.cues.opening)
+    advance(.tick)
 
     for reply in waitingReplies {
       transport?.reply(script.typedReplyCue(reply))
