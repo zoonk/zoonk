@@ -7877,7 +7877,7 @@ msgstr "Prendre la version corrigée"
 #: src/components/plan/newer-notice.tsx
 msgctxt "VfVs32"
 msgid "Use it"
-msgstr "L’utiliser"
+msgstr "Utiliser"
 
 #: src/components/plan/newer-notice.tsx
 msgctxt "BxNBZP"
@@ -8119,7 +8119,7 @@ msgstr "Retirée"
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "jusqu’à {time}"
+msgstr "fin : {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -9650,7 +9650,7 @@ msgstr "Carte et factures"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Envoyées à {email}"
+msgstr "Envoyé à {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9738,7 +9738,7 @@ msgstr "par an, jusqu’au {day}"
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "jusqu’au {day}"
+msgstr "fin : {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"

@@ -6934,7 +6934,7 @@ msgstr "Yaz"
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
 msgid "Answer {number, number}"
-msgstr "{number, number}. cevap"
+msgstr "Cevap {number, number}"
 
 #: src/components/messages/new-message.tsx
 #: src/components/tests/own-question-form.tsx
@@ -8119,7 +8119,7 @@ msgstr "Çıkarıldı"
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "bitiş {time}"
+msgstr "bitiş: {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -9650,7 +9650,7 @@ msgstr "Kart ve faturalar"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Gönderildiği adres: {email}"
+msgstr "Gönderildi: {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9738,7 +9738,7 @@ msgstr "yıllık, son gün {day}"
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "son gün {day}"
+msgstr "bitiş: {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -11397,7 +11397,7 @@ msgstr "Doğru cevap {letter}"
 #: src/components/tests/own-question-form.tsx
 msgctxt "xr2njY"
 msgid "Answer {letter}"
-msgstr "{letter} seçeneği"
+msgstr "Cevap {letter}"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "THU6Cp"
@@ -11424,7 +11424,7 @@ msgstr "Değerlendirirken bakacağınız iyi bir cevap"
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
-msgstr "{letter} kitapçığı"
+msgstr "Sürüm {letter}"
 
 #: src/components/tests/print-test.tsx
 msgctxt "EQQXlX"
@@ -12571,7 +12571,7 @@ msgstr "Bunu kendiniz okuyun"
 #: src/components/writing/writing-to-read.tsx
 msgctxt "AzAqMl"
 msgid "Version {number, number}"
-msgstr "{number, number}. sürüm"
+msgstr "Sürüm {number, number}"
 
 #: src/components/writing/writing-to-read.tsx
 msgctxt "IN7uXd"
