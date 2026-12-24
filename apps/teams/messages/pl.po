@@ -1957,67 +1957,67 @@ msgid "We don’t have one"
 msgstr "Nie mamy"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.N1DIcS"
+msgctxt "N1DIcS"
 msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {call center} other {Call center}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.QpSKVI"
+msgctxt "QpSKVI"
 msgid "{place, select, inside {construction} other {Construction}}"
 msgstr "{place, select, inside {budownictwo} other {Budownictwo}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.TshQz_"
+msgctxt "TshQz_"
 msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
 msgstr "{place, select, inside {pożyczki, podatki lub inne finanse osobiste} other {Pożyczki, podatki lub inne finanse osobiste}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.NmTonN"
+msgctxt "NmTonN"
 msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
 msgstr "{place, select, inside {przygotowywanie lub podawanie jedzenia} other {Przygotowywanie lub podawanie jedzenia}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.O1EHuH"
+msgctxt "O1EHuH"
 msgid "{place, select, inside {forklifts} other {Forklifts}}"
 msgstr "{place, select, inside {wózki widłowe} other {Wózki widłowe}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.fhRv5M"
+msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {opieka zdrowotna} other {Opieka zdrowotna}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.7YJU5L"
+msgctxt "7YJU5L"
 msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
 msgstr "{place, select, inside {praca na wysokości ponad 2 metrów} other {Praca na wysokości ponad 2 metrów}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.sJhHko"
+msgctxt "sJhHko"
 msgid "{place, select, inside {machines} other {Machines}}"
 msgstr "{place, select, inside {maszyny} other {Maszyny}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.ILNlSb"
+msgctxt "ILNlSb"
 msgid "{place, select, inside {an office} other {An office}}"
 msgstr "{place, select, inside {biuro} other {Biuro}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.LVcRa1"
+msgctxt "LVcRa1"
 msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
 msgstr "{place, select, inside {środki ochrony indywidualnej} other {Środki ochrony indywidualnej}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.dtVXlf"
+msgctxt "dtVXlf"
 msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
 msgstr "{place, select, inside {restauracja lub bar} other {Restauracja lub bar}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8kshsf"
+msgctxt "8kshsf"
 msgid "{place, select, inside {shops} other {Shops}}"
 msgstr "{place, select, inside {sklepy} other {Sklepy}}"
 
 #: src/components/company/work-words.ts
-msgctxt "companyWork.8XhbeJ"
+msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {sklep samoobsługowy z kasami} other {Sklep samoobsługowy z kasami}}"
 
@@ -3855,9 +3855,9 @@ msgstr "Zdanie i plik, z których zaraz powstanie kurs."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "0tJ8Qz"
-msgid "A course, with two things from the file that aren’t in it."
-msgstr "Kurs i dwie rzeczy z pliku, których w nim nie ma."
+msgctxt "WfGaO9"
+msgid "The course, with what the file says and the course leaves out."
+msgstr ""
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -4370,71 +4370,6 @@ msgstr "Osoby biorące udział w rekrutacji"
 msgctxt "h3mThL"
 msgid "Whoever works on a screen"
 msgstr "Osoby pracujące przy ekranie"
-
-#: src/components/laws/law-words.ts
-msgctxt "N1DIcS"
-msgid "{place, select, inside {a call center} other {A call center}}"
-msgstr "{place, select, inside {call center} other {Call center}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "QpSKVI"
-msgid "{place, select, inside {construction} other {Construction}}"
-msgstr "{place, select, inside {budownictwo} other {Budownictwo}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "TshQz_"
-msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {pożyczki, podatki lub inne finanse osobiste} other {Pożyczki, podatki lub inne finanse osobiste}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "NmTonN"
-msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
-msgstr "{place, select, inside {przygotowywanie lub podawanie jedzenia} other {Przygotowywanie lub podawanie jedzenia}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "O1EHuH"
-msgid "{place, select, inside {forklifts} other {Forklifts}}"
-msgstr "{place, select, inside {wózki widłowe} other {Wózki widłowe}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "fhRv5M"
-msgid "{place, select, inside {health care} other {Health care}}"
-msgstr "{place, select, inside {opieka zdrowotna} other {Opieka zdrowotna}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "7YJU5L"
-msgid "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}"
-msgstr "{place, select, inside {praca na wysokości ponad 2 metrów} other {Praca na wysokości ponad 2 metrów}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "sJhHko"
-msgid "{place, select, inside {machines} other {Machines}}"
-msgstr "{place, select, inside {maszyny} other {Maszyny}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "ILNlSb"
-msgid "{place, select, inside {an office} other {An office}}"
-msgstr "{place, select, inside {biuro} other {Biuro}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "LVcRa1"
-msgid "{place, select, inside {protective equipment} other {Protective equipment}}"
-msgstr "{place, select, inside {środki ochrony indywidualnej} other {Środki ochrony indywidualnej}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "dtVXlf"
-msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {restauracja lub bar} other {Restauracja lub bar}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8kshsf"
-msgid "{place, select, inside {shops} other {Shops}}"
-msgstr "{place, select, inside {sklepy} other {Sklepy}}"
-
-#: src/components/laws/law-words.ts
-msgctxt "8XhbeJ"
-msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {sklep samoobsługowy z kasami} other {Sklep samoobsługowy z kasami}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "9t9T0q"

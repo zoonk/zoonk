@@ -1,5 +1,3 @@
-"use client";
-
 import { type KindOfWork } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
@@ -8,7 +6,7 @@ import { useExtracted } from "next-intl";
  * read inside one, after others.
  */
 export function useWorkWords(place: "alone" | "inside" = "alone"): Record<KindOfWork, string> {
-  const t = useExtracted("companyWork");
+  const t = useExtracted();
 
   return {
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
