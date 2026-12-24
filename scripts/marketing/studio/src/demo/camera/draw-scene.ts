@@ -1,10 +1,9 @@
-/* oxlint-disable no-magic-numbers -- Where drawn cards and sheets lie, in the picture's own pixels. */
 import { type Answer, CARD_ANSWERS, drawCard } from "@zoonk/paper-scan/draw-card";
 import { drawSheet } from "@zoonk/paper-scan/draw-sheet";
 import { type Drawing } from "@zoonk/paper-scan/drawing";
 import { layoutSheet } from "@zoonk/paper-scan/layout-sheet";
 
-export const FRAME = { height: 1000, width: 720 };
+const FRAME = { height: 1000, width: 720 };
 
 const INK = { black: "#111", gray: "#9a9a9a" };
 const CAPITAL = 0.72;

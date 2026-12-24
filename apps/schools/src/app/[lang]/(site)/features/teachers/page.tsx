@@ -190,14 +190,14 @@ async function WritingIdea() {
         message: "What to ask, what to read first and a sheet to print, for your grade.",
       })}
       scene={
-        <Scene height={800} phone={560}>
+        <Scene height={670} phone={470}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A writing task with a short text to read before it.",
             })}
             at={[110, 60, 380, -4]}
-            cut={620}
+            cut={510}
             name="writing"
             phone={[50, 20, 290, -4]}
           />

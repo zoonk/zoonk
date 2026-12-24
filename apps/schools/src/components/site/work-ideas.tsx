@@ -33,14 +33,14 @@ export async function ExamIdea(look: Look) {
         values: { exams },
       })}
       scene={
-        <Scene height={740} phone={520}>
+        <Scene height={560} phone={400}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "Choosing a test for a class, with the official exam ready to give.",
             })}
             at={[110, 60, 380, 4]}
-            cut={560}
+            cut={400}
             name="exams"
             phone={[50, 20, 290, 4]}
           />

@@ -119,7 +119,7 @@ async function RulesIdea() {
           "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school.",
       })}
       scene={
-        <Scene height={660} phone={450}>
+        <Scene height={680} phone={470}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -127,7 +127,7 @@ async function RulesIdea() {
                 "A school’s place, curriculum, grade levels, grading and terms, each open to change.",
             })}
             at={[110, 60, 380, -4]}
-            cut={410}
+            cut={445}
             name="rules"
             phone={[50, 20, 290, -4]}
           />

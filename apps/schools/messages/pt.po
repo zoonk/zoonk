@@ -1223,7 +1223,7 @@ msgstr "O que a IA pode ou não pode fazer na escola."
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JJtrAF"
 msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
-msgstr "De qual aluno ninguém teve notícia, quais turmas ainda não fizeram a chamada e o que espera por você."
+msgstr "O aluno de quem ninguém teve notícia, as turmas que ainda não fizeram a chamada e o que espera por você."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -10750,7 +10750,7 @@ msgstr "Prova no papel. <em>Correção pelo celular.</em>"
 #: src/components/site/home-ideas.tsx
 msgctxt "4UF3qQ"
 msgid "Print a test on what you taught, or one like the {exams}. Point your phone at the pile and see what to teach again."
-msgstr "Imprima uma prova do que você ensinou ou uma como {exams}. Aponte o celular para a pilha e veja o que retomar."
+msgstr "Imprima uma prova do que você ensinou ou uma no estilo {exams}. Aponte o celular para a pilha e veja o que retomar."
 
 #. Under “Test on paper. Grade by phone.”
 #: src/components/site/home-ideas.tsx
@@ -11089,7 +11089,7 @@ msgstr "Treine para a prova oficial. <em>Na sua própria turma.</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "yEQMMr"
 msgid "One tap makes a test like the {exams}, at the exam’s own pace. Then you see what your class still has to learn."
-msgstr "Um toque monta uma prova como {exams}, no ritmo da prova de verdade. Depois você vê o que a turma ainda precisa aprender."
+msgstr "Um toque monta uma prova no estilo {exams}, no ritmo da prova de verdade. Depois você vê o que a turma ainda precisa aprender."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx

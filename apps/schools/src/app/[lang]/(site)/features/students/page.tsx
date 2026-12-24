@@ -116,13 +116,14 @@ async function GoalIdea() {
           "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what.",
       })}
       scene={
-        <Scene height={820} phone={600}>
+        <Scene height={600} phone={420}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A student’s work done for the day, and the class close to its goal.",
             })}
             at={[110, 60, 380, -4]}
+            cut={430}
             name="goal"
             phone={[50, 20, 290, -4]}
           />

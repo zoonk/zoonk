@@ -132,10 +132,7 @@ function DayTimes({
   );
 }
 
-/**
- * The times still free, by day. One tap picks and one books.
- * @lintignore The site's pictures draw it (`scripts/marketing/studio`).
- */
+/** The times still free, by day. One tap picks and one books. */
 export function OfferedTimes({
   busy,
   onBook,
