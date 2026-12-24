@@ -263,8 +263,10 @@ export const finishTraining = defineSchoolChange({
     certificate: z
       .object({ code: z.string(), completedOn: z.iso.date(), name: z.string(), title: z.string() })
       .nullable(),
-    /** Null when an answer they gave never arrived, so the lesson goes back to it. */
+    /** Null when an answer they gave never arrived, so the lesson goes back to it, or when it `hadEnded`. */
     finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
+    /** It ended before this was sent, and its answers were deleted then: only their device has them. */
+    hadEnded: z.boolean(),
   }),
   run: async (
     { actor, db, loaded: { course, played }, now, school },
@@ -291,10 +293,11 @@ export const finishTraining = defineSchoolChange({
       skippedWritingStepIds,
     });
 
-    const isDone = isOpen ? tallied?.isComplete : row.finishedAt !== null;
+    const hadEnded = !isOpen && row.finishedAt !== null;
+    const finished = isOpen && tallied?.isComplete ? { ...tallied.finished, waiting: 0 } : null;
 
-    if (!tallied || !isDone) {
-      return { after: {}, before: null, output: { certificate: null, finished: null } };
+    if (!hadEnded && !finished) {
+      return { after: {}, before: null, output: { certificate: null, finished, hadEnded } };
     }
 
     if (isOpen) {
@@ -313,7 +316,8 @@ export const finishTraining = defineSchoolChange({
           name: given.publicName ?? "",
           title: course.title,
         },
-        finished: { ...tallied.finished, waiting: 0 },
+        finished,
+        hadEnded,
       },
     };
   },

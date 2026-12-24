@@ -677,8 +677,5 @@
       }
     }
   },
-  "shareCards": {
-    "en": "/marketing/share-card/en.jpg",
-    "pt": "/marketing/share-card/pt.jpg"
-  }
+  "shareCards": { "en": "/marketing/share-card/en.jpg", "pt": "/marketing/share-card/pt.jpg" }
 }

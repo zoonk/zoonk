@@ -1,9 +1,9 @@
 import "server-only";
 import { type SchoolKind, prisma } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { normalizeString } from "@zoonk/utils/string";
 import { type ContractPrice } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { type MonthlyUse } from "../staff/monthly-use";
 import { seededId } from "./seeded-ids";
 import { type SeededContract } from "./write-contract";
@@ -244,7 +244,7 @@ async function writeOfficialSchools(): Promise<void> {
       number: String(42_000_000 + index),
       phone: "+55 73 5550 0119",
       place: "BR",
-      searchName: normalizeString(`${name} ${town}`).replaceAll(",", ""),
+      searchName: toSchoolSearch(name, town),
       town,
     })),
     skipDuplicates: true,

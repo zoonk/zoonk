@@ -284,7 +284,7 @@ msgstr "Kaynak: {file}"
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr "Dosyandan"
+msgstr "Dosyadan"
 
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
@@ -910,17 +910,17 @@ msgstr "{correct, plural, =0 {<number>#</number> / {answered} doğru} other {<nu
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Ders arkadaşın sana bu adla seslenir ve tüm sertifikalarında bu ad yer alır."
+msgstr "Ders arkadaşı ve tüm sertifikalar bu adı kullanır."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "En fazla 150 karakter kullan."
+msgstr "En fazla 150 karakter."
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "bSuhQp"
 msgid "Opening your next step…"
-msgstr "Sonraki adımını açıyoruz…"
+msgstr "Sonraki adım açılıyor…"
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "dsj2WM"
@@ -1039,7 +1039,7 @@ msgstr "Bağlantı kesildi"
 #: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
-msgstr "Yine gönderilemedi. Daha sonra geri dönebilirsin."
+msgstr "Yine gönderilemedi. Daha sonra tekrar denenebilir."
 
 #: src/_components/save-error.tsx
 msgctxt "0WZ-rc"
@@ -1049,7 +1049,7 @@ msgstr "Henüz kaydedilmedi"
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Kaydedilemedi. Tekrar dene."
+msgstr "Kaydedilemedi. Tekrar denemek gerekiyor."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
@@ -1595,7 +1595,7 @@ msgstr "bugün"
 #: src/_components/zoom-dialog.tsx
 msgctxt "Mxc7gH"
 msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Yakınlaştırıp uzaklaştırmak için iki parmağını açıp kapat, kaydır veya + ve - tuşlarını kullan; hareket ettirmek için sürükle veya ok tuşlarını kullan."
+msgstr "Yakınlaştırma: iki parmakla, kaydırarak ya da + ve - ile. Hareket: sürükleyerek ya da ok tuşlarıyla."
 
 #: src/_components/zoom-dialog.tsx
 msgctxt "_UnJ3S"
@@ -2384,7 +2384,7 @@ msgstr "LinkedIn profiline ekle"
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "bv21CP"
 msgid "LinkedIn opens its form to add a license or certification. Copy each field into it."
-msgstr "LinkedIn, lisans veya sertifika ekleme formunu açar. Her alandaki bilgiyi forma kopyala."
+msgstr "LinkedIn, lisans veya sertifika ekleme formunu açar. Her alandaki bilgi forma kopyalanır."
 
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "Gsc9HO"
@@ -2450,32 +2450,32 @@ msgstr "Seviyeler, CEFR (Common European Framework of Reference for Languages) i
 #: src/certificates/certificate-meaning.tsx
 msgctxt "LVfsiZ"
 msgid "For finishing this level, studying at least half of its lessons."
-msgstr "Derslerinin en az yarısını çalışarak bu seviyeyi tamamladığın için."
+msgstr "Bu seviye, derslerinin en az yarısı çalışılarak tamamlandığı için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr "Bu kurstaki tüm dersleri okulda tamamladığın için."
+msgstr "Bu kurstaki tüm dersler okulda tamamlandığı için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
 msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Zoonk’ta tamamladığın eğitimi belgeler, akademik kredi sağlamaz."
+msgstr "Zoonk’ta tamamlanan eğitimi belgeler, akademik kredi sağlamaz."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr "Bu kurstaki tüm dersleri tamamladığın için. Çalışma süresi, derslerde geçirilen süredir; açık bırakılan bir sayfa süreye dahil edilmez."
+msgstr "Bu kurstaki tüm dersler tamamlandığı için. Çalışma süresi, derslerde geçirilen süredir; açık bırakılan bir sayfa süreye dahil edilmez."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
-msgstr "Bu seviyedeki tüm dersleri ve kısa sınavları tamamladığın için."
+msgstr "Bu seviyedeki tüm dersler ve kısa sınavlar tamamlandığı için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
-msgstr "Bu plandaki tüm dersleri ve kısa sınavları tamamladığın için."
+msgstr "Bu plandaki tüm dersler ve kısa sınavlar tamamlandığı için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2495,17 +2495,17 @@ msgstr "Yapabildikleri"
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Sertifikalarındaki ad"
+msgstr "Sertifikalardaki ad"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
-msgstr "Sertifikanda görünecek adın"
+msgstr "Sertifikada görünecek ad"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Adın ve soyadın"
+msgstr "Ad ve soyad"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2575,22 +2575,22 @@ msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# d
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
 msgid "Text copied. Paste it into your LinkedIn post."
-msgstr "Metin kopyalandı. LinkedIn gönderine yapıştır."
+msgstr "Metin kopyalandı. LinkedIn gönderisine yapıştırılabilir."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "31QcAi"
 msgid "Text copied. Paste it into your Facebook post."
-msgstr "Metin kopyalandı. Facebook gönderine yapıştır."
+msgstr "Metin kopyalandı. Facebook gönderisine yapıştırılabilir."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tXB0F9"
 msgid "Share your certificate"
-msgstr "Sertifikanı paylaş"
+msgstr "Sertifikayı paylaş"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "bD8I9_"
 msgid "Your post shows this picture and links to your certificate’s page."
-msgstr "Gönderinde bu görsel ve sertifika sayfana giden bir bağlantı yer alır."
+msgstr "Gönderide bu görsel ve sertifika sayfasına giden bir bağlantı yer alır."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tfBQnN"
@@ -2642,7 +2642,7 @@ msgstr "Öğrenmeye devam et"
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
 msgid "No certificates yet"
-msgstr "Henüz sertifikan yok"
+msgstr "Henüz sertifika yok"
 
 #. A call in the language the learner studies. "Get your point across" means make yourself understood.
 #: src/challenge/challenge-call-intro.tsx
@@ -3576,13 +3576,13 @@ msgstr "Kaydedildi. Planında değiştirebilirsin."
 #: src/country/country-picker.tsx
 msgctxt "WOyCjS"
 msgid "{country}, where you live"
-msgstr "{country}, yaşadığın ülke"
+msgstr "{country}, yaşanılan ülke"
 
 #. Tag beside the country the learner said they live in, in a list of countries
 #: src/country/country-picker.tsx
 msgctxt "pQl5LF"
 msgid "You live here"
-msgstr "Burada yaşıyorsun"
+msgstr "Yaşanılan ülke"
 
 #: src/country/country-picker.tsx
 msgctxt "Gw94lo"
@@ -4221,18 +4221,18 @@ msgstr "Kısa açıklama · {time}"
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.IVDs_9"
 msgid "Your email, for our reply"
-msgstr "Yanıt verebilmemiz için e-posta adresin"
+msgstr "Cevap için e-posta adresi"
 
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.DfDUTV"
 msgid "Your email, if you’d like a reply"
-msgstr "Cevap almak istersen e-posta adresin"
+msgstr "Cevap için e-posta adresi (isteğe bağlı)"
 
 #. An example email address in an empty email field. Localize "you" and keep example.com.
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.PwhG9W"
 msgid "you@example.com"
-msgstr "sen@example.com"
+msgstr "ad@example.com"
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.rbrahO"
@@ -4248,12 +4248,12 @@ msgstr "Geri bildirim gönder"
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
-msgstr "Teşekkürler! Mesajını aldık."
+msgstr "Teşekkürler! Mesaj bize ulaştı."
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyoruz."
+msgstr "Soru, sorun ya da öneri mi var? E-postayla cevap veriyoruz."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -4278,12 +4278,12 @@ msgstr "Mesaj"
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.dBwVuN"
 msgid "Message sent successfully! We’ll get back to you soon."
-msgstr "Mesajın gönderildi! Yakında sana yanıt vereceğiz."
+msgstr "Mesaj gönderildi! Yakında cevap vereceğiz."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.rn7wFO"
 msgid "We couldn’t send your message. Try again, or email us at hello@zoonk.com."
-msgstr "Mesajını gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder."
+msgstr "Mesaj gönderilemedi. Tekrar denenebilir ya da hello@zoonk.com adresine yazılabilir."
 
 #. A kind of message on the Help page: an idea for Zoonk.
 #: src/feedback/feedback-topics.tsx
@@ -4300,23 +4300,23 @@ msgstr "Sorun"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"
 msgid "What would make Zoonk better for you?"
-msgstr "Zoonk senin için nasıl daha iyi olabilir?"
+msgstr "Zoonk nasıl daha iyi olabilir?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Ne ters gitti, ne yapıyordun?"
+msgstr "Ne oldu, hangi işlem sırasında?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
 msgid "How can we help you?"
-msgstr "Sana nasıl yardımcı olabiliriz?"
+msgstr "Nasıl yardımcı olabiliriz?"
 
 #. Names the Question, Problem and Idea choices on the Help page.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.7wnVJy"
 msgid "What’s your message about?"
-msgstr "Mesajın ne hakkında?"
+msgstr "Mesaj ne hakkında?"
 
 #: src/focus-test/focus-test-flow.tsx
 msgctxt "nnnaEz"
@@ -9003,7 +9003,7 @@ msgstr "{question} (emin değilim)"
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
-msgstr "Seçimin: {answer}"
+msgstr "Seçilen: {answer}"
 
 #. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
 #: src/onboarding/entry/attach-notices.tsx
@@ -12146,7 +12146,7 @@ msgstr "Sonraki adımı açamadık. Tekrar dene."
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
 msgid "Your lesson isn’t saved yet"
-msgstr "Dersin henüz kaydedilmedi"
+msgstr "Ders henüz kaydedilmedi"
 
 #: src/session/level-check-offer.tsx
 msgctxt "I6gFfo"

@@ -91,7 +91,7 @@ msgstr "Zaloguj się do Zoonka"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr "Twoje imię i nazwisko, adres e-mail, pytania i postępy pozna firma {company}. Może też wysyłać ci e-maile."
+msgstr "Imię i nazwisko, adres e-mail, pytania i postępy pozna firma {company}. Może też wysyłać e-maile."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
@@ -156,7 +156,7 @@ msgstr "Nie udało się zalogować"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr "Coś poszło nie tak po naszej stronie. Nic, co udało ci się zrobić, nie przepadło."
+msgstr "Coś poszło nie tak po naszej stronie. Nic nie przepadło."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -186,7 +186,12 @@ msgstr "Inne sposoby logowania"
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr "Uczę się w szkole"
+msgstr "Uczę się w szkole"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "Jestem rodzicem lub opiekunem"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
@@ -232,7 +237,7 @@ msgstr "Wpisz maksymalnie 150 znaków."
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Jak mamy się do ciebie zwracać?"
+msgstr "Jakiego imienia używać?"
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "CjpGzJ"
@@ -284,7 +289,7 @@ msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 #: src/components/code-entry-form.tsx
 msgctxt "eHPJeo"
 msgid "We emailed you again."
-msgstr "Ponownie wysłaliśmy ci e-mail."
+msgstr "Wysłaliśmy kolejny e-mail."
 
 #: src/components/code-entry-form.tsx
 msgctxt "_8e0dn"

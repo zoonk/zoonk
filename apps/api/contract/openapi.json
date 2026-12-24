@@ -53384,7 +53384,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "The talk time left when the server answered: start ending the call this long after the answer arrived. `seconds` adds the wrap-up for the goodbye"
+            "description": "The talk time left. A new call's runs from when it goes live, so connecting takes none of it; a continued call's from when the answer arrived. `seconds` adds the wrap-up for the goodbye"
           }
         },
         "required": [
@@ -53406,11 +53406,15 @@
           },
           "timing": {
             "$ref": "#/components/schemas/LiveCallTiming"
+          },
+          "wrapUp": {
+            "$ref": "#/components/schemas/LiveCallWrapUp"
           }
         },
         "required": [
           "cues",
-          "timing"
+          "timing",
+          "wrapUp"
         ],
         "additionalProperties": false,
         "description": "What the app tells the live session during the call, and when"
@@ -53424,6 +53428,9 @@
           "goodbye": {
             "type": "string"
           },
+          "lastReply": {
+            "type": "string"
+          },
           "opening": {
             "type": "string"
           },
@@ -53434,11 +53441,12 @@
         "required": [
           "checkIn",
           "goodbye",
+          "lastReply",
           "opening",
           "typedReply"
         ],
         "additionalProperties": false,
-        "description": "Text the app sends as the learner's input, which the character answers aloud. `opening` once the session starts. `goodbye` ends the call at its talk time, after a long silence or once every part of an exam is done, and once more when the learner spoke before the character said it. `checkIn` once in a silence episode. `typedReply` sends a typed reply as itself followed by the reply as a JSON string literal (`typedReply + JSON.stringify(reply)`)"
+        "description": "Text the app sends as the learner's input, which the character answers aloud. `opening` once the session starts. `lastReply` makes the character's answer to the learner's next words its goodbye, so it isn't sent alone: it reaches the model while the learner answers, or with their typed reply. `goodbye` has the character say goodbye when the learner stays quiet. `checkIn` once in a silence episode. `typedReply` sends a typed reply as itself followed by the reply as a JSON string literal (`typedReply + JSON.stringify(reply)`)"
       },
       "LiveCallTiming": {
         "type": "object",
@@ -53448,7 +53456,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead"
+            "description": "Once the talk time is over and the character stopped, how long to wait for the learner before sending `cues.goodbye`"
           },
           "characterQuietMs": {
             "type": "integer",
@@ -53501,6 +53509,31 @@
           "goodbyeRetryMs",
           "quietGoodbyeMs",
           "quietHintMs"
+        ],
+        "additionalProperties": false
+      },
+      "LiveCallWrapUp": {
+        "type": "object",
+        "properties": {
+          "goodbyeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How long the character's goodbye takes, from the learner's last word to its own. Twice this long before the call's `seconds` run out, a goodbye still not said needs the learner's audio stopped, since the character answers once it hears them stop"
+          },
+          "roundMs": {
+            "nullable": true,
+            "description": "The least a round takes: the learner's answer and the character's next question. The call's own rounds, averaged, or the first one so far, count when they're longer. `cues.lastReply` is due once the talk time left can't hold one more round and `goodbyeMs`. Null when only the end of the talk time makes it due, as in an exam",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "goodbyeMs",
+          "roundMs"
         ],
         "additionalProperties": false
       },
@@ -54639,7 +54672,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "The talk time left when the server answered: start ending the call this long after the answer arrived. `seconds` adds the wrap-up for the goodbye"
+            "description": "The talk time left. A new call's runs from when it goes live, so connecting takes none of it; a continued call's from when the answer arrived. `seconds` adds the wrap-up for the goodbye"
           },
           "voice": {
             "type": "string"
@@ -54731,7 +54764,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead"
+            "description": "Once the talk time is over and the character stopped, how long to wait for the learner before sending `cues.goodbye`"
           },
           "characterQuietMs": {
             "type": "integer",

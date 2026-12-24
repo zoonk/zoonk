@@ -59,7 +59,7 @@ public enum SchoolAnswer<Value: Sendable>: Sendable {
 
 extension SchoolAnswer: Equatable where Value: Equatable {}
 
-extension SessionCache where Session == SchoolSessions {
+extension SessionCache {
   /// Sends a change and reads `domains` again once it's saved. A refusal is an answer of its own, for
   /// the screen to say why.
   public func change<Value: Sendable>(

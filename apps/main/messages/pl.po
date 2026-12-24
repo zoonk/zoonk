@@ -3042,7 +3042,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Pisanie służbowego e-maila"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -6505,7 +6505,7 @@ msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Ponownie wysłaliśmy ci e-mail."
+msgstr "Wysłaliśmy kolejny e-mail."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -7295,13 +7295,13 @@ msgstr "Poziom: {level}"
 #: src/lib/certificates/certificate-view.ts
 msgctxt "_DA7Wy"
 msgid "Awarded for finishing every lesson of this course on Zoonk."
-msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku."
+msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku."
 
 #. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
 msgctxt "Aw8XN7"
 msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
-msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku. Czas nauki to czas spędzony na lekcjach tego kursu."
+msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku. Czas nauki to czas spędzony na lekcjach tego kursu."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts

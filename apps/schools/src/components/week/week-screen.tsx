@@ -140,7 +140,7 @@ export function WeekScreen({ week }: { week: Week }) {
               <EnterButton busy={pending} onClick={() => change(() => keepWeekAction(toKeep))}>
                 {t({
                   description: "[button] Plans every class suggested for a week.",
-                  message: "Keep this week",
+                  message: "Plan this week",
                 })}
               </EnterButton>
             ) : (

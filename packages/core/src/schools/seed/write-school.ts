@@ -3,6 +3,7 @@ import { type SchoolKind, prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { openYear } from "../places/open-year";
 import { type AiHelp, type SchoolChanges } from "../places/place-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -74,11 +75,7 @@ function toPerson(key: string, name: SeededName) {
     familyName: familyName || null,
     givenName,
     id: seededPersonId(key, name),
-    searchName: name
-      .join(" ")
-      .normalize("NFD")
-      .replaceAll(/\p{Diacritic}/gu, "")
-      .toLowerCase(),
+    searchName: toSchoolSearch(...name),
   };
 }
 

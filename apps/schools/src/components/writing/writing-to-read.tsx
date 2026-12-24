@@ -140,7 +140,7 @@ export function WritingToRead({
                 variant="outline"
               >
                 {t({
-                  description: "One of the versions of a student's text, the first one 1.",
+                  description: "[text] One of the versions of a student's text, the first one 1.",
                   message: "Version {number, number}",
                   values: { number: index + 1 },
                 })}

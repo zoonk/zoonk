@@ -60,7 +60,11 @@ async function Headline({
                   message: "a year, until {day}",
                   values: { day },
                 })
-              : t("until {day}", { day })}
+              : t({
+                  description: "[date] The last day of a contract, under its price.",
+                  message: "until {day}",
+                  values: { day },
+                })}
           </span>
         )}
       </div>

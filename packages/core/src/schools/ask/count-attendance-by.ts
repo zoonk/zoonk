@@ -2,6 +2,7 @@ import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { toDate } from "../day/day-date";
 
 /** What attendance can be split by, as the database says each one's key. */
@@ -24,9 +25,39 @@ const partSchema = z.object({
 
 export type AttendancePart = z.output<typeof partSchema>;
 
+type Asked = {
+  classIds: string[];
+  from: string;
+  gradeKeys: string[];
+  subjectKeys: string[];
+  to: string;
+};
+
+/** Whether what was taken in classes that have the subject was for the day, and not for a lesson of it. */
+async function isTakenByDay(
+  db: SchoolsDb,
+  { classIds, from, gradeKeys, subjectKeys, to }: Asked,
+): Promise<boolean> {
+  const taken = await db.attendanceRoll.findFirst({
+    select: { id: true },
+    where: {
+      classSubjectId: null,
+      day: { gte: toDate(from), lte: toDate(to) },
+      schoolClass: {
+        subjects: { some: { subjectKey: { in: subjectKeys } } },
+        ...(classIds.length > 0 && { id: { in: classIds } }),
+        ...(gradeKeys.length > 0 && { gradeKeys: { hasSome: gradeKeys } }),
+      },
+    },
+  });
+
+  return taken !== null;
+}
+
 /**
  * How many came, by class, grade, day or month. A student counts once a day, however many lessons they had,
- * and is away only when every one of them says so: the same count as on Today.
+ * and is away only when every one of them says so: the same count as on Today. Asked about a subject, only
+ * its own lessons say.
  */
 export const countAttendanceBy = defineSchoolRead({
   area: "attendance",
@@ -39,12 +70,18 @@ export const countAttendanceBy = defineSchoolRead({
     from: z.iso.date(),
     gradeKeys: z.array(z.string()),
     schoolId: uuidSchema(),
+    /** Only their lessons, or the whole day when there are none. */
+    subjectKeys: z.array(z.string()),
     to: z.iso.date(),
   }),
   name: "countAttendanceBy",
   notOnPhone: "step",
-  output: z.object({ parts: z.array(partSchema) }),
-  run: async ({ db }, { by, classId, classIds, from, gradeKeys, to }) => {
+  output: z.object({
+    /** It was asked of a subject, and was only taken for the whole day. */
+    notBySubject: z.boolean(),
+    parts: z.array(partSchema),
+  }),
+  run: async ({ db }, { by, classId, classIds, from, gradeKeys, subjectKeys, to }) => {
     const inClasses = classId ? [classId] : classIds;
 
     const parts = await db.$queryRaw<AttendancePart[]>`
@@ -54,10 +91,12 @@ export const countAttendanceBy = defineSchoolRead({
         FROM attendance_rolls roll
           CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
           JOIN enrollments enrollment ON enrollment.id = due.id
+          LEFT JOIN class_subjects subject ON subject.id = roll.class_subject_id
           LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
         WHERE roll.day BETWEEN ${toDate(from)}::date AND ${toDate(to)}::date
           AND (${inClasses.length === 0} OR roll.class_id = ANY (${inClasses}::uuid[]))
           AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${gradeKeys}::text[]))
+          AND (${subjectKeys.length === 0} OR subject.subject_key = ANY (${subjectKeys}::text[]))
           AND mark.meaning IS DISTINCT FROM 'notExpected'
         GROUP BY 1, 2, 3, 4
       )
@@ -65,7 +104,12 @@ export const countAttendanceBy = defineSchoolRead({
         count(DISTINCT person_id)::int AS students
       FROM came GROUP BY 1 ORDER BY 1`;
 
-    return { parts };
+    const asked = { classIds: inClasses, from, gradeKeys, subjectKeys, to };
+
+    const notBySubject =
+      subjectKeys.length > 0 && parts.length === 0 && (await isTakenByDay(db, asked));
+
+    return { notBySubject, parts };
   },
   target: ({ classId, schoolId }) => (classId ? { class: classId } : { school: schoolId }),
 });

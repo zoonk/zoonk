@@ -52,8 +52,8 @@ export function useReasonText(languages: string[]) {
             return marks
               ? t({
                   description:
-                    "What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.",
-                  message: "{subject} from {from} to {to}",
+                    "What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.",
+                  message: "{subject} fell from {from} to {to}",
                   values: {
                     from: toText(scale, marks.from),
                     subject: name,

@@ -554,7 +554,7 @@ msgstr "Usa come ragionamento: {text}"
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "Convincente"
+msgstr "Forte"
 
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "fx99AL"
@@ -4009,7 +4009,7 @@ msgstr "È solo un’ipotesi, non conta"
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "Scrivi la tua risposta"
+msgstr "Scrivi la risposta"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

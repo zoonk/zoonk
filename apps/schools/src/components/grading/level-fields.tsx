@@ -152,7 +152,7 @@ export function LevelFields({
             onChange={(event) => onChange({ ...draft, pass: event.target.value })}
             value={draft.pass}
           >
-            <NativeSelectOption value="">{t("It doesn’t decide")}</NativeSelectOption>
+            <NativeSelectOption value="">{t("Doesn’t decide who passes")}</NativeSelectOption>
             {draft.levels
               .filter(({ label }) => label.trim())
               .map(({ id, label }) => (

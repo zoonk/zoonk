@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "Giriş yapamadık."
+msgstr "Giriş yapılamadı."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx
@@ -999,7 +999,7 @@ msgstr "Sayfa bulunamadı"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Bağlantını kontrol edip tekrar dene."
+msgstr "Bağlantıyı kontrol edip tekrar denemek gerekiyor."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"

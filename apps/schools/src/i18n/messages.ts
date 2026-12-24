@@ -1,6 +1,6 @@
 import "server-only";
 import { learnMessages } from "@zoonk/learn/messages";
-import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
+import { createMessageCache, mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { learnerWebMessages } from "@zoonk/learner-web/messages";
 import { playerMessages } from "@zoonk/player/messages";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -16,7 +16,7 @@ async function schoolMessages(locale: string): Promise<Record<string, unknown>> 
   return translations.default;
 }
 
-export async function getAllMessages(locale: string) {
+async function loadAllMessages(locale: string) {
   const [player, learn, learnerWeb, english, school] = await Promise.all([
     playerMessages(locale),
     learnMessages(locale),
@@ -27,6 +27,12 @@ export async function getAllMessages(locale: string) {
 
   // Words nobody translated yet show in English, since a public page with a blank title can't be built.
   return mergeMessages(player, learn, learnerWeb, english, school);
+}
+
+const mergeOnce = createMessageCache();
+
+export function getAllMessages(locale: string) {
+  return mergeOnce(locale, () => loadAllMessages(locale));
 }
 
 /** The only words the public pages need in the browser. */

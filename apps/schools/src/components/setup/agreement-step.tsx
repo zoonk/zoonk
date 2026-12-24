@@ -143,7 +143,7 @@ export function AgreementStep({
       >
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={`${id}-name`}>{t("Your full name")}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-name`}>{t("Full name")}</FieldLabel>
             <Input
               autoComplete="name"
               id={`${id}-name`}

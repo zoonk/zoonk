@@ -2,7 +2,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type SchoolCreateManyInput, type TransactionClient, prisma } from "@zoonk/db";
-import { normalizeString } from "@zoonk/utils/string";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -12,6 +11,7 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { setUpNewSchool } from "../access/in-schools";
 import { toSchoolTarget } from "../access/targets";
 import { writeSchoolHistory } from "../history/write-history";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
 
 const MAX_NAME = 120;
@@ -21,7 +21,7 @@ const SHORTEST_SEARCH = 3;
 /** Official schools whose name or town has every word, as many as a town has. */
 export async function findSchoolsToOpen(typed: string) {
   const staff = await getStaffSessionUser();
-  const query = normalizeString(typed);
+  const query = toSchoolSearch(typed).trim();
 
   if (staff.status !== "ready" || query.length < SHORTEST_SEARCH) {
     return [];

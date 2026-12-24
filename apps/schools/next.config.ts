@@ -7,8 +7,6 @@ import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
 import { MARKDOWN_SITE } from "./src/lib/markdown-site";
 
-writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
-
 const learner = createLearnerNextConfig({ app: "schools", camera: true });
 
 const nextConfig: NextConfig = {
@@ -37,7 +35,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [...learner.nextConfig.serverExternalPackages, "pdfjs-dist"],
 };
 
-export default withSentryConfig(learner.withNextIntl(nextConfig), {
+const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -45,3 +43,5 @@ export default withSentryConfig(learner.withNextIntl(nextConfig), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+export default learner.withSiteSheet(config, writeSiteSheetSources);

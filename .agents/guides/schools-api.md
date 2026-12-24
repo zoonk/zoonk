@@ -1,6 +1,6 @@
 # The schools' API
 
-`POST /v1/schools/{operation}` runs what core lists ([schools](../../packages/core/src/schools/AGENTS.md)), and `pnpm openapi:generate` makes `apps/api/contract/schools-openapi.json` from the same list, never by hand. The learners' apps don't load it. An adult sends their Zoonk token and a child or a family `x-zoonk-school-session`: both at once is nobody.
+`POST /v1/schools/{operation}` runs what core lists ([schools](../../packages/core/src/schools/AGENTS.md)), and `pnpm openapi:generate` makes `apps/api/contract/schools-openapi.json` from the same list, never by hand. The learners' apps don't load it. An adult sends their Zoonk token and a child or a family `x-zoonk-school-session`: both at once is nobody. A message's link goes in `x-zoonk-message-link` and opens that message alone, whatever session comes with it: what it may do is named in [run-by-message-link.ts](../../packages/core/src/schools/messages/run-by-message-link.ts) and, for what takes a file, [run-phone-link.ts](../../packages/core/src/schools/phone/run-phone-link.ts); it also reads the message aloud (`message-voices`), and anything else is closed to it.
 
 ## Versions
 

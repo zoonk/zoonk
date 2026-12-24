@@ -58,7 +58,7 @@ async function History({
     access: t({ description: "Roles, sign-ins, settings and downloads.", message: "Access" }),
     health: t("Health"),
     marks,
-    people: t("People"),
+    people: t({ id: "schoolPeople", message: "People" }),
   };
 
   return (

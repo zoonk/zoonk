@@ -2,7 +2,9 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { COLUMN_KINDS } from "./cell";
@@ -40,6 +42,7 @@ export const sharedSchema = z.object({
   /** What their official paper is made of, with the shared terms alone. */
   paper: paperFactsSchema,
   scale: scaleSchema.nullable(),
+  schoolId: z.string(),
   /** The newest first: how each term of each subject was made. */
   terms: z.array(
     z
@@ -77,6 +80,58 @@ function withoutYear(paper: PaperFacts): PaperFacts {
 }
 
 /**
+ * What reached one of them by now, for a page and for the paper made of it, so neither ever says more than the other. It
+ * doesn't ask who may see it.
+ */
+export async function readSharedMarks({
+  audience,
+  db,
+  now,
+  personId,
+  school,
+}: {
+  audience: "family" | "student";
+  db: SchoolsDb;
+  now: Date;
+  personId: string;
+  school: SchoolFacts;
+}) {
+  const enrollment = await db.enrollment.findFirst({
+    orderBy: { startsOn: "desc" },
+    where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+  });
+
+  if (!enrollment) {
+    return null;
+  }
+
+  const shared = await readShared({ audience, db, now, place: enrollment, school });
+
+  if (!shared) {
+    return null;
+  }
+
+  const { paper, stages, student, terms, tests } = shared;
+
+  const grade = stages.flatMap(({ grades }) => grades).find(({ key }) => key === student?.gradeKey);
+
+  // A grade nobody gave an age counts as a young one.
+  const isYearForTeacher =
+    audience === "student" &&
+    (grade?.age ?? 0) < READS_IT_ALONE &&
+    paper.students.some((one) => isHeldBack(one));
+
+  return {
+    isYearForTeacher,
+    paper: isYearForTeacher ? withoutYear(paper) : paper,
+    scale: student?.scale ?? null,
+    schoolId: school.id,
+    terms,
+    tests,
+  };
+}
+
+/**
  * What a student sees of their own marks, and a family of its child's: only what a teacher shared, once its
  * hour came. The student's comes first. Null before anything was, and in a class nobody's in anymore.
  */
@@ -102,43 +157,13 @@ export const seeSharedMarks = defineSchoolRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeSharedMarks",
   output: sharedSchema.nullable(),
-  run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await db.enrollment.findFirst({
-      orderBy: { startsOn: "desc" },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
-    });
-
-    if (!enrollment) {
-      return null;
-    }
-
-    const isFamily = actor.audience === "family";
-    const audience = isFamily ? "family" : "student";
-    const shared = await readShared({ audience, db, now, place: enrollment, school });
-
-    if (!shared) {
-      return null;
-    }
-
-    const { paper, stages, student, terms, tests } = shared;
-
-    const grade = stages
-      .flatMap(({ grades }) => grades)
-      .find(({ key }) => key === student?.gradeKey);
-
-    // A grade nobody gave an age counts as a young one.
-    const isYearForTeacher =
-      !isFamily &&
-      (grade?.age ?? 0) < READS_IT_ALONE &&
-      paper.students.some((one) => isHeldBack(one));
-
-    return {
-      isYearForTeacher,
-      paper: isYearForTeacher ? withoutYear(paper) : paper,
-      scale: student?.scale ?? null,
-      terms,
-      tests,
-    };
-  },
+  run: ({ actor, db, now, school }, { personId }) =>
+    readSharedMarks({
+      audience: actor.audience === "family" ? "family" : "student",
+      db,
+      now,
+      personId,
+      school,
+    }),
   target: ({ personId }) => ({ person: personId }),
 });

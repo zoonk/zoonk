@@ -3,64 +3,136 @@ package com.zoonk.schools.app
 import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.app.AppSnackbars
-import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.PrivateImages
+import com.zoonk.android.data.SealedFile
+import com.zoonk.android.data.SealedFolder
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
+import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.schools.data.AttendanceStore
+import com.zoonk.schools.data.ClassesStore
+import com.zoonk.schools.data.KeptDay
+import com.zoonk.schools.data.KeptThings
+import com.zoonk.schools.data.LiveAttendanceApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
 import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
+import com.zoonk.schools.data.NOTHING_SENT
+import com.zoonk.schools.data.RollKind
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
+import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
 import com.zoonk.schools.data.TodayStore
+import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import kotlin.time.Duration.Companion.seconds
 
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
 class SchoolsContainer(
     context: Context,
     apiBaseUrl: String,
+    /** Which build asks, such as `android-school/1.0.0`. Null in a debug build, which says nothing. */
+    client: String?,
 ) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
     val secondStep = SecondStep()
-    private val accounts = ApiClients("$apiBaseUrl/v1/".toHttpUrl(), apiHttpClient { reachesLocalApi() })
-    private val api = SchoolsClients(accounts.baseUrl, accounts.http, secondStep)
+    private val apiRoot = "$apiBaseUrl/v1/".toHttpUrl()
+    private val api =
+        SchoolsClients(
+            apiRoot,
+            apiHttpClient {
+                reachesLocalApi()
+                addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
+            },
+            secondStep,
+        )
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
 
     val sessions: SchoolSessions =
         SchoolSessions(
-            api = LiveSchoolSessionApi(api, accounts),
+            api = LiveSchoolSessionApi(api),
             file = SealedPeople(context),
             scope = scope,
             onChange = { cache.followSession() },
             onLeft = { images.forget(it) },
+            onSignedOut = { waiting.forgetAllOf(it.accountId) },
         )
     val cache = AppCache(sessions, scope)
 
     val waysIn: WaysIn = LiveWaysIn(api)
     val today = TodayStore(LiveTodayApi(api), cache)
 
+    val classes = ClassesStore(api, cache)
+
+    private val attendanceApi = LiveAttendanceApi(api)
+    private val rollKind: RollKind =
+        RollKind(attendanceApi) { input, saved ->
+            attendance.settle(input, saved)
+            scope.launch { keptDay.renew(isChanged = true) }
+        }
+
+    private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
+    val waiting: WaitingChanges =
+        WaitingChanges(kinds = listOf(rollKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
+    private val keptDay: KeptDay =
+        KeptDay({ session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data }, kept, sessions, today)
+    val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
+
     init {
+        scope.launch { waiting.load() }
         scope.launch {
             sessions.restore()
-            ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentStateFlow
-                .map { it.isAtLeast(Lifecycle.State.STARTED) }
-                .filter { it }
-                .collect { sessions.askAgain() }
+            launch {
+                sessions.state.map { sessions.current }.distinctUntilChanged().collectLatest {
+                    waiting.send()
+                    keptDay.restore()
+                    keptDay.renew()
+                }
+            }
+            ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sessions.askAgain()
+                launch {
+                    networkAvailable(context).collect {
+                        waiting.send()
+                        cache.readFailedAgain()
+                        keptDay.renew()
+                    }
+                }
+                while (true) {
+                    delay(TRY_AGAIN)
+                    waiting.send()
+                }
+            }
         }
+    }
+
+    private companion object {
+        /** A line that says it's there and carries nothing never says when it's back. */
+        val TRY_AGAIN = 20.seconds
+
+        val KEPT_SEAL =
+            SealedFile.Seal(
+                masterKey = "android-keystore://zoonk_school_kept_key",
+                keyset = "kept_keyset",
+                preferences = "zoonk_school_kept_keyset",
+                associatedData = "zoonk-school-kept",
+            )
     }
 }
