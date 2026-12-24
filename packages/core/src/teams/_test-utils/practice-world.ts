@@ -7,7 +7,7 @@ import { type Persona } from "./teams-world";
 
 const PRACTICED_ON = new Date("2026-03-02");
 
-/** The request of the one line each of Support said in their chat. */
+/** The request of the one line each of Support said in their chat, and on their call. */
 export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
 async function askToShow({
@@ -75,8 +75,22 @@ export async function makePractices({
     })),
   });
 
+  // Copies, so nothing that counts how often somebody practiced sees them.
+  const byPhone = await db.practiceRun.createManyAndReturn({
+    data: runs.map(({ id, userId }) => ({
+      channel: "phone" as const,
+      copiedFromId: id,
+      endedAt: PRACTICED_ON,
+      ending: "personLeft" as const,
+      mood: 3,
+      page: { isHard: false, language: "en", scene },
+      situationId: situation.id,
+      userId,
+    })),
+  });
+
   await db.practiceLine.createMany({
-    data: runs.flatMap(({ id: runId, userId }) => [
+    data: [...runs, ...byPhone].flatMap(({ channel, id: runId, userId }) => [
       { mood: 3, position: 0, runId, side: "other" as const, userId, words: scene.opening },
       {
         marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
@@ -88,6 +102,18 @@ export async function makePractices({
         userId,
         words: "When do you need it by?",
       },
+      ...(channel === "phone"
+        ? [
+            {
+              mood: 4,
+              position: 2,
+              runId,
+              side: "other" as const,
+              userId,
+              words: "Well, it's... By Saturday.",
+            },
+          ]
+        : []),
     ]),
   });
 
@@ -165,6 +191,8 @@ export async function makePractices({
         withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       deletedRunOf: (persona: Persona) =>
         toDelete.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
+      phoneRunOf: (persona: Persona) =>
+        byPhone.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       runOf: (persona: Persona) =>
         runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       situationId: situation.id,

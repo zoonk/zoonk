@@ -14,6 +14,16 @@ Somebody at work practices a hard conversation with a made-up person, by chat, b
 - **With a colleague,** each person has a run of their own with no words in it, and [join-colleague.ts](join-colleague.ts) copies the first one's page to the second, on the other side. The code comes from the run's id and lives an hour, so nothing keeps it. Each run holds the other's name only until it ends.
 - **A hint** ([practice-hint.ts](practice-hint.ts)) is the first of the three goals still to do, only when they ask. Our rules pick it, so it needs no model. Whoever starts hard gets none.
 
+## By phone
+
+She answers at once, and our rules hold the doors. Waiting for the marks took 3.8 s to her first word, and 1.3 s this way.
+
+- **The voice starts by itself,** in the mood the line before left her in ([speak-on-call.prompt.md](../../../ai/src/tasks/practice/speak-on-call.prompt.md)). It never holds what she hides or her limit, so it can't let them out. The same small model as in the chat marks the line meanwhile, and nothing quicker may: every quicker one tried was unfair to kind people who trip over their words.
+- **A yes or no to an offer, a goodbye and what she hides are doors** ([call/doors.ts](call/doors.ts)). When one opens, the chat's writer goes on from the words she started with, and she says that in the same breath.
+- **What the browser sends about a call is a claim.** The person's line is marked like a typed one, and hers is only kept as words. A door is opened again on our server, for the live connection, and paid for once.
+- **A call goes on from our own saved lines** after a drop, never from what the browser remembers.
+- **Its money is the practice's.** What was set aside when it started pays for every connection, so nothing the company turns off cuts it, and the hold ends with the practice.
+
 ## What a mark means
 
 - `asked` finds something out about the other person. A choice between two offers isn't a question.

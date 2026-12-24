@@ -3,11 +3,11 @@ import { estimateTeamMonth } from "./team-amounts";
 
 describe(estimateTeamMonth, () => {
   it.each([
-    { currency: "usd", people: 10, total: 5700 },
-    { currency: "usd", people: 50, total: 28_600 },
-    { currency: "usd", people: 150, total: 85_900 },
-    { currency: "usd", people: 200, total: 114_600 },
-    { currency: "brl", people: 50, total: 115_700 },
+    { currency: "usd", people: 10, total: 5900 },
+    { currency: "usd", people: 50, total: 29_300 },
+    { currency: "usd", people: 150, total: 87_800 },
+    { currency: "usd", people: 200, total: 117_100 },
+    { currency: "brl", people: 50, total: 119_200 },
   ] as const)(
     "quotes $people people $total cents a month in $currency",
     ({ currency, people, total }) => {

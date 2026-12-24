@@ -1,6 +1,8 @@
 import { type OwnCapability, type TeamsCapability } from "../teams/access/define-teams-capability";
 import { savePracticeAnswer } from "./answer-line";
 import { seeWhatToShow } from "./asked-to-show";
+import { claimCallDoor, keepDoorWords, saveSaidOnCall } from "./call/hear-call-line";
+import { readCallPerson } from "./call/open-call";
 import { claimPracticeLine } from "./claim-line";
 import { claimSituation, keepSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
@@ -46,6 +48,7 @@ export const PRACTICE_CAPABILITIES: readonly TeamsCapability[] = [
 ];
 
 export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
+  claimCallDoor,
   claimOwnSituation,
   claimPracticeLine,
   claimPracticeReview,
@@ -55,12 +58,15 @@ export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
   fillOwnSituation,
   goBackInPractice,
   joinColleague,
+  keepDoorWords,
   listMyPractices,
   listMyShown,
   openTry,
+  readCallPerson,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  saveSaidOnCall,
   seeColleagueInvite,
   seeColleaguePart,
   seePractice,

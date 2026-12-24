@@ -11,6 +11,12 @@ const GEMINI_SECOND_SQUARED_COST_MICROS = 0.7;
 const GPT_MINUTE_COST_MICROS = 50_000;
 const GPT_LEAST_BILLED_SECONDS = 15;
 
+/**
+ * GPT Realtime bills by the token. Measured (24 Dec 2026) on calls of one and two minutes: $0.10 a
+ * minute of both sides talking, hearing included, rounded up.
+ */
+const GPT_REALTIME_MINUTE_COST_MICROS = 105_000;
+
 const CALL_CHECKS_COST_MICROS = 10_000;
 
 /** Connection overhead reserves money without reducing the learner's allowed talk time. */
@@ -40,6 +46,10 @@ export function getGptLiveCostMicros(seconds: number): number {
       (Math.max(GPT_LEAST_BILLED_SECONDS, seconds) * GPT_MINUTE_COST_MICROS) / SECONDS_PER_MINUTE,
     )
   );
+}
+
+export function getGptRealtimeCostMicros(seconds: number): number {
+  return Math.ceil((seconds * GPT_REALTIME_MINUTE_COST_MICROS) / SECONDS_PER_MINUTE);
 }
 
 /**

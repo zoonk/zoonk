@@ -23,10 +23,12 @@ function ProblemMessage({ text, title }: { text: string; title: string }) {
 function ProblemWithBack({
   children,
   exitHref,
+  secondary,
   title,
 }: {
   children: ReactNode;
   exitHref: string;
+  secondary?: ReactNode;
   title: string;
 }) {
   const t = useExtracted();
@@ -35,7 +37,7 @@ function ProblemWithBack({
     <TaskFrame
       exitHref={exitHref}
       footer={
-        <TaskActions>
+        <TaskActions secondary={secondary}>
           <TaskMainLink href={exitHref}>{t("Back")}</TaskMainLink>
         </TaskActions>
       }
@@ -50,11 +52,14 @@ export function CallProblem({
   error,
   exitHref,
   onRetry,
+  secondary,
   title,
 }: {
   error: CallProblemKind;
   exitHref: string;
   onRetry: () => void;
+  /** Another way to do the same, beside the way on. */
+  secondary?: ReactNode;
   title: string;
 }) {
   const t = useExtracted();
@@ -62,7 +67,7 @@ export function CallProblem({
 
   if (error === "ended") {
     return (
-      <ProblemWithBack exitHref={exitHref} title={title}>
+      <ProblemWithBack exitHref={exitHref} secondary={secondary} title={title}>
         <ProblemMessage {...copy.ended} />
       </ProblemWithBack>
     );
@@ -70,7 +75,7 @@ export function CallProblem({
 
   if (error === "callsPaused") {
     return (
-      <ProblemWithBack exitHref={exitHref} title={title}>
+      <ProblemWithBack exitHref={exitHref} secondary={secondary} title={title}>
         <ProblemMessage {...copy.callsPaused} />
       </ProblemWithBack>
     );
@@ -81,7 +86,7 @@ export function CallProblem({
       <TaskFrame
         exitHref={exitHref}
         footer={
-          <TaskActions>
+          <TaskActions secondary={secondary}>
             <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>
           </TaskActions>
         }
@@ -96,7 +101,7 @@ export function CallProblem({
     <TaskFrame
       exitHref={exitHref}
       footer={
-        <TaskActions>
+        <TaskActions secondary={secondary}>
           <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>
         </TaskActions>
       }

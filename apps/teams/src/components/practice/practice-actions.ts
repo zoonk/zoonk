@@ -1,6 +1,7 @@
 "use server";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { keepLastSaid } from "@zoonk/core/practice/call/hear-call-line";
 import { deletePractice } from "@zoonk/core/practice/delete-practice";
 import { dropPracticeLine } from "@zoonk/core/practice/drop-line";
 import { endPractice } from "@zoonk/core/practice/end-practice";
@@ -23,6 +24,7 @@ const startSchema = z.object({
 });
 
 const runSchema = z.object({ company: z.string(), runId: z.string() });
+const endedCallSchema = runSchema.extend({ lastSaid: z.string() });
 const lineSchema = runSchema.extend({ position: z.int() });
 
 const colleagueSchema = startSchema.extend({ side: z.enum(["answer", "play"]) });
@@ -30,7 +32,7 @@ const showSchema = runSchema.extend({ toId: z.string() });
 const shownSchema = z.object({ company: z.string(), shownId: z.string() });
 const answerSchema = shownSchema.extend({ answer: z.string(), line: z.int() });
 
-type Failed = { isFailed: true };
+type Failed = { isFailed: true; reason?: string };
 const FAILED: Failed = { isFailed: true };
 
 /** Where the browser goes next. An action can't read the page's language, so it never redirects itself. */
@@ -42,7 +44,10 @@ function openRun({ company, runId }: z.infer<typeof runSchema>) {
   return goTo({ company, path: `/practice/run/${runId}` });
 }
 
-export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema>>) {
+async function start(
+  channel: "chat" | "phone",
+  sent: Unchecked<z.infer<typeof startSchema>>,
+): Promise<Failed | { href: string }> {
   const parsed = startSchema.safeParse(sent);
 
   if (!parsed.success) {
@@ -53,10 +58,23 @@ export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema
 
   const started = await changeOwn(startPractice, {
     company,
-    input: { channel: "chat", isHard, situationId, workId },
+    input: { channel, isHard, situationId, workId },
   });
 
-  return started.status === "ready" ? openRun({ company, runId: started.data.runId }) : FAILED;
+  if (started.status === "ready") {
+    return openRun({ company, runId: started.data.runId });
+  }
+
+  return started.status === "refused" ? { ...FAILED, reason: started.reason } : FAILED;
+}
+
+export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema>>) {
+  return start("chat", sent);
+}
+
+/** The practice itself, whose page then connects the call with the microphone the press opened. */
+export async function startCallAction(sent: Unchecked<z.infer<typeof startSchema>>) {
+  return start("phone", sent);
 }
 
 export async function goBackAction(sent: Unchecked<z.infer<typeof lineSchema>>) {
@@ -81,6 +99,21 @@ export async function endAction(sent: Unchecked<z.infer<typeof runSchema>>) {
   }
 
   const { company, runId } = parsed.data;
+  const ended = await changeOwn(endPractice, { company, input: { runId } });
+  refresh();
+  return ended.status === "ready" ? null : FAILED;
+}
+
+/** Ends a call, whoever hung up, and keeps what the other person said last. */
+export async function endCallAction(sent: Unchecked<z.infer<typeof endedCallSchema>>) {
+  const parsed = endedCallSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return FAILED;
+  }
+
+  const { company, lastSaid, runId } = parsed.data;
+  await keepLastSaid({ answered: lastSaid, company, runId });
   const ended = await changeOwn(endPractice, { company, input: { runId } });
   refresh();
   return ended.status === "ready" ? null : FAILED;

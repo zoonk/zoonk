@@ -45,7 +45,7 @@ export function useTypedReplies({
   updateTurns,
 }: {
   isConnecting: boolean;
-  onSent: () => void;
+  onSent: (text: string) => void;
   script: LiveCallScript | null;
   session: LiveCallSession | null;
   turnsRef: RefObject<TranscriptTurn[]>;
@@ -78,7 +78,7 @@ export function useTypedReplies({
         waiting.current = [...waiting.current, text];
       }
 
-      onSent();
+      onSent(text);
     },
     [isConnecting, onSent, script, session, turnsRef, updateTurns],
   );

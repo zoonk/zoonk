@@ -1,5 +1,5 @@
 import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
-import { liveCallSdpResponseSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
+import { liveCallAnswerSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import {
   type LiveCallEvent,
   type LiveCallWire,
@@ -38,7 +38,7 @@ async function readAnswer(response: Response) {
     throw new Error(`The call's offer was refused (${response.status}).`);
   }
 
-  return liveCallSdpResponseSchema.parse(await response.json());
+  return liveCallAnswerSchema.parse(await response.json());
 }
 
 /**
@@ -97,6 +97,9 @@ export function createLiveCallSession({
     channel.current.send(message);
     return true;
   };
+
+  const sendAll = (messages: string | string[] | undefined): boolean =>
+    messages !== undefined && [messages].flat().every((message) => send(message));
 
   const run = ({ events, replies }: WireStep) => {
     for (const reply of replies) {
@@ -199,8 +202,8 @@ export function createLiveCallSession({
   return {
     close,
     connect,
-    instruct: (text: string): boolean => send(state.wire?.instruct(text)),
-    say: (text: string): boolean => send(state.wire?.say(text)),
+    instruct: (text: string): boolean => sendAll(state.wire?.instruct(text)),
+    say: (text: string): boolean => sendAll(state.wire?.say(text)),
     setMuted: (muted: boolean) => {
       for (const { track } of peer.getSenders()) {
         if (track) {

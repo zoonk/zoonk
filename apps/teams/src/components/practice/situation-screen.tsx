@@ -3,41 +3,91 @@
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
-import { FlameIcon, LockIcon, MessageCircleOffIcon } from "lucide-react";
+import { FlameIcon, LockIcon, MessageCircleOffIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { startChatAction } from "./practice-actions";
+import { startCallAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { GoalRow, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
+import { useStartCall } from "./use-start-call";
 
-function PracticeWithColleague({ href, isMain }: { href: string; isMain: boolean }) {
+/** Side by side: talking, writing, and doing it with somebody. The first that can be done here is the main one. */
+function StartBar({
+  canCall,
+  canChat,
+  colleagueHref,
+  sent,
+}: {
+  canCall: boolean;
+  canChat: boolean;
+  colleagueHref: string;
+  sent: Parameters<typeof startChatAction>[0];
+}) {
   const t = useExtracted();
+  const call = useStartCall();
+  const chat = usePracticeAction();
+  const startChat = () => chat.run(() => startChatAction(sent));
 
-  return isMain ? (
-    <TaskMainLink href={href}>{t("With a colleague")}</TaskMainLink>
-  ) : (
-    <LearnLink
-      className={buttonVariants({ className: "max-lg:flex-1", size: "xl", variant: "outline" })}
-      href={href}
-    >
-      {t("With a colleague")}
-    </LearnLink>
+  if (!canCall && !canChat) {
+    return <TaskMainLink href={colleagueHref}>{t("With a colleague")}</TaskMainLink>;
+  }
+
+  return (
+    <PracticeButtons>
+      {canCall && canChat ? (
+        <Button
+          busy={chat.isBusy}
+          className="max-lg:flex-1"
+          onClick={startChat}
+          size="xl"
+          variant="outline"
+        >
+          {t("By chat")}
+        </Button>
+      ) : (
+        <LearnLink
+          className={buttonVariants({ className: "max-lg:flex-1", size: "xl", variant: "outline" })}
+          href={colleagueHref}
+        >
+          {t("With a colleague")}
+        </LearnLink>
+      )}
+      {canCall ? (
+        <TaskMainButton
+          asks="microphone"
+          busy={call.isBusy}
+          onClick={() => call.run(() => startCallAction(sent))}
+        >
+          {t("Start call")}
+        </TaskMainButton>
+      ) : (
+        <TaskMainButton busy={chat.isBusy} onClick={startChat}>
+          {t("Start chat")}
+        </TaskMainButton>
+      )}
+    </PracticeButtons>
   );
 }
 
 /** Who it is, what happened and what can be offered: all a good answer needs. */
 export function SituationScreen({
   company,
-  situation: { canChat, goals, offer, person, story, title, whoAsked },
+  situation: { canCall, canChat, goals, offer, person, story, title, whoAsked },
   situationId,
   workId,
 }: {
@@ -48,7 +98,6 @@ export function SituationScreen({
 }) {
   const t = useExtracted();
   const [isHard, setIsHard] = useState(false);
-  const start = usePracticeAction();
   const name = getFirstName(person.name);
   const work = workId ? `?work=${workId}` : "";
   const withColleague = getCompanyPath(company, `/practice/${situationId}/colleague${work}`);
@@ -57,19 +106,12 @@ export function SituationScreen({
     <TaskFrame
       exitHref={getCompanyPath(company, "/practice")}
       footer={
-        <PracticeButtons>
-          <PracticeWithColleague href={withColleague} isMain={!canChat} />
-          {canChat && (
-            <TaskMainButton
-              busy={start.isBusy}
-              onClick={() =>
-                start.run(() => startChatAction({ company, isHard, situationId, workId }))
-              }
-            >
-              {t("Start chat")}
-            </TaskMainButton>
-          )}
-        </PracticeButtons>
+        <StartBar
+          canCall={canCall}
+          canChat={canChat}
+          colleagueHref={withColleague}
+          sent={{ company, isHard, situationId, workId }}
+        />
       }
       headerTitle={t({
         description: "The page of calls and chats somebody practices before the real ones.",
@@ -93,8 +135,18 @@ export function SituationScreen({
         </section>
       )}
 
-      {canChat ? (
+      {canCall || canChat ? (
         <>
+          {canCall && canChat && (
+            <ListRowLink href={withColleague}>
+              <ListRowIcon>
+                <UsersIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{t("With a colleague")}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          )}
           <SwitchSettingRow
             checked={isHard}
             label={t("Start hard, with no hints")}
@@ -102,7 +154,9 @@ export function SituationScreen({
             onCheckedChange={setIsHard}
           />
           <QuietLine icon={<LockIcon aria-hidden="true" />}>
-            {t("Only you see this. {name} is an AI.", { name })}
+            {canCall
+              ? t("Only you hear this. {name} is an AI.", { name })
+              : t("Only you see this. {name} is an AI.", { name })}
           </QuietLine>
           {whoAsked && (
             <QuietLine icon={<SendIcon />}>

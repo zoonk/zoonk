@@ -62,7 +62,8 @@ export const claimPracticeLine = defineOwnChange({
 
     const last = lines.at(-1);
 
-    if (last?.side === "person") {
+    // On a call somebody goes on before the other person said anything, or after a line nobody heard.
+    if (last?.side === "person" && run.channel !== "phone") {
       return refuse("busy");
     }
 

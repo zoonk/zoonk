@@ -3,7 +3,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../_components/status-region";
 import { TaskActions } from "../_components/task-layout";
 import { TaskMainButton } from "../shell/task-frame";
@@ -93,6 +93,7 @@ export function CallIntroFooter({
   microphoneProblem = null,
   name,
   onStart,
+  secondary,
   start,
 }: {
   /** The button names who is called; an examiner isn’t someone a person calls. */
@@ -100,6 +101,8 @@ export function CallIntroFooter({
   microphoneProblem?: MicrophoneProblem | null;
   name: string;
   onStart: (audio: CallAudio) => void;
+  /** Another way to do the same, beside the call. */
+  secondary?: ReactNode;
   start: CallIntroFooterState;
 }) {
   const t = useExtracted();
@@ -126,7 +129,8 @@ export function CallIntroFooter({
       </StatusRegion>
 
       {microphone.problem ? (
-        <TaskActions>
+        <TaskActions stackSecondary={secondary !== undefined}>
+          {secondary}
           <Button
             className="shrink-0"
             {...{ [HELD_ASK_ATTRIBUTE]: "microphone" }}
@@ -144,6 +148,7 @@ export function CallIntroFooter({
           callsCharacter={callsCharacter}
           name={name}
           onStart={microphone.call}
+          secondary={secondary}
           start={microphone.asking ? "starting" : start}
         />
       )}
@@ -191,11 +196,13 @@ function CallIntroActions({
   callsCharacter: isCall,
   name,
   onStart,
+  secondary,
   start,
 }: {
   callsCharacter: boolean;
   name: string;
   onStart: () => void;
+  secondary?: ReactNode;
   start: CallIntroFooterState;
 }) {
   const t = useExtracted();
@@ -214,6 +221,7 @@ function CallIntroActions({
         onFocus={preloadLiveCall}
         onPointerDown={preloadLiveCall}
         onPointerEnter={preloadLiveCall}
+        secondary={secondary}
       >
         <TaskMainButton asks="microphone" busy={starting} onClick={onStart}>
           {isCall ? t("Call {name}", { name }) : t("Start call")}

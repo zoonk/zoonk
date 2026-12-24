@@ -142,6 +142,11 @@ export const boundaries = {
     isGptLiveSessionOn: vi.fn(),
     recordGptLiveUsage: vi.fn(),
   },
+  "@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session": {
+    createGptRealtimeSession: vi.fn(),
+    hangUpGptRealtimeSession: vi.fn(),
+    isGptRealtimeAvailable: vi.fn(),
+  },
   "@zoonk/ai/tasks/material/answer-from-material": { answerFromMaterial: vi.fn() },
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },
@@ -206,6 +211,15 @@ export async function resetBoundaries(): Promise<void> {
   gptLive.createGptLiveSession.mockImplementation(async () => ({
     sdp: "test-answer",
     sessionId: `gpt-${crypto.randomUUID()}`,
+  }));
+
+  const realtime = boundaries["@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session"];
+  realtime.isGptRealtimeAvailable.mockReturnValue(true);
+  realtime.hangUpGptRealtimeSession.mockResolvedValue("hungUp");
+
+  realtime.createGptRealtimeSession.mockImplementation(async () => ({
+    sdp: "test-answer",
+    sessionId: `rtc-${crypto.randomUUID()}`,
   }));
 
   nextHeaders.cookies.mockImplementation(async () => new Map());

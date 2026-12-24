@@ -1,26 +1,22 @@
 "use client";
 
+
+import { ComesBackRow, LessonRow } from "./after-rows";
+import { deleteAction, dropLineAction, goBackAction, startCallAction, startChatAction } from "./practice-actions";
+import { PracticeButtons } from "./practice-buttons";
+import { PracticeResult } from "./practice-result";
+import { trySituationAction } from "./try-actions";
+import { usePracticeAction } from "./use-practice-action";
+import { useStartCall } from "./use-start-call";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowContent, ListRowIcon, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ComesBackRow, LessonRow } from "./after-rows";
-import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
-import { PracticeButtons } from "./practice-buttons";
-import { PracticeResult } from "./practice-result";
-import { trySituationAction } from "./try-actions";
-import { usePracticeAction } from "./use-practice-action";
 
 /** How it ended, the moment that turned it, and the way back into that moment. */
 export function PracticeEndScreen({
@@ -44,8 +40,13 @@ export function PracticeEndScreen({
 }) {
   const t = useExtracted();
   const { channel, comesBack, isHard, lines, situationId, tryOf, whoAsked, workId } = practice;
-  const again = usePracticeAction();
-  const back = usePracticeAction();
+  const isCall = channel === "phone";
+  const byChat = usePracticeAction();
+  const byPhone = useStartCall();
+  const again = isCall ? byPhone : byChat;
+  const backByChat = usePracticeAction();
+  const backByPhone = useStartCall();
+  const back = isCall ? backByPhone : backByChat;
   const drop = usePracticeAction();
   const remove = usePracticeAction();
   const isWon = end.how === "agreed";
@@ -67,12 +68,13 @@ export function PracticeEndScreen({
   const startAgain = (hard: boolean) =>
     again.run(async () => {
       if (situationId) {
-        return startChatAction({ company, isHard: hard, situationId, workId });
+        const start = isCall ? startCallAction : startChatAction;
+        return start({ company, isHard: hard, situationId, workId });
       }
 
       if (tryOf) {
         const tried = await trySituationAction({
-          channel: channel === "phone" ? "phone" : "chat",
+          channel: isCall ? "phone" : "chat",
           company,
           isHard: hard,
           situationId: tryOf,
@@ -134,7 +136,7 @@ export function PracticeEndScreen({
           {end.review?.lessons.map((lesson) => (
             <LessonRow company={company} key={lesson.lessonId} lesson={lesson} />
           ))}
-          {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
+          {comesBack && <ComesBackRow byPhone={isCall} {...comesBack} />}
           {!tryOf && lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
               <ListRowIcon>
@@ -155,6 +157,7 @@ export function PracticeEndScreen({
       <Button
         busy={remove.isBusy}
         className="text-muted-foreground self-start"
+        edge="start"
         icon={<Trash2Icon aria-hidden="true" />}
         onClick={() => remove.run(() => deleteAction({ company, runId }))}
         variant="ghost"

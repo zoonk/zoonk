@@ -11,6 +11,8 @@ export type LiveCallBrief = {
   opening: string;
   /** `longTurns`: the person may stop to think for seconds inside one answer. */
   pace: "conversation" | "longTurns";
+  /** Whose voice it is, where the provider has more than one for a language. */
+  speaker?: "man" | "woman";
   /** What the character speaks, and the country whose accent it has. */
   spoken: { language: string; region: string | null };
 };
@@ -26,6 +28,11 @@ export type OwnedCall<Refusal = never> = {
   isOpen: boolean;
   /** The whole call's talk time. */
   minutes: number;
+  /**
+   * What the owner already set aside for all of it, and settles by itself. The call then takes nothing
+   * from the person's own allowance. Null ids: Zoonk pays.
+   */
+  money?: { holdId: string | null; payerId: string | null };
   /** Runs under the learner's lock, so what it reads is what the provider is told. */
   prepareBrief: (input: {
     now: Date;

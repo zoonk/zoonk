@@ -48,7 +48,12 @@ function runGptLive({ steps, until }: { steps: GptLiveStep[]; until: number }) {
   for (let at = 0; at <= until; at += TICK_MS) {
     for (const step of steps.filter((candidate) => candidate.at === at)) {
       if (step.say) {
-        log.push(`${at} sent ${toLine(wire.say(step.say))}`);
+        log.push(
+          `${at} sent ${[wire.say(step.say)]
+            .flat()
+            .map((message) => toLine(message))
+            .join(" ")}`,
+        );
       }
 
       if (step.message) {

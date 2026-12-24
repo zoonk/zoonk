@@ -2,8 +2,8 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { type EntitlementViewer, forSubject } from "../../entitlements/_utils/entitlement-viewer";
-import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { type UsageDecision } from "../../entitlements/contract";
 import { type LiveCallRefusal, type LiveCallReservationResult } from "../live-call-contract";
 import {
   LIVE_CALL_ATTEMPTS_PER_DAY,
@@ -11,7 +11,7 @@ import {
   getLiveCallReservationMicros,
 } from "../live-call-limits";
 import { type LiveCallOwner, type OwnedCall } from "../live-call-owner";
-import { getConnectionPurpose } from "./connection-purpose";
+import { getConnectionPurpose, toSavedPurpose } from "./connection-purpose";
 import { getEndingCharge, getTalkEndsAt } from "./live-call-money";
 import { type LiveCallProvider } from "./live-call-provider";
 import { settleLiveCall } from "./settle-live-call";
@@ -109,7 +109,7 @@ async function clearOpenConnection({
   if (elsewhere) {
     return {
       connectionId: elsewhere.id,
-      owner: { id: elsewhere.conversationId, purpose: getConnectionPurpose() },
+      owner: { id: elsewhere.conversationId, purpose: getConnectionPurpose(elsewhere) },
       status: "callInProgress",
     };
   }
@@ -188,40 +188,29 @@ export async function reserveLiveCall({
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({
-    ...requested,
-    now,
-    ownerId: owner.id,
-    provider,
-    subject,
-    transaction,
-    viewer,
-  });
+  return holdCallTime({ ...requested, call, now, owner, provider, transaction, viewer });
 }
 
-async function holdCallTime({
+type HeldMoney = { costMicros: number; holdId: string | null; payerId: string | null };
+
+/** Takes the call from the person's own allowance, or from the company that pays for this goal. */
+async function claimMoney({
+  call: { subject },
+  costMicros,
+  id,
   now,
-  ownerId,
-  payerId,
-  provider,
   reconnect,
   seconds,
-  subject,
   transaction,
-  viewer: asked,
-}: RequestedCall & {
+  viewer,
+}: Pick<RequestedCall, "reconnect" | "seconds"> & {
+  call: OwnedCall<unknown>;
+  costMicros: number;
+  id: string;
   now: Date;
-  ownerId: string;
-  provider: LiveCallProvider;
-  subject: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
-}): Promise<LiveCallReservationResult> {
-  // A call goes on with whoever pays for it, even once their month is full or the person left.
-  const viewer = reconnect ? { ...asked, covers: undefined, payerId } : asked;
-  const id = await newConnectionId(transaction);
-  const costMicros = getLiveCallReservationMicros(seconds);
-
+}): Promise<HeldMoney | { refused: Exclude<UsageDecision, { status: "allowed" }> }> {
   const { decision } = await claimUsageInTransaction({
     continuing: reconnect,
     costMicros,
@@ -236,23 +225,58 @@ async function holdCallTime({
   });
 
   if (decision.status !== "allowed") {
-    return decision;
+    return { refused: decision };
   }
 
-  const { holdId } = decision;
+  const holdId = decision.holdId ?? null;
+  return { costMicros, holdId, payerId: holdId ? (viewer.payerId ?? null) : null };
+}
+
+async function holdCallTime({
+  call,
+  now,
+  owner,
+  payerId,
+  provider,
+  reconnect,
+  seconds,
+  transaction,
+  viewer: asked,
+}: RequestedCall & {
+  call: OwnedCall<unknown>;
+  now: Date;
+  owner: LiveCallOwner<unknown>;
+  provider: LiveCallProvider;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<LiveCallReservationResult> {
+  // A call goes on with whoever pays for it, even once their month is full or the person left.
+  const viewer = reconnect ? { ...asked, covers: undefined, payerId } : asked;
+  const id = await newConnectionId(transaction);
+  const costMicros = getLiveCallReservationMicros(seconds);
+
+  // The owner's money was set aside with the owner, so this only says what the call may come to.
+  const money = call.money
+    ? { ...call.money, costMicros: provider.getCostMicros(seconds + LIVE_CALL_WRAP_UP_SECONDS) }
+    : await claimMoney({ call, costMicros, id, now, reconnect, seconds, transaction, viewer });
+
+  if ("refused" in money) {
+    return money.refused;
+  }
 
   const connection = await transaction.liveCallConnection.create({
     data: {
       continuesCall: reconnect,
-      conversationId: ownerId,
+      conversationId: owner.id,
       costMicros,
       createdAt: now,
       deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
       heldSeconds: seconds,
-      holdId,
+      holdId: money.holdId,
       id,
       liveModel: provider.model,
-      payerOrganizationId: holdId ? viewer.payerId : null,
+      payerOrganizationId: money.payerId,
+      purpose: toSavedPurpose(owner.purpose),
       userId: viewer.userId,
     },
   });

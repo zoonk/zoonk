@@ -90,7 +90,7 @@ async function settle({
               }
             : undefined,
           costMicros: charge.costMicros,
-          purpose: getConnectionPurpose(),
+          purpose: getConnectionPurpose(current),
           runId: current.id,
           seconds: secondsBetween(current.startedAt, now),
         }),

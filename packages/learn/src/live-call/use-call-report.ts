@@ -33,7 +33,7 @@ export function useCallReport({
   onEnded,
 }: {
   getConnectionTurns: () => TranscriptTurn[];
-  onEnded: (call: EndedCall) => void;
+  onEnded?: (call: EndedCall) => void;
 }) {
   const gaps = useRef(NO_REPLY_GAPS);
   const call = useRef<{ liveAt: number | null; talkSeconds: number } | null>(null);
@@ -65,7 +65,7 @@ export function useCallReport({
       const at = Date.now();
       const turns = toConversationTurns(getConnectionTurns());
 
-      onEnded({
+      onEnded?.({
         durationSeconds:
           current.liveAt === null ? 0 : Math.round((at - current.liveAt) / MS_PER_SECOND),
         learnerTurns: turns.filter((turn) => turn.speaker === "learner").length,
