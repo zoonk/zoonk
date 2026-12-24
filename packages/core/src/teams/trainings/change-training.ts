@@ -251,8 +251,8 @@ export const changeTraining = defineTeamsChange({
 });
 
 /**
- * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. Ours for a law is turned off in Required instead, where the
- * page says what that means.
+ * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. Ours for a law is turned off in
+ * Required instead, where the page says what that means.
  */
 export const retireTraining = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
