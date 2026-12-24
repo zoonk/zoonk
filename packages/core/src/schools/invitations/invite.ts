@@ -193,10 +193,9 @@ function mustHaveTheirRoles({
     refuse("notYours");
   }
 
-  roles
-    .forEach(({ role }) =>
-      mustNotGiveMore({ after: getSchoolRole({ role, school }).access, may, role }),
-    );
+  roles.forEach(({ role }) =>
+    mustNotGiveMore({ after: getSchoolRole({ role, school }).access, may, role }),
+  );
 }
 
 /** One code each for people the school already lists, to send or to print. */

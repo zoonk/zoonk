@@ -12,7 +12,10 @@ import { getSchoolRole } from "../roles/role-list";
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
 export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 
-type MySchool = Pick<SchoolFacts, "color" | "crestUrl" | "id" | "kind" | "name">;
+export type MySchool = Pick<
+  SchoolFacts,
+  "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name"
+>;
 
 /** What someone is at a school, for the menu that goes from one to another. */
 type MyPlace = {
@@ -31,8 +34,8 @@ type MySchools = {
   schools: (MyPlace & MySchool)[];
 };
 
-function toMySchool({ color, crestUrl, id, kind, name }: SchoolFacts): MySchool {
-  return { color, crestUrl, id, kind, name };
+function toMySchool({ color, crestUrl, id, keepsRecords, kind, name }: SchoolFacts): MySchool {
+  return { color, crestUrl, id, keepsRecords, kind, name };
 }
 
 /** Every reason this person is anywhere now, read once for all the menus of a page. */

@@ -189,11 +189,7 @@ describe("who sees what in a school", () => {
     );
 
     await expect(
-      changeSchool(inviteStaff, {
-        isNew: false,
-        personIds: [office?.id ?? ""],
-        schoolId: townId,
-      }),
+      changeSchool(inviteStaff, { isNew: false, personIds: [office?.id ?? ""], schoolId: townId }),
     ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
 
     const change = (access: RoleAccess) =>

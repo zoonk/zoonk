@@ -1,0 +1,119 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { unseal } from "../access/seal";
+import { toShownName } from "./list-people";
+import { numbersSchema } from "./person-fields";
+import { listPersonIds } from "./person-ids";
+
+const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
+
+const enrollmentSchema = z.object({
+  className: z.string(),
+  endsOn: z.iso.date().nullable(),
+  id: z.string(),
+  kind: z.enum(["extra", "main"]),
+  number: z.number().nullable(),
+  startsOn: z.iso.date(),
+  /** `moved` to another class, `left` the school, or joined to their other record. */
+  whyEnded: z.string().nullable(),
+});
+
+const linkedSchema = z.object({ id: z.string(), name: z.string(), relation: z.string() });
+
+const personSchema = z.object({
+  birthDate: z.iso.date().nullable(),
+  calledName: z.string().nullable(),
+  children: z.array(linkedSchema),
+  enrollments: z.array(enrollmentSchema),
+  familyName: z.string().nullable(),
+  givenName: z.string(),
+  id: z.string(),
+  isJoinedTo: z.string().nullable(),
+  joined: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** False in a practice space, which has first names and no family. */
+  keepsRecords: z.boolean(),
+  languages: z.array(z.string()),
+  name: z.string(),
+  /** Only for whoever may change them. */
+  numbers: numbersSchema,
+  roles: z.array(z.object({ className: z.string().nullable(), id: z.string(), role: z.string() })),
+  schoolId: z.string(),
+});
+
+export type SeenPerson = z.output<typeof personSchema>;
+
+function toIsoDay(day: Date | null): string | null {
+  return day?.toISOString().slice(0, 10) ?? null;
+}
+
+export const seePerson = defineSchoolRead({
+  area: "people",
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "seePerson",
+  output: personSchema,
+  run: async ({ actor, db, school }, { personId }) => {
+    const ids = await listPersonIds(db, personId);
+
+    const person = await db.schoolPerson.findUniqueOrThrow({
+      include: {
+        children: { select: { child: { select: NAMES }, relation: true } },
+        merged: { select: NAMES },
+        roles: {
+          select: {
+            classSubject: { select: { schoolClass: { select: { name: true } } } },
+            id: true,
+            role: true,
+            schoolClass: { select: { name: true } },
+          },
+          where: { endsAt: null },
+        },
+      },
+      where: { id: personId },
+    });
+
+    const enrollments = await db.enrollment.findMany({
+      include: { schoolClass: { select: { name: true } } },
+      orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+      where: { personId: { in: ids } },
+    });
+
+    return {
+      birthDate: toIsoDay(person.birthDate),
+      calledName: person.calledName,
+      children: person.children.map(({ child, relation }) => ({
+        id: child.id,
+        name: toShownName(child),
+        relation,
+      })),
+      enrollments: enrollments.map((row) => ({
+        className: row.schoolClass.name,
+        endsOn: toIsoDay(row.endsOn),
+        id: row.id,
+        kind: row.kind,
+        number: row.number,
+        startsOn: toIsoDay(row.startsOn) ?? "",
+        whyEnded: row.whyEnded,
+      })),
+      familyName: person.familyName,
+      givenName: person.givenName,
+      id: person.id,
+      isJoinedTo: person.mergedIntoId,
+      joined: person.merged.map((other) => ({ id: other.id, name: toShownName(other) })),
+      keepsRecords: school.keepsRecords,
+      languages: person.languages,
+      name: toShownName(person),
+      numbers:
+        actor.canChange("people") && person.officialNumbers
+          ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
+          : [],
+      roles: person.roles.map(({ classSubject, id, role, schoolClass }) => ({
+        className: schoolClass?.name ?? classSubject?.schoolClass.name ?? null,
+        id,
+        role,
+      })),
+      schoolId: school.id,
+    };
+  },
+  target: ({ personId }) => ({ person: personId }),
+});
