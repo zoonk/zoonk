@@ -221,8 +221,8 @@ describe("a child's report", { timeout: 60_000 }, () => {
 
   it("goes once when two sweeps take it together, and in the teacher's words when nobody can translate it", async () => {
     ai.translate.mockRejectedValue(new Error("No model"));
-    await share("math", "Ava compares fractions with ease.");
     await share("science", "Next, Ava will measure how plants grow.");
+    await share("math", "Ava compares fractions with ease.");
     wait(DAY);
 
     const [due] = await school.within((db) =>
