@@ -11,39 +11,56 @@ import { getEdition } from "../trainings/get-edition";
 
 const MAX_PATH = 400;
 
-/** The lessons a picture is in, with the course each belongs to. */
-async function findLessons(pathname: string) {
+/** The lessons that show a picture. One on a screen nobody published yet is in none. */
+async function findLessonIds(pathname: string): Promise<string[]> {
   const pictures = await prisma.mediaAsset.findMany({
     select: {
-      stepOptions: { select: { step: { select: { lessonId: true } } } },
-      steps: { select: { lessonId: true } },
+      stepOptions: {
+        select: { step: { select: { lessonId: true } } },
+        where: { step: { staged: false } },
+      },
+      steps: { select: { lessonId: true }, where: { staged: false } },
     },
     where: { url: { endsWith: `/${escapeLike(pathname)}` } },
   });
 
-  const lessonIds = pictures.flatMap(({ stepOptions, steps }) => [
+  return pictures.flatMap(({ stepOptions, steps }) => [
     ...steps.map(({ lessonId }) => lessonId),
     ...stepOptions.map(({ step }) => step.lessonId),
   ]);
-
-  return prisma.lesson.findMany({
-    select: { homeChapter: { select: { homeCourseId: true, id: true } }, id: true },
-    where: { id: { in: lessonIds } },
-  });
 }
 
-/** Whether one of these courses is what a law's training of theirs opens: it's ours, so the company has no row of it. */
-async function isInLawCourse(
+/**
+ * Whether a course they can open holds one of these lessons, as the lesson's own page decides it. A law's course is
+ * ours, so the company has no edition of it.
+ */
+async function isInTheirCourse(
   db: OwnDb,
-  { courseIds, organizationId }: { courseIds: readonly string[]; organizationId: string },
+  { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<boolean> {
-  const trainings = await db.teamsTraining.findMany({ where: { cardId: { not: null } } });
+  const chapters = await prisma.lesson.findMany({
+    select: { homeChapter: { select: { homeCourseId: true } } },
+    where: { id: { in: [...lessonIds] } },
+  });
 
-  const editions = await Promise.all(
-    trainings.map(({ id }) => getEdition({ language: null, organizationId, trainingId: id })),
+  const [editions, lawTrainings] = await Promise.all([
+    db.teamsEdition.findMany({
+      where: {
+        courseId: { in: chapters.flatMap(({ homeChapter }) => homeChapter?.homeCourseId ?? []) },
+        readyAt: { not: null },
+      },
+    }),
+    db.teamsTraining.findMany({ where: { cardId: { not: null } } }),
+  ]);
+
+  const opened = await Promise.all(
+    [
+      ...editions.map(({ language, trainingId }) => ({ language, trainingId })),
+      ...lawTrainings.map(({ id }) => ({ language: null, trainingId: id })),
+    ].map((asked) => getEdition({ ...asked, organizationId })),
   );
 
-  return editions.some((edition) => edition && courseIds.includes(edition.courseId));
+  return opened.some((edition) => edition?.lessons.some(({ id }) => lessonIds.includes(id)));
 }
 
 /** Whether a private picture is in a lesson this person can open here, or began. */
@@ -51,32 +68,16 @@ export const seeLessonFile = defineOwnRead({
   input: z.strictObject({ pathname: z.string().min(1).max(MAX_PATH) }),
   name: "seeLessonFile",
   output: z.object({ isTheirs: z.boolean() }),
-  run: async ({ actor, db }, { pathname }) => {
-    const lessons = await findLessons(pathname);
+  run: async ({ actor: { organizationId }, db }, { pathname }) => {
+    const lessonIds = await findLessonIds(pathname);
 
-    if (lessons.length === 0) {
+    if (lessonIds.length === 0) {
       return { isTheirs: false };
     }
 
-    const courseIds = lessons.flatMap(({ homeChapter }) => homeChapter?.homeCourseId ?? []);
-
-    const [part, editions] = await Promise.all([
-      db.teamsOwnPart.findFirst({ where: { lessonId: { in: lessons.map(({ id }) => id) } } }),
-      db.teamsEdition.findMany({ where: { courseId: { in: courseIds } } }),
-    ]);
-
-    // Only some of a course's chapters may be given.
-    const isGiven = editions.some(({ chapterIds, courseId }) =>
-      chapterIds.length === 0
-        ? courseIds.includes(courseId)
-        : lessons.some(({ homeChapter }) => homeChapter && chapterIds.includes(homeChapter.id)),
-    );
-
-    const { organizationId } = actor;
-
+    const part = await db.teamsOwnPart.findFirst({ where: { lessonId: { in: lessonIds } } });
     return {
-      isTheirs:
-        part !== null || isGiven || (await isInLawCourse(db, { courseIds, organizationId })),
+      isTheirs: part !== null || (await isInTheirCourse(db, { lessonIds, organizationId })),
     };
   },
 });

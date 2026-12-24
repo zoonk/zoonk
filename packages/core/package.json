@@ -1157,6 +1157,7 @@
     "./teams/joining/move-people": "./src/teams/joining/move-people.ts",
     "./teams/joining/undo-people-list": "./src/teams/joining/undo-people-list.ts",
     "./teams/languages/write-language": "./src/teams/languages/write-language.ts",
+    "./teams/lessons/answer-given": "./src/teams/lessons/answer-given.ts",
     "./teams/lessons/ask-help": "./src/teams/lessons/ask-help.ts",
     "./teams/lessons/count-alone": "./src/teams/lessons/count-alone.ts",
     "./teams/lessons/finish-lesson": "./src/teams/lessons/finish-lesson.ts",

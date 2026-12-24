@@ -42,6 +42,7 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { saveMark, startMark } from "./lessons/answer-given";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
@@ -256,7 +257,9 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeReturns,
   seeToday,
   settlePracticeLine,
+  saveMark,
   startHelp,
+  startMark,
   startLanguage,
   startPractice,
   tickWork,
