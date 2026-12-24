@@ -179,7 +179,6 @@ export function CorrectRecord({
           message: "Correct {name}’s record",
           values: { name: record.name },
         })}
-        edge="end"
         onClick={() => setIsOpen(true)}
         size="icon-sm"
         variant="ghost"
