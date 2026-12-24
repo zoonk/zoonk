@@ -111,7 +111,6 @@ async function send(place: LoginPlace, request: ApiRequest): Promise<Record<stri
 
 type Listed = { id: string; name: string };
 
-/** The companies of one product this login works for, by the name in each one's address. */
 async function listCompanies(place: LoginPlace, group: Group): Promise<unknown[]> {
   const { companies } = await send(place, {
     method: "GET",

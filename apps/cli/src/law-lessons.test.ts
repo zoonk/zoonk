@@ -17,7 +17,6 @@ const ROWS = [
   row("en-1", "1", "en", "completed"),
 ];
 
-/** An API with these lessons, one on each page, and what it was asked to change. */
 function lessonsApi() {
   const proposals: unknown[] = [];
 

@@ -111,7 +111,6 @@ ${EXITS}
 
 export const GROUP_HELP = { brand: BRAND_HELP, team: TEAM_HELP } as const;
 
-/** Which of the two somebody is here for, before either list. */
 export const COMPANY_HELP = `${LOGIN}
 
   team                              Train your company's people
