@@ -185,7 +185,7 @@ msgstr "Aún no hay nada que imprimir"
 #: src/components/search/use-class-tasks.ts
 msgctxt "9IrLfB"
 msgid "Class setup"
-msgstr "Configuración del grupo"
+msgstr "Configurar el grupo"
 
 #. [button] A teacher gives a class something to do.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -3717,7 +3717,7 @@ msgstr "No pudimos cerrar la sesión de {name}. Inténtalo de nuevo."
 #: src/components/enter/adult-here.tsx
 msgctxt "Kvj7BS"
 msgid "Stay logged in"
-msgstr "Seguir con la sesión abierta"
+msgstr "No cerrar sesión"
 
 #: src/components/enter/adult-here.tsx
 msgctxt "Jdgu4J"
@@ -6687,7 +6687,7 @@ msgstr "Confirmar"
 #: src/components/marks/reports-screen.tsx
 msgctxt "Dw2n_C"
 msgid "Draft them all"
-msgstr "Preparar todos los borradores"
+msgstr "Preparar los borradores"
 
 #. AI writes another draft of one comment.
 #: src/components/marks/reports-screen.tsx

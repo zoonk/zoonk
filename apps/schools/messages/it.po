@@ -185,7 +185,7 @@ msgstr "Ancora niente da stampare"
 #: src/components/search/use-class-tasks.ts
 msgctxt "9IrLfB"
 msgid "Class setup"
-msgstr "Impostazioni della classe"
+msgstr "Impostazioni classe"
 
 #. [button] A teacher gives a class something to do.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -653,7 +653,7 @@ msgstr "Piani da leggere"
 #: src/app/[lang]/(app)/plans/page.tsx
 msgctxt "sM_Mtx"
 msgid "Nothing planned yet"
-msgstr "Non c’è ancora niente in programma"
+msgstr "Ancora niente in programma"
 
 #. How the whole school is doing.
 #: src/app/[lang]/(app)/results/page.tsx
@@ -2087,7 +2087,7 @@ msgstr "Nessuno l’ha aperto"
 #: src/components/absences/absence-list.tsx
 msgctxt "a992Qk"
 msgid "Asking the family"
-msgstr "Lo stiamo chiedendo alla famiglia"
+msgstr "Chiediamo alla famiglia"
 
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-calls.tsx
