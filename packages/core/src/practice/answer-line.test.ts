@@ -1,0 +1,128 @@
+import { randomUUID } from "node:crypto";
+import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
+import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { streamPracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { get } from "../teams/_test-utils/ask-teams";
+import { startPaying } from "../teams/_test-utils/paying-team";
+import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
+import { answerLine } from "./answer-line";
+import { hearLine } from "./hear-line";
+import { startPractice } from "./start-practice";
+
+vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/practice/write-practice-line", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  streamPracticeLine: vi.fn(),
+}));
+
+const BUSY = { reason: "busy", status: "refused" };
+
+function modelSays(text: Promise<string>) {
+  // Whoever asks for the words waits for them too, and a promise nobody reads yet isn't a crash.
+  text.catch(() => null);
+
+  vi.mocked(streamPracticeLine).mockReturnValueOnce({
+    generation: { text, textStream: new ReadableStream() },
+  } as unknown as ReturnType<typeof streamPracticeLine>);
+}
+
+async function keep(answered: Awaited<ReturnType<typeof answerLine>>) {
+  if (answered.status !== "ready" || answered.data.kind !== "stream") {
+    throw new Error(`Nothing streamed: ${JSON.stringify(answered)}`);
+  }
+
+  return answered.data.saved;
+}
+
+describe("the other person's answer", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+    await startPaying(world);
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.mocked(markPracticeLine).mockResolvedValue({
+      data: { danger: null, marks: { ...NO_MARKS, asked: true } },
+    } as Awaited<ReturnType<typeof markPracticeLine>>);
+  });
+
+  /** A line of Nina's that was heard and has no answer yet. */
+  async function sayLine() {
+    const company = world.address;
+    const requestId = randomUUID();
+
+    const { runId } = await get(world, {
+      as: "nina",
+      capability: startPractice,
+      sent: {
+        channel: "chat",
+        isHard: false,
+        situationId: world.practice.situationId,
+        workId: null,
+      },
+    });
+
+    await world.as("nina", () => hearLine({ company, requestId, runId, text: "When?" }));
+    const answer = () => world.as("nina", () => answerLine({ company, requestId, runId }));
+
+    return { answer, runId };
+  }
+
+  it("is written once for the same line sent twice at once, and again after it's kept", async () => {
+    const { answer } = await sayLine();
+    const model = Promise.withResolvers<string>();
+    modelSays(model.promise);
+
+    const both = await Promise.all([answer(), answer()]);
+    const streamed = both.find(({ status }) => status === "ready");
+    const whileItComes = await answer();
+
+    model.resolve("By Saturday.");
+    const kept = streamed && (await keep(streamed));
+    const later = await answer();
+
+    expect(both).toContainEqual(BUSY);
+    expect(whileItComes).toStrictEqual(BUSY);
+    expect(kept).toBe("By Saturday.");
+    expect(later).toMatchObject({ data: { kind: "saved", words: "By Saturday." } });
+    expect(streamPracticeLine).toHaveBeenCalledOnce();
+  });
+
+  it("can be asked for again at once when the model fails in the middle", async () => {
+    const { answer } = await sayLine();
+    modelSays(Promise.reject(new Error("The stream broke")));
+    const broken = await answer();
+
+    await expect(keep(broken)).rejects.toThrow("The stream broke");
+
+    modelSays(Promise.resolve("By Saturday."));
+
+    await expect(answer().then((again) => keep(again))).resolves.toBe("By Saturday.");
+  });
+
+  it("is written again once whoever was having it written is long gone", async () => {
+    const { answer, runId } = await sayLine();
+    modelSays(Promise.withResolvers<string>().promise);
+    await answer();
+
+    const run = await world.db.practiceRun.findFirstOrThrow({ where: { id: runId } });
+    const { answering } = run.result as { answering: { at: number; requestId: string } };
+
+    await world.db.practiceRun.updateMany({
+      data: { result: { answering: { ...answering, at: answering.at - 21 * MS_PER_SECOND } } },
+      where: { id: runId },
+    });
+
+    modelSays(Promise.resolve("By Saturday."));
+
+    await expect(answer().then((again) => keep(again))).resolves.toBe("By Saturday.");
+    expect(streamPracticeLine).toHaveBeenCalledTimes(2);
+  });
+});
