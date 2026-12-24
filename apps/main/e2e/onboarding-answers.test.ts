@@ -375,7 +375,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await reachProfileQuestion(page, "Do you work or study?");
 });
 
-test("a guest whose goal is still being set up is offered an account or their own for a new goal, and closing leads back to it", async ({
+test("a guest whose goal is still being set up is offered an account or their own for a new goal, and leaving leads back to it", async ({
   page,
 }) => {
   const userId = await ensureGuest(page);
@@ -404,7 +404,7 @@ test("a guest whose goal is still being set up is offered an account or their ow
   await expect(main.getByRole("link", { name: "Create a free account" })).toBeVisible();
   await expect(main.getByRole("link", { name: "Log in" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Close" }).click();
+  await page.getByRole("link", { name: "Leave" }).click();
   await main.getByRole("link", { exact: true, name: "Continue" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));

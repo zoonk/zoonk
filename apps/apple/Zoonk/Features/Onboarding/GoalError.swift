@@ -61,7 +61,7 @@ enum GoalLimitReason: Equatable, Sendable {
         table: "Onboarding", comment: "The learner started as many goals as allowed today")
     case .guest:
       LocalizedStringResource(
-        "Without an account, you study one goal. Create a free account to start another.",
+        "Without an account, you study one goal.",
         table: "Onboarding", comment: "A guest can't start another goal")
     case .monthlyExplanations(let limit):
       limit.sentence(.quickExplanations)

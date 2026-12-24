@@ -9236,11 +9236,11 @@ msgctxt "XR04oI"
 msgid "More goals at once come with a free account"
 msgstr "Con un account gratuito puoi seguire più obiettivi insieme"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "Senza un account puoi seguire un solo obiettivo. Creandone uno, mantieni il tuo piano e i tuoi progressi."
+msgstr "Senza un account puoi seguire un solo obiettivo. Il tuo piano e i tuoi progressi restano con te."
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
@@ -9397,9 +9397,9 @@ msgid "No more quick explanations today"
 msgstr "Hai esaurito le spiegazioni rapide di oggi"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Senza un account puoi seguire un solo obiettivo. Crea un account gratuito per iniziarne un altro."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "Senza un account puoi seguire un solo obiettivo."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"

@@ -1258,7 +1258,7 @@
     "Without an account, you can follow one goal. Your plan and progress come with you." : {
       "comment" : "Why a guest needs an account to start another goal"
     },
-    "Without an account, you study one goal. Create a free account to start another." : {
+    "Without an account, you study one goal." : {
       "comment" : "A guest can't start another goal"
     },
     "Work and studies" : {

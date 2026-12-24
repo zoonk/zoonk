@@ -32,7 +32,7 @@ export function GuestGoalGate({ routes }: { routes: OnboardingRoutes }) {
         <OnboardingDescription>
           {t({
             description:
-              "Creating an account keeps the plan and progress the learner made as a guest.",
+              "The plan and progress a guest made come with them, whether they create an account or log in to one.",
             message:
               "Without an account, you can follow one goal. Your plan and progress come with you.",
           })}
