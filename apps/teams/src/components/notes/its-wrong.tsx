@@ -167,7 +167,7 @@ function ItsWrongItem({ onOpen }: { onOpen: () => void }) {
 
 /** The player's own slot for it, which is told the screen in view. */
 export function renderItsWrongItem(onOpen: (stepId: string) => void) {
-  return function ({ contentId }: { contentId: string }) {
+  return function ItsWrongOnScreen({ contentId }: { contentId: string }) {
     return <ItsWrongItem onOpen={() => onOpen(contentId)} />;
   };
 }

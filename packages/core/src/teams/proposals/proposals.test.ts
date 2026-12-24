@@ -15,6 +15,7 @@ import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { give } from "../giving/give";
 import { stopGiving } from "../giving/stop-giving";
 import { approveProposal, resumeProposal } from "./approve-proposal";
@@ -234,6 +235,27 @@ describe("what a company's AI asks for", () => {
     await get(world, { as: "victor", capability: openProposalPart, sent: added });
 
     await expect(signed()).resolves.toStrictEqual({ status: "changed" });
+    await expect(findTraining(world)).resolves.toBeNull();
+  });
+
+  it("isn't approved by somebody who stops running the company as they press", async () => {
+    const waiting = await waitingCourse();
+    const { openAll, world } = waiting;
+    await openAll();
+    const signed = await sign(waiting);
+
+    await expect(
+      actWhileDeciding({
+        act: signed,
+        decide: ({ db }) =>
+          db.teamsPerson.updateMany({
+            data: { role: "learns" },
+            where: { id: world.people.victor.id },
+          }),
+        organizationId: world.organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
     await expect(findTraining(world)).resolves.toBeNull();
   });
 

@@ -8,8 +8,9 @@ import { type CompanyRefusal } from "../../companies/company-caller";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { findCompanyId } from "../access/find-company";
 import { systemDb } from "../access/system-db";
-import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
+import { type TeamsActor, findTeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
+import { shareCompany } from "../people/_utils/lock-company";
 import { applyPart } from "./apply-part";
 import {
   type Proposal,
@@ -33,6 +34,10 @@ type Answer =
 type Found = { actor: TeamsActor; proposal: Proposal };
 
 /** Lessons need somebody who writes them, and whatever reaches people somebody who runs the company. */
+function mayApprove(actor: TeamsActor, { payload }: Proposal): boolean {
+  return holdsNeed(actor, reachesPeople(payload) ? "runs" : "writes");
+}
+
 async function findForApprover({
   company,
   proposalId,
@@ -54,13 +59,13 @@ async function findForApprover({
 
   const proposal = await findProposal(prisma, { id: proposalId, organizationId });
 
-  if (!proposal || !holdsNeed(actor, "writes")) {
-    return { status: proposal ? "forbidden" : "notFound" };
+  if (!proposal) {
+    return { status: "notFound" };
   }
 
-  return reachesPeople(proposal.payload) && !holdsNeed(actor, "runs")
-    ? { status: "forbidden" }
-    : { actor, proposal, status: "found" };
+  return mayApprove(actor, proposal)
+    ? { actor, proposal, status: "found" }
+    : { status: "forbidden" };
 }
 
 /** Its lessons first, then the rest in order. Each part is applied once, so it can go on from where it stopped. */
@@ -108,12 +113,22 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
   return { status: "applied" };
 }
 
-/** The yes, on everything at once. False when something in it was decided or changed a moment before. */
+/**
+ * The yes, on everything at once. False when something in it was decided or changed a moment before, or whoever
+ * says it may not anymore.
+ */
 async function saveYes({ actor, proposal }: Found, digest: string): Promise<boolean> {
   const { fixes, id, organizationId } = proposal;
   const waiting = fixes.filter(({ status }) => status === "proposed").map((fix) => fix.id);
 
   return prisma.$transaction(async (tx) => {
+    await shareCompany(tx, organizationId);
+    const still = await findTeamsActor(tx, actor);
+
+    if (!still || !mayApprove(still, proposal)) {
+      return false;
+    }
+
     const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
       data: { decidedAt: new Date(), decidedById: actor.personId, digest, state: "approved" },
       where: { id, state: "waiting", updatedAt: proposal.updatedAt },
