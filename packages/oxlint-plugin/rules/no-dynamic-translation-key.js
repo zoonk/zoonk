@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { isTranslationIdentifier } from "../utils/translation-bindings.js";
+import { bindsTranslations, isTranslationIdentifier } from "../utils/translation-bindings.js";
 
 function isStringLiteral(node) {
   if (!node) {
@@ -69,6 +69,9 @@ function isStaticTranslationArgument(node) {
 export default defineRule({
   createOnce(context) {
     return {
+      before() {
+        return bindsTranslations(context.sourceCode);
+      },
       CallExpression(node) {
         const callee = node.callee.type === "MemberExpression" ? node.callee.object : node.callee;
 

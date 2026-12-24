@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,12 +37,12 @@ import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.subscription.LessonAllowance
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitSubject
@@ -59,7 +58,6 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberSecondsLeft
@@ -150,18 +148,8 @@ fun lessonAccessBar(
 private fun GuestLessonsBar(onAccount: () -> Unit) {
     TaskActionBar {
         TaskActions { main ->
-            Column(
-                main.width(IntrinsicSize.Max),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = onAccount, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.limit_create_account))
-                }
-                TextButton(onClick = onAccount, size = ButtonSize.Small) {
-                    Text(stringResource(R.string.gate_log_in))
-                }
-            }
+            LogInAction(onAccount)
+            Button(onClick = onAccount, modifier = main) { Text(stringResource(R.string.limit_create_account)) }
         }
     }
 }

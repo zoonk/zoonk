@@ -2,13 +2,14 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
+import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { EnterLink } from "./enter-button";
 import { useGateTitle } from "./gate-title";
+import { OTHER_ACTION_LINK_CLASS } from "./task-action-class";
 import { TaskActions } from "./task-layout";
 
 type GateLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
@@ -153,10 +154,34 @@ export function SignUpMainLink({ href }: { href?: string }) {
   );
 }
 
+/** Beside `SignUpMainLink`, for a guest whose account is already made: logging in brings this plan into it. */
+export function LogInLink({ href }: { href: string }) {
+  const t = useExtracted();
+
+  return (
+    <PendingLink className={OTHER_ACTION_LINK_CLASS} href={href}>
+      {t("Log in")}
+    </PendingLink>
+  );
+}
+
+/** A guest's two ways into an account, for a bar with no other action beside its main one. */
+export function SignUpLinks({ href }: { href?: string }) {
+  const routes = useLearnRoutes();
+  const signUpHref = href ?? routes.signUp;
+
+  return (
+    <>
+      <LogInLink href={signUpHref} />
+      <SignUpMainLink href={signUpHref} />
+    </>
+  );
+}
+
 export function SignUpMainAction() {
   return (
     <TaskActions>
-      <SignUpMainLink />
+      <SignUpLinks />
     </TaskActions>
   );
 }

@@ -149,11 +149,14 @@ describe("the week's rings in a story", () => {
     vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
-  it("plays once a day, for the first activity in any goal, and again on its replay", async () => {
+  it("plays its goal's days once a day, for the first activity in any goal, and again on its replay", async () => {
     const { goal, user } = await learner();
+    const other = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
+    const [monday, tuesday] = [new Date("2026-12-07T00:00:00Z"), new Date("2026-12-08T00:00:00Z")];
 
-    await dailyProgressFixtureMany([
-      { date: new Date("2026-12-07T00:00:00Z"), lessonsCompleted: 2, userId: user.id },
+    await Promise.all([
+      learningEventFixture({ goalId: goal.id, localDate: monday, userId: user.id }),
+      learningEventFixture({ goalId: other.id, localDate: tuesday, userId: user.id }),
     ]);
 
     const practice = await startPractice({ goalId: goal.id, userId: user.id });

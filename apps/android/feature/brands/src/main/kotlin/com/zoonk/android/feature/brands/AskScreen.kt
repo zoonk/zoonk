@@ -36,6 +36,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -250,8 +251,12 @@ private fun AskActions(
 ) {
     val idle = !plan.isStarting && !restart.busy
     TaskActions { main ->
-        OutlinedButton(onClick = onChange, enabled = idle) {
-            Text(stringResource(if (status == BrandRequest.Status.HELPS) R.string.onboarding_fix_something else R.string.brands_change))
+        if (status == BrandRequest.Status.HELPS && plan.stop.needsAccount) {
+            LogInAction(onClick = { navigate(AppRoute.Login) })
+        } else {
+            OutlinedButton(onClick = onChange, enabled = idle) {
+                Text(stringResource(if (status == BrandRequest.Status.HELPS) R.string.onboarding_fix_something else R.string.brands_change))
+            }
         }
         when (status) {
             BrandRequest.Status.HELPS -> {

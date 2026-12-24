@@ -17,9 +17,7 @@ import com.zoonk.android.feature.livecall.LiveCallEvent
 import com.zoonk.android.feature.livecall.characterSays
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.api.models.LanguageConversationUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,9 +48,6 @@ class ConversationFlowTest {
 
     @Test
     fun aLearnerTalksTypesEndsAndReadsTheFeedback() {
-        val chapter = UUID.randomUUID()
-        val goal = UUID.randomUUID()
-        api.stored = api.stored.copy(unit = LanguageConversationUnit(chapter, "At the café"), goalId = goal)
         show()
 
         compose.onNodeWithText("Order at the café").assertExists()
@@ -86,9 +81,8 @@ class ConversationFlowTest {
         compose.onNodeWithText("Un café, por favor.", substring = true).assertExists()
         compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.onNodeWithText(appString(R.string.conversation_brain_power)).assertExists()
-        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         assertEquals(1, closed)
-        assertEquals(AppRoute.Call("practice", goal.toString(), chapter.toString(), after = harness.id.toString()), harness.opened.single())
         assertEquals(1, client.connects)
     }
 

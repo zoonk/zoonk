@@ -4,7 +4,7 @@ import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { CreateAccountLink } from "../_components/create-account-link";
+import { AccountLinks } from "../_components/create-account-link";
 import { DetailContent } from "../_components/detail-page";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { GateWords, SubscribeGate } from "../_components/subscribe-gate";
@@ -110,7 +110,7 @@ export function NotDrawn({
               message: "You’ve made all the maps you can without an account.",
             })}
           />
-          <CreateAccountLink href={links.signUp} />
+          <AccountLinks href={links.signUp} />
         </div>
       ) : (
         <SubscribeGate>

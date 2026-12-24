@@ -18,7 +18,7 @@ import { useLimitLabels } from "./limit-row-words";
 import { useSlowDownWords } from "./slow-down-words";
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
-export { LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
+export { LimitLogInLink, LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
 export { slowDownEnd, timedSlowDown } from "./slow-down-words";
 
 /**

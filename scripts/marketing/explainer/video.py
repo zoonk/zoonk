@@ -176,6 +176,8 @@ class Video:
         length = getattr(self.style, "OPENING", OPENING)
         change = getattr(self.style, "change", None)
 
+        # A scene without a backdrop would show the last frame wherever it draws nothing.
+        canvas.drawPaint(draw.paint("white"))
         new_frame = lambda: self._scene(canvas, name, moment)
         last_frame = lambda: self._scene(canvas, self.names[index - 1], self.ends[self.names[index - 1]] - 1e-3)
         if t >= length or index == 0:

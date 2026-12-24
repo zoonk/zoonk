@@ -18,7 +18,7 @@ data class StudiedDay(
     val studied: Boolean,
 )
 
-/** The learner's week, Monday first: a day was studied or it wasn't, in any goal. */
+/** The learner's week, Monday first: a day was studied in the goal or it wasn't. */
 @Immutable
 data class StudiedWeek(
     val days: List<StudiedDay>,

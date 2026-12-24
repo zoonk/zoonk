@@ -1,14 +1,8 @@
-import { type DailyProgress } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
-import { isLearningDay } from "../progress/progress-metrics";
+import { type StudiedDay } from "../progress/_utils/studied-days";
 import { toStudiedMinutes } from "../progress/studied-minutes";
 
 const MIN_TURNAROUND_GAIN = 0.2;
-
-type RecapDay = Pick<
-  DailyProgress,
-  "correctAnswers" | "date" | "incorrectAnswers" | "lessonsCompleted" | "timeSpentSeconds"
->;
 
 export type WeekNumbers = {
   /** Minutes per studied day, excluding days without study. */
@@ -18,12 +12,11 @@ export type WeekNumbers = {
   questions: number;
 };
 
-/** One week of the learner's days, whichever goals they studied. */
 export function summarizeWeek({
   days,
   weekStart,
 }: {
-  days: readonly RecapDay[];
+  days: readonly StudiedDay[];
   weekStart: Date;
 }): WeekNumbers {
   const end = weekStart.getTime() + MS_PER_WEEK;
@@ -32,14 +25,14 @@ export function summarizeWeek({
     (day) => day.date.getTime() >= weekStart.getTime() && day.date.getTime() < end,
   );
 
-  const daysStudied = inWeek.filter((day) => isLearningDay(day)).map((day) => day.date);
-  const minutes = toStudiedMinutes(inWeek.reduce((sum, day) => sum + day.timeSpentSeconds, 0));
+  const daysStudied = inWeek.map((day) => day.date);
+  const minutes = toStudiedMinutes(inWeek.reduce((sum, day) => sum + day.seconds, 0));
 
   return {
     averageMinutes: daysStudied.length > 0 ? Math.round(minutes / daysStudied.length) : 0,
     daysStudied: daysStudied.toSorted((a, b) => a.getTime() - b.getTime()),
     minutes,
-    questions: inWeek.reduce((sum, day) => sum + day.correctAnswers + day.incorrectAnswers, 0),
+    questions: inWeek.reduce((sum, day) => sum + day.questions, 0),
   };
 }
 

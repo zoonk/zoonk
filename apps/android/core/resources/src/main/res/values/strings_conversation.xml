@@ -164,7 +164,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_estimate">An estimate from one short mock, not an official score.</string>
     <string name="conversation_no_score_title">This mock has no score</string>
     <string name="conversation_no_score">Try another one when you’re ready.</string>
-    <string name="conversation_try_another_mock">Try another mock</string>
     <string name="conversation_mock_delivery">Pace and pronunciation</string>
     <string name="conversation_mock_elaboration">Clear, developed answers</string>
     <string name="conversation_mock_fluency_coherence">Fluency and coherence</string>

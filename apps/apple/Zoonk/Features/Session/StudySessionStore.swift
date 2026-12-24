@@ -30,7 +30,7 @@ final class StudySessionStore {
     return resource
   }
 
-  /// The week that holds `day`, with the goal's finished stages.
+  /// The week that holds `day`, as studied in the goal.
   func weeklyRecap(goalID: String, day: String) -> Resource<WeeklyRecap> {
     let key = "\(goalID) \(day)"
 
