@@ -12,13 +12,10 @@ import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { findPlace } from "../places/find-place";
 import { openWords } from "../work/own-words";
 import { toJson } from "../work/to-json";
+import { ASKED, WROTE } from "./ask-reasons";
 import { type Helper, listHelpers } from "./helpers";
 import { type ToldStep, listWhoKnows, readTold } from "./plan-telling";
 import { startTellingHelpers } from "./tell-helpers";
-
-/** `Concern.why` of what reaches the people the school named, and nobody else. */
-export const ASKED = "askedForPerson";
-export const WROTE = "wroteSomething";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 const aboutPerson = z.strictObject({ personId: uuidSchema() });
