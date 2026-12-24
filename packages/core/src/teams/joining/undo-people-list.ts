@@ -1,14 +1,15 @@
-import { DbNull } from "@zoonk/db";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { endStays, openStays } from "../people/stays";
 import { UNDO_DAYS, madeSchema } from "./_utils/list-contract";
-import { NO_INVITATION } from "./tokens";
+import { oweListMove } from "./_utils/owe-list-move";
 
-/** Puts everything back as it was before a list. Whoever it added leaves, and whoever never came in goes with it. */
+/**
+ * Puts everything back as it was before a list, a lot at a time (`movePeople`). Whoever it added leaves, and
+ * whoever never came in goes with it. A list still being added stops there and goes back from it.
+ */
 export const undoPeopleList = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ listId: uuidSchema() }),
@@ -30,68 +31,40 @@ export const undoPeopleList = defineTeamsChange({
       return refuse("tooLate");
     }
 
-    const { added, changed, ended, groups, joined, left } = made.data;
-    const { organizationId } = actor;
+    const { added, changed, left } = made.data;
 
-    const owners = await db.teamsPerson.count({
-      where: { id: { in: added }, leftOn: null, role: "owns" },
-    });
+    const touched = [
+      ...added,
+      ...changed.map(({ id }) => id),
+      ...left.map(({ personId }) => personId),
+    ];
+
+    const [owners, otherOwners] = await Promise.all([
+      db.teamsPerson.count({ where: { id: { in: touched }, leftOn: null, role: "owns" } }),
+      db.teamsPerson.count({
+        where: {
+          id: { notIn: touched },
+          leftOn: null,
+          role: "owns",
+          stays: { some: { toDay: null } },
+        },
+      }),
+    ]);
 
     if (owners > 0 && actor.role !== "owns") {
       return refuse("ownersOnly");
     }
 
-    if ((await endStays(tx, { now, organizationId, personIds: added })) === "lastOwner") {
+    if (owners > 0 && otherOwners === 0) {
       return refuse("lastOwner");
     }
 
-    const kept = await db.teamsProof.findMany({
-      select: { personId: true },
-      where: { personId: { in: added } },
-    });
-
-    await db.teamsPerson.deleteMany({
-      where: {
-        id: { in: added, notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
-        userId: null,
-        works: { none: {} },
-      },
-    });
-
-    await Promise.all(
-      changed.map(({ before: { firstDay, ...before }, id }) =>
-        db.teamsPerson.updateMany({
-          data: {
-            ...before,
-            ...("email" in before && NO_INVITATION),
-            ...(firstDay !== undefined && { firstDay: firstDay ? new Date(firstDay) : null }),
-          },
-          where: { id },
-        }),
-      ),
-    );
-
-    await Promise.all(
-      joined.map(({ groupId, personId }) =>
-        db.teamsGroupPerson.deleteMany({ where: { groupId, personId } }),
-      ),
-    );
-
-    await db.teamsGroupPerson.createMany({
-      data: left.map((member) => ({ ...member, joinedOn: toUTCMidnight(now) })),
-      skipDuplicates: true,
-    });
-
-    await db.teamsGroup.deleteMany({
-      where: { id: { in: groups }, people: { none: {} }, targets: { none: {} } },
-    });
-
-    await openStays(tx, { now, organizationId, personIds: ended });
-
     await db.teamsImport.updateMany({
-      data: { made: DbNull, rows: DbNull, undoneAt: now },
+      data: { made: { ...made.data, state: "undoing" }, undoneAt: now },
       where: { id: listId },
     });
+
+    await oweListMove(tx, { listId, organizationId: actor.organizationId, userId: actor.userId });
 
     return {
       aboutId: listId,

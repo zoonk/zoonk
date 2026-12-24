@@ -1,7 +1,7 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { EmptyPlace } from "@/components/app/empty-place";
+import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
+import { SettingsList } from "@/components/settings/settings-list";
 import { getMyPlace } from "@/lib/my-company";
-import { SettingsIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -14,16 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Settings({ params }: Pick<Props, "params">) {
-  const [t] = await Promise.all([getExtracted(), getMyPlace({ params, place: "settings" })]);
-  return <EmptyPlace icon={SettingsIcon} title={t("Nothing to set yet")} />;
+  const company = await getMyPlace({ params, place: "settings" });
+  return <SettingsList company={company} />;
 }
 
-export default async function SettingsPage({ params }: Props) {
+export default async function SettingsRootPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
     <CompanyRootPage title={t("Settings")}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<ListRowsSkeleton face={false} />}>
         <Settings params={params} />
       </Suspense>
     </CompanyRootPage>

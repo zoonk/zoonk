@@ -1,0 +1,55 @@
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { JoinForm } from "@/components/join/join-form";
+import { LinkEnded } from "@/components/join/link-ended";
+import { CompanyName } from "@/components/steps/company-name";
+import { StepPage } from "@/components/steps/step-page";
+import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { readJoinLink } from "@zoonk/core/teams/joining/ask-to-join";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/j/[token]">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return {
+    title: t({
+      description: "Title of the page a link in a group chat opens.",
+      message: "Join your team",
+    }),
+  };
+}
+
+/** All it says to a stranger is whose link it is. */
+async function Join({ params }: Pick<Props, "params">) {
+  const { token } = await params;
+
+  const [t, link, mine] = await Promise.all([
+    getExtracted(),
+    readJoinLink(token),
+    getMyCompanies(),
+  ]);
+
+  if (!link) {
+    return <LinkEnded />;
+  }
+
+  const { company } = link;
+  const title = t("Join {company}", { company });
+
+  if (!mine) {
+    return <SignInGate mark={<CompanyName name={company} />} next={`/j/${token}`} title={title} />;
+  }
+
+  return <JoinForm company={company} personName={mine.account.name} title={title} token={token} />;
+}
+
+export default function JoinPage({ params }: Props) {
+  return (
+    <Suspense fallback={<StepPage title="" />}>
+      <Join params={params} />
+    </Suspense>
+  );
+}

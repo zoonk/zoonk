@@ -1,7 +1,8 @@
 import { type TeamsEmail, getTeamsUrl } from "@zoonk/core/teams/messages/send-messages";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { MESSAGE_WRITERS, type MessageWords } from "./message-words";
+import { type MessageWords } from "./message-parts";
+import { MESSAGE_WRITERS } from "./message-words";
 
 const FONT = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const INK = "#18181b";
@@ -68,11 +69,17 @@ function render({
 
 function writeMessage(message: TeamsEmail): Promise<MessageWords> {
   switch (message.kind) {
+    case "answer":
+      return MESSAGE_WRITERS.answer(message);
+
     case "approved":
       return MESSAGE_WRITERS.approved(message);
 
     case "asked":
       return MESSAGE_WRITERS.asked(message);
+
+    case "askedToPay":
+      return MESSAGE_WRITERS.askedToPay(message);
 
     case "bill":
       return MESSAGE_WRITERS.bill(message);
@@ -89,8 +96,14 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
 
+    case "notice":
+      return MESSAGE_WRITERS.notice(message);
+
     case "nudge":
       return MESSAGE_WRITERS.nudge(message);
+
+    case "question":
+      return MESSAGE_WRITERS.question(message);
 
     default:
       return message satisfies never;

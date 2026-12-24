@@ -1,6 +1,7 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
 import { type TeamsPerson, prisma } from "@zoonk/db";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
@@ -43,6 +44,7 @@ async function findInvited(token: string, now: Date) {
 }
 
 export async function readInvitation(token: string): Promise<Invitation> {
+  await io();
   const person = await findInvited(token, new Date());
 
   if (!person) {

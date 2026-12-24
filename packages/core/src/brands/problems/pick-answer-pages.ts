@@ -39,7 +39,8 @@ function toAddress(url: string | null): string | null {
  * Internal workflow bridge: picks what an answer is written from, once, before anything of it is
  * written. A help center has more pages than its writers can read, and only their names say which
  * matter. The names it reads are of the pages the course may read, so a team's never reach a
- * customer's answer. A company with few pages needs no picking, and its files are always read.
+ * customer's answer. A company with few pages needs no picking, and its files are always read. A course
+ * of Teams reads what somebody picked, and nothing picks for it here.
  */
 export async function pickAnswerPages({
   analytics,
@@ -58,7 +59,8 @@ export async function pickAnswerPages({
     prisma.chapterSource.count({ where: { chapterId } }),
   ]);
 
-  const pages = asked && reading && picked === 0 ? await listCompanyPageNames(reading) : [];
+  const isPicked = picked > 0 || reading?.pickedOnly;
+  const pages = asked && reading && !isPicked ? await listCompanyPageNames(reading) : [];
 
   if (!asked || pages.length <= MAX_PICKED_PAGES) {
     return;

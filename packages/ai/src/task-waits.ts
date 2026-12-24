@@ -7,6 +7,7 @@ export const TASK_WAITS = {
   "alphabet-lesson-fix": "later",
   "answer-brand-problem": "learner",
   "answer-from-material": "learner",
+  "ask-about-course": "soon",
   "assess-pronunciation": "learner",
   "background-placement": "learner",
   /** `quick-explanation` as it opens a company's plan. */
@@ -118,6 +119,7 @@ export const TASK_WAITS = {
   // The answer it's for has someone waiting for its plan.
   "pick-company-pages": "learner",
   "picture-need": "soon",
+  "place-document-points": "soon",
   "placement-items": "learner",
   "plan-edit-intent": "learner",
   "play-practice-trainee": "soon",
@@ -127,6 +129,7 @@ export const TASK_WAITS = {
   "question-generality": "learner",
   "quick-explanation": "learner",
   "read-data-table": "soon",
+  "read-document-points": "soon",
   /** Read when a company's jobs page changes, with nobody waiting. */
   "read-job-posting": "later",
   "read-product-pages": "learner",
@@ -140,6 +143,7 @@ export const TASK_WAITS = {
   "skill-graph": "learner",
   "skill-levels": "later",
   "solve-items": "soon",
+  "sort-team-need": "learner",
   "source-change-notice": "later",
   "source-research-plan": "soon",
   "speaking-mock-scenario": "soon",
@@ -150,6 +154,7 @@ export const TASK_WAITS = {
   "topic-skill-names": "learner",
   "transcribe-material": "learner",
   "transcribe-speech": "learner",
+  "translate-course-outline": "soon",
   "translate-exam-words": "learner",
   "understand-brand-need": "learner",
   "understand-goal": "learner",

@@ -10,6 +10,7 @@ import {
   FileTextIcon,
   FileWarningIcon,
   GraduationCapIcon,
+  HandshakeIcon,
   HomeIcon,
   ImageIcon,
   LayersIcon,
@@ -80,8 +81,11 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
     label: "Inbox",
   },
   {
-    items: [{ icon: Building2Icon, label: "Company pages", url: "/companies" }],
-    label: "Companies",
+    items: [
+      { icon: HandshakeIcon, label: "Teams", queue: "teams", url: "/teams" },
+      { icon: Building2Icon, label: "Company pages", url: "/companies" },
+    ],
+    label: "Customers",
   },
   {
     items: [

@@ -13,6 +13,7 @@ type Settings = Awaited<ReturnType<typeof listTeamsBillSettings>>[number];
 const WORK: Record<CompanyUse, HoldWork> = {
   call: "practice",
   chat: "practice",
+  chatTest: "practice",
   help: "call",
   newLesson: "lesson",
 };
@@ -23,7 +24,7 @@ function toWorkId(use: CompanyUse, id: string): string {
 }
 
 function isUseOn({ callsOn, chatsOn, helpOn }: Settings, use: CompanyUse): boolean {
-  return { call: callsOn, chat: chatsOn, help: helpOn, newLesson: true }[use];
+  return { call: callsOn, chat: chatsOn, chatTest: chatsOn, help: helpOn, newLesson: true }[use];
 }
 
 export type SwitchedUse = "calls" | "chats" | "help";

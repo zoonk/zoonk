@@ -8,6 +8,8 @@ export type WriteTeamPathParams = BrandPathOptions & {
   need: { summary: string; title: string };
   /** What the company wrote, its private documents included. */
   pages: string;
+  /** Every rule of those pages, when they were listed first, so none is left to be noticed. */
+  rules?: readonly string[];
 };
 
 /**
@@ -21,7 +23,13 @@ const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-ha
 const MIN_LESSONS = 2;
 
 /** Read by one company's team alone, since its input holds what only they may know. */
-export function writeTeamPath({ company, need, pages, ...options }: WriteTeamPathParams) {
+export function writeTeamPath({
+  company,
+  need,
+  pages,
+  rules = [],
+  ...options
+}: WriteTeamPathParams) {
   return writeBrandPath({
     ...options,
     chain: CHAIN,
@@ -31,10 +39,12 @@ export function writeTeamPath({ company, need, pages, ...options }: WriteTeamPat
       COMPANY: company,
       NEED: need.title,
       PAGES: pages || "(The company has written nothing about this.)",
+      ...(rules.length > 0 && { RULES: rules.map((rule) => `- ${rule}`).join("\n") }),
       SITUATION: need.summary,
     },
     maxLessons: MAX_ANSWER_LESSONS,
     task: "write-team-path",
     template,
+    variants: { rules: rules.length > 0 },
   });
 }

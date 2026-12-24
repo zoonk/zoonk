@@ -1,13 +1,16 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { findCompanyId } from "../access/find-company";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
 import { getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { type TeamsAnswer } from "../access/teams-answer";
 import { applyPeopleList } from "./apply-people-list";
-import { letWaitingIn } from "./let-in";
 import { readFileRows, readPastedRows } from "./list/read-rows";
+import { movePeople } from "./move-people";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./people-list";
+import { undoPeopleList } from "./undo-people-list";
 
 /** Bigger than a list of 6,000 people with a photo of the company on top. */
 export const MAX_LIST_BYTES = 5_000_000;
@@ -44,7 +47,33 @@ export async function readPeopleFrom({
   });
 }
 
-/** Adds a list's people, and lets in whoever can come in today. */
+/** A list this long is all in before the press answers. The job goes on with a longer one. */
+const LOTS_AT_ONCE = 4;
+
+async function moveNow(list: { listId: string; organizationId: string }, lots = LOTS_AT_ONCE) {
+  const { isDone } = await movePeople(list);
+
+  if (!isDone && lots > 1) {
+    await moveNow(list, lots - 1);
+  }
+}
+
+/** The job is owed already, so a lot that fails here is only left for it. */
+async function startMoving({ company, listId }: { company: string; listId: string }) {
+  const organizationId = await findCompanyId(prisma, company);
+
+  const { error } = await safeAsync(async () => {
+    if (organizationId) {
+      await moveNow({ listId, organizationId });
+    }
+  });
+
+  if (error) {
+    logWarning("A list's first people wait for its job", error);
+  }
+}
+
+/** Agrees to a list, and has its first people in before it answers. */
 export async function addPeopleFromList({
   answers,
   company,
@@ -56,15 +85,23 @@ export async function addPeopleFromList({
   left: string[];
   listId: string;
 }) {
-  const applied = await changeTeams(applyPeopleList, { company, input: { answers, left, listId } });
+  const agreed = await changeTeams(applyPeopleList, { company, input: { answers, left, listId } });
 
-  const organizationId = applied.status === "ready" ? await findCompanyId(prisma, company) : null;
-
-  if (organizationId) {
-    await letWaitingIn(organizationId);
+  if (agreed.status === "ready") {
+    await startMoving({ company, listId });
   }
 
-  return applied;
+  return agreed;
+}
+
+export async function undoPeopleFromList({ company, listId }: { company: string; listId: string }) {
+  const undone = await changeTeams(undoPeopleList, { company, input: { listId } });
+
+  if (undone.status === "ready") {
+    await startMoving({ company, listId });
+  }
+
+  return undone;
 }
 
 export async function getPeopleList({ company, listId }: { company: string; listId: string }) {

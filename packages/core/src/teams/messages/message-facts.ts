@@ -2,9 +2,11 @@ import "server-only";
 import { type TeamsPerson } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
+import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 import {
@@ -24,6 +26,10 @@ import {
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
+  /** To whoever asked about a course. `answer` is null when who they asked left without one. */
+  answer: { answer: string | null; by: string | null; question: string; title: string };
+  /** To an owner: somebody who runs it wants to bring the team in, and says how many and how much. */
+  askedToPay: { from: string | null };
   /** To an owner, about the company's bill. */
   bill: TeamsBillFacts;
   /** Somebody said yes to them. */
@@ -43,10 +49,14 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** To one of the two who answer about a course. `from` is null when the name was left off. */
+  question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
   /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
+  /** They haven't read what the company sees of them, or it changed since. */
+  notice: { hasReadBefore: boolean };
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -82,8 +92,27 @@ type Readers = {
 
 const INVITE_DAYS = 14;
 
-async function readName(db: SystemDb, id: string | null): Promise<string | null> {
+async function readName(
+  db: Pick<PeopleDb, "teamsPerson">,
+  id: string | null,
+): Promise<string | null> {
   const person = id ? await db.teamsPerson.findFirst({ where: { id, leftOn: null } }) : null;
+  return person?.name ?? null;
+}
+
+/** Whoever invited them by hand, or else whoever runs it. */
+async function findInviter(db: SystemDb, about: string): Promise<string | null> {
+  const byHand = isUuid(about) ? await readName(db, about) : null;
+
+  if (byHand) {
+    return byHand;
+  }
+
+  const person = await db.teamsPerson.findFirst({
+    orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+    where: { leftOn: null, role: { in: ["runs", "owns"] } },
+  });
+
   return person?.name ?? null;
 }
 
@@ -112,7 +141,36 @@ async function readFirstWork(db: SystemDb, personId: string): Promise<string | n
   return work?.training?.title ?? null;
 }
 
+function readQuestion(db: SystemDb, id: string) {
+  return db.teamsNote.findFirst({
+    include: {
+      from: { select: { name: true } },
+      to: { select: { name: true } },
+      training: { select: { title: true } },
+    },
+    where: { id, kind: "question" },
+  });
+}
+
 export const MESSAGE_READERS: Readers = {
+  answer: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+      const isOver = note && (note.answer ? !note.answerSeenAt : note.toId === null);
+
+      // Read on the page before this left, or still with who they asked: there's nothing to say.
+      return isOver
+        ? {
+            answer: note.answer,
+            by: note.to?.name ?? null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
+    },
+    to: "themselves",
+  },
+
   approved: {
     read: async ({ db, message }) => ({ by: await readName(db, message.about) }),
     to: "themselves",
@@ -128,6 +186,14 @@ export const MESSAGE_READERS: Readers = {
       return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
     },
     to: "leads",
+  },
+
+  askedToPay: {
+    read: async ({ db, message, now }) =>
+      (await hasLivePlan(message.organizationId, { now }))
+        ? null
+        : { from: await readName(db, message.about) },
+    to: "owns",
   },
 
   bill: {
@@ -165,7 +231,7 @@ export const MESSAGE_READERS: Readers = {
       const [buddy, first, from, lead] = await Promise.all([
         readName(db, person.buddyId),
         readFirstWork(db, person.id),
-        readName(db, message.about),
+        findInviter(db, message.about),
         readLead(db, person.id),
       ]);
 
@@ -176,5 +242,27 @@ export const MESSAGE_READERS: Readers = {
 
   leadWeek: { read: readLeadWeek, to: "leads" },
 
+  notice: {
+    read: async ({ message, person }) =>
+      person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
+    to: "themselves",
+  },
+
   nudge: { read: readNudge, to: "themselves" },
+
+  question: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+
+      return note && !note.answeredAt
+        ? {
+            answerBy: note.answerBy,
+            from: note.showsName ? note.from.name : null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
+    },
+    to: "themselves",
+  },
 };

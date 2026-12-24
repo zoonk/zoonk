@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { writeZoonkHistory } from "../access/history";
@@ -142,6 +143,7 @@ async function findLink(token: string, now: Date) {
 
 /** All a stranger with a link learns: whose it is. Null once it ended, like one that never was. */
 export async function readJoinLink(token: string): Promise<{ company: string } | null> {
+  await io();
   const link = await findLink(token, new Date());
 
   const organization =
@@ -199,7 +201,7 @@ export async function joinWithLink({
  */
 async function isAbandoned(
   tx: TransactionClient,
-  { organizationId, userId }: { organizationId: string; userId: string },
+  { account, organizationId }: Pick<Asking, "account" | "organizationId">,
 ): Promise<boolean> {
   const { teamsPerson } = systemDb(tx, organizationId);
 
@@ -207,7 +209,9 @@ async function isAbandoned(
     teamsPerson.count({
       where: { leftOn: null, role: { in: ["runs", "owns"] }, userId: { not: null } },
     }),
-    teamsPerson.count({ where: { leftOn: { not: null }, userId } }),
+    teamsPerson.count({
+      where: { OR: [{ userId: account.id }, { email: account.email }], leftOn: { not: null } },
+    }),
   ]);
 
   return whoRuns === 0 && takenOut === 0;
@@ -248,10 +252,7 @@ export async function joinByDomain({
     const now = new Date();
     const asked = await join(tx, { account, locale, name, now, organizationId });
 
-    if (
-      asked.status === "nameNeeded" ||
-      !(await isAbandoned(tx, { organizationId, userId: account.id }))
-    ) {
+    if (asked.status === "nameNeeded" || !(await isAbandoned(tx, { account, organizationId }))) {
       return asked;
     }
 
