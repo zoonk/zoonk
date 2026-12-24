@@ -82,6 +82,8 @@ Official curricula
                                            Load the US states' from the publisher's own files, such
                                            as v1.18.0. Running it again changes nothing, and a newer
                                            release updates texts and names what replaced what. Free.
+  staff load-curricula reading-texts --apply
+                                           Load our texts to read aloud, each with its level. Free.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

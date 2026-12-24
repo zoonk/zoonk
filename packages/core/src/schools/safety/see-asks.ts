@@ -14,8 +14,11 @@ import { findGoing, openAsks, seenNotesSchema, whoKnows } from "./open-asks";
 import { readTold } from "./plan-telling";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
-/** `Concern.seen` of something a student wrote: the answers a model thought someone should read. */
-const seenAnswersSchema = z.array(z.object({ answerId: z.string() }));
+/** `Concern.seen` of something a student wrote: what a model thought someone should read. */
+const seenWordsSchema = z.array(
+  z.union([z.object({ answerId: z.string() }), z.object({ workId: z.string() })]),
+);
+
 /** How many students wait for this person, for a card that names nobody. */
 export const countAsks = defineSchoolRead({
   area: "asks",
@@ -66,12 +69,15 @@ const askSchema = z.object({
 export type SeenAsk = z.output<typeof askSchema>;
 
 async function readWrittenWords(db: SchoolsDb, seen: unknown): Promise<string[]> {
-  const ids = seenAnswersSchema.parse(seen).map(({ answerId }) => answerId);
+  const written = seenWordsSchema.parse(seen);
+  const answerIds = written.flatMap((one) => ("answerId" in one ? one.answerId : []));
+  const workIds = written.flatMap((one) => ("workId" in one ? one.workId : []));
+  const answers = await db.workAnswer.findMany({ where: { id: { in: answerIds } } });
+  const works = await db.work.findMany({ where: { id: { in: workIds } } });
 
-  const answers =
-    ids.length === 0 ? [] : await db.workAnswer.findMany({ where: { id: { in: ids } } });
-
-  return answers.flatMap(({ words }) => (words ? openWords(words).filter(Boolean) : []));
+  return [...answers, ...works].flatMap(({ words }) =>
+    words ? openWords(words).filter(Boolean) : [],
+  );
 }
 
 async function readSeriousNotes({

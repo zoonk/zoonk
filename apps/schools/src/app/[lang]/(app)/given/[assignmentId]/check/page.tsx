@@ -35,19 +35,13 @@ async function Check({ params, searchParams }: Props) {
   }
 
   const { mayCheck, title } = readyOrMissing(given);
-  const { items, prompt } = readyOrMissing(toCheck);
+  const queue = readyOrMissing(toCheck);
 
   if (!mayCheck) {
     notFound();
   }
 
-  return (
-    <CheckWork
-      back={{ href: getGivenPath(assignmentId), label: title }}
-      items={items}
-      prompt={prompt}
-    />
-  );
+  return <CheckWork back={{ href: getGivenPath(assignmentId), label: title }} toCheck={queue} />;
 }
 
 export default async function CheckPage(props: Props) {

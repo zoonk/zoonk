@@ -15,7 +15,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BookOpenIcon, CameraIcon, PenLineIcon, TargetIcon } from "lucide-react";
+import { BookOpenIcon, CameraIcon, MicIcon, PenLineIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { GiveTest } from "../tests/give-test";
 
@@ -33,7 +33,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { languages, lessons, skills } = menu;
+  const { canListen, languages, lessons, skills } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -112,6 +112,21 @@ export function GiveMenu({
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
+          {canListen && (
+            <ListRowLink href={to({ make: "readAloud" })}>
+              <ListRowIcon>
+                <MicIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>
+                  {t({
+                    description: "[noun] A text a child reads out loud.",
+                    message: "Reading aloud",
+                  })}
+                </ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          )}
         </ListGroup>
       </PageSection>
     </>

@@ -10,6 +10,7 @@ type LibraryDb = Pick<
   | "curriculumItem"
   | "curriculumItemLesson"
   | "curriculumItemSkill"
+  | "readingText"
   | "teachingPlan"
 >;
 

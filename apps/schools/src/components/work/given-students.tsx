@@ -1,6 +1,7 @@
 "use client";
 
 import { getCheckPath, getStudentPath } from "@/lib/school-paths";
+import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import {
   ListGroup,
@@ -13,6 +14,8 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { MailIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Face } from "../class/face";
+import { PaceMark } from "../reading/class-reading";
+import { HeardInPerson } from "../reading/heard-in-person";
 import { HandInForStudent } from "./hand-in-for-student";
 
 type Student = NamedAssignment["students"][number];
@@ -96,8 +99,18 @@ function getHref({ given, student }: { given: NamedAssignment; student: Student 
   return given.mayCheck && hasPaper ? getCheckPath(given.id, personId) : getStudentPath(personId);
 }
 
-function StudentRow({ given, student }: { given: NamedAssignment; student: Student }) {
+function StudentRow({
+  given,
+  reading,
+  student,
+}: {
+  given: NamedAssignment;
+  reading: ClassReading | null;
+  student: Student;
+}) {
   const { enrollmentId, name, right, state, wasAway, wrong } = student;
+
+  const read = reading?.students.find((one) => one.enrollmentId === enrollmentId);
 
   const content = (
     <>
@@ -106,12 +119,26 @@ function StudentRow({ given, student }: { given: NamedAssignment; student: Stude
       </ListRowContent>
       <ListRowTrailing className="font-sans">
         <Tally right={right} wrong={wrong} />
-        <StateMark state={state} wasAway={wasAway} />
+        {read ? <PaceMark reading={read.reading} /> : <StateMark state={state} wasAway={wasAway} />}
       </ListRowTrailing>
     </>
   );
 
   const hasNothingIn = state === "notYet" || state === "started" || state === "again";
+
+  // One the device couldn't hear, or that's still to do, can be read to the teacher instead.
+  if (given.kind === "readAloud" && given.mayCheck && !read?.reading) {
+    return (
+      <HeardInPerson
+        assignmentId={given.id}
+        enrollmentId={enrollmentId}
+        isDone={state === "done"}
+        name={name.full}
+      >
+        {content}
+      </HeardInPerson>
+    );
+  }
 
   return given.mayHandInFor && hasNothingIn ? (
     <HandInForStudent assignmentId={given.id} enrollmentId={enrollmentId} name={name.full}>
@@ -125,7 +152,13 @@ function StudentRow({ given, student }: { given: NamedAssignment; student: Stude
 }
 
 /** Everyone it's for, in the class's own order. Who hasn't done it is only the row with nothing in it. */
-export function GivenStudents({ given }: { given: NamedAssignment }) {
+export function GivenStudents({
+  given,
+  reading = null,
+}: {
+  given: NamedAssignment;
+  reading?: ClassReading | null;
+}) {
   const t = useExtracted();
 
   return (
@@ -133,7 +166,7 @@ export function GivenStudents({ given }: { given: NamedAssignment }) {
       {given.students.map((student) => (
         <div className="flex items-center gap-3" key={student.enrollmentId}>
           <Face initials={student.name.initials} />
-          <StudentRow given={given} student={student} />
+          <StudentRow given={given} reading={reading} student={student} />
         </div>
       ))}
     </ListGroup>

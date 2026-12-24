@@ -58,7 +58,11 @@ One question judges every change here: can one school's child ever show up anywh
 
 **What a student and a family see of a mark goes out through `shareResults`** ([share-results.ts](marks/share-results.ts)), a test's too: at the school's calm hour, the student first. Both read it with `seeSharedMarks`, which asks who may see it again at every read, so nothing about a mark is ever sent in a message.
 
-**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or once `mayTeacherUseAi` said yes, for what a teacher asks. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built. A family's and a school's words to each other go through `askAboutMessage` instead, on from the start and with nobody's name.
+**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or `askForTeacher`, for what a teacher asks or will read. Both ask what's saved at that moment. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built. A family's and a school's words to each other go through `askAboutMessage` instead, on from the start and with nobody's name.
+
+**A child's voice is never stored.** `hearPiece` ([hear-piece.ts](reading/hear-piece.ts)) has a few seconds of it in one request's memory, sends it to the one transcriber `ai-exit.ts` lets through, and saves a position in the text. There's no fallback: when it fails, the reading gets no number. The notice families get and `/safety` say so, so a change here changes them.
+
+**A first read of a text is the teacher's to change.** It's owed when the text is handed in, saved in `Work.firstRead` as positions and sealed words, and stays there beside `Work.decision`. A passage that isn't in the text leaves the whole of it to the teacher ([first-read.ts](writing/first-read.ts)). Nothing of it reaches the student: only what `checkWork` sends does.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 
