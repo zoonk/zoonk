@@ -57,6 +57,28 @@ describe(readPast, () => {
     ]);
   });
 
+  it("reads a pasted list with nothing over it, as our own example shows one", () => {
+    const lines = readPast(
+      [
+        ["Nina Park", "First aid", "14/03/2026"],
+        ["Grace Osei", "Forklifts", "04/11/2025", "04/11/2028"],
+        ["Daniel Cho", "Forklifts", "02/10/2025"],
+        ["Marcus Lee", "Forklifts", "soon"],
+      ],
+      // Its days say how they're written, whatever is usual there.
+      { country: "US" },
+    );
+
+    expect(
+      lines?.map(({ doneOn, name, training, validUntil }) => [name, training, doneOn, validUntil]),
+    ).toStrictEqual([
+      ["Nina Park", "First aid", "2026-03-14", null],
+      ["Grace Osei", "Forklifts", "2025-11-04", "2028-11-04"],
+      ["Daniel Cho", "Forklifts", "2025-10-02", null],
+      ["Marcus Lee", "Forklifts", null, null],
+    ]);
+  });
+
   it("is about one training when no column names any, and nobody’s when none names people", () => {
     expect(
       readPast(

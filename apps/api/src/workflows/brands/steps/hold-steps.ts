@@ -6,6 +6,7 @@ import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep"
 import { holdLessonWriting } from "@zoonk/core/brands/billing/hold-lesson-writing";
 import { findHold, settleHold } from "@zoonk/core/brands/billing/holds";
 import { findRequestHold } from "@zoonk/core/brands/problems/find-request-hold";
+import { findMapHold } from "@zoonk/core/entitlements/find-map-hold";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 
 type HeldWork = Parameters<typeof findHold>[0]["work"];
@@ -34,6 +35,19 @@ export async function findHoldStep(id: string, work: HeldWork): Promise<string |
 
   const hold = await findHold({ id, work });
   return hold?.id ?? null;
+}
+
+/** The same for a map of a chapter anybody can open, whose hold belongs to whoever asked for it. */
+export async function findMapHoldStep({
+  chapterId,
+  userId,
+}: {
+  chapterId: string;
+  userId?: string;
+}): Promise<string | null> {
+  "use step";
+
+  return findMapHold({ chapterId, userId });
 }
 
 export async function findRequestHoldStep(requestId: string): Promise<string | null> {

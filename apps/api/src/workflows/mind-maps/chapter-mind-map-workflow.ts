@@ -4,7 +4,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
-import { findHoldStep } from "../brands/steps/hold-steps";
+import { findMapHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { type ChapterMindMapInput } from "./chapter-mind-map-input";
@@ -140,7 +140,7 @@ export async function chapterMindMapWorkflow({
     analytics: {
       distinctId: analytics?.distinctId,
       goalId: analytics?.goalId,
-      holdId: (await findHoldStep(chapterId, "map")) ?? undefined,
+      holdId: (await findMapHoldStep({ chapterId, userId: analytics?.distinctId })) ?? undefined,
       runId: workflowRunId,
     },
     chapterId,

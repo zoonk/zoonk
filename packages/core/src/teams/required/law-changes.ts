@@ -37,7 +37,7 @@ function findNews({ changes = [] }: LawCard): LawCardChange | null {
 const changeSchema = z.object({
   /** What's new in the law from that day, by the lines of its card. */
   askIds: z.array(z.string()),
-  /** The last day to tell people, when the law wants them to hear before. */
+  /** The last day to tell people that their training changes, when the law wants them to hear before. */
   hearBy: z.iso.date().nullable(),
   since: z.iso.date(),
 });
@@ -59,7 +59,10 @@ export const seeLawChange = defineTeamsRead({
   run: async ({ db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
       db.teamsCompany.findFirstOrThrow(),
-      db.teamsTraining.findFirst({ where: { id: trainingId, state: { not: "retired" } } }),
+      db.teamsTraining.findFirst({
+        include: { editions: { select: { id: true } } },
+        where: { id: trainingId, state: { not: "retired" } },
+      }),
       findOurTrainings(),
     ]);
 
@@ -76,14 +79,16 @@ export const seeLawChange = defineTeamsRead({
 
     return {
       cardId: card.id,
-      changes: listCardChanges(card, { facts, today }).map(({ since }) => ({
+      changes: listCardChanges(card, { facts, today }).map(({ inLessons, since }) => ({
         askIds: card.asks.flatMap((ask) =>
           ask.since === since && (!ask.for || holdsFor(ask.for, facts)) ? [ask.id] : [],
         ),
-        hearBy: notice ? toIsoDay(addDays(new Date(since), -notice.days)) : null,
+        hearBy: notice && inLessons ? toIsoDay(addDays(new Date(since), -notice.days)) : null,
         since,
       })),
-      hasNews: (ours.get(card.id)?.version ?? 0) > training.version,
+      // A course they changed is theirs, and what's new in ours isn't in it.
+      hasNews:
+        training.editions.length === 0 && (ours.get(card.id)?.version ?? 0) > training.version,
       people: coverage(trainingId).all,
       title: training.title,
     };
@@ -119,7 +124,7 @@ export const tellLawChange = defineTeamsChange({
     // Asked twice at once, one of them moves the version and the other finds it moved.
     const moved = await db.teamsTraining.updateMany({
       data: { version },
-      where: { id: trainingId, version: { lt: version } },
+      where: { editions: { none: {} }, id: trainingId, version: { lt: version } },
     });
 
     if (!news || moved.count === 0) {

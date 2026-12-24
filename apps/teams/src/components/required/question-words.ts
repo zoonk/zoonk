@@ -1,0 +1,107 @@
+import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
+import { useExtracted } from "next-intl";
+
+/** What a law's card can't know about a company, asked the way somebody there would answer it. */
+export function useFactQuestions(): Record<CompanyFact, { detail?: string; question: string }> {
+  const t = useExtracted();
+
+  return {
+    coveredByCcpa: {
+      detail: t({
+        description: "Under a question on whether California's privacy law covers a company.",
+        message:
+          "It covers you when you do business there and make over 28 million dollars a year, or buy, sell or share the data of 100,000 people there.",
+      }),
+      question: t({
+        description:
+          "A question to a company in the United States, about California's privacy law.",
+        message: "Are you under California’s privacy law, the CCPA?",
+      }),
+    },
+    handlesHealthRecords: {
+      question: t({
+        description: "A question to a company that isn't a clinic or a hospital.",
+        message: "Do you handle people’s health records for a clinic, a hospital or an insurer?",
+      }),
+    },
+    hasCipa: {
+      question: t({
+        description:
+          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
+        message: "Does your company have a CIPA?",
+      }),
+    },
+    hasDataOfficer: {
+      question: t({
+        description: "A question to a company in Europe, about its data protection officer.",
+        message: "Do you have a data protection officer?",
+      }),
+    },
+    hasNr5Representative: {
+      question: t({
+        description:
+          "A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.",
+        message: "Did you name somebody for NR-5, in place of a CIPA?",
+      }),
+    },
+    inNis2Scope: {
+      detail: t({
+        description:
+          "Under a question on whether Europe's cybersecurity law, NIS2, covers a company.",
+        message:
+          "Mostly energy, transport, banks, health, water, digital services, food and some factories, with 50 people or more or over 10 million euros in sales.",
+      }),
+      question: t({
+        description:
+          "A question to a company in Europe. NIS2 is a law on cybersecurity, and keeps its name.",
+        message: "Is your company under NIS2?",
+      }),
+    },
+    inSapin2Scope: {
+      question: t({
+        description:
+          "A question to a company in France, about the size its law against corruption starts at.",
+        message: "Do you have 500 people or more, and sell over 100 million euros a year?",
+      }),
+    },
+    isFirstCipa: {
+      question: t({
+        description:
+          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
+        message: "Is it your first CIPA?",
+      }),
+    },
+    largeUkOrganization: {
+      question: t({
+        description: "A question to a company in the United Kingdom. Two of three make it large.",
+        message:
+          "Are two of these true: over £36 million in sales, over £18 million in assets, over 250 people?",
+      }),
+    },
+    needsFirstAiders: {
+      question: t({
+        description:
+          "A question to a company in the United Kingdom about what its own look at first aid found.",
+        message: "Does your work need trained first-aiders, not only somebody in charge?",
+      }),
+    },
+    openToPublic: {
+      question: t({
+        description: "A question to a small workplace in California.",
+        message: "Can the public walk in where you work?",
+      }),
+    },
+    takesCards: {
+      question: t({
+        description: "A question to a company, about its customers' cards.",
+        message: "Do your customers pay you by card?",
+      }),
+    },
+    usesHiringAi: {
+      question: t({
+        description: "A question to a company in Europe about hiring.",
+        message: "Do you use AI to pick or rank people when you hire?",
+      }),
+    },
+  };
+}

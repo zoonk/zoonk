@@ -4,7 +4,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
-import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
+import { type EntitlementViewer, forSubject } from "../entitlements/_utils/entitlement-viewer";
 import { claimLiveCall } from "./_utils/claim-live-call";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
@@ -78,7 +78,7 @@ export async function connectLiveCall<Refusal = never>({
     return { status: "conversationEnded" };
   }
 
-  const refused = call.refuse(viewer);
+  const refused = call.refuse(await forSubject(prisma, viewer, call.subject));
 
   if (refused) {
     return refused;

@@ -5,8 +5,10 @@ import { getExamPrepAccess } from "../../../entitlements/limits";
 
 export type AnytimeMockAccess = "open" | "plusRequired";
 
-export async function getAnytimeMockAccess(goal: Pick<Goal, "kind">): Promise<AnytimeMockAccess> {
-  const viewer = await readEntitlementViewer();
+export async function getAnytimeMockAccess(
+  goal: Pick<Goal, "kind"> & Partial<Pick<Goal, "id">>,
+): Promise<AnytimeMockAccess> {
+  const viewer = await readEntitlementViewer(goal.id);
 
   return goal.kind === "exam" && viewer && !getExamPrepAccess(viewer.tier).includesMockExams
     ? "plusRequired"

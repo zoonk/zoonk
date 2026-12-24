@@ -1,5 +1,5 @@
 import { type InPersonRequirement } from "../../requirement-contract";
-import { NR_TRAINING_ON_CHANGE } from "./nr-training";
+import { NR_TECHNICAL_LEAD, NR_TRAINING_ON_CHANGE } from "./nr-training";
 import { NR_1, NR_18 } from "./texts";
 
 const source = (article: string) => ({ article, text: NR_18.id });
@@ -65,7 +65,7 @@ export const brConstruction: InPersonRequirement = {
   id: "br-construction",
   languages: ["pt"],
   name: { en: "Basic safety in construction", pt: "Segurança básica na construção" },
-  needs: [],
+  needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
   online: {

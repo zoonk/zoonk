@@ -1,8 +1,11 @@
 "use client";
 
+import { useCompany } from "@/components/app/company-context";
 import { TeamsLink } from "@/components/app/teams-link";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getGivenPath, getLessonPath, getPracticePath } from "@/lib/learn-paths";
+import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
+import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
+import { getFinishPath } from "@/lib/required-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -10,6 +13,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import {
@@ -139,7 +143,7 @@ function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlac
 
   return waitsFor.length > 0
     ? {
-        href: getGivenPath(company, givenId),
+        href: getFinishPath(company, givenId),
         label: t({
           description: "[button] Opens a course's page, which says what's left of it.",
           message: "What’s left",
@@ -225,6 +229,32 @@ function useEndTitle({ finished, place }: { finished: FinishedLesson; place: End
     : place.lessonTitle;
 }
 
+/** A course of zoonk.com's goes on there, and says that it starts from nothing they did here. */
+function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepGoing"]> }) {
+  const t = useExtracted();
+  const open = useCompany();
+
+  return open ? (
+    <ListGroup>
+      <ListRowLink
+        href={toOwnZoonk(open.ownZoonkUrl, getOwnCoursePath(keepGoing))}
+        prefetch={false}
+      >
+        <ListRowContent className="py-2.5">
+          <ListRowTitle>
+            {t({
+              description:
+                "Row at the end of a course somebody took at work: opens the rest of it on their private Zoonk.",
+              message: "Keep going on your own Zoonk",
+            })}
+          </ListRowTitle>
+          <ListRowDescription>{t("What you did here doesn’t show there")}</ListRowDescription>
+        </ListRowContent>
+      </ListRowLink>
+    </ListGroup>
+  ) : null;
+}
+
 /** What they did and what's next in this course. No score, no prize and nothing to come back for. */
 function LessonEnd({
   completion,
@@ -260,6 +290,7 @@ function LessonEnd({
           </p>
         )}
         {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
+        {isCourseDone && finished.keepGoing && <KeepGoing keepGoing={finished.keepGoing} />}
       </TaskBody>
       <TaskActionBar>
         <TaskActions>

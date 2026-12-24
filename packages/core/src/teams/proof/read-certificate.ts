@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { io } from "next/cache";
 import { z } from "zod";
 import { normalizeCertificateCode } from "../../certificates/certificate-contract";
 import {
@@ -60,6 +61,7 @@ function readTopics(words: string | undefined): Record<string, string>[] {
  * What was only told to us, from another school or before Zoonk, has no certificate of ours.
  */
 export async function readCertificate(typed: string): Promise<Certificate | null> {
+  await io();
   const code = normalizeCertificateCode(typed);
   const proof = code && (await everyCompanyDb(prisma).teamsProof.findFirst({ where: { code } }));
 

@@ -10,6 +10,7 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { readToday } from "./_utils/read-today";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
+import { maySayStillRight } from "./say-still-right";
 
 const PAGE_SIZE = 50;
 
@@ -57,7 +58,18 @@ async function isStillGoing(
 }
 
 async function findTraining(db: PeopleDb, trainingId: string) {
-  return (await db.teamsTraining.findFirst({ where: { id: trainingId } })) ?? notThere();
+  const training = await db.teamsTraining.findFirst({
+    include: {
+      editions: {
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        where: { readyAt: { not: null } },
+      },
+      keeper: { select: { id: true, name: true } },
+    },
+    where: { id: trainingId },
+  });
+
+  return training ?? notThere();
 }
 
 /** How a course goes for the people this person reaches: done, started, not yet, and what's hard for them all. */
@@ -75,6 +87,10 @@ export const seeProgress = defineTeamsRead({
     helped: z.enum(["nearly", "notYet", "yes"]).nullable(),
     /** Given a moment ago to more people than one write holds, and still reaching some. */
     isGoing: z.boolean(),
+    /** Who keeps it right, and whether this person can say it still is, once the day to ask came. */
+    keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
+    /** What it's ready in, its first language first. */
+    languages: z.array(z.string()),
     notYet: z.int(),
     people: z.int(),
     started: z.int(),
@@ -103,6 +119,14 @@ export const seeProgress = defineTeamsRead({
       hard: topics.hard,
       helped: topics.helped,
       isGoing,
+      keeper: training.keeper && {
+        ...training.keeper,
+        canSay:
+          training.askKeeperOn !== null &&
+          training.askKeeperOn <= today &&
+          maySayStillRight(actor, training),
+      },
+      languages: training.editions.map(({ language }) => language),
       title: training.title,
       today,
       trainingId,

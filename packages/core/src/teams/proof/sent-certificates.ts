@@ -37,6 +37,11 @@ const sentSchema = z.object({
 
 type Sent = z.output<typeof sentSchema>;
 
+/** The photo of one that waits, or null for a row of the same column that is a list. */
+export function readSentFile(rows: unknown): string | null {
+  return sentSchema.safeParse(rows).data?.file ?? null;
+}
+
 function isInOrder({ doneOn, validUntil }: z.output<typeof saidSchema>): boolean {
   return validUntil === null || doneOn <= validUntil;
 }

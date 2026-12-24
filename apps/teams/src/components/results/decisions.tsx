@@ -1,6 +1,7 @@
 import { Day } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
+import { getDraftPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import {
   ListGroup,
@@ -65,28 +66,27 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
     if (decision.kind === "draft") {
       return {
-        href: getTrainingPath(company, decision.id),
+        description: t({
+          description: "Under a course nobody said yes to yet.",
+          message: "Ready to read",
+        }),
+        href: getDraftPath({ company, trainingId: decision.id }),
         icon: BookOpenIcon,
         key: decision.id,
-        title: t({
-          description: "Row that opens a course nobody said yes to yet. {title} is the course.",
-          message: "{title} is ready to read",
-          values: { title: decision.title },
-        }),
+        title: decision.title,
       };
     }
 
     if (decision.kind === "stillRight") {
       return {
+        description: t({
+          description: "Under a course: asks whether what it teaches is still true.",
+          message: "Is it still right?",
+        }),
         href: getTrainingPath(company, decision.id),
         icon: RefreshCwIcon,
         key: decision.id,
-        title: t({
-          description:
-            "Row that opens a course, asking whether what it teaches is still true. {title} is the course.",
-          message: "Is {title} still right?",
-          values: { title: decision.title },
-        }),
+        title: decision.title,
       };
     }
 

@@ -42,7 +42,7 @@ export async function startMockSpeaking({
     return { status: "notSpeaking" };
   }
 
-  if (!(await hasSpeakingAccess())) {
+  if (!(await hasSpeakingAccess(goal.id))) {
     return { status: "plusRequired" };
   }
 

@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
@@ -75,6 +77,46 @@ describe("a proof", () => {
 
     await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
     await expect(readCertificate(code)).resolves.toMatchObject({ name: "Carla Mendes" });
+  });
+
+  it("can’t be changed or deleted before its day, whatever asks the database", async () => {
+    const { db, people } = await makeTeamsWorld();
+
+    const keep = (keepUntil: Date) =>
+      db.teamsProof.create({
+        data: {
+          code: randomUUID(),
+          doneOn: new Date("2020-03-20"),
+          keepUntil,
+          personId: people.carla.id,
+          personName: "Carla Mendes",
+          source: "inPerson",
+          title: "Heights",
+        },
+      });
+
+    const [kept, over] = [
+      await keep(new Date(Date.now() + MS_PER_DAY)),
+      await keep(new Date("2025-03-20")),
+    ];
+
+    const where = { id: kept.id };
+
+    const answers = await Promise.allSettled([
+      prisma.teamsProof.update({ data: { personName: "Somebody else" }, where }),
+      prisma.teamsProof.delete({ where }),
+      prisma.teamsProof.delete({ where: { id: over.id } }),
+    ]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual([
+      "rejected",
+      "rejected",
+      "fulfilled",
+    ]);
+
+    await expect(db.teamsProof.findFirst({ where })).resolves.toMatchObject({
+      personName: "Carla Mendes",
+    });
   });
 
   it("is corrected by a new one that says why, once, and never the day we measured", async () => {
@@ -240,6 +282,32 @@ describe("an inspector's link", () => {
     ]);
 
     expect(answers).toStrictEqual([null, null, null, null]);
+  });
+
+  it("shows a record as it was corrected since, and says why", async () => {
+    const { proofOf, trainingId: heights, world: company } = await makeTrained("carla");
+
+    const link = await get(company, {
+      capability: makeInspectorLink,
+      sent: { days: 7, shown: { trainingIds: [heights] } },
+    });
+
+    const [[read], proof] = [await openAll([link]), await proofOf("carla")];
+
+    await get(company, {
+      capability: correctProof,
+      sent: {
+        changes: { personName: "Carla M. Mendes" },
+        proofId: proof.id,
+        why: "Her whole name",
+      },
+    });
+
+    const file = await read?.();
+
+    expect(file?.trainings.flatMap(({ records }) => records)).toMatchObject([
+      { corrected: "Her whole name", name: "Carla M. Mendes" },
+    ]);
   });
 
   it("closes when it’s stopped, when its day comes and when whoever made it stops running the company", async () => {

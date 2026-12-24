@@ -75,7 +75,6 @@ async function prepareCreation({
 }): Promise<Prepared> {
   return writeLearnerChange<Prepared>({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
-    const now = new Date();
 
     const [connection, call] = await Promise.all([
       transaction.liveCallConnection.findFirst({
@@ -95,7 +94,12 @@ async function prepareCreation({
       return unchanged({ status: "conversationEnded" as const });
     }
 
-    const viewer = await refreshLiveCallViewer({ isGuest, now, transaction, userId });
+    const viewer = await refreshLiveCallViewer({
+      isGuest,
+      subject: call.subject,
+      transaction,
+      userId,
+    });
 
     if (!viewer) {
       return unchanged({ status: "unauthorized" as const });
@@ -120,7 +124,7 @@ async function prepareCreation({
       return unchanged(unusable);
     }
 
-    const buildBrief = await call.prepareBrief({ now, transaction });
+    const buildBrief = await call.prepareBrief({ now: new Date(), transaction });
 
     const starting = await transaction.liveCallConnection.update({
       data: { liveModel: first.model, state: "starting" },
@@ -232,7 +236,11 @@ async function connectApp({
         ...offer,
         signal,
         usage: {
-          analytics: { contentScope: "personal", distinctId: userId },
+          analytics: {
+            contentScope: "personal",
+            distinctId: userId,
+            holdId: prepared.connection.holdId ?? undefined,
+          },
           purpose: owner.purpose,
           runId: connectionId,
         },

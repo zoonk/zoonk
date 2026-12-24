@@ -1,23 +1,37 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { findActiveSubscription } from "../auth/subscription";
+import { io } from "next/cache";
 import { type EntitlementTier } from "../entitlements/contract";
+import { type Plus, findPlus } from "../plus/find-plus";
+
+/** Whether somebody has Plus for a goal. A page passes `readPlus`; anything else asks again. */
+export type PlusReader = (userId: string, goalId: string) => Promise<Plus | null>;
+
+export async function findGoalPlus(userId: string, goalId: string): Promise<Plus | null> {
+  await io();
+  return findPlus({ now: new Date(), subject: { goalId }, userId });
+}
 
 /** Workflow bridge: userId must be the owner of the workflow's authorized goal. */
-export async function getLearnerTier(
-  userId: string,
-  readSubscription: typeof findActiveSubscription = findActiveSubscription,
-): Promise<EntitlementTier> {
-  const [user, subscription] = await Promise.all([
+export async function getLearnerTier({
+  goalId,
+  readPlus = findGoalPlus,
+  userId,
+}: {
+  goalId: string;
+  readPlus?: PlusReader;
+  userId: string;
+}): Promise<EntitlementTier> {
+  const [user, plus] = await Promise.all([
     prisma.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
-    readSubscription(userId),
+    readPlus(userId, goalId),
   ]);
 
   if (!user || user.isAnonymous) {
     return "guest";
   }
 
-  return subscription ? "plus" : "free";
+  return plus ? "plus" : "free";
 }
 
 export type GoalLearner = { isGuest: boolean; userId: string };

@@ -81,7 +81,7 @@ export async function startExamTask({
     return { status: "notFound" };
   }
 
-  if (!(await hasSpeakingAccess())) {
+  if (!(await hasSpeakingAccess(goalId))) {
     return { status: "plusRequired" };
   }
 
@@ -89,7 +89,7 @@ export async function startExamTask({
     return { status: "callsPaused" };
   }
 
-  const usedUp = await findCallStartLimit();
+  const usedUp = await findCallStartLimit({ subject: { goalId } });
 
   if (usedUp) {
     return { limit: usedUp, status: "limitReached" };

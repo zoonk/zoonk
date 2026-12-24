@@ -41,7 +41,7 @@ async function loadAccessibleCheckpoint({ blockId, userId }: { blockId: string; 
 
   const { block, ...found } = checkpoint;
 
-  if (await isCallLocked({ block, goalKind: found.goal.kind, userId })) {
+  if (await isCallLocked({ block, goal: found.goal })) {
     return { status: "plusRequired" as const };
   }
 

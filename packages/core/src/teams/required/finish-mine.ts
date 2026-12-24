@@ -69,6 +69,8 @@ export const seeWhatsLeft = defineOwnRead({
     cardId: z.string().nullable(),
     code: z.string().nullable(),
     isDone: z.boolean(),
+    /** Their own, as they sign with it. */
+    name: z.string(),
     /** What only the company can say about it, such as who to tell. */
     part: ownPartSchema,
     policy: z
@@ -105,6 +107,7 @@ export const seeWhatsLeft = defineOwnRead({
       cardId: training?.cardId ?? null,
       code: proof?.code ?? null,
       isDone: work.doneOn !== null,
+      name: actor.name,
       part: training ? readCompanyPart(training) : { words: {} },
       policy: training?.policy ?? null,
       time:

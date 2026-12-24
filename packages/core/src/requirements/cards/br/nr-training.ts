@@ -52,14 +52,17 @@ export const NR_TRAINING_TEST = {
   },
 } satisfies Requirement["check"][number];
 
-export const NR_TRAINING_NEEDS = [
-  {
-    id: "technicalLead",
-    words: {
-      en: "Who answers for the training and signs the certificate",
-      pt: "Quem responde pelo treinamento e assina o certificado",
-    },
+/** NR-1, 1.7.1.1: whoever answers for a training signs its certificate, however it's taught. */
+export const NR_TECHNICAL_LEAD = {
+  id: "technicalLead",
+  words: {
+    en: "Who answers for the training and signs the certificate",
+    pt: "Quem responde pelo treinamento e assina o certificado",
   },
+} satisfies Requirement["needs"][number];
+
+export const NR_TRAINING_NEEDS = [
+  NR_TECHNICAL_LEAD,
   {
     id: "questionsContact",
     words: { en: "Who answers questions", pt: "Quem responde às dúvidas" },

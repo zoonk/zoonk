@@ -83,6 +83,15 @@ Lesson activities
                                            writes the same proposal files as lesson-activities.
                                            Accepts --ids-file <file> or --resume <jobId>.
 
+Our lessons on what laws ask (their text never goes in the repository)
+  staff law-lessons                        Each course by law and language, with its lessons' ids in
+                                           order and which are written
+  staff law-lessons check <file|folder>    Every problem of the lessons in <law>/<language>.json files,
+                                           in plain words, without a server. Exits 1 when there's one.
+  staff law-lessons send <file|folder>     Check them, then propose one batch for each file, for a staff
+                                           person to approve. Lessons already written are left out.
+      --again                              Send those too, in place of what they say now
+
 Content fixes (proposed here, approved by a staff person in Admin with a passkey)
   staff fixes propose [--check] <file.json>  Propose the fix or batch in the file, and print its review
                                            link and each fix's changes and effects. Nothing changes

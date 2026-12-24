@@ -3,7 +3,8 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { readSponsor } from "../learner/facts/sponsor";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { getCompanyCostMicros } from "./_utils/admit-sponsor";
-import { type EntitlementViewer } from "./_utils/entitlement-viewer";
+import { claimCoveredBundle, loadCoveredUsage } from "./_utils/covered-bundle";
+import { type EntitlementViewer, forSubject } from "./_utils/entitlement-viewer";
 import { type ClaimSubject } from "./_utils/find-sponsor";
 import { claimGuestSpend } from "./_utils/guest-spend-budget";
 import { recordBundle } from "./_utils/record-bundle";
@@ -27,7 +28,7 @@ export async function openUsageLedgerInWrite({
   now,
   subject,
   transaction,
-  viewer,
+  viewer: asked,
 }: {
   claims: readonly BundleClaim[];
   now: Date;
@@ -35,7 +36,8 @@ export async function openUsageLedgerInWrite({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageLedger> {
-  await lockUsageForViewer({ transaction, userId: viewer.userId });
+  await lockUsageForViewer({ transaction, userId: asked.userId });
+  const viewer = await forSubject(transaction, asked, subject);
 
   const [totals, targets] = await Promise.all([
     loadUsageTotals({ client: transaction, now, userId: viewer.userId }),
@@ -43,8 +45,9 @@ export async function openUsageLedgerInWrite({
   ]);
 
   const sponsored = await loadSponsoredUsage({ now, subject, transaction, viewer });
+  const covered = await loadCoveredUsage({ now, transaction, viewer });
 
-  return { ...targets, now, sponsored, totals, viewer };
+  return { ...targets, covered, now, sponsored, totals, viewer };
 }
 
 /** GET-only: what the claims would meet now, to tell the learner before they ask. */
@@ -52,19 +55,21 @@ export async function readUsageLedger({
   claims,
   now,
   subject,
-  viewer,
+  viewer: asked,
 }: {
   claims: readonly BundleClaim[];
   now: Date;
   subject?: ClaimSubject;
   viewer: EntitlementViewer;
 }): Promise<UsageLedger> {
+  const viewer = await forSubject(prisma, asked, subject);
+
   const sponsor = viewer.isGuest
     ? null
     : await readSponsor({ organizationId: viewer.organizationId, subject, userId: viewer.userId });
 
   const [totals, targets] = await Promise.all([
-    readUsageTotals(viewer.userId, sponsor?.organizationId),
+    readUsageTotals(viewer.userId, sponsor?.organizationId ?? viewer.payerId),
     findClaimedTargets({ claims, client: prisma, userId: viewer.userId }),
   ]);
 
@@ -92,10 +97,23 @@ export async function claimBundleInWrite({
     return { decision: { status: "allowed" }, ledger: paid };
   }
 
-  const decided = decideBundle({ claims, ledger });
+  const covered = await claimCoveredBundle({ claims, ledger, transaction });
+
+  if (covered && !covered.waits) {
+    return covered;
+  }
+
+  const decided = decideBundle({
+    claims,
+    ledger: ledger.covered ? { ...ledger, viewer: { ...ledger.viewer, tier: "free" } } : ledger,
+  });
+
+  if (covered && decided.decision.status !== "allowed") {
+    return covered;
+  }
 
   if (decided.decision.status !== "allowed" || decided.recorded.length === 0) {
-    return { decision: decided.decision, ledger: decided.ledger };
+    return { decision: decided.decision, ledger: { ...decided.ledger, viewer: ledger.viewer } };
   }
 
   const { now, viewer } = ledger;
@@ -125,5 +143,5 @@ export async function claimBundleInWrite({
 
   await recordBundle(transaction, { now, recorded: decided.recorded, userId: viewer.userId });
 
-  return { decision: decided.decision, ledger: decided.ledger };
+  return { decision: decided.decision, ledger: { ...decided.ledger, viewer } };
 }

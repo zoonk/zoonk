@@ -3,6 +3,9 @@ import { prisma } from "@zoonk/db";
 import { TEAMS_COMPANY_MODELS } from "@zoonk/db/teams-models";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { chargeHold } from "../../brands/billing/charges";
+import { settleHold } from "../../brands/billing/holds";
+import { claimUsageFor } from "../../entitlements/claim-usage";
 import { toDelegateName } from "../access/door-table";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "../lessons/_utils/given-content";
@@ -33,6 +36,38 @@ async function liveHerOwnLife(world: TeamsWorld) {
   });
 
   await prisma.learnerCondition.create({ data: { condition: "adhd", userId } });
+}
+
+/**
+ * One question about a course she picked alone, on the company's plan. It costs the same whatever it's about, and
+ * that sum is all the company's bill has of it.
+ */
+async function learnAlone(world: TeamsWorld, nina: Nina): Promise<void> {
+  const { userId } = world.people.nina;
+  const title = nina === "awful" ? "Get divorced and keep the house" : "Excel formulas";
+
+  await world.db.teamsCompany.updateMany({ data: { ownCourses: "everyone" }, where: {} });
+  const { id: goalId } = await goalFixture({ title, userId });
+  const targetId = randomUUID();
+
+  const asked = await claimUsageFor({
+    kind: "tutorMessage",
+    subject: { goalId },
+    targetId,
+    userId,
+  });
+
+  if (asked.status !== "allowed" || !asked.holdId) {
+    throw new Error(`Her company didn't pay: ${JSON.stringify(asked)}`);
+  }
+
+  const { holdId } = asked;
+
+  await prisma.$transaction((tx) =>
+    chargeHold(tx, { holdId, kind: "ai", micros: 900, occurredAt: DONE, sourceKey: targetId }),
+  );
+
+  await settleHold(holdId);
 }
 
 /** A right or a wrong pick on each question of a lesson, and its end. */
@@ -116,6 +151,7 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   const { userId } = world.people.nina;
 
   await playCourse(world, nina);
+  await learnAlone(world, nina);
 
   const run = await db.practiceRun.create({
     data: {

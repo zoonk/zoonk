@@ -32,6 +32,7 @@ import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
+import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "./cover/who-learns-alone";
 import { markClosed, openAgain, seeClosing } from "./data/close-company";
 import { listCourseWords, listEveryProof } from "./data/take-out";
 import { give } from "./giving/give";
@@ -44,6 +45,8 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { changeLastDay, seePlace } from "./leaving/change-last-day";
+import { seeLeaving } from "./leaving/see-leaving";
 import { saveMark, startMark } from "./lessons/answer-given";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
@@ -75,6 +78,7 @@ import {
   readInspectorFile,
   stopInspectorLink,
 } from "./proof/inspector";
+import { seeProofFile, seeSentFile } from "./proof/open-file";
 import {
   addPastTraining,
   readPastTraining,
@@ -82,12 +86,14 @@ import {
   undoPastTraining,
 } from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import { startReadingPhoto } from "./proof/read-certificate-photo";
 import {
   answerCertificate,
   listSentCertificates,
   seeMyCertificates,
   sendCertificate,
 } from "./proof/sent-certificates";
+import { changeLawCourse } from "./required/change-law-course";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
 import { seeLawChange, tellLawChange } from "./required/law-changes";
@@ -95,9 +101,11 @@ import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
 import { readRequired } from "./required/read-required";
+import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { sayStillRight } from "./results/say-still-right";
 import { seeHome } from "./results/see-home";
 import { seeMyTeam } from "./results/see-my-team";
 import { openPerson, seePerson } from "./results/see-person";
@@ -134,8 +142,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeLastDay,
+  changeLawCourse,
   changeNoticeLine,
   changeRole,
+  changeWhoLearnsAlone,
   changeWorkingHours,
   claimSituation,
   correctProof,
@@ -179,6 +190,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   readPastTraining,
   readPeopleList,
   readRequired,
+  readSheets,
   recordPlanChange,
   recordTaught,
   renameGroup,
@@ -189,17 +201,22 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeClosing,
   seeDayOne,
   seeGroup,
+  sayStillRight,
   seeHome,
   seeLawChange,
   seeMyTeam,
   seeOffer,
   seePerson,
+  seePlace,
   seeProgress,
+  seeProofFile,
   seeProofFolder,
   seeResults,
+  seeSentFile,
   seeShownPractice,
   seeSituationPage,
   seeTeamPractice,
+  seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
   setAiLimit,
@@ -279,4 +296,6 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   signPolicy,
   markNoticeRead,
   seeNotice,
+  seeLeaving,
+  startReadingPhoto,
 ];

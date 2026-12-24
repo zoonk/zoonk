@@ -2,7 +2,11 @@
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
-import { inviteAgainAction, takeOutAction } from "@/lib/actions/company-actions";
+import {
+  changeLastDayAction,
+  inviteAgainAction,
+  takeOutAction,
+} from "@/lib/actions/company-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -16,16 +20,22 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { EllipsisIcon, MailIcon, UserMinusIcon } from "lucide-react";
+import { EllipsisIcon, MailIcon, UserMinusIcon, UserRoundCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
-type Person = { hasCome: boolean; hasEmail: boolean; id: string; name: string };
+type Person = {
+  hasCome: boolean;
+  hasEmail: boolean;
+  id: string;
+  lastDay: string | null;
+  name: string;
+};
 
 function TakeOut({
   company,
   onClose,
-  person: { id: personId, name },
+  person: { id: personId, lastDay, name },
 }: {
   company: string;
   onClose: () => void;
@@ -36,22 +46,28 @@ function TakeOut({
   const router = useRouter();
   const { change, pending } = useChange();
   const today = useIsoToday();
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(lastDay ?? today);
+  const isAhead = day > today;
 
   return (
     <ConfirmDialog
-      action={t("Take them out")}
+      action={isAhead ? t("Set their last day") : t("Take them out")}
       busy={pending}
-      description={t(
-        "Your courses close for them on their next tap. What they finished stays with you, and their own Zoonk stays theirs.",
-      )}
+      description={
+        isAhead
+          ? t("They go on until then, and see what goes with them.")
+          : t(
+              "Your courses close for them on their next tap. What they finished stays with you, and their own Zoonk stays theirs.",
+            )
+      }
       onClose={onClose}
       onConfirm={() =>
-        change(() => takeOutAction(company, { day, personId }), {
-          onReady: () => router.push(getCompanyPath(company, "/people")),
+        change(() => (isAhead ? changeLastDayAction : takeOutAction)(company, { day, personId }), {
+          onReady: () => (isAhead ? onClose() : router.push(getCompanyPath(company, "/people"))),
           refusals: {
             lastOwner: t("A company always has an owner. Make somebody else one first."),
             ownersOnly: t("Only an owner can take an owner out."),
+            passed: t("That day passed."),
           },
         })
       }
@@ -59,13 +75,7 @@ function TakeOut({
     >
       <Field>
         <FieldLabel htmlFor={id}>{t("Their last day")}</FieldLabel>
-        <Input
-          id={id}
-          max={today}
-          onChange={(event) => setDay(event.target.value)}
-          type="date"
-          value={day}
-        />
+        <Input id={id} onChange={(event) => setDay(event.target.value)} type="date" value={day} />
       </Field>
     </ConfirmDialog>
   );
@@ -109,6 +119,23 @@ export function PersonActions({ company, person }: { company: string; person: Pe
             >
               <MailIcon aria-hidden="true" />
               {t("Invite again")}
+            </DropdownMenuItem>
+          )}
+          {person.lastDay && (
+            <DropdownMenuItem
+              onClick={() =>
+                change(() => changeLastDayAction(company, { day: null, personId: person.id }), {
+                  onReady: () => showSuccessToast(t("They stay")),
+                  refusals: { ownersOnly: t("Only an owner can take an owner out.") },
+                })
+              }
+            >
+              <UserRoundCheckIcon aria-hidden="true" />
+              {t({
+                description:
+                  "In a menu about somebody whose last day was set: they stay after all.",
+                message: "They’re staying",
+              })}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">

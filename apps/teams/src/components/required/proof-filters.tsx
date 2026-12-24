@@ -1,0 +1,87 @@
+"use client";
+
+import { type ShownProof, getProofPath } from "@/lib/shown-proof";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { useExtracted } from "next-intl";
+import { useTransition } from "react";
+
+/** As far back as any of the laws we know wants a record kept. */
+const YEARS = 7;
+
+function listYears(today: string): string[] {
+  const year = Number(today.slice(0, "2027".length));
+  return Array.from({ length: YEARS }, (_, index) => String(year - index));
+}
+
+/** Which records go in the file. */
+export function ProofFilters({
+  company,
+  shown,
+  today,
+  trainings,
+}: {
+  company: string;
+  shown: ShownProof;
+  today: string;
+  trainings: readonly { id: string; title: string }[];
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [training = ""] = shown.trainingIds ?? [];
+  const year = shown.from?.slice(0, "2027".length) ?? "";
+
+  const show = (next: { training: string; year: string }) =>
+    startTransition(() =>
+      router.replace(
+        getProofPath(company, {
+          ...(next.training && { trainingIds: [next.training] }),
+          ...(next.year && { from: `${next.year}-01-01` }),
+        }),
+        { scroll: false },
+      ),
+    );
+
+  return (
+    <div aria-busy={pending} className="flex flex-wrap gap-2">
+      <NativeSelect
+        aria-label={t({
+          description: "Names a choice: which training's records are shown.",
+          message: "Which training",
+        })}
+        onChange={(event) => show({ training: event.target.value, year })}
+        value={training}
+      >
+        <NativeSelectOption value="">
+          {t({
+            description: "Shows the records of every training laws ask a company for.",
+            message: "Everything the law asks",
+          })}
+        </NativeSelectOption>
+        {trainings.map(({ id, title }) => (
+          <NativeSelectOption key={id} value={id}>
+            {title}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      <NativeSelect
+        aria-label={t({
+          description: "Names a choice: which year's records are shown.",
+          message: "Which year",
+        })}
+        onChange={(event) => show({ training, year: event.target.value })}
+        value={year}
+      >
+        <NativeSelectOption value="">
+          {t({ description: "Shows the records of every year.", message: "Every year" })}
+        </NativeSelectOption>
+        {listYears(today).map((shownYear) => (
+          <NativeSelectOption key={shownYear} value={shownYear}>
+            {shownYear}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+  );
+}

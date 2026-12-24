@@ -6,6 +6,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { listCardChanges } from "./law-changes";
+import { type LawDates, getLawDates } from "./law-dates";
 import { toRequirementFacts } from "./law-facts";
 
 const daySchema = z.iso.date();
@@ -16,9 +17,11 @@ const rowSchema = z.object({
   /** The day its law changes next, or changed not long ago. */
   changesOn: daySchema.nullable(),
   done: z.int().nonnegative(),
-  /** Every how many months, as it's given. Null: once. */
+  /** Every how many months, as it's given, or as its law wants it before that. Null: once. */
   everyMonths: z.int().nullable(),
   id: uuidSchema(),
+  /** Nobody was given it yet, and its law leaves how often to the company. */
+  isCompanysChoice: z.boolean(),
   /** A law orders it for them, so it counts in the number at the top. */
   isOrdered: z.boolean(),
   /** What the company has to say first is missing, so it can't be given. */
@@ -27,24 +30,34 @@ const rowSchema = z.object({
   title: z.string(),
 });
 
-/** The soonest day somebody still has, and how many have it. What passed has no day: nothing here is late. */
+/**
+ * The soonest day still ahead, and how many have it by then, whoever's day passed or never had one included. With
+ * no day ahead there's only how many: nothing here is late.
+ */
 function findNext(counts: readonly Coverage[], today: Date) {
   const waiting = counts.flatMap(({ missing }) => missing.filter(({ excused }) => !excused));
-  const people = (some: typeof waiting) => new Set(some.map(({ id }) => id)).size;
-  const passed = waiting.filter(({ dueOn }) => !dueOn || dueOn < today);
+  const ahead = waiting.flatMap(({ dueOn }) => (dueOn && dueOn >= today ? [Number(dueOn)] : []));
+  const day = ahead.length > 0 ? Math.min(...ahead) : null;
 
-  if (passed.length > 0) {
-    return { day: null, people: people(passed) };
-  }
+  const people = new Set(
+    waiting
+      .filter(({ dueOn }) => day === null || !dueOn || Number(dueOn) <= day)
+      .map(({ id }) => id),
+  ).size;
 
-  const [first] = waiting.toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
+  return people > 0 ? { day: day === null ? null : toIsoDay(new Date(day)), people } : null;
+}
 
-  return first?.dueOn
+function getOften(
+  given: readonly { everyMonths: number | null }[],
+  law: LawDates | null,
+): Pick<LawDates, "everyMonths" | "isCompanysChoice"> {
+  return given.length > 0 || !law
     ? {
-        day: toIsoDay(first.dueOn),
-        people: people(waiting.filter(({ dueOn }) => Number(dueOn) === Number(first.dueOn))),
+        everyMonths: given.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
+        isCompanysChoice: false,
       }
-    : null;
+    : { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice };
 }
 
 /** Everything a law or the company makes its people do, and how many have it today. */
@@ -56,6 +69,8 @@ export const listRequired = defineTeamsRead({
     /** Of what laws ask alone: one for each person and training. */
     law: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
+    /** The day it is at the company. */
+    today: daySchema,
     trainings: z.array(rowSchema),
   }),
   reach: "people",
@@ -94,7 +109,7 @@ export const listRequired = defineTeamsRead({
         cardId,
         changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
         done,
-        everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
+        ...getOften(assignments, card && getLawDates(card, facts)),
         id,
         isOrdered: card !== null && isOrderedFor(card, facts),
         isWaiting: card !== null && state === "draft",
@@ -114,6 +129,7 @@ export const listRequired = defineTeamsRead({
         ordered.map(({ id }) => coverage(id)),
         today,
       ),
+      today: toIsoDay(today),
       trainings: [...ordered, ...rows.filter(({ isOrdered }) => !isOrdered)],
     };
   },

@@ -145,7 +145,7 @@ export const recordTaught = defineTeamsChange({
       where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
     });
 
-    const signature = sheet && { sheet: { at: now.toISOString(), fileUrl: sheet } };
+    const signature = file && { sheet: { at: now.toISOString(), fileUrl: file } };
 
     const answers = await finishAll(tx, {
       facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
@@ -158,7 +158,7 @@ export const recordTaught = defineTeamsChange({
 
     return {
       aboutId: trainingId,
-      after: { at, by, day, hasSheet: Boolean(sheet), people: ids.length },
+      after: { at, by, day, hasSheet: Boolean(file), people: ids.length },
       before: null,
       output: { done, open: answers.length - done },
     };
@@ -193,7 +193,7 @@ export const addSignedSheet = defineTeamsChange({
     );
 
     const answers = await finishAll(tx, {
-      facts: { signature: { sheet: { at: now.toISOString(), fileUrl: sheet } } },
+      facts: { signature: { sheet: { at: now.toISOString(), fileUrl: file } } },
       now,
       organizationId,
       workIds: works.map(({ id }) => id),

@@ -26,7 +26,7 @@ export async function findActiveGoalLimit({
   userId: string;
 }): Promise<AllowanceLimit | null> {
   const [viewer, sponsored] = await Promise.all([
-    getEntitlementViewerFor(userId, db),
+    getEntitlementViewerFor(userId, db, { goalId }),
     isSponsoredGoal({ db, goalId, userId }),
   ]);
 
