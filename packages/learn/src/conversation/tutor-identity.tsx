@@ -51,7 +51,8 @@ export function useHelpIdentity(): TutorIdentity {
     figure: <MessageCircleQuestionIcon className="size-6" />,
     isHelp: true,
     name: t({
-      description: "Name of the help inside a lesson, on its button and its panel.",
+      description: "[lesson-help] Name of the help inside a lesson, on its button and its panel.",
+      id: "lessonHelp",
       message: "Help",
     }),
   };

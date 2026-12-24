@@ -40,12 +40,12 @@ function NewPeople({
           {only
             ? t({
                 description:
-                  "[button] Opens the page of somebody about to start, with what they'll get. {name} is that person.",
+                  "A button. Opens the page of somebody about to start, with what they'll get. {name} is that person.",
                 message: "Open {name}’s page",
                 values: { name: getFirstName(only.name) },
               })
             : t({
-                description: "[button] Opens the page with everybody at a company.",
+                description: "A button. Opens the page with everybody at a company.",
                 message: "Open People",
               })}
         </LearnLink>

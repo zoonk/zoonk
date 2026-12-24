@@ -127,7 +127,7 @@ function ForPerson({
           size="lg"
         >
           {t({
-            description: "[button] Gives one person a first month. {name} is that person.",
+            description: "A button. Gives one person a first month. {name} is that person.",
             message: "Give it to {name}",
             values: { name: getFirstName(person.name) },
           })}
@@ -165,7 +165,7 @@ function ForGroup({
           size="lg"
         >
           {t({
-            description: "[button] Gives a course to whoever joins later.",
+            description: "A button. Gives a course to whoever joins later.",
             message: "Give it to whoever joins",
           })}
         </EnterButton>
@@ -230,7 +230,7 @@ function ForWhoeverJoins({
           size="lg"
         >
           {t({
-            description: "[button] Gives a course to whoever joins later.",
+            description: "A button. Gives a course to whoever joins later.",
             message: "Give it to whoever joins",
           })}
         </EnterButton>

@@ -142,7 +142,8 @@ function Shown({
           href={getShownPath({ company, from: "person", shownId: id })}
         >
           {t({
-            description: "[button] Opens a practice conversation somebody chose to show.",
+            description:
+              "[navigation-action] Opens a practice conversation somebody chose to show.",
             message: "Read it",
           })}
         </LearnLink>

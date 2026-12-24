@@ -52,12 +52,12 @@ function GiveSheet({
     group || people
       ? t({
           description:
-            "[button] On the page of a person or a team at work: opens what they can be given to learn or do.",
+            "A button. On the page of a person or a team at work: opens what they can be given to learn or do.",
           message: "Give a course",
         })
       : t({
           description:
-            "[button] Opens who gets a course, a conversation to practice or a language.",
+            "A button. Opens who gets a course, a conversation to practice or a language.",
           message: "Give it to…",
         });
 

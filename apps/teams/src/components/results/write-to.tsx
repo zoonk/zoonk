@@ -163,7 +163,7 @@ function Message({ company, thing, today }: { company: string; thing: Thing; tod
         ) : (
           <Button busy={pending} disabled={words.trim() === ""} onClick={send} size="lg">
             {t({
-              description: "[button] Sends a message to the people counted beside it.",
+              description: "A button. Sends a message to the people counted beside it.",
               message: "{count, plural, one {Send} other {Send to the #}}",
               values: { count: people.length },
             })}
@@ -187,7 +187,7 @@ function Message({ company, thing, today }: { company: string; thing: Thing; tod
           {!isSent && (
             <Button
               aria-label={t({
-                description: "[button] Lets somebody change the words of a message.",
+                description: "A button. Lets somebody change the words of a message.",
                 message: "Change the message",
               })}
               // The button is 6px taller than the first line it's level with.

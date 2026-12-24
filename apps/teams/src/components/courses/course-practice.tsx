@@ -142,7 +142,10 @@ function PracticeSheet({
               size="lg"
               variant="outline"
             >
-              {t({ description: "[button] Takes a part out of a course.", message: "Take it out" })}
+              {t({
+                description: "A button. Takes a part out of a course.",
+                message: "Take it out",
+              })}
             </Button>
           </DrawerFooter>
         )}
@@ -172,7 +175,7 @@ export function CoursePractice({
           action={
             <Button
               aria-label={t({
-                description: "[button] Picks another conversation for a course to open with.",
+                description: "A button. Picks another conversation for a course to open with.",
                 message: "Change the practice",
               })}
               edge="end"

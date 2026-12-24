@@ -190,7 +190,7 @@ export function RecordTaught({
       />
       <PhotoField company={company} onChange={setPhoto} photo={photo} whose="company">
         {t({
-          description: "[button] Takes a photo of the paper that people in a training signed.",
+          description: "A button. Takes a photo of the paper that people in a training signed.",
           message: "Photo of the signed sheet",
         })}
       </PhotoField>
@@ -202,7 +202,7 @@ export function RecordTaught({
             onClick={record}
           >
             {t({
-              description: "[button] Records a training that a person taught in a room.",
+              description: "A button. Records a training that a person taught in a room.",
               message:
                 "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
               values: { count: there.length },

@@ -31,7 +31,11 @@ function useColumns(): Column[] {
 
   return [
     {
-      head: t({ description: "Over the days people finished a training.", message: "Done" }),
+      head: t({
+        description: "[completion-status] Over the days people finished a training.",
+        id: "studyItemDone",
+        message: "Done",
+      }),
       isDay: true,
       read: ({ doneOn }) => day(doneOn),
     },
@@ -41,7 +45,11 @@ function useColumns(): Column[] {
       read: ({ validUntil }) => day(validUntil),
     },
     {
-      head: t({ description: "Over whether people passed a training's test.", message: "Test" }),
+      head: t({
+        description: "[step-kind] Over whether people passed a training's test.",
+        id: "trainingTest",
+        message: "Test",
+      }),
       read: ({ passed }) =>
         passed
           ? t({ description: "Beside somebody who passed a course's test.", message: "Passed" })
@@ -51,7 +59,13 @@ function useColumns(): Column[] {
       head: t({ description: "Over how and when people signed a training.", message: "Signed" }),
       read: signed,
     },
-    { head: t("Language"), read: (record) => language(record.language) },
+    {
+      head: t({
+        description: "[language-label] Over the language somebody took a training in.",
+        message: "Language",
+      }),
+      read: (record) => language(record.language),
+    },
     {
       head: t({
         description: "Over how people signed in to take a training, such as Google.",
@@ -110,7 +124,9 @@ export function RecordsTable({
     <Table className="max-sm:block" scrollLabel={name}>
       <TableHeader className="max-sm:sr-only">
         <TableRow>
-          <TableHead>{t("Name")}</TableHead>
+          <TableHead>
+            {t({ description: "[profile-or-buddy-name] Over people's names.", message: "Name" })}
+          </TableHead>
           {columns.map(({ head }) => (
             <TableHead key={head}>{head}</TableHead>
           ))}

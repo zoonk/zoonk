@@ -23,7 +23,7 @@ export function CourseShelf({ company }: { company: string }) {
         </PageSectionTitle>
         <PageSectionLink href={getCompanyPath(company, LIBRARY_PATH)}>
           {t({
-            description: "[navigation-action] Opens all of Zoonk's courses, beside a few of them.",
+            description: "[any-topic] Opens all of Zoonk's courses, beside a few of them.",
             message: "Any subject",
           })}
         </PageSectionLink>

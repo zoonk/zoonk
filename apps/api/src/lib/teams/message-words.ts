@@ -241,7 +241,7 @@ export const MESSAGE_WRITERS: Writers = {
       action: {
         label: t({
           description:
-            "Button in an email: opens the page about what the company sees of somebody.",
+            "[navigation-action] Button in an email: opens the page about what the company sees of somebody.",
           message: "Read it",
         }),
         path: `/c/${company.address}/what-they-see`,

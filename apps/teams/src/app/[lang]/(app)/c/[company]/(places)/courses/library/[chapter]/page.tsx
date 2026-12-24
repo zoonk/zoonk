@@ -22,7 +22,17 @@ async function readChapter({ params }: Pick<Props, "params">) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, seen] = await Promise.all([getExtracted(), readChapter({ params })]);
-  return { title: seen.status === "ready" ? seen.data.chapter.title : t("Course") };
+
+  return {
+    title:
+      seen.status === "ready"
+        ? seen.data.chapter.title
+        : t({
+            description: "[lesson-course] A company's course of lessons.",
+            id: "lessonCourse",
+            message: "Course",
+          }),
+  };
 }
 
 async function getBack({ params }: Pick<Props, "params">) {

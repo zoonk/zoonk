@@ -68,7 +68,7 @@ export function TryButton({
       variant="outline"
     >
       {t({
-        description: "[button] Starts a call or a chat with an invented person, such as Diane.",
+        description: "A button. Starts a call or a chat with an invented person, such as Diane.",
         message: "Talk to {name}",
         values: { name: getFirstName(person) },
       })}

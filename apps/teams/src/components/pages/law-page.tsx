@@ -147,7 +147,7 @@ function LawTitle({ card }: { card: LawCard }) {
       })
     : t.rich({
         description:
-          "A law's name over the training it asks for: “NR-6 Protective equipment”. <em> marks the part on its own line.",
+          "[joined-parts] A law's name over the training it asks for: “NR-6 Protective equipment”. <em> marks the part on its own line.",
         message: "{law} <em>{name}</em>",
         values,
       });

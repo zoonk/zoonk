@@ -50,7 +50,7 @@ export function usePlaceNames(): Record<PlaceId, string> {
     courses: t("Courses"),
     people: t("People"),
     practice: t({
-      description: "The page of calls and chats somebody practices before the real ones.",
+      description: "[noun] The page of calls and chats somebody practices before the real ones.",
       message: "Practice",
     }),
     required: t({

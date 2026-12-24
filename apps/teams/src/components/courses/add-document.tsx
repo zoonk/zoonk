@@ -58,7 +58,7 @@ export function AddDocument({
             isFirst ? (
               <Button busy={pending} size="lg">
                 {t({
-                  description: "[button] On a page with no documents yet.",
+                  description: "A button. On a page with no documents yet.",
                   message: "Add documents",
                 })}
               </Button>

@@ -53,7 +53,9 @@ export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => vo
   return (
     <Button
       aria-label={t({
-        description: "[button] Asks for a hint in a practice by chat.",
+        description:
+          "[call-hints] The control that reveals suggested phrases during a practice call.",
+        id: "callHintsHelp",
         message: "Help",
       })}
       busy={isBusy}

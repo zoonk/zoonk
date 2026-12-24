@@ -47,8 +47,6 @@ function Doubts({
   onAnswer: (id: string, isSame: boolean) => void;
   title: string;
 }) {
-  const t = useExtracted();
-
   if (doubts.length === 0) {
     return null;
   }
@@ -66,9 +64,7 @@ function Doubts({
             <YesNo
               isYes={answers[id] ?? false}
               label={`${first}, ${second}`}
-              no={t("No")}
               onChange={(isSame) => onAnswer(id, isSame)}
-              yes={t("Yes")}
             />
           </ListRow>
         ))}
@@ -181,7 +177,7 @@ export function PeopleFound({
 
   const addWords = isOnlyNew
     ? t({
-        description: "[button] Adds the people somebody just pasted or typed to their company.",
+        description: "A button. Adds the people somebody just pasted or typed to their company.",
         message: "{count, plural, one {Add # person} other {Add # people}}",
         values: { count: coming.length },
       })

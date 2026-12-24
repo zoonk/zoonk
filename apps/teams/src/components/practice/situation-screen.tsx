@@ -103,7 +103,7 @@ export function SituationScreen({
         />
       }
       headerTitle={t({
-        description: "The page of calls and chats somebody practices before the real ones.",
+        description: "[noun] The page of calls and chats somebody practices before the real ones.",
         message: "Practice",
       })}
     >

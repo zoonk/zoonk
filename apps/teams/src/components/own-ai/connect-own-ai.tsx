@@ -64,7 +64,7 @@ export function ConnectOwnAi() {
               ? undefined
               : t({
                   description:
-                    "[button] Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.",
+                    "A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.",
                   message: "Copy the address",
                 })
           }

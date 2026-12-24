@@ -30,7 +30,8 @@ export function useWritingPrice({ currency, kind, lessonCents }: WritingCost) {
           values: { price },
         })
       : t({
-          description: "Beside a button that writes lessons. {price} is a price, such as $1.20.",
+          description:
+            "[price-estimate] Beside a button that writes lessons. {price} is a price, such as $1.20.",
           message: "About {price}",
           values: { price },
         });

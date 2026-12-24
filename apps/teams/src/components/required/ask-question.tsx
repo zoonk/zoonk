@@ -140,7 +140,7 @@ export function AskQuestion({
               onClick={() => asking && send(asking)}
               size="lg"
             >
-              {t({ description: "[button] Sends a question.", message: "Send" })}
+              {t({ description: "A button. Sends a question.", message: "Send" })}
             </Button>
           </DrawerFooter>
         </DrawerPopup>

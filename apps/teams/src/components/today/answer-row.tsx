@@ -82,7 +82,7 @@ export function AnswerRow({ answer, company }: { answer: Answer; company: string
               }
               size="lg"
             >
-              {t({ description: "[button] They read an answer.", message: "Got it" })}
+              {t({ description: "A button. They read an answer.", message: "Got it" })}
             </Button>
           </DrawerFooter>
         </DrawerPopup>

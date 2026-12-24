@@ -46,12 +46,15 @@ export function MakeScreen({ company }: { company: string }) {
         <TaskMainButton busy={make.isBusy} disabled={description.trim() === ""} onClick={send}>
           {t({
             description:
-              "[button] Has a conversation to practice written from what somebody typed.",
+              "A button. Has a conversation to practice written from what somebody typed.",
             message: "Make it",
           })}
         </TaskMainButton>
       }
-      headerTitle={t("Practice")}
+      headerTitle={t({
+        description: "[noun] The page of calls and chats somebody practices before the real ones.",
+        message: "Practice",
+      })}
     >
       <section className="flex flex-col gap-3">
         <h1 className="text-title text-balance">

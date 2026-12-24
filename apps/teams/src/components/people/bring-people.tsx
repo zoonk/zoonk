@@ -64,7 +64,10 @@ export function BringPeople({
       end={{
         href: isNew ? getCompanyPath(address) : getCompanyPath(address, "/people"),
         label: isNew
-          ? t({ description: "Skips bringing people to a new company for now.", message: "Later" })
+          ? t({
+              description: "[button] Skips bringing people to a new company for now.",
+              message: "Later",
+            })
           : t("Cancel"),
       }}
       mark={<CompanyName {...company} />}

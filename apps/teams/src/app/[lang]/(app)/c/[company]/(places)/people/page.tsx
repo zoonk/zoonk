@@ -95,7 +95,10 @@ async function People({ params, searchParams }: Props) {
                 className={buttonVariants({ className: "self-start", variant: "outline" })}
                 href={`${getCompanyPath(address, "/people")}?${more}`}
               >
-                {t({ description: "Leads to the next people of a long list.", message: "Next" })}
+                {t({
+                  description: "[navigation-action] Leads to the next people of a long list.",
+                  message: "Next",
+                })}
               </LearnLink>
             )}
             {!after && <WhoLeft company={address} {...left} />}

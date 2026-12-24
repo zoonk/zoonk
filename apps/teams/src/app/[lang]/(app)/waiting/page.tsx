@@ -13,7 +13,14 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Almost there") };
+
+  return {
+    title: t({
+      description:
+        "[waiting-title] Title of the page somebody sees while their company still has to let them in.",
+      message: "Almost there",
+    }),
+  };
 }
 
 type Waiting = MyCompanies["waiting"][number];

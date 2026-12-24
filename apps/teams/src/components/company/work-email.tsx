@@ -95,7 +95,7 @@ export function WorkEmail({
                 >
                   {t({
                     description:
-                      "[button] Answers “What’s your company’s website or work email?”: the company has neither.",
+                      "A button. Answers “What’s your company’s website or work email?”: the company has neither.",
                     message: "We don’t have one",
                   })}
                 </Button>

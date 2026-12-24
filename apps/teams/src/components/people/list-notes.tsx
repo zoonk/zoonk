@@ -19,7 +19,8 @@ export function useNames() {
         ? [
             ...names.slice(0, NAMED),
             t({
-              description: "Ends a list of names that goes on.",
+              description: "[more-people] Ends a list of names that goes on.",
+              id: "morePeople",
               message: "{count, number} more",
               values: { count: more },
             }),

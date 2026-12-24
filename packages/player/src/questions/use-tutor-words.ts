@@ -34,7 +34,8 @@ function useHelpWords(): TutorWords {
     askAboutQuestion: t("Ask about this question"),
     askAboutScreen: t("Ask about this screen"),
     button: t({
-      description: "Name of the help inside a lesson, on its button and its panel.",
+      description: "[lesson-help] Name of the help inside a lesson, on its button and its panel.",
+      id: "lessonHelp",
       message: "Help",
     }),
     offer: t("Taking your time? This can be explained another way."),

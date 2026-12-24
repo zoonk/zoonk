@@ -133,7 +133,7 @@ function WorkAnswer({
         {work.length > 0
           ? t("Save")
           : t({
-              description: "[button] Answers that a company has nothing on a list.",
+              description: "A button. Answers that a company has nothing on a list.",
               message: "We have none of these",
             })}
       </Button>
@@ -168,7 +168,9 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
         size="lg"
         variant="outline"
       >
-        {is ? t("Yes") : t("No")}
+        {is
+          ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
+          : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
       </Button>
     ))
   );
@@ -205,7 +207,7 @@ export function LawQuestion({ company, question }: { company: string; question: 
             variant="ghost"
           >
             {t({
-              description: "[button] Answers a question about the company with not knowing.",
+              description: "A button. Answers a question about the company with not knowing.",
               message: "I don’t know",
             })}
           </Button>

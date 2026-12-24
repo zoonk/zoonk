@@ -109,7 +109,9 @@ export function PracticeEndScreen({
             {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
-            <TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>
+            <TaskMainLink href={exitHref}>
+              {t({ description: "[button] Leaves a finished screen.", message: "Done" })}
+            </TaskMainLink>
           ) : (
             <TaskMainButton
               busy={back.isBusy}
@@ -117,7 +119,7 @@ export function PracticeEndScreen({
             >
               {t({
                 description:
-                  "[button] Goes back to the moment a practice went wrong, to try again from there.",
+                  "A button. Goes back to the moment a practice went wrong, to try again from there.",
                 message: "Go back to it",
               })}
             </TaskMainButton>

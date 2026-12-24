@@ -59,7 +59,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   ]);
 
   const title = seen.status === "ready" ? seen.data.title : making?.training.title;
-  return { title: title ?? t("Course") };
+
+  return {
+    title:
+      title ??
+      t({
+        description: "[lesson-course] A company's course of lessons.",
+        id: "lessonCourse",
+        message: "Course",
+      }),
+  };
 }
 
 /** Up to this many, everybody fits under the count. */
@@ -169,7 +178,7 @@ function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }
             message: "Read it",
           })
         : t({
-            description: "[navigation-action] Opens the lessons of a course, to read or change.",
+            description: "Opens the lessons of a course, to read or change.",
             message: "Lessons",
           })}
     </LearnLink>

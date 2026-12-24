@@ -41,7 +41,7 @@ export function TellChange({
           }
         >
           {t({
-            description: "[button] Tells people who took a course what a law changed in it.",
+            description: "A button. Tells people who took a course what a law changed in it.",
             message: "{count, plural, one {Tell # person} other {Tell # people}}",
             values: { count: people },
           })}

@@ -108,7 +108,11 @@ function TakeRole({
       onClick={() => take(person)}
       variant="outline"
     >
-      {t("Remove")}
+      {t({
+        description: "[company-content] Takes somebody off a list of people who may do something.",
+        id: "removeCompanyContent",
+        message: "Remove",
+      })}
     </Button>
   );
 }

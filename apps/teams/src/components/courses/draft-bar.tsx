@@ -54,14 +54,14 @@ function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
       }
     >
       {t({
-        description: "[button] From now on, a course ends with the test somebody just read.",
+        description: "A button. From now on, a course ends with the test somebody just read.",
         message: "Use this test",
       })}
     </EnterButton>
   ) : (
     <EnterLink href={getLessonEditPath({ company, lessonId: test.id, trainingId })}>
       {t({
-        description: "[button] Opens a course's new test, to read it.",
+        description: "A button. Opens a course's new test, to read it.",
         message: "Read the test",
       })}
     </EnterLink>

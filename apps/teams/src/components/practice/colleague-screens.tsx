@@ -38,7 +38,7 @@ export function ColleaguePlays({
         <DoneButton
           company={company}
           label={t({
-            description: "[button] Whoever plays the customer ends the practice.",
+            description: "A button. Whoever plays the customer ends the practice.",
             message: "Hang up",
           })}
           runId={runId}
@@ -64,7 +64,7 @@ export function ColleagueAnswers({
         <DoneButton
           company={company}
           label={t({
-            description: "[button] Ends a practice two colleagues did together.",
+            description: "A button. Ends a practice two colleagues did together.",
             message: "We’re done",
           })}
           runId={runId}

@@ -72,7 +72,10 @@ function Account({
         <WhatTheySeeItem />
         <DropdownMenuItem onClick={() => setIsPicking(true)}>
           <LanguagesIcon aria-hidden="true" />
-          {t({ description: "What language somebody reads the app in.", message: "Language" })}
+          {t({
+            description: "[language-label] What language somebody reads the app in.",
+            message: "Language",
+          })}
         </DropdownMenuItem>
         <TalkToUsItem />
       </Menu>

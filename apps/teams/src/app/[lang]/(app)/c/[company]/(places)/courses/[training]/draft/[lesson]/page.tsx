@@ -89,7 +89,14 @@ async function LessonOnItsWay({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getDraftPath({ company, trainingId }), label: t("Course") }}
+      back={{
+        href: getDraftPath({ company, trainingId }),
+        label: t({
+          description: "[lesson-course] A company's course of lessons.",
+          id: "lessonCourse",
+          message: "Course",
+        }),
+      }}
       title={<PendingTitle />}
     >
       <RowsSkeleton />

@@ -65,7 +65,13 @@ function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done 
     return (
       <span className="flex w-8 shrink-0 justify-end">
         <DoneMark />
-        <span className="sr-only">{t("Done")}</span>
+        <span className="sr-only">
+          {t({
+            description: "[completion-status] Somebody did this.",
+            id: "studyItemDone",
+            message: "Done",
+          })}
+        </span>
       </span>
     );
   }
@@ -73,7 +79,7 @@ function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done 
   return (
     <Button
       aria-label={t({
-        description: "[button] Says something on a list is done. {title} is that thing.",
+        description: "A button. Says something on a list is done. {title} is that thing.",
         message: "Done: {title}",
         values: { title: readWords(ask.todo, locale) },
       })}
@@ -147,10 +153,14 @@ function SheetTick({
         {given.done
           ? t({
               description:
-                "[button] Takes a check off something on a list: it isn't done after all.",
+                "A button. Takes a check off something on a list: it isn't done after all.",
               message: "Not done yet",
             })
-          : t("Done")}
+          : t({
+              description: "[completion-status] Somebody did this.",
+              id: "studyItemDone",
+              message: "Done",
+            })}
       </Button>
     </DrawerFooter>
   );

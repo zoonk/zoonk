@@ -91,7 +91,7 @@ function CopyNewLink({ company }: { company: string }) {
       size="lg"
     >
       {t({
-        description: "[button] Makes a link that brings people into a company, and copies it.",
+        description: "A button. Makes a link that brings people into a company, and copies it.",
         message: "Copy a new link",
       })}
     </Button>

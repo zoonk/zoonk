@@ -50,7 +50,7 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
         whose="company"
       >
         {t({
-          description: "[button] Takes a photo of a certificate signed by hand.",
+          description: "A button. Takes a photo of a certificate signed by hand.",
           message: "Photo of it signed",
         })}
       </PhotoField>

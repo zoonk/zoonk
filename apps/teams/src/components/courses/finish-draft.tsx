@@ -161,7 +161,7 @@ function LeftSheet({
             <EnterButton busy={busy} className="flex-1" onClick={onLeaveOut} size="lg">
               {t({
                 description:
-                  "[button] Goes on with a course that doesn't say everything its documents do.",
+                  "A button. Goes on with a course that doesn't say everything its documents do.",
                 message: "Leave {count, plural, one {it} other {them}} out",
                 values: { count: points },
               })}

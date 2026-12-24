@@ -92,7 +92,11 @@ export function SignatureBox({
         <span>{name}</span>
         {drawing && (
           <Button edge="end" onClick={() => onChange("")} size="sm" variant="ghost">
-            {t({ description: "[button] Clears a signature to draw it again.", message: "Again" })}
+            {t({
+              description: "[replay] Clears a signature to draw it again.",
+              id: "signAgain",
+              message: "Again",
+            })}
           </Button>
         )}
       </div>

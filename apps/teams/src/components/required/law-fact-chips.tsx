@@ -73,7 +73,7 @@ export function LawFactChips({
         {work.length > 0
           ? t({
               description:
-                "[button] After what a company said it has, such as shops and forklifts: adds more.",
+                "A button. After what a company said it has, such as shops and forklifts: adds more.",
               message: "What else?",
             })
           : t("What does your company have?")}

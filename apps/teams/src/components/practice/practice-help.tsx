@@ -28,7 +28,11 @@ export function PracticeHelp({
   return (
     <TaskFrame
       exitHref={exitHref}
-      footer={<TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>}
+      footer={
+        <TaskMainLink href={exitHref}>
+          {t({ description: "[button] Leaves a finished screen.", message: "Done" })}
+        </TaskMainLink>
+      }
     >
       <header className="flex flex-col gap-3">
         <h1 className="text-title text-balance">{t("Are you safe right now?")}</h1>

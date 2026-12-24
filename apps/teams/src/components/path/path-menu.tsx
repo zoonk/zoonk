@@ -70,7 +70,11 @@ export function PathMenu({
         <DropdownMenuTrigger
           render={
             <Button
-              aria-label={t("More")}
+              aria-label={t({
+                description:
+                  "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
+                message: "More",
+              })}
               busy={pending}
               edge="end"
               icon={<EllipsisIcon aria-hidden="true" />}
@@ -107,7 +111,12 @@ export function PathMenu({
       {giveMonth.sheet}
       {opened === "name" && (
         <EditTextDialog
-          label={t("Name")}
+          label={t({
+            description:
+              "[item-name] A field: what the plan of a new person's first month is called.",
+            id: "itemName",
+            message: "Name",
+          })}
           maxLength={MAX_TITLE}
           onClose={() => setOpened(null)}
           onSave={async (name) => {

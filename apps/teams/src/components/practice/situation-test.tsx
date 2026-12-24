@@ -119,7 +119,7 @@ export function SituationTest({
           >
             {t({
               description:
-                "[button] Has an AI play both sides of a conversation to practice, to see if it's fair.",
+                "A button. Has an AI play both sides of a conversation to practice, to see if it's fair.",
               message: "Test it",
             })}
           </Button>
@@ -134,7 +134,7 @@ export function SituationTest({
         >
           {t({
             description:
-              "[button] Undoes what somebody changed on a page, back to the one people have.",
+              "A button. Undoes what somebody changed on a page, back to the one people have.",
             message: "Undo the changes",
           })}
         </Button>

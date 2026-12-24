@@ -35,7 +35,18 @@ export function GoalMark({ isDone, label }: { isDone: boolean; label?: string })
 export function Goals({ goals }: { goals: readonly { goal: string; isDone?: boolean }[] }) {
   const t = useExtracted();
 
-  const labelOf = (isDone: boolean) => (isDone ? t("Done") : t("Not yet"));
+  const labelOf = (isDone: boolean) =>
+    isDone
+      ? t({
+          description: "[completion-status] Somebody did this.",
+          id: "studyItemDone",
+          message: "Done",
+        })
+      : t({
+          description: "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
+          id: "notYet",
+          message: "Not yet",
+        });
 
   return (
     <PageSection>

@@ -139,7 +139,7 @@ function SentCertificate({
             <Button disabled={pending} onClick={() => answer(false)} variant="outline">
               {t({
                 description:
-                  "[button] Turns down a certificate somebody sent from another school. Its photo is deleted.",
+                  "A button. Turns down a certificate somebody sent from another school. Its photo is deleted.",
                 message: "It doesn’t count",
               })}
             </Button>
@@ -151,7 +151,7 @@ function SentCertificate({
             onClick={() => answer(true)}
           >
             {t({
-              description: "[button] Accepts a certificate somebody sent from another school.",
+              description: "A button. Accepts a certificate somebody sent from another school.",
               message: "It’s good",
             })}
           </EnterButton>

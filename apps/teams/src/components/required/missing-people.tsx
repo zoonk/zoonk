@@ -270,7 +270,9 @@ export function MissingPeople({
     <PageSection>
       <PageSectionTitle>
         {t({
-          description: "Over the names of the people who haven't taken a training yet.",
+          description:
+            "[goal-status] Over the names of the people who haven't taken a training yet.",
+          id: "notYet",
           message: "Not yet",
         })}
       </PageSectionTitle>

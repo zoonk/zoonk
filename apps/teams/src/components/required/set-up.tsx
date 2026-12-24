@@ -48,11 +48,12 @@ export function SetUp({
         <EnterButton busy={pending} disabled={isDisabled || cardIds.length === 0} onClick={setUp}>
           {cardIds.length > 1
             ? t({
-                description: "[button] Adds the trainings listed on the page to the company's own.",
+                description:
+                  "A button. Adds the trainings listed on the page to the company's own.",
                 message: "Set these up",
               })
             : t({
-                description: "[button] Adds the training on the page to the company's own.",
+                description: "A button. Adds the training on the page to the company's own.",
                 message: "Set it up",
               })}
         </EnterButton>

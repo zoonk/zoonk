@@ -103,8 +103,15 @@ export function StartFrom({
       )}
       {opened === "blank" && (
         <EditTextDialog
-          action={t("Start")}
-          label={t("Name")}
+          action={t({
+            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+            message: "Start",
+          })}
+          label={t({
+            description: "[item-name] A field: what a course is called.",
+            id: "itemName",
+            message: "Name",
+          })}
           maxLength={MAX_TITLE}
           onClose={close}
           onSave={async (title) => {

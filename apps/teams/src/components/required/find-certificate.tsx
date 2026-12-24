@@ -30,7 +30,7 @@ export function FindCertificate({ typed }: { typed: string }) {
             <BottomBarActions>
               <EnterButton busy={pending} disabled={!asked || asked === typed} type="submit">
                 {t({
-                  description: "[button] Looks for a certificate again, by its corrected code.",
+                  description: "A button. Looks for a certificate again, by its corrected code.",
                   message: "Check again",
                 })}
               </EnterButton>

@@ -81,14 +81,17 @@ export function LinkSent({
             <EnterButton onClick={send}>
               {t({
                 description:
-                  "[button] Opens a phone's own list of chats, to send a message that's already written.",
+                  "A button. Opens a phone's own list of chats, to send a message that's already written.",
                 message: "Send it to the group",
               })}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
       }
-      end={{ href: getCompanyPath(company.address, getProgressPath(sending)), label: t("Done") }}
+      end={{
+        href: getCompanyPath(company.address, getProgressPath(sending)),
+        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
+      }}
       mark={<CompanyName {...company} />}
       title={sending.title}
     >

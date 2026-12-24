@@ -21,7 +21,7 @@ export function PrintBar({
             {label ??
               t({
                 description:
-                  "[button] Opens the browser's own way to print a page or save it as a PDF.",
+                  "A button. Opens the browser's own way to print a page or save it as a PDF.",
                 message: "Print or save as PDF",
               })}
           </EnterButton>

@@ -43,7 +43,11 @@ export function Keeper({ children, company, keeper, languages, languagesHref, tr
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>
-          {t({ description: "Title over the languages a course is in.", message: "Languages" })}
+          {t({
+            description: "[language-list] Title over the languages a course is in.",
+            id: "languageList",
+            message: "Languages",
+          })}
         </ListRowTitle>
       </ListRowContent>
       <ListRowTrailing>{format.list(languages.map((code) => nameOf(code)))}</ListRowTrailing>
@@ -78,7 +82,7 @@ export function Keeper({ children, company, keeper, languages, languagesHref, tr
                 variant="outline"
               >
                 {t({
-                  description: "[button] What a course teaches is still true.",
+                  description: "A button. What a course teaches is still true.",
                   message: "It’s still right",
                 })}
               </Button>

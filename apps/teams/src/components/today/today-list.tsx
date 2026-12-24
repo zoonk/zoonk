@@ -53,7 +53,13 @@ function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
   if (href) {
     return (
       <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
-        {item.isStarted ? t("Continue") : t("Start")}
+        {item.isStarted
+          ? t("Continue")
+          : t({
+              description:
+                "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+              message: "Start",
+            })}
       </LearnLink>
     );
   }
@@ -191,7 +197,11 @@ export function TodayNext({
       {title !== null && (
         <PageSectionTitle>
           {title ??
-            t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
+            t({
+              description: "[next-steps-heading] Title of the rows under the first thing to do.",
+              id: "preparationNextSteps",
+              message: "Next",
+            })}
         </PageSectionTitle>
       )}
       <ListGroup>

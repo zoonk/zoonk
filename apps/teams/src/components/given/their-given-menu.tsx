@@ -40,7 +40,7 @@ function TakeBackTheirs({
 
   return (
     <ConfirmDialog
-      action={t({ description: "[button] Takes back what was given.", message: "Take it back" })}
+      action={t({ description: "A button. Takes back what was given.", message: "Take it back" })}
       busy={pending}
       description={
         isStarted

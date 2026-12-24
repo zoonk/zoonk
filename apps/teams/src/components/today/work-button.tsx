@@ -23,8 +23,12 @@ export function TickButton({ company, kind, size = "sm", workId }: Props & { kin
       variant={size === "lg" ? "default" : "outline"}
     >
       {kind === "news"
-        ? t({ description: "[button] They read what changed in a course.", message: "Got it" })
-        : t("Done")}
+        ? t({ description: "A button. They read what changed in a course.", message: "Got it" })
+        : t({
+            description: "[completion-status] Somebody did this.",
+            id: "studyItemDone",
+            message: "Done",
+          })}
     </Button>
   );
 }
@@ -58,7 +62,10 @@ export function LanguageButton({ company, size = "sm", workId }: Props) {
       size={size}
       variant={size === "lg" ? "default" : "outline"}
     >
-      {t("Start")}
+      {t({
+        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+        message: "Start",
+      })}
     </Button>
   );
 }

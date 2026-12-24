@@ -123,8 +123,8 @@ export function WhoWasThere({
             variant="ghost"
           >
             {isEverybody
-              ? t({ description: "[button] Unmarks every person of a list.", message: "Nobody" })
-              : t({ description: "[button] Marks every person of a list.", message: "Everybody" })}
+              ? t({ description: "A button. Unmarks every person of a list.", message: "Nobody" })
+              : t({ description: "A button. Marks every person of a list.", message: "Everybody" })}
           </Button>
         )}
       </PageSectionHeader>
@@ -145,7 +145,7 @@ export function WhoWasThere({
             <ListRowTitle>
               {t({
                 description:
-                  "[button] Adds a person, or a whole team, to the list of who was in a training.",
+                  "A button. Adds a person, or a whole team, to the list of who was in a training.",
                 message: "Add people",
               })}
             </ListRowTitle>

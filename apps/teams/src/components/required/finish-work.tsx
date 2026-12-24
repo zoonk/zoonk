@@ -143,7 +143,7 @@ function Done({ code }: Pick<Left, "code">) {
           href={getCertificatePath(code)}
         >
           {t({
-            description: "[button] Opens somebody's certificate of a course.",
+            description: "A button. Opens somebody's certificate of a course.",
             message: "See your certificate",
           })}
         </TeamsLink>
@@ -190,7 +190,7 @@ function FinishAction({ company, drawing, left, workId }: Shown & { drawing: str
       >
         <TaskActionLabel>
           {t({
-            description: "[button] Signs a company's policy after reading it.",
+            description: "A button. Signs a company's policy after reading it.",
             message: "I read it and I sign",
           })}
         </TaskActionLabel>
@@ -202,7 +202,7 @@ function FinishAction({ company, drawing, left, workId }: Shown & { drawing: str
     return (
       <EnterLink href={getGivenPath(company, workId)} link={TeamsLink}>
         <TaskActionLabel>
-          {t({ description: "[button] Goes back to a course's lessons.", message: "Go on" })}
+          {t({ description: "A button. Goes back to a course's lessons.", message: "Go on" })}
         </TaskActionLabel>
       </EnterLink>
     );

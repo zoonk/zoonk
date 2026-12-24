@@ -17,7 +17,7 @@ export function TakeBackButton({ company, shownId }: { company: string; shownId:
       variant="outline"
     >
       {t({
-        description: "[button] A colleague can't read a practice somebody showed them anymore.",
+        description: "A button. A colleague can't read a practice somebody showed them anymore.",
         message: "Stop sharing",
       })}
     </Button>

@@ -84,7 +84,7 @@ function LetIn({ company, person: { id, name } }: { company: string; person: Per
       onClick={() => letIn([id])}
       variant="outline"
     >
-      {t({ description: "[button] Says yes to somebody who asked to join.", message: "Let in" })}
+      {t({ description: "A button. Says yes to somebody who asked to join.", message: "Let in" })}
     </Button>
   );
 }

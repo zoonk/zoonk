@@ -76,7 +76,7 @@ export function StillRightBar({
 
   const fix = t({
     description:
-      "[button] What a course teaches isn't true anymore: opens where somebody says what it should be.",
+      "A button. What a course teaches isn't true anymore: opens where somebody says what it should be.",
     message: "Fix it",
   });
 
@@ -100,7 +100,7 @@ export function StillRightBar({
           }
         >
           {t({
-            description: "[button] What a course teaches is still true.",
+            description: "A button. What a course teaches is still true.",
             message: "It’s still right",
           })}
         </EnterButton>

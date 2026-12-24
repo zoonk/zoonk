@@ -48,7 +48,7 @@ function LeftRow({
       </ListRowContent>
       <Button
         aria-label={t({
-          description: "[button] Puts somebody who left a company back in it.",
+          description: "A button. Puts somebody who left a company back in it.",
           message: "Bring {name} back",
           values: { name: person.name },
         })}
@@ -58,7 +58,7 @@ function LeftRow({
         variant="outline"
       >
         {t({
-          description: "[button] Puts somebody who left a company back in it.",
+          description: "A button. Puts somebody who left a company back in it.",
           message: "Bring back",
         })}
       </Button>

@@ -62,7 +62,7 @@ function LeavingPage({
           <PrintBar
             label={t({
               description:
-                "[button] Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.",
+                "A button. Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.",
               message:
                 "{count, plural, one {Save your certificate by {day}} other {Save your certificates by {day}}}",
               values: {

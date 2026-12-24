@@ -89,10 +89,14 @@ function TeamsKnow({
       message: "Nearly",
     }),
     notYet: t({
-      description: "How much a team knows of a subject: too little.",
+      description: "[goal-status] How much a team knows of a subject: too little.",
+      id: "notYet",
       message: "Not yet",
     }),
-    yes: t({ description: "How much a team knows of a subject: all they need.", message: "Yes" }),
+    yes: t({
+      description: "[pass-option] How much a team knows of a subject: all they need.",
+      message: "Yes",
+    }),
   };
 
   return (

@@ -103,7 +103,7 @@ export function VisitorPractice({
             <TaskMainLink href={`${NEW_COMPANY_PATH}?${NEED_PARAM}=${encodeURIComponent(need)}`}>
               {t({
                 description:
-                  "[button] Under a course or a conversation somebody tried before they had an account: it goes to their company.",
+                  "A button. Under a course or a conversation somebody tried before they had an account: it goes to their company.",
                 message: "Give it to my team",
               })}
             </TaskMainLink>

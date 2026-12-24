@@ -57,9 +57,19 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
       }),
       value: sheet.by ?? lead,
     },
-    { name: t("Language"), value: language(sheet.language) },
     {
-      name: t({ description: "Over whether people passed a training's test.", message: "Test" }),
+      name: t({
+        description: "[language-label] Over the language somebody took a training in.",
+        message: "Language",
+      }),
+      value: language(sheet.language),
+    },
+    {
+      name: t({
+        description: "[step-kind] Over whether people passed a training's test.",
+        id: "trainingTest",
+        message: "Test",
+      }),
       value:
         sheet.passed &&
         t({ description: "Beside somebody who passed a course's test.", message: "Passed" }),

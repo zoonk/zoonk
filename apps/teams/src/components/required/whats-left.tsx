@@ -71,7 +71,7 @@ export function PrintSheets({ company, trainingId }: { company: string; training
     >
       <PrinterIcon aria-hidden="true" data-icon="inline-start" />
       {t({
-        description: "[button] Opens certificates to print and sign by hand.",
+        description: "A button. Opens certificates to print and sign by hand.",
         message: "Print them",
       })}
     </LearnLink>

@@ -44,7 +44,7 @@ export function InspectorName({ company, token }: { company: string; token: stri
             <BottomBarActions>
               <EnterButton busy={pending} disabled={name.trim() === ""} type="submit">
                 {t({
-                  description: "[button] Opens a company's records of training.",
+                  description: "A button. Opens a company's records of training.",
                   message: "See the records",
                 })}
               </EnterButton>

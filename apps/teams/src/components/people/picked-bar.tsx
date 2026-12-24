@@ -36,14 +36,14 @@ export function PickedBar({
           <>
             <Button disabled={isEmpty} onClick={() => setOpen("write")} variant="outline">
               {t({
-                description: "[button] Opens a message to the people somebody picked.",
+                description: "A button. Opens a message to the people somebody picked.",
                 message: "Write",
               })}
             </Button>
             {teams && (
               <Button disabled={isEmpty} onClick={() => setOpen("teams")} variant="outline">
                 {t({
-                  description: "[button] Opens the teams to put the people somebody picked in.",
+                  description: "A button. Opens the teams to put the people somebody picked in.",
                   message: "Teams",
                 })}
               </Button>

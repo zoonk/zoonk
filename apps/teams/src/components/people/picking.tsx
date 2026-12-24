@@ -72,9 +72,9 @@ export function PickButton() {
       variant="ghost"
     >
       {isPicking
-        ? t({ description: "[button] Ends picking people from a list.", message: "Cancel" })
+        ? t({ description: "A button. Ends picking people from a list.", message: "Cancel" })
         : t({
-            description: "[button] Lets somebody pick several people from a list.",
+            description: "A button. Lets somebody pick several people from a list.",
             message: "Select",
           })}
     </Button>

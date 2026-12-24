@@ -34,7 +34,11 @@ export function OtherPhone({
       footer={
         <TaskActions>
           <LearnLink className={buttonVariants({ variant: "outline" })} href={startHref}>
-            {t("Start")}
+            {t({
+              description:
+                "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+              message: "Start",
+            })}
           </LearnLink>
           <TaskMainButton onClick={send}>{t("Send the link")}</TaskMainButton>
         </TaskActions>

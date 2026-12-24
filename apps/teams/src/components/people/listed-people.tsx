@@ -57,7 +57,8 @@ export function ListedPeople({ people, title }: { people: readonly Listed[]; tit
       {people.length > shown && (
         <QuietDisclosure
           label={t({
-            description: "Opens the rest of a list of people.",
+            description: "[more-people] Opens the rest of a list of people.",
+            id: "morePeople",
             message: "{count, number} more",
             values: { count: people.length - shown },
           })}

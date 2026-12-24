@@ -81,7 +81,7 @@ export function InvitationScreen({
             <EnterButton busy={pending} onClick={open}>
               {t({
                 description:
-                  "[button] On an invitation: opens the company's page and signs them in.",
+                  "[start-button] A button. On an invitation: opens the company's page and signs them in.",
                 message: "Start",
               })}
             </EnterButton>

@@ -11,7 +11,15 @@ type Props = PageProps<"/[lang]/c/[company]/settings/notice">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Privacy") };
+
+  return {
+    title: t({
+      description:
+        "[privacy-settings] The page inside Settings that tells people what their company sees of them.",
+      id: "settingsPrivacy",
+      message: "Privacy",
+    }),
+  };
 }
 
 export default async function NoticePage({ params }: Props) {
@@ -38,7 +46,12 @@ export default async function NoticePage({ params }: Props) {
           </NoticeSettings>
         );
       }}
-      title={t("Privacy")}
+      title={t({
+        description:
+          "[privacy-settings] The page inside Settings that tells people what their company sees of them.",
+        id: "settingsPrivacy",
+        message: "Privacy",
+      })}
     />
   );
 }
