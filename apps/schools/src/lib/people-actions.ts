@@ -1,6 +1,10 @@
 "use server";
 
 import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
+import {
+  dropLateAttendance,
+  keepLateAttendance,
+} from "@zoonk/core/schools/attendance/late-attendance";
 import { addStudent, changePerson } from "@zoonk/core/schools/people/change-person";
 import {
   leaveSchool,
@@ -62,6 +66,14 @@ export async function openCustodyAction(personId: Unchecked<string>) {
 export async function changeCustodyAction(input: Unchecked<z.input<typeof changeCustody.input>>) {
   const parsed = changeCustody.input.safeParse(input);
   return parsed.success ? changeSchool(changeCustody, parsed.data) : INVALID;
+}
+
+/** Attendance a phone sent after its person left, kept as whoever says yes or thrown away. */
+export async function answerLateAttendanceAction(
+  input: Unchecked<z.input<typeof keepLateAttendance.input>>,
+  isKept: Unchecked<boolean>,
+) {
+  return runChange(isKept === true ? keepLateAttendance : dropLateAttendance, input);
 }
 
 /** Opened by a press for the same reason. */

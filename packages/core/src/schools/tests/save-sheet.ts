@@ -103,7 +103,6 @@ async function openSheetWork({
 export const saveSheet = defineSchoolChange({
   alsoChanges: ["learning", "marks", "results"],
   area: "work",
-  fromQueue: true,
   input: saveSheetInput,
   name: "saveSheet",
   needsSecondStep: ({ why }) => why !== undefined,

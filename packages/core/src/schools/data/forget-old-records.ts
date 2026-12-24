@@ -13,6 +13,8 @@ import { readHeld } from "./hold-records";
 
 /** What a device sent twice is only needed while it may send it again. */
 const RECEIPT_DAYS = 90;
+/** Nobody answered for what somebody sent after they left. */
+const HELD_DAYS = 30;
 
 function monthsBefore(now: Date, months: number): Date {
   const day = new Date(now);
@@ -21,12 +23,16 @@ function monthsBefore(now: Date, months: number): Date {
 }
 
 async function forgetReceipts({ now, schoolId }: { now: Date; schoolId: string }): Promise<void> {
-  const before = new Date(now.getTime() - RECEIPT_DAYS * MS_PER_DAY);
+  const daysAgo = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
   await workInSchool(schoolId, ({ db }) =>
     db.schoolReceipt.deleteMany({
-      // One that's held waits for the office, however long it takes.
-      where: { createdAt: { lt: before }, outcome: { not: "held" } },
+      where: {
+        OR: [
+          { createdAt: { lt: daysAgo(RECEIPT_DAYS) } },
+          { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
+        ],
+      },
     }),
   );
 }

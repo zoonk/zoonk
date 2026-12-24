@@ -8,6 +8,7 @@ import {
 } from "@/lib/school-paths";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import {
+  ClipboardClockIcon,
   ClipboardListIcon,
   EarIcon,
   FileTextIcon,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
+import { type LineKind, WAITING_ORDER } from "./waiting-order";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
@@ -32,69 +34,15 @@ export type WaitingSchool = {
   goneHelper: string | null;
   guessedAt: { classId: string; className: string }[];
   id: string;
+  /** Attendance a phone sent after its person left. */
+  late: { by: string; className: string }[];
   lockedOut: { classId: string; className: string; name: string }[];
   notTaken: Pick<SchoolDay, "today" | "untaken">;
   /** Plans teachers sent, where somebody reads them before class. */
   plansToRead: number;
   /** Whose order the page follows. */
-  reads: keyof typeof ORDER;
+  reads: keyof typeof WAITING_ORDER;
 };
-
-type LineKind =
-  | "absent"
-  | "ask"
-  | "families"
-  | "goneHelper"
-  | "guessedAt"
-  | "lockedOut"
-  | "missing"
-  | "notTaken"
-  | "plansToRead"
-  | "talk";
-
-/**
- * What comes first, by a fixed rule and never by a guess: a child nobody can find, one who asked for somebody,
- * then what's unsafe, then what stops a class or a child today, then the rest. A new kind of line takes its
- * place here.
- */
-const ORDER = {
-  coordinator: [
-    "missing",
-    "ask",
-    "absent",
-    "talk",
-    "notTaken",
-    "guessedAt",
-    "lockedOut",
-    "plansToRead",
-    "families",
-    "goneHelper",
-  ],
-  lead: [
-    "missing",
-    "ask",
-    "absent",
-    "guessedAt",
-    "notTaken",
-    "lockedOut",
-    "families",
-    "talk",
-    "plansToRead",
-    "goneHelper",
-  ],
-  office: [
-    "missing",
-    "ask",
-    "absent",
-    "lockedOut",
-    "families",
-    "guessedAt",
-    "notTaken",
-    "talk",
-    "plansToRead",
-    "goneHelper",
-  ],
-} as const satisfies Record<string, readonly LineKind[]>;
 
 export type WaitingLine = {
   action: string;
@@ -248,9 +196,9 @@ function useDrawLines() {
 
   const notTaken = (school: WaitingSchool, now: number): Drawn[] => {
     const { today, untaken } = school.notTaken;
-    const late = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
-    const names = [...new Set(late.map(({ className }) => className))];
-    const [first] = late;
+    const overdue = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
+    const names = [...new Set(overdue.map(({ className }) => className))];
+    const [first] = overdue;
 
     return first
       ? [
@@ -272,18 +220,31 @@ function useDrawLines() {
   return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken, talk };
 }
 
-function useDrawPlans() {
+function useDrawTheRest() {
   const t = useExtracted();
+  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
-  return ({ plansToRead: count }: WaitingSchool): Drawn[] =>
+  const late = ({ id, late: sent }: WaitingSchool): Drawn[] =>
+    [...Map.groupBy(sent, ({ by }) => by)].map(([name, own]) => ({
+      action: open,
+      end: nameSome([...new Set(own.map(({ className }) => className))]),
+      href: `/today/late?school=${id}`,
+      icon: ClipboardClockIcon,
+      quantity: null,
+      title: t({
+        description:
+          "Attendance that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.",
+        message: "Attendance sent after {name}’s last day",
+        values: { name },
+      }),
+    }));
+
+  const plansToRead = ({ plansToRead: count }: WaitingSchool): Drawn[] =>
     count === 0
       ? []
       : [
           {
-            action: t({
-              description: "[open-action] Opens what waits for someone.",
-              message: "Open",
-            }),
+            action: open,
             end: String(count),
             href: "/plans",
             icon: FileTextIcon,
@@ -291,6 +252,8 @@ function useDrawPlans() {
             title: t("Plans to read"),
           },
         ];
+
+  return { late, plansToRead };
 }
 
 /** What waits for this person in every school, the most urgent first. */
@@ -306,7 +269,7 @@ export function useWaitingLines({
 }): WaitingLine[] {
   const latest = usePrivateCounts(counts);
   const draw = useDrawLines();
-  const drawPlans = useDrawPlans();
+  const drawRest = useDrawTheRest();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
@@ -319,14 +282,15 @@ export function useWaitingLines({
       families: draw.families(school),
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
+      late: drawRest.late(school),
       lockedOut: draw.lockedOut(school),
       missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
-      plansToRead: drawPlans(school),
+      plansToRead: drawRest.plansToRead(school),
       talk: own.flatMap((one) => draw.talk(one)),
     };
 
-    return ORDER[school.reads].flatMap((kind, rank) =>
+    return WAITING_ORDER[school.reads].flatMap((kind, rank) =>
       drawn[kind].map((line, index) => ({
         ...line,
         key: `${school.id}:${kind}:${index}`,

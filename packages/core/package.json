@@ -1053,6 +1053,7 @@
     "./schools/ai/help-with-answer": "./src/schools/ai/help-with-answer.ts",
     "./schools/ai/watch-words": "./src/schools/ai/watch-words.ts",
     "./schools/attendance/get-attendance": "./src/schools/attendance/get-attendance.ts",
+    "./schools/attendance/late-attendance": "./src/schools/attendance/late-attendance.ts",
     "./schools/attendance/see-roll": "./src/schools/attendance/see-roll.ts",
     "./schools/attendance/take-attendance": "./src/schools/attendance/take-attendance.ts",
     "./schools/attendance/write-absences": "./src/schools/attendance/write-absences.ts",

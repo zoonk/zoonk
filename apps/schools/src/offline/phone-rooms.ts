@@ -122,7 +122,7 @@ async function sendRoom(phone: PhoneRoom): Promise<"done" | "refused" | "waiting
     questionIds: input.asked.map(({ questionId }) => questionId),
   });
 
-  return answer.status === "ready" || answer.status === "held" ? "done" : "refused";
+  return answer.status === "ready" ? "done" : "refused";
 }
 
 function hasWaiting({ run }: PhoneRoom): boolean {

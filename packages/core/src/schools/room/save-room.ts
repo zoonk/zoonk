@@ -239,7 +239,6 @@ async function openWorks({
 export const saveRoom = defineSchoolChange({
   alsoChanges: ["learning", "work"],
   area: "teaching",
-  fromQueue: true,
   input: saveRoomInput,
   load: async ({ sealed }) => openRoomSet(sealed),
   name: "saveRoom",

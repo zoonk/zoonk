@@ -1,6 +1,11 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { changeAiSettings, seeAiSettings } from "./ai/ai-settings";
 import { seeAiHelp } from "./ai/see-ai-help";
+import {
+  dropLateAttendance,
+  keepLateAttendance,
+  seeLateAttendance,
+} from "./attendance/late-attendance";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
@@ -228,6 +233,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   undoEnrollmentChange,
   undoImport,
   // The teacher's day.
+  dropLateAttendance,
+  keepLateAttendance,
+  seeLateAttendance,
   listToday,
   removeNote,
   saveNote,

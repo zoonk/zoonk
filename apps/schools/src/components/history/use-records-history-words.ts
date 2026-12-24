@@ -9,9 +9,11 @@ export function useRecordsHistoryWords(): Partial<Record<string, string>> {
   return {
     askToCorrectAlert: t("Family asked to correct a health note"),
     changePlan: t("Plan changed"),
+    dropLateAttendance: t("Late attendance thrown away"),
     endHold: t("Records can be deleted again"),
     forgetChildRecords: t("A student’s records deleted"),
     holdRecords: t("Records kept from being deleted"),
+    keepLateAttendance: t("Late attendance kept"),
     removeHealthNote: t("Health note removed"),
     saveHealthNote: t("Health note"),
     seeHealth: t("Health notes"),

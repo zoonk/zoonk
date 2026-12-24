@@ -22,7 +22,7 @@ One question judges every change here: can one school's child ever show up anywh
 - **Who asked for a person** (the `asks` area) is seen only by the people the school named in `settings.helpers`, through a role nobody can be given. No other role has the area, a student's own ask writes no history, and no message names the student. Never show, count or log that it happened anywhere else ([asks.ts](safety/asks.ts)).
 - **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([read-alerts.ts](day/read-alerts.ts)), and by their family. Everything else about a child's health opens only in its own area ([health-notes.ts](people/health-notes.ts)).
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
-- **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
+- **`fromQueue`** keeps what a phone sends after its person left, for the office to keep or throw away within 30 days ([late-attendance.ts](attendance/late-attendance.ts)). Only attendance has it: a paper test can be read again, and the phone says so.
 
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 

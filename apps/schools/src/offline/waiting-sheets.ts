@@ -112,9 +112,7 @@ async function sendSheet(sheet: WaitingSheet, ask: Ask): Promise<Sent> {
     return { is: "waiting" };
   }
 
-  return answer.status === "ready" || answer.status === "held"
-    ? { is: "done" }
-    : { is: "refused", reason: answer.reason };
+  return answer.status === "ready" ? { is: "done" } : { is: "refused", reason: answer.reason };
 }
 
 /** Sends every page this phone read, one at a time and one tab at a time. Returns the ones turned down. */
