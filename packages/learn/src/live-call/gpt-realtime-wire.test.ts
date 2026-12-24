@@ -171,6 +171,43 @@ describe("a GPT Realtime call", () => {
     ).toStrictEqual(["200 lineOver: I checked it", line]);
   });
 
+  it.each([
+    { what: "a check-in or a call that's back", words: [] },
+    {
+      what: "a cough",
+      words: [
+        { at: 900, event: speaks("c", 900) },
+        { at: 900, event: pauses("c", 900) },
+        { at: 1000, event: said("c", " ") },
+      ],
+    },
+  ])("takes what's said over the answer to $what for a line of its own", ({ words }) => {
+    expect(
+      run(
+        [
+          { at: 0, event: speaks("a", 0) },
+          { at: 0, event: pauses("a", 0) },
+          { at: 100, event: said("a", "When do you need it?") },
+          { at: 100, event: started("r1") },
+          { at: 200, event: sound("r1", "started") },
+          { at: 300, event: done("r1") },
+          { at: 800, event: sound("r1", "stopped") },
+          ...words,
+          { at: 1000, event: started("r2") },
+          { at: 1100, event: sound("r2", "started") },
+          { at: 1400, event: speaks("b", 1400) },
+          { at: 1400, event: done("r2", "cancelled") },
+          { at: 1400, event: sound("r2", "cleared") },
+          { at: 1500, event: pauses("b", 1500) },
+          { at: 1600, event: said("b", "Saturday works.") },
+          { at: 1600, event: started("r3") },
+          { at: 1700, event: sound("r3", "started") },
+        ],
+        2000,
+      ).filter((entry) => entry.includes("lineOver")),
+    ).toStrictEqual(["200 lineOver: When do you need it?", "1700 lineOver: Saturday works."]);
+  });
+
   it("says what our rules hand it right behind its own words, and only then hears its next mood", () => {
     expect(
       run([
