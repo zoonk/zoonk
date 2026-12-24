@@ -120,3 +120,33 @@ test("a planned class moves to another day with the keyboard alone", async ({
 
   await expect(moved).toBeVisible();
 });
+
+test("a teacher's own link opens from its step, and comes back after it's taken off", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classSubjectId, itemId } = await signInMathTeacher({ baseURL, context });
+
+  await page.goto(`/library/${itemId}/plan?class=${classSubjectId}`);
+  await page.getByRole("button", { name: /^Save to/u }).click();
+  await page.waitForURL("**/plans/**");
+  await page.getByRole("button", { name: /The start/u }).click();
+  await page.getByRole("button", { name: "Add a link" }).click();
+  await page.getByRole("textbox", { name: "Address" }).fill("video.example.com/half-a-pizza");
+  await page.getByRole("textbox", { name: "Title" }).fill("Half a pizza");
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
+
+  const link = page.getByRole("link", { name: "Half a pizza" });
+
+  await expect(link).toHaveAttribute("href", "https://video.example.com/half-a-pizza");
+  await expect(link).toHaveAttribute("target", "_blank");
+
+  await page.getByRole("button", { name: "Remove Half a pizza" }).click();
+
+  await expect(link).toBeHidden();
+
+  await page.getByRole("button", { name: "Undo" }).first().click();
+
+  await expect(link).toBeVisible();
+});
