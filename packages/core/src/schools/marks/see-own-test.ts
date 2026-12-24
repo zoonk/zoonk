@@ -1,36 +1,51 @@
 import "server-only";
+import { type AnswerVerdict } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { openOn } from "../access/school-day";
 import { shaped } from "../access/shaped";
 import { localizedSchema } from "../places/place-schema";
+import { yearRulesSchema } from "../places/year-schema";
+import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
-import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import { readTestRules } from "../tests/test-rules";
+import {
+  FIRST_VERSION,
+  type GivenQuestion,
+  readAssignmentContent,
+} from "../work/assignment-content";
 import { readAnswerPair } from "../work/grade-question";
 import { openWords } from "../work/own-words";
 import { questionAnswerSchema } from "../work/question-answer";
 import { readSavedAnswer } from "../work/saved-answer";
 import { showQuestion } from "../work/show-question";
-import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 
 type ShownQuestion = ReturnType<typeof showQuestion>;
 
 const questionSchema = z.object({
   asked: shaped<ShownQuestion>("ShownQuestion"),
+  /** Its key was wrong, so the point is everyone's, whatever they said. */
+  everyoneGot: z.boolean(),
   id: z.string(),
   outOf: z.number(),
   points: z.number(),
   right: z.string().nullable(),
   steps: z.array(z.string()),
-  /** Partly right is a teacher's own points. Waiting is for their teacher to read. */
-  went: z.enum(["blank", "partly", "right", "waiting", "wrong"]),
+  /**
+   * Partly right is a teacher's own points. Waiting is for their teacher to read. A dropped one has no right
+   * answer.
+   */
+  went: z.enum(["blank", "dropped", "partly", "right", "waiting", "wrong"]),
   why: z.string().nullable(),
   yours: z.string().nullable(),
 });
 
 const testSchema = z.object({
   languages: z.array(z.string()),
+  /** They have a try left. Until they don't, the right answers wait and `questions` is empty. */
+  mayTryAgain: z.boolean(),
   outOf: z.number(),
   points: z.number(),
   questions: z.array(questionSchema),
@@ -41,54 +56,64 @@ const testSchema = z.object({
 
 export type OwnTest = z.output<typeof testSchema>;
 
+/** Whether they were right. What it gave them is another thing: everyone gets the point of a key that was wrong. */
 function getWent({
-  outOf,
   points,
+  question,
   verdict,
 }: {
-  outOf: number;
   points: number;
-  verdict: string | undefined;
+  question: GivenQuestion;
+  verdict: AnswerVerdict | undefined;
 }): z.output<typeof questionSchema>["went"] {
-  if (verdict === "waiting") {
-    return "waiting";
+  if (question.hasNoKey) {
+    return "dropped";
   }
 
-  if (points >= outOf) {
-    return "right";
+  if (verdict === "waiting" || verdict === "right") {
+    return verdict;
   }
 
-  if (points > 0) {
+  if (points > 0 && !question.everyoneGetsPoints) {
     return "partly";
   }
 
-  return verdict === undefined || verdict === "notAnAnswer" ? "blank" : "wrong";
+  return verdict === "wrong" ? "wrong" : "blank";
 }
 
-/** A student's own test once its results are out: what they said, what was right and why. Null before that. */
+/**
+ * A student's own test once its results are out: their points, and once they can't take it again, what they said,
+ * what was right and why. Null before that. It's found by their own work, so whoever changes class keeps
+ * every review they were shown.
+ */
 export const seeOwnTest = defineSchoolRead({
   area: "marks",
   audiences: ["student"],
-  input: z.strictObject({ assignmentId: uuidSchema() }),
+  input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema() }),
   name: "seeOwnTest",
   output: testSchema.nullable(),
-  run: async ({ actor, db, now, target }, { assignmentId }) => {
-    const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+  run: async ({ db, now, school }, { assignmentId, personId }) => {
+    const assignment = await db.assignment.findUnique({
+      include: {
+        classSubject: {
+          select: {
+            schoolClass: { select: { year: { select: { rules: true } } } },
+            subjectKey: true,
+          },
+        },
+      },
+      where: { id: assignmentId },
+    });
 
-    const { classSubject, content, dueAt, kind, resultsAt, title } =
-      await db.assignment.findUniqueOrThrow({
-        include: { classSubject: { select: { subjectKey: true } } },
-        where: { id: assignmentId },
-      });
-
-    if (!found || kind !== "test" || !resultsAt || resultsAt > now) {
+    if (assignment?.kind !== "test" || !assignment.resultsAt || assignment.resultsAt > now) {
       return null;
     }
 
+    const { classId, classSubject, content, dueAt, kind, title } = assignment;
+
     const works = await db.work.findMany({
       include: { answers: { where: { round: 1 } } },
-      where: { assignmentId, enrollmentId: found.student.id },
+      where: { assignmentId, personId },
     });
 
     const work = findLatestTry(
@@ -100,7 +125,7 @@ export const seeOwnTest = defineSchoolRead({
     }
 
     const test = readAssignmentContent({ content, kind });
-    const { languages, subjects } = found.rules;
+    const { languages, subjects } = yearRulesSchema.parse(classSubject.schoolClass.year.rules);
 
     const questions = (test.versions[work.variant ?? FIRST_VERSION] ?? []).flatMap(
       ({ choices, questionId }) => {
@@ -123,10 +148,11 @@ export const seeOwnTest = defineSchoolRead({
           {
             ...readAnswerPair({ answer: given, question }),
             asked: showQuestion({ choices, question }),
+            everyoneGot: question.everyoneGetsPoints === true,
             id: question.id,
             outOf: question.points,
             points,
-            went: getWent({ outOf: question.points, points, verdict: answer?.verdict }),
+            went: getWent({ points, question, verdict: answer?.verdict }),
           },
         ];
       },
@@ -135,11 +161,22 @@ export const seeOwnTest = defineSchoolRead({
     const sum = (key: "outOf" | "points") =>
       questions.reduce((total, question) => total + question[key], 0);
 
+    const rules = readTestRules(assignment.rules);
+    const state = findOwnTestState({ now, rules, test: assignment, works });
+
+    // Another try is for whoever is still in its class.
+    const isHere = await db.enrollment.count({
+      where: { AND: openOn({ now, schools: [school] }), classId, personId },
+    });
+
+    const mayTryAgain = state === "open" && isHere > 0;
+
     return {
       languages,
+      mayTryAgain,
       outOf: sum("outOf"),
       points: sum("points"),
-      questions,
+      questions: mayTryAgain ? [] : questions,
       reply: work.sentAt && work.sentAt <= now ? work.reply : null,
       subjectName: subjects.find(({ key }) => key === classSubject.subjectKey)?.name ?? {
         en: classSubject.subjectKey,
@@ -147,5 +184,5 @@ export const seeOwnTest = defineSchoolRead({
       title: title ?? "",
     };
   },
-  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+  target: ({ personId }) => ({ person: personId }),
 });

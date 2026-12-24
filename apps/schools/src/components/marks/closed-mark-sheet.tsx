@@ -5,6 +5,7 @@ import { changeClosedMarkAction } from "@/lib/marks-actions";
 import { useChange } from "@/lib/use-change";
 import { isSameMark } from "@zoonk/core/schools/marks/typed-mark";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
+import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -15,7 +16,12 @@ import { type GradeColumn, type GradeStudent, toSaved } from "./sheet-view";
 
 const MAX_WHY = 300;
 
-/** A mark in a term that's closed: the new one, and why. Both values stay in the history. */
+function readMark(scale: Scale, text: string) {
+  const typed = readField(scale, text);
+  return typed?.is === "mark" ? typed : null;
+}
+
+/** A mark in a term that's closed: the new one, or that it doesn't count, and why. It's never left blank. */
 export function ClosedMarkSheet({
   classSubjectId,
   column,
@@ -30,12 +36,13 @@ export function ClosedMarkSheet({
   student: GradeStudent;
 }) {
   const t = useExtracted();
-  const whyId = useId();
+  const [excusedId, whyId] = [useId(), useId()];
   const { change, pending } = useChange();
   const was = toSaved(student.cells[column.id]);
   const [text, setText] = useState(was.is === "mark" ? String(was.value) : "");
+  const [isExcused, setIsExcused] = useState(was.is === "excused");
   const [why, setWhy] = useState("");
-  const typed = readField(scale, text);
+  const typed = isExcused ? { is: "excused" as const } : readMark(scale, text);
 
   return (
     <FormSheet
@@ -66,7 +73,19 @@ export function ClosedMarkSheet({
       }}
       title={student.name.full}
     >
-      <MarkField label={column.title} onChange={setText} scale={scale} text={text} />
+      <MarkField
+        disabled={isExcused}
+        label={column.title}
+        onChange={setText}
+        scale={scale}
+        text={isExcused ? "" : text}
+      />
+      <Field orientation="horizontal">
+        <Checkbox checked={isExcused} id={excusedId} onCheckedChange={setIsExcused} />
+        <FieldLabel className="text-base font-normal" htmlFor={excusedId}>
+          {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
+        </FieldLabel>
+      </Field>
       <Field>
         <FieldLabel htmlFor={whyId}>
           {t({ description: "The reason for a decision or a change.", message: "Why?" })}

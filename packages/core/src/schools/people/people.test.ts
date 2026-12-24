@@ -654,7 +654,7 @@ async function openMixed(gradeKeys: string[]) {
       school.within((db) =>
         db.termResult.create({
           data: {
-            calculated: { cells: {}, value },
+            calculated: { gradeKey: "6", parts: [], value },
             classId,
             classSubjectId: school.subjectId("6A", "math"),
             closedAt: new Date(),
@@ -695,19 +695,6 @@ describe("a child's grade in a class of several", () => {
     await expect(within((db) => db.termResult.findFirstOrThrow())).resolves.toMatchObject({
       calculated: { value: 8 },
     });
-  });
-
-  it("stays when a closed term was graded on a scale the other grade doesn't have", async () => {
-    // Below school age teachers write, and nobody gets a number.
-    const { change, closeTerm, readGrades } = await openMixed(["pequenas"]);
-    await closeTerm(8);
-
-    await expect(change("pequenas")).resolves.toStrictEqual({
-      reason: "otherScale",
-      status: "refused",
-    });
-
-    await expect(readGrades()).resolves.toStrictEqual([["6", true]]);
   });
 
   it("goes on to the grade after it in next year's draft", async () => {

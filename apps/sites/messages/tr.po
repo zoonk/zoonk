@@ -2146,6 +2146,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, one {# kişi bu dilde yazdı} other {# kişi bu dilde yazdı}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "Yeni sekmede açılır"
+
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "-vVZ_G"
@@ -2269,11 +2274,6 @@ msgstr "Yeni iade politikamızı kursa ekle."
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "Tamamlandı. Ekibin onay verince sayfanda yayımlanacak."
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "Yeni sekmede açılır"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"

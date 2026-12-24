@@ -3,8 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { whySchema } from "../marks/close-again";
-import { settleClosedTest } from "../marks/settle-test";
+import { whySchema } from "../marks/change-closed";
+import { holdClosedTest } from "../marks/settle-test";
 import { rebuildMastery } from "../work/rebuild-mastery";
 import { holdTest } from "./hold-test";
 
@@ -42,6 +42,7 @@ export const swapSheets = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, may, now, school, target }, { assignmentId, fromId, toId, why }) => {
     await holdTest(db, assignmentId);
+    const closed = await holdClosedTest({ assignmentId, db, now, school });
 
     const [students, works] = [
       await db.enrollment.findMany({
@@ -90,14 +91,7 @@ export const swapSheets = defineSchoolChange({
       timeZone: school.timeZone,
     });
 
-    const settled = await settleClosedTest({
-      assignmentId,
-      db,
-      enrollmentIds: [fromId, toId],
-      now,
-      school,
-      who: { mayChangeClosed: may("see", "results"), why },
-    });
+    const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
     return {
       after: { fromId, toId, ...settled },

@@ -179,13 +179,18 @@ test("a mother is told her child's year is there, and reads how it ended only on
         .parse(year.rules)
         .terms.map(({ key: termKey }) => ({
           ...shared,
-          calculated: { cells: {}, value: 50 },
+          calculated: { gradeKey: "6", parts: [], value: 50 },
           classSubjectId,
           termKey,
         })),
     });
 
-    await db.termResult.create({ data: { ...shared, calculated: { outcome: "failed" } } });
+    await db.termResult.create({
+      data: {
+        ...shared,
+        calculated: { outcome: "failed", subjects: [{ key: "math", mark: 50, outcome: "failed" }] },
+      },
+    });
   });
 
   const [copy] = await writeFamilyMessage({

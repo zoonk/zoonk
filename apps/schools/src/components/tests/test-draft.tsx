@@ -4,6 +4,7 @@ import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { changeTestAction, dropTestAction, giveTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
+import { picksItself } from "@zoonk/core/schools/tests/test-rules";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -188,8 +189,12 @@ export function TestDraft({
             rules={test}
           />
           {isOnScreens && <TestWhen onChange={setWhen} today={test.today} when={when} />}
-          {way !== "cards" && !(isFirst && isOnScreens) && (
-            <FitStudents assignmentId={assignmentId} students={students} />
+          {way !== "cards" && (
+            <FitStudents
+              assignmentId={assignmentId}
+              mayBeShort={!picksItself(test)}
+              students={students}
+            />
           )}
         </div>
       </div>

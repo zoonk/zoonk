@@ -22,7 +22,7 @@ export const SHORT_VERSION = "S";
 
 const fitSchema = z.object({ isLarge: z.boolean(), isShort: z.boolean() });
 
-const sheetSchema = z.object({
+export const sheetSchema = z.object({
   /** Null for one printed with no name, for whoever has none. */
   enrollmentId: uuidSchema().nullable(),
   isLarge: z.boolean(),
@@ -78,6 +78,11 @@ const testRulesSchema = z.object({
 });
 
 export type TestRules = z.infer<typeof testRulesSchema>;
+
+/** The year's first test on a screen asks each student what their last answer calls for: a short one already. */
+export function picksItself({ isFirst, way }: Pick<TestRules, "isFirst" | "way">): boolean {
+  return isFirst && way === "screens";
+}
 
 export function readTestRules(rules: unknown): TestRules {
   return testRulesSchema.parse(rules);

@@ -26,7 +26,7 @@ export function useWorkFiles({
       showErrorToast(
         t("That file is too big. The most is {size, number} MB.", { size: MAX_WORK_FILE_MB }),
       );
-    } else if (reason === "tooMany") {
+    } else if (reason === "tooManyFiles") {
       showErrorToast(t("{count, number} files is the most", { count: MOST_FILES }));
     } else if (status === "unreadable" || reason === "otherKind") {
       showErrorToast(t("That kind of file can’t be handed in"));

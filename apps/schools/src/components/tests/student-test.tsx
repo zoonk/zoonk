@@ -1,6 +1,10 @@
 "use client";
 
-import { readStudentTestAction, rereadSheetAction } from "@/lib/tests/test-actions";
+import {
+  countLateTestAction,
+  readStudentTestAction,
+  rereadSheetAction,
+} from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { type StudentSheet } from "@zoonk/core/schools/tests/see-student-test";
@@ -211,11 +215,50 @@ function SheetRows({
   );
 }
 
+/** Their score came in after the term closed. Whoever may change a closed grade puts it in with one press. */
+function CameAfter({
+  assignmentId,
+  enrollmentId,
+  mayCount,
+  onCounted,
+}: {
+  assignmentId: string;
+  enrollmentId: string;
+  mayCount: boolean;
+  onCounted: () => void;
+}) {
+  const t = useExtracted();
+  const { change, pending } = useChange(useTestReasons());
+
+  return (
+    <div className="bg-muted/60 flex items-center justify-between gap-3 rounded-xl px-4 py-3">
+      <p className="text-sm">{t("Came in after the term closed")}</p>
+      {mayCount && (
+        <Button
+          busy={pending}
+          onClick={() =>
+            change((why) => countLateTestAction({ assignmentId, enrollmentId, why }), {
+              onDone: onCounted,
+            })
+          }
+          variant="outline"
+        >
+          {t({
+            description: "[button] Puts a late test's score in a term that's closed.",
+            message: "Count it",
+          })}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** What one student answered, for whoever has their paper in hand. */
 export function StudentTest({
   assignmentId,
   isFirst,
   mayChange,
+  mayCountLate,
   onClose,
   student,
   students,
@@ -223,6 +266,7 @@ export function StudentTest({
   assignmentId: string;
   isFirst: boolean;
   mayChange: boolean;
+  mayCountLate: boolean;
   onClose: () => void;
   student: Student;
   students: readonly Student[];
@@ -249,6 +293,14 @@ export function StudentTest({
           <DrawerTitle>{name.full}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4 pt-2">
+          {student.cameAfter && (
+            <CameAfter
+              assignmentId={assignmentId}
+              enrollmentId={enrollmentId}
+              mayCount={mayCountLate}
+              onCounted={onClose}
+            />
+          )}
           {sheet ? (
             <SheetRows
               assignmentId={assignmentId}

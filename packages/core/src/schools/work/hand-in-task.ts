@@ -48,7 +48,7 @@ export function claimFile({
 
   return fileUrls.length < MOST_FILES
     ? { pathname: `${getWorkFolder({ assignmentId, schoolId })}/${name}`, schoolId }
-    : refuse("tooMany");
+    : refuse("tooManyFiles");
 }
 
 export function getWorkFileName(pathname: string): string {

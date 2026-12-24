@@ -177,3 +177,19 @@ export function showMark({
 export function isMarked(scale: Scale | null): scale is MarkedScale {
   return scale !== null && scale.kind !== "comment";
 }
+
+/** What a mark is, apart from how it reads. Once marks are given, this can't change under them. */
+export function isSameScale(a: Scale | null, b: Scale | null): boolean {
+  if (!a || !b || a.kind !== b.kind) {
+    return a === b;
+  }
+
+  if (a.kind === "number" && b.kind === "number") {
+    return a.better === b.better && a.max === b.max && a.min === b.min && a.step === b.step;
+  }
+
+  return a.kind === "levels" && b.kind === "levels"
+    ? a.levels.length === b.levels.length &&
+        a.levels.every(({ key }, index) => key === b.levels[index]?.key)
+    : a.kind === b.kind;
+}

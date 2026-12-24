@@ -8,7 +8,7 @@ import { type SchoolFacts, listSchoolIds } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
-import { isInClosedTerm } from "../marks/settle-test";
+import { holdClosedTest } from "../marks/settle-test";
 import { askingKindSchema } from "../work/answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
@@ -103,8 +103,12 @@ async function correctOne({
     return false;
   }
 
-  if (kind === "test" && (await isInClosedTerm(db, assignmentId))) {
-    return proposeFix({ assignmentId, db, now, questionId: question.id, right });
+  if (kind === "test") {
+    const { isClosed } = await holdClosedTest({ assignmentId, db, now, school });
+
+    if (isClosed) {
+      return proposeFix({ assignmentId, db, now, questionId: question.id, right });
+    }
   }
 
   const { timeZone } = school;

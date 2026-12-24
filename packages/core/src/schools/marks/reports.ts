@@ -12,7 +12,7 @@ import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { startDraftingComments } from "../due/start-due-work";
 import { REPORT_WORK } from "../families/tell-report";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
-import { whySchema } from "./close-again";
+import { whySchema } from "./change-closed";
 import { findTerm, holdSubject, saveResult } from "./hold-subject";
 import { readMarkBook } from "./read-mark-book";
 import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
@@ -197,9 +197,14 @@ export const saveComment = defineSchoolChange({
     const student =
       book.students.find((one) => one.enrollmentId === enrollmentId) ?? refuse("notFound");
 
-    const saved = book.savedOf({ enrollmentId, subjectKey, termKey });
+    const term = book.termOf(student.personId, { subjectKey, termKey });
 
-    const isShared = Boolean(saved?.closedAt && saved.studentSeesAt);
+    // Somebody who moved in the term has their new class's words.
+    if (!term.isOurs) {
+      return refuse("notFound");
+    }
+
+    const isShared = Boolean(term.closedAt && term.studentSeesAt);
 
     if (isShared && !may("see", "results")) {
       return refuse("alreadySeen");
@@ -209,14 +214,14 @@ export const saveComment = defineSchoolChange({
       return refuse("whyNeeded");
     }
 
-    if (saved?.closedAt && saved.comment && !text) {
+    if (term.closedAt && term.comment && !text) {
       return refuse("termClosed");
     }
 
     const rowId = await saveResult(db, {
       classId: book.classId,
-      data: { comment: text || null, commentDraft: text ? null : (saved?.commentDraft ?? null) },
-      place: { classSubjectId, enrollmentId, termKey },
+      data: { comment: text || null, commentDraft: text ? null : term.draft },
+      place: { classSubjectId, enrollmentId: term.enrollmentId, termKey },
     });
 
     // Their own words are here, so a draft still on its way has nothing to do.
@@ -229,7 +234,7 @@ export const saveComment = defineSchoolChange({
 
     return {
       after: { comment: text, student: student.name.full, ...(why && { why }) },
-      before: { comment: saved?.comment ?? "", student: student.name.full },
+      before: { comment: term.comment ?? "", student: student.name.full },
       output: {},
     };
   },
@@ -285,7 +290,11 @@ export const draftComments = defineSchoolChange({
           classId: book.classId,
           // Words the teacher kept stay on the report until they keep others.
           data: {},
-          place: { classSubjectId, enrollmentId: student.enrollmentId, termKey },
+          place: {
+            classSubjectId,
+            enrollmentId: book.termOf(student.personId, { subjectKey, termKey }).enrollmentId,
+            termKey,
+          },
         });
 
         // oxlint-disable-next-line no-await-in-loop -- See above.

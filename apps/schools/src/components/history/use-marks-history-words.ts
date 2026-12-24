@@ -30,11 +30,13 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
       message: "Class’s year closed",
     }),
     closeTerm: t("Term closed"),
+    countLateTest: t("Test that came in late counted"),
     decideYear: t({
       description: "[history] Teachers decided together about a student's year.",
       message: "Teachers’ decision",
     }),
     draftComments: t("Comments drafted with AI"),
+    endTest: t("Test ended"),
     removeMarkColumn: t({
       description: "[history] A column of marks was taken out.",
       message: "Column removed",

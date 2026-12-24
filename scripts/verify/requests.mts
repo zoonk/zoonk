@@ -110,7 +110,7 @@ export function summarizePrefetches(requests: RequestRecord[], timeOrigin: numbe
 }
 
 /** The React Server Components payload a Next.js page inlines in its HTML, decoded. */
-export function inlineRscPayload(html: string): string {
+function inlineRscPayload(html: string): string {
   return [...html.matchAll(/self\.__next_f\.push\(\[1,(?<chunk>"(?:[^"\\]|\\.)*")\]\)/gu)]
     .map((match) => {
       const chunk: unknown = JSON.parse(match.groups?.chunk ?? '""');

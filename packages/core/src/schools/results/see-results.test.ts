@@ -57,7 +57,7 @@ describe("a school's results in one picture", () => {
     return school.within((db) =>
       db.termResult.createMany({
         data: students.map((name) => ({
-          calculated: { value },
+          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
           classId: school.classId(className),
           classSubjectId: school.subjectId(className, "math"),
           closedAt: isClosed ? NOW : null,

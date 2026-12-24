@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, type BrowserContextOptions, chromium } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
-import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
+import { getServiceUrl } from "../dev/config.mts";
 import { type AlignmentFinding } from "./alignment-capture.mts";
 import { alignmentLines, summaryLine } from "./alignment-summary.mts";
 import { STEP, readWidths, widthsOf } from "./alignment-widths.mts";
@@ -115,14 +115,7 @@ if (values.help) {
   assertBrowserLaunchAllowed();
 
   const signedIn = values.email
-    ? await signIn({
-        app: "main",
-        baseUrl,
-        email: values.email,
-        mailboxUrl: getMailboxCaptureUrl(
-          getServiceUrl({ currentDirectory: repository, serviceName: "mailbox" }),
-        ),
-      })
+    ? await signIn({ app: "main", baseUrl, checkout: repository, email: values.email })
     : undefined;
 
   const paths = positionals.length > 0 ? positionals : await sitemapPaths(baseUrl);

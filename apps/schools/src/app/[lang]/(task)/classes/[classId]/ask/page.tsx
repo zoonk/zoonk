@@ -42,7 +42,10 @@ async function Room({ params, searchParams }: Props) {
     return <LessonSignIn next={getAskPath({ classId })} />;
   }
 
-  return <LazyRoom room={readyOrMissing(answer) ?? notFound()} />;
+  const room = readyOrMissing(answer) ?? notFound();
+
+  // Another subject or another test is another run on this phone.
+  return <LazyRoom key={room.set?.testId ?? room.classSubjectId} room={room} />;
 }
 
 export default function AskPage(props: Props) {

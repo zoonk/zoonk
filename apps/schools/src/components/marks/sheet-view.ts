@@ -76,23 +76,30 @@ export function applyMine({
   }));
 }
 
+/** The scale a student's term is on: the grade they earned it in, which isn't always the one they're in. */
+export function getTermScale({
+  scales,
+  student,
+  termKey,
+}: Pick<SeenGrades, "scales"> & { student: GradeStudent; termKey: string }) {
+  return scales[student.terms[termKey]?.gradeKey ?? student.gradeKey] ?? null;
+}
+
 /** What a student's term adds up to on screen. A closed one, or one from another school, is as it was saved. */
 export function toResult({
   columns,
-  isClosed,
   scale,
   student,
   termKey,
 }: {
   columns: readonly GradeColumn[];
-  isClosed: boolean;
   scale: SeenGrades["scales"][string] | null;
   student: GradeStudent;
   termKey: string;
 }): TermResult {
   const term = student.terms[termKey];
 
-  if (isClosed || term?.where !== "here") {
+  if (term?.isClosed || term?.where !== "here") {
     return { missing: 0, value: term?.value ?? null };
   }
 
