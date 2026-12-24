@@ -150,11 +150,11 @@ export function createLearnerNextConfig({
     requestConfig: "./src/i18n/request.ts",
   });
 
-  return { nextConfig, withNextIntl };
+  return { nextConfig, withNextIntl, withSiteSheet };
 }
 
 /** The published CSS already contains the classes found at build time. */
-export function withSiteSheet(
+function withSiteSheet(
   config: NextConfig,
   writeSources: (options: { everything: boolean }) => void,
 ) {

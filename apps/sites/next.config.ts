@@ -1,5 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
@@ -60,4 +60,4 @@ const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   widenClientFileUpload: true,
 });
 
-export default withSiteSheet(config, writeSiteSheetSources);
+export default learner.withSiteSheet(config, writeSiteSheetSources);

@@ -1,6 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -145,4 +145,4 @@ const config = withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   widenClientFileUpload: true,
 });
 
-export default withSiteSheet(config, writeSiteSheetSources);
+export default learner.withSiteSheet(config, writeSiteSheetSources);
