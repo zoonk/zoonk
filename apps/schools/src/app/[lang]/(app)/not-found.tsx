@@ -11,7 +11,7 @@ import { SearchXIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** One page for what isn't there and what isn't theirs. */
-export async function NotHere() {
+export default async function NotFound() {
   const t = await getExtracted();
 
   return (

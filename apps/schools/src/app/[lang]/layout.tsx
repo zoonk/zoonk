@@ -33,6 +33,9 @@ export const instant = {
       ],
       headers: [
         ["host", "schools.zoonk.com"],
+        // Better Auth reads these two with every session.
+        ["next-action", null],
+        ["rsc", null],
         ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
@@ -43,10 +46,23 @@ export const instant = {
         assignmentId: "sample",
         classId: "00000000-0000-7000-8000-000000000000",
         enrollmentId: "00000000-0000-7000-8000-000000000000",
+        importId: "00000000-0000-7000-8000-000000000000",
         lang: "en",
         personId: "00000000-0000-7000-8000-000000000000",
+        schoolId: "00000000-0000-7000-8000-000000000000",
       },
-      searchParams: { day: null, slot: null, subject: null },
+      searchParams: {
+        day: null,
+        find: null,
+        name: null,
+        place: null,
+        school: null,
+        show: null,
+        skip: null,
+        slot: null,
+        subject: null,
+        town: null,
+      },
     },
   ],
 };

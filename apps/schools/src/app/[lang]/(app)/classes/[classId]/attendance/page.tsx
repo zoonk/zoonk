@@ -1,4 +1,3 @@
-import { NotHere } from "@/components/app/not-here";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { AttendanceClient } from "@/components/attendance/attendance-client";
 import { AttendanceSkeleton } from "@/components/attendance/attendance-skeleton";
@@ -7,6 +6,7 @@ import { getRoll } from "@zoonk/core/schools/attendance/get-attendance";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/attendance">;
@@ -26,7 +26,7 @@ async function Attendance({ params, searchParams }: Props) {
   const slot = Number(readOne(query.slot)) || undefined;
 
   if (!isUuid(classId)) {
-    return <NotHere />;
+    notFound();
   }
 
   const answer = await getRoll({ classId, day, slot });
@@ -38,7 +38,7 @@ async function Attendance({ params, searchParams }: Props) {
   }
 
   if (answer.status !== "ready") {
-    return <NotHere />;
+    notFound();
   }
 
   const { data: roll } = answer;

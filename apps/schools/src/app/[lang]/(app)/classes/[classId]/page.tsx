@@ -1,4 +1,3 @@
-import { NotHere } from "@/components/app/not-here";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPage } from "@/components/class/class-page";
 import { StuckGroup } from "@/components/class/stuck-group";
@@ -15,6 +14,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]">;
@@ -53,7 +53,7 @@ async function Class({ params, searchParams }: Props) {
   const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
 
   if (!isUuid(classId)) {
-    return <NotHere />;
+    notFound();
   }
 
   const answer = await getClass({ classId });
@@ -63,7 +63,7 @@ async function Class({ params, searchParams }: Props) {
   }
 
   if (answer.status !== "ready") {
-    return <NotHere />;
+    notFound();
   }
 
   const { data: seen } = answer;

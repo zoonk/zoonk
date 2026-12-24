@@ -1,9 +1,11 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { TeacherDay } from "@/components/today/teacher-day";
+import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
-import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -24,18 +26,32 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function Today() {
-  const [answer, mine] = await Promise.all([getToday(), getMySchools()]);
+/** What's left to set up, for whoever sets this school up. */
+async function readFirstDay({ areas, school }: CurrentSchool) {
+  const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
+  return answer?.status === "ready" && hasFirstDay(answer.data) ? answer.data : null;
+}
 
-  if (answer.status !== "ready" || !mine) {
+async function Today() {
+  const [answer, current] = await Promise.all([getToday(), getCurrentSchool()]);
+
+  if (answer.status !== "ready") {
     return <SignInGate next="/today" />;
   }
 
-  if (mine.schools.length === 0) {
+  if (!current) {
     return <NoSchool />;
   }
 
-  return <TeacherDay today={answer.data} />;
+  const firstDay = await readFirstDay(current);
+
+  // Someone who teaches has their day first: a class is on now, and the rest can wait.
+  return (
+    <div className="flex flex-col gap-10">
+      {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
+      {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
+    </div>
+  );
 }
 
 async function NoSchool() {

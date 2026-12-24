@@ -11,8 +11,9 @@ import { type SchoolFacts } from "./school-facts";
 import { hasSecondStep } from "./second-step";
 import { type FoundTarget, type SchoolTarget, findTarget } from "./targets";
 
-export function toAsked({ action, area, audiences }: SchoolCapability): Asked {
-  return { action, area, audiences };
+export function toAsked(capability: SchoolCapability): Asked {
+  const { action, area, audiences } = capability;
+  return { action: "asks" in capability ? capability.asks : action, area, audiences };
 }
 
 /**
@@ -61,7 +62,14 @@ async function listOpenClassIds({
 
 type May = (action: SchoolAction, area: SchoolArea) => boolean;
 
-export type Found = { grants: Grant[]; may: May; school: SchoolFacts; target: FoundTarget };
+export type Found = {
+  grants: Grant[];
+  may: May;
+  school: SchoolFacts;
+  /** Every school this person is in: a town's role is read by the town's own settings. */
+  schools: readonly SchoolFacts[];
+  target: FoundTarget;
+};
 
 export async function findAllowed({
   asked,
@@ -103,14 +111,16 @@ export async function findAllowed({
         reaches({ grant, openClassIds, target }),
     );
 
-  return grants.length > 0 ? { grants, may, school, target } : null;
+  return grants.length > 0 ? { grants, may, school, schools, target } : null;
 }
 
-export function toActor(grant: Grant): SchoolActor {
+export function toActor(grant: Grant, schools: readonly SchoolFacts[]): SchoolActor {
   const audience = grant.audience === "recipient" ? "family" : grant.audience;
 
   return {
     audience,
+    canChange: (area) =>
+      givesArea({ asked: { action: "change", area, audiences: ["staff"] }, grant, schools }),
     personId: grant.personId,
     role: grant.audience === "staff" ? grant.role : audience,
   };
@@ -144,7 +154,7 @@ type Given = {
 export function toGiven({
   area,
   db,
-  found: { grants, may, school, target },
+  found: { grants, may, school, schools, target },
   grant,
   now,
 }: {
@@ -155,5 +165,5 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, may, now, reach, school, target };
+  return { actor: toActor(grant, schools), db, may, now, reach, school, target };
 }

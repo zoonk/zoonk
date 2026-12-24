@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { AGREEMENT_VERSION } from "../schools/agreement-version";
+import { DAY_CASES } from "./day-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 
@@ -31,19 +34,38 @@ const WITH_CHILDREN = [
   "townOffice",
 ] as const;
 
-const SCHOOL_TEACHERS = ["coordinator", "office", "principal"] as const;
-
-const TAKES_ATTENDANCE = [...SCHOOL_TEACHERS, "homeroom", "mathTeacher", "substitute"] as const;
-
-const SEES_ATTENDANCE = [...TAKES_ATTENDANCE, "counselor"] as const;
-
-const TEACHES = ["homeroom", "mathTeacher", "substitute"] as const;
-
-const LEADS_TEACHING = ["coordinator", "principal"] as const;
-
-const WRITES_NOTES = [...LEADS_TEACHING, ...TEACHES, "counselor", "helper"] as const;
-
 const HEALTH_WRITERS = ["office", "principal"] as const;
+const PEOPLE_WRITERS = ["office", "principal"] as const;
+
+const PEOPLE_READERS = [
+  "coordinator",
+  "counselor",
+  "helper",
+  "homeroom",
+  "mathTeacher",
+  "office",
+  "principal",
+  "substitute",
+  "townOffice",
+] as const;
+
+const SCHOOL_WIDE = ["coordinator", "counselor", "office", "principal"] as const;
+
+/** Changes to one person's record, by whoever keeps the school's. */
+const onPerson = {
+  can: PEOPLE_WRITERS,
+  canElsewhere: PEOPLE_WRITERS,
+  input: ({ personId }: WorldPlace) => ({ personId }),
+};
+
+const custody = { getsMessages: true, mayPickUp: false, maySee: true, relation: "mother" };
+
+/** A list on its way in, for whoever may bring people. What isn't there is only said to them. */
+const onImport = {
+  can: PEOPLE_WRITERS,
+  canElsewhere: PEOPLE_WRITERS,
+  input: ({ schoolId }: WorldPlace) => ({ importId: randomUUID(), schoolId }),
+};
 
 function rejoin({ home, townId }: SchoolWorld) {
   return prisma.school.update({
@@ -54,16 +76,54 @@ function rejoin({ home, townId }: SchoolWorld) {
 
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  acceptAgreement: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({
+      acceptedAs: "Principal",
+      name: "Paula Nadar",
+      schoolId,
+      version: AGREEMENT_VERSION,
+    }),
+  },
+  addContact: { ...onPerson, input: ({ personId }) => ({ address: "home@example.com", personId }) },
+  addGuardian: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
+  },
+  ...DAY_CASES,
   ...LESSON_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }, { stranger }) => ({ networkId: schoolId, schoolId: stranger.schoolId }),
   },
+  addStudent: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ classId, schoolId }) => ({
+      classId,
+      facts: { givenName: "Jun" },
+      schoolId,
+      startsOn: "2026-09-16",
+    }),
+  },
+  answerImport: {
+    ...onImport,
+    input: ({ schoolId }) => ({ answers: {}, importId: randomUUID(), schoolId }),
+  },
   askToCorrectAlert: {
     can: ["mother", "motherByPhone"],
     canElsewhere: [],
     input: ({ personId }) => ({ personId, words: "It's sesame, not peanuts" }),
+  },
+  changeCustody: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adultId: randomUUID(), personId }),
+  },
+  changePerson: {
+    ...onPerson,
+    input: ({ personId }) => ({ facts: { givenName: "Ava" }, personId }),
   },
   changeSchoolCrest: {
     can: ["principal"],
@@ -75,33 +135,58 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ color: "#1a6b4f", name: "Riverside Middle School", schoolId }),
   },
+  changeSchoolStart: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId, town: "Alder" }),
+  },
+  fillImport: {
+    ...onImport,
+    input: ({ schoolId }) => ({
+      chosen: {},
+      importId: randomUUID(),
+      leftOut: [],
+      schoolId,
+      sheets: [],
+    }),
+  },
   joinNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }, { townId }) => ({ networkId: townId, schoolId }),
   },
+  joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   leaveNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId }),
     undo: rejoin,
   },
+  leaveSchool: {
+    ...onPerson,
+    // Before they came, so nobody's leaving changes who the next person finds.
+    input: ({ personId }) => ({ lastDay: "2001-01-01", personId }),
+  },
   listAlerts: {
     can: WITH_CHILDREN,
     canElsewhere: WITH_CHILDREN,
     input: ({ schoolId }) => ({ schoolId }),
   },
-  listToday: {
-    can: TEACHES,
-    canElsewhere: TEACHES,
-    input: () => ({}),
-    shows: ({ schoolId }) => schoolId,
+  listPeople: {
+    can: PEOPLE_READERS,
+    canElsewhere: PEOPLE_READERS,
+    input: ({ schoolId }) => ({ kind: "students", schoolId }),
   },
-  removeNote: {
-    can: WRITES_NOTES,
-    canElsewhere: [...LEADS_TEACHING, "counselor"],
-    input: ({ personId }) => ({ noteId: personId, personId }),
+  moveStudent: {
+    ...onPerson,
+    input: ({ classId, personId }) => ({ classId, from: "2026-10-05", personId }),
   },
+  openFirstYear: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  removeGuardian: { ...onPerson, input: ({ personId }) => ({ adultId: randomUUID(), personId }) },
   removeSchoolFromNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -117,94 +202,52 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Peanuts. The pen is in the office",
     }),
   },
-  saveNote: {
-    can: WRITES_NOTES,
-    canElsewhere: [...LEADS_TEACHING, "counselor"],
-    input: ({ personId }) => ({
-      familySees: true,
-      kind: "helped",
-      personId,
-      words: "Carried the books",
-    }),
+  saveImport: onImport,
+  seeAgreement: {
+    can: SETTINGS_READERS,
+    canElsewhere: SETTINGS_READERS,
+    input: ({ schoolId }) => ({ schoolId }),
   },
-  sayHowItWent: {
-    can: [...LEADS_TEACHING, ...TEACHES],
-    canElsewhere: LEADS_TEACHING,
-    input: ({ classSubjectId }) => ({
-      classSubjectId,
-      day: "2026-09-08",
-      note: "Start with the last exercise",
-      slot: 1,
-      state: "taught",
-    }),
+  seeClassChoices: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
   },
-  seatNewcomer: {
-    can: [...LEADS_TEACHING, ...TEACHES],
-    canElsewhere: LEADS_TEACHING,
-    input: ({ enrollmentId }) => ({ besideId: null, enrollmentId }),
-  },
-  seeClass: {
-    can: [...LEADS_TEACHING, ...TEACHES, "counselor", "office", "townOffice"],
-    canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
-    input: ({ classId }) => ({ classId }),
-  },
-  seeClassLearning: {
-    can: [...LEADS_TEACHING, ...TEACHES, "counselor"],
-    canElsewhere: [...LEADS_TEACHING, "counselor"],
-    input: ({ classSubjectId }) => ({ classSubjectId }),
-  },
-  seeNewcomer: {
-    can: [...LEADS_TEACHING, ...TEACHES],
-    canElsewhere: LEADS_TEACHING,
-    input: ({ enrollmentId }) => ({ enrollmentId }),
-  },
-  seeNotes: {
-    can: [...WRITES_NOTES, "mother", "motherByPhone"],
-    canElsewhere: [...LEADS_TEACHING, "counselor"],
+  seeContacts: {
+    can: [...SCHOOL_WIDE, "helper", "homeroom", "mathTeacher"],
+    canElsewhere: SCHOOL_WIDE,
     input: ({ personId }) => ({ personId }),
   },
-  seeRoll: {
-    can: SEES_ATTENDANCE,
-    canElsewhere: [...SCHOOL_TEACHERS, "counselor"],
-    input: ({ classId }) => ({ classId, day: "2026-09-08" }),
+  seeCustody: onPerson,
+  seeFirstDay: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeImport: onImport,
+  seeLastImport: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seePerson: {
+    can: PEOPLE_READERS,
+    canElsewhere: [...SCHOOL_WIDE, "townOffice"],
+    input: ({ personId }) => ({ personId }),
   },
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
-  seeStudent: {
-    can: [...WRITES_NOTES, "office", "townOffice"],
-    canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
-    input: ({ personId }) => ({ personId }),
+  seeSchoolStart: {
+    can: SETTINGS_READERS,
+    canElsewhere: SETTINGS_READERS,
+    input: ({ schoolId }) => ({ schoolId }),
   },
-  seeStudentDays: {
-    can: [...SEES_ATTENDANCE, "helper", "mother", "motherByPhone"],
-    canElsewhere: [...SCHOOL_TEACHERS, "counselor"],
-    input: ({ personId }) => ({ personId }),
-  },
-  seeStudentFamily: {
-    can: [...LEADS_TEACHING, "counselor", "helper", "homeroom", "mathTeacher", "office"],
-    canElsewhere: [...LEADS_TEACHING, "counselor", "office"],
-    input: ({ personId }) => ({ personId }),
-  },
-  seeStudentLearning: {
-    can: WRITES_NOTES,
-    canElsewhere: [...LEADS_TEACHING, "counselor"],
-    input: ({ personId }) => ({ personId }),
-  },
-  takeAttendance: {
-    can: TAKES_ATTENDANCE,
-    canElsewhere: SCHOOL_TEACHERS,
-    // Refused, since each of them names the same teacher: only someone who got in hears it.
-    input: ({ classId, enrollmentId }, { staffId }) => ({
-      by: staffId("homeroom"),
-      classId,
-      classSubjectId: null,
-      day: "2026-09-08",
-      marks: [{ code: "excused", enrollmentId }],
-      seen: { marks: [], revision: 0 },
-      slot: 1,
-    }),
-  },
+  splitPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
+  startImport: { ...onImport, input: ({ schoolId }) => ({ fileName: "people.xlsx", schoolId }) },
+  stopContact: { ...onPerson, input: ({ personId }) => ({ contactId: randomUUID(), personId }) },
+  undoEnrollmentChange: onPerson,
+  undoImport: onImport,
 };

@@ -1,4 +1,3 @@
-import { NotHere } from "@/components/app/not-here";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { SeatBeside } from "@/components/student/seat-beside";
 import { getNewcomerPath, getStudentPath } from "@/lib/school-paths";
@@ -17,6 +16,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { UserIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/joining/[enrollmentId]">;
@@ -30,7 +30,7 @@ async function Newcomer({ params }: Props) {
   const [t, locale, { enrollmentId }] = await Promise.all([getExtracted(), getAppLocale(), params]);
 
   if (!isUuid(enrollmentId)) {
-    return <NotHere />;
+    notFound();
   }
 
   const answer = await getNewcomer({ enrollmentId });
@@ -40,7 +40,7 @@ async function Newcomer({ params }: Props) {
   }
 
   if (answer.status !== "ready") {
-    return <NotHere />;
+    notFound();
   }
 
   const { beside, className, classmates, name, personId, startsOn } = answer.data;

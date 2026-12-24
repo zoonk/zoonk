@@ -9,15 +9,41 @@ import { sayHowItWent } from "./day/say-how-it-went";
 import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
+import {
+  answerImport,
+  fillImport,
+  saveImport,
+  startImport,
+  undoImport,
+} from "./imports/import-capabilities";
+import { seeImport, seeLastImport } from "./imports/see-import";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
+import { addStudent, changePerson } from "./people/change-person";
+import { seeClassChoices } from "./people/class-choices";
+import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
+import {
+  addContact,
+  addGuardian,
+  changeCustody,
+  removeGuardian,
+  seeContacts,
+  seeCustody,
+  stopContact,
+} from "./people/family";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import { joinPeople, splitPeople } from "./people/join-people";
+import { listPeople } from "./people/list-people";
+import { seePerson } from "./people/see-person";
+import { seeFirstDay } from "./schools/first-day";
 import {
   addSchoolToNetwork,
   joinNetwork,
   leaveNetwork,
   removeSchoolFromNetwork,
 } from "./schools/join-network";
+import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
 import {
   answerGivenLesson,
   finishLesson,
@@ -33,27 +59,57 @@ import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./w
  * here fails its own area's checks, and one without a case in `capability-cases.ts` fails there.
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
+  acceptAgreement,
+  addContact,
+  addGuardian,
   addSchoolToNetwork,
+  addStudent,
   answerGivenLesson,
+  answerImport,
   askToCorrectAlert,
+  changeCustody,
+  changePerson,
   changeSchoolCrest,
   changeSchoolLook,
+  changeSchoolStart,
+  fillImport,
   finishLesson,
   joinNetwork,
+  joinPeople,
   keepLessonClock,
   keepLessonPlace,
   leaveNetwork,
+  leaveSchool,
   listAlerts,
+  listPeople,
+  moveStudent,
+  openFirstYear,
   openNextLesson,
+  removeGuardian,
   removeSchoolFromNetwork,
   saveHealthNote,
+  saveImport,
+  seeAgreement,
   seeAiHelp,
+  seeClassChoices,
+  seeContacts,
+  seeCustody,
+  seeFirstDay,
   seeGivenLesson,
   seeGivenWork,
+  seeImport,
+  seeLastImport,
   seeLessonWorks,
   seeNextLesson,
+  seePerson,
   seeSchoolLook,
+  seeSchoolStart,
+  splitPeople,
+  startImport,
   startLesson,
+  stopContact,
+  undoEnrollmentChange,
+  undoImport,
   // The teacher's day.
   listToday,
   removeNote,
