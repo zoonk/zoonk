@@ -60,7 +60,14 @@ async function openedTeam() {
   });
 
   await prisma.teamsCompany.create({
-    data: { address, country: "US", languages: ["en"], organizationId, timeZone: "UTC" },
+    data: {
+      address,
+      aiProposes: true,
+      country: "US",
+      languages: ["en"],
+      organizationId,
+      timeZone: "UTC",
+    },
   });
 
   const day = new Date("2026-01-05");
@@ -135,7 +142,7 @@ describe("the companies API", () => {
 
   it("sends a team with no plan to its own bill, not to a page it doesn't have", async () => {
     const { address, organizationId, token } = await openedTeam();
-    const refused = await send(`/${organizationId}/trainings`, { token });
+    const refused = await send(`/${organizationId}/requests`, { body: {}, token });
 
     expect(refused.status).toBe(402);
     expect(new URL(refused.body.error.url).pathname).toBe(`/c/${address}/settings/billing`);
