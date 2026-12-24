@@ -62,20 +62,11 @@ import okhttp3.RequestBody
 import okio.BufferedSink
 import okio.source
 import java.io.IOException
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.util.Base64
 import java.util.TimeZone
 import java.util.UUID
 import com.zoonk.api.apis.OnboardingApi as OnboardingClient
-
-/** A file the learner picked, read once when it's sent. */
-class PickedFile(
-    val name: String,
-    val mimeType: String?,
-    val size: Long?,
-    val open: () -> InputStream,
-)
 
 interface OnboardingApi {
     suspend fun understand(

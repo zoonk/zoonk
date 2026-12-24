@@ -61,6 +61,14 @@ suspend inline fun <reified T> perform(noinline call: suspend () -> Response<T>)
         ?: if (T::class == Unit::class) Unit as T else throw ApiException(ApiError.Unavailable, operation = response.operation)
 }
 
+/** [perform] where the answer's type is known only to the caller; no answer at all is [Unit]. */
+suspend fun <T> performed(call: suspend () -> Response<T>): T {
+    val response = send(call)
+    // Retrofit gives no body for a 204, whose operation answers Unit.
+    @Suppress("UNCHECKED_CAST")
+    return response.body() ?: Unit as T
+}
+
 /** Like [perform], for the operations that answer `null` when there's nothing yet (a conversation before its first question). */
 suspend fun <T> performOrNull(call: suspend () -> Response<T>): T? = send(call).body()
 

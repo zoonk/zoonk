@@ -82,6 +82,7 @@ dependencies {
 
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.datastore)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

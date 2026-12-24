@@ -79,10 +79,20 @@ fun SubjectLabel(
     modifier: Modifier = Modifier,
 ) {
     val label = subject.label ?: return
+    SubjectLabel(subject, stringResource(label), modifier)
+}
+
+/** The same with [name], a school's own word for the subject. */
+@Composable
+fun SubjectLabel(
+    subject: Subject,
+    name: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = subject.colors
 
     Text(
-        text = stringResource(label),
+        text = name,
         modifier =
             modifier
                 .background(colors.tint, MaterialTheme.shapes.chip)

@@ -12,7 +12,7 @@ val APP_LANGUAGES = setOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", 
  */
 fun Configuration.shownLocale(): Locale = shownLocale(List(locales.size()) { locales[it] })
 
-internal fun shownLocale(locales: List<Locale>): Locale =
+fun shownLocale(locales: List<Locale>): Locale =
     locales.firstOrNull { it.language in APP_LANGUAGES || it.isBidiPseudolocale() }
         ?: Locale
             .Builder()

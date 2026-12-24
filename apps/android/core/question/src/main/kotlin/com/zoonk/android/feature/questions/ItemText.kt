@@ -227,4 +227,4 @@ private const val NO_BREAK_SPACE = '\u00A0'
 
 /** One line of [this] style, so a symbol beside it grows with the font. */
 @Composable
-internal fun TextStyle.lineHeightDp(): Dp = with(LocalDensity.current) { lineHeight.toDp() }
+fun TextStyle.lineHeightDp(): Dp = with(LocalDensity.current) { lineHeight.toDp() }

@@ -56,7 +56,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import java.util.Locale
 
-internal fun NumericEntry?.numberLocale(fallback: Locale): Locale = this?.locale?.let(Locale::forLanguageTag) ?: fallback
+fun NumericEntry?.numberLocale(fallback: Locale): Locale = this?.locale?.let(Locale::forLanguageTag) ?: fallback
 
 /** A typed or numeric answer once checked; the field shows only whether it was right. */
 enum class AnswerMark { Correct, Wrong }

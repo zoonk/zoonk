@@ -3,6 +3,7 @@ package com.zoonk.android.data
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import com.zoonk.android.runtime.BuildConfig
 
 /**
  * A release build on a device no learner studies on: Google Play's pre-launch robots, which run each upload

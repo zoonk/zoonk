@@ -6,6 +6,7 @@ dependencies {
     compileOnly(libs.android.gradle.api)
     compileOnly(libs.compose.gradle.plugin)
     compileOnly(libs.kotlin.gradle.plugin)
+    compileOnly(libs.openapi.generator.gradle.plugin)
 }
 
 gradlePlugin {
@@ -29,6 +30,10 @@ gradlePlugin {
         register("androidTest") {
             id = "zoonk.android.test"
             implementationClass = "AndroidTestConventionPlugin"
+        }
+        register("apiClient") {
+            id = "zoonk.api.client"
+            implementationClass = "ApiClientConventionPlugin"
         }
         register("jvmLibrary") {
             id = "zoonk.jvm.library"

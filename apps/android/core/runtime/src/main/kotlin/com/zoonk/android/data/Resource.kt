@@ -251,7 +251,7 @@ fun <T : Any> Resource<T>.collectShown(): State<LoadState<T>> {
     return shown.collectAsStateWithLifecycle(state.value)
 }
 
-class Replacement internal constructor(
+class Replacement(
     val resource: Resource<*>,
     internal val apply: () -> Unit,
 )

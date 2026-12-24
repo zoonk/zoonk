@@ -16,6 +16,9 @@ dependencies {
     implementation(libs.coil.compose)
 
     testFixturesImplementation(project(":core:runtime"))
+    testFixturesImplementation(platform(libs.androidx.compose.bom))
+    testFixturesImplementation(libs.androidx.compose.runtime)
+    testFixturesImplementation(libs.kotlinx.coroutines.android)
 }
 
 // Main's stuck-learner thresholds, which the hint offer's test holds the app to.

@@ -68,7 +68,7 @@ data class Question(
  * Every question of a run and the words its statements are answered with, or an update: a run can't go on past one it can't ask,
  * and one about a visual this build can't draw can't be answered, as in a lesson.
  */
-internal inline fun <reified T> requireAskable(
+inline fun <reified T> requireAskable(
     questions: List<T>,
     words: TrueFalseLabels,
 ) {

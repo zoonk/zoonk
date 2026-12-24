@@ -36,6 +36,7 @@ class SealedFile<T>(
     private val seal: Seal,
     private val empty: T,
     private val content: KSerializer<T>,
+    private val json: Json = Json { ignoreUnknownKeys = true },
 ) {
     /** [associatedData] ties the file to what it's for, so another file sealed with the same key can't stand in for it. */
     class Seal(
@@ -99,8 +100,6 @@ class SealedFile<T>(
             .build()
 
     private inner class JsonContent : Serializer<T> {
-        private val json = Json { ignoreUnknownKeys = true }
-
         override val defaultValue = empty
 
         override suspend fun readFrom(input: InputStream): T =

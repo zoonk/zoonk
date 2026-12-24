@@ -1,4 +1,4 @@
-package com.zoonk.android.app
+package com.zoonk.android.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
