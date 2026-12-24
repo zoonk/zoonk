@@ -28,7 +28,6 @@ export function useCallEvents({
   hangUp: () => void;
   onCharacterWords: (at: number) => void;
   onLearnerWords: () => void;
-  /** One line, or one answer, of a call whose product hears each as it's said. */
   onLine: (said: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => void;
   onTurnEnded: () => void;
   phaseRef: RefObject<LiveCallPhase>;

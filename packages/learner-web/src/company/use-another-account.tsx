@@ -7,7 +7,6 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { leaveAccount } from "../lib/logout";
 
-/** Logs this account out and goes where the other one starts, such as the login. */
 export function UseAnotherAccount({ nextHref }: { nextHref: string }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();

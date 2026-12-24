@@ -101,7 +101,6 @@ export function CallIntroFooter({
   microphoneProblem?: MicrophoneProblem | null;
   name: string;
   onStart: (audio: CallAudio) => void;
-  /** Another way to do the same, beside the call. */
   secondary?: ReactNode;
   start: CallIntroFooterState;
 }) {

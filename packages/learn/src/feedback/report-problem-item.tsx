@@ -26,14 +26,7 @@ export function ReportProblemItem({ screen, target }: { screen: string; target?:
   );
 }
 
-export function SendFeedbackItem({
-  label,
-  screen,
-}: {
-  /** What it's called where people come to it for help, more than to share an idea. */
-  label?: string;
-  screen: string;
-}) {
+export function SendFeedbackItem({ label, screen }: { label?: string; screen: string }) {
   const t = useExtracted("feedback");
   const feedback = useContentFeedback();
 

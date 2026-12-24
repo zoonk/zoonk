@@ -15,10 +15,7 @@ import { useCallLimitTitle } from "./call-limit-message";
 
 const REACHED: CallLimit = { period: "day", tier: "plus" };
 
-/**
- * As a lesson's limit screen is: what ran out, when it comes back, and its one way on in the bar.
- * Once the day comes, that way on is to try again, and the server decides again.
- */
+/** Once the day comes, the one way on is to try again, and the server decides again. */
 export function CallLimitScreen({
   exitHref,
   limit: known,

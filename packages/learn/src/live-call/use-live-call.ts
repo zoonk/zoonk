@@ -35,7 +35,6 @@ import { useConnectCall } from "./use-connect-call";
 import { useExchangeChecks } from "./use-exchange-checks";
 import { type HearLine, useLineAnswers } from "./use-line-answers";
 
-/** What the engine needs to know about a call: the rest stays with the product it belongs to. */
 export type LiveCallTask = {
   /** What our server finds once an exchange is over; a call without it runs on its clock alone. */
   checkExchange?: (input: {
@@ -46,11 +45,9 @@ export type LiveCallTask = {
   hearLine?: HearLine;
   /** The call ends when its screen is hidden, unless it says otherwise. */
   hiding?: CallHiding;
-  /** The whole call's talk time. */
   minutes: number;
   /** Must keep its identity between renders, as `checkExchange` must. */
   onEnded?: (call: EndedCall) => void;
-  /** What the character is told at set moments of the call, such as an exam's next step. */
   timedCues?: readonly TimedCue[];
 };
 

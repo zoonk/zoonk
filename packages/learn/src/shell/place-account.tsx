@@ -15,7 +15,6 @@ import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 type AccountProps = {
-  /** The app's own links, as `DropdownMenuItem`s. */
   children?: React.ReactNode;
   onLogout: () => void;
   person: { email: string; image?: string | null; name: string };

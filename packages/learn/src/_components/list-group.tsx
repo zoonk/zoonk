@@ -256,7 +256,6 @@ export function ListRowDescription({ className, ...props }: React.ComponentProps
   );
 }
 
-/** The number of a row in a list that has an order, such as a course's lessons, in the mark's place. */
 export function ListRowNumber({ children }: { children: number }) {
   return (
     <ListRowLeading className="text-muted-foreground font-mono text-xs tabular-nums">

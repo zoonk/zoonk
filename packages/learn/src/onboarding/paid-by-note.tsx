@@ -4,7 +4,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** For somebody whose company pays for what they learn alone: who pays, and that it's still only theirs. */
 export function PaidByNote({ className, company }: { className?: string; company: string | null }) {
   const t = useExtracted();
 

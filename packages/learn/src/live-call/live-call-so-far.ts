@@ -11,7 +11,6 @@ import { type TranscriptTurn, joinTurns, toConversationTurns } from "./live-call
  */
 export type CallSoFar = {
   connectionId: string | null;
-  /** How many of the task's timed cues went out. */
   cuesSent: number;
   spokenMs: number;
   turns: TranscriptTurn[];
@@ -19,7 +18,6 @@ export type CallSoFar = {
 
 export const NO_CALL_YET: CallSoFar = { connectionId: null, cuesSent: 0, spokenMs: 0, turns: [] };
 
-/** What a finished call saves. */
 export type CallSummary = {
   connectionId: string;
   spokenSeconds: number;

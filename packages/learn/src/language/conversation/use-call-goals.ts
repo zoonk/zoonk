@@ -13,10 +13,7 @@ function getMetLabels(conversation: LanguageConversationView): string[] {
     .map((objective) => objective.label);
 }
 
-/**
- * The parts of an exam a call has met, whichever of its connections met them, and the check of each
- * exchange that says so. An exam task is graded once the call ends, so nothing checks it on the way.
- */
+/** An exam task is graded once the call ends, so nothing checks it on the way. */
 export function useCallGoals({
   checkObjectives,
   conversation,

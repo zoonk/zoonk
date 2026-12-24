@@ -39,7 +39,6 @@ export function EditTextDialog({
   title,
   value,
 }: {
-  /** What the press does, when it does more than save, such as sending it to somebody. */
   action?: string;
   description?: string;
   /** Words already typed when it opens, which can be saved as they are. */

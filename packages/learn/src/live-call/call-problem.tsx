@@ -58,7 +58,6 @@ export function CallProblem({
   error: CallProblemKind;
   exitHref: string;
   onRetry: () => void;
-  /** Another way to do the same, beside the way on. */
   secondary?: ReactNode;
   title: string;
 }) {
@@ -122,7 +121,6 @@ export function CallEndedStatus({
   state,
 }: {
   onRetry: () => void;
-  /** What the wait after the call is for. */
   saving: ReactNode;
   state: "failed" | "saving";
 }) {

@@ -53,7 +53,6 @@ function useAnnouncements(): Announcements {
   };
 }
 
-/** Rows in several titled parts, moved inside one or from one to another by the handle at their end. */
 export function MovableRows({
   children,
   onMove,
@@ -100,7 +99,7 @@ export function MovableRows({
   );
 }
 
-/** One part. It takes a row at its end too, so an empty one can get its first. */
+/** It takes a row at its end too, so an empty part can get its first. */
 export function MovablePart({
   children,
   ids,
@@ -109,7 +108,6 @@ export function MovablePart({
 }: {
   children: React.ReactNode;
   ids: readonly string[];
-  /** The part's title, said when a row is over it. */
   label: string;
   part: string;
 }) {
@@ -130,7 +128,6 @@ export function MovablePart({
   );
 }
 
-/** A row and the handle that moves it, which is a button of its own beside whatever the row opens. */
 export function MovableRow({
   children,
   id,
@@ -138,7 +135,6 @@ export function MovableRow({
 }: {
   children: React.ReactNode;
   id: string;
-  /** What the row is, for its handle's name and for what's said while it moves. */
   label: string;
 }) {
   const t = useExtracted();
