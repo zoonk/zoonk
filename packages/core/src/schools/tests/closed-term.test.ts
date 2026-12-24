@@ -26,7 +26,6 @@ import { readAssignmentContent } from "../work/assignment-content";
 import { checkAnswer } from "../work/check-work";
 import { readYear } from "../years/saved-year";
 import { correctGivenQuestions } from "./correct-given-tests";
-import { countTry, hasTriesToCount } from "./count-try";
 import { fixKey } from "./fix-key";
 import { giveMoreTime, giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
@@ -239,7 +238,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     expect(kept.familySeesAt?.toISOString()).toBe(familySeesAt);
   });
 
-  it("asks the same of a sheet that was somebody else's, read wrong or read late", async () => {
+  it("asks the same of a sheet that was somebody else's or read wrong", async () => {
     const assignmentId = await giveOnPaper();
     const questionId = await findMissed(assignmentId);
     // The right bubble of the question she missed, on her own version of the sheet.
@@ -256,8 +255,6 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       questionId,
     };
 
-    const late = await school.fill(assignmentId, CY, { wrong: [1, 2] });
-
     await signInToSchool(teacher);
 
     await expect(changeSchool(swapSheets, swap)).resolves.toStrictEqual(NEEDS_SOMEONE);
@@ -267,8 +264,6 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(changeSchool(swapSheets, swap)).resolves.toStrictEqual(NEEDS_WHY);
     await expect(changeSchool(rereadSheet, reread)).resolves.toStrictEqual(NEEDS_WHY);
-    await expect(changeSchool(saveSheet, late)).resolves.toStrictEqual(NEEDS_WHY);
-    await expect(termOf(CY)).resolves.toBeNull();
 
     await ready(changeSchool(swapSheets, { ...swap, why: WHY }));
 
@@ -282,11 +277,6 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     );
 
     await expect(termOf(BO)).resolves.toBe(100);
-
-    await ready(changeSchool(saveSheet, { ...late, why: WHY }));
-
-    await expect(termOf(CY)).resolves.toBe(33);
-    await expect(outcomeOf(CY)).resolves.toBe("failed");
   });
 
   it("changes nothing by itself when we find a key wrong, and tells the teacher whose mark would move", async () => {
@@ -328,7 +318,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     expect(after.questions.every((question) => question.found === null)).toBe(true);
   });
 
-  it("counts what a student did with more time once it's over, even when they never come back", async () => {
+  it("keeps what comes in after the term closed out of it, more time included", async () => {
     const assignmentId = await school.draft([
       { kind: "way", way: "screens" },
       { kind: "minutes", minutes: 30 },
@@ -377,23 +367,15 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     const more = { assignmentId, enrollmentId: school.enrollmentId(ANA), minutes: 10 };
 
-    await expect(changeSchool(giveMoreTime, more)).resolves.toStrictEqual(NEEDS_WHY);
-
-    await school.signInAgain();
-    await ready(changeSchool(giveMoreTime, { ...more, why: WHY }));
+    await ready(changeSchool(giveMoreTime, more));
     await school.asStudent(ANA, () => answer(workId, 1));
 
-    // Nothing says how it's going while she's at it, and she never hands it in.
-    await expect(termOf(ANA)).resolves.toBe(33);
-
+    // She never hands it in, and her time runs out.
     vi.setSystemTime(new Date(Date.now() + 60 * 60_000));
-
-    await expect(hasTriesToCount(new Date())).resolves.toBe(true);
-
-    await countTry({ rowId: workId, schoolId: school.schoolId });
     await school.signIn();
 
-    await expect(termOf(ANA)).resolves.toBe(67);
+    await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 2 });
+    await expect(termOf(ANA)).resolves.toBe(33);
   });
 
   it("asks for the same to put an answer that was read back among those waiting", async () => {
