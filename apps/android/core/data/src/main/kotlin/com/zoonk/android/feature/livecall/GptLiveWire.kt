@@ -36,6 +36,7 @@ class GptLiveWire : LiveCallWire {
     /** The greeting was dropped, and the call waits for the character's answer instead, from [skippedAt]. */
     private var skipped = false
     private var skippedAt: Long? = null
+    private var note: String? = null
 
     override fun say(text: String): String {
         if (asked) {
@@ -45,6 +46,16 @@ class GptLiveWire : LiveCallWire {
         // The first thing the character is asked to say is the call's opening.
         asked = true
         return open(Opening(text, tries = 1))
+    }
+
+    override fun reply(text: String): WireStep {
+        dropOpening()
+        return WireStep(replies = listOf(append("commentary", text)))
+    }
+
+    override fun lastReply(text: String): WireStep {
+        note = text
+        return sendNoteBetweenTurns()
     }
 
     override fun instruct(text: String) = append("instructions", text)
@@ -86,7 +97,17 @@ class GptLiveWire : LiveCallWire {
         }
     }
 
-    override fun tick(at: Long): WireStep {
+    override fun tick(at: Long) = settle(at) + sendNoteBetweenTurns()
+
+    /** Instructions are taken in without a word, so the note only waits for the character's turn. */
+    private fun sendNoteBetweenTurns(): WireStep {
+        val text = note
+        if (text == null || turnAt != null || opening != null || skipped) return WireStep()
+        note = null
+        return WireStep(listOf(LiveCallEvent.LastReplyNext), listOf(append("instructions", text)))
+    }
+
+    private fun settle(at: Long): WireStep {
         if (skipped) return releaseGreeting(at)
         if (turnAt?.let { at - it >= TURN_SETTLED_MS } == true) {
             turnAt = null

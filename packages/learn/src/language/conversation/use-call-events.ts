@@ -55,8 +55,8 @@ export function useCallEvents({
         return;
       }
 
-      if (event.type === "turnStarted") {
-        dispatch({ at, type: "turnStarted" });
+      if (event.type === "turnStarted" || event.type === "lastReplyNext") {
+        dispatch({ at, type: event.type });
       }
 
       if (event.type === "words") {

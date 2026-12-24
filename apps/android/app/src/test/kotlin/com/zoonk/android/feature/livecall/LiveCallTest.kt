@@ -325,8 +325,8 @@ class LiveCallTest {
     fun whatACharacterSaysInPiecesShowsAsOneTurn() =
         runTest(dispatcher) {
             val call = live()
-            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Sí, ", startMs = null))
-            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "todavía está libre.", startMs = null))
+            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Sí, ", order = 0))
+            transport.onEvent(LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "todavía está libre.", order = 0))
 
             assertEquals(
                 listOf(LanguageConversationTurn(Speaker.CHARACTER, "Sí, todavía está libre.")),
