@@ -1,14 +1,26 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { printForSchool } from "@/lib/schools/print-for-school";
-import { papersToPrintSchema, readPapersToPrint } from "@zoonk/core/schools/marks/papers-to-print";
+import {
+  papersToPrintSchema,
+  readPapersToPrint,
+  readSharedPaperToPrint,
+  sharedPaperToPrintSchema,
+} from "@zoonk/core/schools/marks/papers-to-print";
 import { ReportCard } from "@zoonk/print/documents/report-card";
 import { getPaper } from "@zoonk/utils/paper-size";
+import { z } from "zod";
+
+const askedSchema = z.union([papersToPrintSchema, sharedPaperToPrintSchema]);
 
 function printPapers(request: Request) {
   return printForSchool(request, async () => {
-    const asked = await readBody(request, papersToPrintSchema);
-    const papers = await readPapersToPrint(asked);
+    const asked = await readBody(request, askedSchema);
+
+    const papers = await ("personId" in asked
+      ? readSharedPaperToPrint(asked)
+      : readPapersToPrint(asked));
+
     const [first] = papers;
 
     if (!first) {
@@ -24,7 +36,7 @@ function printPapers(request: Request) {
       })),
       lang: first.language,
       nameOf: (id) => papers.find((one) => one.id === id)?.card.student ?? "",
-      sides: asked.sides,
+      sides: "sides" in asked ? asked.sides : 1,
       title: first.card.details[0] ?? "",
     };
   });

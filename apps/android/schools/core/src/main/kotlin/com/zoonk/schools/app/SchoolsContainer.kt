@@ -14,12 +14,20 @@ import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.android.feature.audio.AudioOutput
+import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
+import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.KeptDay
 import com.zoonk.schools.data.KeptThings
+import com.zoonk.schools.data.LinkedMessage
 import com.zoonk.schools.data.LiveAttendanceApi
+import com.zoonk.schools.data.LiveFamilyApi
+import com.zoonk.schools.data.LiveFamilyMessagesApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
+import com.zoonk.schools.data.LiveTalksApi
 import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
@@ -29,9 +37,11 @@ import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
+import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,15 +64,13 @@ class SchoolsContainer(
     val snackbars = AppSnackbars()
     val secondStep = SecondStep()
     private val apiRoot = "$apiBaseUrl/v1/".toHttpUrl()
-    private val api =
-        SchoolsClients(
-            apiRoot,
-            apiHttpClient {
-                reachesLocalApi()
-                addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
-            },
-            secondStep,
-        )
+    private val http =
+        apiHttpClient {
+            reachesLocalApi()
+            addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
+        }
+    private val api = SchoolsClients(apiRoot, http, secondStep)
+    val papers = PaperFiles(context)
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
 
     val sessions: SchoolSessions =
@@ -71,7 +79,10 @@ class SchoolsContainer(
             file = SealedPeople(context),
             scope = scope,
             onChange = { cache.followSession() },
-            onLeft = { images.forget(it) },
+            onLeft = {
+                images.forget(it)
+                papers.forget()
+            },
             onSignedOut = { waiting.forgetAllOf(it.accountId) },
         )
     val cache = AppCache(sessions, scope)
@@ -80,6 +91,15 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val talks = TalksStore(LiveTalksApi(api), cache)
+    val family = FamilyStore(LiveFamilyApi(api), cache)
+    val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
+
+    /** With a client of its own, so the link goes with the message. */
+    fun openLink(link: String): LinkedMessage = LinkedMessage(link, LiveFamilyMessagesApi(SchoolsClients(apiRoot, http, secondStep)), scope)
+
+    /** One sound at a time, for the whole app. */
+    val sound: AudioOutput = ExoAudioOutput(context)
 
     private val attendanceApi = LiveAttendanceApi(api)
     private val rollKind: RollKind =
@@ -96,6 +116,7 @@ class SchoolsContainer(
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
 
     init {
+        scope.launch(Dispatchers.IO) { papers.forget() }
         scope.launch { waiting.load() }
         scope.launch {
             sessions.restore()

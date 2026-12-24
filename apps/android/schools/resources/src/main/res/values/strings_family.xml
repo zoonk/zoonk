@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_family_listen">Listen</string>
+    <string name="school_family_stop">Stop</string>
+    <string name="school_family_cannot_read">This phone can’t read it aloud</string>
+    <!-- Read by a screen reader before the name of the language a message was written in, on the button that shows it as it was. -->
+    <string name="school_family_as_written">As it was written</string>
+    <string name="school_family_sent">Sent</string>
+    <string name="school_family_not_sent">That didn’t get through. Try again.</string>
+    <!-- The school's messages no longer come to this phone or address, by the family's own tap. -->
+    <string name="school_family_stopped">Stopped</string>
+    <!-- A message's link opens nothing: it was taken back, or isn't theirs to read. -->
+    <string name="school_family_message_gone">This message isn’t here anymore</string>
+    <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
+    <string name="school_family_send_file">Send a photo or a file</string>
+    <string name="school_family_send_another">Send another</string>
+    <string name="school_family_send">Send</string>
+    <string name="school_family_voice">Answer by voice</string>
+    <string name="school_family_voice_stop">Stop recording</string>
+    <string name="school_family_write_answer">Answer the school</string>
+    <!-- How a meeting happens. -->
+    <string name="school_family_meet_in_person">At school</string>
+    <!-- How a meeting happens. -->
+    <string name="school_family_meet_phone">By phone</string>
+    <!-- How a meeting happens. -->
+    <string name="school_family_meet_video">By video</string>
+    <string name="school_family_meet_another">Another time</string>
+    <!-- [button] Cancels a meeting with a teacher. -->
+    <string name="school_family_meet_cancel">Can’t go</string>
+    <!-- [button] Takes the picked time for a meeting. -->
+    <string name="school_family_meet_book">Book it</string>
+    <string name="school_family_meet_taken">Someone just took that time. Pick another.</string>
+    <!-- Every time a teacher offered for a meeting is taken. -->
+    <string name="school_family_meet_none">No times are left. Write to the teacher.</string>
+    <!-- %1$s is a day, such as "Thursday, March 5". -->
+    <string name="school_family_meet_together">Meetings on %1$s</string>
+    <!-- [button] Takes every suggested time for a family's meetings. -->
+    <string name="school_family_meet_book_all">Book them all</string>
+    <string name="school_family_meet_all_taken">Someone just took one of those times. Look again.</string>
+    <!-- The title of a family's page with how their child is doing at school. %1$s is the child. -->
+    <string name="school_family_report">How %1$s is doing</string>
+    <string name="school_family_at_home">At home</string>
+    <string name="school_family_tests">Tests</string>
+    <!-- A test's points, of how many. -->
+    <string name="school_family_points">%1$s of %2$s</string>
+    <!-- [button] A family says ahead that their child will be away from school. -->
+    <string name="school_family_away">Won’t be at school</string>
+    <string name="school_family_away_why">Why</string>
+    <!-- Why a child won't be at school. -->
+    <string name="school_family_away_sick">Sick</string>
+    <!-- Why a child won't be at school. -->
+    <string name="school_family_away_other">Something else</string>
+    <!-- The day a child's absence starts. -->
+    <string name="school_family_away_starts">Starts</string>
+    <!-- The day a child's absence ends. -->
+    <string name="school_family_away_ends">Ends</string>
+    <string name="school_family_away_more">Say more</string>
+    <string name="school_family_away_send">Tell the school</string>
+    <string name="school_family_away_known">The school knows</string>
+    <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
+    <string name="school_family_away_no_classes">There’s no school on those days.</string>
+    <string name="school_family_notes">Teachers’ notes</string>
+    <string name="school_family_teachers">Write to a teacher</string>
+    <string name="school_family_your_message">Your message</string>
+    <string name="school_family_yours">Your family</string>
+    <string name="school_family_change_failed">That didn’t save. Try again.</string>
+    <string name="school_family_reach">How we reach you</string>
+    <string name="school_family_reach_off">Messages don’t arrive here</string>
+    <!-- %1$s is a phone, an email or a person. -->
+    <string name="school_family_remove">Remove %1$s</string>
+    <string name="school_family_reach_add">Add an email or phone</string>
+    <string name="school_family_reach_add_title">Add a way to reach you</string>
+    <string name="school_family_reach_last">Add another way to reach you first.</string>
+    <string name="school_family_reach_telling">Try again in a minute. We’re telling this one about the new one first.</string>
+    <string name="school_family_reach_cannot">We can’t send a code there yet. Ask the school’s office to add it.</string>
+    <string name="school_family_language">The language we write to you in</string>
+    <string name="school_family_pick_up">Who can pick them up</string>
+    <!-- Beside the reader's own name. -->
+    <string name="school_family_you">This is you</string>
+    <string name="school_family_pick_up_no">Can’t pick them up</string>
+    <string name="school_family_pick_up_unsaid">The office hasn’t said yet</string>
+    <!-- %1$s is a person's name. -->
+    <string name="school_family_ask_remove">Ask to remove %1$s</string>
+    <string name="school_family_waiting">Waiting for the office</string>
+    <string name="school_family_undo">Undo</string>
+    <string name="school_family_add_someone">Add someone</string>
+    <string name="school_family_add_someone_title">Someone else who can pick them up</string>
+    <string name="school_family_ask_office">Ask the office</string>
+    <string name="school_family_too_many">The office still has to answer what you asked before.</string>
+    <string name="school_family_first_name">First name</string>
+    <string name="school_family_last_name">Last name</string>
+    <string name="school_family_relation">Who they are to the child</string>
+    <string name="school_family_mother">Mother</string>
+    <string name="school_family_father">Father</string>
+    <string name="school_family_grandmother">Grandmother</string>
+    <string name="school_family_grandfather">Grandfather</string>
+    <string name="school_family_aunt">Aunt</string>
+    <string name="school_family_uncle">Uncle</string>
+    <!-- An adult who answers for a child. -->
+    <string name="school_family_guardian">Guardian</string>
+    <string name="school_family_known">What everyone with your child knows</string>
+    <string name="school_family_known_add">Add an allergy or a medicine</string>
+    <!-- To a parent, under what the school tells teachers about their child, such as an allergy. -->
+    <string name="school_family_known_wrong">Something is wrong or missing</string>
+    <string name="school_family_known_title">What should everyone know?</string>
+    <string name="school_family_known_send">Tell the office</string>
+    <string name="school_family_ai">Artificial intelligence</string>
+    <!-- A switch on a family's page. On, the school's AI may help this child. %1$s is the child. -->
+    <string name="school_family_ai_may">AI may help %1$s</string>
+    <string name="school_family_ai_if_off">If you turn it off:</string>
+    <!-- What a family's no to AI changes for their child at school. %1$s is the child. -->
+    <string name="school_family_ai_without">%1$s does the same work, without AI’s help. It counts the same.</string>
+    <!-- %1$s is the child. -->
+    <string name="school_family_ai_translated">The school’s messages about %1$s are no longer translated for you.</string>
+    <string name="school_family_ai_other">Off for now, because another adult in the family said no.</string>
+</resources>
