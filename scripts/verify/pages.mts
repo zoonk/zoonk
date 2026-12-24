@@ -103,7 +103,7 @@ const BUSY_LOAD_PER_CORE = 3;
 const loadAtStart = loadPerCore();
 const browser = await chromium.launch();
 const pressBrowser = values.press ? await launchPressBrowser() : undefined;
-const actions = readActionNames(served);
+const actions = readActionNames({ app: values.app, repository: served });
 
 const queries = values.queries ? resolve(values.queries) : undefined;
 

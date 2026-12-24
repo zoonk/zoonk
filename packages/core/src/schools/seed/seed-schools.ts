@@ -516,7 +516,17 @@ const YEAR_AT_JARDIM = {
   school: JARDIM,
 } satisfies SeededClassYear;
 
-const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
+export const SCHOOLS: SeededSchool[] = [
+  RIVERBEND,
+  JARDIM,
+  TOWN,
+  IPE,
+  RIO_MANSO,
+  ACACIAS,
+  OAKFIELD,
+  ORRIN,
+  HARBOR,
+];
 
 async function payByCard({ key }: SeededSchool): Promise<void> {
   const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });

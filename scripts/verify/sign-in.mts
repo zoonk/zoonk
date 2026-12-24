@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type APIRequestContext, request } from "@playwright/test";
 import { z } from "zod";
 import { AUTH_BASE_PATH } from "../../apps/api/src/lib/auth-base-path.ts";
+import { runInCore } from "../../apps/schools/e2e/run-in-core.ts";
 import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { type Learner } from "./exposure.mts";
 import { redactQuery } from "./requests.mts";
@@ -117,18 +118,22 @@ async function signInWithCode({
   }
 }
 
-/** A company's page has no sign-in of its own: its `/login` brings the session over from the API. */
-async function openCompanySession({
+/** Sites and Schools bring the session over from the API through their own login route. */
+async function openAppSession({
+  app,
   baseUrl,
   storageState,
 }: {
+  app: string;
   baseUrl: string;
   storageState: StorageState;
 }): Promise<StorageState> {
   const context = await request.newContext({ storageState });
 
   try {
-    const response = await context.get(new URL("/login?next=/dashboard", baseUrl).href);
+    const response = await context.get(
+      new URL(app === "schools" ? "/login?next=/today" : "/login?next=/dashboard", baseUrl).href,
+    );
 
     // A login that fails stays on the API's own pages.
     if (!response.ok() || new URL(response.url()).origin !== new URL(baseUrl).origin) {
@@ -143,6 +148,13 @@ async function openCompanySession({
   }
 }
 
+const schoolViewer = z.object({
+  names: z.array(z.string()),
+  session: z
+    .object({ cookie: z.string(), id: z.string(), name: z.string(), token: z.string() })
+    .optional(),
+});
+
 export async function signIn({
   app,
   baseUrl,
@@ -153,14 +165,41 @@ export async function signIn({
   baseUrl: string;
   checkout: string;
   email: string;
-}) {
+}): Promise<{ learner: Learner; storageState: StorageState }> {
   const serviceUrl = (serviceName: string) =>
     getServiceUrl({ currentDirectory: checkout, serviceName });
 
   const mailboxUrl = getMailboxCaptureUrl(serviceUrl("mailbox"));
 
-  if (app !== "sites") {
+  if (app !== "sites" && app !== "schools") {
     return signInWithCode({ app, baseUrl, email, mailboxUrl });
+  }
+
+  const school =
+    app === "schools"
+      ? schoolViewer.parse(JSON.parse(await runInCore("school-viewer.ts", email, checkout)))
+      : undefined;
+
+  if (school?.session) {
+    const { cookie, id, name, token } = school.session;
+
+    const storageState: StorageState = {
+      cookies: [
+        {
+          domain: new URL(baseUrl).hostname,
+          expires: -1,
+          httpOnly: true,
+          name: cookie,
+          path: "/",
+          sameSite: "Lax",
+          secure: true,
+          value: token,
+        },
+      ],
+      origins: [],
+    };
+
+    return { learner: { id, name, schoolNames: school.names }, storageState };
   }
 
   const { learner, storageState } = await signInWithCode({
@@ -170,5 +209,8 @@ export async function signIn({
     mailboxUrl,
   });
 
-  return { learner, storageState: await openCompanySession({ baseUrl, storageState }) };
+  return {
+    learner: { ...learner, schoolNames: school?.names },
+    storageState: await openAppSession({ app, baseUrl, storageState }),
+  };
 }

@@ -5,7 +5,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
-import { runInCore } from "./school";
+import { runInCore } from "./run-in-core";
 import { signInTeacher } from "./teacher";
 
 const DAYS_AHEAD = 9;

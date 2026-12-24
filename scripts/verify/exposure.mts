@@ -4,7 +4,7 @@ import { redactQuery } from "./requests.mts";
 
 type StorageState = Awaited<ReturnType<APIRequestContext["storageState"]>>;
 
-export type Learner = { email: string; id: string; name: string };
+export type Learner = { email?: string; id: string; name: string; schoolNames?: string[] };
 
 async function read(baseUrl: string, path: string, storageState?: StorageState) {
   const context = await request.newContext({ baseURL: baseUrl, storageState });
@@ -39,7 +39,15 @@ function spellings(value: string): string[] {
  */
 function identities(learner: Learner): string[] {
   const fullName = learner.name.trim().split(/\s+/u).length > 1 ? [learner.name] : [];
-  return [learner.email, learner.id, ...fullName];
+
+  return [
+    ...new Set([
+      ...(learner.email ? [learner.email] : []),
+      learner.id,
+      ...fullName,
+      ...(learner.schoolNames ?? []),
+    ]),
+  ];
 }
 
 export function exposureFindings({

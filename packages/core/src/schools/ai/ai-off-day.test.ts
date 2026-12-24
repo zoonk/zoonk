@@ -5,7 +5,8 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeAll, describe, expect, it } from "vitest";
-import { addSchoolSession, asSomeone } from "../_test-utils/sign-in";
+import { addSchoolSession } from "../_test-utils/school-session";
+import { asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { askForPerson } from "../safety/asks";

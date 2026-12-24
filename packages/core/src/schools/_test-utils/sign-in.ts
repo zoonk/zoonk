@@ -5,9 +5,8 @@ import { headers } from "next/headers";
 import { vi } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { getSession } from "../../users/get-session";
-import { workInSchool } from "../access/work-in-school";
-import { ensureKeys } from "../keys/live-keys";
-import { SCHOOL_SESSION_HEADER, digestToken } from "../sessions/school-session-token";
+import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { type SchoolSessionInput, addSchoolSession } from "./school-session";
 
 const FAR = new Date("2099-01-01");
 
@@ -19,47 +18,6 @@ export async function addSession(account: Account): Promise<string> {
   });
 
   return session.id;
-}
-
-export type SchoolSessionInput = {
-  kind?: "family" | "student";
-  personId: string;
-  schoolId: string;
-};
-
-/** The card of the class they were in last, as if they had just used it. */
-async function openCard({
-  personId,
-  schoolId,
-}: Pick<SchoolSessionInput, "personId" | "schoolId">): Promise<string | null> {
-  const id = await workInSchool(schoolId, async ({ db, school }) => {
-    const enrollment = school.keepsRecords
-      ? await db.enrollment.findFirst({
-          orderBy: { startsOn: "desc" },
-          where: { kind: "main", personId },
-        })
-      : null;
-
-    const owners = enrollment ? [{ enrollmentId: enrollment.id }] : [];
-    const [key] = await ensureKeys({ db, kind: "card", now: new Date(), owners });
-    return key?.id ?? null;
-  });
-
-  return id ?? null;
-}
-
-export async function addSchoolSession({
-  kind = "student",
-  ...who
-}: SchoolSessionInput): Promise<string> {
-  const token = randomUUID();
-  const keyId = kind === "student" ? await openCard(who) : null;
-
-  await prisma.schoolSession.create({
-    data: { ...who, endsAt: FAR, keyId, kind, tokenDigest: digestToken(token) },
-  });
-
-  return token;
 }
 
 /** Signs in as an account whose session row is really there, since schools read it fresh. */

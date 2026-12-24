@@ -41,4 +41,17 @@ describe("whether someone else received the learner's page", () => {
     assert.equal(finding?.level, "fail");
     assert.equal(finding?.message, "another learner got the learner's v2-stocks@zoonk.test");
   });
+
+  it("checks classmates in a school's response even when the viewer never sees the teacher", () => {
+    const teacher = { ...learner, schoolNames: ["Ava Moss", "Ben Ito"] };
+
+    const [finding] = exposureFindings({
+      body: String.raw`<script>self.__next_f.push([1,"{\"name\":\"Ben Ito\"}"])</script>`,
+      learner: teacher,
+      viewer: "another school",
+    });
+
+    assert.equal(finding?.level, "fail");
+    assert.match(finding.message, /Ben Ito/u);
+  });
 });
