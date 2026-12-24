@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts.RequestPermissi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,7 +41,8 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.centeredTaskColumn
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
@@ -103,11 +105,11 @@ private fun Reading(
     ) { bars ->
         Column(Modifier.padding(bars).then(if (model.isBusy) Modifier.keepScreenOn() else Modifier)) {
             // Its room is there from the start, so the text never moves when reading begins.
-            Box(Modifier.taskColumn().height(16.dp), Alignment.Center) {
+            Box(Modifier.centeredTaskColumn().height(16.dp), Alignment.Center) {
                 val label = stringResource(R.string.school_read_so_far)
                 if (isReading) Meter(model.at.toFloat() / words.coerceAtLeast(1), height = 4.dp, contentDescription = label)
             }
-            Column(Modifier.verticalScroll(scroll).taskColumn().padding(vertical = 16.dp), Arrangement.spacedBy(24.dp)) {
+            Column(Modifier.verticalScroll(scroll).centeredTaskColumn().padding(vertical = 16.dp), Arrangement.spacedBy(24.dp)) {
                 TextToRead(paragraphs, at = model.at.takeIf { isReading }, scroll = scroll)
                 task.author?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -158,17 +160,9 @@ private fun ReadingActions(
         if (isAllowed) model.start(words) else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
     val isReading = model.step == ReadingStep.Reading || model.step == ReadingStep.Ending
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (isReading) HeardNow(model)
-        TaskActions { main ->
-            if (isReading) {
-                Button(
-                    onClick = model::stop,
-                    modifier = main,
-                    busy = model.step == ReadingStep.Ending,
-                    leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_stop_filled) },
-                ) { Text(stringResource(R.string.school_read_done)) }
-            } else {
+    when {
+        !isReading -> {
+            TaskActions { main ->
                 Button(
                     onClick = start,
                     modifier = main,
@@ -178,18 +172,48 @@ private fun ReadingActions(
                 ) { Text(stringResource(R.string.school_read_aloud)) }
             }
         }
+
+        isWideBar() -> {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                HeardNow(model, Modifier.weight(1f))
+                DoneReading(model)
+            }
+        }
+
+        else -> {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                HeardNow(model)
+                TaskActions { main -> DoneReading(model, main) }
+            }
+        }
     }
+}
+
+@Composable
+private fun DoneReading(
+    model: ReadAloudViewModel,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = model::stop,
+        modifier = modifier,
+        busy = model.step == ReadingStep.Ending,
+        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_stop_filled) },
+    ) { Text(stringResource(R.string.school_read_done)) }
 }
 
 private const val LEVELS_KEPT = 128
 
 @Composable
-private fun HeardNow(model: ReadAloudViewModel) {
+private fun HeardNow(
+    model: ReadAloudViewModel,
+    modifier: Modifier = Modifier,
+) {
     val levels by produceState(emptyList<Float>(), model) {
         while (true) {
             value = (value + model.level).takeLast(LEVELS_KEPT)
             delay(60)
         }
     }
-    LevelTrack(MaterialTheme.colorScheme.onSurface, { levels }, Modifier.fillMaxWidth())
+    LevelTrack(MaterialTheme.colorScheme.onSurface, { levels }, modifier.fillMaxWidth())
 }

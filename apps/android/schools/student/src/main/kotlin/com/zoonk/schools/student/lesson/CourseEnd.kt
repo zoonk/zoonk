@@ -14,7 +14,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.centeredTaskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
@@ -54,7 +54,7 @@ internal fun CourseEnd(
             Modifier
                 .padding(bars)
                 .verticalScroll(rememberBarScrollState())
-                .taskColumn()
+                .centeredTaskColumn()
                 .padding(vertical = 16.dp),
             Arrangement.spacedBy(32.dp),
         ) {

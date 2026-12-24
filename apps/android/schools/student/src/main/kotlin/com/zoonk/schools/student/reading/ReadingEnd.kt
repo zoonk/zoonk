@@ -34,7 +34,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.centeredTaskColumn
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -83,7 +83,7 @@ internal fun ReadingEnd(
             Modifier
                 .padding(bars)
                 .verticalScroll(rememberBarScrollState())
-                .taskColumn()
+                .centeredTaskColumn()
                 .padding(vertical = 16.dp),
             Arrangement.spacedBy(40.dp),
         ) {

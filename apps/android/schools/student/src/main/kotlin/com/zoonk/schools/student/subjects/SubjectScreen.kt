@@ -57,7 +57,7 @@ internal fun SubjectScreen(
         subject.units.forEach { unit ->
             DaySection(unit.title, unit.lessons) { LessonRow(it, opener) }
         }
-        DaySection(stringResource(R.string.school_today_from_teacher), subject.others) { OtherRow(it, opener) }
+        DaySection(stringResource(R.string.school_subject_from_teacher), subject.others) { OtherRow(it, opener) }
     }
 }
 

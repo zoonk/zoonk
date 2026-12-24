@@ -175,4 +175,6 @@
     <string name="school_read_hear">Hear %1$s</string>
     <!-- Where a country's sign language translator would be. -->
     <string name="school_signing_failed">It didn’t open. Check the connection and try again.</string>
+    <!-- On a subject's page, over the work its teacher gave outside the course. -->
+    <string name="school_subject_from_teacher">From your teacher</string>
 </resources>

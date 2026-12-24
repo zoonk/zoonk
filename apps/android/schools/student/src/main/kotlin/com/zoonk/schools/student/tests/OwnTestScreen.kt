@@ -62,8 +62,8 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.android.ui.components.centeredTaskColumn
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -173,7 +173,7 @@ private fun StartTest(
                 .padding(bars)
                 .fillMaxSize()
                 .verticalScroll(rememberBarScrollState())
-                .taskColumn(),
+                .centeredTaskColumn(),
             Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         ) {
             StepTitle(test.title)
