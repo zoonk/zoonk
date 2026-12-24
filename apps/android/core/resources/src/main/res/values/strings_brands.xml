@@ -40,6 +40,14 @@
     <!-- Under the box on the page of a brand that didn't make it. %1$s is the company's name, “Zoonk” is ours. -->
     <string name="brands_not_made_by">Made by Zoonk, not by %1$s.</string>
     <string name="brands_courses">Courses</string>
+    <!-- Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”. -->
+    <string name="brands_how_to_use">How to use %1$s</string>
+    <!-- Over the first courses for people who just got one of a company's products, one card for each. -->
+    <string name="brands_get_started">Get started</string>
+    <!-- Under a company's courses, over a box where someone writes what they want to do instead. -->
+    <string name="brands_something_else">Something else in mind?</string>
+    <!-- [start-button] Starts a course from its page. -->
+    <string name="brands_course_start">Start</string>
     <string name="brands_jobs">Jobs</string>
 
     <!-- Title while we look at the photo a person sent a company. -->

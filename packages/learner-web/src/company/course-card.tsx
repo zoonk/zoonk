@@ -1,9 +1,9 @@
-import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
-import { type AppRoute, Link } from "@zoonk/learner-web/i18n/navigation";
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import { type AppRoute, Link } from "../i18n/navigation";
 
-type CardCourse = Pick<AcademyCourse, "imageUrl" | "line" | "title">;
+type CardCourse = Pick<BrandCourse, "imageUrl" | "line" | "title">;
 
 /**
  * Its box is there before the picture is, lit like one on the company's own color, so a card looks
@@ -33,7 +33,7 @@ export function CoursePicture({
       style={style}
     >
       {imageUrl && (
-        // oxlint-disable-next-line next/no-img-element -- This app has no image service; it's a picture we already store at its size.
+        // oxlint-disable-next-line next/no-img-element -- It's a picture we already store at its size.
         <img alt="" className="absolute inset-0 size-full object-cover" src={imageUrl} />
       )}
     </span>
@@ -45,6 +45,17 @@ const LINK_CLASS =
 
 export const COURSE_TITLE_CLASS =
   "leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
+
+/** A course's address, below where the app keeps a company's courses. */
+export function toCourseHref({
+  course,
+  coursesPath,
+}: {
+  course: Pick<BrandCourse, "slug">;
+  coursesPath: string;
+}): string {
+  return `${coursesPath}/${course.slug}`;
+}
 
 /**
  * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing. The small

@@ -160,6 +160,13 @@ sealed interface AppRoute : NavKey {
         val slug: String,
     ) : AppRoute
 
+    /** One of the courses on a company's page, by its address there. */
+    @Serializable
+    data class BrandCourse(
+        val brandSlug: String,
+        val slug: String,
+    ) : AppRoute
+
     /** One of a company's jobs: apply, or a plan to get ready for it. */
     @Serializable
     data class Job(
@@ -537,7 +544,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
-            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -611,7 +618,7 @@ val AppRoute.homeTab: AppTab
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
+            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy

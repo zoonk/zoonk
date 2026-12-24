@@ -8,7 +8,9 @@ export function getProductLines(page: Pick<BrandPage, "productLines"> | null | u
   return productLinesSchema.safeParse(page?.productLines).data ?? [];
 }
 
-/** What the company offers in one sentence: its page's line about its main product. */
-export function getPageLine(page: Pick<BrandPage, "productLines"> | undefined): string | null {
-  return getProductLines(page)[0]?.line ?? null;
+/** What the company offers in one sentence. A page without one yet says it of its main product. */
+export function getPageLine(
+  page: Pick<BrandPage, "line" | "productLines"> | undefined,
+): string | null {
+  return page?.line ?? getProductLines(page)[0]?.line ?? null;
 }

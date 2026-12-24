@@ -1,15 +1,18 @@
-import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { COURSE_TITLE_CLASS } from "./course-card";
+import { Link } from "../i18n/navigation";
+import { COURSE_TITLE_CLASS, toCourseHref } from "./course-card";
 
 /** A product's courses in the order someone needs them, so they're numbered instead of pictured. */
 export function HowToList({
   className,
   courses,
+  coursesPath,
 }: {
   className?: string;
-  courses: readonly AcademyCourse[];
+  courses: readonly BrandCourse[];
+  /** Where this app keeps a company's courses, before each one's slug. */
+  coursesPath: string;
 }) {
   return (
     <ol className={cn("grid gap-x-10 gap-y-6", className)}>
@@ -17,7 +20,7 @@ export function HowToList({
         <li key={course.id}>
           <Link
             className="group focus-visible:ring-ring/50 press ring-offset-background flex items-baseline gap-4 rounded-md ring-offset-4 outline-none [--press-scale:0.99] focus-visible:ring-[3px]"
-            href={`/courses/${course.slug}`}
+            href={toCourseHref({ course, coursesPath })}
           >
             <span className="text-muted-foreground w-4 shrink-0 text-end font-mono text-sm tabular-nums">
               {index + 1}

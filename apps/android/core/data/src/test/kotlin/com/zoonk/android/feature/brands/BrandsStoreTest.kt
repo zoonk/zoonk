@@ -12,6 +12,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.api.models.AcademyCoursePlanInput
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandKind
 import com.zoonk.api.models.BrandOpening
@@ -149,6 +150,17 @@ class BrandsStoreTest {
                 visitor.prepare(BrandJob("halden", "mechanic"), agreed = false, language = "en"),
             )
         }
+
+    @Test
+    fun aCourseTheCompanyTookAwayIsNotAFailedPlan() =
+        runTest(dispatcher) {
+            val store = BrandRequestsStore(RefusingRequests("NOT_FOUND", 404, ApiError.NotFound), cache) { null }
+
+            assertEquals(
+                CompanyPlanStart.CourseGone,
+                (store.startCourse("halden", UUID.randomUUID(), agreed = false, language = "en") as WriteOutcome.Done).value,
+            )
+        }
 }
 
 /** One company, whose followers agree first. */
@@ -243,12 +255,20 @@ private class FakeBrandsApi(
 private class RefusingRequests(
     private val code: String,
     private val status: Int,
+    private val error: ApiError = ApiError.Unavailable,
 ) : BrandRequestsApi {
     override suspend fun prepare(
         session: AuthenticatedSession,
         job: BrandJob,
         input: OpeningPlanInput,
-    ): Unit = throw ApiException(ApiError.Unavailable, code, status)
+    ): Unit = throw ApiException(error, code, status)
+
+    override suspend fun startCourse(
+        session: AuthenticatedSession,
+        brandSlug: String,
+        courseId: UUID,
+        input: AcademyCoursePlanInput,
+    ): Unit = throw ApiException(error, code, status)
 
     override suspend fun send(
         session: AuthenticatedSession,

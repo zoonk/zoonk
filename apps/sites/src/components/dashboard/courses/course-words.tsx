@@ -1,6 +1,6 @@
 "use client";
 
-import { CoursePicture } from "@/components/course-card";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";

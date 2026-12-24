@@ -1,6 +1,6 @@
 "use client";
 
-import { CoursePicture } from "@/components/course-card";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
 import {
   ListRowContent,
