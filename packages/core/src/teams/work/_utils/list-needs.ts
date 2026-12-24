@@ -69,6 +69,7 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   // Whoever began it keeps the lessons they began, so a mark somebody sets later isn't theirs to reach.
   const hasCheck =
     parts.length > 0 ? parts.some(({ isCheck }) => isCheck) : training?.mark !== null;
+
   const needed = parts.filter(({ isOptional }) => !isOptional);
   const isRead = needed.length > 0 && needed.every(({ doneAt }) => doneAt);
   // Whoever already knows it opens the check first, unless a law fixes the time.
