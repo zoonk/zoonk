@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
-import { findOpener, listUnpaidOpenedBy } from "./opened-by";
+import { findOpeners, listUnpaidOpened } from "./opened-by";
 
 /**
  * The most a company's AI may cost, in dollars, until its first bill is paid. A card is saved with nothing charged,
@@ -29,71 +29,110 @@ export type AiCeiling = {
 
 type Company = { aiCeilingEndedAt: Date | null; organizationId: string };
 
-/** Each account once, since whoever opened five companies is in all of them. */
-async function countCameIn(
+/** How many came in to each company, and who came in to the ones that share a ceiling. */
+async function readCameIn(
   db: TransactionClient,
-  organizationIds: readonly string[],
-): Promise<number> {
-  const where = {
-    approvedAt: { not: null },
-    leftOn: null,
-    organizationId: { in: [...organizationIds] },
-    userId: { not: null },
+  { sharing, single }: { sharing: string[]; single: string[] },
+) {
+  const cameIn = { approvedAt: { not: null }, leftOn: null, userId: { not: null } };
+
+  const [counts, accounts] = await Promise.all([
+    everyCompanyDb(db).teamsPerson.groupBy({
+      _count: { id: true },
+      by: ["organizationId"],
+      where: { ...cameIn, organizationId: { in: single } },
+    }),
+    sharing.length > 0
+      ? everyCompanyDb(db).teamsPerson.findMany({
+          select: { organizationId: true, userId: true },
+          where: { ...cameIn, organizationId: { in: sharing } },
+        })
+      : [],
+  ]);
+
+  const byCompany = new Map(
+    counts.map(({ _count, organizationId }) => [organizationId, _count.id]),
+  );
+
+  /** Each account once, since whoever opened five companies is in all of them. */
+  return (organizationIds: readonly string[]): number => {
+    const [only = "", ...others] = organizationIds;
+
+    const theirs = accounts.filter(({ organizationId }) =>
+      organizationIds.includes(organizationId),
+    );
+
+    return others.length === 0
+      ? (byCompany.get(only) ?? 0)
+      : new Set(theirs.map(({ userId }) => userId)).size;
   };
-
-  if (organizationIds.length === 1) {
-    return everyCompanyDb(db).teamsPerson.count({ where });
-  }
-
-  const people = await everyCompanyDb(db).teamsPerson.findMany({
-    distinct: ["userId"],
-    select: { userId: true },
-    where,
-  });
-
-  return people.length;
 }
 
-async function sumUsed(
-  db: TransactionClient,
-  { isBefore = false, organizationIds }: { isBefore?: boolean; organizationIds: string[] },
-): Promise<bigint> {
-  const months = await db.brandPeriod.findMany({
-    orderBy: { startsAt: "desc" },
-    select: { reservedMicros: true, settledMicros: true },
-    // The last one is what whoever asks adds.
-    skip: isBefore ? 1 : 0,
-    where: { organizationId: { in: organizationIds } },
-  });
+type Used = { reservedMicros: bigint; settledMicros: bigint };
 
+function sumUsed(months: readonly Used[]): bigint {
   return months.reduce(
     (sum, { reservedMicros, settledMicros }) => sum + reservedMicros + settledMicros,
     0n,
   );
 }
 
-/** Null once it ended, which is how nearly every company is. */
-export async function readAiCeiling(
+/**
+ * The ceiling of each company that still has one, which nearly none does. It reads as many times for a hundred as
+ * for one, since our Admin asks for all of them on every page.
+ */
+export async function readAiCeilings(
   db: TransactionClient,
-  { aiCeilingEndedAt, organizationId }: Company,
-): Promise<AiCeiling | null> {
-  if (aiCeilingEndedAt) {
-    return null;
+  companies: readonly Company[],
+): Promise<Map<string, AiCeiling>> {
+  const ids = companies
+    .filter(({ aiCeilingEndedAt }) => aiCeilingEndedAt === null)
+    .map(({ organizationId }) => organizationId);
+
+  if (ids.length === 0) {
+    return new Map();
   }
 
-  const openedById = await findOpener(db, organizationId);
-  const opened = openedById ? await listUnpaidOpenedBy(db, openedById) : [];
-  const others = opened.filter((id) => id !== organizationId);
+  const openers = await findOpeners(db, ids);
+  const opened = await listUnpaidOpened(db, [...new Set(openers.values())]);
 
-  const [people, usedBefore, usedByOthers] = await Promise.all([
-    countCameIn(db, [organizationId, ...others]),
-    sumUsed(db, { isBefore: true, organizationIds: [organizationId] }),
-    others.length > 0 ? sumUsed(db, { organizationIds: others }) : 0n,
+  const others = new Map(
+    ids.map((id) => [id, (opened.get(openers.get(id) ?? "") ?? []).filter((one) => one !== id)]),
+  );
+
+  const single = ids.filter((id) => others.get(id)?.length === 0);
+
+  const sharing = [
+    ...new Set([...others].flatMap(([id, more]) => (more.length > 0 ? [id, ...more] : []))),
+  ];
+
+  const [countCameIn, months] = await Promise.all([
+    readCameIn(db, { sharing, single }),
+    db.brandPeriod.findMany({
+      orderBy: { startsAt: "desc" },
+      select: { organizationId: true, reservedMicros: true, settledMicros: true },
+      where: { organizationId: { in: [...single, ...sharing] } },
+    }),
   ]);
 
-  const dollars = CEILING_DOLLARS + CEILING_DOLLARS_EACH * people;
+  const monthsOf = Map.groupBy(months, ({ organizationId }) => organizationId);
 
-  return { micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers, openedById, usedBefore };
+  return new Map(
+    ids.map((id) => {
+      const shares = others.get(id) ?? [];
+      const dollars = CEILING_DOLLARS + CEILING_DOLLARS_EACH * countCameIn([id, ...shares]);
+      const usedByOthers = sumUsed(shares.flatMap((other) => monthsOf.get(other) ?? []));
+
+      const ceiling: AiCeiling = {
+        micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
+        openedById: openers.get(id) ?? null,
+        // The last one is what whoever asks adds.
+        usedBefore: sumUsed((monthsOf.get(id) ?? []).slice(1)),
+      };
+
+      return [id, ceiling] as const;
+    }),
+  );
 }
 
 const LOCK_NAMESPACE = 51_889;

@@ -14,7 +14,7 @@ import { systemDb } from "../access/system-db";
 import { findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { changeLogo, getPublicFolder } from "../company/change-logo";
-import { findOpener, toOpenedMark } from "../money/_utils/opened-by";
+import { findOpeners, toOpenedMark } from "../money/_utils/opened-by";
 import { lockCompany } from "../people/_utils/lock-company";
 import { listCompanyFolders } from "../proof/proof-files";
 
@@ -42,7 +42,8 @@ async function deleteRows(tx: TransactionClient, organizationId: string): Promis
 
   // One that never paid still counts toward what whoever opened it may use, or deleting would start that over.
   const { aiCeilingEndedAt } = await db.teamsCompany.findFirstOrThrow();
-  const openedById = aiCeilingEndedAt ? null : await findOpener(tx, organizationId);
+  const openers = aiCeilingEndedAt ? null : await findOpeners(tx, [organizationId]);
+  const openedById = openers?.get(organizationId);
 
   await db.teamsOwnPart.deleteMany({ where: {} });
   await db.practiceRun.deleteMany({ where: {} });

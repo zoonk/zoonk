@@ -8,7 +8,7 @@ import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
-import { type TeamMonth, readTeamMonth } from "./_utils/read-team-month";
+import { type TeamMonth, readTeamMonths } from "./_utils/read-team-month";
 import { countPeople, listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
 
@@ -104,7 +104,7 @@ async function readMonths(organizationId: string, now: Date): Promise<TeamMonth[
     where: { organizationId },
   });
 
-  return Promise.all(periods.map((period) => readTeamMonth(prisma, { now, period })));
+  return readTeamMonths(prisma, { now, periods });
 }
 
 /** What the company pays, for its owners: the running month's two lines and each month before. */
@@ -183,7 +183,7 @@ export const seeAi = defineTeamsRead({
       return notThere();
     }
 
-    const month = period && (await readTeamMonth(prisma, { now, period }));
+    const [month] = await readTeamMonths(prisma, { now, periods: period ? [period] : [] });
 
     return {
       aiCents: month?.ai.cents ?? 0,
