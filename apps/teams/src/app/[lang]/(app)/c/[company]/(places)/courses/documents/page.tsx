@@ -1,5 +1,4 @@
-import { AddDocument } from "@/components/courses/add-document";
-import { Documents } from "@/components/courses/documents";
+import { AddToDocuments, Documents } from "@/components/courses/documents";
 import { getCompanyPath } from "@/lib/company-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -19,7 +18,11 @@ async function DocumentsPart({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      actions={<AddDocument company={company} />}
+      actions={
+        <Suspense fallback={null}>
+          <AddToDocuments company={company} />
+        </Suspense>
+      }
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
       title={t("Documents")}
     >
