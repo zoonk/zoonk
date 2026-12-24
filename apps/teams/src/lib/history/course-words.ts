@@ -85,7 +85,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
 
       return day
         ? t("changed the day of {title}: {day}", { day, title })
-        : t("took the day off {title}", { title });
+        : t("removed the date of {title}", { title });
     },
     changeInWords: ({ about }) => t("asked for a change in {course}", { course: about ?? "" }),
     changeTheirDay: ({ about, after }) => {
@@ -94,7 +94,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
 
       return day
         ? t("changed {name}’s day for {title}: {day}", { day, name, title })
-        : t("took the day off {title} for {name}", { name, title });
+        : t("removed the date of {title} for {name}", { name, title });
     },
     changeTraining: ({ about, after }) =>
       after.isOpen === undefined
