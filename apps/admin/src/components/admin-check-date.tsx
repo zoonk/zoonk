@@ -1,10 +1,7 @@
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { StateMark } from "./state-mark";
-
-function isPast(date: Date): boolean {
-  return date < new Date();
-}
 
 /** A date and, once it has passed, its mark beside it on the same line. */
 export async function AdminCheckDate({
@@ -25,7 +22,7 @@ export async function AdminCheckDate({
     return emptyLabel ?? (kind === "valid-until" ? "No end date" : "No check scheduled");
   }
 
-  const timeZone = await getAdminTimeZone();
+  const [now, timeZone] = await Promise.all([getRequestInstant(), getAdminTimeZone()]);
   const expires = kind === "valid-until";
   const label = dateTime ? formatDateTime(date, { timeZone }) : formatDate(date, { timeZone });
 
@@ -35,7 +32,7 @@ export async function AdminCheckDate({
         {prefix}
         <span className="whitespace-nowrap">{label}</span>
       </span>
-      {isPast(date) && (
+      {date < now && (
         <StateMark state={expires ? "out_of_date" : "past_due"}>
           {expires ? undefined : "Overdue"}
         </StateMark>

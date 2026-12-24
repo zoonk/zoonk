@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryLessonStatus } from "@/lib/library-lesson-filters";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { prisma } from "@zoonk/db";
@@ -73,34 +73,35 @@ async function countLessonRows(lessonIds: string[]) {
   });
 }
 
-const cachedListLibraryLessons = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    status: LibraryLessonStatus,
-    search?: string,
-    model?: string,
-    promptVersion?: string,
-  ) => {
-    const where = buildLibraryLessonWhere({ model, promptVersion, search, status });
+async function cachedListLibraryLessons(
+  limit: number,
+  offset: number,
+  status: LibraryLessonStatus,
+  search?: string,
+  model?: string,
+  promptVersion?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [lessons, total] = await Promise.all([
-      prisma.lesson.findMany({
-        include: libraryLessonListInclude,
-        omit: { spec: true, summary: true },
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.lesson.count({ where }),
-    ]);
+  const where = buildLibraryLessonWhere({ model, promptVersion, search, status });
 
-    const counts = await countLessonRows(lessons.map((lesson) => lesson.id));
+  const [lessons, total] = await Promise.all([
+    prisma.lesson.findMany({
+      include: libraryLessonListInclude,
+      omit: { spec: true, summary: true },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.lesson.count({ where }),
+  ]);
 
-    return { lessons: lessons.map((lesson) => ({ ...lesson, _count: counts(lesson.id) })), total };
-  },
-);
+  const counts = await countLessonRows(lessons.map((lesson) => lesson.id));
+
+  return { lessons: lessons.map((lesson) => ({ ...lesson, _count: counts(lesson.id) })), total };
+}
 
 export type ListedLibraryLesson = Awaited<ReturnType<typeof listLibraryLessons>>["lessons"][number];
 

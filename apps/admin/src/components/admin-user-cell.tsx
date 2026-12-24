@@ -1,6 +1,6 @@
 import { AdminTableRowLink } from "@/components/admin-table-row";
+import { Link } from "@/components/link";
 import { TableCell } from "@zoonk/ui/components/table";
-import Link from "next/link";
 
 type Person = {
   email: string;
@@ -39,7 +39,7 @@ export function AdminUserCell({
 
   return (
     <TableCell className={className}>
-      <UserLink className="block" href={`/users/${userId}`} prefetch>
+      <UserLink className="block" href={`/users/${userId}`}>
         <span className="block truncate font-medium">
           {personName(user)}
           {note ? (

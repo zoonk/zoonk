@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 /** A relation `_count` would count every chapter's and lesson's places, not only these. */
@@ -29,7 +29,10 @@ async function countPlaces({
   };
 }
 
-export const getCourseCurriculum = cacheAdminData(async (courseId: string) => {
+export async function getCourseCurriculum(courseId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const placements = await prisma.courseChapter.findMany({
     include: {
       chapter: {
@@ -75,6 +78,6 @@ export const getCourseCurriculum = cacheAdminData(async (courseId: string) => {
       })),
     },
   }));
-});
+}
 
 export type CourseCurriculumChapter = Awaited<ReturnType<typeof getCourseCurriculum>>[number];

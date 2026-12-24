@@ -12,7 +12,6 @@ import { formatDate } from "@/lib/format";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
-  type SubscriptionFilter,
   getPlanLabel,
   getSubscriptionBilledBy,
   getSubscriptionStatusLabel,
@@ -42,20 +41,6 @@ export async function SubscriptionList({
   const params = await searchParams;
   const { limit, page } = parseSearchParams(params);
   const filter = parseSubscriptionFilter(params.status);
-
-  return <CachedSubscriptionList filter={filter} limit={limit} page={page} />;
-}
-
-async function CachedSubscriptionList({
-  filter,
-  limit,
-  page,
-}: {
-  filter: SubscriptionFilter;
-  limit: number;
-  page: number;
-}) {
-  "use cache: private";
 
   const {
     subscriptions,

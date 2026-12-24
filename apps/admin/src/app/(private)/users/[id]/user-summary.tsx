@@ -13,8 +13,6 @@ const MAX_ENERGY = 100;
 
 /** The learner's own headline numbers, with the marks and colors their app shows them in. */
 export async function UserSummary({ userId }: { userId: string }) {
-  "use cache: private";
-
   const [user, totals] = await Promise.all([getUser(userId), getUserLearningTotals(userId)]);
 
   if (!user) {

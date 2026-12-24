@@ -1,5 +1,6 @@
 import { runSchoolCapability } from "@zoonk/core/schools/access/run-school-capability";
-import { openBoard, showOnBoard } from "@zoonk/core/schools/room/board";
+import { showOnBoard } from "@zoonk/core/schools/room/board";
+import { openBoard } from "@zoonk/core/schools/room/board-code";
 import { getRoom } from "@zoonk/core/schools/room/get-room";
 import { saveRoom } from "@zoonk/core/schools/room/save-room";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";

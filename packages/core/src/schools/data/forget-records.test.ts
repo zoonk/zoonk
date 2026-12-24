@@ -30,6 +30,9 @@ const DAY = new Date("2026-09-08");
 const YEARS_LATER = new Date("2031-01-15");
 const PDF = { bytes: new TextEncoder().encode("%PDF-1.7"), contentType: "application/pdf" };
 
+/** What the student called it. */
+const BUDDY = "Pip of the moon";
+
 /** Everything somebody may write about a student, each with a word found nowhere else. */
 async function writeLife(
   { classId, classSubjectId, enrollmentId, personId, schoolId }: WorldPlace,
@@ -40,7 +43,10 @@ async function writeLife(
     const workFile = `schools/${schoolId}/work/${randomUUID()}.pdf`;
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
-    await db.schoolPerson.update({ data: { wantsSigning: true }, where: { id: personId } });
+    await db.schoolPerson.update({
+      data: { buddyKind: "otto", buddyName: BUDDY, wantsSigning: true },
+      where: { id: personId },
+    });
 
     await db.personNote.create({
       data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
@@ -369,7 +375,11 @@ describe("records whose time is over", () => {
 
     await forgetOldRecords({ now: new Date("2026-10-01"), schoolId });
 
-    await expect(readEverything(schoolId)).resolves.toContain("ZEBRAVOX");
+    const everything = await readEverything(schoolId);
+
+    expect(everything).toContain("ZEBRAVOX");
+    // The school's own file says no more of a student's choices than its screens.
+    expect(everything).not.toContain(BUDDY);
     expect(blobs.size).toBe(2);
 
     await forgetOldRecords({ now: YEARS_LATER, schoolId });
@@ -472,7 +482,9 @@ describe("records whose time is over", () => {
     await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual([]);
 
     await expect(
-      workInSchool(schoolId, ({ db }) => db.schoolPerson.count({ where: { wantsSigning: true } })),
+      workInSchool(schoolId, ({ db }) =>
+        db.schoolPerson.count({ where: { OR: [{ buddyName: BUDDY }, { wantsSigning: true }] } }),
+      ),
     ).resolves.toBe(0);
 
     expect([...blobs.keys()].filter((path) => path.startsWith("schools/"))).toStrictEqual([]);

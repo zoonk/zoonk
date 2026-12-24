@@ -70,6 +70,7 @@ function plan(over: Partial<MyWork>) {
     library,
     mine: {
       awayOn: [],
+      classId: null,
       isYearOpen: true,
       languages: ["en"],
       now: NOW,
@@ -221,6 +222,7 @@ describe(openCourse, () => {
   it("counts a lesson from the class diary as where the class is", () => {
     const mine: MyWork = {
       awayOn: [],
+      classId: null,
       isYearOpen: true,
       languages: ["en"],
       now: NOW,

@@ -1,7 +1,10 @@
+import { type SchoolPerson } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
+import { toPublicInitials } from "../student/own-certificates";
 import { enroll } from "./enroll";
 import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
 
@@ -110,6 +113,20 @@ export const addStudent = defineSchoolChange({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
+/** A name put right is right on their certificates too: a teacher's whole, and a student's initials. */
+async function renameCertificates(db: SchoolsDb, person: SchoolPerson): Promise<void> {
+  // One with no name on it is of someone the school forgot.
+  const mine = { holderId: person.id, publicName: { not: null } };
+  const students = { details: { equals: true, path: ["isStudents"] }, ...mine };
+
+  await db.certificate.updateMany({ data: { publicName: getFullName(person) }, where: mine });
+
+  await db.certificate.updateMany({
+    data: { publicName: toPublicInitials(person) },
+    where: students,
+  });
+}
+
 export const changePerson = defineSchoolChange({
   alsoChanges: ["classes", "contacts"],
   area: "people",
@@ -133,13 +150,7 @@ export const changePerson = defineSchoolChange({
 
     const after = await db.schoolPerson.update({ data: row, where: { id: personId } });
 
-    // A name put right is right on the certificates of their own training too.
-    if ((await db.trainingLesson.count({ where: { personId } })) > 0) {
-      await db.certificate.updateMany({
-        data: { publicName: getFullName(after) },
-        where: { holderId: personId },
-      });
-    }
+    await renameCertificates(db, after);
 
     return { after: toFields(after), before: toFields(before), output: {} };
   },

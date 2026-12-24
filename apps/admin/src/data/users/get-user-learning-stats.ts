@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 
@@ -17,7 +17,10 @@ export type UserLearningKindStat = {
   totalDurationSeconds: number;
 };
 
-export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
+export async function getUserLearningTotals(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [totals] = await prisma.$queryRaw<
     [{ completedLessons: number; learningDays: number; totalLearningSeconds: number }]
   >`
@@ -29,15 +32,18 @@ export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
   `;
 
   return totals;
-});
+}
 
-export const listUserActivityKinds = cacheAdminData(async (userId: string) => {
+export async function listUserActivityKinds(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const completedActivities = await prisma.learningEvent.findMany({
     where: { endedAt: { not: null }, kind: { not: "session" }, userId },
   });
 
   return buildActivityKindStats(completedActivities);
-});
+}
 
 type Finish = { kind: string; seconds: number };
 

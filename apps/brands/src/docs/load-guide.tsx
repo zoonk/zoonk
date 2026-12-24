@@ -13,7 +13,7 @@ export function LoadGuide() {
 
   useEffect(() => {
     for (const slug of DOC_SLUGS) {
-      router.prefetch(getDocPath(slug));
+      router.prefetch(getDocPath(slug), { kind: "full" });
     }
   }, [router]);
 

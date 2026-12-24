@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 const provenanceTables = [
@@ -25,7 +25,10 @@ type ProvenanceCountRow = {
 };
 
 /** Memory facts and plan changes only carry provenance when a model wrote them. */
-export const listProvenanceCounts = cacheAdminData(async (periodDays: number) => {
+export async function listProvenanceCounts(periodDays: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await prisma.$queryRaw<ProvenanceCountRow[]>`
     WITH period AS (
       SELECT (NOW() AT TIME ZONE 'UTC') - make_interval(days => ${periodDays}::int) AS since
@@ -54,4 +57,4 @@ export const listProvenanceCounts = cacheAdminData(async (periodDays: number) =>
       (a, b) =>
         provenanceTables.indexOf(a.table) - provenanceTables.indexOf(b.table) || b.rows - a.rows,
     );
-});
+}

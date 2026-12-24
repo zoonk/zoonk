@@ -1,7 +1,5 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { type ContentStage } from "@zoonk/db/enums";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -10,11 +8,9 @@ import { readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { digestSecret } from "../access/seal";
+import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
-import { toDay } from "../day/day-date";
-import { toInstant } from "../day/school-time";
-import { deriveCode } from "../keys/derive-key";
+import { type ClassGoal, classGoalSchema, readClassGoal } from "../goal/class-goal";
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
 import { toJson } from "../work/to-json";
@@ -58,9 +54,11 @@ export const boardSchema = z.object({
   answered: countSchema,
   at: z.int().min(0),
   className: z.string(),
+  /** At the end of a round, what the class does together this week. */
+  goal: classGoalSchema.nullable().default(null),
   length: z.int().min(1),
   of: countSchema,
-  /** Null at the end of a race, and while a lesson is there. */
+  /** Null at the end of a round, and while a lesson is there. */
   question: shaped("RoomQuestionView").nullable(),
   race: raceSchema.nullable(),
   /** One screen of a lesson: the lesson, with only that one in it. */
@@ -74,64 +72,6 @@ export const boardSchema = z.object({
 const turnSchema = z.object({ turn: z.int() });
 
 export type RoomBoard = z.infer<typeof boardSchema>;
-
-/** It's this class's, for the day: tomorrow another code opens it. */
-async function findBoardKey({
-  classId,
-  db,
-  endsAt,
-  now,
-}: {
-  classId: string;
-  db: SchoolsDb;
-  endsAt: Date;
-  now: Date;
-}): Promise<string> {
-  const live = { classId, endsAt: { gt: now }, kind: "board" as const, stoppedAt: null };
-  const there = await db.schoolKey.findFirst({ orderBy: { createdAt: "asc" }, where: live });
-
-  if (there) {
-    return deriveCode(there);
-  }
-
-  const id = randomUUID();
-  const code = deriveCode({ id, kind: "board" });
-
-  await db.schoolKey.createMany({
-    data: { classId, digest: digestBoardCode(code), endsAt, id, kind: "board" },
-    skipDuplicates: true,
-  });
-
-  // Two codes can come out the same, so this asks for whichever is there now.
-  const made = await db.schoolKey.findFirst({ orderBy: { createdAt: "asc" }, where: live });
-  return made ? deriveCode(made) : refuse("tryAgain");
-}
-
-export function digestBoardCode(code: string): string {
-  return digestSecret(`board:${code}`);
-}
-
-/** The code a projector's computer follows a class's board with, today. */
-export const openBoard = defineSchoolChange({
-  area: "teaching",
-  input: z.strictObject({ classSubjectId: uuidSchema() }),
-  isPassing: true,
-  name: "openBoard",
-  output: z.object({ code: z.string() }),
-  run: async ({ db, now, school: { timeZone }, target }) => {
-    const { classId } = target;
-
-    if (!classId) {
-      return refuse("notThere");
-    }
-
-    const tomorrow = addIsoDays({ day: toDay(getSchoolDay({ now, timeZone })), days: 1 });
-    const endsAt = toInstant({ day: tomorrow, time: "00:00", timeZone });
-    const code = await findBoardKey({ classId, db, endsAt, now });
-    return { after: {}, before: null, output: { code } };
-  },
-  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
-});
 
 const shownSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -157,7 +97,12 @@ const shownSchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("count") }),
   z.strictObject({ answer: answerSchema, kind: z.literal("answer"), race: raceSchema.nullable() }),
-  z.strictObject({ kind: z.literal("finish"), race: raceSchema }),
+  z.strictObject({
+    /** Every answer is saved, so the class's goal counts them. */
+    isSaved: z.boolean(),
+    kind: z.literal("finish"),
+    race: raceSchema.nullable(),
+  }),
   z.strictObject({ kind: z.literal("nothing") }),
 ]);
 
@@ -237,9 +182,12 @@ async function loadShown({
     : null;
 }
 
-type Said = Pick<RoomBoard, "answer" | "at" | "length" | "question" | "race" | "screen" | "step">;
+type Said = Pick<
+  RoomBoard,
+  "answer" | "at" | "goal" | "length" | "question" | "race" | "screen" | "step"
+>;
 
-const EMPTY = { answer: null, question: null, race: null, screen: null, step: null };
+const EMPTY = { answer: null, goal: null, question: null, race: null, screen: null, step: null };
 
 /** What changes on the wall. A count or an answer is about the question that's there. */
 function change({
@@ -257,7 +205,7 @@ function change({
     case "count":
       return was;
     case "finish":
-      return was && { ...was, ...EMPTY, race: shown.race };
+      return { at: 0, length: 1, ...was, ...EMPTY, race: shown.race };
     case "question": {
       const { at, length, race } = shown;
 
@@ -272,6 +220,33 @@ function change({
     default:
       return shown satisfies never;
   }
+}
+
+/** The class's goal of the week ends a round, once everything answered counts in it. */
+function readGoal({
+  classId,
+  db,
+  now,
+  school: { timeZone },
+  shown,
+}: {
+  classId: string;
+  db: SchoolsDb;
+  now: Date;
+  school: SchoolFacts;
+  shown: Shown;
+}): Promise<ClassGoal | null> | null {
+  return shown.kind === "finish" && shown.isSaved
+    ? readClassGoal({ classId, db, now, timeZone })
+    : null;
+}
+
+/** A round nobody raced ends with an empty wall, until there's a goal to show. */
+function isNothing(
+  shown: Shown,
+  goal: ClassGoal | null,
+): shown is Extract<Shown, { kind: "nothing" }> {
+  return shown.kind === "nothing" || (shown.kind === "finish" && !shown.race && !goal);
 }
 
 /** Puts something on the class's board, or changes it: what the teacher's phone says, as it happens. */
@@ -313,7 +288,9 @@ export const showOnBoard = defineSchoolChange({
 
     const was = readBoardJson(board);
 
-    if (shown.kind === "nothing") {
+    const goal = await readGoal({ classId, db, now, school, shown });
+
+    if (isNothing(shown, goal)) {
       await db.classSession.update({ data: { board: toJson({ turn }) }, where: { id } });
       return nothing;
     }
@@ -323,10 +300,12 @@ export const showOnBoard = defineSchoolChange({
         ? await readBoardStep({ ...shown, classSubjectId, db, plan: loaded.plan })
         : null;
 
-    const next =
+    const said =
       shown.kind === "step"
         ? found && { ...EMPTY, ...found, at: shown.at }
         : change({ loaded, shown, was });
+
+    const next = said && { ...said, goal };
 
     if (!next) {
       return refuse("notThere");

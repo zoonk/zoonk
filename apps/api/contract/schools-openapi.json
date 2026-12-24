@@ -11265,6 +11265,87 @@
         }
       }
     },
+    "/schools/pickBuddy": {
+      "post": {
+        "operationId": "pickBuddy",
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Pick buddy",
+        "tags": [
+          "learning"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickBuddyInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PickBuddyOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/planTalk": {
       "post": {
         "operationId": "planTalk",
@@ -14146,6 +14227,78 @@
         }
       }
     },
+    "/schools/seeCertificates": {
+      "post": {
+        "operationId": "seeCertificates",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See certificates",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeCertificatesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeCertificatesOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeClass": {
       "post": {
         "operationId": "seeClass",
@@ -14178,6 +14331,83 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SeeClassOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeClassGoal": {
+      "post": {
+        "operationId": "seeClassGoal",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See class goal",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeClassGoalInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ClassGoal"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -21023,6 +21253,87 @@
         }
       }
     },
+    "/schools/takeCertificate": {
+      "post": {
+        "operationId": "takeCertificate",
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Take certificate",
+        "tags": [
+          "learning"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakeCertificateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TakeCertificateOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/tickTalk": {
       "post": {
         "operationId": "tickTalk",
@@ -26224,6 +26535,20 @@
         ],
         "additionalProperties": false
       },
+      "ClassGoal": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "share"
+        ],
+        "additionalProperties": false
+      },
       "ClassPlan": {
         "type": "object",
         "properties": {
@@ -28040,6 +28365,15 @@
               "className": {
                 "type": "string"
               },
+              "goal": {
+                "default": null,
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ClassGoal"
+                  }
+                ]
+              },
               "length": {
                 "type": "integer",
                 "minimum": 1,
@@ -28135,6 +28469,7 @@
               "answered",
               "at",
               "className",
+              "goal",
               "length",
               "of",
               "question",
@@ -39027,6 +39362,14 @@
               }
             ]
           },
+          "goal": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassGoal"
+              }
+            ]
+          },
           "languages": {
             "type": "array",
             "items": {
@@ -39047,6 +39390,7 @@
           "replies",
           "tests",
           "top",
+          "goal",
           "languages",
           "today"
         ],
@@ -39069,6 +39413,12 @@
       "OpenMySubjectOutput": {
         "type": "object",
         "properties": {
+          "finishedCourseId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "languages": {
             "type": "array",
             "items": {
@@ -39248,6 +39598,7 @@
           }
         },
         "required": [
+          "finishedCourseId",
           "languages",
           "others",
           "subject",
@@ -41270,6 +41621,36 @@
         "required": [
           "label",
           "value"
+        ],
+        "additionalProperties": false
+      },
+      "PickBuddyInput": {
+        "type": "object",
+        "properties": {
+          "buddy": {
+            "$ref": "#/components/schemas/StudentBuddy"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "buddy",
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "PickBuddyOutput": {
+        "type": "object",
+        "properties": {
+          "buddy": {
+            "$ref": "#/components/schemas/StudentBuddy"
+          }
+        },
+        "required": [
+          "buddy"
         ],
         "additionalProperties": false
       },
@@ -63174,6 +63555,75 @@
         ],
         "additionalProperties": false
       },
+      "SeeCertificatesInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeCertificatesOutput": {
+        "type": "object",
+        "properties": {
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentCertificate"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "school": {
+            "type": "object",
+            "properties": {
+              "crestUrl": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "place": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "crestUrl",
+              "name",
+              "place"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "certificates",
+          "name",
+          "school"
+        ],
+        "additionalProperties": false
+      },
+      "SeeClassGoalInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classId"
+        ],
+        "additionalProperties": false
+      },
       "SeeClassInput": {
         "type": "object",
         "properties": {
@@ -72132,6 +72582,9 @@
               {
                 "type": "object",
                 "properties": {
+                  "isSaved": {
+                    "type": "boolean"
+                  },
                   "kind": {
                     "type": "string",
                     "enum": [
@@ -72139,6 +72592,7 @@
                     ]
                   },
                   "race": {
+                    "nullable": true,
                     "type": "object",
                     "properties": {
                       "teams": {
@@ -72158,6 +72612,7 @@
                   }
                 },
                 "required": [
+                  "isSaved",
                   "kind",
                   "race"
                 ],
@@ -73093,6 +73548,31 @@
         ],
         "additionalProperties": false
       },
+      "StudentBuddy": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "zu",
+              "noodle",
+              "beep",
+              "otto"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "StudentCard": {
         "type": "object",
         "properties": {
@@ -73119,6 +73599,32 @@
           "link",
           "name",
           "number"
+        ],
+        "additionalProperties": false
+      },
+      "StudentCertificate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "completedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "language": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "completedOn",
+          "language",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -74349,6 +74855,58 @@
       "TakeBackYearOutput": {
         "type": "object",
         "properties": {},
+        "additionalProperties": false
+      },
+      "TakeCertificateInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "courseId"
+        ],
+        "additionalProperties": false
+      },
+      "TakeCertificateOutput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "completedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "completedOn",
+          "name",
+          "personId",
+          "title"
+        ],
         "additionalProperties": false
       },
       "TeachingSchool": {
@@ -79002,6 +79560,14 @@
       "WhoAmIOutput": {
         "type": "object",
         "properties": {
+          "buddy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentBuddy"
+              }
+            ]
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -79099,6 +79665,7 @@
           }
         },
         "required": [
+          "buddy",
           "kind",
           "name",
           "schools"

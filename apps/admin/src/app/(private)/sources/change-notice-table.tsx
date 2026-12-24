@@ -47,7 +47,7 @@ export async function ChangeNoticeTable({
           {showExam ? (
             <TableCell>
               {notice.examBlueprint ? (
-                <AdminTableRowLink href={`/exams/${notice.examBlueprint.id}`} prefetch={false}>
+                <AdminTableRowLink href={`/exams/${notice.examBlueprint.id}`}>
                   {notice.examBlueprint.name}
                 </AdminTableRowLink>
               ) : (

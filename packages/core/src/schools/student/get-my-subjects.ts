@@ -1,6 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { listTrainingCoursesById } from "../../courses/training-courses";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -59,6 +60,8 @@ const subjectLessonSchema = z.object({
 export type SubjectLesson = z.output<typeof subjectLessonSchema>;
 
 const mySubjectPageSchema = z.object({
+  /** The course they finished, whose certificate is theirs. Null before that. */
+  finishedCourseId: uuidSchema().nullable(),
   languages: myWorkSchema.shape.languages,
   /** Work of the subject that isn't one of its lessons, newest first. */
   others: z.array(dayItemSchema.extend({ isDone: z.boolean() })),
@@ -68,6 +71,17 @@ const mySubjectPageSchema = z.object({
   ),
 });
 export type MySubjectPage = z.output<typeof mySubjectPageSchema>;
+
+/** The course when it's one with an end, every lesson of it is written, and they did them all. */
+async function findFinishedCourse(opened: ReturnType<typeof openCourse>): Promise<string | null> {
+  if (!opened || opened.next) {
+    return null;
+  }
+
+  const [course] = await listTrainingCoursesById([opened.courseId]);
+  const done = new Set(opened.doneLessonIds);
+  return course?.isWhole && course.lessons.every(({ id }) => done.has(id)) ? course.id : null;
+}
 
 /** One subject in the course's own order: what's done, what's next and what the class hasn't reached. */
 export async function getMySubject({
@@ -124,6 +138,7 @@ export async function getMySubject({
 
   return {
     data: {
+      finishedCourseId: await findFinishedCourse(opened),
       languages: mine.languages,
       others: others.map((given) => ({
         dueOn: given.dueOn,

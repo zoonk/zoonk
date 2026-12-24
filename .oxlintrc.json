@@ -228,6 +228,19 @@
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
+    {
+      "files": [
+        "apps/admin/src/**",
+        "apps/brands/src/**",
+        "apps/main/src/**",
+        "apps/sites/src/**",
+        "packages/learner-web/src/**"
+      ],
+      "rules": { "zoonk/app-link": "error" }
+    },
+    { "files": ["apps/admin/src/components/link.tsx"], "rules": { "zoonk/app-link": "off" } },
+    { "files": ["apps/admin/src/data/**"], "rules": { "zoonk/admin-read": "error" } },
+    { "files": ["apps/admin/src/data/*/_utils/**"], "rules": { "zoonk/admin-read": "off" } },
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
       "files": ["apps/main/src/**", "packages/learner-web/src/**"],

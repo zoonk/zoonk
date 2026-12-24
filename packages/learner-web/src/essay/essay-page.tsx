@@ -1,11 +1,12 @@
+import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
-import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -15,6 +16,7 @@ import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
 import { readBlockSkip } from "../lib/session/read-stop-skip";
 import { EssayClient } from "./essay-client";
+import { EssaySkeleton } from "./essay-skeleton";
 import { WritingStartClient } from "./writing-start-client";
 
 type Props = RouteProps<"blockId">;
@@ -22,25 +24,6 @@ type Props = RouteProps<"blockId">;
 export async function getEssayMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Writing practice") };
-}
-
-function EssaySkeleton() {
-  return (
-    <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-5/6" />
-        <Skeleton className="h-4 w-48" />
-      </div>
-      <div className="mt-4 flex flex-col gap-3">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-      <div className="mt-4 flex flex-col gap-3">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-24 w-full" />
-      </div>
-    </TaskSkeleton>
-  );
 }
 
 /**
@@ -74,14 +57,33 @@ async function getUnadmittedWriting(blockId: string) {
   return { initial, task };
 }
 
+/**
+ * A started essay is kept for the learner's browser, so a link's prefetch draws the question and its
+ * draft; `EssayClient` reads it again after a write. One not started yet is read on each visit.
+ */
+async function loadStartedEssay(blockId: string) {
+  "use cache: private";
+
+  const session = await getLearnerSession();
+
+  if (session) {
+    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
+  }
+
+  const result = await getEssay({ blockId });
+  return result.status === "ready" ? result : null;
+}
+
 async function EssayContent({ params }: Pick<Props, "params">) {
   const { blockId } = await params;
 
-  const [result, skip, currentGoalId] = await Promise.all([
-    getEssay({ blockId }),
+  const [started, skip, currentGoalId] = await Promise.all([
+    loadStartedEssay(blockId),
     readBlockSkip(blockId),
     getActiveGoalId(),
   ]);
+
+  const result = started ?? (await getEssay({ blockId }));
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/${blockId}`} />;

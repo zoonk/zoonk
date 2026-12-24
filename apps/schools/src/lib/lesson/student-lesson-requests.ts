@@ -1,5 +1,6 @@
 import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
+import { type takeCertificate } from "@zoonk/core/schools/student/own-certificates";
 import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
 import { type GivenLessonRun } from "@zoonk/core/schools/work/start-lesson";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
@@ -9,9 +10,15 @@ import {
   type LessonCheckOutcome,
   type LessonPlayerAdapters,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { type z } from "zod";
 import { toCompletion } from "./to-completion";
 
-export type LessonEnd = { finished: FinishedLesson; next: { id: string; title: string } | null };
+export type LessonEnd = {
+  /** The course's, when this was its last lesson. */
+  certificate: z.output<typeof takeCertificate.output> | null;
+  finished: FinishedLesson;
+  next: { id: string; title: string } | null;
+};
 
 export type GivenPlace = {
   assignmentId: string;

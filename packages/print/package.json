@@ -7,6 +7,7 @@
     "./class-figure": "./src/class-figure.tsx",
     "./documents/answer-cards": "./src/documents/answer-cards.tsx",
     "./documents/answer-sheet": "./src/documents/answer-sheet.tsx",
+    "./documents/certificate": "./src/documents/certificate.tsx",
     "./documents/class-diary": "./src/documents/class-diary.tsx",
     "./documents/class-plan": "./src/documents/class-plan.tsx",
     "./documents/minutes": "./src/documents/minutes.tsx",

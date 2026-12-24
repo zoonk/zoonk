@@ -5,10 +5,10 @@ import { ContractPayments } from "@/components/contracts/contract-payments";
 import { ContractTermsList } from "@/components/contracts/contract-terms-list";
 import { planLabel } from "@/components/contracts/contract-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { formatDay } from "@/lib/format";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
-import Link from "next/link";
 import { Suspense } from "react";
 import { STUDENTS } from "../school-words";
 import { ContentLimit } from "./content-use";
@@ -51,7 +51,7 @@ function OtherPlan({
         <DetailField label="Plan">{planLabel(plan.plan)}</DetailField>
         <DetailField label={plan.isLent ? "From" : "Pays by"} mono={false}>
           {plan.isLent && school.parent ? (
-            <Link className="hover:underline" href={`/schools/${school.parent.id}`} prefetch>
+            <Link className="hover:underline" href={`/schools/${school.parent.id}`}>
               {school.parent.name}
             </Link>
           ) : (

@@ -1,8 +1,8 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { type GraphSkill, getSkillGraph } from "@/data/skills/get-skill-graph";
 import { toWords } from "@/lib/format";
 import { cn } from "@zoonk/ui/lib/utils";
-import Link from "next/link";
 
 function SkillRows({ empty, skills }: { empty: string; skills: GraphSkill[] }) {
   if (skills.length === 0) {
@@ -37,8 +37,6 @@ function SkillRows({ empty, skills }: { empty: string; skills: GraphSkill[] }) {
 
 /** The skill's place in the order learners meet skills: what comes right before it and right after. */
 export async function SkillGraph({ skillId }: { skillId: string }) {
-  "use cache: private";
-
   const { dependents, prerequisites } = await getSkillGraph(skillId);
 
   return (

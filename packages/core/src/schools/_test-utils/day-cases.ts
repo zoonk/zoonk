@@ -60,9 +60,19 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS_TEACHING,
     input: ({ enrollmentId }) => ({ besideId: null, enrollmentId }),
   },
+  seeCertificates: {
+    can: [...WRITES_NOTES, "mother", "motherByPhone", "student"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ personId }) => ({ personId }),
+  },
   seeClass: {
     can: [...LEADS_TEACHING, ...TEACHES, "counselor", "office", "townOffice"],
     canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
+    input: ({ classId }) => ({ classId }),
+  },
+  seeClassGoal: {
+    can: [...LEADS_TEACHING, ...TEACHES, "counselor", "student"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ classId }) => ({ classId }),
   },
   seeClassLearning: {

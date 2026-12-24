@@ -39,6 +39,7 @@ async function readCourses(where: CourseWhereInput): Promise<TrainingCourse[]> {
                       contentStatus: true,
                       estimatedMinutes: true,
                       id: true,
+                      stage: true,
                       title: true,
                     },
                   },
@@ -52,14 +53,16 @@ async function readCourses(where: CourseWhereInput): Promise<TrainingCourse[]> {
       },
       id: true,
       language: true,
+      stage: true,
       title: true,
     },
     where,
   });
 
-  return courses.map(({ categories, courseChapters, ...course }) => {
+  return courses.map(({ categories, courseChapters, stage, ...course }) => {
     const chapters = courseChapters.map(({ chapter: { lessons, title } }) => ({
-      lessons: lessons.map(({ lesson }) => lesson),
+      // One written for another age is never played in it (`loadCourseUnits`).
+      lessons: lessons.flatMap(({ lesson }) => (lesson.stage === stage ? [lesson] : [])),
       title,
     }));
 
@@ -111,8 +114,8 @@ export async function listTrainingCoursesById(ids: string[]): Promise<TrainingCo
   return ids.length > 0 ? readCourses({ curriculumId: null, id: { in: ids } }) : [];
 }
 
-/** One as it is now, read before a change to somebody's training. */
-export async function loadTrainingCourse(
+/** One as it is now, read before a change to what somebody did of it. */
+export async function loadCatalogCourse(
   id: string,
 ): Promise<(TrainingCourse & { isOffered: boolean }) | null> {
   const [[course], offered] = await Promise.all([

@@ -21,7 +21,11 @@ type EngagementSearchParams = {
   view?: string | string[];
 };
 
-export function LearnerMilestones({ searchParams }: { searchParams: EngagementSearchParams }) {
+export async function LearnerMilestones({
+  searchParams,
+}: {
+  searchParams: EngagementSearchParams;
+}) {
   const completedLessonsThreshold = parseLearnerMilestoneThreshold({
     defaultValue: DEFAULT_COMPLETED_LESSONS_THRESHOLD,
     value: searchParams.completedLessons,
@@ -31,24 +35,6 @@ export function LearnerMilestones({ searchParams }: { searchParams: EngagementSe
     defaultValue: DEFAULT_LEARNING_DAYS_THRESHOLD,
     value: searchParams.learningDays,
   });
-
-  return (
-    <CachedLearnerMilestones
-      completedLessonsThreshold={completedLessonsThreshold}
-      learningDaysThreshold={learningDaysThreshold}
-    />
-  );
-}
-
-/** Primitive props make each threshold its own cache entry. */
-async function CachedLearnerMilestones({
-  completedLessonsThreshold,
-  learningDaysThreshold,
-}: {
-  completedLessonsThreshold: number;
-  learningDaysThreshold: number;
-}) {
-  "use cache: private";
 
   const summary = await getLearnerMilestoneSummary(
     completedLessonsThreshold,

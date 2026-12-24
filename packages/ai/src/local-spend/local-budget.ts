@@ -3,8 +3,8 @@
 /**
  * What every contributor's machine and cloud agent may spend on models together. AI Gateway
  * enforces the monthly amount as the local AI key's budget, our own provider keys included,
- * and only the owner changes that in Vercel; commands read these numbers to stop a run that
- * wouldn't fit and to say what's left. The daily amount paces a month only in those checks.
+ * and only the owner changes that in Vercel; commands read it to stop a run that wouldn't fit and
+ * to say what's left. The daily amount only warns: spending today or tomorrow costs the same.
  */
 export const LOCAL_AI_BUDGET = { dailyUsd: 10, monthlyUsd: 100 } as const;
 
@@ -115,16 +115,24 @@ export function formatUsd(usd: number): string {
   return usd > 0 && usd < CENT ? "under $0.01" : `$${usd.toFixed(2)}`;
 }
 
-function leftNow({ monthUsd, todayUsd }: LocalSpend): number {
-  const { dailyUsd, monthlyUsd } = LOCAL_AI_BUDGET;
-  return Math.max(0, Math.min(monthlyUsd - monthUsd, dailyUsd - todayUsd));
+function leftThisMonth({ monthUsd }: LocalSpend): number {
+  return Math.max(0, LOCAL_AI_BUDGET.monthlyUsd - monthUsd);
 }
 
 /** The line an agent shows the owner when it asks to spend, so the month is always in view. */
 export function describeLocalSpend(spend: LocalSpend): string {
-  const { dailyUsd, monthlyUsd } = LOCAL_AI_BUDGET;
+  const { monthlyUsd } = LOCAL_AI_BUDGET;
 
-  return `Local AI (every machine): ${formatUsd(spend.monthUsd)} of ${formatUsd(monthlyUsd)} this month, ${formatUsd(spend.todayUsd)} of ${formatUsd(dailyUsd)} today (UTC), ${formatUsd(leftNow(spend))} left to spend now.`;
+  return `Local AI (every machine): ${formatUsd(spend.monthUsd)} of ${formatUsd(monthlyUsd)} this month, ${formatUsd(leftThisMonth(spend))} left, ${formatUsd(spend.todayUsd)} today (UTC).`;
+}
+
+/** Said, never enforced, once `needUsd` more takes the day past its amount while the month has room. */
+export function dailyWarning(spend: LocalSpend, needUsd = 0): string | null {
+  const { dailyUsd } = LOCAL_AI_BUDGET;
+
+  return leftThisMonth(spend) > 0 && spend.todayUsd + needUsd > dailyUsd
+    ? `Warning: past ${formatUsd(dailyUsd)} in a day. Nothing stops, so don't wait for tomorrow: check that the task needs it and that nothing cheaper answers the same question.`
+    : null;
 }
 
 /**
@@ -132,7 +140,7 @@ export function describeLocalSpend(spend: LocalSpend): string {
  * is unknown or rounds to zero stops.
  */
 function localBudgetMessage(spend: LocalSpend, needUsd: number): string | null {
-  const left = leftNow(spend);
+  const left = leftThisMonth(spend);
 
   if (left > 0 && needUsd <= left) {
     return null;
@@ -167,6 +175,8 @@ export async function checkLocalBudget({
   }
 
   const spend = sumDays(await readSpendReport({ group: "day", key }));
-  process.stdout.write(`${describeLocalSpend(spend)}\n`);
-  return localBudgetMessage(spend, needUsd);
+  const overBudget = localBudgetMessage(spend, needUsd);
+  const warning = overBudget ? null : dailyWarning(spend, needUsd);
+  process.stdout.write(`${[describeLocalSpend(spend), warning].filter(Boolean).join("\n")}\n`);
+  return overBudget;
 }

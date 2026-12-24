@@ -9,6 +9,7 @@ import { AnswerMarks } from "../work/answer-marks";
 
 /** What they did and what's next. No score, no prize and nothing to come back for. */
 export function LessonResult({
+  cheer,
   children,
   completion,
   finished,
@@ -16,6 +17,7 @@ export function LessonResult({
   onRetry,
   title,
 }: Pick<LessonEndSlotProps, "completion" | "onRetry"> & {
+  cheer?: React.ReactNode;
   children: React.ReactNode;
   finished?: FinishedLesson;
   next?: string;
@@ -34,6 +36,7 @@ export function LessonResult({
   return (
     <>
       <TaskBody className="gap-8">
+        {cheer}
         <MomentHeader title={title} />
         <AnswerMarks finished={finished} />
         {next && (

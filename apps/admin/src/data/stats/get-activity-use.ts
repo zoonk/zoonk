@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
 import { prisma, sql } from "@zoonk/db";
@@ -45,7 +45,10 @@ const EMPTY_ROW: ActivityUseRow = {
  * counts under each subject of its home course and a language lesson under languages; the
  * all-subjects row counts each lesson once.
  */
-export const getActivityUse = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+export async function getActivityUse(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const range = getZonedRange({ end, start, timeZone });
 
   const rows = await prisma.$queryRaw<ActivityUseSqlRow[]>(sql`
@@ -141,4 +144,4 @@ export const getActivityUse = cacheAdminData(async (start: Date, end: Date, time
     all: rows.find((row) => row.allSubjects) ?? EMPTY_ROW,
     subjects: rows.filter((row) => !row.allSubjects),
   } satisfies ActivityUse;
-});
+}
