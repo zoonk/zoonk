@@ -53,6 +53,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   ContentFix: ["requestKey"],
+  ContentWriting: ["gradeKey", "subjectKey"],
   Course: ["gradeKey", "subjectKey", "uncomparableNotesHash"],
   DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],
