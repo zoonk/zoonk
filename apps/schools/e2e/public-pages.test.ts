@@ -1,5 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
+import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
+import { runInCore } from "./school";
 
 test("the school's name typed on the home page goes with the visitor, before any script loads", async ({
   browser,
@@ -72,7 +73,8 @@ test("a teacher who searched a code reads its class, prints its worksheet, and f
   page,
   request,
 }) => {
-  const { curriculum } = await writeItems();
+  const written = await runInCore("write-curriculum.ts", null);
+  const { curriculum } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
   const code = `${curriculum}-one`;
 
   const response = await page.goto(`/codes/world/${code}`);
