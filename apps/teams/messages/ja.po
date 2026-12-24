@@ -421,8 +421,7 @@ msgstr "参加希望"
 #: src/app/[lang]/(app)/start/together/[ready]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/give/give-what.tsx
-#: src/components/practice/make-screen.tsx
-#: src/components/practice/own-screen.tsx
+#: src/components/practice/describe-screen.tsx
 #: src/components/practice/situation-screen.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
@@ -6940,16 +6939,16 @@ msgctxt "BtoSsN"
 msgid "Make it"
 msgstr "作成する"
 
+#: src/components/practice/make-screen.tsx
+msgctxt "Bt3BcP"
+msgid "A customer who wants a refund after 45 days"
+msgstr "購入から45日後に返金を求めるお客さま"
+
 #. Over a field: the difficult conversation a team should practice.
 #: src/components/practice/make-screen.tsx
 msgctxt "rZWMZa"
 msgid "What should your team be ready for?"
 msgstr "チームでどんな会話に備えたいですか？"
-
-#: src/components/practice/make-screen.tsx
-msgctxt "Bt3BcP"
-msgid "A customer who wants a refund after 45 days"
-msgstr "購入から45日後に返金を求めるお客さま"
 
 #: src/components/practice/other-phone.tsx
 msgctxt "I16H-O"
@@ -6990,12 +6989,6 @@ msgctxt "ieVcIv"
 msgid "a customer who wants a refund after 45 days…"
 msgstr "購入から45日後に返金を求めるお客さま…"
 
-#. Asks somebody at work which difficult conversation they have to have soon.
-#: src/components/practice/own-screen.tsx
-msgctxt "2aXlPg"
-msgid "What do you have coming up?"
-msgstr "近いうちに、どんな話をする予定ですか？"
-
 #. An example in a field, for whoever leads a team: a conversation they have to have and what they can offer. Use a name common where the language is spoken. “Lead” is an offer to that person.
 #: src/components/practice/own-screen.tsx
 msgctxt "dXiMYx"
@@ -7007,6 +7000,12 @@ msgstr "明日、佐藤さんに、希望していたポストに選ばれなか
 msgctxt "2cA6SL"
 msgid "Tomorrow I have to tell a customer their table is two weeks late. I can lend them one until then."
 msgstr "明日、お客さまに、ご注文のテーブルが2週間遅れることを伝えなければなりません。届くまでの間、代わりのテーブルを貸し出すことはできます。"
+
+#. Asks somebody at work which difficult conversation they have to have soon.
+#: src/components/practice/own-screen.tsx
+msgctxt "2aXlPg"
+msgid "What do you have coming up?"
+msgstr "近いうちに、どんな話をする予定ですか？"
 
 #. A field for the code that joins a practice a colleague started.
 #: src/components/practice/pick-or-join.tsx

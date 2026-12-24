@@ -421,8 +421,7 @@ msgstr "Querem entrar"
 #: src/app/[lang]/(app)/start/together/[ready]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/give/give-what.tsx
-#: src/components/practice/make-screen.tsx
-#: src/components/practice/own-screen.tsx
+#: src/components/practice/describe-screen.tsx
 #: src/components/practice/situation-screen.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
@@ -6940,16 +6939,16 @@ msgctxt "BtoSsN"
 msgid "Make it"
 msgstr "Criar"
 
+#: src/components/practice/make-screen.tsx
+msgctxt "Bt3BcP"
+msgid "A customer who wants a refund after 45 days"
+msgstr "Um cliente que quer reembolso depois de 45 dias"
+
 #. Over a field: the difficult conversation a team should practice.
 #: src/components/practice/make-screen.tsx
 msgctxt "rZWMZa"
 msgid "What should your team be ready for?"
 msgstr "Para que situação sua equipe deve se preparar?"
-
-#: src/components/practice/make-screen.tsx
-msgctxt "Bt3BcP"
-msgid "A customer who wants a refund after 45 days"
-msgstr "Um cliente que quer reembolso depois de 45 dias"
 
 #: src/components/practice/other-phone.tsx
 msgctxt "I16H-O"
@@ -6990,12 +6989,6 @@ msgctxt "ieVcIv"
 msgid "a customer who wants a refund after 45 days…"
 msgstr "um cliente que quer reembolso depois de 45 dias…"
 
-#. Asks somebody at work which difficult conversation they have to have soon.
-#: src/components/practice/own-screen.tsx
-msgctxt "2aXlPg"
-msgid "What do you have coming up?"
-msgstr "Que conversa difícil você tem pela frente?"
-
 #. An example in a field, for whoever leads a team: a conversation they have to have and what they can offer. Use a name common where the language is spoken. “Lead” is an offer to that person.
 #: src/components/practice/own-screen.tsx
 msgctxt "dXiMYx"
@@ -7007,6 +7000,12 @@ msgstr "Amanhã tenho que contar para o Rafa que ele não ficou com a vaga. Em v
 msgctxt "2cA6SL"
 msgid "Tomorrow I have to tell a customer their table is two weeks late. I can lend them one until then."
 msgstr "Amanhã tenho que avisar um cliente que a mesa dele está duas semanas atrasada. Posso emprestar uma até ela chegar."
+
+#. Asks somebody at work which difficult conversation they have to have soon.
+#: src/components/practice/own-screen.tsx
+msgctxt "2aXlPg"
+msgid "What do you have coming up?"
+msgstr "Que conversa difícil você tem pela frente?"
 
 #. A field for the code that joins a practice a colleague started.
 #: src/components/practice/pick-or-join.tsx
