@@ -13,9 +13,9 @@ const MAX_SVG_BYTES = 500_000;
 const PLAIN_XML = /^\s*<(?!\?xml[^>]*encoding\s*=\s*["'](?!utf-8["']))/iu;
 /**
  * Stacked filters hold the renderer for minutes, and nothing stops it once it starts. The rest are
- * ways to write one that this wouldn't see.
+ * ways to bring one in unseen: a picture or a style sheet inside it, an entity or an escape.
  */
-const SVG_FILTER = /filter|<!entity|&#|\\|\0/iu;
+const SVG_FILTER = /filter|image|stylesheet|@import|<!entity|&#|\\|\0/iu;
 
 const SAMPLE_EDGE = 64;
 const CHANNELS = 4;
