@@ -8,7 +8,7 @@ struct CatalogShareItem: ToolbarContent {
   var body: some ToolbarContent {
     if let url {
       ToolbarItem(placement: .topBarTrailing) {
-        ShareLink(item: url, subject: Text(verbatim: title))
+        ShareLink(item: url, subject: Text(verbatim: title), preview: SharePreview(link: title))
       }
     }
   }
