@@ -6,7 +6,21 @@
     },
     "Messages" : {},
     "Subjects" : {},
-    "Today" : {}
+    "Today" : {},
+    "Coordinator" : {},
+    "Counselor" : {},
+    "Education office" : {},
+    "Finance" : {},
+    "Log out" : {},
+    "Office" : {},
+    "Open another school" : {},
+    "Parent or guardian" : {},
+    "Principal" : {},
+    "Substitute" : {},
+    "Teacher" : {},
+    "Your account, %@" : {
+      "comment" : "The menu with who is signed in"
+    }
   },
   "version" : "1.0"
 }

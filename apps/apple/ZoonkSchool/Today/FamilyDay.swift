@@ -17,29 +17,8 @@ struct FamilyDay: View {
       let school = schools.first { $0.id == child.schoolId }
 
       Section {
-        HStack(spacing: 14) {
-          Face(initials: child.initials, size: 48)
-
-          VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: child.name)
-              .typeStyle(.section)
-              .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 8) {
-              if let school {
-                SchoolCrest(school, size: 18, isNamed: true)
-              }
-              if let name = child.className {
-                Text(verbatim: name)
-                  .typeStyle(.note)
-                  .foregroundStyle(.mutedForeground)
-              }
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
-        }
-        .listBlock()
+        ChildHead(child: child, school: school)
+          .listBlock()
 
         ForEach(child.coming.indices, id: \.self) { index in
           let coming = child.coming[index]
@@ -65,6 +44,43 @@ struct FamilyDay: View {
     case .test: "checklist"
     case .work: "book"
     case .closed, .unrecognized: "calendar.badge.minus"
+    }
+  }
+}
+
+/// Who, their class, and whether they're at school: at the end of the line, or under the class once
+/// large text leaves no room beside a name.
+private struct ChildHead: View {
+  @Environment(\.stacksContent) private var isStacked
+
+  let child: FamilyChild
+  let school: SchoolHere?
+
+  var body: some View {
+    let mark = ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
+
+    HStack(alignment: isStacked ? .top : .center, spacing: 14) {
+      Face(initials: child.initials, size: 48)
+
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: child.name)
+          .typeStyle(.section)
+          .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 8) {
+          if let school {
+            SchoolCrest(school, size: 18, isNamed: true)
+          }
+          if let name = child.className {
+            Text(verbatim: name)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+        if isStacked { mark }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if !isStacked { mark }
     }
   }
 }

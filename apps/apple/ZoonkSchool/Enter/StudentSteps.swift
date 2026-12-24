@@ -56,10 +56,11 @@ struct NumberStep: View {
               Button {
                 flow.pick(student)
               } label: {
-                Text(student.number, format: .number)
-                  .typeStyle(.section.monospacedDigit())
-                  .frame(maxWidth: .infinity)
-                  .aspectRatio(1, contentMode: .fill)
+                SquareTile {
+                  Text(student.number, format: .number)
+                    .typeStyle(.section.monospacedDigit())
+                    .minimumScaleFactor(0.5)
+                }
               }
               .buttonStyle(TileStyle(radius: 16))
             }
@@ -118,6 +119,17 @@ struct NumberStep: View {
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
     }
+  }
+}
+
+/// As wide as its column, and as high as it's wide.
+struct SquareTile<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    Color.clear
+      .aspectRatio(1, contentMode: .fit)
+      .overlay { content }
   }
 }
 

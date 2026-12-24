@@ -1,234 +1,84 @@
 {
   "now": "2026-12-24T17:43:21Z",
   "answers": [
-    {
-      "operation": "createEmailSignInCode",
-      "status": 204
-    },
+    { "operation": "createEmailSignInCode", "status": 204 },
     {
       "operation": "createEmailCodeSession",
-      "sent": {
-        "code": "111111"
-      },
+      "sent": { "code": "111111" },
       "status": 400,
-      "body": {
-        "error": {
-          "code": "EMAIL_SIGN_IN_CODE_INVALID",
-          "message": ""
-        }
-      }
+      "body": { "error": { "code": "EMAIL_SIGN_IN_CODE_INVALID", "message": "" } }
     },
-    {
-      "operation": "createEmailCodeSession",
-      "body": {
-        "token": "stored"
-      }
-    },
+    { "operation": "createEmailCodeSession", "body": { "token": "stored" } },
     {
       "operation": "findClass",
-      "sent": {
-        "code": "K7M2QP"
-      },
+      "sent": { "code": "K7M2QP" },
       "body": {
         "data": {
           "code": "K7M2QP",
           "name": "6A",
-          "school": {
-            "color": "#1d4ed8",
-            "crestUrl": null,
-            "name": "Riverbend School"
-          },
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
           "numbers": [
-            {
-              "number": 1,
-              "way": "pictures"
-            },
-            {
-              "number": 2,
-              "way": "pictures"
-            },
-            {
-              "number": 3,
-              "way": "pictures"
-            },
-            {
-              "number": 4,
-              "way": "pictures"
-            },
-            {
-              "number": 5,
-              "way": "card"
-            },
-            {
-              "number": 6,
-              "way": "pictures"
-            },
-            {
-              "number": 7,
-              "way": "pictures"
-            },
-            {
-              "number": 8,
-              "way": "pictures"
-            },
-            {
-              "number": 9,
-              "way": "pictures"
-            },
-            {
-              "number": 10,
-              "way": "card"
-            },
-            {
-              "number": 11,
-              "way": "pictures"
-            },
-            {
-              "number": 12,
-              "way": "pictures"
-            },
-            {
-              "number": 13,
-              "way": "pictures"
-            },
-            {
-              "number": 14,
-              "way": "pictures"
-            },
-            {
-              "number": 15,
-              "way": "card"
-            },
-            {
-              "number": 16,
-              "way": "pictures"
-            },
-            {
-              "number": 17,
-              "way": "pictures"
-            },
-            {
-              "number": 18,
-              "way": "pictures"
-            },
-            {
-              "number": 19,
-              "way": "pictures"
-            },
-            {
-              "number": 20,
-              "way": "card"
-            },
-            {
-              "number": 21,
-              "way": "pictures"
-            },
-            {
-              "number": 22,
-              "way": "pictures"
-            },
-            {
-              "number": 23,
-              "way": "pictures"
-            },
-            {
-              "number": 24,
-              "way": "pictures"
-            },
-            {
-              "number": 25,
-              "way": "card"
-            },
-            {
-              "number": 26,
-              "way": "pictures"
-            }
+            { "number": 1, "way": "pictures" },
+            { "number": 2, "way": "pictures" },
+            { "number": 3, "way": "pictures" },
+            { "number": 4, "way": "pictures" },
+            { "number": 5, "way": "card" },
+            { "number": 6, "way": "pictures" },
+            { "number": 7, "way": "pictures" },
+            { "number": 8, "way": "pictures" },
+            { "number": 9, "way": "pictures" },
+            { "number": 10, "way": "card" },
+            { "number": 11, "way": "pictures" },
+            { "number": 12, "way": "pictures" },
+            { "number": 13, "way": "pictures" },
+            { "number": 14, "way": "pictures" },
+            { "number": 15, "way": "card" },
+            { "number": 16, "way": "pictures" },
+            { "number": 17, "way": "pictures" },
+            { "number": 18, "way": "pictures" },
+            { "number": 19, "way": "pictures" },
+            { "number": 20, "way": "card" },
+            { "number": 21, "way": "pictures" },
+            { "number": 22, "way": "pictures" },
+            { "number": 23, "way": "pictures" },
+            { "number": 24, "way": "pictures" },
+            { "number": 25, "way": "card" },
+            { "number": 26, "way": "pictures" }
           ]
         }
       }
     },
     {
       "operation": "signInWithPictures",
-      "sent": {
-        "isSharedDevice": null,
-        "given": "sun cat boat moon"
-      },
-      "status": 409,
-      "body": {
-        "error": {
-          "code": "REFUSED",
-          "message": "",
-          "details": {
-            "reason": "askDevice"
-          }
-        }
-      }
+      "sent": { "given": "sun cat boat moon", "isSharedDevice": true },
+      "body": { "data": { "token": "stored", "endsAt": "2099-01-01T00:00:00.000Z" } }
     },
     {
       "operation": "signInWithPictures",
-      "sent": {
-        "given": "sun cat boat moon"
-      },
+      "sent": { "given": "sun cat boat moon" },
+      "status": 409,
       "body": {
-        "data": {
-          "token": "stored",
-          "endsAt": "2099-01-01T00:00:00.000Z"
-        }
+        "error": { "code": "REFUSED", "message": "", "details": { "reason": "askDevice" } }
       }
     },
     {
       "operation": "signInWithPictures",
       "status": 409,
-      "body": {
-        "error": {
-          "code": "REFUSED",
-          "message": "",
-          "details": {
-            "reason": "wrong"
-          }
-        }
-      }
+      "body": { "error": { "code": "REFUSED", "message": "", "details": { "reason": "wrong" } } }
     },
-    {
-      "operation": "seeFamilyDoor",
-      "body": {
-        "data": {
-          "takesPhones": false
-        }
-      }
-    },
+    { "operation": "seeFamilyDoor", "body": { "data": { "takesPhones": false } } },
     {
       "operation": "askForCodeByAddress",
-      "sent": {
-        "address": "Rosa"
-      },
+      "sent": { "address": "Rosa" },
       "status": 409,
       "body": {
-        "error": {
-          "code": "REFUSED",
-          "message": "",
-          "details": {
-            "reason": "unreadable"
-          }
-        }
+        "error": { "code": "REFUSED", "message": "", "details": { "reason": "unreadable" } }
       }
     },
-    {
-      "operation": "askForCodeByAddress",
-      "body": {
-        "data": {}
-      }
-    },
+    { "operation": "askForCodeByAddress", "body": { "data": {} } },
     {
       "operation": "signInFamilyByAddress",
-      "body": {
-        "data": {
-          "session": {
-            "token": "stored",
-            "endsAt": "2099-01-01T00:00:00.000Z"
-          }
-        }
-      }
+      "body": { "data": { "session": { "token": "stored", "endsAt": "2099-01-01T00:00:00.000Z" } } }
     }
   ]
 }

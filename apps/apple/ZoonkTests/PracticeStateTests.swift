@@ -452,7 +452,7 @@ extension MistakePracticeStateTests {
 private func mistakeReplayFixture() throws -> MistakeLessonReplay {
   let url = testSourceURL().deletingLastPathComponent()
     .appendingPathComponent(
-      "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
+      "../../android/core/runtime/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
     )
   let entry = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
   let lesson = try XCTUnwrap(entry?["lesson"])

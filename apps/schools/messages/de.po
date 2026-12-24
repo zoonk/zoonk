@@ -3119,9 +3119,9 @@ msgstr "An die Familien schreiben"
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "99OdS3"
+msgid "Planning"
+msgstr "Planung"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -5938,6 +5938,12 @@ msgstr "Nein, jemand Neues"
 msgctxt "V75O_O"
 msgid "Which email do you have for {name}?"
 msgstr "Welche E-Mail-Adresse haben Sie von {name}?"
+
+#. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i3_EHA"
+msgid "They asked from this address. If it’s {name}’s, add it on their page first."
+msgstr "Die Anfrage kam von dieser Adresse. Wenn sie {name} gehört, tragen Sie sie zuerst auf der Seite dieser Person ein."
 
 #. Over someone's jobs at a school.
 #: src/components/invite/invite-who-asked.tsx
