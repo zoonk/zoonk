@@ -270,6 +270,15 @@ public struct BrandProfile: Equatable, Sendable {
   }
 }
 
+/// What a course's address opens.
+public enum BrandCourseOpening: Equatable, Sendable {
+  /// The company's page, which also draws its own wait and failure: the course left it.
+  case company
+  case course(BrandCourse, Brand)
+  case failed
+  case loading
+}
+
 /// One of a company's jobs, as its list shows it.
 public struct BrandJobSummary: Equatable, Identifiable, Sendable {
   public let id: String
