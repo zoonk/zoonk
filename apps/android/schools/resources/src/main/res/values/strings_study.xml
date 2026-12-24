@@ -27,14 +27,14 @@
     <!-- Above a certificate's code, which proves it's real. -->
     <string name="school_certificate_check">Verify this certificate</string>
     <string name="school_certificates">Certificates</string>
-    <!-- Begins a lesson, a practice or a task. -->
+    <!-- [start-button] Begins a lesson, a practice or a task. -->
     <string name="school_study_start">Start</string>
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>
     <string name="school_study_not_there_yet">Your class isn’t there yet</string>
     <!-- A lesson or a test the student has finished. -->
     <string name="school_study_finished">Finished</string>
-    <!-- The lesson a student does next. -->
+    <!-- [navigation-action] The lesson a student does next. -->
     <string name="school_study_next">Next</string>
     <string name="school_nothing_yet">Nothing here yet</string>
     <!-- A student who was away has done everything their class did. -->
@@ -46,7 +46,7 @@
     <string name="school_goal_there">Our class did it!</string>
     <!-- %1$s is a percentage, such as 45%. -->
     <string name="school_goal_share">%1$s done</string>
-    <!-- A student asks an adult at school to come and talk. %1$s is the adult. -->
+    <!-- [button] A student asks an adult at school to come and talk. %1$s is the adult. -->
     <string name="school_talk_ask">Ask %1$s to find me</string>
     <!-- To a student who asked for a person. %1$s is an adult at school. -->
     <string name="school_talk_coming">%1$s is coming to find you</string>
@@ -59,7 +59,7 @@
     <string name="school_talk_line_any_time">%1$s, any time, free</string>
     <!-- Under a country's free help line. %1$s is what it's called. -->
     <string name="school_talk_line">%1$s, free</string>
-    <!-- How many questions a test has. -->
+    <!-- [assessment-count] How many questions a test has. -->
     <plurals name="school_test_questions">
         <item quantity="one">%1$d question</item>
         <item quantity="other">%1$d questions</item>
@@ -99,7 +99,7 @@
     <!-- A student took a photo of their page, and no more photos are turned into text for them today. The photo itself is kept. -->
     <string name="school_work_type_page">Type this page, or hand in your paper</string>
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
-    <!-- A button: a student wrote on paper and takes a photo of the page. -->
+    <!-- [button] A student wrote on paper and takes a photo of the page. -->
     <string name="school_work_photo_of_page">Photo of my page</string>
     <string name="school_work_add_photo">Add a photo</string>
     <string name="school_work_add_file">Add a file</string>
@@ -140,27 +140,27 @@
     <!-- What a list of marks adds up to. -->
     <string name="school_marks_average">Average</string>
     <string name="school_result_after_last_try">You’ll see the right answers after your last try</string>
-    <!-- A question left with no answer. -->
+    <!-- [answer-status] A question left with no answer. -->
     <string name="school_result_blank">Blank</string>
-    <!-- Some of the points. -->
+    <!-- [answer-status] Some of the points. -->
     <string name="school_result_partly">Partly right</string>
-    <!-- A question that turned out to have no right answer. -->
+    <!-- [answer-status] A question that turned out to have no right answer. -->
     <string name="school_result_dropped">This question had a mistake</string>
-    <!-- The teacher hasn't read this answer yet. -->
+    <!-- [answer-status] The teacher hasn't read this answer yet. -->
     <string name="school_result_waiting">Your teacher is still reading it</string>
     <string name="school_result_everyone">Everyone got the point</string>
     <!-- For screen readers: how much of a text a child has read aloud so far. -->
     <string name="school_read_so_far">Read so far</string>
-    <!-- A button: turns the microphone on for a child to read aloud. -->
+    <!-- [button] Turns the microphone on for a child to read aloud. -->
     <string name="school_read_aloud">Read aloud</string>
-    <!-- A button: a child is done reading aloud. -->
+    <!-- [button] A child is done reading aloud. -->
     <string name="school_read_done">I’m done</string>
     <!-- A child reads a text aloud to a person instead of the device. -->
     <string name="school_read_to_teacher">Read this to your teacher</string>
     <!-- A child has read the same text aloud many times today. -->
     <string name="school_read_enough">That’s a lot of reading. Rest your voice.</string>
     <string name="school_read_failed">That didn’t get through. Read it again.</string>
-    <!-- A button: reads the same text aloud once more. -->
+    <!-- Reads the same text aloud once more. -->
     <string name="school_read_again">Read it again</string>
     <!-- A child finished reading a text aloud. -->
     <string name="school_read_finished">You read it</string>
