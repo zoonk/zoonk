@@ -2,7 +2,7 @@ import { type Lesson } from "@zoonk/db";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { runOwnCapability } from "../access/run-own-capability";
-import { type AnswerOutcome } from "../lessons/_utils/answer-screen";
+import { type AnsweredScreen } from "../lessons/_utils/answer-screen";
 import { type FinishedLesson, finishLesson } from "../lessons/finish-lesson";
 import { type OwnRun } from "../lessons/own-run";
 import { answerLesson, keepPlace, openLesson } from "../lessons/play-lesson";
@@ -57,7 +57,7 @@ export function playAs(world: TeamsWorld, persona: Persona, { round = 1, version
       attemptId: string;
       stepId: string;
     }) =>
-      toData<{ outcome: AnswerOutcome }>(
+      toData<Pick<AnsweredScreen, "outcome">>(
         await run(answerLesson, { ...sent, answer, attemptId, stepId }),
       ).outcome,
     finish: async (place?: LessonPlace) =>

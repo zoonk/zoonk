@@ -13,12 +13,12 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { ask, get } from "../teams/_test-utils/ask-teams";
+import { innerOwn } from "../teams/_test-utils/capabilities";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { seeToday } from "../teams/today/see-today";
 import { runOwn } from "./_utils/run-own";
-import { savePracticeAnswer } from "./answer-line";
 import { closeLeftPractice } from "./close-left-practice";
 import { makeSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
@@ -146,7 +146,7 @@ describe("a practice", () => {
 
       await own(() =>
         runOwn({
-          capability: savePracticeAnswer,
+          capability: innerOwn("savePracticeAnswer"),
           company,
           sent: { requestId, runId, words: `To: ${text}` },
         }),
@@ -767,20 +767,31 @@ describe("a practice", () => {
     await carla.talk(runId, RUDE);
     const lines = () => prisma.practiceLine.count({ where: { runId } });
 
+    await carla.own(() => reviewRun({ company: carla.company, runId }));
+
     await forgetOldPractice({ now: new Date() });
     const kept = await lines();
+    const before = await carla.see(runId);
 
     // Only this one is made old, since the clean-up goes over every company at once.
-    await prisma.practiceLine.updateMany({
-      data: { createdAt: new Date(Date.now() - DAYS_AGO * MS_PER_DAY) },
-      where: { runId },
-    });
+    // Its first line alone is what its review goes with.
+    const createdAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
+    await prisma.practiceLine.updateMany({ data: { createdAt }, where: { position: 0, runId } });
 
     await forgetOldPractice({ now: new Date() });
 
     expect(kept).toBeGreaterThan(0);
-    await expect(lines()).resolves.toBe(0);
-    await expect(carla.see(runId)).resolves.toMatchObject({ end: { counts: true, how: "fedUp" } });
+    expect(before.end?.review?.title).toBeTruthy();
+    await expect(lines()).resolves.toBe(kept - 1);
+
+    await expect(carla.see(runId)).resolves.toMatchObject({
+      end: {
+        counts: true,
+        goals: [],
+        how: "fedUp",
+        review: { ...before.end?.review, note: null, title: "", tryThis: "" },
+      },
+    });
   });
 
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {

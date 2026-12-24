@@ -14,6 +14,8 @@ export type FixScope =
       organizationId: string;
       /** What it may change: a team's courses and documents, or a public page's too. */
       product: CompanyProduct;
+      /** Whoever makes or approves it runs the company, so it may take out a course people have. */
+      runs?: boolean;
       seesTeam: boolean;
     }
   | { kind: "staff" };

@@ -8,7 +8,8 @@ const MICROS_PER_USD = 1_000_000;
 
 /**
  * OpenAI reports a call's tokens only to the app on it, whose word is a claim, so the cost is core's
- * own estimate from the time the call was live.
+ * own estimate from the time the call was live. A changed browser can spend more than that, and the
+ * difference is ours.
  */
 export function describeGptRealtimeUsage({
   analytics,

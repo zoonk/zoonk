@@ -6,7 +6,7 @@ A company here is an `Organization` of kind `teams`, of its own even when the sa
 
 The company's (`teams.prisma`) and the person's own (`practice.prisma`). No relation joins them, and the company's has none to an account, so Prisma's types can't write a query from one to the other. Ids across that line are plain ones, checked when they're written.
 
-- **A new column** goes in the model with what it means, and in [columns.ts](access/columns.ts) with the line of the promise it shows. It doesn't compile before that.
+- **A new column** goes in the model with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
 - **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
 - The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
 
@@ -22,7 +22,7 @@ Nothing else opens these tables, and lint says so.
 
 ## Declaring a capability
 
-Everything a page, a file, an email or the company's AI shows comes from one declaration, in [capabilities.ts](capabilities.ts). [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
+Everything a page, a file, an email or the company's AI shows comes from one declaration, an exported constant that the tests find by themselves. [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
 
 - **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`. `works` is anybody there, for what only the capability can say who it's about, such as whoever keeps a course right.
 - **`reach`** is `people` for whatever reads or changes a record, which arrives already cut to whoever this person reaches, or `company` for the rest. Whoever writes courses reaches nobody, so `writes` with `people` doesn't compile. From a table of the company's, a person is their `id` and `name`.
@@ -46,7 +46,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A course that gains a part asks it of whoever hasn't finished:** a practice and a signature at once, a test only of whoever hasn't begun. After taking a part out, call `finishWhoWaited`.
 - **A document to sign can stand alone:** a training with a policy and no editions. What people sign is a copy of its words that day, so a change to the file changes nothing until somebody puts the new words there.
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
-- **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law asks for anymore ([forget-proofs.ts](proof/forget-proofs.ts)).
+- **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law may still ask for ([forget-proofs.ts](proof/forget-proofs.ts)).
 
 ## Somebody new
 
@@ -78,7 +78,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), or [own-cases.ts](_test-utils/own-cases.ts) for something of a person’s own, with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.
 
-A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` instead.
+A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` ([settings.test.ts](settings/settings.test.ts)) instead.
 
 ## What a law asks
 
@@ -86,6 +86,8 @@ A change also needs its words on the company's history page: its name in [histor
 - **Never say or hint that a company meets a law.** Not in a word, a mark or a number: a percentage is of the training on that page, since there may be more to a law than what a company set up.
 - **Our course is offered only where its lessons fill the hours the law sets there** ([course-hours.ts](../requirements/course-hours.ts)): by country, state and city, for anybody the company has. Elsewhere it sees what the law asks and records who took it, and nobody opens lessons that wouldn't count. A course says its real length, 3 minutes a lesson.
 - **A company follows our course until it presses "Change it"** ([change-law-course.ts](required/change-law-course.ts)). Then the copy is its own, what we change later isn't in it, and each line the law asks opens again when somebody changes the lesson that taught it. Whoever began ours finishes ours.
+- **A course leaves the list one way**, whoever takes it off and from wherever ([put-away.ts](trainings/put-away.ts)): the menu, the shared editor, an AI. One a law asks for stays until the company says that law isn't about it.
+- **What isn't known never deletes a proof.** Its `keepUntil` is what we knew the day it was made, so the law's card is asked again first, and only what the company said rules a law out (`mayHoldFor`): a city left empty may be the one that asks for five years.
 - **A proof is never changed.** What was wrong in one is a new row that says why. What the software measured (the time, the version, the mark, the signature) is nobody's to correct, and what nobody measured says nothing.
 - **It's done the day its last part happened,** never the day somebody wrote it down or sent the sheet (`findLastDay`). What's printed, how long it's good and kept, and the next round all count from there.
 - **A certificate from another school, or a list from before Zoonk, has no code of ours,** since we can't vouch for it.

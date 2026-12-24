@@ -1,5 +1,5 @@
 import "server-only";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { askForLiveCallDeadline } from "../../live-calls/ask-for-deadline";
 import { connectLiveCall } from "../../live-calls/connect-live-call";
 import { leaveLiveCall } from "../../live-calls/leave-live-call";
 import { type LiveCallRefusal } from "../../live-calls/live-call-contract";
@@ -44,25 +44,9 @@ export async function connectPracticeCall({
     return { status: "notFound" };
   }
 
-  const { organizationId, userId } = person.data;
-
   const connected = await connectLiveCall({
     owner: getPracticeCallOwner(call.runId, person.data),
-    scheduleDeadline: ({ connectionId, deadlineAt }) =>
-      oweFollowUps({
-        followUps: [
-          {
-            input: {
-              connectionId,
-              deadlineAt: deadlineAt.toISOString(),
-              job: "endCall",
-              organizationId,
-            },
-            kind: "teams",
-          },
-        ],
-        userId,
-      }),
+    scheduleDeadline: askForLiveCallDeadline,
     takeover,
     viewer: toViewer(person.data),
   });

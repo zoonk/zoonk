@@ -102,9 +102,7 @@
         "scripts/build-sandbox-bases.ts!",
         "scripts/law-lessons.ts!",
         "scripts/prune-sandbox-bases.ts!",
-        "scripts/base-maps/build-base-maps.ts",
-        "src/teams/access/columns.ts!",
-        "src/teams/capabilities.ts!"
+        "scripts/base-maps/build-base-maps.ts"
       ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },

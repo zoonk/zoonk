@@ -19,8 +19,19 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Certificate }) {
+/** `opensUntil` is the last day its code opens it here. */
+type Kept = Certificate & { opensUntil: string };
+
+function CertificateRow({
+  certificate: { code, doneOn, opensUntil, title },
+}: {
+  certificate: Kept;
+}) {
+  const t = useExtracted();
   const locale = useAppLocale();
+
+  const words = (isoDate: string) =>
+    formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 
   return (
     <ListRowLink href={`/certificate/${code}`}>
@@ -29,10 +40,16 @@ function CertificateRow({ certificate: { code, doneOn, title } }: { certificate:
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
+        <ListRowDescription>
+          {t({
+            description:
+              "Under a certificate of somebody who leaves a company: the last day they can open it on our site. {day} is a date.",
+            message: "Opens until {day}",
+            values: { day: words(opensUntil) },
+          })}
+        </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>
-        {formatIsoDate({ isoDate: doneOn, locale, today: doneOn, year: "always" })}
-      </ListRowTrailing>
+      <ListRowTrailing>{words(doneOn)}</ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -43,7 +60,7 @@ function LeavingPage({
   company,
   day,
 }: {
-  certificates: readonly Certificate[];
+  certificates: readonly Kept[];
   company: { color: string | null; logo: string | null; name: string };
   /** Their last. */
   day: string;

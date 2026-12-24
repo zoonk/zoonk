@@ -1,7 +1,7 @@
 import "server-only";
 import { type TeamsOwnPart, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
-import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
+import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
@@ -45,7 +45,10 @@ function validUntil({
   return doneOn && months.length > 0 ? addMonths(doneOn, Math.min(...months)) : null;
 }
 
-/** The longest a law wants any part of it kept. Null: it goes with the person. */
+/**
+ * The longest a law may want any part of it kept, counting whatever the company didn't rule out. Null: no law we know
+ * asks, and it goes with the person.
+ */
 export function getKeepUntil({
   card,
   doneOn,
@@ -53,7 +56,7 @@ export function getKeepUntil({
   until,
 }: Law & { doneOn: Date; until: Date | null }): Date | null {
   const days = (card?.proof.keep ?? [])
-    .filter((clause) => !clause.for || holdsFor(clause.for, facts))
+    .filter((clause) => mayHoldFor(clause.for, facts))
     .map(({ after, years }) =>
       addMonths(after === "expiry" ? (until ?? doneOn) : doneOn, years * MONTHS_PER_YEAR),
     );

@@ -48,7 +48,7 @@ export async function listCompaniesAtDawn(
 
 /**
  * Whoever's last day passed is out, what people did there goes 30 days after they left, and so does each proof no law
- * asks for anymore.
+ * may still ask for.
  */
 export async function closeLastDays(company: OneCompany): Promise<void> {
   await endLastDays(company);

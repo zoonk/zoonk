@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
 import { signedInAs } from "../_test-utils/sign-in";
@@ -11,7 +12,6 @@ import {
   type TeamsWorld,
   makeTeamsWorld,
 } from "../_test-utils/teams-world";
-import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../capabilities";
 import { runOwnCapability } from "./run-own-capability";
 import { runTeamsCapability } from "./run-teams-capability";
 import { type Outcome } from "./teams-answer";

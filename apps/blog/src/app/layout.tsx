@@ -1,10 +1,10 @@
 import { Closing } from "@/components/closing";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Analytics } from "@vercel/analytics/next";
 import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
+import { PublicVisitCount } from "@zoonk/usage-data/visit-count";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import "./globals.css";
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
 
         {newsletter && <HeldPressCommit />}
-        <Analytics debug={false} />
+        <PublicVisitCount />
       </body>
     </html>
   );

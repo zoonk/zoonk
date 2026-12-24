@@ -77,11 +77,6 @@ export async function stopPostHog(): Promise<void> {
   client?.opt_out_capturing();
 }
 
-/** The page's decision now, for analytics that can't wait for it. */
-export function isSharingUsageData(): boolean {
-  return sharing;
-}
-
 /** Waits for the page to decide, so events sent while it hasn't are dropped unless it says yes. */
 export async function loadPostHog(): Promise<PostHog | null> {
   await decided.promise;

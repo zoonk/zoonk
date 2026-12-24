@@ -16,7 +16,7 @@ import { type LibraryChapter, findLibraryChapters } from "./find-library-chapter
 
 const MAX_WORDS = 2000;
 /** A fraction of a cent each, on us. Nobody types this many in a day. */
-export const SENTENCES_A_DAY = 100;
+const SENTENCES_A_DAY = 100;
 
 const inputSchema = z.strictObject({
   /** They dropped a file, so it's always a course of their own. */

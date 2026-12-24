@@ -30,6 +30,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
     "lucide-react": "catalog:",

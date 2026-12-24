@@ -9,6 +9,7 @@ import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
 import { seeHome } from "../results/see-home";
 import { bringBackWhoIsDue, oweReminders, renew } from "../today/company-day";
+import { retireTraining } from "../trainings/change-training";
 import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
@@ -40,6 +41,27 @@ async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
 }
 
 describe("what the law asks of a company", () => {
+  it("stays on the list while a law asks for it, and can go once the company says it isn’t about them", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, YORK);
+    const takeOff = () => ask(world, { capability: retireTraining, sent: { trainingId } });
+
+    await expect(takeOff()).resolves.toStrictEqual({ reason: "required", status: "refused" });
+
+    await world.db.teamsCompany.updateMany({ data: { region: "NJ" }, where: {} });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ isAsked: false });
+
+    await expect(takeOff()).resolves.toMatchObject({ status: "ready" });
+
+    const { trainings } = await get(world, { capability: listRequired });
+
+    expect(trainings.map(({ id }) => id)).not.toContain(trainingId);
+  });
+
   it("is a list made from its answers, one question at a time, that says what we haven’t written", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();

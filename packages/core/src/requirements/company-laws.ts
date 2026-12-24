@@ -4,6 +4,7 @@ import {
   decideConditions,
   decideReach,
 } from "./applies-to";
+import { getLawQuestionKey } from "./law-question-key";
 import { type KindOfWork, type LawCard, type RequirementPlace } from "./requirement-contract";
 import { lawCards } from "./requirements";
 
@@ -36,9 +37,14 @@ function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   );
 }
 
-/** A law orders it for a company like this one. What isn't known doesn't count as an order. */
+/** A law orders it, and may reach a company like this one. What isn't known doesn't count as an order. */
 export function isOrderedFor(card: LawCard, facts: RequirementFacts): boolean {
-  return decideOrder(card, facts).reaches === "yes";
+  return decideOrder(card, facts).reaches === "yes" && decideReach(card, facts).reaches !== "no";
+}
+
+/** The same, once we know it reaches them. */
+export function isAskedOf(card: LawCard, facts: RequirementFacts): boolean {
+  return decideReach(card, facts).reaches === "yes" && isOrderedFor(card, facts);
 }
 
 /** Everything there's a card for that reaches a company like this one, in the cards' order. */
@@ -50,15 +56,6 @@ export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
       ? []
       : [{ card, isOrdered: isOrderedFor(card, facts), isUnsure: reaches === "maybe" }];
   });
-}
-
-/** Names a question, so one nobody could answer isn't asked again. */
-export function getLawQuestionKey(asked: LawQuestion | MissingFact): string {
-  if (asked.kind === "company") {
-    return `company:${asked.fact}`;
-  }
-
-  return asked.kind === "people" ? `people:${asked.at}` : asked.kind;
 }
 
 /** Only the kinds of work a law of that place names. */

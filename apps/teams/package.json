@@ -20,7 +20,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@vercel/analytics": "catalog:",
     "@zoonk/auth": "workspace:*",
     "@zoonk/company-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
@@ -31,6 +30,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "lucide-react": "catalog:",
     "next": "catalog:",

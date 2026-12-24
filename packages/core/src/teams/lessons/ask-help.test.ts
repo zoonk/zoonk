@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
+import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { answerScreen } from "../_test-utils/answer-screen";
+import { innerOwn } from "../_test-utils/capabilities";
 import { playAs } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "./_utils/given-content";
-import { startHelp } from "./ask-help";
+
+const contextSchema = z.object({ context: z.custom<LessonScopeContext>() });
 
 const LAST = 2;
 const NOT_AGREED = "Refunds are never paid in December.";
@@ -21,7 +25,7 @@ const readContext = async (world: TeamsWorld, more: object = {}) => {
 
   const outcome = await world.as("nina", () =>
     runOwnCapability({
-      capability: startHelp,
+      capability: innerOwn("startHelp"),
       company: world.address,
       sent: {
         givenId: world.refunds.workOf("nina"),
@@ -34,7 +38,7 @@ const readContext = async (world: TeamsWorld, more: object = {}) => {
   );
 
   if (outcome.status === "ready") {
-    return startHelp.output.parse(outcome.data).context;
+    return contextSchema.parse(outcome.data).context;
   }
 
   return outcome.status === "refused" ? outcome.reason : outcome.status;

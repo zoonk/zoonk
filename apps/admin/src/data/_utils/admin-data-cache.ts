@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { io } from "next/cache";
 import { cache } from "react";
 
 /**
@@ -11,6 +12,8 @@ export function cacheAdminData<Args extends unknown[], Result>(
 ) {
   return cache(async (...args: Args) => {
     await requireAdminRouteAccess();
+    // Each one asks the database for this request, so it may read the clock too.
+    await io();
     return loadData(...args);
   });
 }

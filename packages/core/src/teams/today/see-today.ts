@@ -112,7 +112,7 @@ export function byDayThenLength(a: Placed, b: Placed): number {
 }
 
 /** What's open for them, in the order to do it. A course nobody can open yet isn't on it. */
-export async function readOpenWork(
+async function readOpenWork(
   db: OwnDb,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<TodayItem[]> {

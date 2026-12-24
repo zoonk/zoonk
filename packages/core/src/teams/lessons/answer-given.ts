@@ -35,7 +35,7 @@ async function findUnmarked(
 }
 
 /** Sets the company's money aside to mark one answer. For `answerGiven` alone. */
-export const startMark = defineOwnChange({
+const startMark = defineOwnChange({
   input: markSchema,
   name: "startMark",
   /** Null when there's nothing to mark, or it was asked about before. */
@@ -80,7 +80,7 @@ export const startMark = defineOwnChange({
 });
 
 /** Keeps what the model made of it. For `answerGiven` alone. */
-export const saveMark = defineOwnChange({
+const saveMark = defineOwnChange({
   input: markSchema.extend({ isCorrect: z.boolean(), score: z.number().nullable() }),
   name: "saveMark",
   output: z.object({ isKept: z.boolean() }),

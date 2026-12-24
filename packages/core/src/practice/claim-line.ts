@@ -10,6 +10,9 @@ import { lockRun } from "./practice-run";
 
 const MAX_CHARACTERS = 1000;
 
+/** Our own page sends one after the other, so only a script has more of them being marked at once. */
+const MAX_WAITING = 3;
+
 export const practiceLineInput = z.strictObject({
   requestId: uuidSchema(),
   runId: uuidSchema(),
@@ -64,6 +67,15 @@ export const claimPracticeLine = defineOwnChange({
 
     // On a call somebody goes on before the other person said anything, or after a line nobody heard.
     if (last?.side === "person" && run.channel !== "phone") {
+      return refuse("busy");
+    }
+
+    const waiting = lines.filter(
+      ({ createdAt, heard, side }) =>
+        side === "person" && heard === null && now.getTime() - createdAt.getTime() < LOST_MS,
+    );
+
+    if (waiting.length >= MAX_WAITING) {
       return refuse("busy");
     }
 
