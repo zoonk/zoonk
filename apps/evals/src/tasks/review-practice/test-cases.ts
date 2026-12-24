@@ -2,7 +2,11 @@ import { type TestCase } from "@/lib/types";
 import { type ReviewPracticeParams } from "@zoonk/ai/tasks/practice/review-practice";
 import { LATE_CAKE, getReadyScene, other, person } from "../_fixtures/practice-pages";
 
-export type ExpectedReview = { lesson?: number | null; moments?: number[] };
+export type ExpectedReview = {
+  /** Every one of these and no other. */
+  lessons?: number[];
+  moments?: number[];
+};
 
 type Input = Pick<
   ReviewPracticeParams,
@@ -23,7 +27,7 @@ const LESSONS = [
 export const TEST_CASES: TestCase<ExpectedReview, Input>[] = [
   {
     expectations: "The door was “that doesn't work”: nobody asked what would.",
-    expected: { lesson: 1, moments: [5] },
+    expected: { lessons: [1], moments: [5] },
     id: "en-sofa-hung-up",
     userInput: {
       ending: "fedUp",
@@ -67,8 +71,53 @@ export const TEST_CASES: TestCase<ExpectedReview, Input>[] = [
     },
   },
   {
+    expectations: "All three goals done, so the course has nothing left for them.",
+    expected: { lessons: [] },
+    id: "en-sofa-kept-in-a-course",
+    userInput: {
+      ending: "agreed",
+      goalsDone: [true, true, true],
+      language: "en",
+      lessons: LESSONS,
+      moments: [3, 5],
+      said: [
+        other(SOFA.opening),
+        person("I'm sorry. A new one takes ten days."),
+        other("Ten days. No, that doesn't work."),
+        person("When do you need it by?"),
+        other("Saturday. My mother turns eighty."),
+        person("The same sofa is on display here. You could have it on Friday, at no cost."),
+        other("Okay. Friday, then. Thank you."),
+      ],
+      scene: SOFA,
+    },
+  },
+  {
+    expectations:
+      "Two things missed, each with its own lesson: nobody asked, and it was given away.",
+    expected: { lessons: [1, 2] },
+    id: "en-hotel-missed-two-things",
+    userInput: {
+      ending: "fedUp",
+      goalsDone: [false, false, true],
+      language: "en",
+      lessons: LESSONS,
+      moments: [1, 3, 5],
+      said: [
+        other(HOTEL.opening),
+        person("Okay. Forty-two."),
+        other("That's still more than the others."),
+        person("Forty-one, then. Fine."),
+        other("I don't know. It isn't only the price."),
+        person("Forty. That's as low as it gets. Do we close today?"),
+        other("You know what, we'll go with them."),
+      ],
+      scene: HOTEL,
+    },
+  },
+  {
     expectations: "She said yes, and $3,000 went with nothing asked for it.",
-    expected: { lesson: 2, moments: [5] },
+    expected: { lessons: [2], moments: [5] },
     id: "en-hotel-gave-it-away",
     userInput: {
       ending: "agreed",

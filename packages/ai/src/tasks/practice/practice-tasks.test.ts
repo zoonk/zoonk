@@ -92,7 +92,7 @@ describe(markPracticeLine, () => {
   });
 });
 
-async function review(output: { lesson: number | null; moment: number; note: string }) {
+async function review(output: { lessons: number[]; moment: number; note: string }) {
   await answerOnceWith({ ...output, title: "Ivo left", tryThis: "Ask what would work." });
 
   const { data } = await reviewPractice({
@@ -112,17 +112,17 @@ describe(reviewPractice, () => {
   it("keeps a moment our rules offered, with a note that quotes what was said", async () => {
     const note = "You said “it’s the earliest we have”, and he needed another way.";
 
-    await expect(review({ lesson: 0, moment: 2, note })).resolves.toMatchObject({
-      lesson: 0,
+    await expect(review({ lessons: [0, 0], moment: 2, note })).resolves.toMatchObject({
+      lessons: [0],
       moment: 1,
       note,
     });
   });
 
   it("shows no note about a moment or words that never were", async () => {
-    const invented = { lesson: 5, moment: 2, note: "You said “calm down”." };
+    const invented = { lessons: [5], moment: 2, note: "You said “calm down”." };
 
-    await expect(review(invented)).resolves.toMatchObject({ lesson: null, moment: 1, note: null });
+    await expect(review(invented)).resolves.toMatchObject({ lessons: [], moment: 1, note: null });
 
     await expect(review({ ...invented, moment: 1, note: "He was sad." })).resolves.toMatchObject({
       moment: 1,

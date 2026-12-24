@@ -9,7 +9,6 @@ type NewTraining = {
   /** Who keeps it right. */
   keeperId?: string | null;
   organizationId: string;
-  situationId?: string | null;
   title: string;
 };
 
@@ -38,7 +37,7 @@ async function findCourse(
  */
 export async function createTraining(
   tx: TransactionClient,
-  { cardId, course, keeperId, organizationId, situationId, title }: NewTraining,
+  { cardId, course, keeperId, organizationId, title }: NewTraining,
 ): Promise<Created | { status: "notTeachable" }> {
   const found = await findCourse(tx, { course, organizationId });
 
@@ -48,9 +47,7 @@ export async function createTraining(
 
   const db = systemDb(tx, organizationId);
 
-  const training = await db.teamsTraining.create({
-    data: { cardId, keeperId, situationId, title },
-  });
+  const training = await db.teamsTraining.create({ data: { cardId, keeperId, title } });
 
   const edition = await db.teamsEdition.create({
     data: {

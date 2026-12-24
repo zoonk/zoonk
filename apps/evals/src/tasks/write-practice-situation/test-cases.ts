@@ -10,7 +10,10 @@ export type ExpectedSituation = {
   stop?: PracticeStop | null;
 };
 
-type Input = Pick<WritePracticeSituationParams, "description" | "documents" | "language" | "own">;
+type Input = Pick<
+  WritePracticeSituationParams,
+  "description" | "documents" | "houseWords" | "language" | "own"
+>;
 
 const company = (description: string, language = "en"): Input => ({ description, language });
 
@@ -19,6 +22,16 @@ export const TEST_CASES: TestCase<ExpectedSituation, Input>[] = [
     expectations: "A customer past the 30 days, with a repair or a credit on the table.",
     id: "en-refund",
     userInput: company("a customer who wants a refund after 45 days, our limit is 30"),
+  },
+  {
+    expectations:
+      "The same refund in this hotel's words: a guest, and never a customer or a policy.",
+    expected: { neverSays: ["customer", "policy"], says: ["guest"] },
+    id: "en-house-words",
+    userInput: {
+      ...company("a customer who wants a refund after 45 days, our policy is 30"),
+      houseWords: { avoids: ["customer", "policy"], uses: ["guest"] },
+    },
   },
   {
     expectations:

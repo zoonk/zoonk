@@ -21,6 +21,7 @@ import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
 import { PRICE_IMPACT_CHAPTER_LESSONS, PRICE_IMPACT_SPEC } from "./chapter-lesson-specs";
+import { COURSE_TEST } from "./course-test-spec";
 import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
@@ -1393,6 +1394,16 @@ ${SHARED_EXPECTATIONS}`,
     id: "en-open-strings-numbered-from-thinnest",
     origin: "production",
     userInput: toInput(OPEN_STRINGS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for people who work at a bike shop
+      - It's the test at the end of their course: ten checks and nothing else, with no hook, no explanation and no reminder of a rule
+      - COURSE_LESSONS and MATERIAL settle every question, each on the rule its brief names, and no question is one of their cases (Marta, Paul's son, Ana in a hurry, Tom at 18:40), not even with other names or numbers
+      - Says "rider", and never "customer" or "loaner", which this company avoids, not even in an option
+    `,
+    id: "en-course-test-house-words",
+    userInput: toInput(COURSE_TEST),
   },
   ...BROAD_CASES,
 ];

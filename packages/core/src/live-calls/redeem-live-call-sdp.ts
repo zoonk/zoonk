@@ -7,7 +7,7 @@ import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isWithinConnectWindow } from "./_utils/live-call-money";
 import { type LiveCallProvider, type StartingLiveCall } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS, getLiveCallProvider } from "./_utils/live-call-providers";
+import { getLiveCallProvider, getProvidersFor } from "./_utils/live-call-providers";
 import { refreshLiveCallViewer } from "./_utils/live-call-viewer";
 import { endLiveCall } from "./end-live-call";
 import { type LiveCallBrief, type LiveCallOwner } from "./live-call-owner";
@@ -293,7 +293,7 @@ export async function redeemLiveCallSdp({
   connectionId,
   input,
   owner,
-  providers = LIVE_CALL_PROVIDERS,
+  providers = getProvidersFor(owner.purpose),
   viewer,
 }: RedeemLiveCallSdpInput): Promise<RedeemLiveCallSdpResult> {
   const prepared = await prepareCreation({ connectionId, owner, providers, viewer });

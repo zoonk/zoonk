@@ -29,6 +29,7 @@ import {
   SortableRow,
   SortableRows,
 } from "./sortable-list";
+import { useDragWords } from "./use-drag-words";
 
 const POINTER_DISTANCE = 5;
 const TOUCH_DELAY_MS = 200;
@@ -39,6 +40,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
 } {
   const t = useExtracted();
   const spoken = useSpokenText();
+  const { cancelled, instructions } = useDragWords();
 
   const labelOf = (id: string | number) =>
     spoken.inline(items.find((item) => item.id === String(id))?.label ?? "");
@@ -47,8 +49,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
 
   return {
     announcements: {
-      onDragCancel: ({ active }) =>
-        t("Stopped moving {item}. It stays where it was.", { item: labelOf(active.id) }),
+      onDragCancel: ({ active }) => cancelled(labelOf(active.id)),
       onDragEnd: ({ active, over }) =>
         t("{item} dropped at position {position}.", {
           item: labelOf(active.id),
@@ -65,11 +66,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
           position: String(positionOf(active.id)),
         }),
     },
-    instructions: {
-      draggable: t(
-        "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel.",
-      ),
-    },
+    instructions,
   };
 }
 

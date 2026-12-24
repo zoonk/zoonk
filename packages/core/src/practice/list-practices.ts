@@ -1,6 +1,7 @@
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
@@ -114,6 +115,8 @@ export const seeSituation = defineOwnRead({
   input: z.strictObject({ situationId: uuidSchema(), workId: uuidSchema().nullable() }),
   name: "seeSituation",
   output: z.object({
+    /** By phone. Chat stays for whoever would rather write, or can't talk. */
+    canCall: z.boolean(),
     canChat: z.boolean(),
     goals: z.array(z.string()),
     offer: z.string(),
@@ -141,7 +144,10 @@ export const seeSituation = defineOwnRead({
     const page = practicePageSchema.parse(situation.page);
     const { goals, offer, person, story, title } = pickNextScene({ language, page, timesBefore });
 
+    const isCallable = situation.channels.includes("phone") && Boolean(company?.callsOn);
+
     return {
+      canCall: isCallable && getProvidersFor("practice").some((voice) => voice.isAvailable()),
       canChat: company?.chatsOn ?? false,
       goals,
       offer,

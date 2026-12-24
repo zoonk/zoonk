@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
 type CourseAsk = {
@@ -10,6 +11,8 @@ type CourseAsk = {
 };
 
 export type TeachableLesson = {
+  /** The questions at the end of a course with a mark. */
+  isTest: boolean;
   /** Its screens are written. */
   isWritten: boolean;
   /** In minutes, the same for everybody. */
@@ -41,7 +44,13 @@ function findCourses(
                 orderBy: { position: "asc" },
                 select: {
                   lesson: {
-                    select: { contentStatus: true, estimatedMinutes: true, id: true, title: true },
+                    select: {
+                      contentStatus: true,
+                      estimatedMinutes: true,
+                      id: true,
+                      identityKey: true,
+                      title: true,
+                    },
                   },
                 },
               },
@@ -86,8 +95,9 @@ function toTeachable(
     language: course.language,
     lessons: picked.flatMap((placed) =>
       (placed?.chapter.lessons ?? []).map(
-        ({ lesson: { contentStatus, estimatedMinutes, id, title } }) => ({
+        ({ lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
           id,
+          isTest: isCourseTestKey(identityKey),
           isWritten: contentStatus === "completed",
           minutes: estimatedMinutes,
           title,

@@ -147,6 +147,7 @@ export const TASK_WAITS = {
   "sort-team-need": "learner",
   "source-change-notice": "later",
   "source-research-plan": "soon",
+  "speak-on-call": "learner",
   "speaking-mock-scenario": "soon",
   "speaking-score": "learner",
   "statute-drills": "soon",

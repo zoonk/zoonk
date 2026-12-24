@@ -82,9 +82,21 @@ const NEEDS = [
     },
     pages: WORKSHOP,
   },
+  {
+    company: "Halden Bikes",
+    expected: {
+      absent: ["customer", "loaner", "maintenance mode"],
+      says: [["rider"], ["18:00", "6 pm", "6:00"], ["photo"], ["ID"]],
+    },
+    houseWords: { avoids: ["customer", "loaner"], uses: ["rider"] },
+    id: "en-lend-a-bike-house-words",
+    language: "en",
+    need: { summary: "Lend a customer a bike during a repair", title: "Lend a customer a bike" },
+    pages: WORKSHOP,
+  },
 ] as const satisfies readonly (Pick<
   WriteTeamPathParams,
-  "company" | "language" | "need" | "pages"
+  "company" | "houseWords" | "language" | "need" | "pages"
 > & {
   expected: { absent: readonly string[]; says: readonly (readonly string[])[] };
   id: string;

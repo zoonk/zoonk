@@ -5,7 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { hintAction } from "./try-actions";
 
 /** One hint for somebody stuck, only when they ask. It goes with their next line. */
@@ -23,6 +23,8 @@ export function useChatHint({
   const [hint, setHint] = useState<string | null>(null);
   const [isAsking, startAsking] = useTransition();
 
+  const forget = useCallback(() => setHint(null), []);
+
   const ask = () =>
     startAsking(async () => {
       const { data: answer } = await safeAsync(() => hintAction({ company, runId }));
@@ -34,7 +36,7 @@ export function useChatHint({
       }
     });
 
-  return { ask, forget: () => setHint(null), hint, isAsking };
+  return { ask, forget, hint, isAsking };
 }
 
 export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => void }) {

@@ -3,6 +3,7 @@ import { type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type OwnDb } from "../access/own-db";
 import { type Edition, getEditions } from "../trainings/get-edition";
+import { findMissed } from "./_utils/find-missed";
 import { getRound } from "./_utils/own-part";
 
 type Row<Table extends "teamsTraining" | "teamsWork"> = NonNullable<
@@ -49,6 +50,8 @@ type OutlinedLesson = {
   id: string;
   /** The last one of a course with a mark. */
   isCheck: boolean;
+  /** Their practice showed they know it, so it's only there to open. */
+  isKnown: boolean;
   /** Whether anybody has written it. */
   isWritten: boolean;
   /** The same for everybody. */
@@ -74,7 +77,13 @@ export type OpenedCourse = Omit<OutlinedCourse, "lessons"> & { lessons: GivenLes
 
 type Scope = { client: TransactionClient; db: OwnDb; organizationId: string };
 type KnownLesson = Pick<OutlinedLesson, "id" | "minutes" | "title">;
-type Begun = Given & { edition: Edition | null; parts: readonly TeamsOwnPart[] };
+
+type Begun = Given & {
+  edition: Edition | null;
+  /** What their last practice says they missed. Null while nothing says it. */
+  missed: ReadonlySet<string> | null;
+  parts: readonly TeamsOwnPart[];
+};
 
 /** A lesson that left the course since is still theirs to finish. */
 async function findLeftLessons(
@@ -100,7 +109,7 @@ async function findLeftLessons(
 }
 
 function toStarted(
-  { edition, parts }: Begun,
+  { edition, missed, parts }: Begun,
   left: ReadonlyMap<string, KnownLesson>,
 ): OutlinedLesson[] {
   return parts.flatMap((part) => {
@@ -112,6 +121,7 @@ function toStarted(
           {
             id: lesson.id,
             isCheck: part.isCheck,
+            isKnown: !part.isCheck && part.isOptional && missed !== null && !missed.has(lesson.id),
             isWritten: true,
             minutes: lesson.minutes,
             part,
@@ -128,9 +138,10 @@ function listOnce(edition: Edition) {
 }
 
 function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
-  return listOnce(edition).map(({ id, isWritten, minutes, title }, index, lessons) => ({
+  return listOnce(edition).map(({ id, isTest, isWritten, minutes, title }) => ({
     id,
-    isCheck: mark !== null && index === lessons.length - 1,
+    isCheck: mark !== null && isTest,
+    isKnown: false,
     isWritten,
     minutes,
     part: null,
@@ -171,20 +182,28 @@ export async function outlineCourses(
 
   const startedIn = (one: Given) => partsOf(one)[0]?.language ?? one.work?.language;
 
-  const editions = await getEditions(
-    {
-      asked: given.map((one) => ({
-        language: startedIn(one) ?? person?.language ?? null,
-        trainingId: one.training.id,
-      })),
-      organizationId,
-    },
-    client,
+  const practiced = given.flatMap((one) =>
+    one.work && partsOf(one).some(({ isOptional }) => isOptional) ? [one.work.id] : [],
   );
+
+  const [editions, missedIn] = await Promise.all([
+    getEditions(
+      {
+        asked: given.map((one) => ({
+          language: startedIn(one) ?? person?.language ?? null,
+          trainingId: one.training.id,
+        })),
+        organizationId,
+      },
+      client,
+    ),
+    findMissed(db, practiced),
+  ]);
 
   const begun = given.map((one, index) => ({
     ...one,
     edition: editions[index] ?? null,
+    missed: missedIn.get(one.work?.id ?? "") ?? null,
     parts: partsOf(one),
   }));
 
@@ -198,9 +217,14 @@ export async function outlineCourses(
       return { language: startedIn(one) ?? "", lessons, training, work };
     }
 
-    return (
-      edition && { language: edition.language, lessons: toFresh(edition, training), training, work }
-    );
+    if (edition) {
+      return { language: edition.language, lessons: toFresh(edition, training), training, work };
+    }
+
+    // A document to read and sign has no lessons.
+    return training.policyHash && !training.cardId
+      ? { language: "", lessons: [], training, work }
+      : null;
   });
 }
 
@@ -261,6 +285,11 @@ export function isStrict({ lesson, training }: Pick<OpenedLesson, "lesson" | "tr
   return lesson.isCheck || training.cardId !== null;
 }
 
+/** What's left of a course for them. One a practice showed they know is theirs to open and isn't left. */
+export function isLeft({ isKnown, part }: Pick<OutlinedLesson, "isKnown" | "part">): boolean {
+  return !part?.doneAt && !isKnown;
+}
+
 /** What a course takes, the same for everybody. */
 export function countMinutes(lessons: readonly Pick<GivenLesson, "minutes">[]): number {
   return lessons.reduce((sum, { minutes }) => sum + minutes, 0);
@@ -268,5 +297,5 @@ export function countMinutes(lessons: readonly Pick<GivenLesson, "minutes">[]): 
 
 /** What's left of a course they were given. */
 export function listLeft({ lessons }: Pick<OutlinedCourse, "lessons">): OutlinedLesson[] {
-  return lessons.filter(({ part }) => !part?.doneAt);
+  return lessons.filter((lesson) => isLeft(lesson));
 }

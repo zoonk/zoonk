@@ -27,7 +27,7 @@ export type PracticeRun = TeamsRow<"PracticeRun">;
 export const SILENCE = "silence";
 export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);
 
-/** A lesson of theirs about what to try next. */
+/** A lesson of theirs about something the practice showed they missed. */
 export const lessonBehindSchema = z.object({
   givenId: uuidSchema(),
   lessonId: uuidSchema(),
@@ -38,8 +38,10 @@ export const lessonBehindSchema = z.object({
 export type LessonBehind = z.output<typeof lessonBehindSchema>;
 
 const reviewSchema = z.object({
-  /** The one about what to try, from the course this belongs to. */
-  lesson: lessonBehindSchema.nullable().default(null),
+  /** Whether it says enough of them to call the course's other lessons known. */
+  knowsTheRest: z.boolean().default(false),
+  /** The ones about what they missed, from the course this belongs to. */
+  lessons: z.array(lessonBehindSchema).default([]),
   /** The position of the person's line that turned it. */
   moment: z.int(),
   note: z.string().nullable(),
@@ -48,6 +50,8 @@ const reviewSchema = z.object({
 });
 
 export const runResultSchema = z.object({
+  /** Whoever is having the other person's answer to a line written, and since when, so it's paid for once. */
+  answering: z.object({ at: z.number(), requestId: uuidSchema() }).nullable().default(null),
   /** Whether it counts as practiced, however it went. */
   counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),

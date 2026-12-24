@@ -1,10 +1,12 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getGivenPath } from "@/lib/learn-paths";
 import { getSituationPagePath } from "@/lib/practice-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState, useTransition } from "react";
-import { endAction, reviewAction } from "./practice-actions";
+import { endAction, endCallAction, reviewAction } from "./practice-actions";
+import { PracticeCall } from "./practice-call";
 import { PracticeChat } from "./practice-chat";
 import { PracticeEndScreen } from "./practice-end";
 import { PracticeHelp } from "./practice-help";
@@ -12,7 +14,7 @@ import { usePracticeAction } from "./use-practice-action";
 
 type Review = NonNullable<SeenPractice["end"]>["review"];
 
-/** One practice by chat, from its first line to how it ended. The press that ends it also asks for the moment. */
+/** One practice, from its first line to how it ended. The press that ends it also asks for the moment. */
 export function PracticeScreen({
   company,
   practice,
@@ -27,9 +29,14 @@ export function PracticeScreen({
   const ending = usePracticeAction();
 
   // Whoever tries a page they're writing goes back to it.
+  // Part of a course, it goes on there: the lessons about what they missed are next.
+  const practiceHref = practice.courseId
+    ? getGivenPath(company, practice.courseId)
+    : getCompanyPath(company, "/practice");
+
   const exitHref = practice.tryOf
     ? getSituationPagePath({ company, situationId: practice.tryOf })
-    : getCompanyPath(company, "/practice");
+    : practiceHref;
 
   function askForReview() {
     setReview(null);
@@ -55,8 +62,31 @@ export function PracticeScreen({
     });
   }
 
+  async function saveCall(lastSaid: string) {
+    const failed = await endCallAction({ company, lastSaid, runId }).catch(() => true);
+
+    if (failed) {
+      return "failed";
+    }
+
+    askForReview();
+    return "saved";
+  }
+
   if (practice.help) {
     return <PracticeHelp exitHref={exitHref} help={practice.help} />;
+  }
+
+  if (!practice.end && practice.channel === "phone") {
+    return (
+      <PracticeCall
+        company={company}
+        exitHref={exitHref}
+        onSave={saveCall}
+        practice={practice}
+        runId={runId}
+      />
+    );
   }
 
   if (!practice.end) {

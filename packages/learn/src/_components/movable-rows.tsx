@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  type Announcements,
+  type DataRef,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
@@ -23,6 +25,7 @@ import { GripVerticalIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ListGroup } from "./list-group";
+import { useDragWords } from "./use-drag-words";
 
 const POINTER_DISTANCE = 5;
 const TOUCH_DELAY_MS = 200;
@@ -31,6 +34,24 @@ const PART = "part:";
 
 /** Where a row was dropped: on another one, or in a part with none under it. */
 export type RowMove = { id: string; overId?: string; part?: string };
+
+const labelOf = (thing: { data: DataRef } | null) => String(thing?.data.current?.label ?? "");
+
+function useAnnouncements(): Announcements {
+  const t = useExtracted();
+  const { cancelled } = useDragWords();
+
+  return {
+    onDragCancel: ({ active }) => cancelled(labelOf(active)),
+    onDragEnd: ({ active, over }) =>
+      over
+        ? t("{item} dropped at {place}.", { item: labelOf(active), place: labelOf(over) })
+        : cancelled(labelOf(active)),
+    onDragOver: ({ active, over }) =>
+      over ? t("{item} is over {place}.", { item: labelOf(active), place: labelOf(over) }) : "",
+    onDragStart: ({ active }) => t("Picked up {item}.", { item: labelOf(active) }),
+  };
+}
 
 /** Rows in several titled parts, moved inside one or from one to another by the handle at their end. */
 export function MovableRows({
@@ -41,6 +62,8 @@ export function MovableRows({
   onMove: (move: RowMove) => void;
 }) {
   const id = useId();
+  const announcements = useAnnouncements();
+  const { instructions } = useDragWords();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
@@ -65,7 +88,13 @@ export function MovableRows({
   };
 
   return (
-    <DndContext collisionDetection={closestCenter} id={id} onDragEnd={drop} sensors={sensors}>
+    <DndContext
+      accessibility={{ announcements, screenReaderInstructions: instructions }}
+      collisionDetection={closestCenter}
+      id={id}
+      onDragEnd={drop}
+      sensors={sensors}
+    >
       {children}
     </DndContext>
   );
@@ -75,13 +104,16 @@ export function MovableRows({
 export function MovablePart({
   children,
   ids,
+  label,
   part,
 }: {
   children: React.ReactNode;
   ids: readonly string[];
+  /** The part's title, said when a row is over it. */
+  label: string;
   part: string;
 }) {
-  const { isOver, setNodeRef } = useDroppable({ id: `${PART}${part}` });
+  const { isOver, setNodeRef } = useDroppable({ data: { label }, id: `${PART}${part}` });
 
   return (
     <SortableContext items={[...ids]} strategy={verticalListSortingStrategy}>
@@ -106,7 +138,7 @@ export function MovableRow({
 }: {
   children: React.ReactNode;
   id: string;
-  /** What the row is, for its handle's name. */
+  /** What the row is, for its handle's name and for what's said while it moves. */
   label: string;
 }) {
   const t = useExtracted();
@@ -119,7 +151,7 @@ export function MovableRow({
     setNodeRef,
     transform,
     transition,
-  } = useSortable({ id });
+  } = useSortable({ data: { label }, id });
 
   return (
     <div

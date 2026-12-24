@@ -3,7 +3,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type TeachableLesson } from "../trainings/find-teachable-course";
 
-async function readWrittenAt(
+/** When the screens each lesson has now were written. */
+export async function readWrittenAt(
   db: TransactionClient,
   lessonIds: readonly string[],
 ): Promise<Map<string, Date>> {

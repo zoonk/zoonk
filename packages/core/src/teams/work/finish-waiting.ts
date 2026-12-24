@@ -7,10 +7,11 @@ import { finishWork } from "./finish-work";
 const LOT = 50;
 
 /**
- * After a company turned practice off: each open course that a practice is part of is looked at again, and the ones
- * that waited only for it are done. `finishWork` decides. Null once there's nothing left to look at.
+ * After a company turned practice off, or took a practice, a signature or a test away from a course: each open
+ * course is looked at again, and the ones that waited only for that are done. `finishWork` decides. Null
+ * once there's nothing left to look at.
  */
-export async function finishWithoutPractice({
+export async function finishWaiting({
   after,
   organizationId,
 }: {
@@ -21,12 +22,7 @@ export async function finishWithoutPractice({
     orderBy: { id: "asc" },
     select: { id: true },
     take: LOT,
-    where: {
-      doneOn: null,
-      id: after ? { gt: after } : undefined,
-      kind: "training",
-      training: { situationId: { not: null } },
-    },
+    where: { doneOn: null, id: after ? { gt: after } : undefined, kind: "training" },
   });
 
   await Promise.all(

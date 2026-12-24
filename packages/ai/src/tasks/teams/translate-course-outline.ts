@@ -1,7 +1,9 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { z } from "zod";
+import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 import promptTemplate from "./translate-course-outline.prompt.md";
@@ -21,6 +23,8 @@ export type OutlineLesson = z.infer<typeof lineSchema>;
 
 export type TranslateCourseOutlineParams = TeamsTaskOptions & {
   description: string;
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   language: string;
   lessons: readonly OutlineLesson[];
   title: string;
@@ -37,6 +41,7 @@ function toLines({ canDo, description, title }: OutlineLesson): OutlineLesson {
 /** The same course, lesson for lesson, in one more language. Its screens are then written from the first one's. */
 export async function translateCourseOutline({
   description,
+  houseWords,
   language,
   lessons,
   title,
@@ -52,13 +57,17 @@ export async function translateCourseOutline({
             `${index + 1}. ${lesson.title}\n   ${lesson.description}\n   Can do: ${lesson.canDo}`,
         )
         .join("\n"),
+      ...toHouseWordsInput(houseWords),
     },
     options,
     schema,
     systemPrompt: fillPromptLanguages({
       learnerLanguage: language,
       targetLanguage: undefined,
-      template: promptTemplate,
+      template: selectPromptVariants({
+        template: promptTemplate,
+        variants: { houseWords: hasHouseWords(houseWords) },
+      }),
     }).replaceAll("{{VERB_FORM}}", getVerbForm(language)),
     task: "translate-course-outline",
   });

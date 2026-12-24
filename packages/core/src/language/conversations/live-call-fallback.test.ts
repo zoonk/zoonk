@@ -22,7 +22,7 @@ import { mockSession, mockSiteSession } from "../../_test-utils/mock-session";
 import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { gptLive } from "../../live-calls/_utils/gpt-live-provider";
 import { type LiveCallProvider } from "../../live-calls/_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "../../live-calls/_utils/live-call-providers";
+import { getProvidersFor } from "../../live-calls/_utils/live-call-providers";
 import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   getGeminiLiveCostMicros,
@@ -83,7 +83,7 @@ describe("a live call's fallback", () => {
   });
 
   it("follows the order of the models list, so swapping two lines changes the default", () => {
-    expect(LIVE_CALL_PROVIDERS.map((provider) => provider.model)).toStrictEqual([
+    expect(getProvidersFor("language").map((provider) => provider.model)).toStrictEqual([
       ...LIVE_CONVERSATION_MODELS,
     ]);
   });

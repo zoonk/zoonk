@@ -48,6 +48,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: draft.trainingId,
     }),
   },
+  askToSign: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   changeInWords: {
     can: WRITE,
     input: ({ draft: { lessonId, trainingId } }) => ({
@@ -103,6 +104,18 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeWorkplace: { can: WRITE, input: () => ({}) },
   seeWritingCost: { can: WRITE, input: () => ({}) },
+  setCourseMark: { can: WRITE, input: ({ draft: { trainingId } }) => ({ mark: null, trainingId }) },
+  setCoursePolicy: {
+    can: WRITE,
+    input: ({ draft: { trainingId } }) => ({ documentId: null, trainingId }),
+  },
+  setOpeningPractice: {
+    can: WRITE,
+    input: ({ draft: { trainingId } }) => ({
+      practice: { readyId: READY_SITUATIONS[1]?.id },
+      trainingId,
+    }),
+  },
   settlePoints: {
     can: WRITE,
     input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),
@@ -129,5 +142,6 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft }) => ({ editionId: draft.spanishId, trainingId: draft.trainingId }),
   },
+  writeCourseTest: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   writeWhatFailed: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
 };

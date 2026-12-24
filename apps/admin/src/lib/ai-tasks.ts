@@ -104,6 +104,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "solve-items": "Solves questions without their keys to catch wrong ones",
   "source-change-notice": "Writes the line learners see when a source changed",
   "source-research-plan": "Names a law or subject and where it's published",
+  "speak-on-call": "Plays the other person in a company's practice call",
   "speaking-mock-scenario": "Writes a practice mock of a speaking test",
   "speaking-score": "Scores a speaking mock on the exam's criteria",
   "statute-drills": "Turns a law's text into drills",

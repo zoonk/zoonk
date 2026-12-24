@@ -5,10 +5,10 @@ import {
   type PracticeDanger,
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
-import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { startPaying } from "../teams/_test-utils/paying-team";
@@ -63,8 +63,8 @@ function answerModels() {
   });
 
   vi.mocked(reviewPractice).mockImplementation(async ({ moments }) => {
-    const data = {
-      lesson: null,
+    const data: PracticeReview = {
+      lessons: [],
       moment: moments[0],
       note: null,
       title: "Diane left",
@@ -184,10 +184,26 @@ describe("a practice", () => {
     const again = await leo.say(runId, "When do you need it?", requestId);
     const { lines } = await leo.see(runId);
 
-    expect(both.map(({ status }) => status)).toContain("ready");
+    // The second waits for the marks of the first: nobody is told to try again.
+    expect(both.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
     expect(again).toMatchObject({ data: { turn: { mood: "listening" } }, status: "ready" });
     expect(markPracticeLine).toHaveBeenCalledOnce();
     expect(lines.filter(({ side }) => side === "person")).toHaveLength(1);
+  });
+
+  it("hears a line again at once when its marks failed", async () => {
+    const elena = as("elena");
+    const runId = await elena.open();
+    const requestId = randomUUID();
+    vi.mocked(markPracticeLine).mockRejectedValueOnce(new Error("The model is down"));
+
+    await expect(elena.say(runId, "When do you need it?", requestId)).rejects.toThrow("is down");
+
+    const sentAt = Date.now();
+    const again = await elena.say(runId, "When do you need it?", requestId);
+
+    expect(again).toMatchObject({ data: { turn: { mood: "listening" } }, status: "ready" });
+    expect(Date.now() - sentAt).toBeLessThan(10 * MS_PER_SECOND);
   });
 
   it("hears nothing more once they left, and still counts", async () => {

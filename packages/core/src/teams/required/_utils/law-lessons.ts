@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { LAW_LESSON_MINUTES } from "../../../requirements/course-hours";
 import { type Requirement } from "../../../requirements/requirement-contract";
 
@@ -9,8 +9,11 @@ const LAST_QUESTIONS: Requirement["name"] = {
   es: "Las últimas preguntas",
   fr: "Les dernières questions",
   it: "Le ultime domande",
+  ja: "最後の問題",
+  ko: "마지막 질문",
   pl: "Ostatnie pytania",
   pt: "As últimas perguntas",
+  tr: "Son sorular",
 };
 
 /** What the test's own page and whoever writes it are told it's about. */
@@ -20,8 +23,11 @@ const COVERS_ALL: Requirement["name"] = {
   es: "Todo el curso, solo con preguntas",
   fr: "Tout le cours, avec des questions seulement",
   it: "Tutto il corso, solo con domande",
+  ja: "コース全体を、問題だけで",
+  ko: "코스 전체를 질문으로만",
   pl: "Cały kurs, tylko w pytaniach",
   pt: "O curso inteiro, só com perguntas",
+  tr: "Kursun tamamı, yalnızca sorularla",
 };
 
 export function readWords(words: Requirement["name"], language: SupportedLocale): string {
@@ -30,6 +36,12 @@ export function readWords(words: Requirement["name"], language: SupportedLocale)
 
 /** Where a law's course is read in English too. */
 const READ_IN_ENGLISH: ReadonlySet<string> = new Set(["EU", "GB", "US"]);
+
+/** What a course's last questions are called, and what they're about. A company's own test goes by the same words. */
+export function readTestWords(language: string): { about: string; title: string } {
+  const locale = SUPPORTED_LOCALES.find((known) => known === language) ?? DEFAULT_LOCALE;
+  return { about: readWords(COVERS_ALL, locale), title: readWords(LAST_QUESTIONS, locale) };
+}
 
 /** Those of its place, and English only where people read it. A company elsewhere never asked for one. */
 export function listCourseLanguages({ languages, places }: Requirement): SupportedLocale[] {

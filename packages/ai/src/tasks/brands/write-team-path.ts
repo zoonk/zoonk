@@ -1,10 +1,13 @@
 import "server-only";
+import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { MAX_ANSWER_LESSONS, findPathFlaws } from "./brand-answer-rules";
 import { type BrandPathOptions, writeBrandPath } from "./write-brand-path";
 import template from "./write-team-path.prompt.md";
 
 export type WriteTeamPathParams = BrandPathOptions & {
   company: string;
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   need: { summary: string; title: string };
   /** What the company wrote, its private documents included. */
   pages: string;
@@ -25,6 +28,7 @@ const MIN_LESSONS = 2;
 /** Read by one company's team alone, since its input holds what only they may know. */
 export function writeTeamPath({
   company,
+  houseWords,
   need,
   pages,
   rules = [],
@@ -41,10 +45,11 @@ export function writeTeamPath({
       PAGES: pages || "(The company has written nothing about this.)",
       ...(rules.length > 0 && { RULES: rules.map((rule) => `- ${rule}`).join("\n") }),
       SITUATION: need.summary,
+      ...toHouseWordsInput(houseWords),
     },
     maxLessons: MAX_ANSWER_LESSONS,
     task: "write-team-path",
     template,
-    variants: { rules: rules.length > 0 },
+    variants: { houseWords: hasHouseWords(houseWords), rules: rules.length > 0 },
   });
 }

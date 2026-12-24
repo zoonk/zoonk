@@ -11,6 +11,7 @@ type Kind =
   | "approveEdition"
   | "approveTraining"
   | "askColleague"
+  | "askToSign"
   | "changeDay"
   | "changeInWords"
   | "changeTheirDay"
@@ -20,6 +21,9 @@ type Kind =
   | "publishCourseChanges"
   | "retireTraining"
   | "sayStillRight"
+  | "setCourseMark"
+  | "setCoursePolicy"
+  | "setOpeningPractice"
   | "settlePoints"
   | "startBlankCourse"
   | "startCourse"
@@ -27,6 +31,7 @@ type Kind =
   | "takeBack"
   | "takeLibraryCourse"
   | "updateLanguage"
+  | "writeCourseTest"
   | "writeToPeople"
   | "writeWhatFailed";
 
@@ -72,6 +77,8 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         name: toText(after.asked),
       }),
+    askToSign: ({ about, after }) =>
+      t("made {title} something to sign", { title: about ?? toText(after.title) }),
     changeDay: ({ after }) => {
       const day = toDay(after.by);
       const title = toText(after.title);
@@ -112,6 +119,30 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
     publishCourseChanges: ({ about }) => t("updated {course}", { course: about ?? "" }),
     retireTraining: ({ about }) => t("retired {course}", { course: about ?? "" }),
     sayStillRight: ({ about }) => t("said {course} is still right", { course: about ?? "" }),
+    setCourseMark: ({ about, after }) =>
+      after.mark === null
+        ? t("took the test out of {course}", { course: about ?? "" })
+        : t("set the test of {course}: {mark}% to pass", {
+            course: about ?? "",
+            mark: toText(after.mark),
+          }),
+    setCoursePolicy: ({ about, after }) =>
+      after.document
+        ? t("asked for {document} to be signed in {course}", {
+            course: about ?? "",
+            document: toText(after.document),
+          })
+        : t("stopped asking for a signature in {course}", { course: about ?? "" }),
+    setOpeningPractice: ({ about, after, before }) =>
+      after.practice
+        ? t("put {practice} at the start of {course}", {
+            course: about ?? "",
+            practice: toText(after.practice),
+          })
+        : t("took {practice} out of {course}", {
+            course: about ?? "",
+            practice: toText(before.practice),
+          }),
     settlePoints: ({ about, after }) =>
       after.as === "leftOut"
         ? t("left something out of {course} on purpose", { course: about ?? "" })
@@ -135,6 +166,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         language: toLanguage(after.language),
       }),
+    writeCourseTest: ({ about }) => t("had a test written for {course}", { course: about ?? "" }),
     writeToPeople: ({ after }) => {
       const count = Number(toText(after.people));
       const title = toText(after.title);

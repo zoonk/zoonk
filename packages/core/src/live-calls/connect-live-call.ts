@@ -9,7 +9,7 @@ import { claimLiveCall } from "./_utils/claim-live-call";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
+import { getProvidersFor } from "./_utils/live-call-providers";
 import { endLiveCall } from "./end-live-call";
 import { type LiveCallDeadlineScheduler, type LiveCallRefusal } from "./live-call-contract";
 import { type LiveCallOwner } from "./live-call-owner";
@@ -61,7 +61,7 @@ export type ConnectLiveCallInput<Refusal = never> = {
  */
 export async function connectLiveCall<Refusal = never>({
   owner,
-  providers = LIVE_CALL_PROVIDERS,
+  providers = getProvidersFor(owner.purpose),
   scheduleDeadline,
   takeover = false,
   viewer,

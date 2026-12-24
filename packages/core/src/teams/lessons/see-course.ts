@@ -4,10 +4,11 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
+import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
-import { WORK_NEEDS } from "../work/work-facts";
+import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { readDoneAlone } from "./count-alone";
-import { findGiven, getGivenId, openCourse } from "./given";
+import { type Given, findGiven, getGivenId, openCourse } from "./given";
 import { readNeeds } from "./read-needs";
 import { readTimeZone } from "./returns";
 
@@ -15,12 +16,44 @@ const lessonSchema = z.object({
   id: uuidSchema(),
   isCheck: z.boolean(),
   isDone: z.boolean(),
+  /** Their practice showed they know it, so it's only there to open. */
+  isKnown: z.boolean(),
   isStarted: z.boolean(),
   /** Whether anybody has written it. */
   isWritten: z.boolean(),
   minutes: z.int(),
   title: z.string(),
 });
+
+/** The conversation that opens a course. Null when there's none, or practice is off and they never had it. */
+async function readPractice(
+  db: OwnDb,
+  { needs, training: { situationId }, work }: Given & { needs: readonly WorkNeed[] },
+) {
+  const situation = situationId
+    ? await db.teamsSituation.findFirst({ where: { id: situationId } })
+    : null;
+
+  if (!situation) {
+    return null;
+  }
+
+  const { id, title } = situation;
+
+  if (work) {
+    const isDone = work.practicedOn !== null;
+
+    return isDone || needs.includes("practice")
+      ? { isDone, situationId: id, title, workId: work.id }
+      : null;
+  }
+
+  const company = await db.teamsCompany.findFirst();
+
+  return company?.chatsOn || company?.callsOn
+    ? { isDone: false, situationId: id, title, workId: null }
+    : null;
+}
 
 /** A course as somebody takes it: its lessons, where they are, and what it asks for besides. */
 export const seeCourse = defineOwnRead({
@@ -38,7 +71,16 @@ export const seeCourse = defineOwnRead({
     keptBy: z.string().nullable(),
     language: z.string(),
     lessons: z.array(lessonSchema),
-    situationId: uuidSchema().nullable(),
+    /** The conversation that opens it, while the company has practice on or once they had it. */
+    practice: z
+      .object({
+        isDone: z.boolean(),
+        situationId: uuidSchema(),
+        title: z.string(),
+        /** Null for a course they took alone. */
+        workId: uuidSchema().nullable(),
+      })
+      .nullable(),
     title: z.string(),
     /** Their day, where they are. */
     today: z.date(),
@@ -79,16 +121,21 @@ export const seeCourse = defineOwnRead({
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      lessons: lessons.map(({ id, isCheck, minutes, part, title, version }) => ({
+      lessons: lessons.map(({ id, isCheck, isKnown, minutes, part, title, version }) => ({
         id,
         isCheck,
         isDone: Boolean(part?.doneAt),
+        isKnown: isKnown && !part?.doneAt,
         isStarted: Boolean(part?.lastSeenAt ?? part?.place),
         isWritten: version !== null,
         minutes,
         title,
       })),
-      situationId: training.situationId,
+      practice: await readPractice(db, {
+        needs: (work && needs.get(work.id)) ?? [],
+        training,
+        work,
+      }),
       title: training.title,
       today: getDateInTimeZone({ date: now, timeZone }),
       waitsFor: (work && needs.get(work.id)) ?? [],

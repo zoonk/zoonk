@@ -74,7 +74,15 @@ export function CourseFacts({
   );
 }
 
-function LessonMark({ isDone, isNext }: { isDone: boolean; isNext: boolean }) {
+function LessonMark({
+  isDone,
+  isKnown = false,
+  isNext,
+}: {
+  isDone: boolean;
+  isKnown?: boolean;
+  isNext: boolean;
+}) {
   const t = useExtracted();
 
   if (isDone) {
@@ -91,6 +99,19 @@ function LessonMark({ isDone, isNext }: { isDone: boolean; isNext: boolean }) {
     );
   }
 
+  if (isKnown) {
+    return (
+      <StatusMark
+        label={t({
+          description:
+            "A lesson of a course at work that somebody doesn't need: their practice showed they know it.",
+          message: "You know this",
+        })}
+        status="skipped"
+      />
+    );
+  }
+
   return isNext ? (
     <StatusMark label={t("Up next")} status="next" />
   ) : (
@@ -102,14 +123,14 @@ function LessonRow({
   givenId,
   company,
   isNext,
-  lesson: { id, isDone, isWritten, minutes, title },
+  lesson: { id, isDone, isKnown, isWritten, minutes, title },
 }: InCompany & { givenId: string; isNext: boolean; lesson: Lesson }) {
   const t = useExtracted();
 
   const row = (
     <>
       <ListRowLeading>
-        <LessonMark isDone={isDone} isNext={isNext} />
+        <LessonMark isDone={isDone} isKnown={isKnown} isNext={isNext} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
@@ -201,40 +222,39 @@ function AskedRows({
 
 function PracticeRow({
   company,
-  givenId,
-  situationId,
-}: InCompany & { givenId: string; situationId: string }) {
-  const t = useExtracted();
-
+  practice: { isDone, situationId, title, workId },
+}: InCompany & { practice: NonNullable<SeenCourse["practice"]> }) {
   return (
-    <ListRowLink href={getPracticePath({ company, situationId, workId: givenId })}>
-      <ListRowIcon>
-        <MessagesSquareIcon aria-hidden="true" />
-      </ListRowIcon>
+    <ListRowLink href={getPracticePath({ company, situationId, workId: workId ?? undefined })}>
+      <ListRowLeading>
+        {isDone ? (
+          <LessonMark isDone isNext={false} />
+        ) : (
+          <MessagesSquareIcon aria-hidden="true" className="text-muted-foreground size-4" />
+        )}
+      </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>
-          {t({
-            description: "Row of a course that opens a conversation to practice, by phone or chat.",
-            message: "Practice the conversation",
-          })}
-        </ListRowTitle>
+        <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
     </ListRowLink>
   );
 }
 
+/** What they go on with: one their practice showed they know is only there to open. */
+function findNext(lessons: readonly Lesson[]) {
+  return lessons.find(({ isDone, isKnown }) => !isDone && !isKnown);
+}
+
 /** Its lessons in order, and what it asks for besides. */
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
-  const { canCountAlone, givenId, lessons, situationId, title, waitsFor } = course;
-  const next = lessons.find(({ isDone }) => !isDone);
+  const { canCountAlone, givenId, lessons, practice, title, waitsFor } = course;
+  const next = findNext(lessons);
 
   return (
     <>
       {canCountAlone && <CountIt company={company} givenId={givenId} title={title} />}
       <ListGroup>
-        {situationId && waitsFor.includes("practice") && (
-          <PracticeRow company={company} givenId={givenId} situationId={situationId} />
-        )}
+        {practice && <PracticeRow company={company} practice={practice} />}
         {lessons.map((lesson) => (
           <LessonRow
             company={company}
@@ -255,11 +275,11 @@ export function CourseBar({
   company,
   givenId,
   lessons,
-  situationId,
+  practice,
   waitsFor,
-}: InCompany & Pick<SeenCourse, "givenId" | "lessons" | "situationId" | "waitsFor">) {
+}: InCompany & Pick<SeenCourse, "givenId" | "lessons" | "practice" | "waitsFor">) {
   const t = useExtracted();
-  const next = lessons.find(({ isDone }) => !isDone);
+  const next = findNext(lessons);
   const isStarted = lessons.some(({ isDone, isStarted: begun }) => isDone || begun);
 
   const href = getNextPath({
@@ -267,7 +287,7 @@ export function CourseBar({
     givenId,
     isStarted,
     lessonId: next?.isWritten ? next.id : null,
-    practice: waitsFor.includes("practice") ? situationId : null,
+    practice: waitsFor.includes("practice") ? (practice?.situationId ?? null) : null,
   });
 
   return (

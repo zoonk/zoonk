@@ -19,7 +19,7 @@ import { toLessonWords } from "./_utils/lesson-words";
 import { readSavedAnswer } from "./_utils/own-answers";
 import { type HeldPart, countTime, readPlace, readRound } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
-import { type GivenLesson, type OpenedLesson, isStrict } from "./given";
+import { type GivenLesson, type OpenedLesson, isLeft, isStrict } from "./given";
 import { inRound, openForChange } from "./play-lesson";
 import { holdOpenedPart } from "./start-course";
 
@@ -68,7 +68,12 @@ function listMissed({ answers }: HeldPart, { lesson }: LoadedLesson) {
 function findNext(lessons: readonly GivenLesson[], done: GivenLesson) {
   const at = lessons.findIndex(({ id }) => id === done.id);
   const others = [...lessons.slice(at + 1), ...lessons.slice(0, at)];
-  return others.find(({ part }) => !part?.doneAt) ?? null;
+  return others.find((lesson) => isLeft(lesson)) ?? null;
+}
+
+/** Whoever was done before this lesson, by practicing, still goes on with what they missed. */
+function endsCourse(answer: { status: string } | null, work: OpenedLesson["work"]): boolean {
+  return answer?.status === "done" && work?.doneOn === null;
 }
 
 /** Only once their whole course is done, which a work knows and an open course doesn't. */
@@ -178,7 +183,7 @@ export const finishLesson = defineOwnChange({
       finished: {
         keepGoing,
         missed: listMissed(held, loaded),
-        next: answer?.status === "done" ? null : next,
+        next: endsCourse(answer, work) ? null : next,
         passed,
         proofId: answer?.status === "done" ? answer.proofId : null,
         right: tally.right,

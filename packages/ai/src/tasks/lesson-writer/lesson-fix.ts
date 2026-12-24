@@ -144,6 +144,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
+      test: Boolean(params.courseLessons),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },

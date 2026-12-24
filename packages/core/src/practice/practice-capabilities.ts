@@ -1,13 +1,15 @@
 import { type OwnCapability, type TeamsCapability } from "../teams/access/define-teams-capability";
-import { savePracticeAnswer } from "./answer-line";
+import { claimPracticeAnswer, releasePracticeAnswer, savePracticeAnswer } from "./answer-line";
 import { seeWhatToShow } from "./asked-to-show";
-import { claimPracticeLine } from "./claim-line";
+import { claimCallDoor, keepDoorWords, saveSaidOnCall } from "./call/hear-call-line";
+import { readCallPerson } from "./call/open-call";
+import { claimPracticeLine, releasePracticeLine } from "./claim-line";
 import { claimSituation, keepSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
 import { goBackInPractice } from "./go-back";
-import { joinColleague, seeColleagueInvite } from "./join-colleague";
+import { joinColleague, openColleagueCode } from "./join-colleague";
 import { listMyPractices, seeSituation } from "./list-practices";
 import { claimOwnSituation, fillOwnSituation } from "./own-situation";
 import { seeColleaguePart } from "./play-colleague";
@@ -46,7 +48,9 @@ export const PRACTICE_CAPABILITIES: readonly TeamsCapability[] = [
 ];
 
 export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
+  claimCallDoor,
   claimOwnSituation,
+  claimPracticeAnswer,
   claimPracticeLine,
   claimPracticeReview,
   deletePractice,
@@ -55,13 +59,18 @@ export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
   fillOwnSituation,
   goBackInPractice,
   joinColleague,
+  keepDoorWords,
   listMyPractices,
   listMyShown,
+  openColleagueCode,
   openTry,
+  readCallPerson,
   readPracticeForModel,
+  releasePracticeAnswer,
+  releasePracticeLine,
   savePracticeAnswer,
   savePracticeReview,
-  seeColleagueInvite,
+  saveSaidOnCall,
   seeColleaguePart,
   seePractice,
   seePracticeHint,

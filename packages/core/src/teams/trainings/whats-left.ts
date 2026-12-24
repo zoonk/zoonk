@@ -10,6 +10,8 @@ export type WhatsLeft = {
   isEmpty: boolean;
   /** Some page of its documents wasn't read for rules, so nobody knows what the course leaves out. */
   isUnchecked: boolean;
+  /** The practice that opens it was changed and hasn't passed its own test since, so nobody can have it. */
+  isUntested: boolean;
   /** Things its documents say that it doesn't, and nobody settled. */
   openPoints: number;
   openQuestions: number;
@@ -25,7 +27,10 @@ type Training = NonNullable<Awaited<ReturnType<typeof findTraining>>>;
 
 function findTraining(db: SystemDb, trainingId: string) {
   return db.teamsTraining.findFirst({
-    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
+    include: {
+      editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+      situation: { select: { state: true } },
+    },
     where: { id: trainingId },
   });
 }
@@ -73,6 +78,7 @@ export async function findWhatsLeft(
   return {
     isEmpty: lessons.length === 0,
     isUnchecked: documentIds.length > 0 && readAt === null,
+    isUntested: training.situation !== null && training.situation.state !== "ready",
     openPoints,
     openQuestions: questions.filter(({ answer }) => answer === null).length,
     // One of Zoonk's own was read by us. Whoever gives it says yes to what's in it.
@@ -86,7 +92,13 @@ export async function findWhatsLeft(
 }
 
 /** Why nobody can say yes to it yet, the first of these. */
-export type NotYet = "openPoints" | "openQuestions" | "unchecked" | "unread" | "unwritten";
+export type NotYet =
+  | "openPoints"
+  | "openQuestions"
+  | "unchecked"
+  | "unread"
+  | "notTested"
+  | "unwritten";
 
 export function findNotYet(left: WhatsLeft): NotYet | null {
   const reasons = [
@@ -94,6 +106,7 @@ export function findNotYet(left: WhatsLeft): NotYet | null {
     left.isUnchecked && "unchecked",
     left.openPoints > 0 && "openPoints",
     left.openQuestions > 0 && "openQuestions",
+    left.isUntested && "notTested",
     left.unread.length > 0 && "unread",
   ] as const;
 
@@ -116,8 +129,8 @@ export async function findGivingProblem(
     return "notReady";
   }
 
-  // Ours answer for a law's course the company took as it is.
-  if (training.cardId && training.editions.length === 0) {
+  // Ours answer for a law's course the company took as it is, and a document to sign is its words.
+  if ((training.cardId || training.policyHash) && training.editions.length === 0) {
     return null;
   }
 

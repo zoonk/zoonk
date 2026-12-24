@@ -10,7 +10,7 @@ export const CHAT_HOLD_MICROS = 100_000;
 
 /** What's set aside for each use, in millionths of a dollar: more than most take, and the rest goes back. */
 export const USE_HOLDS = {
-  call: 400_000,
+  call: 900_000,
   chat: CHAT_HOLD_MICROS,
   /** A situation playing itself, all twenty chats when it's close. */
   chatTest: 400_000,

@@ -157,15 +157,20 @@ function Going({ company, making, seen }: { company: string; making: Making; see
 
 type Making = Awaited<ReturnType<typeof readMaking>>;
 
-function LessonsLink({ href }: { href: string }) {
+function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }) {
   const t = useExtracted();
 
   return (
     <LearnLink className={buttonVariants({ size: "bar", variant: "ghost" })} href={href}>
-      {t({
-        description: "[navigation-action] Opens the lessons of a course, to read or change.",
-        message: "Lessons",
-      })}
+      {isDocument
+        ? t({
+            description: "[navigation-action] Opens the words of a document people sign.",
+            message: "Read it",
+          })
+        : t({
+            description: "[navigation-action] Opens the lessons of a course, to read or change.",
+            message: "Lessons",
+          })}
     </LearnLink>
   );
 }
@@ -188,12 +193,14 @@ async function Training({ params }: Pick<Props, "params">) {
   const seen = answer.data;
   const { keeper, languages, said, title, today } = seen;
   const hasLessons = Boolean(making?.training.editions.length);
+  // People read and sign it, with no course around it.
+  const isDocument = !hasLessons && Boolean(making?.training.policy);
 
   return (
     <PlaceChildPage
       actions={
         <>
-          {hasLessons && <LessonsLink href={lessonsHref} />}
+          {(hasLessons || isDocument) && <LessonsLink href={lessonsHref} isDocument={isDocument} />}
           <Give
             company={company}
             from={{ what: { thing: { kind: "training", trainingId }, title } }}

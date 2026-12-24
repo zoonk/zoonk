@@ -1,3 +1,6 @@
+import { type TransactionClient } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { type TeamsActor } from "../teams/access/teams-actor";
 import { refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
@@ -7,6 +10,32 @@ import { claimFreePractice } from "./_utils/claim-free-practice";
 import { type InPractice } from "./_utils/close-run";
 import { HOLD_REASONS } from "./_utils/hold-reasons";
 import { type PracticeRun } from "./practice-run";
+
+/** So nobody's day, or a script, empties their company's month. It never touches a call that's on. */
+const TALK_MINUTES_A_DAY = 20;
+
+async function hasTalkedEnough(
+  tx: TransactionClient,
+  { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
+): Promise<boolean> {
+  const calls = await tx.liveCallConnection.findMany({
+    select: { endedAt: true, startedAt: true },
+    where: {
+      OR: [{ payerOrganizationId: organizationId }, { payerOrganizationId: null }],
+      purpose: "practice",
+      startedAt: { gte: getUsagePeriodStarts(now).day },
+      userId,
+    },
+  });
+
+  const talkedMs = calls.reduce(
+    (total, { endedAt, startedAt }) =>
+      total + (startedAt ? (endedAt ?? now).getTime() - startedAt.getTime() : 0),
+    0,
+  );
+
+  return talkedMs >= TALK_MINUTES_A_DAY * MS_PER_MINUTE;
+}
 
 /**
  * Sets the company's money aside for a run, in the write that starts it, or refuses. It's asked once: whoever is in
@@ -34,6 +63,10 @@ export async function payForRun({
     }
 
     return;
+  }
+
+  if (channel === "phone" && (await hasTalkedEnough(tx, { now, organizationId, userId }))) {
+    refuse("talkedToday");
   }
 
   const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;

@@ -27,7 +27,12 @@ export const claimSituation = defineTeamsChange({
   input: companySituationInput.pick({ requestId: true }),
   name: "claimSituation",
   needs: "writes",
-  output: z.object({ holdId: uuidSchema(), language: z.string(), userId: uuidSchema() }),
+  output: z.object({
+    holdId: uuidSchema(),
+    houseWords: z.object({ avoids: z.array(z.string()), uses: z.array(z.string()) }),
+    language: z.string(),
+    userId: uuidSchema(),
+  }),
   reach: "company",
   run: async ({ actor, db, now, tx }, { requestId }) => {
     const { organizationId, userId } = actor;
@@ -56,7 +61,12 @@ export const claimSituation = defineTeamsChange({
     return {
       after: null,
       before: null,
-      output: { holdId: held.holdId, language: company?.languages[0] ?? "en", userId },
+      output: {
+        holdId: held.holdId,
+        houseWords: { avoids: company?.wordsItAvoids ?? [], uses: company?.wordsItUses ?? [] },
+        language: company?.languages[0] ?? "en",
+        userId,
+      },
     };
   },
   tool: false,
@@ -123,7 +133,7 @@ export async function makeSituation({
     return claimed;
   }
 
-  const { holdId, language, userId } = claimSituation.output.parse(claimed.data);
+  const { holdId, houseWords, language, userId } = claimSituation.output.parse(claimed.data);
 
   const keep = (page: z.output<typeof practicePageSchema> | null) =>
     runTeamsCapability({ capability: keepSituation, company, sent: { holdId, language, page } });
@@ -131,6 +141,7 @@ export async function makeSituation({
   const { data } = await writePracticeSituation({
     analytics: { contentScope: "personal", distinctId: userId, holdId },
     description,
+    houseWords,
     language,
   }).catch(async (error: unknown) => {
     await keep(null);

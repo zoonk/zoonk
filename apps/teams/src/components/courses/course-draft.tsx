@@ -18,9 +18,13 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
+import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
+import { CourseTest } from "./course-test";
 import { OpenPointsWords } from "./open-points-words";
 import { SourceRows } from "./source-rows";
+import { type WritingCost } from "./writing-price";
 
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
@@ -53,17 +57,28 @@ function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; pl
 export function DraftLessons({
   company,
   edition: { lessons },
+  end,
+  start,
+  testId,
   trainingId,
 }: {
   company: string;
   edition: SeenEdition;
+  /** What it asks for after its lessons. */
+  end?: React.ReactNode;
+  /** The practice that opens it. */
+  start?: React.ReactNode;
+  /** Its test, whose own row is in `end`. */
+  testId?: string;
   trainingId: string;
 }) {
   const t = useExtracted();
+  const taught = lessons.filter(({ id }) => id !== testId);
 
   return (
     <ListGroup as="ol">
-      {lessons.map((lesson, index) => (
+      {start}
+      {taught.map((lesson, index) => (
         <li key={lesson.id}>
           <ListRowLink
             end={
@@ -84,6 +99,7 @@ export function DraftLessons({
           </ListRowLink>
         </li>
       ))}
+      {end}
     </ListGroup>
   );
 }
@@ -165,13 +181,25 @@ function WrittenFrom({
   );
 }
 
-export function CourseDraft({ company, training }: { company: string; training: SeenTraining }) {
+export function CourseDraft({
+  company,
+  cost,
+  signable,
+  situations,
+  training,
+}: {
+  company: string;
+  cost: WritingCost;
+  signable: readonly SignableDocument[];
+  situations: Situations;
+  training: SeenTraining;
+}) {
   const t = useExtracted();
-  const { documents, editions, id, left } = training;
+  const { documents, editions, id, isOwn, isRequired, left, policy } = training;
   const [first] = editions;
 
   if (!first) {
-    return null;
+    return policy && <DocumentToSign company={company} policy={policy} trainingId={id} />;
   }
 
   const isNaming = first.naming === "going";
@@ -179,7 +207,10 @@ export function CourseDraft({ company, training }: { company: string; training: 
   const isGoing =
     isNaming ||
     (first.lessons.length > 0 && left.isUnchecked && documents.length > 0) ||
-    first.lessons.some(({ writing }) => writing === "writing" || writing === "notStarted");
+    first.lessons.some(
+      ({ id: lessonId, writing }) =>
+        lessonId !== training.test?.id && (writing === "writing" || writing === "notStarted"),
+    );
 
   return (
     <>
@@ -189,7 +220,26 @@ export function CourseDraft({ company, training }: { company: string; training: 
         <>
           <StillOpen company={company} training={training} />
           {first.lessons.length > 0 ? (
-            <DraftLessons company={company} edition={first} trainingId={id} />
+            <DraftLessons
+              company={company}
+              edition={first}
+              end={
+                !isRequired &&
+                !isGoing && (
+                  <>
+                    {isOwn && <CourseTest company={company} cost={cost} training={training} />}
+                    <CourseSigning company={company} documents={signable} training={training} />
+                  </>
+                )
+              }
+              start={
+                !isRequired && (
+                  <CoursePractice company={company} situations={situations} training={training} />
+                )
+              }
+              testId={training.test?.id}
+              trainingId={id}
+            />
           ) : (
             <p>
               {first.naming === "failed"

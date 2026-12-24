@@ -14,6 +14,7 @@ export function useCallEvents({
   hangUp,
   onCharacterWords,
   onLearnerWords,
+  onLine,
   onTurnEnded,
   phaseRef,
   sendWaitingReplies,
@@ -27,6 +28,8 @@ export function useCallEvents({
   hangUp: () => void;
   onCharacterWords: (at: number) => void;
   onLearnerWords: () => void;
+  /** One line, or one answer, of a call whose product hears each as it's said. */
+  onLine: (said: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => void;
   onTurnEnded: () => void;
   phaseRef: RefObject<LiveCallPhase>;
   sendWaitingReplies: (session: LiveCallSession, length: CallLength) => void;
@@ -76,6 +79,10 @@ export function useCallEvents({
         onTurnEnded();
       }
 
+      if (event.type === "answered" || event.type === "lineOver") {
+        onLine(event);
+      }
+
       if (event.type === "closed") {
         hangUp();
       }
@@ -86,6 +93,7 @@ export function useCallEvents({
       hangUp,
       onCharacterWords,
       onLearnerWords,
+      onLine,
       onTurnEnded,
       phaseRef,
       sendWaitingReplies,

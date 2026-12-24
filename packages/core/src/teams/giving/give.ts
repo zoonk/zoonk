@@ -32,7 +32,7 @@ export async function readThing(
     const { trainingId } = thing;
 
     const training = await db.teamsTraining.findFirst({
-      include: { situation: true },
+      include: { editions: { select: { id: true } }, situation: true },
       where: { id: trainingId },
     });
 
@@ -46,7 +46,10 @@ export async function readThing(
       return refuse(problem);
     }
 
-    if (!(await getEdition({ language: null, organizationId, trainingId }, tx))) {
+    // A document people sign has no lessons to open.
+    const isDocument = training.editions.length === 0 && training.policyHash && !training.cardId;
+
+    if (!isDocument && !(await getEdition({ language: null, organizationId, trainingId }, tx))) {
       return refuse("notReady");
     }
 

@@ -5,11 +5,11 @@ import { type BillCurrency } from "./bill-currencies";
  * each month, and about what each use of AI adds. A bill holds the real amount of the AI.
  */
 export const TEAM_PRICES = {
-  brl: { call: 120, chat: 18, lesson: 370, person: 1900 },
-  eur: { call: 20, chat: 3, lesson: 60, person: 450 },
-  gbp: { call: 16, chat: 2, lesson: 50, person: 400 },
-  mxn: { call: 420, chat: 60, lesson: 1300, person: 7900 },
-  usd: { call: 20, chat: 3, lesson: 60, person: 500 },
+  brl: { call: 240, chat: 18, lesson: 370, person: 1900 },
+  eur: { call: 40, chat: 3, lesson: 60, person: 450 },
+  gbp: { call: 32, chat: 2, lesson: 50, person: 400 },
+  mxn: { call: 840, chat: 60, lesson: 1300, person: 7900 },
+  usd: { call: 40, chat: 3, lesson: 60, person: 500 },
 } as const satisfies Record<
   BillCurrency,
   { call: number; chat: number; lesson: number; person: number }
@@ -27,7 +27,7 @@ const PER_DOLLAR: Record<BillCurrency, number> = {
 /** An example, until companies use it: 3 in 10 people learn something in a month, and what each of them uses. */
 const LEARNING_SHARE = 0.3;
 const EACH = { calls: 2, lessons: 2.9 };
-const AI_CENTS = { call: 21, chatsAndHelp: 12, lesson: 65 };
+const AI_CENTS = { call: 42, chatsAndHelp: 12, lesson: 65 };
 
 const UNIT = 100;
 

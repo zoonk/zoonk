@@ -6,17 +6,18 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-type Answer = { href: string } | { isFailed: true; reason?: string } | null;
+export type PracticeAnswer = { href: string } | { isFailed: true; reason?: string } | null;
 
-/** Why a chat didn't start, for whoever practices. What the company may spend is the company's to know. */
+/** Why a practice didn't start, for whoever practices. What the company may spend is the company's to know. */
 function useStartRefusals(): Readonly<Record<string, string>> {
   const t = useExtracted();
-  const paused = t("Chats are paused at your company for now.");
+  const paused = t("Practice with an AI is paused at your company for now.");
 
   return {
     full: paused,
-    noPlan: t("Your company needs a plan to practice by chat."),
+    noPlan: t("Your company needs a plan to practice with an AI."),
     paused,
+    talkedToday: t("That’s all the talking for today. You can still practice by chat."),
     tooMany: t("No more chats today. More tomorrow."),
   };
 }
@@ -28,9 +29,9 @@ export function usePracticeAction() {
   const router = useRouter();
   const refusals = useStartRefusals();
 
-  const run = (action: () => Promise<Answer>) => {
+  const run = (action: () => Promise<PracticeAnswer>) => {
     startTransition(async () => {
-      const answer: Answer = await action().catch(() => ({ isFailed: true }));
+      const answer = await action().catch((): PracticeAnswer => ({ isFailed: true }));
 
       if (answer && "isFailed" in answer) {
         const words = refusals[answer.reason ?? ""];

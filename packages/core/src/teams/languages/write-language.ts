@@ -9,8 +9,10 @@ import {
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { systemDb } from "../access/system-db";
+import { readHouseWords } from "../company/house-words";
 import { giveWhatWaited } from "../giving/give-what-waited";
 import { changeBrief } from "../trainings/brief";
+import { findCourseTest, makeCourseTest, placeCourseTest } from "../trainings/course-test";
 import { type TeachableCourse, findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
 import { readLessonTexts } from "../trainings/points/lesson-text";
@@ -67,12 +69,14 @@ export async function nameLanguage({
 
   const { courseId, organizationId } = course;
   const { first, other } = pair;
+  // Its questions are planned by code in each language, so nobody translates them.
+  const taught = first.lessons.filter(({ isTest }) => !isTest);
 
   const [{ description }, lessons] = await Promise.all([
     prisma.course.findUniqueOrThrow({ where: { id: first.id } }),
     prisma.lesson.findMany({
       select: { canDo: true, description: true, id: true, title: true },
-      where: { id: { in: first.lessons.map(({ id }) => id) } },
+      where: { id: { in: taught.map(({ id }) => id) } },
     }),
   ]);
 
@@ -81,8 +85,9 @@ export async function nameLanguage({
   const { data } = await translateCourseOutline({
     analytics: toRun(run, organizationId),
     description: description ?? first.title,
+    houseWords: await readHouseWords(organizationId),
     language: other.language,
-    lessons: first.lessons.map(({ id, title }) => ({
+    lessons: taught.map(({ id, title }) => ({
       canDo: byId.get(id)?.canDo ?? title,
       description: byId.get(id)?.description ?? title,
       title,
@@ -133,8 +138,29 @@ export async function nameLanguage({
   });
 }
 
+/** Puts the questions at the end of a language whose first one got them since. */
+async function addTest(course: PointCourse): Promise<void> {
+  const pair = await findPair(course);
+
+  if (
+    pair?.first.lessons.some(({ isTest }) => isTest) &&
+    !pair.other.lessons.some(({ isTest }) => isTest)
+  ) {
+    await prisma.$transaction(async (tx) => {
+      await lockTraining(tx, course);
+
+      if (!(await findCourseTest(tx, course))) {
+        await makeCourseTest(tx, course);
+      }
+
+      await placeCourseTest(tx, course);
+    });
+  }
+}
+
 /** Internal workflow bridge: the lessons the first language changed since, each with room for its new version. */
 export async function openStaleLessons(course: PointCourse): Promise<string[]> {
+  await addTest(course);
   const pair = await findPair(course);
 
   const stale =

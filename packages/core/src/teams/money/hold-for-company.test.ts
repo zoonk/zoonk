@@ -166,7 +166,7 @@ describe("a company's money for AI", () => {
     const first = await hold({ id, organizationId, what: "call" });
 
     await expect(hold({ id, organizationId, what: "call" })).resolves.toStrictEqual(first);
-    await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 400_000n });
+    await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 900_000n });
   });
 });
 

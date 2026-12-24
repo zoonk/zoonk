@@ -16,11 +16,19 @@ type Line = SeenPractice["lines"][number];
 /** "I didn't say that", beside each of their lines. */
 type DropLine = { isBusy: boolean; onDrop: (position: number) => void };
 
-function useEndTitle({ end, name }: { end: PracticeEnd; name: string }): string {
+function useEndTitle({
+  end,
+  isCall,
+  name,
+}: {
+  end: PracticeEnd;
+  isCall: boolean;
+  name: string;
+}): string {
   const t = useExtracted();
 
   if (end.how === "fedUp") {
-    return t("{name} left the chat", { name });
+    return isCall ? t("{name} hung up", { name }) : t("{name} left the chat", { name });
   }
 
   if (end.how === "outOfTime") {
@@ -74,11 +82,19 @@ function MomentSkeleton() {
   );
 }
 
-function WholeChat({ drop, lines }: { drop?: DropLine; lines: readonly Line[] }) {
+function WholeTalk({
+  drop,
+  isCall,
+  lines,
+}: {
+  drop?: DropLine;
+  isCall: boolean;
+  lines: readonly Line[];
+}) {
   const t = useExtracted();
 
   return (
-    <Disclosure summary={t("The whole chat")}>
+    <Disclosure summary={isCall ? t("The whole call") : t("The whole chat")}>
       <div className="flex flex-col gap-4 pt-3">
         {lines.map(({ isDropped, position, side, words }) =>
           side === "person" ? (
@@ -114,7 +130,7 @@ export function PracticeResult({
   isReviewing,
   note,
   onReview,
-  practice: { lines, person },
+  practice: { channel, lines, person },
 }: {
   /** What this place offers over the whole chat, such as showing it to somebody. */
   children?: React.ReactNode;
@@ -128,7 +144,8 @@ export function PracticeResult({
 }) {
   const t = useExtracted();
   const name = getFirstName(person.name);
-  const heading = useEndTitle({ end, name });
+  const isCall = channel === "phone";
+  const heading = useEndTitle({ end, isCall, name });
   const hasSaid = lines.some(({ side }) => side === "person");
 
   return (
@@ -165,7 +182,7 @@ export function PracticeResult({
 
       {children}
 
-      {lines.length > 0 && <WholeChat drop={drop} lines={lines} />}
+      {lines.length > 0 && <WholeTalk drop={drop} isCall={isCall} lines={lines} />}
     </>
   );
 }

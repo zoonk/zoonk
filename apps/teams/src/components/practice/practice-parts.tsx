@@ -8,6 +8,9 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 
+/** What's in a talk's bar on the same edges as the talk, which has a column of its own from a laptop up. */
+export const TALK_BAR_CLASS = "lg:max-w-column w-full lg:mx-auto lg:px-4";
+
 /** Done, or not. What it's about is beside it, so a screen reader gets the word from `label`. */
 export function GoalMark({ isDone, label }: { isDone: boolean; label?: string }) {
   return (

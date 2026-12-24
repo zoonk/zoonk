@@ -66,5 +66,10 @@ export const liveCallSdpResponseSchema = z
   })
   .meta({ id: "LiveCallSdpResponse" });
 
-export type LiveCallSdpResponse = z.infer<typeof liveCallSdpResponseSchema>;
-export type LiveCallProtocol = LiveCallSdpResponse["protocol"];
+/** Every voice our web app speaks with. GPT Realtime takes only calls no published app makes. */
+export const liveCallAnswerSchema = z.object({
+  protocol: z.enum(["gemini-live", "gpt-live", "gpt-realtime"]),
+  sdp: z.string(),
+});
+
+export type LiveCallProtocol = z.infer<typeof liveCallAnswerSchema>["protocol"];

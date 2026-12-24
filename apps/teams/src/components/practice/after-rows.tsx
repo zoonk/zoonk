@@ -14,9 +14,9 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { BookOpenIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type Lesson = NonNullable<NonNullable<PracticeEnd["review"]>["lesson"]>;
+type Lesson = NonNullable<PracticeEnd["review"]>["lessons"][number];
 
-/** The lesson about what to try, in the course this belongs to. */
+/** A lesson about something they missed, in the course this belongs to. */
 export function LessonRow({
   company,
   lesson: { givenId, lessonId, minutes, title },

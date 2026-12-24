@@ -3,10 +3,9 @@
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { getColleaguePath } from "@/lib/practice-paths";
-import { type seeColleagueInvite } from "@zoonk/core/practice/join-colleague";
+import { type ColleagueInvite } from "@zoonk/core/practice/join-colleague";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
-import { type z } from "zod";
 import { joinColleagueAction } from "./colleague-actions";
 import { usePracticeAction } from "./use-practice-action";
 
@@ -17,7 +16,7 @@ export function JoinColleague({
 }: {
   code: string;
   company: string;
-  invite: z.output<typeof seeColleagueInvite.output>;
+  invite: ColleagueInvite;
 }) {
   const t = useExtracted();
   const join = usePracticeAction();
@@ -49,7 +48,7 @@ export function JoinColleague({
   );
 }
 
-export function NoSuchCode({ company }: { company: string }) {
+function NoWayIn({ company, line, title }: { company: string; line: string; title: string }) {
   const t = useExtracted();
 
   return (
@@ -62,11 +61,33 @@ export function NoSuchCode({ company }: { company: string }) {
       }
     >
       <header className="flex flex-col gap-2">
-        <h1 className="text-title text-balance">{t("That code doesn’t work anymore")}</h1>
-        <p className="text-muted-foreground">
-          {t("Ask your colleague to open theirs again, or start one yourself.")}
-        </p>
+        <h1 className="text-title text-balance">{title}</h1>
+        <p className="text-muted-foreground">{line}</p>
       </header>
     </TaskFrame>
+  );
+}
+
+export function NoSuchCode({ company }: { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <NoWayIn
+      company={company}
+      line={t("Ask your colleague to open theirs again, or start one yourself.")}
+      title={t("That code doesn’t work anymore")}
+    />
+  );
+}
+
+export function TooManyCodes({ company }: { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <NoWayIn
+      company={company}
+      line={t("Try again in 10 minutes, or start one yourself.")}
+      title={t("Too many wrong codes")}
+    />
   );
 }

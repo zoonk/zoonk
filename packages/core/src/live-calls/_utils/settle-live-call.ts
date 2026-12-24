@@ -30,8 +30,9 @@ export async function settleLiveCall({
     return false;
   }
 
-  // Its cost is charged right after, in the same write, and still counts.
-  if (connection.holdId) {
+  // Its cost is charged right after, in the same write, and still counts. A practice's hold goes on
+  // until the practice ends, however many calls it took.
+  if (connection.holdId && connection.purpose === "conversation") {
     await settleHoldInWrite(transaction, connection.holdId);
   }
 

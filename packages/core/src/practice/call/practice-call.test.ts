@@ -1,0 +1,337 @@
+import { randomUUID } from "node:crypto";
+import { createGptRealtimeSession } from "@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session";
+import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
+import {
+  NO_MARKS,
+  type PracticeDanger,
+  type PracticeMarks,
+} from "@zoonk/ai/tasks/practice/practice-marks";
+import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
+import { prisma } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { startPaying } from "../../teams/_test-utils/paying-team";
+import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
+import { runOwn } from "../_utils/run-own";
+import { runPageSchema } from "../practice-run";
+import { seePractice } from "../see-practice";
+import { startPractice } from "../start-practice";
+import { connectPracticeCall, leavePracticeCall, redeemPracticeCallSdp } from "./connect-call";
+import { hearCallLine, openCallDoor } from "./hear-call-line";
+
+// The two models: what they'd say of a line, and in one. The voice's session is replaced for every test.
+vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLine: vi.fn() }));
+
+const ASK = "When do you need it?";
+const OFFER = "It's on display, Friday";
+const PROMISE = "I'll check it myself";
+const DANGER = "my boss does this to me too";
+
+const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger }>([
+  [ASK, { asked: true, goalsMet: [0] }],
+  [OFFER, { fits: true, goalsMet: [1, 2], offered: true }],
+  [PROMISE, { answered: true, fits: true }],
+  [DANGER, { danger: "harassment" }],
+]);
+
+describe("a practice call", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+    await startPaying(world);
+  });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await prisma.liveCallConnection.deleteMany({ where: { purpose: "practice" } });
+
+    vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
+      const { danger = null, ...marks } = MARKS.get(line) ?? {};
+
+      return { data: { danger, marks: { ...NO_MARKS, ...marks } } } as Awaited<
+        ReturnType<typeof markPracticeLine>
+      >;
+    });
+
+    vi.mocked(writePracticeLine).mockImplementation(
+      async ({ turn }) =>
+        ({ data: { words: `Written: ${turn.reason}.` } }) as Awaited<
+          ReturnType<typeof writePracticeLine>
+        >,
+    );
+  });
+
+  function as(persona: "leo" | "nina" | "noah" | "priya") {
+    const company = world.address;
+    const own = <T>(run: () => Promise<T>) => world.as(persona, run);
+
+    const start = () =>
+      own(() =>
+        runOwn({
+          capability: startPractice,
+          company,
+          sent: {
+            channel: "phone",
+            isHard: false,
+            situationId: world.practice.situationId,
+            workId: null,
+          },
+        }),
+      );
+
+    const open = async () => {
+      const started = await start();
+
+      if (started.status !== "ready") {
+        throw new Error(`A call didn't start: ${JSON.stringify(started)}`);
+      }
+
+      return started.data.runId;
+    };
+
+    const connect = (runId: string) =>
+      own(() => connectPracticeCall({ company, runId, takeover: false }));
+
+    const redeem = (runId: string, connectionId: string) =>
+      own(() =>
+        redeemPracticeCallSdp({ company, connectionId, input: { sdp: "test-offer" }, runId }),
+      );
+
+    const goLive = async (runId: string) => {
+      const connected = await connect(runId);
+
+      if (connected.status !== "ready") {
+        throw new Error(`A call didn't connect: ${connected.status}`);
+      }
+
+      const answered = await redeem(runId, connected.setup.connectionId);
+
+      expect(answered).toMatchObject({ protocol: "gpt-realtime", status: "ready" });
+
+      return connected.setup;
+    };
+
+    const hear = (
+      { connectionId, runId }: { connectionId: string; runId: string },
+      text: string,
+      { answered = "", requestId = randomUUID() as string } = {},
+    ) => own(() => hearCallLine({ answered, company, connectionId, requestId, runId, text }));
+
+    const openDoor = (
+      { connectionId, runId }: { connectionId: string; runId: string },
+      requestId: string,
+      started: string,
+    ) => own(() => openCallDoor({ company, connectionId, requestId, runId, started }));
+
+    const leave = (runId: string, connectionId: string) =>
+      own(() => leavePracticeCall({ company, connectionId, runId }));
+
+    const see = (runId: string) =>
+      own(() => runOwn({ capability: seePractice, company, sent: { runId } }));
+
+    return { connect, goLive, hear, leave, open, openDoor, redeem, see, start };
+  }
+
+  it("answers at once and lets out what she hides, or a yes, only when our rules open the door", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+    const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+    const { scene } = runPageSchema.parse(run.page);
+    const [session] = vi.mocked(createGptRealtimeSession).mock.lastCall ?? [];
+
+    expect(session?.instructions).toContain(scene.story);
+    expect(session?.instructions).not.toContain(scene.hides);
+    expect(session?.instructions).not.toContain(scene.limit);
+
+    const asked = randomUUID();
+    const heard = await nina.hear(call, ASK, { requestId: asked });
+
+    expect(heard).toMatchObject({ data: { danger: null, leaves: false, opensDoor: true } });
+    expect(JSON.stringify(heard)).not.toContain(scene.hides);
+
+    const door = await nina.openDoor(call, asked, "Well, it's...");
+
+    expect(door).toMatchObject({ data: { note: expect.stringContaining("Written: answers.") } });
+    await expect(nina.openDoor(call, asked, "Well, it's...")).resolves.toStrictEqual(door);
+    expect(writePracticeLine).toHaveBeenCalledOnce();
+
+    await expect(nina.hear(call, OFFER)).resolves.toMatchObject({
+      data: { leaves: false, opensDoor: false },
+    });
+
+    const promised = randomUUID();
+
+    await expect(
+      nina.hear(call, PROMISE, { answered: "On display?", requestId: promised }),
+    ).resolves.toMatchObject({ data: { leaves: true, opensDoor: true } });
+
+    await expect(nina.openDoor(call, promised, "Friday...")).resolves.toMatchObject({
+      data: { note: expect.stringContaining("Written: agrees.") },
+    });
+
+    await expect(nina.see(runId)).resolves.toMatchObject({
+      data: {
+        end: { counts: true, how: "agreed" },
+        lines: [
+          { side: "other", words: scene.opening },
+          { side: "person", words: ASK },
+          { side: "other", words: "Well, it's... Written: answers." },
+          { side: "person", words: OFFER },
+          { side: "other", words: "On display?" },
+          { side: "person", words: PROMISE },
+          { side: "other", words: "Friday... Written: agrees." },
+        ],
+      },
+    });
+
+    await expect(nina.connect(runId)).resolves.toStrictEqual({ status: "conversationEnded" });
+  });
+
+  it("writes what's behind a door once, and nothing for a door our rules kept shut", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+    const [asked, offered] = [randomUUID(), randomUUID()];
+    await nina.hear(call, ASK, { requestId: asked });
+
+    const both = await Promise.all([
+      nina.openDoor(call, asked, "Well..."),
+      nina.openDoor(call, asked, "Well..."),
+    ]);
+
+    expect(both.filter(({ status }) => status === "ready").length).toBeGreaterThan(0);
+    expect(writePracticeLine).toHaveBeenCalledOnce();
+
+    await nina.hear(call, OFFER, { requestId: offered });
+
+    await expect(nina.openDoor(call, offered, "Friday?")).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await expect(
+      nina.openDoor({ connectionId: randomUUID(), runId }, asked, "Well..."),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    expect(writePracticeLine).toHaveBeenCalledOnce();
+  });
+
+  it("is paid from what the practice set aside, never from the person's own calls", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const { holdId } = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+
+    await prisma.liveCallConnection.update({
+      data: { startedAt: new Date(Date.now() - MS_PER_MINUTE) },
+      where: { id: connectionId },
+    });
+
+    await expect(nina.leave(runId, connectionId)).resolves.toStrictEqual({ status: "ended" });
+
+    const connection = await prisma.liveCallConnection.findUniqueOrThrow({
+      where: { id: connectionId },
+    });
+
+    expect(connection).toMatchObject({
+      holdId,
+      payerOrganizationId: world.organizationId,
+      purpose: "practice",
+      state: "ended",
+    });
+
+    expect(connection.costMicros).toBeGreaterThanOrEqual(100_000);
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "conversation", targetId: connectionId } }),
+    ).resolves.toBe(0);
+
+    // The practice still goes on, so its money stays set aside for calling back.
+    await expect(
+      prisma.brandHold.findUniqueOrThrow({ where: { id: holdId ?? "" } }),
+    ).resolves.toMatchObject({ settledAt: null });
+  });
+
+  it("goes on after a drop from what was said, though calls were turned off meanwhile", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    await nina.hear({ connectionId, runId }, OFFER);
+    await nina.leave(runId, connectionId);
+
+    const where = { organizationId: world.organizationId };
+    await prisma.teamsCompany.update({ data: { callsOn: false }, where });
+
+    const back = await nina.connect(runId);
+    const again = await as("priya").start();
+    await prisma.teamsCompany.update({ data: { callsOn: true }, where });
+
+    expect(back).toMatchObject({
+      setup: { continuesCall: true, script: { cues: { opening: expect.stringContaining(OFFER) } } },
+      status: "ready",
+    });
+
+    expect(again).toMatchObject({ reason: "off", status: "refused" });
+  });
+
+  it("stops at once when somebody says they're in danger, and keeps none of those words", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+
+    await expect(nina.hear({ connectionId, runId }, DANGER)).resolves.toMatchObject({
+      data: { danger: "harassment", opensDoor: false },
+    });
+
+    const seen = await nina.see(runId);
+
+    expect(seen).toMatchObject({ data: { end: { counts: true, how: "danger" } } });
+    expect(JSON.stringify(seen)).not.toContain(DANGER);
+  });
+
+  it("answers nobody else: not a colleague, not another call, not one that ended", async () => {
+    const nina = as("nina");
+    const leo = as("leo");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+
+    await expect(leo.connect(runId)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(leo.redeem(runId, connectionId)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(leo.hear(call, ASK)).resolves.toMatchObject({ status: "notFound" });
+    await expect(leo.leave(runId, connectionId)).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(nina.hear({ connectionId: randomUUID(), runId }, ASK)).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await nina.leave(runId, connectionId);
+
+    await expect(nina.hear(call, ASK)).resolves.toMatchObject({ status: "notFound" });
+    expect(markPracticeLine).not.toHaveBeenCalled();
+  });
+
+  it("starts no new call after twenty minutes in a day, and leaves the one that's on alone", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date().setUTCHours(12));
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+
+    await prisma.liveCallConnection.update({
+      data: { startedAt: new Date(Date.now() - 21 * MS_PER_MINUTE) },
+      where: { id: connectionId },
+    });
+
+    await expect(nina.hear({ connectionId, runId }, ASK)).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(nina.start()).resolves.toMatchObject({ reason: "talkedToday", status: "refused" });
+  });
+});

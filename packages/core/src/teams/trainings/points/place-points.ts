@@ -59,7 +59,8 @@ type CourseText = {
 async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
   const found = await findTeachableCourse(prisma, { courseId, organizationId });
-  const lessonIds = found?.lessons.map(({ id }) => id) ?? [];
+  // A question about a rule doesn't teach it.
+  const lessonIds = found?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
   const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
 
   const newer = new Map(

@@ -32,11 +32,14 @@ import {
 } from "./change-training";
 import { listPoints } from "./list-points";
 import { listTrainings } from "./list-trainings";
+import { setOpeningPractice } from "./opening-practice";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
 import { seeCourseChanges } from "./see-course-changes";
 import { seeTraining } from "./see-training";
 import { seeWritingCost } from "./see-writing-cost";
+import { setCourseMark, writeCourseTest } from "./set-course-test";
 import { settlePoints } from "./settle-points";
+import { askToSign, setCoursePolicy } from "./signing";
 import { startBlankCourse, startCourse } from "./start-course";
 import { takeLibraryCourse } from "./take-library-course";
 import { writeWhatFailed } from "./write-again";
@@ -52,6 +55,7 @@ export const TRAINING_CAPABILITIES = [
   approveEdition,
   approveTraining,
   askColleague,
+  askToSign,
   changeInWords,
   changeTraining,
   declineProposal,
@@ -80,6 +84,9 @@ export const TRAINING_CAPABILITIES = [
   searchLibrary,
   seeLibraryChapter,
   seeWritingCost,
+  setCourseMark,
+  setCoursePolicy,
+  setOpeningPractice,
   settlePoints,
   skipUnreadPages,
   startBlankCourse,
@@ -87,5 +94,6 @@ export const TRAINING_CAPABILITIES = [
   takeLibraryCourse,
   takeOutDocument,
   updateLanguage,
+  writeCourseTest,
   writeWhatFailed,
 ] as const;

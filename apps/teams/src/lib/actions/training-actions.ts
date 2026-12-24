@@ -13,11 +13,14 @@ import {
   markLessonRead,
   retireTraining,
 } from "@zoonk/core/teams/trainings/change-training";
+import { setOpeningPractice } from "@zoonk/core/teams/trainings/opening-practice";
 import {
   dropCourseChanges,
   publishCourseChanges,
 } from "@zoonk/core/teams/trainings/publish-changes";
+import { setCourseMark, writeCourseTest } from "@zoonk/core/teams/trainings/set-course-test";
 import { settlePoints } from "@zoonk/core/teams/trainings/settle-points";
+import { askToSign, setCoursePolicy } from "@zoonk/core/teams/trainings/signing";
 import { type Sorted, sortNeed } from "@zoonk/core/teams/trainings/sort-need";
 import { startBlankCourse, startCourse } from "@zoonk/core/teams/trainings/start-course";
 import { takeLibraryCourse } from "@zoonk/core/teams/trainings/take-library-course";
@@ -131,6 +134,41 @@ export async function changeTrainingAction(
   input: Unchecked<Input<typeof changeTraining>>,
 ) {
   return changeFor(changeTraining, company, input);
+}
+
+export async function writeCourseTestAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof writeCourseTest>>,
+) {
+  return changeFor(writeCourseTest, company, input);
+}
+
+export async function setCourseMarkAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof setCourseMark>>,
+) {
+  return changeFor(setCourseMark, company, input);
+}
+
+export async function askToSignAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof askToSign>>,
+) {
+  return changeFor(askToSign, company, input);
+}
+
+export async function setCoursePolicyAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof setCoursePolicy>>,
+) {
+  return changeFor(setCoursePolicy, company, input);
+}
+
+export async function setOpeningPracticeAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof setOpeningPractice>>,
+) {
+  return changeFor(setOpeningPractice, company, input);
 }
 
 export async function retireTrainingAction(
