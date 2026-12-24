@@ -12,9 +12,9 @@ import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contra
 import { type PreviewAnswer, checkPreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
 import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { type LineAsk, suggestLine } from "@zoonk/core/brands/courses/suggest-line";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { refresh } from "next/cache";
 import { openUploadAction } from "./document-actions";
 
 /**
@@ -24,7 +24,7 @@ import { openUploadAction } from "./document-actions";
 
 function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
   if (answer.status === "published" || answer.status === "changed") {
-    refresh();
+    showChange();
   }
 
   return answer;

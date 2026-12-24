@@ -1,6 +1,7 @@
 "use server";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { showChange } from "@zoonk/core/cache/show-change";
 import {
   addReadySituation,
   openSituation,
@@ -9,7 +10,6 @@ import {
 import { askSituationTest } from "@zoonk/core/practice/test-situation";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 const FAILED = { isFailed: true } as const;
@@ -47,7 +47,7 @@ export async function saveSituationAction(sent: Unchecked<z.infer<typeof saveSch
     input: { channels, page, situationId },
   });
 
-  refresh();
+  showChange();
   return saved.status === "ready" ? null : FAILED;
 }
 
@@ -60,7 +60,7 @@ export async function openSituationAction(sent: Unchecked<z.infer<typeof openSch
 
   const { company, isOpen, situationId } = parsed.data;
   const opened = await changeTeams(openSituation, { company, input: { isOpen, situationId } });
-  refresh();
+  showChange();
   return opened.status === "ready" ? null : FAILED;
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { showChange } from "@zoonk/core/cache/show-change";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { setAiLimit, switchUse } from "@zoonk/core/teams/money/change-ai";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@zoonk/core/teams/money/change-plan";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 const addressSchema = z.string().min(1);
@@ -41,7 +41,7 @@ function toSaved({ status }: { status: string }): Saved {
     return { status: "failed" };
   }
 
-  refresh();
+  showChange();
   return { status: "saved" };
 }
 

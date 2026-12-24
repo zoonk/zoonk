@@ -188,6 +188,7 @@
     "./brands/team/roles": "./src/brands/team/roles.ts",
     "./cache/receive-cache-tags": "./src/cache/receive-cache-tags.ts",
     "./cache/revalidate-course-content": "./src/cache/revalidate-course-content.ts",
+    "./cache/show-change": "./src/cache/show-change.ts",
     "./cache/tags": "./src/cache/tags.ts",
     "./catalog/chapter": "./src/catalog/chapter.ts",
     "./catalog/chapter-lessons": "./src/catalog/chapter-lessons.ts",

@@ -14,11 +14,11 @@ import { type SeenEdit, publishEdits } from "@zoonk/core/brands/changes/publish-
 import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
 
 /**
  * The page a change shows on is read again in the answer that says it's live, or that someone else

@@ -1,6 +1,7 @@
 "use server";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { keepLastSaid } from "@zoonk/core/practice/call/hear-call-line";
 import { deletePractice } from "@zoonk/core/practice/delete-practice";
 import { dropPracticeLine } from "@zoonk/core/practice/drop-line";
@@ -14,7 +15,6 @@ import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 const startSchema = z.object({
@@ -104,7 +104,7 @@ export async function endAction(sent: Unchecked<z.infer<typeof runSchema>>) {
 
   const { company, runId } = parsed.data;
   const ended = await changeOwn(endPractice, { company, input: { runId } });
-  refresh();
+  showChange();
   return ended.status === "ready" ? null : FAILED;
 }
 
@@ -118,7 +118,7 @@ export async function endCallAction(sent: Unchecked<z.infer<typeof endedCallSche
   const { company, lastSaid, runId } = parsed.data;
   await keepLastSaid({ answered: lastSaid, company, runId });
   const ended = await changeOwn(endPractice, { company, input: { runId } });
-  refresh();
+  showChange();
   return ended.status === "ready" ? null : FAILED;
 }
 
@@ -143,7 +143,7 @@ export async function dropLineAction(sent: Unchecked<z.infer<typeof lineSchema>>
 
   const { company, position, runId } = parsed.data;
   const dropped = await changeOwn(dropPracticeLine, { company, input: { position, runId } });
-  refresh();
+  showChange();
   return dropped.status === "ready" ? null : FAILED;
 }
 
@@ -219,7 +219,7 @@ export async function answerShownAction(sent: Unchecked<z.infer<typeof answerSch
     input: { answer, line, shownId },
   });
 
-  refresh();
+  showChange();
   return answered.status === "ready" ? null : FAILED;
 }
 

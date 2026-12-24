@@ -1,9 +1,9 @@
 "use server";
 
 import { INSPECTOR_COOKIE } from "@/lib/inspector-cookie";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { openInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
@@ -30,6 +30,6 @@ export async function openInspectorLinkAction(
     secure: process.env.NODE_ENV === "production",
   });
 
-  refresh();
+  showChange();
   return { isOpen: true };
 }

@@ -5,12 +5,12 @@ import {
   passkeyAssertionSchema,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { makeProposedMedia } from "@zoonk/core/brands/changes/make-proposed-media";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { hideNamesFromAi, letAiPropose, showNamesToAi } from "@zoonk/core/teams/ai/own-ai";
 import { approveProposal, resumeProposal } from "@zoonk/core/teams/proposals/approve-proposal";
 import { declineProposal, openProposalPart } from "@zoonk/core/teams/proposals/see-proposals";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { type Input, NOT_FOUND, changeFor } from "./change-for";
 
@@ -46,7 +46,7 @@ export async function approveAction(sent: Unchecked<z.input<typeof approveSchema
   const answer = await approveProposal(data);
 
   if (answer.status === "applied" || answer.status === "stopped") {
-    refresh();
+    showChange();
   }
 
   return answer;
@@ -58,7 +58,7 @@ export async function resumeAction(company: Unchecked<string>, proposalId: Unche
   }
 
   const answer = await resumeProposal({ company, proposalId });
-  refresh();
+  showChange();
   return answer;
 }
 
@@ -72,7 +72,7 @@ export async function makeMediaAction(
   }
 
   const answer = await makeProposedMedia({ batchId, organizationId });
-  refresh();
+  showChange();
   return { status: answer.status };
 }
 
@@ -100,7 +100,7 @@ export async function showNamesAction(
   const answer = await showNamesToAi({ approval: data, company });
 
   if (answer.status === "shown") {
-    refresh();
+    showChange();
   }
 
   return answer;

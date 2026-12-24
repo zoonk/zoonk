@@ -2,9 +2,9 @@
 
 import { assertAdmin } from "@/lib/admin-guard";
 import { changeContractError } from "@/lib/contracts/contract-outcome";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { changeContractFacts } from "@zoonk/core/contracts/change-contract";
 import { parseFormField } from "@zoonk/utils/form";
-import { refresh } from "next/cache";
 
 const FIELDS = [
   "contactEmail",
@@ -29,6 +29,6 @@ export async function changeFactsAction(formData: FormData): Promise<{ error: st
     }),
   );
 
-  refresh();
+  showChange();
   return { error };
 }

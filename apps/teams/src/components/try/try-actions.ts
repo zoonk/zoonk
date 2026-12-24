@@ -6,6 +6,7 @@ import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTogetherPath, getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
 import { type PreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { reviewRun } from "@zoonk/core/practice/review-run";
 import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { seeChat } from "@zoonk/core/teams/giving/send-to-chat";
@@ -19,7 +20,6 @@ import { checkTriedAnswer } from "@zoonk/core/teams/try/try-lesson";
 import { VISITOR_PLACE } from "@zoonk/core/teams/try/visitor";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 const FAILED = { isFailed: true } as const;
@@ -46,7 +46,7 @@ export async function answerThemAction(sent: Unchecked<z.input<typeof answerSche
 
 export async function endTryAction(runId: Unchecked<string>) {
   const isEnded = typeof runId === "string" && (await endVisitorPractice(runId));
-  refresh();
+  showChange();
   return isEnded ? null : FAILED;
 }
 

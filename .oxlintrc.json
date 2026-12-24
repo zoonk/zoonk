@@ -69,7 +69,7 @@
           {
             "name": "next/cache",
             "importNames": ["refresh"],
-            "message": "Use showChange from apps/sites/src/lib/dashboard/show-change.ts: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
+            "message": "Use showChange from @zoonk/core/cache/show-change: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
           }
         ]
       }

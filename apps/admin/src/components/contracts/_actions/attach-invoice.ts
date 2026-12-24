@@ -1,9 +1,9 @@
 "use server";
 
 import { changeContractError } from "@/lib/contracts/contract-outcome";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { attachContractInvoice } from "@zoonk/core/contracts/change-contract";
 import { parseFormField } from "@zoonk/utils/form";
-import { refresh } from "next/cache";
 import { storeContractFileAction } from "./store-contract-file";
 
 export async function attachInvoiceAction(formData: FormData): Promise<{ error: string | null }> {
@@ -20,6 +20,6 @@ export async function attachInvoiceAction(formData: FormData): Promise<{ error: 
     }),
   );
 
-  refresh();
+  showChange();
   return { error };
 }

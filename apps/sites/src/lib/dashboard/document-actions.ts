@@ -10,9 +10,9 @@ import {
   readDocumentAgain,
   skipUnreadPages,
 } from "@zoonk/core/brands/documents/list-brand-documents";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { showChange } from "./show-change";
 
 const MAX_FILE_NAME = 200;
 
