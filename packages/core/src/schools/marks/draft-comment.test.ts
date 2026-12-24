@@ -91,6 +91,7 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
           data: {
             sentences: [
               { factIds: [facts[0]?.id ?? ""], text: "NAME compares two ratios with a drawing." },
+              { factIds: [facts[1]?.id ?? ""], text: "Next, NAME can explain one aloud." },
               { factIds: [], text: "NAME was often tired." },
             ],
           },
@@ -165,9 +166,12 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
     await writeDrafts();
 
     await expect(readTexts()).resolves.toStrictEqual({
-      Ava: ["draft", "Ava compares two ratios with a drawing."],
+      Ava: ["draft", "Ava compares two ratios with a drawing. Next, Ava can explain one aloud."],
       Ben: ["empty", ""],
-      Chloe: ["draft", "Chloe compares two ratios with a drawing."],
+      Chloe: [
+        "draft",
+        "Chloe compares two ratios with a drawing. Next, Chloe can explain one aloud.",
+      ],
     });
 
     const sent = vi.mocked(writeReportComment).mock.calls.map(([params]) => params);
@@ -200,7 +204,7 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
 
     expect([comment, commentDraft]).toStrictEqual([
       "My own words.",
-      "Ava compares two ratios with a drawing.",
+      "Ava compares two ratios with a drawing. Next, Ava can explain one aloud.",
     ]);
   });
 });

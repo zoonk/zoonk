@@ -17,7 +17,7 @@ import { type TakenWork, finishSchoolWork, takeDueSchoolWork } from "../due/scho
 import { type Scale } from "../places/place-schema";
 import { isMarked, showMark, toNumber } from "../places/scale-values";
 import { readMarkBook } from "./read-mark-book";
-import { type ReportFact, readReportFacts } from "./report-facts";
+import { type ReportFact, readReportFacts, saysWhatAbout } from "./report-facts";
 
 const KIND = "draftComment";
 /** A whole class at once, with room for another's. */
@@ -174,7 +174,7 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
       }
     });
 
-  if (!found || found.facts.length === 0 || tries > MOST_TRIES) {
+  if (!found || !saysWhatAbout(found.facts) || tries > MOST_TRIES) {
     await finish(null);
     return;
   }
