@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CAST, type CastName, getCastName } from "@/lib/public/cast";
 import { type Art, FEATURE_LOOKS, type PropName, SOLUTION_LOOKS } from "@/lib/public/tones";
-import { getPngDataUrl } from "./share-card-image-src";
+import { getPngDataUrl } from "@zoonk/core/images/drawable-image";
 
 /** A figure's own square, twice the size a card draws it. */
 const FIGURE_PIXELS = 960;

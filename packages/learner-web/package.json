@@ -132,6 +132,8 @@
     "./lib/menu-urls": "./src/lib/menu-urls.ts",
     "./lib/mind-maps/make-mind-map-action": "./src/lib/mind-maps/make-mind-map-action.ts",
     "./lib/mind-maps/use-mind-map-actions": "./src/lib/mind-maps/use-mind-map-actions.ts",
+    "./lib/open-graph/text-size": "./src/lib/open-graph/text-size.ts",
+    "./lib/open-graph/word-break": "./src/lib/open-graph/word-break.tsx",
     "./lib/posthog": "./src/lib/posthog.ts",
     "./lib/ready-lessons/read-ready-lessons": "./src/lib/ready-lessons/read-ready-lessons.ts",
     "./lib/refused-input": "./src/lib/refused-input.ts",
