@@ -19,7 +19,10 @@ export type LessonAt = {
 };
 
 /** What the player reads at a lesson's end. Nothing here is scored or rewarded, so our own end shows instead. */
-function toCompletion({ right, wrong }: FinishedLesson): LibraryLessonCompletion {
+function toCompletion({
+  right,
+  wrong,
+}: Pick<FinishedLesson, "right" | "wrong">): LibraryLessonCompletion {
   return {
     brainPower: 0,
     ceremony: null,
@@ -49,7 +52,7 @@ function post<Data>({
   input: object;
   /** Sent as the page goes, so it has to outlive it. */
   isLeaving?: boolean;
-  path: "answers" | "clocks" | "finishes" | "helped" | "opens" | "places";
+  path: "answers" | "clocks" | "finishes" | "helped" | "opens" | "places" | "returns";
 }) {
   return postToApp<TeamsAnswer<Data>>({
     body: { company, input },
@@ -66,38 +69,57 @@ function getDeviceName({ givenId, learnerId, round }: LessonAt): string {
   return `${learnerId}:${givenId}:${round}`;
 }
 
+type Checked = { outcome: LessonCheckOutcome | { status: "invalid" } };
+
+/** What didn't get through, or came after they were signed out, is sent again. A refusal never is. */
+function toOutcome(sent: TeamsAnswer<Checked> | null): LessonCheckOutcome {
+  if (!sent || sent.status === "unauthorized") {
+    return { status: "failed" };
+  }
+
+  return sent.status === "ready" && sent.data.outcome.status === "checked"
+    ? sent.data.outcome
+    : { status: "refused" };
+}
+
 /** The shared player, saving to what a company gave. */
 export function createLessonAdapters({
   at,
+  lastStepId,
   onEnd,
 }: {
   at: LessonAt;
+  /** Its last screen: where somebody who ends the lesson is, even when no place of theirs got through. */
+  lastStepId: string | undefined;
   onEnd: (finished: FinishedLesson) => void;
 }): LessonPlayerAdapters {
   const { company, givenId, lessonId, round, version } = at;
   const inGiven = { givenId, lessonId, version };
   const last: { place?: LessonPlace } = {};
 
+  const atEnd = lastStepId && {
+    atMap: false,
+    examples: [],
+    guesses: [],
+    missing: [],
+    samples: [],
+    stepId: lastStepId,
+  };
+
   return {
     checkStep: async ({ answer, attemptId, retryRound, stepId }) => {
-      const sent = await post<{ outcome: LessonCheckOutcome | { status: "invalid" } }>({
+      const sent = await post<Checked>({
         company,
         input: { ...inGiven, answer, attemptId, retryRound, round, stepId },
         path: "answers",
       });
 
-      if (!sent || sent.status === "unauthorized") {
-        return { status: "failed" };
-      }
-
-      return sent.status === "ready" && sent.data.outcome.status === "checked"
-        ? sent.data.outcome
-        : { status: "refused" };
+      return toOutcome(sent);
     },
     completeLesson: async ({ skippedWritingStepIds }) => {
       const sent = await post<{ finished: FinishedLesson | null }>({
         company,
-        input: { ...inGiven, place: last.place, round, skippedWritingStepIds },
+        input: { ...inGiven, place: last.place ?? atEnd, round, skippedWritingStepIds },
         path: "finishes",
       });
 
@@ -159,6 +181,45 @@ export function createLessonAdapters({
 
       return sent && (sent.status === "ready" ? sent.data : { status: "notFound" });
     },
+  };
+}
+
+/** Questions that came back, each answered in the lesson it's from. Their end is this page's own. */
+export function createReturnsAdapters({
+  company,
+  learnerId,
+  questions,
+}: {
+  company: string;
+  learnerId: string;
+  questions: readonly { partId: string; step: { id: string } }[];
+}): LessonPlayerAdapters {
+  return {
+    checkStep: async ({ answer, attemptId, stepId }) => {
+      const partId = questions.find(({ step }) => step.id === stepId)?.partId;
+
+      return toOutcome(
+        await post<Checked>({
+          company,
+          input: { answer, attemptId, partId, stepId },
+          path: "returns",
+        }),
+      );
+    },
+    completeLesson: () =>
+      Promise.resolve({ completion: toCompletion({ right: 0, wrong: 0 }), status: "completed" }),
+    startLesson: () =>
+      Promise.resolve({
+        answers: [],
+        clockId: null,
+        hyperdrive: { knownStepIds: [], streak: 0 },
+        learnerId: `${learnerId}:returns`,
+        reason: "started",
+        replay: false,
+        runId: "returns",
+        saved: false,
+        startedAt: new Date().toISOString(),
+      }),
   };
 }
 

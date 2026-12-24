@@ -2,7 +2,7 @@ import { ByDay, Day } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
-import { getGivenPath, getLessonPath, getPracticePath, getReturnsPath } from "@/lib/learn-paths";
+import { getGivenPath, getNextPath, getPracticePath, getReturnsPath } from "@/lib/learn-paths";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
@@ -27,7 +27,7 @@ type OnToday = { company: string; item: TodayItem; today: Date };
 
 /** Where something opens. A course goes straight on where they left it. Null: it's done here, with its button. */
 function getHref(company: string, item: TodayItem): string | null {
-  const { id, kind, nextLessonId, situationId, waitsFor } = item;
+  const { id, isStarted, kind, nextLessonId, situationId, waitsFor } = item;
 
   if (kind === "situation" && situationId) {
     return getPracticePath({ company, situationId, workId: id });
@@ -37,13 +37,15 @@ function getHref(company: string, item: TodayItem): string | null {
     return null;
   }
 
-  if (waitsFor === "practice" && situationId) {
-    return getPracticePath({ company, situationId, workId: id });
-  }
+  const next = getNextPath({
+    company,
+    givenId: id,
+    isStarted,
+    lessonId: nextLessonId,
+    practice: waitsFor === "practice" ? situationId : null,
+  });
 
-  return nextLessonId && (waitsFor === "lessons" || waitsFor === "check")
-    ? getLessonPath({ company, givenId: id, lessonId: nextLessonId })
-    : getGivenPath(company, id);
+  return next ?? getGivenPath(company, id);
 }
 
 /** What's left of it, in one line of data. */
@@ -114,7 +116,7 @@ export function TodayNow({ company, item, today }: OnToday) {
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         {item.givenBy && (
           <span className="flex items-center gap-2">
-            <PersonAvatar className="size-5" person={{ name: item.givenBy }} />
+            <PersonAvatar person={{ name: item.givenBy }} />
             {item.givenBy}
           </span>
         )}

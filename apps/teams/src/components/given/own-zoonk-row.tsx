@@ -23,7 +23,10 @@ export function OwnZoonkRow({ withWords = false }: { withWords?: boolean }) {
     <ListGroup>
       <ListRowLink href={open.ownZoonkUrl} prefetch={false}>
         <ListRowLeading>
-          <PersonAvatar person={{ image: open.account.image, name: open.current.personName }} />
+          <PersonAvatar
+            size="default"
+            person={{ image: open.account.image, name: open.current.personName }}
+          />
         </ListRowLeading>
         <ListRowContent className="py-2.5">
           <ListRowTitle>

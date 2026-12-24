@@ -34,3 +34,26 @@ export function getPracticePath({
 }): string {
   return getCompanyPath(company, `/practice/${situationId}${workId ? `?work=${workId}` : ""}`);
 }
+
+/** Where a course goes on. The conversation opens it, and once somebody began its lessons they go on with those. */
+export function getNextPath({
+  company,
+  givenId,
+  isStarted,
+  lessonId,
+  practice,
+}: {
+  company: string;
+  givenId: string;
+  isStarted: boolean;
+  /** The first lesson left that's written. */
+  lessonId: string | null;
+  /** The conversation it still waits for. */
+  practice: string | null;
+}): string | null {
+  if (practice && (!isStarted || !lessonId)) {
+    return getPracticePath({ company, situationId: practice, workId: givenId });
+  }
+
+  return lessonId && getLessonPath({ company, givenId, lessonId });
+}

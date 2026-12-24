@@ -1,39 +1,17 @@
 "use client";
 
-import { TeamsLink } from "@/components/app/teams-link";
 import { getGivenPath } from "@/lib/learn-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { type seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
-import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import {
-  LessonPlayerProvider,
-  type LessonPlayerProviderProps,
-} from "@zoonk/player/lesson/lesson-player-provider";
-import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
-import { type LessonPlayerRoutes } from "@zoonk/player/lesson/lesson-player-types";
-import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
-import { useExtracted } from "next-intl";
+import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { useMemo, useState } from "react";
 import { type z } from "zod";
 import { renderLessonEnd } from "./lesson-end";
 import { createLessonAdapters } from "./lesson-requests";
+import { TeamsPlayer } from "./teams-player";
 
-type SeenLesson = z.output<typeof seeLesson.output>;
-
-export type GivenLessonProps = SeenLesson & { company: string; situationId: string | null };
-
-/** Every way out leads back to this course. The rest of these are never shown. */
-function getRoutes(course: string): LessonPlayerRoutes {
-  return {
-    exit: course,
-    exitTo: null,
-    mistakes: course,
-    nextLesson: null,
-    seePlan: () => course,
-    signUp: course,
-  };
-}
+type GivenLessonProps = z.output<typeof seeLesson.output> & { company: string };
 
 function GivenLesson({
   company,
@@ -46,30 +24,24 @@ function GivenLesson({
   situationId,
   version,
 }: GivenLessonProps) {
-  const t = useExtracted();
   const { refresh } = useRouter();
   const [finished, setFinished] = useState<FinishedLesson | null>(null);
+
+  const lastStepId = lesson.steps.at(-1)?.id;
 
   const adapters = useMemo(
     () =>
       createLessonAdapters({
         at: { company, givenId, learnerId, lessonId: lesson.id, round, version },
+        lastStepId,
         onEnd: setFinished,
       }),
-    [company, givenId, learnerId, lesson.id, round, version],
+    [company, givenId, lastStepId, learnerId, lesson.id, round, version],
   );
 
-  const routes = useMemo(() => getRoutes(getGivenPath(company, givenId)), [company, givenId]);
-
-  const uncheckedReason = t({
-    description:
-      "Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.",
-    message: "Compare it with this one",
-  });
-
-  const slots = useMemo<LessonPlayerProviderProps["slots"]>(
+  const slots = useMemo(
     () => ({
-      completion: ({ completion, onRetry }) =>
+      completion: ({ completion, onRetry }: LessonEndSlotProps) =>
         renderLessonEnd({
           completion,
           finished,
@@ -78,42 +50,27 @@ function GivenLesson({
           onTryAgain: () => refresh(),
           place: { company, courseTitle, givenId, lessonTitle: lesson.title, situationId },
         }),
-      completionKeepsHeader: true,
-      completionTitled: true,
-      uncheckedReason,
     }),
-    [company, courseTitle, finished, givenId, lesson.title, refresh, situationId, uncheckedReason],
+    [company, courseTitle, finished, givenId, lesson.title, refresh, situationId],
   );
 
   return (
-    <LessonPlayerProvider
+    <TeamsPlayer
       adapters={adapters}
+      exit={getGivenPath(company, givenId)}
       lesson={lesson}
-      linkComponent={TeamsLink}
       optionalStepIds={run?.optionalStepIds}
       outline
       place={run?.place}
       resume={run?.answers}
-      routes={routes}
-      showsStreak={false}
       slots={slots}
-      soundsEnabled
       viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}
-    >
-      <LessonPlayerShell />
-    </LessonPlayerProvider>
+    />
   );
 }
 
-/** The shared player for a lesson a company gave. What somebody can't do now, such as listen, lasts one visit. */
+/** The shared player for a lesson a company gave. */
 export function GivenLessonPlayer(props: GivenLessonProps) {
   const { bfcacheId } = useRouter();
-
-  return (
-    <VisitChoicesProvider>
-      <SpeechPlayerProvider voice={null}>
-        <GivenLesson key={`${props.givenId}:${props.round}:${bfcacheId}`} {...props} />
-      </SpeechPlayerProvider>
-    </VisitChoicesProvider>
-  );
+  return <GivenLesson key={`${props.givenId}:${props.round}:${bfcacheId}`} {...props} />;
 }
