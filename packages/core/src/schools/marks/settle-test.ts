@@ -1,129 +1,145 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type SchoolFields, refuse } from "../access/define-school-capability";
+import { type SchoolFields } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { NOT_OWED } from "./cell";
-import { closeAgain } from "./close-again";
+import { type Changer, changeClosed, isSamePart } from "./change-closed";
+import { type Contribution } from "./closed-term";
 import { holdSubject } from "./hold-subject";
-import { type BookStudent } from "./read-mark-book";
-import { settleYear } from "./settle-year";
+import { type BookColumn } from "./mark-columns";
+import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 
-/** The column a test fills by itself. Null when it counts for nothing. */
-function findColumn(db: SchoolsDb, assignmentId: string) {
-  return db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
-}
+type Asked = { assignmentId: string; db: SchoolsDb; now: Date; school: SchoolFacts };
 
-/** Whether what a test gave is already in a closed term, held until the change is saved so nobody closes it meanwhile. */
-export async function isInClosedTerm(db: SchoolsDb, assignmentId: string): Promise<boolean> {
-  const column = await findColumn(db, assignmentId);
+/** What a test gave a student in a term that's closed, beside what it says now. */
+type ClosedPart = {
+  closedAt: Date;
+  /** What the closed term has. Null when they didn't owe it. */
+  counted: Contribution | null;
+  live: Contribution | null;
+  student: BookStudent;
+};
 
-  if (!column) {
-    return false;
-  }
+function listClosedParts(
+  { book, column, subjectKey }: { book: MarkBook; column: BookColumn; subjectKey: string },
+  live = book,
+): ClosedPart[] {
+  return book.students.flatMap((student) => {
+    const { enrollmentId, personId } = student;
+    const term = book.termOf(personId, { subjectKey, termKey: column.termKey });
 
-  const { classSubjectId, termKey } = column;
-
-  await db.$queryRaw`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`;
-
-  const closed = await db.termResult.count({
-    where: { classSubjectId, closedAt: { not: null }, termKey },
+    return term.closedAt
+      ? [
+          {
+            closedAt: term.closedAt,
+            counted: term.parts.find(({ columnId }) => columnId === column.id) ?? null,
+            live: live.livePartOf(enrollmentId, column.id),
+            student,
+          },
+        ]
+      : [];
   });
-
-  return closed > 0;
 }
 
 /**
- * Called once a test's scores changed, in the same transaction. In an open term there's nothing to do: its
- * marks are read from the work. In a closed one, whoever's mark moved needs someone above the teacher, a
- * reason and a second step, or none of it is saved. Then their term and their year are worked out again.
+ * Called before a change to a test's answers. In an open term its marks are read from the work, and there's
+ * nothing to do. What `settle` finds moved in a closed one, once the change is made, goes through
+ * `changeClosed`. A score that came in after the term closed was never in it, so changing it moves nothing.
  */
-export async function settleClosedTest({
-  assignmentId,
-  db,
-  enrollmentIds = null,
-  now,
-  school,
-  wasWaiting = false,
-  who,
-}: {
-  assignmentId: string;
-  db: SchoolsDb;
-  /** Whose work it touched. Null for everyone who took it. */
-  enrollmentIds?: readonly string[] | null;
-  now: Date;
-  school: SchoolFacts;
-  /** The answer waited for a teacher before this too, so it was in nobody's mark yet. */
-  wasWaiting?: boolean;
-  /** Null for what someone above already allowed, such as more time. */
-  who: { mayChangeClosed: boolean; why: string | undefined } | null;
-}): Promise<SchoolFields> {
-  const saved = await findColumn(db, assignmentId);
+export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise<{
+  /** Somebody's closed term holds this test. */
+  isClosed: boolean;
+  settle: (who: Changer) => Promise<SchoolFields>;
+}> {
+  const nothing = { isClosed: false, settle: async () => ({}) };
+
+  const saved = await asked.db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
 
   if (!saved) {
-    return {};
+    return nothing;
   }
 
   const { classId, classSubjectId } = saved;
-  const { book, subjectKey } = await holdSubject({ classId, classSubjectId, db, now, school });
+  const { book, read, subjectKey } = await holdSubject({ classId, classSubjectId, ...asked });
   const column = book.columns.find(({ id }) => id === saved.id);
+  const before = column ? listClosedParts({ book, column, subjectKey }) : [];
 
-  if (!column) {
-    return {};
+  if (!column || before.length === 0) {
+    return nothing;
   }
 
-  const place = { subjectKey, termKey: column.termKey };
-
-  const touched = book.students.filter(
-    ({ enrollmentId }) =>
-      (enrollmentIds?.includes(enrollmentId) ?? true) &&
-      book.savedOf({ enrollmentId, ...place })?.closedAt,
+  const counted = new Set(
+    before.flatMap((part) =>
+      isSamePart(part.counted, part.live) ? [part.student.enrollmentId] : [],
+    ),
   );
 
-  /** Something of theirs now waits to be read, and the closed mark stays until it is. */
-  const isWaiting = ({ enrollmentId }: BookStudent) =>
-    book.liveCellOf(enrollmentId, column.id)?.state === "toCheck";
-
-  const moved = touched.filter((student) => {
-    const { enrollmentId } = student;
-
-    const before = book.cellOf(enrollmentId, column.id) ?? NOT_OWED;
-    const live = book.liveCellOf(enrollmentId, column.id) ?? NOT_OWED;
-
-    return (
-      !isWaiting(student) &&
-      !isDeepStrictEqual([before.from, before.value], [live.from, live.value])
-    );
-  });
-
-  const startsWaiting = !wasWaiting && touched.some((student) => isWaiting(student));
-
-  if (moved.length === 0 && !startsWaiting) {
-    return {};
-  }
-
-  if (who && !who.mayChangeClosed) {
-    return refuse("someoneAbove");
-  }
-
-  if (who && !who.why) {
-    return refuse("whyNeeded");
-  }
-
-  const lines: string[] = [];
-
-  for (const student of moved) {
-    const before = book.termOf(student.personId, place).value;
-
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const after = await closeAgain({ book, column, db, student, ...place });
-    lines.push(`${student.name.full} ${before ?? "–"} → ${after ?? "–"}`);
-  }
-
-  await settleYear({ classId, db, now, personIds: moved.map(({ personId }) => personId), school });
-
   return {
-    ...(lines.length > 0 && { moved: lines.join(", ") }),
-    ...(who?.why && { why: who.why }),
+    isClosed: before.some((part) => part.counted !== null),
+    settle: async (who) => {
+      const after = listClosedParts({ book, column, subjectKey }, await read());
+
+      const changes = after.flatMap(({ counted: was, live, student }) =>
+        live && counted.has(student.enrollmentId) && !isSamePart(was, live)
+          ? [{ next: live, student }]
+          : [],
+      );
+
+      return changeClosed({ ...asked, book, changes, column, subjectKey, who });
+    },
   };
+}
+
+/**
+ * Whose score came in after their term closed and isn't in it: cards that reached us late, a sheet read
+ * after, a second try, more time. It stays out by itself until somebody above counts it. A mark a person
+ * wrote stands, unless the work came after both it and the closing.
+ */
+export async function listCameAfter({ assignmentId, ...asked }: Asked): Promise<Set<string>> {
+  const { db } = asked;
+  const saved = await db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
+
+  if (!saved) {
+    return new Set();
+  }
+
+  const { classId, classSubjectId, id: columnId } = saved;
+  const book = await readMarkBook({ ...asked, classId, classSubjectIds: [classSubjectId] });
+  const [subject] = book.subjects;
+  const column = book.columns.find(({ id }) => id === columnId);
+  const parts = column && subject ? listClosedParts({ book, column, subjectKey: subject.key }) : [];
+
+  if (parts.length === 0) {
+    return new Set();
+  }
+
+  const works = await db.work.findMany({ where: { assignmentId } });
+  const marks = await db.mark.findMany({ where: { columnId } });
+
+  return new Set(
+    parts.flatMap(({ closedAt, counted, live, student: { enrollmentId } }) => {
+      const says = live && book.workOf(live);
+
+      if (says?.is !== "scored") {
+        return [];
+      }
+
+      const { outOf, points } = says;
+      const typed = marks.find((mark) => mark.enrollmentId === live?.enrollmentId);
+
+      const isNewer = works.some(
+        (work) =>
+          work.enrollmentId === live?.enrollmentId &&
+          work.finishedAt !== null &&
+          work.finishedAt > closedAt &&
+          (!typed || work.finishedAt > typed.createdAt),
+      );
+
+      const isIn = counted?.cell.isTyped
+        ? !isNewer
+        : isDeepStrictEqual(counted?.cell.from ?? null, { outOf, points });
+
+      return isIn ? [] : [enrollmentId];
+    }),
+  );
 }

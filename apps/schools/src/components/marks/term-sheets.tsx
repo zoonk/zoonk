@@ -5,7 +5,7 @@ import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import { ClosedMarkSheet } from "./closed-mark-sheet";
 import { AddColumnSheet, ColumnSheet } from "./column-sheets";
 import { ResultSheet } from "./result-sheet";
-import { type GradeColumn, type GradeStudent, toResult, toSaved } from "./sheet-view";
+import { type GradeColumn, type GradeStudent, getTermScale, toResult, toSaved } from "./sheet-view";
 import { type OpenedSheet } from "./term-table";
 import { type useMarkSaver } from "./use-mark-saver";
 
@@ -29,7 +29,6 @@ export function TermSheets({
   termName: string;
 }) {
   const { classSubjectId, may, scales } = grades;
-  const isClosed = term.closedOn !== null;
 
   if (!sheet) {
     return null;
@@ -52,7 +51,7 @@ export function TermSheets({
 
   const enrollmentId = sheet.is === "closed" ? sheet.student.enrollmentId : sheet.enrollmentId;
   const student = students.find((one) => one.enrollmentId === enrollmentId);
-  const scale = (student && scales[student.gradeKey]) ?? null;
+  const scale = student ? getTermScale({ scales, student, termKey: term.key }) : null;
 
   if (!student || !isMarked(scale)) {
     return null;
@@ -74,7 +73,7 @@ export function TermSheets({
     <ResultSheet
       classSubjectId={classSubjectId}
       columns={columns}
-      mayChange={may.changeMarks && !isClosed}
+      mayChange={may.changeMarks && !student.terms[term.key]?.isClosed}
       onClose={onClose}
       onExcuse={(columnId) =>
         save([
@@ -92,7 +91,7 @@ export function TermSheets({
       student={student}
       termKey={term.key}
       termName={termName}
-      value={toResult({ columns, isClosed, scale, student, termKey: term.key }).value}
+      value={toResult({ columns, scale, student, termKey: term.key }).value}
     />
   );
 }

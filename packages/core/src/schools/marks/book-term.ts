@@ -1,24 +1,13 @@
 import "server-only";
 import { type TermResult } from "@zoonk/db";
-import { z } from "zod";
 import { toDate } from "../day/day-date";
+import { type Scale } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
-import { findScale, readCell } from "./book-cell";
-import { type BookRows, type ColumnRow, type Place } from "./book-rows";
+import { findScale, readContribution } from "./book-cell";
+import { type BookRows, type Place } from "./book-rows";
 import { readBroughtMark } from "./brought-marks";
-import { type Cell, NOT_OWED, addUpCells } from "./cell";
-import { cellSchema } from "./cell-schema";
-import { type BookColumn, toBookColumn } from "./mark-columns";
-
-/**
- * A closed term as it was written down: the result, and each mark it was made from. Work that comes later, or
- * changes, is on the work's own page and moves nothing here until someone above works the term out again.
- */
-export const closedTermSchema = z.object({
-  /** By column. One they didn't owe isn't there. */
-  cells: z.record(z.string(), cellSchema).default({}),
-  value: z.number().nullable(),
-});
+import { type Cell, addUpCells } from "./cell";
+import { type Contribution, closedTermSchema } from "./closed-term";
 
 export type TermPlace = { subjectKey: string; termKey: string };
 
@@ -26,12 +15,16 @@ export type BookTerm = {
   closedAt: Date | null;
   comment: string | null;
   draft: string | null;
+  /** Whose place answers for it: where its row is, or will be. Empty for someone with no place. */
+  enrollmentId: string;
   familySeesAt: Date | null;
+  /** The grade it's earned in, whose scale its marks are on. */
+  gradeKey: string;
   /** This class answers for it. Someone who moved in the term is their new class's to close. */
   isOurs: boolean;
   missing: number;
   /** How it was made, in the order of the columns. */
-  parts: { cell: Cell; column: BookColumn }[];
+  parts: Contribution[];
   /** The row that holds its words, when there is one. */
   resultId: string | null;
   studentSeesAt: Date | null;
@@ -51,19 +44,38 @@ function toSaved(row: TermResult | undefined) {
   };
 }
 
-/** The columns of a subject that a place has: its own class's, and no other's. */
-function listColumns({
-  place,
-  rows: { columns, subjectKeyOf },
+/**
+ * What a student has in each column of a subject, in every class they were in, once for each column. Marks on
+ * another scale stay in the grade they were given in, since the two can't be added up.
+ */
+function listContributions({
+  isRecovery,
+  personId,
+  rows,
+  scale,
   subjectKey,
+  termKey,
 }: {
-  place: Place;
+  isRecovery: boolean;
+  personId: string;
   rows: BookRows;
+  scale: Scale | null;
   subjectKey: string;
-}): ColumnRow[] {
-  return columns.filter(
-    ({ classId, classSubjectId }) =>
-      classId === place.classId && subjectKeyOf.get(classSubjectId) === subjectKey,
+  termKey?: string;
+}): Contribution[] {
+  const { columns, placesOf, rules, subjectKeyOf } = rows;
+  const places = (placesOf.get(personId) ?? []).filter((one) => findScale(rules, one) === scale);
+
+  return [...Map.groupBy(places, ({ classId }) => classId)].flatMap(([classId, stays]) =>
+    columns
+      .filter(
+        (column) =>
+          column.classId === classId &&
+          column.isRecovery === isRecovery &&
+          subjectKeyOf.get(column.classSubjectId) === subjectKey &&
+          (termKey === undefined || column.termKey === termKey),
+      )
+      .flatMap((column) => readContribution({ column, rows, stays }) ?? []),
   );
 }
 
@@ -113,39 +125,39 @@ export function readTerm({
   const places = placesOf.get(personId) ?? [];
   const term = rules.terms.find(({ key }) => key === termKey);
 
-  // Of the classes they were in, the last one of the term answers for it.
+  const findRow = (place: Place | undefined) => {
+    const subject = place?.schoolClass.subjects.find((one) => one.subjectKey === subjectKey);
+    return resultOf.get(`${place?.id}:${subject?.id}:${termKey}`);
+  };
+
+  // Whoever closed it answers for it, wherever the student went after. Until then, of the classes they were
+  // in, it's the last one of the term.
   const here =
-    places.findLast(({ startsOn }) => term && startsOn <= toDate(term.ends)) ?? places[0];
+    places.findLast((place) => findRow(place)?.closedAt) ??
+    places.findLast(({ startsOn }) => term && startsOn <= toDate(term.ends)) ??
+    places[0];
 
-  const subject = here?.schoolClass.subjects.find((one) => one.subjectKey === subjectKey);
-  const row = resultOf.get(`${here?.id}:${subject?.id}:${termKey}`);
-  const saved = { ...toSaved(row), isOurs: here?.classId === classId };
+  const row = findRow(here);
 
-  const listParts = (toCell: (column: ColumnRow, place: Place) => Cell) =>
-    places.flatMap((place) =>
-      listColumns({ place, rows, subjectKey })
-        .filter((column) => !column.isRecovery && column.termKey === termKey)
-        .map((column) => ({ cell: toCell(column, place), column: toBookColumn(column) }))
-        .filter(({ cell }) => cell.state !== "notOwed"),
-    );
+  const saved = {
+    ...toSaved(row),
+    enrollmentId: here?.id ?? "",
+    gradeKey: here?.gradeKey ?? "",
+    isOurs: here?.classId === classId,
+  };
 
   if (row?.closedAt) {
-    const { cells, value } = closedTermSchema.parse(row.calculated);
-    const parts = listParts(({ id }) => cells[id] ?? NOT_OWED);
-    return { ...saved, missing: 0, parts, value, where: "here" };
+    return { ...saved, ...closedTermSchema.parse(row.calculated), missing: 0, where: "here" };
   }
 
   if (term && wasElsewhere(places, term)) {
     return { ...saved, ...readBrought({ here, places, rows, subjectKey, termKey }) };
   }
 
-  const parts = listParts((column, place) => readCell({ column, place, rows }));
-
-  const result = addUpCells({
-    cells: parts.map(({ cell, column }) => ({ cell, weight: column.weight })),
-    scale: here ? findScale(rules, here) : null,
-  });
-
+  const scale = here ? findScale(rules, here) : null;
+  const asked = { isRecovery: false, personId, rows, scale, subjectKey, termKey };
+  const parts = listContributions(asked).filter(({ cell }) => cell.state !== "notOwed");
+  const result = addUpCells({ cells: parts, scale });
   return { ...saved, ...result, parts, where: "here" };
 }
 
@@ -159,13 +171,12 @@ export function readRecovery({
   rows: BookRows;
   subjectKey: string;
 }): Cell | null {
+  const last = rows.placesOf.get(personId)?.at(-1);
+  const scale = last ? findScale(rows.rules, last) : null;
+
   return (
-    (rows.placesOf.get(personId) ?? [])
-      .flatMap((place) =>
-        listColumns({ place, rows, subjectKey })
-          .filter(({ isRecovery }) => isRecovery)
-          .map((column) => readCell({ column, place, rows })),
-      )
+    listContributions({ isRecovery: true, personId, rows, scale, subjectKey })
+      .map(({ cell }) => cell)
       .find(({ state }) => state === "given" || state === "excused") ?? null
   );
 }

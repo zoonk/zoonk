@@ -5,7 +5,8 @@ import { ruleFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { type Cell, toCell } from "./cell";
-import { isByHand, isHomework } from "./mark-columns";
+import { type Contribution } from "./closed-term";
+import { getKind, isByHand, isHomework } from "./mark-columns";
 
 export function findScale(
   { scales, stages }: Pick<YearRules, "scales" | "stages">,
@@ -21,35 +22,45 @@ function wasIn(day: Date, { endsOn, startsOn }: Pick<Place, "endsOn" | "startsOn
 /** How much of what a student was given in the term they did, as a mark. */
 function readHomeworkCell({
   column: { classSubjectId, termKey },
-  place,
   rows: { homework, rules, toDayHere, work },
+  stays,
   ...shared
 }: Pick<Parameters<typeof toCell>[0], "mark" | "scale"> & {
   column: ColumnRow;
-  place: Place;
   rows: BookRows;
+  stays: readonly Place[];
 }): Cell {
   const term = rules.terms.find(({ key }) => key === termKey);
 
-  const given = homework.filter((one) => {
-    const day = toDayHere(one.createdAt);
+  const counts = stays.map((place) => {
+    const given = homework.filter((one) => {
+      const day = toDayHere(one.createdAt);
 
-    return (
-      one.classSubjectId === classSubjectId &&
-      term !== undefined &&
-      toDate(term.starts) <= day &&
-      day <= toDate(term.ends) &&
-      wasIn(day, place)
-    );
+      return (
+        one.classSubjectId === classSubjectId &&
+        term !== undefined &&
+        toDate(term.starts) <= day &&
+        day <= toDate(term.ends) &&
+        wasIn(day, place)
+      );
+    });
+
+    return work.countHomework(place.id, given);
   });
 
-  const { done, of } = work.countHomework(place.id, given);
-  const says = { is: "scored", outOf: of, points: done } as const;
-  return toCell({ ...shared, hasOthers: false, isOwed: of > 0, says });
+  const outOf = counts.reduce((sum, { of }) => sum + of, 0);
+  const points = counts.reduce((sum, { done }) => sum + done, 0);
+
+  return toCell({
+    ...shared,
+    hasOthers: false,
+    isOwed: outOf > 0,
+    says: { is: "scored", outOf, points },
+  });
 }
 
-/** One student in one column, from what a person wrote there and what the work itself says. */
-export function readCell({
+/** One stay of a student in one column, from what a person wrote there and what the work itself says. */
+function readCell({
   column,
   place,
   rows,
@@ -62,10 +73,6 @@ export function readCell({
   const { rules, toDayHere, work } = rows;
   const scale = findScale(rules, place);
   const mark = markOf.get(place.id) ?? null;
-
-  if (isHomework(column)) {
-    return readHomeworkCell({ column, mark, place, rows, scale });
-  }
 
   const says = assignment && work.says(place.id, assignment);
 
@@ -84,4 +91,50 @@ export function readCell({
   const askedOn = toDayHere((assignment ?? { createdAt }).createdAt);
   const isOwed = (says !== null || assignment === null) && wasIn(askedOn, place);
   return toCell({ hasOthers, isAsked: assignment !== null, isOwed, mark, says, scale });
+}
+
+const HERE = new Set<Cell["state"]>(["excused", "given", "toCheck"]);
+
+/**
+ * What one student has in a column, once, whichever of their stays in its class it belongs to: whoever left
+ * and came back has two. Null for someone who never was in it.
+ */
+export function readContribution({
+  column,
+  rows,
+  stays,
+}: {
+  column: ColumnRow;
+  rows: BookRows;
+  /** Theirs in the column's class, the first one first. */
+  stays: readonly Place[];
+}): Contribution | null {
+  const last = stays.at(-1);
+
+  if (!last) {
+    return null;
+  }
+
+  const { assignmentId, id: columnId, markOf, title, weight } = column;
+  const base = { assignmentId, columnId, kind: getKind(column), title, weight };
+
+  if (isHomework(column)) {
+    const typed = stays.findLast(({ id }) => markOf.has(id)) ?? last;
+    const mark = markOf.get(typed.id) ?? null;
+    const scale = findScale(rows.rules, typed);
+    const cell = readHomeworkCell({ column, mark, rows, scale, stays });
+    return { ...base, cell, enrollmentId: typed.id };
+  }
+
+  const read = stays.map((place) => ({
+    cell: readCell({ column, place, rows }),
+    enrollmentId: place.id,
+  }));
+
+  const own =
+    read.findLast(({ cell }) => HERE.has(cell.state)) ??
+    read.findLast(({ cell }) => cell.state !== "notOwed") ??
+    read.at(-1);
+
+  return own ? { ...base, ...own } : null;
 }

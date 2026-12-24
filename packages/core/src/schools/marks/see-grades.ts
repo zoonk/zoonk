@@ -11,8 +11,9 @@ import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
-import { judgeYear, readYearAttendance } from "./judge-year";
+import { judgeYear, readSavedYears, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
+import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
@@ -28,12 +29,22 @@ const columnSchema = z.object({
   weight: z.number(),
 });
 
-const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
+const partSchema = z.object({
+  cell: cellSchema,
+  /** The column it's in. */
+  id: z.string(),
+  title: z.string(),
+  weight: z.number(),
+});
 
 const studentTermSchema = z.object({
   /** Marks from another class this student was in this year, which count too. */
   fromBefore: z.array(partSchema),
+  /** The grade it's earned in, whose scale it's on. */
+  gradeKey: z.string(),
   hasComment: z.boolean(),
+  /** Closed for them, in this class or in the one they moved to. */
+  isClosed: z.boolean(),
   /** Of the marks they owe, how many aren't there. */
   missing: z.int(),
   value: z.number().nullable(),
@@ -65,6 +76,7 @@ const gradesSchema = z.object({
     giveWork: z.boolean(),
     seePapers: z.boolean(),
   }),
+  /** By grade: these students' own, and the ones they earned a term in. */
   scales: z.record(z.string(), scaleSchema),
   shownTerm: z.string(),
   students: z.array(
@@ -83,7 +95,10 @@ const gradesSchema = z.object({
   subjectName: localizedSchema,
   terms: z.array(
     z.object({
+      /** Null while somebody's is still open, such as one who came after the others' was closed. */
       closedOn: z.iso.date().nullable(),
+      /** Closed for somebody, so its columns stay as they are. */
+      hasClosed: z.boolean(),
       isEnding: z.boolean(),
       key: z.string(),
       name: localizedSchema,
@@ -110,15 +125,17 @@ function toShownTerm({
   term: MarkBook["rules"]["terms"][number];
   timeZone: string;
 }) {
-  const saved = book.students.flatMap(
-    ({ enrollmentId }) => book.savedOf({ enrollmentId, subjectKey, termKey: term.key }) ?? [],
-  );
+  const ours = book.students
+    .map(({ personId }) => book.termOf(personId, { subjectKey, termKey: term.key }))
+    .filter(({ isOurs, where }) => isOurs && where === "here");
 
-  const closed = saved.find(({ closedAt }) => closedAt)?.closedAt ?? null;
-  const studentSeesAt = saved.find((one) => one.studentSeesAt)?.studentSeesAt ?? null;
+  const closed = ours.find(({ closedAt }) => closedAt)?.closedAt ?? null;
+  const studentSeesAt = ours.find((one) => one.studentSeesAt)?.studentSeesAt ?? null;
+  const isWhole = ours.every(({ closedAt }) => closedAt !== null);
 
   return {
-    closedOn: closed && toSchoolDay(closed, timeZone),
+    closedOn: closed && isWhole ? toSchoolDay(closed, timeZone) : null,
+    hasClosed: closed !== null,
     isEnding: isTermEnding({ term, today: book.today }),
     key: term.key,
     name: term.name,
@@ -129,15 +146,15 @@ function toShownTerm({
 
 function toStudentTerms({
   book,
-  classSubjectId,
   student,
   subjectKey,
 }: {
   book: MarkBook;
-  classSubjectId: string;
   student: BookStudent;
   subjectKey: string;
 }) {
+  const ownIds = new Set(book.columns.map(({ id }) => id));
+
   return Object.fromEntries(
     book.rules.terms.map(({ key }) => {
       const term = book.termOf(student.personId, { subjectKey, termKey: key });
@@ -146,9 +163,11 @@ function toStudentTerms({
         key,
         {
           fromBefore: term.parts
-            .filter(({ column }) => column.classSubjectId !== classSubjectId)
-            .map(({ cell, column }) => ({ cell, title: column.title, weight: column.weight })),
+            .filter(({ columnId }) => !ownIds.has(columnId))
+            .map(({ cell, columnId, title, weight }) => ({ cell, id: columnId, title, weight })),
+          gradeKey: term.gradeKey,
           hasComment: term.comment !== null,
+          isClosed: term.closedAt !== null,
           missing: term.missing,
           value: term.value,
           where: term.where,
@@ -177,6 +196,12 @@ export const seeGrades = defineSchoolRead({
     const [subject = { id: classSubjectId, key: "", name: {} }] = book.subjects;
     const { columns, rules, students, today, year } = book;
     const attendance = await readYearAttendance({ book, db });
+
+    const years = await readSavedYears(
+      db,
+      students.map(({ enrollmentId }) => enrollmentId),
+    );
+
     const isOpen = year.state !== "closed";
     const mayMark = isOpen && may("change", "marks");
     const passing = ruleFor({ grade: book.grade, rules: rules.passing, stages: rules.stages });
@@ -197,8 +222,8 @@ export const seeGrades = defineSchoolRead({
     const cellsOf = ({ enrollmentId }: BookStudent) =>
       Object.fromEntries(
         columns.flatMap((column): [string, Cell][] => {
-          const cell = book.cellOf(enrollmentId, column.id);
-          return cell ? [[column.id, cell]] : [];
+          const part = book.partOf(enrollmentId, column.id);
+          return part ? [[column.id, part.cell]] : [];
         }),
       );
 
@@ -220,13 +245,14 @@ export const seeGrades = defineSchoolRead({
         giveWork: mayMark && may("change", "work"),
         seePapers: hasWholeClass(""),
       },
-      scales: Object.fromEntries(
-        students.flatMap(({ gradeKey, scale }) => (scale ? [[gradeKey, scale]] : [])),
-      ),
+      scales: listScales(book),
       shownTerm: findCurrentTerm({ terms: rules.terms, today })?.key ?? "",
       students: students.map((student) => {
-        const result = judgeYear({ attendance, book, student });
-        const [own] = result.subjects;
+        const saved = years
+          .get(student.enrollmentId)
+          ?.subjects.find(({ key }) => key === subject.key);
+
+        const own = saved ?? judgeYear({ attendance, book, student }).subjects[0];
 
         return {
           cells: cellsOf(student),
@@ -235,7 +261,7 @@ export const seeGrades = defineSchoolRead({
           hasLeft: student.hasLeft,
           name: student.name,
           personId: student.personId,
-          terms: toStudentTerms({ book, classSubjectId, student, subjectKey: subject.key }),
+          terms: toStudentTerms({ book, student, subjectKey: subject.key }),
           year: own ? { outcome: own.outcome, value: own.mark } : null,
         };
       }),

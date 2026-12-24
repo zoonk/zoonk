@@ -11,7 +11,6 @@ import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
 import { type BookColumn, toHomeworkKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
-import { isMarkClosed } from "./save-marks";
 
 const MAX_TITLE = 60;
 const MAX_WEIGHT = 100;
@@ -104,20 +103,30 @@ export const addMarkColumn = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** A column of this subject whose term is still open. */
 async function holdColumn({
   columnId,
   ...given
 }: Parameters<typeof holdSubject>[0] & { columnId: string }): Promise<{
   book: MarkBook;
   column: BookColumn;
+  /** This class closed its term, for anybody. */
+  isClosed: boolean;
+  /** Somebody's closed term counts it, in this class or in the one they moved to. */
+  isCounted: boolean;
 }> {
   const { book, subjectKey } = await holdSubject(given);
   const column = book.columns.find(({ id }) => id === columnId) ?? refuse("notFound");
+  const place = { subjectKey, termKey: column.termKey };
 
-  return (await isMarkClosed({ book, column, db: given.db, subjectKey }))
-    ? refuse("termClosed")
-    : { book, column };
+  return {
+    book,
+    column,
+    isClosed: !column.isRecovery && isTermClosed({ book, ...place }),
+    isCounted: book.students.some(({ personId }) => {
+      const { closedAt, parts } = book.termOf(personId, place);
+      return closedAt !== null && parts.some((part) => part.columnId === columnId);
+    }),
+  };
 }
 
 const ofColumn = inSubject.extend({ columnId: uuidSchema() });
@@ -129,7 +138,13 @@ export const changeMarkColumn = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, now, school, target }, { classSubjectId, columnId, ...next }) => {
     const { classId } = target;
-    const { column } = await holdColumn({ classId, classSubjectId, columnId, db, now, school });
+    const held = await holdColumn({ classId, classSubjectId, columnId, db, now, school });
+
+    if (held.isClosed) {
+      return refuse("termClosed");
+    }
+
+    const { column } = held;
     await db.markColumn.update({ data: next, where: { id: columnId } });
 
     return { after: next, before: { title: column.title, weight: column.weight }, output: {} };
@@ -137,7 +152,10 @@ export const changeMarkColumn = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** Takes a column out with the marks written in it. The work it came from stays. */
+/**
+ * Takes a column out with the marks written in it. The work it came from stays. One that counted in somebody's
+ * closed term stays too, or a mistake in it could never be put right.
+ */
 export const removeMarkColumn = defineSchoolChange({
   area: "marks",
   input: ofColumn,
@@ -145,7 +163,13 @@ export const removeMarkColumn = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, now, school, target }, { classSubjectId, columnId }) => {
     const { classId } = target;
-    const { column } = await holdColumn({ classId, classSubjectId, columnId, db, now, school });
+    const held = await holdColumn({ classId, classSubjectId, columnId, db, now, school });
+
+    if (held.isClosed || held.isCounted) {
+      return refuse("termClosed");
+    }
+
+    const { column } = held;
 
     const marks = await db.mark.findMany({
       select: { enrollmentId: true, isExcused: true, level: true, number: true },
@@ -187,7 +211,7 @@ export const askForMissing = defineSchoolChange({
     }
 
     const owing = book.students.filter(({ enrollmentId, hasLeft }) => {
-      const cell = book.cellOf(enrollmentId, columnId);
+      const cell = book.partOf(enrollmentId, columnId)?.cell;
 
       return (
         !hasLeft &&

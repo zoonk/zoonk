@@ -20,14 +20,14 @@ export type ResultRow = {
 
 type Term = YearRules["terms"][number];
 
-/** Marks once a teacher closed them, each student's as the report card says it. */
+/** Marks once a teacher closed them, each student's as the report card says it, in the grade it was earned in. */
 export function countMarks(
   db: SchoolsDb,
   { last, term, yearId }: { last?: Term; term: Term; yearId: string },
 ): Promise<ResultRow[]> {
   return db.$queryRaw<ResultRow[]>`
     SELECT result.term_key = ${term.key} AS "isNow", result.class_id AS "classId",
-      enrollment.grade_key AS "gradeKey", subject.subject_key AS "subjectKey",
+      result.calculated->>'gradeKey' AS "gradeKey", subject.subject_key AS "subjectKey",
       count(*)::int AS count, array_agg(DISTINCT enrollment.person_id::text) AS people,
       sum((result.calculated->>'value')::float) AS sum
     FROM term_results result

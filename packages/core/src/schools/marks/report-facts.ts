@@ -146,20 +146,11 @@ export async function readReportFacts({
     personIds.map((personId): [string, ReportFact[]] => {
       const { parts } = book.termOf(personId, { subjectKey, termKey: term.key });
 
-      const marks = parts.flatMap(({ cell: { from, value }, column }): ReportFact[] =>
-        value === null
-          ? []
-          : [
-              {
-                assignmentId: column.assignmentId,
-                from,
-                id: column.id,
-                is: "mark",
-                kind: column.kind,
-                title: column.title,
-                value,
-              },
-            ],
+      const marks = parts.flatMap(
+        ({ assignmentId, cell: { from, value }, columnId, kind, title }): ReportFact[] =>
+          value === null
+            ? []
+            : [{ assignmentId, from, id: columnId, is: "mark", kind, title, value }],
       );
 
       return [personId, [...marks, ...(skills.get(personId) ?? [])]];

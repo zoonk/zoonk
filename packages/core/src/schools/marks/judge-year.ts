@@ -7,6 +7,7 @@ import { type MarkValue, isMarked, toMarkValue } from "../places/scale-values";
 import { ELSEWHERE, MISSED } from "../places/subject-mark";
 import { type SubjectYear, type YearResult } from "../places/year-outcome";
 import { getYearResult } from "../places/year-result";
+import { findScale } from "./book-cell";
 import { type BookSubject } from "./book-rows";
 import { type BookTerm } from "./book-term";
 import { type BookStudent, type MarkBook } from "./read-mark-book";
@@ -17,7 +18,14 @@ export const DECISIONS = ["failed", "passed", "recovery"] as const;
 const decidedSchema = z.object({ outcome: z.enum(DECISIONS) });
 
 const OUTCOMES = ["credits", "failed", "passed", "plan", "recovery", "waiting"] as const;
-const calculatedSchema = z.object({ outcome: z.enum(OUTCOMES) });
+const SUBJECT_OUTCOMES = ["failed", "passed", "plan", "recovery", "waiting"] as const;
+
+const calculatedSchema = z.object({
+  outcome: z.enum(OUTCOMES),
+  subjects: z.array(
+    z.object({ key: z.string(), mark: z.number().nullable(), outcome: z.enum(SUBJECT_OUTCOMES) }),
+  ),
+});
 
 type YearDecision = z.infer<typeof decidedSchema>["outcome"];
 
@@ -30,6 +38,8 @@ export type SavedYear = {
   id: string;
   present: string[];
   studentSeesAt: Date | null;
+  /** What each subject added up to when it was closed. Empty before that. */
+  subjects: z.output<typeof calculatedSchema>["subjects"];
   why: string | null;
 };
 
@@ -43,19 +53,40 @@ export async function readSavedYears(
   });
 
   return new Map(
-    rows.map(({ calculated, decided, enrollmentId, id, ...row }) => [
-      enrollmentId,
-      {
-        calculated: calculatedSchema.safeParse(calculated).data?.outcome ?? null,
-        decided: decidedSchema.safeParse(decided).data?.outcome ?? null,
-        familySeesAt: row.familySeesAt,
-        id,
-        present: row.present,
-        studentSeesAt: row.studentSeesAt,
-        why: row.why,
-      },
-    ]),
+    rows.map(({ calculated, decided, enrollmentId, id, ...row }) => {
+      const closed = calculatedSchema.nullable().parse(calculated);
+
+      return [
+        enrollmentId,
+        {
+          calculated: closed?.outcome ?? null,
+          decided: decidedSchema.safeParse(decided).data?.outcome ?? null,
+          familySeesAt: row.familySeesAt,
+          id,
+          present: row.present,
+          studentSeesAt: row.studentSeesAt,
+          subjects: closed?.subjects ?? [],
+          why: row.why,
+        },
+      ];
+    }),
   );
+}
+
+/** Every closed year of these students, in whichever class closed it. */
+export function readClosedYears(
+  db: SchoolsDb,
+  { personIds, yearId }: { personIds: readonly string[]; yearId: string },
+) {
+  return db.termResult.findMany({
+    include: { enrollment: { select: { personId: true } } },
+    where: {
+      classSubjectId: null,
+      closedAt: { not: null },
+      enrollment: { personId: { in: [...personIds] }, schoolClass: { yearId } },
+      termKey: null,
+    },
+  });
 }
 
 /** What goes on record for a year that's closed. */
@@ -96,7 +127,7 @@ export async function readYearAttendance({
   });
 
   const countsOf = (personId: string): CountedAttendance[] =>
-    book.enrollmentsOf(personId).flatMap((id) => counts.get(id) ?? []);
+    book.placesOf(personId).flatMap(({ id }) => counts.get(id) ?? []);
 
   return {
     allOf: (personId: string) => addCounts(countsOf(personId).map(({ all }) => all)),
@@ -108,9 +139,24 @@ export async function readYearAttendance({
 export type YearAttendance = Awaited<ReturnType<typeof readYearAttendance>>;
 
 /** What a year's result reads of a term: nothing until it's closed. */
-function toYearTerm({ closedAt, value, where }: BookTerm, { scale }: BookStudent): MarkValue {
-  // A term closed with nothing marked in it counts as little as one spent at another school.
-  if (where === "elsewhere" || (closedAt && value === null)) {
+function toYearTerm({
+  book: { rules },
+  student,
+  term,
+}: {
+  book: MarkBook;
+  student: BookStudent;
+  term: BookTerm;
+}): MarkValue {
+  const { closedAt, value, where } = term;
+  const { scale } = student;
+
+  // A term closed with nothing marked in it counts as little as one spent at another school, and so does
+  // one they earned in a grade with another scale: 3 of 4 isn't 3 of 10.
+  if (
+    where === "elsewhere" ||
+    (closedAt && (value === null || findScale(rules, term) !== findScale(rules, student)))
+  ) {
     return ELSEWHERE;
   }
 
@@ -144,7 +190,11 @@ export function judgeYear({
       terms: Object.fromEntries(
         book.rules.terms.map((term) => [
           term.key,
-          toYearTerm(book.termOf(personId, { subjectKey: key, termKey: term.key }), student),
+          toYearTerm({
+            book,
+            student,
+            term: book.termOf(personId, { subjectKey: key, termKey: term.key }),
+          }),
         ]),
       ),
     };

@@ -15,17 +15,19 @@ function toMarks({ terms, tests }: Shared, writers: Writers): RecordMark[] {
   const parts = terms
     .toReversed()
     .flatMap(({ key: termKey, subjects }) =>
-      subjects.flatMap(({ key, parts: own }) => own.map((part) => ({ ...part, key, termKey }))),
+      subjects.flatMap(({ gradeKey, key, parts: own }) =>
+        own.map((part) => ({ ...part, gradeKey, key, termKey })),
+      ),
     );
 
   const inTerms = new Set(parts.map(({ assignmentId }) => assignmentId));
 
   return [
-    ...parts.map(({ cell, key, termKey, title }) => ({
+    ...parts.map(({ cell, gradeKey, key, termKey, title }) => ({
       subject: toSubject(key),
       term: toTerm(termKey),
       title,
-      value: toCell(cell),
+      value: toCell(cell, gradeKey),
     })),
     // A test's results are out before its term is.
     ...tests
@@ -59,7 +61,7 @@ function toResults({ paper, subjects }: Shared, writers: Writers): RecordResult[
                 comment: term.comment ?? "",
                 subject,
                 term: toTerm(key),
-                value: toValue(term.value),
+                value: toValue(term.value, term.gradeKey),
               },
             ]
           : [];
