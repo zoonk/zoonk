@@ -14,6 +14,8 @@ const UNIT_WORK = 20;
 const STUCK_DAYS = 14;
 const MOST_SKILLS = 12;
 
+const skillStateSchema = z.enum(["full", "half", "empty"]).meta({ id: "SkillState" });
+
 const learningSchema = z.object({
   /** One at a time: the largest group nobody has given new practice since. */
   group: z
@@ -30,7 +32,7 @@ const learningSchema = z.object({
   /** The skills of the unit the class is in. */
   skills: z.array(z.object({ id: z.string(), name: z.string() })),
   /** By person, one for each skill: knows it, is learning it, or nothing yet. */
-  students: z.record(z.string(), z.array(z.enum(["full", "half", "empty"]))),
+  students: z.record(z.string(), z.array(skillStateSchema)),
 });
 
 async function listUnitSkills({
