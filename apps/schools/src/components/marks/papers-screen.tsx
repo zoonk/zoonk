@@ -18,6 +18,7 @@ import { PickList } from "./pick-list";
 import { PrintSheet } from "./print-sheet";
 import { TalkFirst } from "./talk-first";
 import { YearBar } from "./year-bar";
+import { YearLeft } from "./year-left";
 
 const WHOLE_YEAR = "";
 /** A class's report cards as they print, one at a time, and what's left before its year is closed. */
@@ -76,7 +77,11 @@ export function PapersScreen({
   ) {
     return (
       <PlaceChildPage back={back} title={words.reportCard}>
-        <NoPapers classId={classId} label={words.marks} />
+        {papers.year.left ? (
+          <YearLeft papers={papers} words={words} />
+        ) : (
+          <NoPapers classId={classId} label={words.marks} />
+        )}
       </PlaceChildPage>
     );
   }
@@ -117,6 +122,7 @@ export function PapersScreen({
       }
       title={words.reportCard}
     >
+      <YearLeft papers={papers} words={words} />
       {papers.year.mayClose && papers.year.isClosed && (
         <TalkFirst
           onPick={(id) => setIndex(students.findIndex((one) => one.enrollmentId === id))}
