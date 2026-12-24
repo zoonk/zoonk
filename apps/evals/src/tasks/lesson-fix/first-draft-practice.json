@@ -1,0 +1,249 @@
+{
+  "chapterTitle": "Reserva de emergência",
+  "country": "BR",
+  "courseTitle": "Finanças pessoais",
+  "language": "pt",
+  "level": "beginner",
+  "spec": {
+    "canDo": "Decidir quando usar o dinheiro guardado para imprevistos",
+    "description": "Distinguir gastos que justificam usar a reserva daqueles que precisam de planejamento ou podem esperar.",
+    "estimatedMinutes": 3,
+    "screens": [
+      {
+        "activityTemplate": null,
+        "kind": "hook",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Valéria ficou sem seu único notebook de trabalho na semana em que vence uma conta anual bem maior que o conserto. Qual desses gastos justifica mexer no dinheiro guardado?",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "explanation",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Assim como o dinheiro separado para o aluguel já tem destino, a reserva de emergência não é dinheiro livre: ela protege o básico quando surge um imprevisto.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "guess",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Perguntar qual gasto justifica a retirada, sem dinheiro disponível no mês: “IPVA de R$ 1.600,00, previsto há meses” ou “Conserto inesperado de R$ 240,00 do único notebook necessário para trabalhar hoje”. Correta: conserto; tentadora: IPVA, pelo valor maior.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "explanation",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "O tamanho da conta não define a emergência: o conserto de R$ 240,00 permite continuar trabalhando, mesmo custando menos que o IPVA.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "explanation",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Uma despesa conhecida pede dinheiro separado com antecedência: o IPVA não vira imprevisto só porque chegou o vencimento.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "explanation",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Mesmo um imprevisto pode esperar se houver uma saída segura: com um notebook emprestado até o pagamento, o conserto não exige retirada imediata.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "explanation",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Se o gasto inesperado cabe no dinheiro do mês sem comprometer o básico, preserve a reserva: pagar o conserto com essa sobra evita uma retirada desnecessária.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "check",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Um celular sofreu uma queda, mas continua funcionando normalmente; trocar a tela apenas por aparência consumiria a reserva. Escolher “Trocar agora” ou “Esperar”: correta, esperar; tentadora, trocar porque a queda foi inesperada.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": "categorize",
+        "kind": "application",
+        "visual": null,
+        "visualKind": "template",
+        "brief": "Decidir sobre pedidos independentes de retirada da mesma casa; exemplo resolvido: geladeira parou de repente, reparo indispensável hoje, sem dinheiro no mês → usar. Julgar quatro casos completos: notebook único de trabalho quebrou inesperadamente, reparo de R$ 240,00 necessário hoje, sem dinheiro no mês → usar; mesmas condições, mas há aparelho emprestado até o pagamento → não usar; notebook único quebrou inesperadamente, reparo de R$ 1.200,00 necessário hoje, sem alternativa ou dinheiro no mês → usar; mesmo reparo de R$ 1.200,00, mas há dinheiro do mês suficiente sem afetar o básico → não usar. Botões: “Usar a reserva” e “Não usar a reserva”; os erros tentadores são decidir só pelo preço ou tratar toda quebra como retirada obrigatória.",
+        "skills": [0]
+      },
+      {
+        "activityTemplate": null,
+        "kind": "check",
+        "visual": null,
+        "visualKind": "none",
+        "brief": "Uma janela foi quebrada inesperadamente e a casa ficou sem proteção; o reparo não pode esperar e não cabe no dinheiro do mês. Escolher “Usar a reserva” ou “Preservar a reserva”: correta, usar; tentadora, preservar porque esse dinheiro nunca deveria ser tocado.",
+        "skills": [0]
+      }
+    ],
+    "skills": [
+      {
+        "description": "Usar a reserva para uma necessidade inesperada que não pode esperar nem ser paga com o dinheiro do mês sem comprometer o básico.",
+        "example": "Um conserto inesperado de R$ 240,00 no único notebook de trabalho pode justificar a retirada; uma troca apenas por aparência, não.",
+        "hard": false,
+        "name": "Decidir quando usar a reserva de emergência",
+        "topic": "Uso da reserva",
+        "useCase": "Avaliar um gasto antes de retirar dinheiro guardado para proteger as necessidades básicas."
+      }
+    ],
+    "title": "O que é uma emergência de verdade"
+  },
+  "lesson": {
+    "screens": [
+      {
+        "kind": "hookText",
+        "text": "O único notebook de trabalho de Valéria parou na semana em que vence uma conta anual bem maior que o conserto. Qual gasto justifica mexer no dinheiro guardado?",
+        "image": null,
+        "visual": null
+      },
+      {
+        "kind": "explanation",
+        "title": "Dinheiro com destino",
+        "text": "Assim como o dinheiro do aluguel, o que você guarda para imprevistos já tem uma função. A **reserva de emergência** protege o básico. Use-a quando uma necessidade inesperada não puder esperar nem ser paga com o dinheiro do mês sem comprometer o básico.",
+        "everydayExample": null,
+        "image": null,
+        "visual": null,
+        "explore": null
+      },
+      {
+        "kind": "hookGuess",
+        "question": "Valéria não tem dinheiro disponível no mês nem outra saída segura. Qual despesa justifica usar a reserva agora?",
+        "options": [
+          { "text": "IPVA, imposto anual do veículo: R$ 1.600,00", "isCorrect": false },
+          { "text": "Conserto do notebook de trabalho: R$ 240,00", "isCorrect": true }
+        ],
+        "reveal": "O conserto do notebook justifica usar a reserva agora.",
+        "image": null,
+        "visual": null
+      },
+      {
+        "kind": "explanation",
+        "title": "O valor não decide",
+        "text": "O conserto inesperado de R$ 240,00 permite que Valéria continue trabalhando hoje. Mesmo sendo menor que o IPVA, ele justifica usar a reserva porque é necessário agora e ela não tem outra saída segura.",
+        "everydayExample": null,
+        "image": null,
+        "visual": null,
+        "explore": null
+      },
+      {
+        "kind": "explanation",
+        "title": "Uma despesa conhecida",
+        "text": "O IPVA tem vencimento conhecido, então Valéria pode separar dinheiro para ele com antecedência. A chegada da data de pagamento não transforma a conta em um imprevisto.",
+        "everydayExample": null,
+        "image": null,
+        "visual": null,
+        "explore": null
+      },
+      {
+        "kind": "explanation",
+        "title": "Quando pode esperar",
+        "text": "Se um gasto inesperado pode esperar com segurança, você não precisa usar a reserva agora. Com um notebook emprestado até receber o pagamento, Valéria poderia esperar para fazer o conserto.",
+        "everydayExample": null,
+        "image": null,
+        "visual": null,
+        "explore": null
+      },
+      {
+        "kind": "explanation",
+        "title": "Use a sobra do mês",
+        "text": "Se o conserto inesperado couber no dinheiro do mês sem afetar o básico, Valéria pode pagá-lo sem mexer na reserva. Assim, o dinheiro guardado continua disponível para outra necessidade.",
+        "everydayExample": null,
+        "image": null,
+        "visual": null,
+        "explore": null
+      },
+      {
+        "kind": "check",
+        "context": "O celular de Danilo caiu, mas continua funcionando normalmente. Trocar a tela apenas pela aparência consumiria sua reserva.",
+        "question": "O que Danilo pode fazer?",
+        "options": [
+          {
+            "text": "Esperar para trocar a tela",
+            "isCorrect": true,
+            "reason": "Como o celular funciona e a troca é apenas pela aparência, ela pode esperar.",
+            "picture": null
+          },
+          {
+            "text": "Trocar a tela agora",
+            "isCorrect": false,
+            "reason": "A queda foi inesperada, mas isso não torna urgente uma troca apenas pela aparência.",
+            "picture": null
+          }
+        ],
+        "image": null,
+        "visual": null,
+        "basis": {
+          "screen": 6,
+          "quote": "Se um gasto inesperado pode esperar com segurança, você não precisa usar a reserva agora."
+        },
+        "standsAlone": true
+      },
+      {
+        "kind": "activity",
+        "template": "categorize",
+        "content": "{\"template\": \"categorize\", \"opening\": \"Uma casa tem dinheiro guardado para emergências. A geladeira parou de repente, precisa de conserto hoje e não há dinheiro no mês, então a reserva será usada.\", \"prompt\": \"O que fazer agora?\", \"fields\": {\"example\": {\"facts\": [{\"label\": \"Conserto\", \"value\": \"Geladeira\"}, {\"label\": \"Necessidade\", \"value\": \"Hoje, sem alternativa\"}, {\"label\": \"Dinheiro do mês\", \"value\": \"Não cobre\"}], \"clue\": \"Necessidade\"}, \"groups\": [{\"id\": \"usar\", \"label\": \"Usar a reserva\"}, {\"id\": \"nao_usar\", \"label\": \"Não usar a reserva\"}], \"items\": [{\"id\": \"emprestado\", \"name\": \"Notebook emprestado\", \"text\": \"O único notebook de trabalho da casa quebrou de repente.\", \"facts\": [{\"label\": \"Conserto\", \"value\": \"R$ 240,00\"}, {\"label\": \"Necessidade\", \"value\": \"Pode esperar: há emprestado\"}, {\"label\": \"Dinheiro do mês\", \"value\": \"Não cobre\"}], \"clue\": \"Necessidade\", \"groupId\": \"nao_usar\", \"why\": \"O aparelho emprestado permite esperar com segurança.\", \"misses\": [{\"groupId\": \"usar\", \"text\": \"Veja se o conserto precisa ser feito agora.\"}]}, {\"id\": \"urgente_240\", \"name\": \"Conserto de R$ 240,00\", \"text\": \"O único notebook de trabalho da casa quebrou de repente.\", \"facts\": [{\"label\": \"Conserto\", \"value\": \"R$ 240,00\"}, {\"label\": \"Necessidade\", \"value\": \"Hoje, sem alternativa\"}, {\"label\": \"Dinheiro do mês\", \"value\": \"Não cobre\"}], \"clue\": \"Necessidade\", \"groupId\": \"usar\", \"why\": \"O conserto é necessário hoje e não há outra forma de pagá-lo.\", \"misses\": [{\"groupId\": \"nao_usar\", \"text\": \"Veja quando o conserto é necessário e se há alternativa.\"}]}, {\"id\": \"urgente_1200\", \"name\": \"Conserto de R$ 1.200,00\", \"text\": \"O único notebook de trabalho da casa quebrou de repente.\", \"facts\": [{\"label\": \"Conserto\", \"value\": \"R$ 1.200,00\"}, {\"label\": \"Necessidade\", \"value\": \"Hoje, sem alternativa\"}, {\"label\": \"Dinheiro do mês\", \"value\": \"Não cobre\"}], \"clue\": \"Necessidade\", \"groupId\": \"usar\", \"why\": \"O conserto é necessário hoje e não há outra forma de pagá-lo.\", \"misses\": [{\"groupId\": \"nao_usar\", \"text\": \"Veja quando o conserto é necessário e se há alternativa.\"}]}, {\"id\": \"sobra_1200\", \"name\": \"Conserto pago no mês\", \"text\": \"O único notebook de trabalho da casa quebrou de repente.\", \"facts\": [{\"label\": \"Conserto\", \"value\": \"R$ 1.200,00\"}, {\"label\": \"Necessidade\", \"value\": \"Hoje, sem alternativa\"}, {\"label\": \"Dinheiro do mês\", \"value\": \"Veja o extrato\"}], \"clue\": \"Dinheiro do mês\", \"groupId\": \"nao_usar\", \"why\": \"O dinheiro do mês paga o conserto sem comprometer o básico.\", \"misses\": [{\"groupId\": \"usar\", \"text\": \"Veja se o dinheiro do mês cobre o conserto sem afetar o básico.\"}]}]}, \"check\": {\"kind\": \"interaction\", \"explanation\": \"Antes de usar a reserva, veja se a necessidade pode esperar e se o dinheiro do mês cobre o gasto sem afetar o básico.\"}}"
+      },
+      {
+        "kind": "check",
+        "context": "Uma janela da casa de Iara quebrou de repente e deixou a casa sem proteção. O reparo não pode esperar e não cabe no dinheiro do mês.",
+        "question": "O que Iara deve fazer?",
+        "options": [
+          {
+            "text": "Usar a reserva",
+            "isCorrect": true,
+            "reason": "O reparo é uma necessidade inesperada e urgente que o dinheiro do mês não cobre.",
+            "picture": null
+          },
+          {
+            "text": "Preservar a reserva",
+            "isCorrect": false,
+            "reason": "A reserva existe para situações como essa; não é um dinheiro que precisa ficar guardado para sempre.",
+            "picture": null
+          }
+        ],
+        "image": null,
+        "visual": null,
+        "basis": {
+          "screen": 2,
+          "quote": "Use-a quando uma necessidade inesperada não puder esperar nem ser paga com o dinheiro do mês sem comprometer o básico."
+        },
+        "standsAlone": true
+      }
+    ],
+    "summary": {
+      "ideas": [
+        {
+          "label": "Reserva para emergências",
+          "text": "A reserva de emergência protege o básico quando uma necessidade inesperada não pode esperar nem ser paga com o dinheiro do mês sem comprometê-lo."
+        },
+        {
+          "label": "O valor não decide",
+          "text": "Um conserto necessário agora pode justificar usar a reserva mesmo quando custa menos que uma conta conhecida."
+        },
+        {
+          "label": "Contas e alternativas",
+          "text": "Uma conta conhecida pode ser planejada, e um gasto inesperado pode esperar quando há uma saída segura."
+        },
+        {
+          "label": "Sobra do mês",
+          "text": "Se o dinheiro do mês cobre o gasto sem afetar o básico, a reserva continua disponível para outra necessidade."
+        }
+      ],
+      "shape": "hub"
+    }
+  }
+}
