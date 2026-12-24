@@ -20,7 +20,8 @@ function trimList<Rule extends Reaching>(
 type Rules = Pick<
   Required<ParsedPlaceFile>,
   "attendance" | "curricula" | "minimums" | "passing" | "scales" | "subjects"
->;
+> &
+  Pick<ParsedPlaceFile, "dayLength">;
 
 /** A place's rules for a school that teaches only some of its grades, such as 6th to 9th. */
 export function trimRules<Place extends Rules>(place: Place, stages: readonly Stage[]): Place {
@@ -39,6 +40,7 @@ export function trimRules<Place extends Rules>(place: Place, stages: readonly St
       taken: trimList(attendance.taken, taught),
     },
     curricula: trimList(place.curricula, taught),
+    dayLength: trimList(place.dayLength ?? [], taught),
     minimums: trimList(place.minimums, taught),
     passing: trimList(place.passing, taught),
     scales: trimList(place.scales, taught),

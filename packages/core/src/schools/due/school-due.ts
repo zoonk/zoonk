@@ -7,7 +7,9 @@ type SchoolDueKind =
   /** A list somebody brought, once it can no longer be undone. */
   | "forgetList"
   /** An absence nobody explained, to tell the adults who may know. */
-  | "tellAbsence";
+  | "tellAbsence"
+  /** A class's subject took a course nobody has written. */
+  | "writeCourse";
 
 type Work = { kind: SchoolDueKind; rowId: string };
 

@@ -1,5 +1,35 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { seeAiHelp } from "./ai/see-ai-help";
+import { seeRoll } from "./attendance/see-roll";
+import { seeStudentDays } from "./attendance/see-student-days";
+import { takeAttendance } from "./attendance/take-attendance";
+import {
+  addClassSubject,
+  addStudentsToClass,
+  changeClass,
+  removeClass,
+  removeClassSubject,
+  setClassCurriculum,
+  setSubjectHours,
+} from "./classes/change-class";
+import { listClasses } from "./classes/list-classes";
+import { makeClass } from "./classes/make-class";
+import { seeClassSetup } from "./classes/see-class-setup";
+import { seeNewClass } from "./classes/see-new-class";
+import { listTeachers, setClassTeacher, setSubjectTeacher } from "./classes/teachers";
+import { listCourseGrades } from "./courses/course-shelf";
+import {
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+} from "./courses/give-course";
+import { listToday } from "./day/list-today";
+import { seatNewcomer, seeNewcomer } from "./day/newcomer";
+import { sayHowItWent } from "./day/say-how-it-went";
+import { seeClass } from "./day/see-class";
+import { seeClassLearning } from "./day/see-class-learning";
+import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import {
   answerImport,
   fillImport,
@@ -8,6 +38,7 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport, seeLastImport } from "./imports/see-import";
+import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
@@ -34,6 +65,15 @@ import {
 import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
+import { seeSchoolTools, switchSchoolTool } from "./settings/change-tools";
+import {
+  bringCurriculum,
+  previewOwnCurriculum,
+  removeOwnCurriculum,
+  seeCurricula,
+  setYearCurriculum,
+} from "./settings/curricula";
+import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import {
   answerGivenLesson,
   finishLesson,
@@ -43,6 +83,11 @@ import {
   startLesson,
 } from "./work/play-lesson";
 import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./work/see-lesson";
+import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
+import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
+import { makeNextYear, seeNextYear } from "./years/next-year";
+import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
+import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -93,6 +138,51 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeNextLesson,
   seePerson,
   seeSchoolLook,
+
+  // The year, its classes and how the school works.
+  addClassSubject,
+  addStudentsToClass,
+  changeClass,
+  removeClass,
+  removeClassSubject,
+  setClassCurriculum,
+  setSubjectHours,
+  listClasses,
+  makeClass,
+  seeClassSetup,
+  seeNewClass,
+  listTeachers,
+  setClassTeacher,
+  setSubjectTeacher,
+  listCourseGrades,
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+  seeSchoolTools,
+  switchSchoolTool,
+  bringCurriculum,
+  previewOwnCurriculum,
+  removeOwnCurriculum,
+  seeCurricula,
+  setYearCurriculum,
+  changeGrading,
+  previewGrading,
+  seeGrading,
+  addSchoolDays,
+  removeSchoolDays,
+  setHolidayDate,
+  setDayLength,
+  setSchoolCycle,
+  setYearDates,
+  splitYear,
+  makeNextYear,
+  seeNextYear,
+  closeSchoolYear,
+  dropDraftYear,
+  openSchoolYear,
+  listSchoolYears,
+  seeSchoolYear,
   seeSchoolStart,
   splitPeople,
   startImport,
@@ -100,4 +190,20 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   stopContact,
   undoEnrollmentChange,
   undoImport,
+  // The teacher's day.
+  listToday,
+  removeNote,
+  saveNote,
+  sayHowItWent,
+  seatNewcomer,
+  seeClass,
+  seeClassLearning,
+  seeNewcomer,
+  seeNotes,
+  seeRoll,
+  seeStudent,
+  seeStudentDays,
+  seeStudentFamily,
+  seeStudentLearning,
+  takeAttendance,
 ];

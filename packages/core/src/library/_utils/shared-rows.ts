@@ -62,6 +62,19 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
   });
 }
 
+export async function getSkillNameRows(skillIds: string[]) {
+  "use cache";
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return prisma.skill.findMany({
+    select: { id: true, name: true },
+    where: { id: { in: skillIds } },
+  });
+}
+
 export async function getSkillLevelRows(skillIds: string[]) {
   "use cache";
 

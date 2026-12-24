@@ -148,8 +148,9 @@ async function runList({
       await narrow(only);
     }
 
+    const personIds = [...new Set(grants.map(({ personId }) => personId))];
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, reach, schools }));
+    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({

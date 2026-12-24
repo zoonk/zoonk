@@ -30,7 +30,13 @@ type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.
   output: Output;
 };
 
-type Given = { actor: SchoolActor; now: Date; school: SchoolFacts };
+type Given = {
+  actor: SchoolActor;
+  /** Whether they could also do this to the same target, so a screen offers only what they may. */
+  may: (action: SchoolAction, area: SchoolArea) => boolean;
+  now: Date;
+  school: SchoolFacts;
+};
 
 type LoadSpec<Input extends z.ZodObject, Loaded> = {
   /**
@@ -69,6 +75,8 @@ type ChangeSpec<
     alsoChanges?: readonly SchoolArea[];
     /** A phone may send it late. After its person left, it's kept for the office instead of lost. */
     fromQueue?: boolean;
+    /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
+    inClosedYear?: boolean;
     /**
      * A student doing their own work, whose rows already say who and when. It writes no history, and only
      * that student's reads are read again instead of the whole school's.
@@ -102,7 +110,14 @@ type Ready<Work> = Work & { sent: unknown; status: "ready" };
 type AboutOne = Given & { db: SchoolsDb; reach: SchoolReach; target: FoundTarget };
 /** Everything loaded, it needs only the open transaction. */
 type RunOne<Result> = (given: AboutOne) => Promise<Result>;
-type AboutMany = { now: Date; reach: SchoolReach; schools: readonly SchoolFacts[] };
+
+type AboutMany = {
+  now: Date;
+  /** The ids this person goes by at these schools, for what's theirs and not only within their reach. */
+  personIds: readonly string[];
+  reach: SchoolReach;
+  schools: readonly SchoolFacts[];
+};
 
 type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;
@@ -135,6 +150,7 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
+  inClosedYear: boolean;
   /** Never left out, so a capability that asks for it can't lose it on the way to the runner. */
   needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
   timeout: number | undefined;
@@ -240,6 +256,7 @@ export function defineSchoolChange<
     action: "change",
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
+    inClosedYear: spec.inClosedYear ?? false,
     isOwnWork: spec.isOwnWork ?? false,
     kind: "one",
     needsSecondStepIn: spec.needsSecondStepIn ?? null,

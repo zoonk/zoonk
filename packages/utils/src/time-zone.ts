@@ -169,6 +169,21 @@ export function getTimeZoneName({
   return name?.value ?? timeZone;
 }
 
+/** "GMT-3": how far a clock is from the others beside it, on that day. */
+export function getTimeZoneOffsetName({
+  date,
+  timeZone,
+}: {
+  date: Date;
+  timeZone: string;
+}): string {
+  const offset = new Intl.DateTimeFormat("en", { timeZone, timeZoneName: "shortOffset" })
+    .formatToParts(date)
+    .find((part) => part.type === "timeZoneName");
+
+  return offset?.value ?? timeZone;
+}
+
 /** Written by the browser on every page, so the next request's server render draws in its zone. */
 export const TIME_ZONE_COOKIE = "tz";
 

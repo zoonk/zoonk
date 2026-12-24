@@ -1,0 +1,47 @@
+import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
+import { type CalendarDay, buildCalendar } from "../places/calendar";
+import { type YearRules, yearRulesSchema } from "../places/year-schema";
+
+/** A class of one grade or several follows the first one's calendar and way of taking attendance. */
+export function getMainGrade({ gradeKeys }: { gradeKeys: readonly string[] }): string {
+  return gradeKeys[0] ?? "";
+}
+
+/** One calendar for each year and grade, however many classes ask. */
+export function makeCalendars(): (input: {
+  grade: string;
+  rules: YearRules;
+  yearId: string;
+}) => CalendarDay[] {
+  const made = new Map<string, CalendarDay[]>();
+
+  return ({ grade, rules, yearId }) => {
+    const key = `${yearId}:${grade}`;
+    const calendar = made.get(key) ?? buildCalendar({ grade, rules });
+    made.set(key, calendar);
+    return calendar;
+  };
+}
+
+/** A class with its year's own rules, for what happens on one of its days. */
+export async function readClassDays({ classId, db }: { classId: string; db: SchoolsDb }) {
+  const row = await db.schoolClass.findUniqueOrThrow({
+    include: { subjects: { orderBy: { id: "asc" } }, year: true },
+    where: { id: classId },
+  });
+
+  const rules = yearRulesSchema.parse(row.year.rules);
+  const grade = getMainGrade(row);
+
+  return {
+    calendar: buildCalendar({ grade, rules }),
+    grade,
+    isOpen: row.year.state !== "closed",
+    name: row.name,
+    rules,
+    subjects: row.subjects,
+  };
+}
+
+export type ClassDays = Awaited<ReturnType<typeof readClassDays>>;

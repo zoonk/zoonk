@@ -24,9 +24,13 @@ export function useRelationName() {
   const t = useExtracted();
 
   const names: Partial<Record<string, string>> = {
+    aunt: t("Aunt"),
     father: t("Father"),
+    grandfather: t("Grandfather"),
+    grandmother: t("Grandmother"),
     guardian: t({ description: "An adult who answers for a child.", message: "Guardian" }),
     mother: t("Mother"),
+    uncle: t("Uncle"),
   };
 
   return (relation: string): string => names[relation] ?? relation;

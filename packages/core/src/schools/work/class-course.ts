@@ -1,14 +1,8 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
 import { type SchoolsDb } from "../access/in-schools";
-
-/** `ClassSubject.grades`: the course each grade in the class follows. Whatever else is there is kept. */
-const classGradesSchema = z.array(
-  z.looseObject({ courseId: uuidSchema().nullable(), gradeKey: z.string() }),
-);
+import { subjectGradesSchema } from "../classes/class-shape";
 
 /** The course a student's grade follows in one of their subjects. Null before anyone picked one. */
 export async function findClassCourse({
@@ -25,8 +19,7 @@ export async function findClassCourse({
     where: { id: classSubjectId },
   });
 
-  const parsed = classGradesSchema.parse(grades);
-  return parsed.find((grade) => grade.gradeKey === gradeKey)?.courseId ?? null;
+  return subjectGradesSchema.parse(grades).find(({ grade }) => grade === gradeKey)?.course ?? null;
 }
 
 /** The first lesson of the course this student hasn't finished in this subject. */

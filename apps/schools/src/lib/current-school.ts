@@ -7,3 +7,5 @@ export async function getCurrentSchool() {
   const school = mine?.current;
   return school ? { areas: await getMyAreas({ schoolId: school.id }), school } : null;
 }
+
+export type CurrentSchool = NonNullable<Awaited<ReturnType<typeof getCurrentSchool>>>;

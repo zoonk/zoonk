@@ -7,7 +7,7 @@ test("the principal renames the school and picks its color, and the menu shows b
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
 
   await makeSchool({
     classes: [],
@@ -40,7 +40,7 @@ test("a teacher has no settings, in the menu or at their address", async ({
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Grace Lin" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Grace Lin" });
 
   await makeSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],

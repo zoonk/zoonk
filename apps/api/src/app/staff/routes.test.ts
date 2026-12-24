@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as loadCurricula } from "./curricula/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
@@ -59,6 +60,10 @@ const routes = [
         staffRequest({ body: { maps: [exampleMap] }, path: "/staff/mind-map-examples" }),
       ),
     path: "/staff/mind-map-examples",
+  },
+  {
+    call: () => loadCurricula(staffRequest({ body: { source: "bncc" }, path: "/staff/curricula" })),
+    path: "/staff/curricula",
   },
   {
     call: () => previewSampleOpenings(staffRequest({ body: {}, path: "/staff/sample-openings" })),
