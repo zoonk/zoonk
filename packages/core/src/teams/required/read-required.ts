@@ -11,8 +11,10 @@ import { readCoverage } from "./_utils/coverage";
 import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
+import { readWhatsLeft } from "./_utils/read-whats-left";
+import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
-import { listWaitingSheets } from "./_utils/waiting-sheets";
+import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
@@ -29,7 +31,7 @@ const missingSchema = namedSchema.extend({
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
   hasStarted: z.boolean(),
-  waitsForSheet: z.boolean(),
+  left: z.enum(WHATS_LEFT).nullable(),
   workId: uuidSchema().nullable(),
 });
 
@@ -84,6 +86,8 @@ export const readRequired = defineTeamsRead({
     }),
     /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
+    /** A class in a room counts for something, so who was there can be recorded. */
+    takesClass: z.boolean(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
     /** The day it is at the company. */
@@ -116,21 +120,17 @@ export const readRequired = defineTeamsRead({
     const today = getCompanyDay(company, now);
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, answerers] = await Promise.all([
+    const [coverage, answerers, left] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: answererIds } } }),
+      readWhatsLeft(db, {
+        now,
+        organizationId: actor.organizationId,
+        trainings: { id: trainingId },
+      }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
-
-    const sheets = new Set(
-      await listWaitingSheets({
-        now,
-        organizationId: actor.organizationId,
-        personIds: missing.map(({ id }) => id),
-        trainingId,
-      }),
-    );
 
     const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
@@ -155,7 +155,7 @@ export const readRequired = defineTeamsRead({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-        waitsForSheet: person.workId !== null && sheets.has(person.workId),
+        left: (person.workId && left.get(person.workId)) || null,
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
       part: {
@@ -165,6 +165,8 @@ export const readRequired = defineTeamsRead({
         policy,
       },
       selfId: holdsNeed(actor, "runs") ? null : actor.personId,
+      takesClass:
+        training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
       taught: card ? getWayTaught(card, facts) : "here",
       title: training.title,
       today,
