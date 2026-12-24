@@ -53,6 +53,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">Not quite</string>
     <string name="player_verdict_sample_answer">Here’s a good answer</string>
     <string name="player_verdict_typo">Right, watch the spelling</string>
+    <!-- Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child. -->
+    <string name="player_verdict_for_teacher">Your teacher will read this</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->

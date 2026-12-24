@@ -64,6 +64,7 @@ enum class Verdict(
 ) {
     Almost(R.string.player_verdict_almost, FeedbackTone.Almost),
     Correct(R.string.player_verdict_correct, FeedbackTone.Right),
+    ForTeacher(R.string.player_verdict_for_teacher, FeedbackTone.Neutral),
     Guess(R.string.player_verdict_guess, FeedbackTone.Neutral),
     GuessRight(R.string.player_verdict_guess_right, FeedbackTone.Right),
     Incorrect(R.string.player_verdict_incorrect, FeedbackTone.Wrong),
@@ -84,6 +85,7 @@ internal fun verdictOf(
     when {
         result.disputed -> Verdict.NotCounted
         kind == StepKind.Hook -> if (result.isCorrect) Verdict.GuessRight else Verdict.Guess
+        result.waitsForTeacher -> Verdict.ForTeacher
         !result.checked -> if (result.answerText == null) Verdict.SampleAnswer else Verdict.Unchecked
         result.isCorrect -> if (result.spelling != null) Verdict.Typo else Verdict.Correct
         (result.score ?: 0.0) > 0 -> Verdict.Almost
@@ -393,7 +395,7 @@ fun LessonVerdict(
     val answer = if (whole) null else shown.barAnswer()
     val unchecked =
         when {
-            result.checked || result.answerText == null -> null
+            result.checked || result.answerText == null || result.waitsForTeacher -> null
             shown.step.kind == StepKind.Reply && result.correctAnswer != null -> null
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
