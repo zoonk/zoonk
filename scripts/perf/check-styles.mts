@@ -9,7 +9,7 @@ import {
   writeSiteSheetSources as writeMainSheet,
 } from "../../apps/main/site-sheet.ts";
 import {
-  siteSheetList as schoolsList,
+  sheetLists as schoolsLists,
   writeSiteSheetSources as writeSchoolsSheet,
 } from "../../apps/schools/site-sheet.ts";
 import {
@@ -77,9 +77,9 @@ function restoreAtExit(lists: string[]) {
 
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
 const SCOPED_SHEETS = [
-  { list: mainList, write: writeMainSheet },
-  { list: schoolsList, write: writeSchoolsSheet },
-  { list: sitesList, write: writeSitesSheet },
+  { lists: [mainList], write: writeMainSheet },
+  { lists: schoolsLists, write: writeSchoolsSheet },
+  { lists: [sitesList], write: writeSitesSheet },
 ];
 
 function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
@@ -119,7 +119,7 @@ function checkSources() {
     .map((where) => join(root, dirname(where), "../.."));
 
   restoreAtExit([
-    ...SCOPED_SHEETS.map(({ list }) => list),
+    ...SCOPED_SHEETS.flatMap(({ lists }) => lists),
     ...kitApps.map((app) => join(app, "src/app", KIT_LIST)),
   ]);
 

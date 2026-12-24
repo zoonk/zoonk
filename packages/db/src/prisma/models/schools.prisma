@@ -165,7 +165,9 @@ model SchoolKey {
   person       SchoolPerson?   @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
   /// The roles an invitation gives.
   offers       Json?
+  /// Wrong tries on `triedOn`, by the school's clock. A class code counts its whole class's.
   wrongTries   Int             @default(0) @map("wrong_tries") @db.SmallInt
+  triedOn      DateTime?       @map("tried_on") @db.Date
   stoppedAt    DateTime?       @map("stopped_at")
   endsAt       DateTime?       @map("ends_at")
   usedAt       DateTime?       @map("used_at")

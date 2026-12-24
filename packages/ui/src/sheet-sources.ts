@@ -170,7 +170,7 @@ function isBalanced(word: string) {
   return count("[") === count("]") && count("(") === count(")");
 }
 
-/** What a sheet scans, from its own `@source` lines: `folders` of our code and installed `packages`. */
+/** What a sheet scans, from its own `@source` lines: `folders` or files of our code and installed `packages`. */
 function readScans(sheets: string[]) {
   const paths = sheets.flatMap((sheet) =>
     [...readFileSync(sheet, "utf8").matchAll(/@source\s+"(?<path>[^"]+)"/gu)].map((match) =>
@@ -184,22 +184,27 @@ function readScans(sheets: string[]) {
   };
 }
 
+/** The code under a path a sheet scans, which is a folder or one file. */
+function listCode(path: string): string[] {
+  return SCANNED.test(path)
+    ? [path]
+    : globSync("**/*.{js,jsx,ts,tsx,mdx}", { cwd: path }).map((file) => join(path, file));
+}
+
 /**
  * Every class marked important (`x!`) in the app's code, and every `!x` Tailwind reads as one. A
  * layer's important declarations beat a later layer's, so `sheet` generates all of them: with only
  * its own, one of them would beat another screen's important utility once both sheets are loaded.
  */
-function findImportantClasses(folders: string[]) {
+function findImportantClasses(paths: string[]) {
   const classes = new Set<string>();
 
-  for (const folder of folders) {
-    for (const file of globSync("**/*.{js,jsx,ts,tsx,mdx}", { cwd: folder })) {
-      const text = readFileSync(join(folder, file), "utf8");
+  for (const file of new Set(paths.flatMap((path) => listCode(path)))) {
+    const text = readFileSync(file, "utf8");
 
-      for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
-        if (isBalanced(word)) {
-          classes.add(word);
-        }
+    for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
+      if (isBalanced(word)) {
+        classes.add(word);
       }
     }
   }
@@ -292,28 +297,32 @@ function writeList({ text, to }: { text: string; to: string }) {
 }
 
 /**
- * Writes `src/app/kit.sources.css`, the UI kit's part of the `@source` list of an app with one
- * sheet: the kit files the app's own code imports, lazy imports too. With `everything` it is the
- * whole kit, since `next dev` would miss a piece the app starts importing while it runs.
+ * Writes `src/app/kit.sources.css`, the shared packages' part of an app's `@source` list: their files
+ * the app's own code imports, lazy imports too. With `everything` it is the packages whole, since
+ * `next dev` would miss a piece the app starts importing while it runs.
  */
 export function writeKitSources({
   app: folder,
   everything = false,
+  packages = ["ui"],
 }: {
   /** The app's root folder. */
   app: string;
   everything?: boolean;
+  /** The folders in `packages` the app draws with. The UI kit alone, unless it says more. */
+  packages?: readonly string[];
 }) {
   const app = realpathSync(folder);
-  const kit = realpathSync(import.meta.dirname);
+  const shared = join(realpathSync(import.meta.dirname), "../..");
+  const kit = packages.map((name) => join(shared, name, "src"));
   const to = join(app, "src/app/kit.sources.css");
   const { reach } = createGraph(join(app, "src"));
   const markup = globSync(MARKUP, { cwd: app }).map((file) => join(app, file));
 
   const sources = everything
-    ? [kit]
+    ? kit
     : [...reach(markup, { lazy: true })]
-        .filter((file) => SCANNED.test(file) && isInside(file, kit))
+        .filter((file) => SCANNED.test(file) && kit.some((source) => isInside(file, source)))
         .toSorted();
 
   writeList({ text: sources.map((file) => sourceLine({ file, to })).join(""), to });

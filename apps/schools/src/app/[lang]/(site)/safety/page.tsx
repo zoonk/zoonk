@@ -100,7 +100,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Does a child need an email or a phone?”",
             message:
-              "No. Children sign in with a class code, a printed card or three pictures, and a whole class can work from one phone and paper.",
+              "No. Children sign in with a class code, a printed card or pictures, and a whole class can work from one phone and paper.",
           }),
           question: t("Does a child need an email or a phone?"),
         },

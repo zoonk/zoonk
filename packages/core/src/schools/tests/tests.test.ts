@@ -74,7 +74,7 @@ async function makeBankItem(right: number) {
 async function asStudent<T>(name: Name, act: () => Promise<T>): Promise<T> {
   await signInWithSchoolSession({ personId: school.personId(name), schoolId: school.schoolId });
   const result = await act();
-  await school.signInPrincipal();
+  await school.signIn();
   return result;
 }
 

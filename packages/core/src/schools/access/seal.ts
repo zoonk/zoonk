@@ -56,7 +56,7 @@ export function unseal(sealed: string): string {
 
 /**
  * The same text always gives the same digest here, and nowhere without our key: it finds an official number
- * again, and it's what's stored of a card or three pictures, which are few enough to try one by one.
+ * again, and it's what's stored of a card or a child's pictures, which are few enough to try one by one.
  */
 export function digestSecret(secret: string): string {
   return createHmac("sha256", getKey()).update(secret).digest("hex");
