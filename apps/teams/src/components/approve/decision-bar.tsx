@@ -1,8 +1,12 @@
 "use client";
 
-
 import { useChange } from "@/components/use-change";
-import { approveAction, declineAction, makeMediaAction, resumeAction } from "@/lib/actions/proposal-actions";
+import {
+  approveAction,
+  declineAction,
+  makeMediaAction,
+  resumeAction,
+} from "@/lib/actions/proposal-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
