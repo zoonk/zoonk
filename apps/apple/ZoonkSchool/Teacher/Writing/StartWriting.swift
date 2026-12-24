@@ -9,9 +9,7 @@ struct StartWriting: View {
   @Environment(SchoolRouter.self) private var router
 
   var body: some View {
-    if let school = sessions.here.school, school.keepsRecords, !school.roles.isEmpty,
-      school.areas["messages"] == .change
-    {
+    if let school = sessions.here.school, school.writesToFamilies {
       let classes = dependencies.teacher.classes.lists[school.id]
 
       if classes.value?.classes.isEmpty != true {
@@ -70,5 +68,12 @@ struct StartWriting: View {
       }
     }
     .buttonStyle(.outline)
+  }
+}
+
+extension SchoolHere {
+  /// Whether this person writes to families there.
+  var writesToFamilies: Bool {
+    keepsRecords && !roles.isEmpty && areas["messages"] == .change
   }
 }

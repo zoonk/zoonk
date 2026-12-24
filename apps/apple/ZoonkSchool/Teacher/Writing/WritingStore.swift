@@ -7,10 +7,6 @@ typealias OfferedMeetings = ZoonkSchoolsAPI.Components.Schemas.ListMyMeetingsOut
 typealias MeetingsToOffer = ZoonkSchoolsAPI.Components.Schemas.OfferMeetingsInput
 typealias WireAsks = ZoonkSchoolsAPI.Components.Schemas.MessageAsks
 
-extension DataDomain {
-  static let messages = DataDomain.school("messages")
-}
-
 /// Where a message goes.
 enum MessageTo: Hashable {
   case school(String)

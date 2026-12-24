@@ -25,7 +25,7 @@ private struct ClassScreen: View {
     Group {
       switch read.state {
       case .loaded(let seen): SeenClassPage(seen: seen, page: page, notes: notes)
-      case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+      case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }

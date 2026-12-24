@@ -10,19 +10,8 @@ struct NoteKind: Hashable, Identifiable {
 
   init(key: String, name: String?, isSerious: Bool) {
     id = key
-    self.name = name ?? Self.word(for: key)
+    self.name = noteKindName(key: key, name: name)
     self.isSerious = isSerious
-  }
-
-  private static func word(for key: String) -> String {
-    switch key {
-    case "helped": String(localized: "Helped someone", table: "Teacher")
-    case "hurtSomeone": String(localized: "Hurt someone", table: "Teacher")
-    case "leftTheRoom": String(localized: "Left the room", table: "Teacher")
-    case "onThePhone": String(localized: "On the phone", table: "Teacher")
-    case "workedHard": String(localized: "Worked hard", table: "Teacher")
-    default: key
-    }
   }
 }
 

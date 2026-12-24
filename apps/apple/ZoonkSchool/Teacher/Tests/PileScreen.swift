@@ -25,7 +25,7 @@ private struct PileScreen: View {
       Group {
         switch read.state {
         case .loaded(let pile): PileReading(pile: pile, store: store)
-        case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+        case .failed, .empty: PageNotRead(read)
         case .idle, .loading: PageLoading()
         }
       }

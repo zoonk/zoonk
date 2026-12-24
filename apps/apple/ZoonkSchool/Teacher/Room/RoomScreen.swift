@@ -61,7 +61,7 @@ private struct RoomBefore: View {
           store.start(room, usesCards: usesCards, teams: teams)
         }
         .id(place)
-      case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+      case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }

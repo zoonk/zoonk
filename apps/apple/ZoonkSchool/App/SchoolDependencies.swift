@@ -30,6 +30,10 @@ final class SchoolDependencies {
   let drafts: OwnDrafts
   let baseMaps: BaseMapStore
   let schoolFiles: SchoolFiles
+  let family: FamilyStore
+  let familyMessages: FamilyMessages
+  let talks: TalksStore
+  let papers = PaperFiles()
 
   init(
     client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles,
@@ -56,6 +60,9 @@ final class SchoolDependencies {
       client: client, cache: cache, kept: kept, waiting: waiting, today: today,
       kinds: teacherKinds)
     let student = StudentStore(client: client, cache: cache, kept: kept)
+    family = FamilyStore(client: client, cache: cache)
+    familyMessages = FamilyMessages(client: client, cache: cache)
+    talks = TalksStore(client: client, cache: cache)
     drafts = OwnDrafts(kept: kept, sessions: sessions)
     self.student = student
     let schoolFiles = SchoolFiles(client: client, sessions: sessions)
@@ -64,11 +71,13 @@ final class SchoolDependencies {
     baseMaps = maps
     client.baseMaps.connect { await maps.load($0) }
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
-    sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
-    sessions.whenLeft { _ in
+    sessions.whenLeft { [secondStep, papers] _ in
+      secondStep.settle(passed: false)
       student.forget()
       schoolFiles.forgetAll()
+      papers.forget()
     }
+    papers.forget()
     sessions.whenSignedOut { [kept] in kept.forgetCopies(of: $0.ownerID) }
     sessions.whenSignedOut(LessonDefaults.forget)
   }

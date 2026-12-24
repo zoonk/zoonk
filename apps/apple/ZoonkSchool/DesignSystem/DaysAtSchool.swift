@@ -1,121 +1,101 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
+typealias StudentDays = ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput
+
 /// A student's attendance this term in squares, a week to a column, on a teacher's page and a
 /// family's. Nothing before the first day.
 struct DaysAtSchool: View {
-  private typealias Day = ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput
-    .DaysPayloadPayload
-  private typealias DayState = Day.StatePayload
+  typealias DayState = StudentDays.DaysPayloadPayload.StatePayload
 
-  private let days: [Day]
-
-  init(_ read: ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput) {
-    days = read.days
-  }
+  let read: StudentDays
 
   var body: some View {
-    if !days.isEmpty {
-      let missed = [
-        String(
-          localized: "\(count(.away)) away", table: "Places", comment: "A student's days this term."
-        ),
-        String(
-          localized: "\(count(.late)) late", table: "Places", comment: "A student's days this term."
-        ),
-      ].joined(separator: ", ")
-      let here = String(
-        localized: "\(count(.here)) here", table: "Places", comment: "A student's days this term.")
+    if !read.days.isEmpty {
+      let away = count(.away)
+      let late = count(.late)
 
       Section {
-        squares
-          .accessibilityHidden(true)
+        DayCells(days: read.days)
           .listBlock()
       } header: {
-        SectionTitle(Text("Days at school", tableName: "Places")) {
-          Text(verbatim: missed)
-            .accessibilityLabel(Text(verbatim: "\(missed), \(here)"))
+        SectionTitle(Text("Days at school", tableName: "School")) {
+          Text(
+            "\(away) away, \(late) late", tableName: "School",
+            comment: "A student's days this term."
+          )
+          .accessibilityLabel(
+            Text(
+              verbatim: [
+                String(
+                  localized: "\(away) away, \(late) late", table: "School",
+                  comment: "A student's days this term."),
+                String(localized: "\(count(.here)) here", table: "School"),
+              ].joined(separator: ", ")))
         }
       }
     }
   }
 
-  private func count(_ state: DayState) -> Int { days.count { $0.state == state } }
-
-  private var squares: some View {
-    let placed = DaySquares(
-      days.map { (date: $0.date, state: $0.state) }, firstWeekday: Calendar.current.firstWeekday)
-
-    return SquareGrid(weeks: placed.weeks, rows: placed.rows) {
-      ForEach(placed.squares, id: \.self) { square in
-        DaySquareMark(state: square.state)
-          .layoutValue(key: SquarePlace.self, value: SquarePlace.At(square.week, square.row))
-      }
-    }
-  }
-
-  private struct DaySquareMark: View {
-    let state: DayState
-
-    var body: some View {
-      let shape = RoundedRectangle(cornerRadius: 2)
-
-      switch state {
-      case .away: shape.fill(Color(.foreground))
-      case .late: shape.strokeBorder(Color(.foreground), lineWidth: 1.5)
-      case .here: shape.fill(Color.success.opacity(0.3))
-      case .notTaken: shape.strokeBorder(Color(.border))
-      default: shape.fill(.surface3)
-      }
-    }
+  private func count(_ state: DayState) -> Int {
+    read.days.count { $0.state == state }
   }
 }
 
-private struct SquarePlace: LayoutValueKey {
-  struct At {
-    let week: Int
-    let row: Int
-
-    init(_ week: Int, _ row: Int) {
-      self.week = week
-      self.row = row
-    }
-  }
-
-  static let defaultValue = At(0, 0)
-}
-
-/// As large as fits the width, up to a square a finger's breadth of days still reads as one term.
-private struct SquareGrid: Layout {
+/// The page says them in words, so VoiceOver hears nothing here.
+private struct DayCells: View {
   private static let gap = 3.0
-  private static let largest = 14.0
+  private static let corner = 2.0
 
-  let weeks: Int
-  let rows: Int
+  let squares: DaySquares<DaysAtSchool.DayState>
+  @Environment(\.layoutDirection) private var direction
+  @ScaledMetric(relativeTo: .body) private var largest = 14.0
+  @State private var width = 0.0
 
-  private func side(_ width: Double) -> Double {
-    min((width - Self.gap * Double(weeks - 1)) / Double(max(weeks, 1)), Self.largest)
+  init(days: [StudentDays.DaysPayloadPayload]) {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = .current
+    squares = DaySquares(
+      days.map { (date: $0.date, state: $0.state) }, firstWeekday: calendar.firstWeekday)
   }
 
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let side = side(proposal.replacingUnspecifiedDimensions().width)
-    return CGSize(
-      width: side * Double(weeks) + Self.gap * Double(max(weeks - 1, 0)),
-      height: side * Double(rows) + Self.gap * Double(max(rows - 1, 0)))
-  }
+  var body: some View {
+    let weeks = Double(max(squares.weeks, 1))
+    let side = min(largest, max(0, (width - Self.gap * (weeks - 1)) / weeks))
+    let step = side + Self.gap
 
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    let side = side(proposal.replacingUnspecifiedDimensions().width)
+    // One drawing: a term is a hundred squares, on a page that scrolls.
+    Canvas { context, size in
+      for square in squares.squares {
+        let column = direction == .rightToLeft ? squares.weeks - 1 - square.week : square.week
+        let rect = CGRect(
+          x: Double(column) * step, y: Double(square.row) * step, width: side, height: side)
 
-    for subview in subviews {
-      let at = subview[SquarePlace.self]
-      subview.place(
-        at: CGPoint(
-          x: bounds.minX + Double(at.week) * (side + Self.gap),
-          y: bounds.minY + Double(at.row) * (side + Self.gap)),
-        proposal: ProposedViewSize(width: side, height: side))
+        switch square.state {
+        case .late: ring(rect, 1.5, Color(.foreground), in: context)
+        case .notTaken: ring(rect, 1, Color(.input), in: context)
+        case .away: fill(rect, Color(.foreground), in: context)
+        case .here: fill(rect, Color.success.opacity(0.3), in: context)
+        case .ahead, .unrecognized: fill(rect, .surface3, in: context)
+        }
+      }
     }
+    .frame(
+      width: max(0, step * weeks - Self.gap), height: max(0, step * Double(squares.rows) - Self.gap)
+    )
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+    .accessibilityHidden(true)
+  }
+
+  private func fill(_ rect: CGRect, _ color: Color, in context: GraphicsContext) {
+    context.fill(Path(roundedRect: rect, cornerRadius: Self.corner), with: .color(color))
+  }
+
+  private func ring(_ rect: CGRect, _ line: Double, _ color: Color, in context: GraphicsContext) {
+    context.stroke(
+      Path(
+        roundedRect: rect.insetBy(dx: line / 2, dy: line / 2), cornerRadius: Self.corner),
+      with: .color(color), lineWidth: line)
   }
 }

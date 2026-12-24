@@ -25,22 +25,6 @@ struct CloseButton: View {
   }
 }
 
-struct TeacherLoadFailure: View {
-  let retry: () async -> Void
-
-  var body: some View {
-    PageLoadFailure {
-      Label {
-        Text("This page didn’t load", tableName: "Teacher")
-      } icon: {
-        Image(systemName: "wifi.slash")
-      }
-    } retry: {
-      await retry()
-    }
-  }
-}
-
 /// Any day from the first of `days` to the last, `yyyy-MM-dd`, in the system's own calendar.
 struct PickDaySheet: View {
   @Environment(\.dismiss) private var dismiss

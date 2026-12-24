@@ -27,7 +27,7 @@ private struct StudentScreen: View {
       switch read.state {
       case .loaded(let person):
         StudentParts(student: person.student, page: page, notes: notes)
-      case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+      case .failed, .empty: PageNotRead(read)
       case .idle, .loading:
         // Who it is needs no answer: the list they came from had it.
         ZoonkList {
@@ -107,7 +107,7 @@ private struct StudentParts: View {
       }
 
       if let knows { StudentPart(read: knows, title: Self.knowsTitle) { Knows(learning: $0) } }
-      if let days { StudentPart(read: days, title: Self.daysTitle) { DaysAtSchool($0) } }
+      if let days { StudentPart(read: days, title: Self.daysTitle) { DaysAtSchool(read: $0) } }
       if let written {
         StudentPart(read: written, title: Self.notesTitle) {
           Notes(read: $0, page: page, canWrite: may.writeNotes, notes: notes)
@@ -119,7 +119,7 @@ private struct StudentParts: View {
   }
 
   fileprivate static let knowsTitle = LocalizedStringResource("What they know", table: "Teacher")
-  fileprivate static let daysTitle = LocalizedStringResource("Days at school", table: "Places")
+  fileprivate static let daysTitle = LocalizedStringResource("Days at school", table: "School")
   fileprivate static let notesTitle = LocalizedStringResource("Teachers’ notes", table: "Teacher")
   fileprivate static let familyTitle = LocalizedStringResource("Family", table: "Teacher")
 }

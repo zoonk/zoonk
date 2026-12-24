@@ -3,18 +3,18 @@ import ZoonkSchoolsAPI
 
 /// Where a student asks for a person, from the menu of everything they see. It opens over what
 /// they're doing, which waits.
-struct TalkPage: SchoolPage {
+struct AskToTalkPage: SchoolPage {
   static let title = LocalizedStringResource(
     "Need to talk?", table: "Study",
     comment: "Where a student asks for a person at school to talk to, with no reason asked.")
 
   var isTask: Bool { true }
   var failureScreen: FailureScreen { .talk }
-  var screen: some View { TalkScreen() }
+  var screen: some View { AskToTalkScreen() }
 }
 
 /// One person, one press, no reason asked. The country's own free line is always under it.
-private struct TalkScreen: View {
+private struct AskToTalkScreen: View {
   private static let lookAgain = Duration.seconds(20)
 
   @Environment(\.dismiss) private var dismiss
@@ -27,7 +27,7 @@ private struct TalkScreen: View {
 
   var body: some View {
     NavigationStack {
-      OwnPage(String(localized: TalkPage.title), talk) { shown in
+      OwnPage(String(localized: AskToTalkPage.title), talk) { shown in
         if let helper = shown.helper { card(helper, asked: shown.asked) }
 
         if !shown.lines.isEmpty {

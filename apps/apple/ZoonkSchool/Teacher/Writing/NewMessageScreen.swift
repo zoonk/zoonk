@@ -34,7 +34,7 @@ private struct NewMessageScreen: View {
     Group {
       switch read.state {
       case .loaded(let recipients): Writing(page: page, recipients: recipients)
-      case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+      case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }
@@ -143,7 +143,11 @@ private struct Writing: View {
     sending.run("send", draft) { key in
       await writing.send(draft, to: to, key: key)
     } then: { deliveryID in
-      router.open(SentMessagePage(deliveryID: deliveryID, isJustSent: true))
+      if draft.isTalk {
+        router.open(TalkPage(deliveryID: deliveryID, isJustSent: true))
+      } else {
+        router.open(SentMessagePage(deliveryID: deliveryID, isJustSent: true))
+      }
     }
   }
 
@@ -256,11 +260,8 @@ private struct AnswerFields: View {
     VStack(alignment: .leading, spacing: 8) {
       ForEach(answers.indices, id: \.self) { index in
         LineField(
-          text: Binding {
-            answers.indices.contains(index) ? answers[index] : ""
-          } set: {
-            answers[index] = String($0.prefix(MessageDraft.mostAnswerLetters))
-          }, label: Text("Answer \(index + 1)", tableName: "Teacher"))
+          text: $answers[index], title: Text("Answer \(index + 1)", tableName: "Teacher"),
+          limit: MessageDraft.mostAnswerLetters)
       }
 
       if answers.count < MessageDraft.mostAnswers {

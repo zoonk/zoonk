@@ -34,7 +34,7 @@ private struct AttendanceScreen: View {
             // With no signal only today is on the device.
             isOffline: roll.lastReadFailed, model: model)
         case .failed, .empty:
-          TeacherLoadFailure { await roll.refresh() }
+          PageNotRead(roll)
         case .idle, .loading: PageLoading()
         }
       }

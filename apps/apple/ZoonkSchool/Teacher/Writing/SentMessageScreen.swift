@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import ZoonkSchoolsAPI
 
@@ -23,7 +24,7 @@ private struct SentMessageScreen: View {
     Group {
       switch read.state {
       case .loaded(let sent): SentPage(sent: sent)
-      case .failed, .empty: TeacherLoadFailure { await read.refresh() }
+      case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }
@@ -189,20 +190,70 @@ private struct AnswerCount: View {
   }
 }
 
+/// What a family wrote opens their talk, and what they sent opens the file.
 private struct FamilyLine: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @State private var opening = VisitRequest<Bool>()
+  @State private var opened: URL?
+
   let family: SentMessage.FamiliesPayloadPayload
   let choices: [AnswerChoice]
 
+  private var hasFile: Bool { family.answer?.value1.hasFile == true }
+
   var body: some View {
+    if hasFile {
+      Button(action: openFile) { row }
+        .tint(.primary)
+        .quickLookPreview($opened)
+        // The copy it's shown from goes as soon as it's closed.
+        .onChange(of: opened) { shown, _ in
+          if let shown { dependencies.schoolFiles.forget(shown) }
+        }
+        .onVisitEnd { opening.leave() }
+    } else if family.hasWritten {
+      Button {
+        router.open(TalkPage(deliveryID: family.deliveryId))
+      } label: {
+        row.disclosureChevron()
+      }
+      .tint(.primary)
+    } else {
+      row
+    }
+  }
+
+  private func openFile() {
+    let files = dependencies.schoolFiles
+    opening.run {
+      opened = await files.document(
+        "message-files/\(family.deliveryId)/file", named: family.children.asList)
+      return opened != nil
+    }
+  }
+
+  private var row: some View {
     let answer = family.answer?.value1
 
-    ListRow(
+    return ListRow(
       family.children.asList, description: Text(verbatim: family.name), valuePart: .declared
     ) {
       Face(initials: family.initials)
     } trailing: {
-      if answer?.hasFile == true {
-        DayDetail(words: String(localized: "Sent a file", table: "Teacher"))
+      if opening.isRunning {
+        ProgressView()
+      } else if opening.outcome == false {
+        Text("That file couldn’t be opened", tableName: "Teacher")
+          .typeStyle(.note)
+          .foregroundStyle(.destructiveText)
+      } else if hasFile {
+        Label {
+          Text("Their file", tableName: "Teacher", comment: "A paper a family sent back.")
+        } icon: {
+          Image(systemName: "paperclip")
+        }
+        .typeStyle(.meta)
       } else if let picked = choices.first(where: { $0.key == answer?.choice }) {
         DayDetail(words: picked.label)
       } else if family.isOpened {
@@ -214,8 +265,6 @@ private struct FamilyLine: View {
     }
   }
 }
-
-typealias AnswerChoice = ZoonkSchoolsAPI.Components.Schemas.AnswerChoice
 
 extension SentMessage.FamiliesPayloadPayload {
   fileprivate var isLost: Bool { state == .unreached || state == .stopped }

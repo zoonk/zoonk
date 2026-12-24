@@ -45,20 +45,3 @@ struct LanguagesFact: View {
     }
   }
 }
-
-/// One line to write, in the box every field has.
-struct LineField: View {
-  @Binding var text: String
-  let label: Text
-  var keyboard = UIKeyboardType.default
-
-  @FocusState private var isFocused: Bool
-
-  var body: some View {
-    LabeledTextField(text: $text, prompt: label) { label }
-      .keyboardType(keyboard)
-      .focused($isFocused)
-      .padding(.horizontal, 12)
-      .fieldBorder(isFocused: isFocused)
-  }
-}

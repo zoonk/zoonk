@@ -33,7 +33,7 @@ private struct ClassList: View {
         .barTitleAfterHero(String(localized: SchoolPlace.classes.title))
       case .loaded(let list): PlacePage(.classes) { groups(list) }
       case .failed, .empty:
-        TeacherLoadFailure { await read.refresh() }
+        PageNotRead(read)
           .barTitleAfterHero(String(localized: SchoolPlace.classes.title))
       case .idle, .loading:
         PageLoading()

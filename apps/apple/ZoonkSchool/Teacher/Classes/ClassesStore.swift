@@ -7,7 +7,6 @@ typealias ClassLearning = ZoonkSchoolsAPI.Components.Schemas.SeeClassLearningOut
 typealias SkillState = ZoonkSchoolsAPI.Components.Schemas.SkillState
 typealias SeenPerson = ZoonkSchoolsAPI.Components.Schemas.SeePersonOutput
 typealias StudentLearning = ZoonkSchoolsAPI.Components.Schemas.SeeStudentLearningOutput
-typealias StudentDays = ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput
 typealias StudentNotes = ZoonkSchoolsAPI.Components.Schemas.SeeNotesOutput
 typealias StudentFamily = ZoonkSchoolsAPI.Components.Schemas.SeeStudentFamilyOutput
 

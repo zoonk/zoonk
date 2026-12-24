@@ -30,7 +30,7 @@ private struct MeetingsScreen: View {
     Group {
       switch writing.meetings.state {
       case .loaded(let all): times(all.filter { $0.schoolId == schoolID }, in: zone)
-      case .failed, .empty: TeacherLoadFailure { await writing.meetings.refresh() }
+      case .failed, .empty: PageNotRead(writing.meetings)
       case .idle, .loading: PageLoading()
       }
     }
@@ -220,13 +220,10 @@ private struct OfferTimes: View {
 
       if way != .phone {
         LineField(
-          text: Binding {
-            place
-          } set: {
-            place = String($0.prefix(Self.mostLetters))
-          },
-          label: way == .video
+          text: $place,
+          title: way == .video
             ? Text("Video link", tableName: "Teacher") : Text("Room", tableName: "Teacher"),
+          limit: Self.mostLetters, capitalization: way == .video ? .never : .sentences,
           keyboard: way == .video ? .URL : .default
         )
         .listBlock()
