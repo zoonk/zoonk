@@ -7,6 +7,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { chunk } from "@zoonk/utils/chunk";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { AfterRoom } from "./after-room";
@@ -15,6 +16,8 @@ import { type Person, type Room, WhoWasThere } from "./who-was-there";
 
 const MAX_PLACE = 120;
 const MAX_TEACHER = 200;
+/** The most people one save takes. */
+const MAX_ROOM = 200;
 
 type AfterProps = React.ComponentProps<typeof AfterRoom>;
 
@@ -115,44 +118,58 @@ export function RecordTaught({
   const there = listed.filter(({ id }) => here.has(id));
   const { at, by, day } = taught;
 
-  const record = () =>
-    change(
-      () =>
-        recordTaughtAction({
-          company,
-          input: {
-            at: at.trim(),
-            by: by.trim(),
-            day,
-            personIds: there.map(({ id }) => id),
-            sheet: photo?.url,
-            trainingId,
-          },
-        }),
-      {
-        onReady: ({ left }) => {
-          if (left.length > 0) {
-            setAfter({ left, people: there });
-            return;
-          }
+  /** A big class is saved in parts. Whoever is saved leaves the list, so pressing again records nobody twice. */
+  const saveAll = async () => {
+    const left: AfterProps["left"][number][] = [];
 
-          // It's kept, so going back finds nobody to record again.
-          setAdded([]);
-          setHere(new Set());
+    for (const part of chunk(there, MAX_ROOM)) {
+      const ids = new Set(part.map(({ id }) => id));
+
+      // oxlint-disable-next-line no-await-in-loop -- Two parts at once would wait for each other's people.
+      const saved = await recordTaughtAction({
+        company,
+        input: {
+          at: at.trim(),
+          by: by.trim(),
+          day,
+          personIds: [...ids],
+          sheet: photo?.url,
+          trainingId,
+        },
+      });
+
+      if (saved.status !== "ready") {
+        return saved;
+      }
+
+      left.push(...saved.data.left);
+      setAdded((others) => others.filter(({ id }) => !ids.has(id)));
+      setHere((others) => new Set([...others].filter((id) => !ids.has(id))));
+    }
+
+    return { data: { left }, status: "ready" as const };
+  };
+
+  const record = () =>
+    change(saveAll, {
+      onReady: ({ left }) => {
+        if (left.length > 0) {
+          setAfter({ left, people: there });
+        } else {
           router.push(back);
-        },
-        refusals: {
-          notYet: t({
-            description: "Somebody recorded a training with a day in the future.",
-            message: "That day hasn’t come yet.",
-          }),
-          notYourself: t({
-            description: "Whoever leads a team recorded their own training.",
-            message: "Somebody else has to record yours.",
-          }),
-        },
+        }
       },
-    );
+      refusals: {
+        notYet: t({
+          description: "Somebody recorded a training with a day in the future.",
+          message: "That day hasn’t come yet.",
+        }),
+        notYourself: t({
+          description: "Whoever leads a team recorded their own training.",
+          message: "Somebody else has to record yours.",
+        }),
+      },
+    });
 
   if (after) {
     return (
