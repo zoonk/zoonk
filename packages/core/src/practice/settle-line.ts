@@ -5,12 +5,15 @@ import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
+import { opensDoor } from "./call/doors";
 import { heardSchema, lastState, lockRun, playRun } from "./practice-run";
 
 const heardLineSchema = z.object({
   danger: z.enum(PRACTICE_DANGERS).nullable(),
   /** They left. Null while they're there. */
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable(),
+  /** On a call, whether our writer says what comes next: the voice alone can't. */
+  opensDoor: z.boolean(),
   /** How they take it, for whoever words or voices the answer. It never reaches the person's device. */
   turn: z.object({
     mood: z.enum(PRACTICE_MOODS),
@@ -36,7 +39,7 @@ export const settlePracticeLine = defineOwnChange({
     const { turn: before } = lastState(playRun(open));
 
     if (open.result.danger) {
-      return { danger: open.result.danger, leaves: null, turn: before };
+      return { danger: open.result.danger, leaves: null, opensDoor: false, turn: before };
     }
 
     if (!line) {
@@ -56,16 +59,18 @@ export const settlePracticeLine = defineOwnChange({
         tx,
       });
 
-      return { danger, leaves: null, turn: before };
+      return { danger, leaves: null, opensDoor: false, turn: before };
     }
 
     if (line.heard || !heard) {
-      const { leaves, turn } = lastState(playRun(open));
-      return { danger: null, leaves, turn };
+      const state = lastState(playRun(open));
+      const isOpen = line.heard !== null && opensDoor({ heard: line.heard, state });
+      return { danger: null, leaves: state.leaves, opensDoor: isOpen, turn: state.turn };
     }
 
     const lines = open.lines.map((said) => (said.id === line.id ? { ...said, heard } : said));
-    const { leaves, mood, turn } = lastState(playRun({ lines, page: open.page }));
+    const state = lastState(playRun({ lines, page: open.page }));
+    const { leaves, mood, turn } = state;
 
     await db.practiceLine.updateMany({ data: { marks: heard, mood }, where: { id: line.id } });
 
@@ -83,6 +88,6 @@ export const settlePracticeLine = defineOwnChange({
       });
     }
 
-    return { danger: null, leaves, turn };
+    return { danger: null, leaves, opensDoor: opensDoor({ heard, state }), turn };
   },
 });

@@ -4,8 +4,8 @@ import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/sc
 import { readBody, readPathParams } from "@/lib/request-input";
 import { redeemLanguageCallSdp } from "@zoonk/core/language/conversations/redeem-language-call-sdp";
 import {
-  type LiveCallSdpResponse,
   liveCallSdpInputSchema,
+  liveCallSdpResponseSchema,
 } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -25,7 +25,7 @@ async function redeemSdp(
   }
 
   return NextResponse.json(
-    { protocol: result.protocol, sdp: result.sdp } satisfies LiveCallSdpResponse,
+    liveCallSdpResponseSchema.parse({ protocol: result.protocol, sdp: result.sdp }),
     { headers: { "Cache-Control": "no-store" }, status: 201 },
   );
 }

@@ -29,7 +29,7 @@ export async function endPreviousLiveCall({
 
       const refusal = {
         connectionId: connection.id,
-        owner: { id: connection.conversationId, purpose: getConnectionPurpose() },
+        owner: { id: connection.conversationId, purpose: getConnectionPurpose(connection) },
         status: "callInProgress" as const,
       };
 
