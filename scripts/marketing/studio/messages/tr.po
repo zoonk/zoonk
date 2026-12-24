@@ -339,147 +339,147 @@ msgstr "Planımı oluştur"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8Q42cN"
 msgid "Your Academy"
-msgstr ""
+msgstr "Akademin"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1GvxNf"
 msgid "Brew it stronger. The ice is part of your water."
-msgstr ""
+msgstr "Daha sert demle. Buz da suyun bir parçası."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
-msgstr ""
+msgstr "Sulu olmayan soğuk kahve"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JIrnwP"
 msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr ""
+msgstr "Ekşiyse az demlenmiştir. Önce daha ince öğüt."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
-msgstr ""
+msgstr "Bugünkü kahve neden ekşi"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BG2-cG"
 msgid "Keep the bag shut and out of the fridge."
-msgstr ""
+msgstr "Paketi kapalı ve buzdolabının dışında tut."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
 msgid "Make a bag taste good to the end"
-msgstr ""
+msgstr "Son çekirdeğe kadar lezzetli kahve"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
 msgid "Fresh coffee, and how to brew it at home."
-msgstr ""
+msgstr "Taze kahve ve evde nasıl demleneceği."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ettKmz"
 msgid "One tray lasts minutes. Count how many a night needs."
-msgstr ""
+msgstr "Bir tepsi birkaç dakika yeter. Bir geceye kaç tane gerektiğini say."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
-msgstr ""
+msgstr "Makineyi bütün gece çalıştır"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1lFnf7"
 msgid "Move the base before you buy a longer arm."
-msgstr ""
+msgstr "Daha uzun bir kol almadan önce tabanı kaydır."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
-msgstr ""
+msgstr "Kol ikinci kutuya yetişmiyor"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.6kPtKa"
 msgid "Rubber fingers hold with less force than steel ones."
-msgstr ""
+msgstr "Kauçuk parmaklar çelikten daha az kuvvetle tutar."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
 msgid "Pick up a part without marking it"
-msgstr ""
+msgstr "Parçayı iz bırakmadan tut"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.eDpB3s"
 msgid "Robot arms for small factories, and how to put them to work."
-msgstr ""
+msgstr "Küçük fabrikalar için robot kollar ve onları işe koşmanın yolu."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HlgEAK"
 msgid "Remind them the day before, while they can still move it."
-msgstr ""
+msgstr "Hâlâ değiştirebilecekken bir gün önce hatırlat."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
-msgstr ""
+msgstr "Randevuya gelmeyen müşteriler"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.XyrHly"
 msgid "Show your hours in their time, not yours."
-msgstr ""
+msgstr "Saatlerini kendi saatinle değil, onların saatiyle göster."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
-msgstr ""
+msgstr "Başka şehirlerden randevu al"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.36rbMU"
 msgid "Block the break first, then open the rest of the day."
-msgstr ""
+msgstr "Önce molayı kapat, sonra günün kalanını aç."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
-msgstr ""
+msgstr "Öğle arasında çalışmayı bırak"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
-msgstr ""
+msgstr "Saatlik çalışanlar için bir randevu sayfası."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cqG62o"
 msgid "Ease off the pedals for one turn as you shift."
-msgstr ""
+msgstr "Vites değiştirirken bir tur boyunca pedala hafif bas."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
 msgid "Shift before the hill, not on it"
-msgstr ""
+msgstr "Vitesi yokuşta değil, yokuştan önce değiştir"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.VEQN10"
 msgid "Find what’s in the tire first, or it goes flat again."
-msgstr ""
+msgstr "Önce lastikte ne olduğunu bul, yoksa yine patlar."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sw4MsJ"
 msgid "Fix a flat without a shop"
-msgstr ""
+msgstr "Patlak lastiği tamircisiz onar"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.hYmq2D"
 msgid "Clean the rim or the disc before you buy new pads."
-msgstr ""
+msgstr "Yeni balata almadan önce jantı ya da diski temizle."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.W49SrD"
 msgid "Brakes that scream in the rain"
-msgstr ""
+msgstr "Yağmurda gıcırdayan frenler"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "Aklında başka bir şey mi var?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"

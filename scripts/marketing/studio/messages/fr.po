@@ -339,147 +339,147 @@ msgstr "Créer mon plan"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8Q42cN"
 msgid "Your Academy"
-msgstr ""
+msgstr "Ton académie"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1GvxNf"
 msgid "Brew it stronger. The ice is part of your water."
-msgstr ""
+msgstr "Prépare-le plus fort. La glace compte comme de l’eau."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
-msgstr ""
+msgstr "Un café glacé qui n’est pas dilué"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JIrnwP"
 msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr ""
+msgstr "Acide, il manque d’extraction. Commence par moudre plus fin."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
-msgstr ""
+msgstr "Pourquoi le café d’aujourd’hui est acide"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BG2-cG"
 msgid "Keep the bag shut and out of the fridge."
-msgstr ""
+msgstr "Garde le sachet fermé et hors du frigo."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
 msgid "Make a bag taste good to the end"
-msgstr ""
+msgstr "Un café bon jusqu’au bout du sachet"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
 msgid "Fresh coffee, and how to brew it at home."
-msgstr ""
+msgstr "Du café frais, et comment le préparer chez toi."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ettKmz"
 msgid "One tray lasts minutes. Count how many a night needs."
-msgstr ""
+msgstr "Un plateau dure quelques minutes. Compte combien il en faut par nuit."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
-msgstr ""
+msgstr "Faire tourner une machine toute la nuit"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1lFnf7"
 msgid "Move the base before you buy a longer arm."
-msgstr ""
+msgstr "Déplace la base avant d’acheter un bras plus long."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
-msgstr ""
+msgstr "Le bras n’atteint pas la deuxième caisse"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.6kPtKa"
 msgid "Rubber fingers hold with less force than steel ones."
-msgstr ""
+msgstr "Des doigts en caoutchouc tiennent avec moins de force que ceux en acier."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
 msgid "Pick up a part without marking it"
-msgstr ""
+msgstr "Saisir une pièce sans la marquer"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.eDpB3s"
 msgid "Robot arms for small factories, and how to put them to work."
-msgstr ""
+msgstr "Des bras robotisés pour petites usines, et comment les mettre au travail."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HlgEAK"
 msgid "Remind them the day before, while they can still move it."
-msgstr ""
+msgstr "Rappelle-leur la veille, tant qu’ils peuvent encore déplacer."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
-msgstr ""
+msgstr "Les clients qui ne viennent pas"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.XyrHly"
 msgid "Show your hours in their time, not yours."
-msgstr ""
+msgstr "Affiche tes horaires à leur heure, pas à la tienne."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
-msgstr ""
+msgstr "Des clients d’autres villes te réservent"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.36rbMU"
 msgid "Block the break first, then open the rest of the day."
-msgstr ""
+msgstr "Bloque d’abord la pause, puis ouvre le reste de la journée."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
-msgstr ""
+msgstr "Arrête de travailler pendant le déjeuner"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
-msgstr ""
+msgstr "Une page de réservation pour celles et ceux qui travaillent à l’heure."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cqG62o"
 msgid "Ease off the pedals for one turn as you shift."
-msgstr ""
+msgstr "Relâche les pédales un tour pendant que tu changes de vitesse."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
 msgid "Shift before the hill, not on it"
-msgstr ""
+msgstr "Change de vitesse avant la côte, pas dedans"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.VEQN10"
 msgid "Find what’s in the tire first, or it goes flat again."
-msgstr ""
+msgstr "Cherche d’abord ce qu’il y a dans le pneu, sinon il crèvera encore."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sw4MsJ"
 msgid "Fix a flat without a shop"
-msgstr ""
+msgstr "Réparer une crevaison sans atelier"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.hYmq2D"
 msgid "Clean the rim or the disc before you buy new pads."
-msgstr ""
+msgstr "Nettoie la jante ou le disque avant d’acheter des plaquettes neuves."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.W49SrD"
 msgid "Brakes that scream in the rain"
-msgstr ""
+msgstr "Des freins qui crient sous la pluie"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "Tu pensais à autre chose ?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"

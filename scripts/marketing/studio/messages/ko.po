@@ -339,147 +339,147 @@ msgstr "내 계획 만들기"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8Q42cN"
 msgid "Your Academy"
-msgstr ""
+msgstr "내 아카데미"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1GvxNf"
 msgid "Brew it stronger. The ice is part of your water."
-msgstr ""
+msgstr "더 진하게 내리세요. 얼음도 물이에요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
-msgstr ""
+msgstr "싱겁지 않은 아이스커피"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JIrnwP"
 msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr ""
+msgstr "신맛은 덜 추출됐다는 뜻이에요. 먼저 더 곱게 가세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
-msgstr ""
+msgstr "오늘 커피가 신 이유"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BG2-cG"
 msgid "Keep the bag shut and out of the fridge."
-msgstr ""
+msgstr "봉투는 닫아서 냉장고 밖에 두세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
 msgid "Make a bag taste good to the end"
-msgstr ""
+msgstr "마지막 한 잔까지 맛있게"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
 msgid "Fresh coffee, and how to brew it at home."
-msgstr ""
+msgstr "신선한 커피와 집에서 내리는 방법."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ettKmz"
 msgid "One tray lasts minutes. Count how many a night needs."
-msgstr ""
+msgstr "트레이 하나는 몇 분이면 끝나요. 하룻밤에 몇 개가 필요한지 세어 보세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
-msgstr ""
+msgstr "밤새 기계 돌리기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1lFnf7"
 msgid "Move the base before you buy a longer arm."
-msgstr ""
+msgstr "더 긴 팔을 사기 전에 받침대를 옮겨 보세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
-msgstr ""
+msgstr "로봇 팔이 두 번째 상자에 닿지 않을 때"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.6kPtKa"
 msgid "Rubber fingers hold with less force than steel ones."
-msgstr ""
+msgstr "고무 손가락은 강철보다 적은 힘으로 잡아요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
 msgid "Pick up a part without marking it"
-msgstr ""
+msgstr "자국 없이 부품 집기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.eDpB3s"
 msgid "Robot arms for small factories, and how to put them to work."
-msgstr ""
+msgstr "작은 공장을 위한 로봇 팔과 활용법."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HlgEAK"
 msgid "Remind them the day before, while they can still move it."
-msgstr ""
+msgstr "아직 바꿀 수 있는 전날에 알려 주세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
-msgstr ""
+msgstr "예약하고 오지 않는 고객"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.XyrHly"
 msgid "Show your hours in their time, not yours."
-msgstr ""
+msgstr "내 시간이 아니라 고객의 시간으로 보여 주세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
-msgstr ""
+msgstr "다른 도시 고객에게 예약받기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.36rbMU"
 msgid "Block the break first, then open the rest of the day."
-msgstr ""
+msgstr "먼저 쉬는 시간을 막고 나머지 시간을 여세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
-msgstr ""
+msgstr "점심시간에 일하지 않기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
-msgstr ""
+msgstr "시간제로 일하는 사람을 위한 예약 페이지."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cqG62o"
 msgid "Ease off the pedals for one turn as you shift."
-msgstr ""
+msgstr "변속할 때 한 바퀴만 페달을 살살 밟으세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
 msgid "Shift before the hill, not on it"
-msgstr ""
+msgstr "언덕에서 말고 언덕 전에 변속하기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.VEQN10"
 msgid "Find what’s in the tire first, or it goes flat again."
-msgstr ""
+msgstr "먼저 타이어에 박힌 것을 찾으세요. 아니면 또 펑크가 나요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sw4MsJ"
 msgid "Fix a flat without a shop"
-msgstr ""
+msgstr "가게에 가지 않고 펑크 때우기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.hYmq2D"
 msgid "Clean the rim or the disc before you buy new pads."
-msgstr ""
+msgstr "새 패드를 사기 전에 림이나 디스크를 닦으세요."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.W49SrD"
 msgid "Brakes that scream in the rain"
-msgstr ""
+msgstr "비 오는 날 끼익거리는 브레이크"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "다른 생각이 있으신가요?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
