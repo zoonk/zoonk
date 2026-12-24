@@ -41,6 +41,7 @@
     "./company/lessons-back": "./src/company/lessons-back.tsx",
     "./company/problem-start": "./src/company/problem-start.tsx",
     "./company/request-client": "./src/company/request-client.tsx",
+    "./company/start-academy-course": "./src/company/start-academy-course.ts",
     "./components/account/user-avatar-menu": "./src/components/account/user-avatar-menu.tsx",
     "./components/auth-gate": "./src/components/auth-gate.tsx",
     "./components/course-start/course-start-failure": "./src/components/course-start/course-start-failure.tsx",

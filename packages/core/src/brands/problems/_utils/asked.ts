@@ -51,6 +51,33 @@ async function readProblem(id: string, db: TransactionClient): Promise<Asked | n
   };
 }
 
+/** One the company hid since is still written for whoever started it. */
+async function readAcademyCourse(id: string, db: TransactionClient): Promise<Asked | null> {
+  const course = await db.course.findFirst({
+    include: {
+      academyCourse: { include: { original: { include: { product: true } }, product: true } },
+    },
+    where: { academyCourse: { isNot: null }, id, organization: { brandSite: { removedAt: null } } },
+  });
+
+  if (!course?.organizationId || !course.academyCourse) {
+    return null;
+  }
+
+  const { line, original, product: own } = course.academyCourse;
+  const product = original?.product ?? own;
+
+  return {
+    language: course.language,
+    need: { summary: line, title: course.title },
+    organizationId: course.organizationId,
+    ownerId: null,
+    products: product ? [{ line: product.description, productId: product.id }] : [],
+    provenance: null,
+    teamId: null,
+  };
+}
+
 /** A need only this person has: its course is private and theirs. */
 async function readPersonalRequest(id: string, db: TransactionClient): Promise<Asked | null> {
   const draft = await db.onboardingDraft.findFirst({
@@ -158,6 +185,8 @@ export function readAsked(
   db: TransactionClient = prisma,
 ): Promise<Asked | null> {
   switch (target.kind) {
+    case "academy":
+      return readAcademyCourse(target.id, db);
     case "culture":
       return readCulture(target, db);
     case "opening":

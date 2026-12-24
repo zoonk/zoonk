@@ -1,6 +1,8 @@
 import { brandProfileSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import {
+  academyCoursePathParamsSchema,
+  academyCoursePlanInputSchema,
   brandFollowSchema,
   brandFollowStateSchema,
   brandIdPathParamsSchema,
@@ -57,6 +59,26 @@ export const brandPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Get a brand",
+    },
+  },
+  "/brands/{brandSlug}/courses/{courseId}/goals": {
+    post: {
+      description:
+        "Starts the plan that takes one of the courses on a company's page, or opens the one they have: the lessons the page lists, in that order. It becomes their current goal. A course the company hid starts nothing new and keeps the plans it has. It counts against the goal limits.",
+      operationId: "createBrandCourseGoal",
+      requestBody: jsonBody(academyCoursePlanInputSchema),
+      requestParams: { path: academyCoursePathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandPlanSchema, "The plan already under way"),
+        "201": jsonResponse(brandPlanSchema, "The plan it started"),
+        ...authenticatedResourceErrors,
+        "403": guestRefusalResponse,
+        "409": errorResponse(
+          "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
+        ),
+        "429": tooManyRequestsResponse,
+      },
+      summary: "Start a company's course",
     },
   },
   "/brands/{brandSlug}/openings": {

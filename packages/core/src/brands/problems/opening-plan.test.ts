@@ -10,8 +10,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { answerInSteps, mockJobPath, mockVisitor } from "./_test-utils/company-requests";
-import { findGoalAnswer } from "./answer-course";
 import { findAnsweringCompany } from "./company-pages";
+import { findGoalAnswer } from "./find-answer";
 import { startOpeningPlan } from "./start-opening-plan";
 import { findCultureTarget } from "./write-answer";
 

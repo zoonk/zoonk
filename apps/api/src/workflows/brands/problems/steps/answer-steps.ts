@@ -1,11 +1,10 @@
 import {
   claimAnswer,
   ensureAnswerCourse,
-  findCourseTarget,
-  findGoalAnswer,
   finishAnswerCourse,
   planAnswerChapter,
 } from "@zoonk/core/brands/problems/answer-course";
+import { findCourseTarget, findGoalAnswer } from "@zoonk/core/brands/problems/find-answer";
 import {
   countUnreadDocuments,
   pickAnswerPages,
