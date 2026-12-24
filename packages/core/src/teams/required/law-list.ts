@@ -8,6 +8,7 @@ import {
 } from "../../requirements/requirement-contract";
 import { hasLessons } from "../../requirements/requirements";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { getLawDates } from "./law-dates";
 import { type LawFacts, type PlacedCompany, readLawFacts, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
@@ -50,6 +51,8 @@ export const readLawList = defineTeamsRead({
     laws: z.array(
       z.object({
         cardId: z.string(),
+        /** Every how many months, for a company like this one. Null: once, or as often as it says. */
+        everyMonths: z.int().nullable(),
         /** A law orders it for them. Otherwise it's what most companies add. */
         isOrdered: z.boolean(),
         /** Something they couldn't answer decides it. */
@@ -78,11 +81,13 @@ export const readLawList = defineTeamsRead({
       findOurTrainings(),
     ]);
 
+    const facts = toRequirementFacts(company);
     const byCard = new Map(trainings.map(({ cardId, id }) => [cardId, id]));
 
     return {
-      laws: listCompanyLaws(toRequirementFacts(company)).map(({ card, isOrdered, isUnsure }) => ({
+      laws: listCompanyLaws(facts).map(({ card, isOrdered, isUnsure }) => ({
         cardId: card.id,
+        everyMonths: getLawDates(card, facts).everyMonths,
         isOrdered,
         isUnsure,
         taught: getWayTaught(card, ours),

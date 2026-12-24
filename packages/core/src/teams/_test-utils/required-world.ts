@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type SystemDb } from "../access/system-db";
+import { sheetOf } from "./files-of";
 import { type Persona } from "./teams-world";
 
 type Given = {
@@ -21,7 +22,12 @@ async function addProofs({ db, organizationId, people: { noah } }: Given) {
   };
 
   const proof = await db.teamsProof.create({
-    data: { ...record, code: randomUUID(), taughtBy: "S. Okafor" },
+    data: {
+      ...record,
+      code: randomUUID(),
+      fileUrl: sheetOf(organizationId),
+      taughtBy: "S. Okafor",
+    },
   });
 
   await db.teamsProof.create({

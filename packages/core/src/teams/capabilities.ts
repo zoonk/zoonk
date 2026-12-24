@@ -67,6 +67,7 @@ import {
   readInspectorFile,
   stopInspectorLink,
 } from "./proof/inspector";
+import { seeProofFile, seeSentFile } from "./proof/open-file";
 import {
   addPastTraining,
   readPastTraining,
@@ -181,7 +182,9 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeOffer,
   seePerson,
   seeProgress,
+  seeProofFile,
   seeProofFolder,
+  seeSentFile,
   seeResults,
   seeShownPractice,
   seeSituationPage,

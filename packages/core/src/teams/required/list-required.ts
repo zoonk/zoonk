@@ -56,6 +56,8 @@ export const listRequired = defineTeamsRead({
     /** Of what laws ask alone: one for each person and training. */
     law: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
+    /** The day it is at the company. */
+    today: daySchema,
     trainings: z.array(rowSchema),
   }),
   reach: "people",
@@ -114,6 +116,7 @@ export const listRequired = defineTeamsRead({
         ordered.map(({ id }) => coverage(id)),
         today,
       ),
+      today: toIsoDay(today),
       trainings: [...ordered, ...rows.filter(({ isOrdered }) => !isOrdered)],
     };
   },

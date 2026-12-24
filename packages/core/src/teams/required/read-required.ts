@@ -1,7 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type RequirementFacts, decideConditions, holdsFor } from "../../requirements/applies-to";
 import { isOrderedFor } from "../../requirements/company-laws";
-import { NEEDS } from "../../requirements/requirement-contract";
+import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
@@ -9,6 +10,7 @@ import { readCoverage } from "./_utils/coverage";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { listWaitingSheets } from "./_utils/waiting-sheets";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
+import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
 import { toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
@@ -24,6 +26,21 @@ const missingSchema = namedSchema.extend({
   workId: uuidSchema().nullable(),
 });
 
+/** What isn't known yet stays on the list. */
+function listAsks(card: LawCard, facts: RequirementFacts): string[] {
+  return card.asks
+    .filter((ask) => !ask.for || decideConditions([ask.for], facts).reaches !== "no")
+    .map(({ id }) => id);
+}
+
+function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | null {
+  const years = proof.keep
+    .filter((clause) => !clause.for || holdsFor(clause.for, facts))
+    .map((clause) => clause.years);
+
+  return years.length > 0 ? Math.max(...years) : null;
+}
+
 /** One thing a law or the company makes its people do: who's missing, and what the company still has to say. */
 export const readRequired = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -31,7 +48,11 @@ export const readRequired = defineTeamsRead({
   needs: "leads",
   output: z.object({
     all: z.int().nonnegative(),
+    /** What the law asks of a company like this one, by the lines of its card. */
+    askIds: z.array(z.string()),
     cardId: z.string().nullable(),
+    /** The day its law changes next, or changed not long ago. */
+    changesOn: daySchema.nullable(),
     dates: z
       .object({
         dueInDays: z.int().nullable(),
@@ -45,6 +66,8 @@ export const readRequired = defineTeamsRead({
     isGiven: z.boolean(),
     isOrdered: z.boolean(),
     isReady: z.boolean(),
+    /** For how long the law wants the record kept, or null when it doesn't say. */
+    keepYears: z.int().nullable(),
     /** Those our lessons are written in. */
     languages: z.array(z.string()),
     missing: z.array(missingSchema),
@@ -57,6 +80,8 @@ export const readRequired = defineTeamsRead({
         .nullable(),
     }),
     title: z.string(),
+    /** The day it is at the company. */
+    today: z.date(),
   }),
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
@@ -78,10 +103,11 @@ export const readRequired = defineTeamsRead({
 
     const card = training.cardId ? findLawCard(training.cardId) : null;
     const facts = toRequirementFacts(company);
+    const today = getCompanyDay(company, now);
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
     const [coverage, answerers] = await Promise.all([
-      readCoverage(db, { today: getCompanyDay(company, now), trainingIds: [trainingId] }),
+      readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: answererIds } } }),
     ]);
 
@@ -101,7 +127,9 @@ export const readRequired = defineTeamsRead({
 
     return {
       all,
+      askIds: card ? listAsks(card, facts) : [],
       cardId: training.cardId,
+      changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
       dates: card && getLawDates(card, facts),
       done,
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
@@ -109,6 +137,7 @@ export const readRequired = defineTeamsRead({
       isGiven: assignments.length > 0,
       isOrdered: card !== null && isOrderedFor(card, facts),
       isReady: training.state === "ready",
+      keepYears: card && getKeepYears(card, facts),
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
@@ -124,6 +153,7 @@ export const readRequired = defineTeamsRead({
         policy,
       },
       title: training.title,
+      today,
     };
   },
   tool: false,

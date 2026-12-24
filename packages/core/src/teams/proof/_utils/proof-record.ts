@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toIsoDay } from "../../required/_utils/today";
 import { signatureSchema } from "../../work/work-facts";
+import { getProofFile } from "./proof-file";
 
 const daySchema = z.iso.date();
 
@@ -51,13 +52,13 @@ function readSigned({ signature }: Pick<TeamsProof, "signature">): ProofRecord["
 }
 
 export function toProofRecord(proof: TeamsProof): ProofRecord {
-  const { fileUrl, plannedMinutes, result, taughtAt, taughtBy, taughtOn } = proof;
+  const { plannedMinutes, result, taughtAt, taughtBy, taughtOn } = proof;
 
   return {
     ...proof,
     corrected: proof.why,
     doneOn: toIsoDay(proof.doneOn),
-    hasFile: fileUrl !== null,
+    hasFile: getProofFile(proof) !== null,
     minutes: plannedMinutes,
     name: proof.personName,
     number: proof.personNumber,
