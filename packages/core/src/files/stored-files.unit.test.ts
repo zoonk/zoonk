@@ -19,6 +19,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "audio/voice-clip.ts":
     "words of the shared language library; a team's course teaches no language",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
+  "contracts/contract-file.ts": "always private",
   "images/upload-image.ts": "a helper: its caller picks the access",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
   "library/courses/course-icon.ts": "drawn for public courses only",

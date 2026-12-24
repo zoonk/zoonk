@@ -103,6 +103,7 @@ import { seeMyCourses } from "./today/see-my-courses";
 import { seeToday } from "./today/see-today";
 import { TRAINING_CAPABILITIES } from "./trainings/training-capabilities";
 import { seeMyWork } from "./work/see-my-work";
+
 /**
  * Everything somebody can see or change for a company. Its AI, its files and the tests that catch a leak run over
  * it. One without a case in `_test-utils/capability-cases.ts` or `own-cases.ts` fails there.

@@ -7,6 +7,7 @@ import { changeRole } from "../people/change-role";
 import { makeGroup } from "../people/groups";
 import { endStay, openStay } from "../people/stays";
 import { openPerson } from "../results/see-person";
+import { getNoticeVersion } from "../settings/notice-version";
 import { markNoticeRead } from "../settings/own-notice";
 import { type OwnCapability, type TeamsCapability } from "./define-teams-capability";
 import { runOwnCapability } from "./run-own-capability";
@@ -17,7 +18,7 @@ const AT_ONCE = 100;
 /** Room for a busy machine: a change that waits is let go as soon as it does. */
 const WHILE_HELD = { timeout: 12_000 };
 const TO_REACH_IT = { timeout: 10_000 };
-const NOTICE = { language: "en", words: "What the company sees" };
+const NOTICE = { language: "en", version: getNoticeVersion(null), words: "What the company sees" };
 
 /** A write that stays open until it's let go, as one that takes long does. */
 async function holdOpen(write: (tx: TransactionClient) => Promise<unknown>) {

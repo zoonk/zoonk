@@ -4,6 +4,9 @@ export const MY_COMPANY_PATH = "/c";
 /** Where somebody opens a company for their team. */
 export const NEW_COMPANY_PATH = "/new";
 
+/** What somebody waits for before a company opens: a yes, their first day or its plan. */
+export const WAITING_PATH = "/waiting";
+
 /** The address of the company opened last, which only decides where `MY_COMPANY_PATH` leads. */
 export const LAST_COMPANY_COOKIE = "teams-company";
 

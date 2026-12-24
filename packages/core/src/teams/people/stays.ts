@@ -18,85 +18,91 @@ type ManyPeople = { now: Date; organizationId: string; personIds: readonly strin
  */
 export type OpenedStay = "closed" | "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
 
-async function isTaken(
-  db: SystemDb,
-  person: { email: string | null; id: string; number: string | null; userId: string | null },
-): Promise<boolean> {
-  const { email, id, number, userId } = person;
-
-  const same = [email && { email }, number && { number }, userId && { userId }].filter(
-    (condition) => condition !== null && condition !== "",
-  );
-
-  const others =
-    same.length > 0
-      ? await db.teamsPerson.count({ where: { OR: same, id: { not: id }, leftOn: null } })
-      : 0;
-
-  return others > 0;
-}
-
-type Door = {
-  isClosed: boolean;
-  /** Nobody is there yet, so they come in with no plan. */
-  isFirst: boolean;
-  isPaid: boolean;
-  today: Date;
+type Entering = {
+  approvedAt: Date | null;
+  email: string | null;
+  firstDay: Date | null;
+  id: string;
+  leftOn: Date | null;
+  number: string | null;
+  stays: { id: string; toDay: Date | null }[];
+  userId: string | null;
 };
 
-/** Under the company's lock. */
-async function letIn(
-  tx: TransactionClient,
-  {
-    door: { isClosed, isFirst, isPaid, today },
-    organizationId,
-    personId,
-  }: Omit<OnePerson, "now"> & { door: Door },
-): Promise<OpenedStay> {
-  const db = systemDb(tx, organizationId);
+function isSame(a: string | null, b: string | null): boolean {
+  return a !== null && a === b;
+}
 
-  const person = await db.teamsPerson.findFirst({
-    include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
-    where: { id: personId },
+function isThere({ stays: [last] }: Pick<Entering, "stays">): boolean {
+  return last !== undefined && last.toDay === null;
+}
+
+/** Whoever left and comes back may find that somebody there now has their account, email or number. */
+async function findTaken(db: SystemDb, people: readonly Entering[]): Promise<Set<string>> {
+  const back = people.filter(({ leftOn }) => leftOn !== null);
+
+  if (back.length === 0) {
+    return new Set();
+  }
+
+  const listed = (key: "email" | "number" | "userId") => ({
+    [key]: { in: back.flatMap((person) => (person[key] ? [person[key]] : [])) },
   });
 
-  if (!person) {
-    return "notFound";
+  const others = await db.teamsPerson.findMany({
+    select: { email: true, number: true, userId: true },
+    where: { OR: [listed("email"), listed("number"), listed("userId")], leftOn: null },
+  });
+
+  return new Set(
+    back
+      .filter(({ email, number, userId }) =>
+        others.some(
+          (other) =>
+            isSame(email, other.email) ||
+            isSame(number, other.number) ||
+            isSame(userId, other.userId),
+        ),
+      )
+      .map(({ id }) => id),
+  );
+}
+
+/** Without a plan only the first person gets in, and everybody after them waits for it. */
+async function countRoom(
+  tx: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<number> {
+  if (await hasLivePlan(organizationId, { db: tx, now })) {
+    return Number.POSITIVE_INFINITY;
   }
 
-  const [last] = person.stays;
+  const there = await systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  return there === 0 ? 1 : 0;
+}
 
-  if (last && !last.toDay) {
-    return "opened";
-  }
-
-  if (!person.approvedAt || (person.firstDay && person.firstDay > today)) {
-    return "notYet";
-  }
-
-  if (isClosed) {
-    return "closed";
-  }
-
-  if (person.leftOn && (await isTaken(db, person))) {
-    return "taken";
-  }
-
-  if (!isFirst && !isPaid) {
-    return "needsPlan";
-  }
-
+async function startStays(
+  db: SystemDb,
+  { people, today }: { people: readonly Entering[]; today: Date },
+): Promise<void> {
   // Taken out and brought back the same day is one day, on the bill too.
-  await (last && last.toDay && last.toDay >= today
-    ? db.teamsStay.updateMany({ data: { toDay: null }, where: { id: last.id } })
-    : db.teamsStay.create({ data: { fromDay: today, personId } }));
+  const sameDay = people.flatMap(({ stays: [last] }) =>
+    last?.toDay && last.toDay >= today ? [last.id] : [],
+  );
+
+  const again = new Set(sameDay);
+  const fresh = people.filter(({ stays: [last] }) => !last || !again.has(last.id));
+
+  await db.teamsStay.updateMany({ data: { toDay: null }, where: { id: { in: sameDay } } });
+
+  await db.teamsStay.createMany({
+    data: fresh.map(({ id: personId }) => ({ fromDay: today, personId })),
+  });
 
   await db.teamsPerson.updateMany({
     data: { leavesOn: null, leftOn: null },
-    where: { id: personId },
+    where: { id: { in: people.map(({ id }) => id) } },
   });
-
-  return "opened";
 }
 
 /**
@@ -108,32 +114,64 @@ export async function openStays(
   { now, organizationId, personIds }: ManyPeople,
 ): Promise<Map<string, OpenedStay>> {
   await lockCompany(tx, organizationId);
+
   const db = systemDb(tx, organizationId);
 
-  const [{ today }, { closedAt }, there, isPaid] = await Promise.all([
+  const [{ today }, { closedAt }, found] = await Promise.all([
     readToday(db, now),
     db.teamsCompany.findFirstOrThrow({ select: { closedAt: true } }),
-    db.teamsStay.count({ where: { toDay: null } }),
-    hasLivePlan(organizationId, { db: tx, now }),
+    db.teamsPerson.findMany({
+      include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
+      where: { id: { in: [...personIds] } },
+    }),
   ]);
 
-  const answers = await personIds.reduce<Promise<[string, OpenedStay][]>>(
-    async (earlier, personId) => {
-      const before = await earlier;
-      const isFirst = there === 0 && before.every(([, answer]) => answer !== "opened");
-      const door = { isClosed: closedAt !== null, isFirst, isPaid, today };
-      return [...before, [personId, await letIn(tx, { door, organizationId, personId })]];
-    },
-    Promise.resolve([]),
+  const byId = new Map(found.map((person) => [person.id, person]));
+  const people = personIds.flatMap((id) => byId.get(id) ?? []);
+
+  const mayCome = people.filter(
+    (person) =>
+      !isThere(person) && person.approvedAt && !(person.firstDay && person.firstDay > today),
   );
 
-  const opened = answers.flatMap(([id, answer]) => (answer === "opened" ? [id] : []));
+  const taken = await findTaken(db, mayCome);
+  const free = closedAt ? [] : mayCome.filter(({ id }) => !taken.has(id));
+  const room = free.length > 0 ? await countRoom(tx, { now, organizationId }) : 0;
+  const entering = free.slice(0, room);
 
-  if (opened.length > 0) {
-    await giveMissing(tx, { now, organizationId, personIds: opened });
+  if (entering.length > 0) {
+    await startStays(db, { people: entering, today });
+
+    await giveMissing(tx, { now, organizationId, personIds: entering.map(({ id }) => id) });
   }
 
-  return new Map(answers);
+  const inside = new Set(
+    [...entering, ...people.filter((person) => isThere(person))].map(({ id }) => id),
+  );
+
+  const ready = new Set(mayCome.map(({ id }) => id));
+
+  const toAnswer = (id: string): OpenedStay => {
+    if (!byId.has(id)) {
+      return "notFound";
+    }
+
+    if (inside.has(id)) {
+      return "opened";
+    }
+
+    if (!ready.has(id)) {
+      return "notYet";
+    }
+
+    if (closedAt) {
+      return "closed";
+    }
+
+    return taken.has(id) ? "taken" : "needsPlan";
+  };
+
+  return new Map(personIds.map((id) => [id, toAnswer(id)]));
 }
 
 export async function openStay(

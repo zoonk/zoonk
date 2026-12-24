@@ -31,9 +31,37 @@ function parseText(text: string, delimiter: string): string[][] {
   });
 }
 
+const NAMES_IN_A_LINE = 3;
+const LONGEST_LINE = 50_000;
+
+/** Pieces up to an address are one person: "Nina Park, nina@finch.example". After the last one, each is somebody. */
+function joinByAddress(pieces: readonly string[]): string[] {
+  const ends = pieces.flatMap((piece, index) => (piece.includes("@") ? [index + 1] : []));
+  const people = ends.map((end, index) => pieces.slice(ends[index - 1] ?? 0, end).join(", "));
+  return ends.length > 1 ? [...people, ...pieces.slice(ends.at(-1))] : people;
+}
+
+/** Everybody in one line, as an email's "To" has them, is a line for each. */
+function splitOneLine(text: string): string {
+  const line = text.trim();
+
+  if (line.length > LONGEST_LINE || line.includes("\n") || line.includes("\t")) {
+    return text;
+  }
+
+  const pieces = line
+    .split(/[,;]/u)
+    .map((piece) => piece.trim())
+    .filter(Boolean);
+
+  const people = line.includes("@") ? joinByAddress(pieces) : pieces;
+  const isMany = people.length >= (line.includes("@") ? 2 : NAMES_IN_A_LINE);
+  return isMany ? people.join("\n") : text;
+}
+
 /** A list pasted from a spreadsheet, an email or a chat. */
 export async function readPastedRows(text: string): Promise<Rows> {
-  const pasted = text.slice(0, MAX_TEXT);
+  const pasted = splitOneLine(text.slice(0, MAX_TEXT));
   const delimiter = findDelimiter(pasted);
 
   if (delimiter === "\n") {

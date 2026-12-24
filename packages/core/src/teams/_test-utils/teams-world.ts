@@ -3,6 +3,7 @@ import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { writtenCourse } from "./course-of";
 import { makeDraft } from "./draft-training";
 import { makeOwnThings } from "./own-things";
@@ -233,8 +234,8 @@ export async function makeTeamsWorld({
       appliedAt: new Date(),
       fileName: "people.csv",
       kind: "people",
-      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
-      rows: [],
+      made: { ...NOTHING_MADE, state: "added" },
+      rows: { add: [], change: [], leave: [] },
     },
   });
 
@@ -242,6 +243,7 @@ export async function makeTeamsWorld({
 
   const required = await addRequired({
     db,
+    hasPolicy: hasOwnThings,
     organizationId: company.organizationId,
     people,
     refunds,

@@ -2,7 +2,7 @@ import { type TeamsAssignment, type TeamsPerson, type TeamsWork } from "@zoonk/d
 import { addDays, addMonths, daysBetween, latest } from "./days";
 
 /** A new round is there this many days before its own day. */
-const ROUND_AHEAD_DAYS = 30;
+export const ROUND_AHEAD_DAYS = 30;
 
 export type PlannedAssignment = Pick<
   TeamsAssignment,

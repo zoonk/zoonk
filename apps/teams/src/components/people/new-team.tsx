@@ -1,0 +1,51 @@
+"use client";
+
+import { makeGroupAction } from "@/lib/actions/company-actions";
+import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { Button } from "@zoonk/ui/components/button";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { PlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+
+const MAX_NAME = 80;
+
+export function NewTeam({ company }: { company: string }) {
+  const t = useExtracted();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        icon={<PlusIcon aria-hidden="true" />}
+        onClick={() => setOpen(true)}
+        variant="outline"
+      >
+        {t("New team")}
+      </Button>
+      {open && (
+        <EditTextDialog
+          label={t("Team name")}
+          maxLength={MAX_NAME}
+          onClose={() => setOpen(false)}
+          onSave={async (name) => {
+            const made = await makeGroupAction(company, name);
+
+            if (made.status === "refused") {
+              showErrorToast(t("You have a team with that name."));
+              return false;
+            }
+
+            if (made.status !== "ready") {
+              throw new Error(`Couldn't make a team: ${made.status}`);
+            }
+
+            return true;
+          }}
+          title={t("New team")}
+          value=""
+        />
+      )}
+    </>
+  );
+}

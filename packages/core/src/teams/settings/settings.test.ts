@@ -8,6 +8,7 @@ import { changeRole } from "../people/change-role";
 import { readHistory } from "./history";
 import { HISTORY_KINDS, SILENT_KINDS } from "./history-kinds";
 import { changeNoticeLine, readNotice, sendNotice } from "./notice";
+import { getNoticeVersion } from "./notice-version";
 import { markNoticeRead } from "./own-notice";
 import { listRoles } from "./roles";
 
@@ -20,7 +21,11 @@ describe("a company's settings", () => {
       world.as("nina", () =>
         changeOwn(markNoticeRead, {
           company,
-          input: { language: "en", words: "We see what you finish." },
+          input: {
+            language: "en",
+            version: getNoticeVersion(null),
+            words: "We see what you finish.",
+          },
         }),
       );
 
@@ -49,6 +54,9 @@ describe("a company's settings", () => {
     });
 
     await expect(hasRead()).resolves.toBe(false);
+
+    // A page left open over the change says nothing about the new words.
+    await expect(read()).resolves.toStrictEqual({ reason: "changed", status: "refused" });
 
     const texts = await world.db.teamsText.findMany({ where: { kind: "notice" } });
 

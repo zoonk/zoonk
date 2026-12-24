@@ -158,6 +158,7 @@ export const COMPANY_COLUMNS = {
     digest: "internal",
     id: "internal",
     kind: "internal",
+    openedIds: "internal",
     organizationId: "internal",
     payload: "internal",
     requestKey: "internal",
