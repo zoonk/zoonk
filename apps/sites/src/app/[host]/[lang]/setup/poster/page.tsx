@@ -5,6 +5,8 @@ import { getAcademyName } from "@/lib/academy-name";
 import { getMainLanguage, getTeamSite } from "@/lib/site";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { PageTopRow } from "@zoonk/ui/components/page-top";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,7 +20,7 @@ async function CounterPoster() {
   const site = await getTeamSite();
 
   if (site?.state !== "ready") {
-    notFound();
+    return redirect({ href: DASHBOARD_PATHS.home, locale: await getAppLocale() });
   }
 
   const language = getMainLanguage(site);

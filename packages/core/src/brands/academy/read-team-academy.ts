@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type Academy, type AcademyCourse, getAcademy } from "./get-academy";
+import { type AcademyCourse, getAcademy } from "./get-academy";
 
 export type TeamCourse = Pick<
   AcademyCourse,
@@ -98,23 +98,13 @@ async function readPlaceIds(courses: readonly AcademyCourse[]): Promise<Map<stri
   return new Map(rows.map(({ courseId, originalId }) => [courseId, originalId ?? courseId]));
 }
 
-function listCourses({ firstCourses, shelves }: Academy): AcademyCourse[] {
-  return [
-    ...shelves.flatMap(({ courses, guides }) => [
-      ...courses,
-      ...guides.flatMap((guide) => guide.courses),
-    ]),
-    ...firstCourses,
-  ];
-}
-
 /** The page's courses as `getAcademy` draws them, with what its company needs to change them. */
 export async function readTeamAcademy(place: {
   language: string;
   organizationId: string;
 }): Promise<TeamAcademy> {
   const [academy, hidden] = await Promise.all([getAcademy(place), readHidden(place)]);
-  const placeIds = await readPlaceIds(listCourses(academy));
+  const placeIds = await readPlaceIds(academy.courses);
 
   const toLists = (courses: readonly AcademyCourse[]): CourseList[] =>
     Map.groupBy(courses, ({ kind, product, shelfId }) =>
