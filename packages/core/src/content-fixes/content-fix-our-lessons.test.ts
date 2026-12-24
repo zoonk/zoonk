@@ -49,7 +49,9 @@ async function nameOurCourse() {
   }
 
   const cardId = `test-${randomUUID()}`;
-  await keepOurTrainings({ cards: [{ ...card, id: cardId, languages: ["en"] }] });
+  // One lesson and its last questions, which is all a course needs to open.
+  const lesson = card.lessons.slice(0, 1);
+  await keepOurTrainings({ cards: [{ ...card, id: cardId, languages: ["en"], lessons: lesson }] });
 
   const { id: organizationId } = await prisma.organization.findUniqueOrThrow({
     where: { slug: ZOONK_TEAMS_SLUG },
