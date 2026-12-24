@@ -21,9 +21,14 @@ export function getGivenId({ training, work }: Given): string {
   return work?.id ?? training.id;
 }
 
+async function hasBegunAlone(db: OwnDb, trainingId: string): Promise<boolean> {
+  return (await db.teamsOwnPart.count({ where: { trainingId, workId: null } })) > 0;
+}
+
 /**
  * `givenId` is a work's id or a training's. An open course somebody also gave them is that work: they take it
- * once. A work of another kind, or a course that's neither theirs nor open, isn't there.
+ * once. One they began while it was open is theirs to finish, whatever became of it since. A work of another kind, or a
+ * course that's neither theirs nor open, isn't there.
  */
 export async function findGiven(db: OwnDb, givenId: string): Promise<Given | null> {
   const work = await db.teamsWork.findFirst({ where: { id: givenId } });
@@ -43,7 +48,12 @@ export async function findGiven(db: OwnDb, givenId: string): Promise<Given | nul
     return null;
   }
 
-  return open || (training.isOpen && training.state === "ready") ? { training, work: open } : null;
+  const canTake =
+    open !== null ||
+    (training.isOpen && training.state === "ready") ||
+    (await hasBegunAlone(db, trainingId));
+
+  return canTake ? { training, work: open } : null;
 }
 
 type OutlinedLesson = {
