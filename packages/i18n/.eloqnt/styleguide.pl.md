@@ -101,6 +101,22 @@
 - “Finished”: “Ukończony”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “pomiń” / “pominięte”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Zoonk dla szkół”; beside the logo, “for schools”: “dla szkół”
+- “class”: the group (“6A”): “klasa”; the hour a teacher teaches: “zajęcia”, so our own “lesson” stays “lekcja”
+- “lesson plan”: “scenariusz lekcji”, never “plan lekcji”, which is the “timetable”
+- “grade”: a year of school: “poziom”; a result: “ocena”
+- “term”: “okres”; “close” a term or a year: “zamknąć”
+- “take attendance”: “sprawdzić obecność”; “attendance”: “frekwencja”; “absence”: “nieobecność”; “late”: “spóźnienie”
+- “work” a teacher gives: “zadanie”; “homework”: “praca domowa”; “give”: “zadać”; “hand in”: “oddać”; “check” (a student's work): “sprawdzić”
+- “test”: “sprawdzian”, never “egzamin”; “answer sheet”: “arkusz odpowiedzi”; “answer key”: “klucz odpowiedzi”; “answer cards”: “kartoniki z odpowiedziami”
+- “report card”: “świadectwo”; a teacher's “comment” in it: “opinia”; “teachers' council”: “rada pedagogiczna”; “second exam”: “egzamin poprawkowy”
+- People by their place, without a gender: “principal”: “dyrekcja”; “office”: “sekretariat”; “coordinator”: “koordynacja”; “counselor”: “pedagog szkolny”; “substitute”: “zastępstwo”; “guardian”: “rodzic lub opiekun”; “families”: “rodziny”
+- “board”: “tablica”; “big screen”: “duży ekran”; “network” (of schools): “sieć szkół”; “town”: “gmina”
+
 ## Buddy names
 
 - “Zu”: “Zu”

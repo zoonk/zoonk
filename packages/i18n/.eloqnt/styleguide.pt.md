@@ -99,6 +99,23 @@
 - “skipped” (out of the plan: the learner skipped it or a test showed they knew it): “pulado”, not “ignorado”
 - Whom a goal's lessons are written for: “I work in this field”: “Trabalho nessa área”, not “Já atuo”; “I'm new to this field”: “Estou começando nessa área”; “the field's terms and cases”: “os termos e casos da área”; “Finished lessons stay done”: “As aulas concluídas continuam concluídas”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Zoonk para escolas”; beside the logo, “for schools”: “para escolas”
+- “class”: the group (“6A”): “turma”; the hour a teacher teaches: “aula”, the same word as our own “lesson”: where one text has both, ours is “aula do Zoonk”
+- “lesson plan”: “plano de aula”
+- “grade”: a year of school: “ano” (“Todos os anos”); a result: “nota”
+- “term”: “período”; “close” a term or a year: “fechar”
+- “take attendance”: “fazer a chamada”; “attendance”: the list a teacher takes: “chamada”; how often a student comes: “frequência”; “absence”: “falta”; “late”: “atraso”
+- “work” a teacher gives: “tarefa”; “give”: “passar”; “hand in”: “entregar”; “check” (a student's work): “corrigir”
+- “test”: “prova”; “answer sheet”: “folha de respostas”; “answer key”: “gabarito”; “answer cards”: “cartões de resposta”
+- “report card”: “boletim”; a teacher's “comment” in it: “comentário”; “teachers' council”: “conselho de classe”; “second exam”: “recuperação”
+- People by their place, without a gender: “principal”: “direção”; “office”: “secretaria”; “coordinator”: “coordenação”; “counselor”: “orientação”; “education office”: “Secretaria de Educação”; a child's “guardian”: “responsável”; “families”: “famílias”
+- “board”: “lousa”; “big screen”: “telão”; “network” (of schools): “rede”; “town”: “município”
+- To an adult, still “você”, as everywhere: a school's app isn't an official letter
+
 ## Buddy names
 
 - “Zu”: “Zu”

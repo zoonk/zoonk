@@ -85,6 +85,22 @@
 - “Finished”: “Abgeschlossen”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “überspringen” / “übersprungen”, not “ausgelassen”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Zoonk für Schulen”; beside the logo, “for schools”: “für Schulen”
+- “class”: the group (“6A”): “Klasse”; the hour a teacher teaches: “Stunde”; our own “lesson”: “Lektion”
+- “lesson plan”: “Unterrichtsentwurf”, never “Stundenplan”, which is the “timetable”
+- “grade”: a year of school: “Klassenstufe”; a result: “Note”
+- “term”: “Abschnitt”; “close” a term or a year: “abschließen”
+- “take attendance”: “Anwesenheit erfassen”; “attendance”: “Anwesenheit”; “absence”: “Fehltag”; “late”: “verspätet”; “excused”: “entschuldigt”
+- “work” a teacher gives: “Aufgabe”; “homework”: “Hausaufgaben”; “give”: “aufgeben”; “hand in”: “abgeben”; “check” (a student's work): “korrigieren”
+- “test”: “Test”; “answer sheet”: “Antwortbogen”; “answer key”: “Lösungsschlüssel”; “answer cards”: “Antwortkarten”
+- “report card”: “Zeugnis”; a teacher's “comment” in it: “Beurteilung”; “teachers' council”: “Klassenkonferenz”; “second exam”: “Nachprüfung”
+- People without a gender: “teacher”: “Lehrkraft”; “students”: “Schülerinnen und Schüler”, or “die Klasse” where it's short; “principal”: “Schulleitung”; “office”: “Sekretariat”; “coordinator”: “Koordination”; “counselor”: “Beratung”; “substitute”: “Vertretung”; “guardian”: “Elternteil oder Vormund”; “families”: “Familien”
+- “board”: “Tafel”; “big screen”: “großer Bildschirm”; “network” (of schools): “Schulverbund”; “town”: “Kommune”
+
 ## Buddy names
 
 - “Zu”: “Zu”

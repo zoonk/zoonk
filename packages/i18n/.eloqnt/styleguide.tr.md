@@ -102,6 +102,22 @@
 - “Finished”: “Tamamlandı”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “atla” / “atlandı”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Okullar için Zoonk”; beside the logo, “for schools”: “okullar için”
+- “class”: the group (“6A”): “sınıf”; the hour a teacher teaches: “ders saati”; our own “lesson” stays “ders”
+- “lesson plan”: “ders planı”
+- “grade”: a year of school: “sınıf düzeyi”; a result: “not”
+- “term”: “dönem”; “close” a term or a year: “kapatmak”
+- “take attendance”: “yoklama almak”; “attendance”: “devam”; “absence”: “devamsızlık”; “late”: “geç geldi”
+- “work” a teacher gives: “ödev”; “hand in”: “teslim etmek”; “check” (a student's work): “değerlendirmek”
+- “test”: “sınav”; “answer sheet”: “cevap kâğıdı”; “answer key”: “cevap anahtarı”; “answer cards”: “cevap kartları”
+- “report card”: “karne”; a teacher's “comment” in it: “görüş”; “teachers' council”: “öğretmenler kurulu”; “second exam”: “bütünleme”
+- “principal”: “müdür”; “office”: “okul sekreterliği”; “coordinator”: “koordinatör”; “counselor”: “rehber öğretmen”; “substitute”: “vekil öğretmen”; “guardian”: “veli”; “families”: “aileler”
+- “board”: “tahta”; “big screen”: “büyük ekran”; “network” (of schools): “okul ağı”; “town”: “ilçe”
+
 ## Buddy names
 
 - “Zu”: “Zu”
