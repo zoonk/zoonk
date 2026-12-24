@@ -62,7 +62,7 @@ export function ClassWorkList({
               {(about.length > 0 || toCheck > 0) && (
                 <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {toCheck > 0 && (
-                    <Badge variant="secondary">
+                    <Badge className="mt-1" variant="secondary">
                       {t("{count, plural, one {# to check} other {# to check}}", {
                         count: toCheck,
                       })}
