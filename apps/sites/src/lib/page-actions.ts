@@ -13,14 +13,13 @@ import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
-import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
+import { getActionLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
-import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { CLAIM_METHODS } from "./claim-methods";
 
@@ -93,12 +92,6 @@ export async function beginClaimAction(input: unknown) {
     : result;
 }
 
-/** An action has no language in its address, but the proxy names the one of the page it's sent from. */
-async function getPageLocale() {
-  const request = await headers();
-  return getSupportedLocaleFromLanguage(request.get(LOCALE_HEADER) ?? "");
-}
-
 type Finished = Awaited<ReturnType<typeof finishBrandClaim | typeof finishProvenClaim>>;
 type ClaimedSite = NonNullable<Awaited<ReturnType<typeof getRequestSite>>>;
 
@@ -126,7 +119,7 @@ async function toClaimAnswer({ result, site }: { result: Finished; site: Claimed
   return {
     status: "claimed" as const,
     url: siteUrl({
-      path: isMoved ? getLoginPath({ locale: await getPageLocale(), next: path }) : path,
+      path: isMoved ? getLoginPath({ locale: await getActionLocale(), next: path }) : path,
       slug: result.slug,
     }),
   };

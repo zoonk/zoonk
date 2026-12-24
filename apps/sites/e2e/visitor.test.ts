@@ -325,6 +325,14 @@ test("a claimed page is found at the company's own address, in the languages it 
 
   await expect(page.locator('link[hreflang="fr"]')).toHaveCount(0);
 
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+
+  const card = await request.get(`${baseURL}${new URL(picture ?? "").pathname}`, {
+    headers: { host: company.host },
+  });
+
+  expect(card.headers()["content-type"]).toBe("image/png");
+
   const sitemap = await request.get(`${baseURL}/sitemap.xml`, { headers: { host: company.host } });
 
   expect(await sitemap.text()).toContain(
