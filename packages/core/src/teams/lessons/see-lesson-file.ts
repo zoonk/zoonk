@@ -38,17 +38,16 @@ async function isInTheirCourse(
   db: OwnDb,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<boolean> {
-  const chapters = await prisma.lesson.findMany({
-    select: { homeChapter: { select: { homeCourseId: true } } },
-    where: { id: { in: [...lessonIds] } },
+  // Any course that holds the lesson, wherever it was first written.
+  const placed = await prisma.courseChapter.findMany({
+    distinct: ["courseId"],
+    select: { courseId: true },
+    where: { chapter: { lessons: { some: { lessonId: { in: [...lessonIds] } } } } },
   });
 
   const [editions, lawTrainings] = await Promise.all([
     db.teamsEdition.findMany({
-      where: {
-        courseId: { in: chapters.flatMap(({ homeChapter }) => homeChapter?.homeCourseId ?? []) },
-        readyAt: { not: null },
-      },
+      where: { courseId: { in: placed.map(({ courseId }) => courseId) }, readyAt: { not: null } },
     }),
     db.teamsTraining.findMany({ where: { cardId: { not: null } } }),
   ]);

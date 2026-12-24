@@ -23,6 +23,8 @@ async function giveCourse(
 async function openQuestion(page: Page): Promise<void> {
   await page.goto(`/c/${FINCH}`);
   await page.getByRole("link", { name: "Start" }).click();
+  // What the company sees of them, once, before the first course.
+  await page.getByRole("button", { name: "Got it" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByText(QUESTION)).toBeVisible();
