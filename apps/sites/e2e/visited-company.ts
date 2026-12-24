@@ -25,10 +25,19 @@ export async function addCourse(
     organizationId,
     product,
   }: Pick<Awaited<ReturnType<typeof visitedCompany>>, "organizationId" | "product">,
-  { hiddenAt = null }: { hiddenAt?: Date | null } = {},
+  {
+    group,
+    hiddenAt = null,
+    title = "Hang a lamp that never flickers",
+  }: { group?: string; hiddenAt?: Date | null; title?: string } = {},
 ) {
-  const title = "Hang a lamp that never flickers";
-  const shelf = await prisma.academyShelf.create({ data: { organizationId, position: 0 } });
+  const shelf = await prisma.academyShelf.create({
+    data: {
+      organizationId,
+      position: 0,
+      titles: group ? { create: { language: "en", title: group } } : undefined,
+    },
+  });
 
   return prisma.course.create({
     data: {
