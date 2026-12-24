@@ -63,7 +63,10 @@ export const brPersonalData: Requirement = {
         { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
       ],
       id: "data-officer",
-      todo: { en: "Put somebody in charge of personal data", pt: "Escolher quem cuida dos dados pessoais" },
+      todo: {
+        en: "Put somebody in charge of personal data",
+        pt: "Escolher quem cuida dos dados pessoais",
+      },
       words: {
         en: "Somebody in charge of personal data, with a public contact. Most small companies may offer just the contact",
         pt: "Alguém encarregado dos dados pessoais, com contato público. A maioria das empresas pequenas pode oferecer só o canal de contato",

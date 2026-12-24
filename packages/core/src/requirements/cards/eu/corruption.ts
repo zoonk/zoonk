@@ -105,7 +105,15 @@ export const euCorruption: Requirement = {
       by: "company",
       from: [PROGRAM, { article: "art. 31 bis.2, 4 y 5", text: SPAIN_PENAL_CODE.id }],
       id: "program",
-      todo: { de: "Regeln gegen Bestechung festlegen", en: "Set rules against bribery", es: "Fijar reglas contra el soborno", fr: "Fixer des règles contre la corruption", it: "Fissare regole contro la corruzione", pl: "Ustalić zasady przeciw łapówkom", pt: "Definir regras contra o suborno" },
+      todo: {
+        de: "Regeln gegen Bestechung festlegen",
+        en: "Set rules against bribery",
+        es: "Fijar reglas contra el soborno",
+        fr: "Fixer des règles contre la corruption",
+        it: "Fissare regole contro la corruzione",
+        pl: "Ustalić zasady przeciw łapówkom",
+        pt: "Definir regras contra o suborno",
+      },
       words: {
         de: "Regeln und Kontrollen gegen Bestechung, die wirklich angewendet werden",
         en: "Rules and controls against bribery that people really use",
@@ -121,7 +129,15 @@ export const euCorruption: Requirement = {
       for: { people: { at: "company", min: 50 } },
       from: [whistleblowers("art. 8(1) to (3)")],
       id: "reporting",
-      todo: { de: "Einen Meldeweg einrichten", en: "Open a way to report", es: "Abrir un canal de denuncias", fr: "Ouvrir un moyen de signaler", it: "Aprire un canale di segnalazione", pl: "Uruchomić kanał zgłoszeń", pt: "Abrir um canal de denúncia" },
+      todo: {
+        de: "Einen Meldeweg einrichten",
+        en: "Open a way to report",
+        es: "Abrir un canal de denuncias",
+        fr: "Ouvrir un moyen de signaler",
+        it: "Aprire un canale di segnalazione",
+        pl: "Uruchomić kanał zgłoszeń",
+        pt: "Abrir um canal de denúncia",
+      },
       words: {
         de: "Ein Weg, Verstöße zu melden, ab 50 Beschäftigten",
         en: "A way to report wrongdoing, from 50 workers",

@@ -10,6 +10,7 @@ import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
 import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
+import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -23,7 +24,6 @@ import {
   writingSchema,
 } from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
-import { readPlacedCompany } from "../required/law-facts";
 
 const lessonSchema = z.object({
   id: uuidSchema(),

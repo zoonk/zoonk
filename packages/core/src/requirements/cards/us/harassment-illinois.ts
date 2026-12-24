@@ -105,7 +105,10 @@ export const usHarassmentIllinois: Requirement = {
       for: inRestaurants,
       from: [restaurants("2-110(B)")],
       id: "restaurant-policy",
-      todo: { en: "Give new people the policy in two languages", es: "Dar la política en dos idiomas a quien entra" },
+      todo: {
+        en: "Give new people the policy in two languages",
+        es: "Dar la política en dos idiomas a quien entra",
+      },
       words: {
         en: "In a restaurant or bar, the policy in English and Spanish, to each person in their first week",
         es: "En un restaurante o bar, la política en inglés y español, a cada persona en su primera semana",
@@ -116,7 +119,10 @@ export const usHarassmentIllinois: Requirement = {
       for: inChicago,
       from: [city("Links to templates: Policy & Notice Requirements")],
       id: "chicago-policy",
-      todo: { en: "Give Chicago’s policy and hang its poster", es: "Dar la política de Chicago y colgar su cartel" },
+      todo: {
+        en: "Give Chicago’s policy and hang its poster",
+        es: "Dar la política de Chicago y colgar su cartel",
+      },
       words: {
         en: "In Chicago, a policy with what the city asks for, in the person’s main language in their first week, and the city’s poster",
         es: "En Chicago, una política con lo que pide la ciudad, en el idioma principal de la persona en su primera semana, y el cartel de la ciudad",

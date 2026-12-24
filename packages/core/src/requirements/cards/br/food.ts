@@ -54,7 +54,10 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.11.1, 4.11.4 e 4.11.8")],
       id: "procedures",
-      todo: { en: "Write your manual and procedures", pt: "Escrever seu manual e seus procedimentos" },
+      todo: {
+        en: "Write your manual and procedures",
+        pt: "Escrever seu manual e seus procedimentos",
+      },
       words: {
         en: "Your manual and written procedures, with the hours, the content and how often you train",
         pt: "Seu manual e seus procedimentos por escrito, com as horas, o conteúdo e a frequência do treinamento",

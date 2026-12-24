@@ -100,7 +100,10 @@ export const usHarassmentNewYork: Requirement = {
       by: "company",
       from: [law("2-a(a) and 2-a(c)"), state("Languages, question 2")],
       id: "written-notice",
-      todo: { en: "Give the policy in writing every year", es: "Dar la política por escrito cada año" },
+      todo: {
+        en: "Give the policy in writing every year",
+        es: "Dar la política por escrito cada año",
+      },
       words: {
         en: "The policy and what the training says, in writing, at hiring and every year: in English and in the person’s main language, when the state has a template in it",
         es: "La política y lo que dice la capacitación, por escrito, al contratar y cada año: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
@@ -111,7 +114,10 @@ export const usHarassmentNewYork: Requirement = {
       from: [law("3(a), from February 18, 2027")],
       id: "receipt",
       since: RECEIPTS_START,
-      todo: { en: "Keep a signed receipt from each person", es: "Guardar un recibo firmado de cada persona" },
+      todo: {
+        en: "Keep a signed receipt from each person",
+        es: "Guardar un recibo firmado de cada persona",
+      },
       words: {
         en: "From each person, a signed and dated receipt for the policy and what the training says, on paper or on a screen, that confirms it came in their language",
         es: "De cada persona, un recibo firmado y con fecha de la política y de lo que dice la capacitación, en papel o en pantalla, que confirme que llegó en su idioma",

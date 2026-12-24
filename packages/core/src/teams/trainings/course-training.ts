@@ -3,8 +3,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
 import { isAsked } from "../required/_utils/is-asked";
-import { addEdition, createTraining } from "./create-training";
 import { readPlacedCompany } from "../required/law-facts";
+import { addEdition, createTraining } from "./create-training";
 
 function isTeams(scope: FixScope) {
   return scope.kind === "company" && scope.product === "teams";

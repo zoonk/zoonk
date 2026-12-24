@@ -6,6 +6,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { listGivings } from "../giving/give-what-waited";
 import { isAsked } from "../required/_utils/is-asked";
+import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -13,7 +14,6 @@ import { lockTraining } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
-import { readPlacedCompany } from "../required/law-facts";
 
 const MAX_TITLE = 80;
 /** After half a year whoever keeps a course is asked if it's still true. */

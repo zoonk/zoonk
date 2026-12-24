@@ -52,7 +52,10 @@ export const brHarassment: Requirement = {
         { article: "1.4.1.1, a", text: NR_1.id },
       ],
       id: "conduct-rules",
-      todo: { en: "Put your rules where everybody sees them", pt: "Deixar suas regras à vista de todo mundo" },
+      todo: {
+        en: "Put your rules where everybody sees them",
+        pt: "Deixar suas regras à vista de todo mundo",
+      },
       words: {
         en: "Your rules on harassment and violence, shown to everybody",
         pt: "Suas regras sobre assédio e violência, à vista de todo mundo",
@@ -65,7 +68,10 @@ export const brHarassment: Requirement = {
         { article: "1.4.1.1, b", text: NR_1.id },
       ],
       id: "reporting",
-      todo: { en: "Open a way to report without a name", pt: "Abrir um canal de denúncia sem nome" },
+      todo: {
+        en: "Open a way to report without a name",
+        pt: "Abrir um canal de denúncia sem nome",
+      },
       words: {
         en: "A way to report without giving a name, and somebody who looks into it and acts",
         pt: "Um jeito de denunciar sem dizer o nome, e alguém que apure e tome providências",

@@ -10,7 +10,13 @@ import {
 } from "../../requirements/requirement-contract";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { getLawDates } from "./law-dates";
-import { type LawFacts, type PlacedCompany, readLawFacts, readPlacedCompany, toRequirementFacts } from "./law-facts";
+import {
+  type LawFacts,
+  type PlacedCompany,
+  readLawFacts,
+  readPlacedCompany,
+  toRequirementFacts,
+} from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
 const MAX_PEOPLE = 5_000_000;

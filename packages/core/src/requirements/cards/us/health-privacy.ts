@@ -89,7 +89,10 @@ export const usHealthPrivacy: Requirement = {
       for: healthCare,
       from: [privacy("164.530(e)")],
       id: "sanctions",
-      todo: { en: "Say what happens to who breaks them", es: "Decir qué pasa si alguien no las cumple" },
+      todo: {
+        en: "Say what happens to who breaks them",
+        es: "Decir qué pasa si alguien no las cumple",
+      },
       words: {
         en: "What happens to somebody who breaks those rules",
         es: "Qué pasa con quien no respeta esas reglas",
@@ -101,7 +104,10 @@ export const usHealthPrivacy: Requirement = {
       from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
       id: "faster-access",
       since: "2027-07-19",
-      todo: { en: "Give patients their records in 15 days", es: "Entregar los expedientes en 15 días" },
+      todo: {
+        en: "Give patients their records in 15 days",
+        es: "Entregar los expedientes en 15 días",
+      },
       words: {
         en: "From July 19, 2027, patients normally get their records within 15 days instead of 30",
         es: "Desde el 19 de julio de 2027, los pacientes normalmente reciben su expediente en 15 días en lugar de 30",

@@ -59,11 +59,11 @@ export type CompanyDb = Tables<
   Exclude<TeamsCompanyModel, RecordModel | "TeamsCompany" | "TeamsHistory" | "TeamsImport">
 > &
   CountsTeam & {
-  names: TeamsNames;
-  organization: { change: (look: Partial<Look>) => Promise<void>; read: () => Promise<Look> };
-  teamsCompany: Pick<TeamsChanges<"TeamsCompany">, "updateMany" | "updateManyAndReturn"> &
-    TeamsReads<"TeamsCompany">;
-};
+    names: TeamsNames;
+    organization: { change: (look: Partial<Look>) => Promise<void>; read: () => Promise<Look> };
+    teamsCompany: Pick<TeamsChanges<"TeamsCompany">, "updateMany" | "updateManyAndReturn"> &
+      TeamsReads<"TeamsCompany">;
+  };
 
 /** The same, and its people's records, already cut to whoever this person reaches. */
 export type PeopleDb = CompanyDb &

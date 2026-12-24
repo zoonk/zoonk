@@ -109,6 +109,10 @@ function toDoubtId(line: PastLine, person: PastPerson): string {
   return `${normalizeHeader(line.name)}:${person.id}`;
 }
 
+function namesOf(lines: readonly PastLine[]): string[] {
+  return [...new Set(lines.map(({ name }) => name))];
+}
+
 /** Where each line goes, and only what somebody has to answer. `answers` are the doubts they settled. */
 export function planPast({
   answers = {},
@@ -163,7 +167,6 @@ export function planPast({
   });
 
   const placed = new Set([...found, ...waiting].map(({ line }) => line));
-  const namesOf = (some: readonly PastLine[]) => [...new Set(some.map(({ name }) => name))];
 
   return {
     doubts: [...doubts.values()],

@@ -39,7 +39,10 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("Anexo II, 2.2")],
     id: "contract",
-    todo: { en: "Sign a contract with whoever supplies it", pt: "Assinar um contrato com quem fornece o curso" },
+    todo: {
+      en: "Sign a contract with whoever supplies it",
+      pt: "Assinar um contrato com quem fornece o curso",
+    },
     words: {
       en: "A contract that binds whoever supplies the course to these rules",
       pt: "Um contrato que obrigue quem fornece o curso a seguir estas regras",

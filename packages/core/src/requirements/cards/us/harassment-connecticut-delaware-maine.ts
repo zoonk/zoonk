@@ -100,7 +100,10 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
       for: { places: [DELAWARE] },
       from: [delaware("(f)(3)")],
       id: "delaware-sheet",
-      todo: { en: "Hand out Delaware’s information sheet", es: "Entregar la hoja informativa de Delaware" },
+      todo: {
+        en: "Hand out Delaware’s information sheet",
+        es: "Entregar la hoja informativa de Delaware",
+      },
       words: {
         en: "In Delaware, the state’s information sheet for each person on the first day",
         es: "En Delaware, la hoja informativa del estado para cada persona el primer día",
@@ -111,7 +114,10 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
       for: { places: [MAINE] },
       from: [maine("1, 2 and 4")],
       id: "maine-notice",
-      todo: { en: "Hang Maine’s poster and give the notice", es: "Colgar el cartel de Maine y dar el aviso" },
+      todo: {
+        en: "Hang Maine’s poster and give the notice",
+        es: "Colgar el cartel de Maine y dar el aviso",
+      },
       words: {
         en: "In Maine, a poster, a written notice to each person every year, and a training made with the state’s checklist",
         es: "En Maine, un cartel, un aviso escrito a cada persona cada año, y una capacitación hecha con la lista del estado",

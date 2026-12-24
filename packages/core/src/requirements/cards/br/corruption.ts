@@ -55,7 +55,10 @@ export const brCorruption: Requirement = {
       by: "company",
       from: [decree("art. 57, I")],
       id: "leadership",
-      todo: { en: "Have your leaders back it in public", pt: "Ter a liderança apoiando à vista de todos" },
+      todo: {
+        en: "Have your leaders back it in public",
+        pt: "Ter a liderança apoiando à vista de todos",
+      },
       words: {
         en: "Leaders who back the program where everybody can see it",
         pt: "Uma liderança que apoia o programa à vista de todo mundo",

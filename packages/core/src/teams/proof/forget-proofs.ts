@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type TeamsCompany, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { findLawCard } from "../../requirements/requirements";
@@ -37,7 +37,10 @@ async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promis
 }
 
 type Asking = {
-  company: Awaited<ReturnType<typeof readPlacedCompany>>; today: Date; workplace: string | null };
+  company: Awaited<ReturnType<typeof readPlacedCompany>>;
+  today: Date;
+  workplace: string | null;
+};
 
 /**
  * Whether a law may still want it, as its card and the company are today: what we knew the day it was made isn't
@@ -105,10 +108,7 @@ export async function forgetProofs(
   const today = toUTCMidnight(now);
   const passed = { lt: today };
 
-  const [company, { kept }] = await Promise.all([
-    readPlacedCompany(db),
-    findWhoIsGone(db, now),
-  ]);
+  const [company, { kept }] = await Promise.all([readPlacedCompany(db), findWhoIsGone(db, now)]);
 
   const isGone = { personId: { notIn: kept.map(({ id }) => id) } };
 

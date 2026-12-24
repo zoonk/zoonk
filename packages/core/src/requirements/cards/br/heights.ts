@@ -56,7 +56,10 @@ export const brHeights: InPersonRequirement = {
       by: "company",
       from: [source("35.4.4 e 35.4.4.1")],
       id: "health",
-      todo: { en: "Get each person’s health check", pt: "Fazer a avaliação de saúde de cada pessoa" },
+      todo: {
+        en: "Get each person’s health check",
+        pt: "Fazer a avaliação de saúde de cada pessoa",
+      },
       words: {
         en: "A health check that says the person may work up high",
         pt: "Avaliação de saúde que diga que a pessoa está apta para trabalhar em altura",

@@ -78,7 +78,10 @@ export const brCheckout: Requirement = {
       by: "company",
       from: [source("7.3")],
       id: "changes",
-      todo: { en: "Tell people before their work changes", pt: "Avisar antes de mudar o jeito de trabalhar" },
+      todo: {
+        en: "Tell people before their work changes",
+        pt: "Avisar antes de mudar o jeito de trabalhar",
+      },
       words: {
         en: "Telling people before the way they work changes",
         pt: "Aviso às pessoas antes de mudar o jeito de trabalhar",

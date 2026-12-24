@@ -78,13 +78,15 @@ export const readRequired = defineTeamsRead({
     languages: z.array(z.string()),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
-    part: companyPartSchema.omit({ ticks: true }).extend({
-      answerer: namedSchema.nullable(),
-      otherAnswerer: namedSchema.nullable(),
-      policy: z
-        .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
-        .nullable(),
-    }),
+    part: companyPartSchema
+      .omit({ ticks: true })
+      .extend({
+        answerer: namedSchema.nullable(),
+        otherAnswerer: namedSchema.nullable(),
+        policy: z
+          .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
+          .nullable(),
+      }),
     /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),

@@ -114,7 +114,10 @@ describe(planPast, () => {
       { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
     ]);
 
-    expect(plan).toMatchObject({ strangers: ["Marcus Lee", "Paula Reyes"], withoutDay: ["Grace Osei"] });
+    expect(plan).toMatchObject({
+      strangers: ["Marcus Lee", "Paula Reyes"],
+      withoutDay: ["Grace Osei"],
+    });
 
     // What only Dan has is there to place before anybody says who he is.
     expect(plan.kinds).toMatchObject([

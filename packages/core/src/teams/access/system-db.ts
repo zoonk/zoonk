@@ -21,10 +21,7 @@ export function systemDb(tx: TransactionClient, organizationId: string): SystemD
   ]);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
-  return {
-    ...Object.fromEntries(tables),
-    ...openTeamCount(tx, organizationId),
-  } as SystemDb;
+  return { ...Object.fromEntries(tables), ...openTeamCount(tx, organizationId) } as SystemDb;
 }
 
 type EveryCompanyDb = { [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> };

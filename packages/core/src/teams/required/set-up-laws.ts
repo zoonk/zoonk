@@ -87,10 +87,7 @@ export const setUpLaws = defineTeamsChange({
       return notThere();
     }
 
-    const [company, ours] = await Promise.all([
-      readPlacedCompany(db),
-      findOurTrainings(tx),
-    ]);
+    const [company, ours] = await Promise.all([readPlacedCompany(db), findOurTrainings(tx)]);
 
     const facts = toRequirementFacts(company);
 

@@ -323,7 +323,5 @@ export const requirementSchema = z.strictObject({
 export const inPersonRequirementSchema = requirementSchema
   .omit({ lessons: true })
   .extend({
-    asks: z
-      .array(z.discriminatedUnion("by", [personLineSchema, companyLineSchema]))
-      .min(1),
+    asks: z.array(z.discriminatedUnion("by", [personLineSchema, companyLineSchema])).min(1),
   });

@@ -83,7 +83,10 @@ export const usShopViolenceNewYork: Requirement = {
       by: "company",
       from: [law("4(a) and 4(c)"), statePage("Overview")],
       id: "written-notice",
-      todo: { en: "Give what the training says in writing", es: "Dar por escrito lo que dice la capacitación" },
+      todo: {
+        en: "Give what the training says in writing",
+        es: "Dar por escrito lo que dice la capacitación",
+      },
       words: {
         en: "What the training says, in writing: in English and in the person’s main language, when the state has a template in it",
         es: "Lo que dice la capacitación, por escrito: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
@@ -95,7 +98,10 @@ export const usShopViolenceNewYork: Requirement = {
       from: [law("5(a), from January 1, 2027")],
       id: "silent-button",
       since: "2027-01-01",
-      todo: { en: "Give each person a silent button", es: "Dar un botón silencioso a cada persona" },
+      todo: {
+        en: "Give each person a silent button",
+        es: "Dar un botón silencioso a cada persona",
+      },
       words: {
         en: "With 500 or more shop employees in the state, a silent button for each one to call for help",
         es: "Con 500 personas o más en tiendas del estado, un botón silencioso para que cada una pida ayuda",

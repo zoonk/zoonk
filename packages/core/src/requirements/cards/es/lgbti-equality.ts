@@ -83,7 +83,10 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [law("art. 15.1"), decree("art. 8.4 y anexo II")],
       id: "protocol",
-      todo: { en: "Write a protocol against harassment", es: "Escribir un protocolo frente al acoso" },
+      todo: {
+        en: "Write a protocol against harassment",
+        es: "Escribir un protocolo frente al acoso",
+      },
       words: {
         en: "A protocol against harassment and violence, on its own or inside the general one",
         es: "Un protocolo frente al acoso y la violencia, propio o dentro del general",
@@ -93,7 +96,10 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [TRAINING],
       id: "training-plan",
-      todo: { en: "Put this training in your training plan", es: "Incluirla en tu plan de formación" },
+      todo: {
+        en: "Put this training in your training plan",
+        es: "Incluirla en tu plan de formación",
+      },
       words: {
         en: "This training inside the company’s training plan",
         es: "Esta formación dentro del plan de formación de la empresa",

@@ -1263,6 +1263,7 @@
     "./teams/required/read-sheets": "./src/teams/required/read-sheets.ts",
     "./teams/required/record-taught": "./src/teams/required/record-taught.ts",
     "./teams/required/set-up-laws": "./src/teams/required/set-up-laws.ts",
+    "./teams/required/tick-duty": "./src/teams/required/tick-duty.ts",
     "./teams/results/_utils/work-state": "./src/teams/results/_utils/work-state.ts",
     "./teams/results/files": "./src/teams/results/files.ts",
     "./teams/results/keep-right": "./src/teams/results/keep-right.ts",

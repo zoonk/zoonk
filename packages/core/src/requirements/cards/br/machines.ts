@@ -109,7 +109,10 @@ export const brMachines: Requirement = {
       by: "company",
       from: [source("12.16.1 e 12.16.9")],
       id: "authorization",
-      todo: { en: "Write each person’s permission down", pt: "Registrar a autorização de cada pessoa" },
+      todo: {
+        en: "Write each person’s permission down",
+        pt: "Registrar a autorização de cada pessoa",
+      },
       words: {
         en: "Permission to work on the machine, and the job written in the person’s record",
         pt: "Autorização para trabalhar na máquina e a função anotada no registro da pessoa",

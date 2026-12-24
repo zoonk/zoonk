@@ -98,7 +98,10 @@ export const brCipa: Requirement = {
       by: "company",
       from: [source("5.9.2")],
       id: "documents",
-      todo: { en: "Keep the CIPA’s documents at hand", pt: "Guardar os documentos da CIPA no local" },
+      todo: {
+        en: "Keep the CIPA’s documents at hand",
+        pt: "Guardar os documentos da CIPA no local",
+      },
       words: {
         en: "The CIPA’s documents, kept at the workplace for the inspector",
         pt: "Os documentos da CIPA, guardados no local para a fiscalização",
