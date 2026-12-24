@@ -44,10 +44,10 @@ async function markLine({ company, requestId, runId }: SentLine) {
  * waits for it while the first try goes on.
  */
 export async function hearLine(sent: SentLine): Promise<TeamsAnswer<HeardPractice>> {
-  const { company, requestId, runId, text } = sent;
+  const { company, goesOn, requestId, runId, text } = sent;
 
   const claimed = await whenFree(() =>
-    runOwn({ capability: claimPracticeLine, company, sent: { requestId, runId, text } }),
+    runOwn({ capability: claimPracticeLine, company, sent: { goesOn, requestId, runId, text } }),
   );
 
   if (claimed.status !== "ready") {

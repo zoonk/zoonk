@@ -6,18 +6,46 @@ import { notThere, refuse } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
 import { COMING, LOST_MS } from "./_utils/when-free";
 import { findSaidDanger } from "./danger/said-danger";
-import { lockRun } from "./practice-run";
+import { type RunLine, lockRun } from "./practice-run";
 
 const MAX_CHARACTERS = 1000;
 
 /** Our own page sends one after the other, so only a script has more of them being marked at once. */
 const MAX_WAITING = 3;
 
+/** Far past a whole call. A sentence can't go on for ever, or a script would have it marked for ever. */
+const LAST_POSITION = 60;
+
 export const practiceLineInput = z.strictObject({
+  /** On a call: the rest of the line before it, which they stopped in the middle of. */
+  goesOn: z.boolean().default(false),
   requestId: uuidSchema(),
   runId: uuidSchema(),
   text: z.string().trim().max(MAX_CHARACTERS),
 });
+
+function countWaiting(lines: readonly RunLine[], now: Date): number {
+  return lines.filter(
+    ({ createdAt, heard, side }) =>
+      side === "person" && heard === null && now.getTime() - createdAt.getTime() < LOST_MS,
+  ).length;
+}
+
+/**
+ * The line this one goes on from, with the word or two the other person got in: weighed as one, whole. What
+ * they said first stays in, so nobody takes a line back by going on. One that's still waiting for its marks
+ * stays a line of its own, and so does one too long to join.
+ */
+function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; words: string } {
+  const from = lines.findLastIndex(({ side }) => side === "person");
+  const first = lines[from];
+  const words = `${first?.words ?? ""} ${text}`.trim();
+  const isPast = (lines.at(-1)?.position ?? 0) >= LAST_POSITION;
+
+  return !first?.heard || isPast || words.length > MAX_CHARACTERS
+    ? { gone: [], words: text }
+    : { gone: lines.slice(from), words };
+}
 
 /**
  * Takes one line of the person's, once. The same request again finds its line, and another one waits until the
@@ -33,7 +61,7 @@ export const claimPracticeLine = defineOwnChange({
     /** Whether its marks are still to make. */
     needsMarks: z.boolean(),
   }),
-  run: async ({ actor: { organizationId }, db, now, tx }, { requestId, runId, text }) => {
+  run: async ({ actor: { organizationId }, db, now, tx }, { goesOn, requestId, runId, text }) => {
     const open = await lockRun(db, runId);
     const { lines, result, run } = open;
     const same = lines.find((line) => line.requestId === requestId);
@@ -70,21 +98,21 @@ export const claimPracticeLine = defineOwnChange({
       return refuse("busy");
     }
 
-    const waiting = lines.filter(
-      ({ createdAt, heard, side }) =>
-        side === "person" && heard === null && now.getTime() - createdAt.getTime() < LOST_MS,
-    );
+    const { gone, words } =
+      goesOn && run.channel === "phone" ? goOnFrom(lines, text) : { gone: [], words: text };
 
-    if (waiting.length >= MAX_WAITING) {
+    if (countWaiting(lines, now) >= MAX_WAITING) {
       return refuse("busy");
     }
 
-    const danger = findSaidDanger(text);
+    const danger = findSaidDanger(words);
 
     if (danger) {
       await closeRun({ db, ending: "danger", now, open, organizationId, result: { danger }, tx });
       return { claimedAt: now, danger, needsMarks: false };
     }
+
+    await db.practiceLine.deleteMany({ where: { id: { in: gone.map(({ id }) => id) } } });
 
     await db.practiceLine.create({
       data: {
@@ -94,7 +122,7 @@ export const claimPracticeLine = defineOwnChange({
         requestId,
         runId,
         side: "person",
-        words: text,
+        words,
       },
     });
 

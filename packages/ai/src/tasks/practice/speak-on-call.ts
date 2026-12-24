@@ -69,7 +69,7 @@ export function getMoodNote(mood: PracticeMoodName): string {
 export function getDoorNote({ mood, words }: { mood: PracticeMoodName; words: string }): string {
   return toNote(
     mood,
-    `Go on from your last words in the same breath. Say exactly this, all of it and nothing else: ${JSON.stringify(words)}`,
+    `Go on from your last words in the same breath. Say exactly this, every word of it to the end, however long, and nothing else: ${JSON.stringify(words)}`,
   );
 }
 

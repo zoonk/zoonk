@@ -124,6 +124,17 @@ describe("somebody who doesn't try", () => {
     expect(last.lines).toBeGreaterThan(2);
   });
 
+  it("isn't what somebody does who asks something new and says sorry twice in a line", () => {
+    const { last } = play([
+      [
+        "Sorry! I'm so sorry. When do you need it?",
+        { apologized: true, asked: true, repeated: true },
+      ],
+    ]);
+
+    expect(last.turn).toMatchObject({ mood: "listening", reveal: "all" });
+  });
+
   it("goes in circles with offers that don't help", () => {
     const { last, states } = play(Array.from({ length: 10 }, () => OFFERS_TEN_DAYS));
 

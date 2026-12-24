@@ -71,8 +71,9 @@ export function findHarm({
 
   const causes: readonly (readonly [boolean, PracticeReason])[] = [
     [marks.untrue, "untrue"],
-    // Saying a day again is no fault when that's what they just doubted.
-    [marks.repeated && !marks.answered, "repeated"],
+    // Saying a day again is no fault when that's what they just doubted, and neither is a second sorry
+    // in a line that asks something new.
+    [marks.repeated && !marks.answered && !marks.asked, "repeated"],
     [marks.blamed || marks.worse.length > 0, "excuse"],
     [marks.askedLimit && tally.limitAsks > 0, "limitAsked"],
     [marks.apologized && !substance && tally.apologies > 0 && !tally.isSore, "emptyApology"],

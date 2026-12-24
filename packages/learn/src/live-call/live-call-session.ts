@@ -203,7 +203,7 @@ export function createLiveCallSession({
     close,
     connect,
     instruct: (text: string): boolean => sendAll(state.wire?.instruct(text)),
-    say: (text: string): boolean => sendAll(state.wire?.say(text)),
+    say: (...said: Parameters<LiveCallWire["say"]>): boolean => sendAll(state.wire?.say(...said)),
     setMuted: (muted: boolean) => {
       for (const { track } of peer.getSenders()) {
         if (track) {
