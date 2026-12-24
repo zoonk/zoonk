@@ -1,21 +1,15 @@
 import "server-only";
-import { type TermResult } from "@zoonk/db";
 import { YEAR_ENDED } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { getMainGrade } from "../day/read-class";
 import { nameClassmates, sortClassmates } from "../day/shown-name";
 import { type Scale } from "../places/place-schema";
 import { findSchoolPlace } from "../schools/school-place";
-import { findScale, readCell } from "./book-cell";
+import { findScale, haveOneScale, readContribution } from "./book-cell";
 import { type BookAsked, type BookRows, readBookRows } from "./book-rows";
-import {
-  type BookTerm,
-  type TermPlace,
-  closedTermSchema,
-  readRecovery,
-  readTerm,
-} from "./book-term";
-import { type Cell, NOT_OWED } from "./cell";
+import { type BookTerm, type TermPlace, readRecovery, readTerm } from "./book-term";
+import { type Cell, NOT_OWED, type WorkSays } from "./cell";
+import { type Contribution } from "./closed-term";
 import { toBookColumn } from "./mark-columns";
 
 export type BookStudent = {
@@ -59,61 +53,90 @@ function listStudents({
  */
 export async function readMarkBook(asked: BookAsked) {
   const rows = await readBookRows(asked);
-  const { classId, columns, places, placesOf, resultOf, rules, subjects, year } = rows;
+  const { classId, columns, places, placesOf, rules, subjects, year } = rows;
   // A class's page asks for each term several times: for its table, its year and its report cards.
   const terms = new Map<string, BookTerm>();
 
-  /** What the work and whoever typed say now, whatever was closed. */
-  const readLiveCell = (enrollmentId: string, columnId: string): Cell | null => {
+  const termOf = (personId: string, place: TermPlace): BookTerm => {
+    const key = `${personId}:${place.subjectKey}:${place.termKey}`;
+    const term = terms.get(key) ?? readTerm({ personId, rows, ...place });
+    terms.set(key, term);
+    return term;
+  };
+
+  /** A student of this class and their term, by one of its columns. The year's own for a second exam's. */
+  const findPlace = (enrollmentId: string, columnId: string) => {
     const place = places.find(({ id }) => id === enrollmentId);
-    const column = columns.find(({ id }) => id === columnId);
-    return place && column ? readCell({ column, place, rows }) : null;
+    const column = columns.find((one) => one.id === columnId && one.classId === classId);
+
+    if (!place || !column) {
+      return null;
+    }
+
+    const { classSubjectId, isRecovery, termKey } = column;
+    const subjectKey = rows.subjectKeyOf.get(classSubjectId) ?? "";
+    const term = isRecovery ? null : termOf(place.personId, { subjectKey, termKey });
+    const stays = (placesOf.get(place.personId) ?? []).filter((one) => one.classId === classId);
+    return { column, stays, term };
+  };
+
+  /**
+   * What the work and whoever typed say now, whatever was closed. A closed term is read in the grade it was
+   * earned in, and one that's open in the grade they're in.
+   */
+  const livePartOf = (enrollmentId: string, columnId: string): Contribution | null => {
+    const found = findPlace(enrollmentId, columnId);
+
+    if (!found) {
+      return null;
+    }
+
+    const { column, stays, term } = found;
+    const gradeKey = term?.gradeKey ?? stays.at(-1)?.gradeKey ?? "";
+
+    return readContribution({
+      column,
+      rows,
+      stays: term?.closedAt
+        ? stays.map((place) => ({ ...place, gradeKey }))
+        : stays.filter((place) => haveOneScale(rules, [place, { gradeKey }])),
+    });
   };
 
   return {
-    /** In a closed term, the mark it was closed with. */
-    cellOf: (enrollmentId: string, columnId: string): Cell | null => {
-      const column = columns.find(({ id }) => id === columnId);
-
-      const closed =
-        column && !column.isRecovery
-          ? resultOf.get(`${enrollmentId}:${column.classSubjectId}:${column.termKey}`)
-          : undefined;
-
-      return closed?.closedAt
-        ? (closedTermSchema.parse(closed.calculated).cells[columnId] ?? NOT_OWED)
-        : readLiveCell(enrollmentId, columnId);
-    },
     classId,
     classIds: [classId, ...rows.otherClassIds],
     className: rows.name,
     columns: columns
       .filter((column) => column.classId === classId)
       .map((column) => toBookColumn(column)),
-    enrollmentsOf: (personId: string) => (placesOf.get(personId) ?? []).map(({ id }) => id),
     grade: getMainGrade(rows.row),
-    liveCellOf: readLiveCell,
+    livePartOf,
+    /** One student in one of this class's columns: what their closed term has, or else what's there now. */
+    partOf: (enrollmentId: string, columnId: string): Contribution | null => {
+      const term = findPlace(enrollmentId, columnId)?.term;
+      const live = livePartOf(enrollmentId, columnId);
+
+      return live && term?.closedAt
+        ? (term.parts.find((part) => part.columnId === columnId) ?? { ...live, cell: NOT_OWED })
+        : live;
+    },
+    /** Every class they were in this year, the first one first. */
+    placesOf: (personId: string) =>
+      (placesOf.get(personId) ?? []).map((place) => ({ classId: place.classId, id: place.id })),
     recoveryOf: (personId: string, subjectKey: string): Cell | null =>
       readRecovery({ personId, rows, subjectKey }),
     rules,
-    /** The row that keeps a term of this very class, before or after it's closed. */
-    savedOf: ({
-      enrollmentId,
-      subjectKey,
-      termKey,
-    }: TermPlace & { enrollmentId: string }): TermResult | null => {
-      const subject = subjects.find(({ key }) => key === subjectKey);
-      return resultOf.get(`${enrollmentId}:${subject?.id}:${termKey}`) ?? null;
-    },
     students: listStudents({ now: asked.now, rows, school: asked.school }),
     subjects,
-    termOf: (personId: string, place: TermPlace): BookTerm => {
-      const key = `${personId}:${place.subjectKey}:${place.termKey}`;
-      const term = terms.get(key) ?? readTerm({ personId, rows, ...place });
-      terms.set(key, term);
-      return term;
-    },
+    termOf,
+    timeZone: asked.school.timeZone,
     today: toDay(rows.toDayHere(asked.now)),
+    /** What the work of a column says of one of its students, whatever a person wrote over it. */
+    workOf: ({ columnId, enrollmentId }: Contribution): WorkSays | null => {
+      const assignment = columns.find(({ id }) => id === columnId)?.assignment;
+      return assignment ? rows.work.says(enrollmentId, assignment) : null;
+    },
     year: { id: year.id, name: year.name, state: year.state },
   };
 }

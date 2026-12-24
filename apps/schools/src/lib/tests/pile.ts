@@ -21,7 +21,7 @@ export type Doubt = { bubbles: number; number: number; piece: string };
 export type Look = { key: string; readings: readonly SheetReading[] };
 
 /** Two frames that say the same are an answer. After this many that don't, a person looks. */
-const MOST_FRAMES = 5;
+export const FRAMES_TO_SETTLE = 5;
 
 function toKey({ page, sheet }: SheetReading): string {
   return `${sheet}:${page}`;
@@ -50,6 +50,30 @@ function toPage({ nameStrip, page, rows, sheet, variant, written }: SheetReading
   };
 }
 
+/**
+ * Which rows of a frame to cut out for a person to look at: one it isn't sure of, and one that says something else
+ * than an earlier frame of the same page did. Whatever two frames end up disputing was cut out of the later one.
+ */
+export function findRowsToCut({
+  before,
+  rows,
+}: {
+  /** Earlier frames of the same page. */
+  before: readonly Pick<Row, "answer" | "isDoubtful">[][];
+  rows: readonly Pick<Row, "answer" | "isDoubtful">[];
+}): Set<number> {
+  return new Set(
+    rows.flatMap(({ answer, isDoubtful }, index) => {
+      const saysElse = before.some((frame) => {
+        const other = frame[index];
+        return other && !other.isDoubtful && other.answer !== answer;
+      });
+
+      return isDoubtful || saysElse ? [index] : [];
+    }),
+  );
+}
+
 /** The clearest of several frames, with every row they don't agree on left to a person. */
 function settle(readings: readonly SheetReading[]): { doubts: Doubt[]; read: PageRead } | null {
   const [best] = readings.toSorted((a, b) => countDoubts(a) - countDoubts(b));
@@ -68,7 +92,15 @@ function settle(readings: readonly SheetReading[]): { doubts: Doubt[]; read: Pag
   return {
     doubts: best.rows.flatMap((row, index) =>
       isDisputed(row, index)
-        ? [{ bubbles: row.bubbles.length, number: row.number, piece: row.piece }]
+        ? [
+            {
+              bubbles: row.bubbles.length,
+              number: row.number,
+              piece:
+                row.piece ||
+                (readings.find(({ rows }) => rows[index]?.piece)?.rows[index]?.piece ?? ""),
+            },
+          ]
         : [],
     ),
     read: toPage(best),
@@ -92,7 +124,7 @@ export function addFrame(
 
   const readings = [...before, reading];
 
-  return readings.length < MOST_FRAMES
+  return readings.length < FRAMES_TO_SETTLE
     ? { look: { key, readings }, settled: null }
     : { look: null, settled: settle(readings) };
 }

@@ -1,5 +1,5 @@
 import { type SheetsReading } from "@/camera/sheets.worker";
-import { type TestOnPaper } from "@zoonk/core/schools/tests/see-paper";
+import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const RING_SHARE = 0.011;
@@ -10,7 +10,7 @@ export function SheetOverlay({
   layouts,
   reading: { height, seen, width },
 }: {
-  layouts: TestOnPaper["layouts"];
+  layouts: TestPile["layouts"];
   reading: SheetsReading;
 }) {
   if (!seen || "otherTest" in seen) {

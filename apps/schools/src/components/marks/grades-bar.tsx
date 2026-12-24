@@ -17,6 +17,8 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { OpenTestsSheet } from "./open-tests-sheet";
 import { type GradeColumn, type GradeStudent, findToAsk } from "./sheet-view";
 import { useShownNote } from "./use-shown-note";
 
@@ -159,11 +161,13 @@ export function GradesBar({
 }) {
   const t = useExtracted();
   const askLabel = useAskLabel();
+  const [showsOpenTests, setShowsOpenTests] = useState(false);
   const { classId, classSubjectId, hasComments, may } = grades;
 
   const { change, pending } = useChange({
     missing: t("Somebody still has a grade missing."),
     notYet: t("This opens in the term’s last week."),
+    testOpen: t("Somebody is still taking a test."),
   });
 
   const hasOnlyComments = Object.values(grades.scales).every(({ kind }) => kind === "comment");
@@ -228,6 +232,14 @@ export function GradesBar({
     );
   }
 
+  const close = () => {
+    if (term.openTests.length > 0) {
+      setShowsOpenTests(true);
+    } else {
+      change(() => closeTermAction({ classSubjectId, termKey: term.key }));
+    }
+  };
+
   return (
     <BottomBar>
       <BottomBarActions>
@@ -240,14 +252,14 @@ export function GradesBar({
             })}
           </EnterButton>
         ) : (
-          <EnterButton
-            busy={pending}
-            onClick={() => change(() => closeTermAction({ classSubjectId, termKey: term.key }))}
-          >
+          <EnterButton busy={pending} onClick={close}>
             {words.closeTerm}
           </EnterButton>
         )}
       </BottomBarActions>
+      {showsOpenTests && term.openTests.length > 0 && (
+        <OpenTestsSheet onClose={() => setShowsOpenTests(false)} tests={term.openTests} />
+      )}
     </BottomBar>
   );
 }

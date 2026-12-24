@@ -2,9 +2,10 @@ import { z } from "zod";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { mySubjectSchema } from "./list-my-work";
 
-/** What opens something: work that's there, or a lesson the class hasn't opened yet. */
+/** What opens something: work that's there, how a test went, or a lesson the class hasn't opened yet. */
 const opensSchema = z.union([
   z.object({ assignmentId: z.string() }),
+  z.object({ resultsOf: z.string() }),
   z.object({ classSubjectId: z.string(), courseId: z.string(), lessonId: z.string() }),
 ]);
 
@@ -17,7 +18,11 @@ export const dayItemSchema = z
     dueOn: z.string().nullable(),
     /** The teacher wrote something about it. */
     hasWords: z.boolean(),
-    /** False for a test before its time, which is only a day to know about. */
+    /** A test they handed in and may take again. */
+    isAgain: z.boolean(),
+    /** A test they weren't here for that isn't on their screen: it's between them and their teacher. */
+    isMissed: z.boolean(),
+    /** False for a test there's nothing to press on, such as one before its time or on paper. */
     isOpen: z.boolean(),
     isStarted: z.boolean(),
     key: z.string(),

@@ -4,7 +4,13 @@ import { logWarning } from "@zoonk/utils/logger";
 import { forget, keep, readKept } from "./kept-store";
 
 /** What a student said that the school doesn't have yet. */
-export type UnsentAnswer = { answer: TestAnswer; durationMs: number; submissionId: string };
+export type UnsentAnswer = {
+  answer: TestAnswer;
+  /** When they said it, by the server's clock. */
+  at: string;
+  durationMs: number;
+  submissionId: string;
+};
 
 const PREFIX = "test:";
 

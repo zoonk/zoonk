@@ -9,7 +9,7 @@ import { yearRulesSchema } from "../places/year-schema";
 import { readWorkText } from "../work/hand-in-task";
 import { type FamilyMarks, readFamilyMarks } from "./family-marks";
 import { type RecordMark, type RecordResult, type Writers, getWriters } from "./record-writers";
-import { readColumnTitles, toSchoolMarks } from "./school-marks";
+import { listClosedMarks, toSchoolMarks } from "./school-marks";
 
 const BATCH = 40;
 
@@ -193,7 +193,7 @@ async function readYears({
   school: SchoolFacts;
 }): Promise<{ personId: string; year: Year }[]> {
   const isForFamily = asked.personId !== null;
-  const titles = isForFamily ? new Map() : await readColumnTitles(db, enrollments);
+  const closedMarks = listClosedMarks(enrollments);
   const years: { personId: string; year: Year }[] = [];
 
   for (const row of enrollments) {
@@ -210,7 +210,7 @@ async function readYears({
           school,
           writers,
         })
-      : toSchoolMarks({ row, titles, writers });
+      : toSchoolMarks({ closedMarks, row, writers });
 
     years.push({ personId: row.personId, year: toYear({ isForFamily, marks, row, writers }) });
   }

@@ -5,7 +5,7 @@ import { useCamera } from "@/camera/use-camera";
 import { SchoolLink } from "@/components/app/school-link";
 import { getTestPath } from "@/lib/school-paths";
 import { sendWaitingSheets } from "@/offline/waiting-sheets";
-import { type TestOnPaper } from "@zoonk/core/schools/tests/see-paper";
+import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -37,9 +37,9 @@ function useSendSheets() {
  * A pile of tests through the phone, one after another with no tapping. It stops only for a mark it isn't
  * sure of or a sheet with no name. No picture is kept or sent but what a student wrote in words.
  */
-export function ScanScreen({ assignmentId, paper }: { assignmentId: string; paper: TestOnPaper }) {
+export function ScanScreen({ assignmentId, paper }: { assignmentId: string; paper: TestPile }) {
   const t = useExtracted();
-  const pile = usePile({ assignmentId, paper });
+  const pile = usePile({ assignmentId, pile: paper });
   const { asked, isAllRead, pagesOf } = pile;
   const toRead = useMemo(() => ({ pages: pagesOf, test: paper.number }), [pagesOf, paper.number]);
   const [files, setFiles] = useState<File[]>([]);

@@ -11,6 +11,7 @@ import { seeMessage } from "../messages/see-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { readYear } from "../years/saved-year";
 import { changeClosedMark, shareTerm } from "./close-term";
+import { removeMarkColumn } from "./columns";
 import { decideYear } from "./council";
 import { closeClassYear, seePapers } from "./papers";
 import { saveComment } from "./reports";
@@ -374,6 +375,28 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     passTime(1.5 * A_DAY_MS);
 
     await expect(readTitles()).resolves.toStrictEqual(["Quentin’s result for the year is here"]);
+  });
+
+  it("keeps the column of a second exam once the year is closed", async () => {
+    await ready(
+      changeSchool(saveMarks, {
+        classSubjectId,
+        marks: [
+          {
+            columnId: recoveryId,
+            enrollmentId: school.enrollmentId(QUENTIN),
+            typed: { is: "mark", value: 9 },
+            was: { is: "blank" },
+          },
+        ],
+      }),
+    );
+
+    await ready(changeSchool(closeClassYear, { classId }));
+
+    await expect(
+      changeSchool(removeMarkColumn, { classSubjectId, columnId: recoveryId }),
+    ).resolves.toMatchObject({ reason: "termClosed" });
   });
 
   it("asks for the same to change a comment that was shared", async () => {

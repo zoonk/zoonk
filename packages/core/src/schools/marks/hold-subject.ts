@@ -5,11 +5,16 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { type YearRules } from "../places/year-schema";
 import { toJson } from "../work/to-json";
+import { type TermPlace } from "./book-term";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
 
 /**
  * A subject's marks, held until the change is saved: two people writing in the same column, and someone
- * closing the term meanwhile, take turns.
+ * closing the term meanwhile, take turns. A student who changed class brings marks into the other one's
+ * result, so the same subject is held in every class these students had this year.
+ *
+ * What's held goes in one order everywhere, so no two changes wait for each other: a person, their years, the
+ * test or the work, the subjects, and then the classes, each kind by its id.
  */
 export async function holdSubject({
   classId,
@@ -22,8 +27,18 @@ export async function holdSubject({
   now: Date;
   school: SchoolFacts;
 }): Promise<{ book: MarkBook; read: () => Promise<MarkBook>; subjectKey: string }> {
-  await given.db
-    .$queryRaw`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`;
+  await given.db.$queryRaw`
+    SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid OR id IN (
+      SELECT other.id
+      FROM class_subjects own
+        JOIN school_classes own_class ON own_class.id = own.class_id
+        JOIN enrollments here ON here.class_id = own.class_id
+        JOIN enrollments place ON place.person_id = here.person_id
+        JOIN school_classes class ON class.id = place.class_id AND class.year_id = own_class.year_id
+        JOIN class_subjects other ON other.class_id = class.id AND other.subject_key = own.subject_key
+      WHERE own.id = ${classSubjectId}::uuid
+    )
+    ORDER BY id FOR UPDATE`;
 
   const read = () =>
     readMarkBook({ ...given, classId: classId ?? "", classSubjectIds: [classSubjectId] });
@@ -37,19 +52,15 @@ export function findTerm({ rules }: MarkBook, termKey: string): YearRules["terms
   return rules.terms.find(({ key }) => key === termKey) ?? refuse("notFound");
 }
 
-export function isTermClosed({
-  book,
-  subjectKey,
-  termKey,
-}: {
-  book: MarkBook;
-  subjectKey: string;
-  termKey: string;
-}): boolean {
-  // Who came from another class may bring a term that was closed there, so only this class's own rows count.
-  return book.students.some(
-    ({ enrollmentId }) => book.savedOf({ enrollmentId, subjectKey, termKey })?.closedAt,
-  );
+/**
+ * Whether this class closed a term, for anybody. Closed is each student's: one who came after it was closed
+ * is still open, and one who brought a closed term from another class says nothing about this one.
+ */
+export function isTermClosed({ book, ...place }: TermPlace & { book: MarkBook }): boolean {
+  return book.students.some(({ personId }) => {
+    const { closedAt, isOurs } = book.termOf(personId, place);
+    return isOurs && closedAt !== null;
+  });
 }
 
 type Place = { classSubjectId: string | null; enrollmentId: string; termKey: string | null };

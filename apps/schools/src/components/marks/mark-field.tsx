@@ -10,11 +10,13 @@ import { useId } from "react";
 
 /** One mark on its own, in a sheet: a number to type or a level to pick. */
 export function MarkField({
+  disabled,
   label,
   onChange,
   scale,
   text,
 }: {
+  disabled?: boolean;
   label: string;
   onChange: (text: string) => void;
   scale: Scale;
@@ -27,7 +29,12 @@ export function MarkField({
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {scale.kind === "levels" ? (
-        <NativeSelect id={id} onChange={(event) => onChange(event.target.value)} value={text}>
+        <NativeSelect
+          disabled={disabled}
+          id={id}
+          onChange={(event) => onChange(event.target.value)}
+          value={text}
+        >
           <NativeSelectOption value="" />
           {scale.levels.toReversed().map(({ key, label: name }) => (
             <NativeSelectOption key={key} value={key}>
@@ -39,6 +46,7 @@ export function MarkField({
         <Input
           autoComplete="off"
           className="w-28 font-mono"
+          disabled={disabled}
           id={id}
           inputMode="decimal"
           onChange={(event) => onChange(event.target.value)}

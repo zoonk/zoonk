@@ -10,7 +10,6 @@ import { getSchoolWords } from "../schools/get-school-words";
 import { getMyName } from "../schools/my-name";
 import { dayItemSchema } from "../student/day-contract";
 import { getWorkLessons } from "../student/get-my-day";
-import { isOngoing } from "../student/is-ongoing";
 import { listMyWork } from "../student/list-my-work";
 import { toItem } from "../student/plan-day";
 
@@ -51,8 +50,7 @@ export async function readOwnSearch({
   const work = mine.work.filter(
     (given) =>
       given.kind !== "quickCheck" &&
-      ((given.isDone && given.kind !== "test") ||
-        (mine.isYearOpen && isOngoing({ given, now: mine.now }))),
+      ((given.isDone && given.kind !== "test") || (mine.isYearOpen && given.isOpen)),
   );
 
   return {

@@ -14,7 +14,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { heardInPersonAction } from "../work/work-actions";
 
 /** For a student who read to their teacher and not to a device. */
@@ -36,7 +36,14 @@ export function HeardInPerson({
   const router = useRouter();
   const failed = useChangeSaveFailed();
   const [open, setOpen] = useState(false);
+  const key = useRef<string | null>(null);
   const [isSaving, startSaving] = useTransition();
+
+  /** One for all the tries of a press, so one whose answer got lost isn't a second reading. */
+  const getKey = () => {
+    key.current ??= crypto.randomUUID();
+    return key.current;
+  };
 
   if (isDone) {
     return <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>;
@@ -45,7 +52,7 @@ export function HeardInPerson({
   const save = () =>
     startSaving(async () => {
       const { data: isSaved } = await safeAsync(() =>
-        heardInPersonAction({ assignmentId, enrollmentId }),
+        heardInPersonAction(getKey(), { assignmentId, enrollmentId }),
       );
 
       if (isSaved) {
