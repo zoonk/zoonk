@@ -1,7 +1,9 @@
 package com.zoonk.schools.data
 
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
@@ -77,6 +79,18 @@ class SchoolsClientsTest {
             linked.message.load()
             assertEquals(true, linked.hasEnded)
             assertEquals(false, "held" in linked.current.toString())
+        }
+
+    @Test
+    fun `words no link of ours has open nothing, and the app stays`() =
+        runBlocking {
+            for (made in listOf("ação", "a b\nx-zoonk-school-session: c", "a".repeat(5000))) {
+                answer(404, """{"error":{"code":"NOT_FOUND","message":"No"}}""")
+                val linked = LinkedMessage(made, LiveFamilyMessagesApi(api), CoroutineScope(Dispatchers.Unconfined))
+                linked.message.load()
+                assertEquals(LoadState.Failed(ApiError.NotFound), linked.message.state.value)
+                assertEquals("", server.takeRequest().headers["x-zoonk-message-link"])
+            }
         }
 
     @Test

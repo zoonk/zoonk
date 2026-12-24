@@ -26,7 +26,12 @@ class LinkedMessage(
     scope: CoroutineScope,
 ) : SessionSource {
     override val current: AuthenticatedSession =
-        AuthenticatedSession(accountId = "", bearerToken = link, localId = "message-link", kind = SessionKind.MessageLink)
+        AuthenticatedSession(
+            accountId = "",
+            bearerToken = link.takeIf(OURS::matches).orEmpty(),
+            localId = "message-link",
+            kind = SessionKind.MessageLink,
+        )
     private val cache = AppCache(this, scope)
 
     /** The link is too old, or its messages were stopped: a code opens what it did and the rest. */
@@ -71,6 +76,12 @@ class LinkedMessage(
     }
 
     private companion object {
+        /**
+         * Any page can open the app with any words after the `#`, and a header with a letter it can't hold ends the app. The server
+         * answers an empty link as one nobody signed.
+         */
+        val OURS = Regex("[A-Za-z0-9_-]{1,120}")
+
         /** The server takes which message it is from the link, whatever is named. */
         val THE_LINKS_OWN = UUID(0, 0)
     }
