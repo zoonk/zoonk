@@ -2,7 +2,6 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { EMAIL_BUTTON_STYLE, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "@zoonk/auth/email-style";
 import { MailerError, sendEmail } from "@zoonk/mailer";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { getTextDirection } from "@zoonk/utils/text-direction";
@@ -87,7 +86,7 @@ export function readEmailEvents(body: unknown): ProviderEvent[] {
     : [];
 }
 
-const SIGNED_FOR_MS = 5 * MS_PER_MINUTE;
+const SIGNED_FOR_MS = 300_000;
 
 /** Whether ZeptoMail wrote it, just now: `ts=…; s=…; s-algorithm=HmacSHA256` over the very bytes. */
 export function isFromMailer({

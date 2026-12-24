@@ -262,6 +262,7 @@ export const answerFamilyRequest = defineSchoolChange({
 
     if (isYes && found.what === "add") {
       const { familyName, givenName } = found;
+
       const adult = await db.schoolPerson.create({
         data: toNameFields({ calledName: null, familyName, givenName }),
       });

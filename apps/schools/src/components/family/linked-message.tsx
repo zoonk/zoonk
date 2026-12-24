@@ -8,6 +8,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
+import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -38,7 +39,9 @@ function StopHere({ link, message }: { link: string; message: SeenMessage }) {
 
   const set = (stops: boolean) =>
     startSaving(async () => {
-      const answer = await askMessage<typeof stopMessages>("stopMessages", { link }, { stops });
+      const { data: answer } = await safeAsync(() =>
+        askMessage<typeof stopMessages>("stopMessages", { link }, { stops }),
+      );
 
       if (answer?.status !== "ready") {
         showErrorToast(t("That didn’t get through. Try again."));

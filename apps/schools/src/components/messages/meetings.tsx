@@ -4,6 +4,7 @@ import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { useMeetingWays } from "@/components/family/meeting-times";
 import { cancelMeetingAction, offerMeetingsAction } from "@/lib/message-actions";
+import { showSchoolMoment } from "@/lib/school-clock";
 import { useChange } from "@/lib/use-change";
 import { type getMyMeetings } from "@zoonk/core/schools/messages/get-messages";
 import {
@@ -14,6 +15,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -22,13 +24,15 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { PlusIcon, XIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
 type Seen = Extract<Awaited<ReturnType<typeof getMyMeetings>>, { status: "ready" }>["data"];
 type Way = Seen[number]["how"];
 
-const LENGTHS = [10, 15, 20, 30] as const;
+const QUARTER = 15;
+const THIRD = 20;
+const LENGTHS = [10, QUARTER, THIRD, 30] as const;
 const WAYS = ["inPerson", "phone", "video"] as const satisfies Way[];
 
 /** An evening, how long each talk is and where, said once. Every family of the class gets to pick. */
@@ -186,7 +190,11 @@ export function Meetings({
   tomorrow: string;
 }) {
   const t = useExtracted();
-  const format = useFormatter();
+  const locale = useAppLocale();
+
+  const show = (at: string) =>
+    showSchoolMoment({ at, locale, role: "sentence", timeZone, weekday: true });
+
   const { change, pending } = useChange();
   const [isOffering, setIsOffering] = useState(false);
 
@@ -207,23 +215,12 @@ export function Meetings({
       </Button>
       {[...days].map(([day, own]) => (
         <PageSection key={day}>
-          <PageSectionTitle>
-            {format.dateTime(new Date(own[0]?.startsAt ?? day), {
-              day: "numeric",
-              month: "long",
-              timeZone,
-              weekday: "long",
-            })}
-          </PageSectionTitle>
+          <PageSectionTitle>{own[0] && show(own[0].startsAt).day}</PageSectionTitle>
           <ListGroup>
             {own.map(({ child, id, startsAt, takenBy }) => (
               <ListRow className="items-center" key={id}>
                 <span className="w-20 shrink-0 font-mono text-sm tabular-nums">
-                  {format.dateTime(new Date(startsAt), {
-                    hour: "numeric",
-                    minute: "2-digit",
-                    timeZone,
-                  })}
+                  {show(startsAt).time}
                 </span>
                 <ListRowContent>
                   <ListRowTitle className={child ? undefined : "text-muted-foreground"}>

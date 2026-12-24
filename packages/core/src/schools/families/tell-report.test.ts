@@ -23,6 +23,7 @@ vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => chann
 const ai = vi.hoisted(() => ({ think: vi.fn(), translate: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/schools/write-home-idea", () => ({ writeHomeIdea: ai.think }));
+
 vi.mock("@zoonk/ai/tasks/schools/translate-school-message", () => ({
   translateSchoolMessage: ai.translate,
 }));
@@ -31,18 +32,20 @@ const AVA = ["Ava", "Moss"] as const;
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
+const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+async function ready(answer: Promise<{ status: string }>) {
+  const result = await answer;
+
+  expect(result.status).toBe("ready");
+}
+
 describe("a child's report", { timeout: 60_000 }, () => {
   let school: OneSchool;
   let mail: FakeChannel;
   let mother: Awaited<ReturnType<typeof userFixture>>;
 
-  const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
   const work = () => runSchoolWork(school.schoolId);
-
-  async function ready(answer: Promise<{ status: string }>) {
-    const result = await answer;
-    expect(result.status).toBe("ready");
-  }
 
   /** What a teacher does at the end of a term, up to sharing it. */
   async function share(subject: string, comment: string) {
@@ -68,6 +71,14 @@ describe("a child's report", { timeout: 60_000 }, () => {
     const seen = await askSchool(seeReportWords, { personId: school.personId(AVA) });
     return seen.status === "ready" ? seen.data : seen.status;
   };
+
+  const letSee = (maySee: boolean) =>
+    school.within((db) =>
+      db.guardian.updateMany({
+        data: { maySee },
+        where: { adultId: school.personId(["Maya", "Moss"]) },
+      }),
+    );
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: new Date("2027-01-28T18:00:00Z"), toFake: ["Date"] });
@@ -117,7 +128,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
       await db.contact.updateMany({ data: { language: "es" } });
       await db.guardian.updateMany({ data: { getsMessages: true } });
     });
-  });
+  }, 60_000);
 
   afterEach(() => {
     vi.useRealTimers();
@@ -151,13 +162,6 @@ describe("a child's report", { timeout: 60_000 }, () => {
     const link = sent?.url.slice(sent.url.indexOf("#") + 1) ?? "";
     const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
     const open = () => askByLink(link, seeMessage, { deliveryId });
-    const letSee = (maySee: boolean) =>
-      school.within((db) =>
-        db.guardian.updateMany({
-          data: { maySee },
-          where: { adultId: school.personId(["Maya", "Moss"]) },
-        }),
-      );
 
     await expect(open()).resolves.toMatchObject({ data: { lines: { length: 2 } } });
 

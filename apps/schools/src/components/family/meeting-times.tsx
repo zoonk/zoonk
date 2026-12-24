@@ -1,15 +1,18 @@
 "use client";
 
 import { type MessageAddress, askMessage } from "@/lib/message-requests";
+import { showSchoolMoment } from "@/lib/school-clock";
 import { type bookMeeting, type seeMeetingTimes } from "@zoonk/core/schools/meetings/book-meeting";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { safeAsync } from "@zoonk/utils/error";
 import { MapPinIcon, PhoneIcon, VideoIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { type z } from "zod";
 
@@ -43,10 +46,17 @@ function Booked({
   timeZone: string;
 }) {
   const t = useExtracted();
-  const format = useFormatter();
+  const locale = useAppLocale();
   const ways = useMeetingWays();
   const Icon = WAY_ICONS[how];
-  const at = new Date(startsAt);
+
+  const { day, time } = showSchoolMoment({
+    at: startsAt,
+    locale,
+    role: "sentence",
+    timeZone,
+    weekday: true,
+  });
 
   return (
     <div
@@ -56,12 +66,8 @@ function Booked({
       <div className="flex items-start gap-4">
         <DoneMark className="mt-1.5 size-7 shrink-0" />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-3xl font-semibold tracking-tight">
-            {format.dateTime(at, { hour: "numeric", minute: "2-digit", timeZone })}
-          </span>
-          <span className="text-lg">
-            {format.dateTime(at, { day: "numeric", month: "long", timeZone, weekday: "long" })}
-          </span>
+          <span className="text-3xl font-semibold tracking-tight">{time}</span>
+          <span className="text-lg">{day}</span>
           <span className="text-muted-foreground flex items-center gap-2 text-base wrap-anywhere">
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {how === "video" && place ? (
@@ -99,19 +105,14 @@ function DayTimes({
   timeZone: string;
   times: Times["times"];
 }) {
-  const format = useFormatter();
+  const locale = useAppLocale();
+  const show = (at: string) => showSchoolMoment({ at, locale, timeZone, weekday: true });
   const [first] = times;
 
   return (
     <div aria-labelledby={`day-${day}`} className="flex flex-col gap-3" role="group">
       <span className="text-base font-medium" id={`day-${day}`}>
-        {first &&
-          format.dateTime(new Date(first.startsAt), {
-            day: "numeric",
-            month: "short",
-            timeZone,
-            weekday: "short",
-          })}
+        {first && show(first.startsAt).day}
       </span>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {times.map(({ id, startsAt }) => (
@@ -123,7 +124,7 @@ function DayTimes({
             type="button"
             variant={picked === id ? "default" : "outline"}
           >
-            {format.dateTime(new Date(startsAt), { hour: "numeric", minute: "2-digit", timeZone })}
+            {show(startsAt).time}
           </Button>
         ))}
       </div>
@@ -147,6 +148,7 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
   const readFirst = useEffectEvent(() => void read());
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The times come after the page, from the address in it.
     readFirst();
   }, []);
 
@@ -164,7 +166,10 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
 
   const book = (slotId: string | null) =>
     startBooking(async () => {
-      const answer = await askMessage<typeof bookMeeting>("bookMeeting", address, { slotId });
+      const { data: answer } = await safeAsync(() =>
+        askMessage<typeof bookMeeting>("bookMeeting", address, { slotId }),
+      );
+
       const isTaken = answer?.status === "refused" && answer.reason === "taken";
 
       if (answer?.status === "ready") {
@@ -178,7 +183,7 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
       }
 
       setPicked(null);
-      await read();
+      await safeAsync(read);
     });
 
   const { taken, timeZone, times } = seen;

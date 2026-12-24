@@ -38,6 +38,7 @@ async function send<Answer>(path: string, body: BodyInit): Promise<Answer | null
       throw new Error(`The page got ${response.status}`);
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Our own route answers with what the capability gives.
     return (await response.json()) as Answer;
   });
 
@@ -47,7 +48,7 @@ async function send<Answer>(path: string, body: BodyInit): Promise<Answer | null
 export function askMessage<Asked extends Capability>(
   name: string,
   { deliveryId, link }: MessageAddress,
-  input: Omit<z.input<Asked["input"]>, "deliveryId"> = {} as never,
+  input?: Omit<z.input<Asked["input"]>, "deliveryId">,
   key?: string,
 ): Promise<Answered<z.output<Asked["output"]>> | null> {
   const asked = link ? input : { ...input, deliveryId };

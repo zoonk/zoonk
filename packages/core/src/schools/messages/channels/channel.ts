@@ -1,3 +1,5 @@
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { type SendingChannel } from "../plan-delivery";
 
 /** What a family gets, by whatever way: the words in their language and one address to answer at. */
@@ -76,4 +78,27 @@ export function readRefusal(status: number): SendOutcome {
   }
 
   return { result: status >= SERVER_ERROR ? "unknown" : "refused" };
+}
+
+/** Asks a provider. Null when nothing came back, which never says whether it got the message. */
+export async function askProvider(
+  url: string,
+  request: RequestInit,
+): Promise<{ body: unknown; response: Response } | null> {
+  const { data, error } = await safeAsync(async () => {
+    const response = await fetch(url, {
+      ...request,
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+
+    // oxlint-disable-next-line zoonk/no-silent-catch -- One that answers with no JSON still said its status.
+    const { data: body } = await safeAsync(async (): Promise<unknown> => response.json());
+    return { body, response };
+  });
+
+  if (error) {
+    logWarning("A message's provider didn't answer:", withoutPayload(error));
+  }
+
+  return data;
 }

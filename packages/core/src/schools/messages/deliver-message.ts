@@ -1,12 +1,5 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import {
-  type MessageDeliveryGetPayload,
-  type MessageDeliveryInclude,
-  type MessageDeliveryUpdateInput,
-} from "@zoonk/db";
-import { isValidLocale } from "@zoonk/utils/locale";
-import { API_URL, SCHOOLS_URL } from "@zoonk/utils/url";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -16,14 +9,12 @@ import { makeDeliveryLink } from "../sessions/delivery-link";
 import { toJson } from "../work/to-json";
 import { type Channel, type OutgoingMessage, type SendOutcome } from "./channels/channel";
 import { openChannels } from "./channels/open-channels";
-import { toReference } from "./delivery-reference";
 import { type DeliveryTry, readTries } from "./delivery-tries";
-import { getFamilyWords, joinNames } from "./family-words/family-words";
 import { readAsks, showsMarks } from "./message-asks";
 import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "./plan-delivery";
 import { afterQuietHours } from "./quiet-hours";
-import { pickLanguage, readChildNames, readMessageFor } from "./read-message";
 import { rememberSent } from "./reply-keys";
+import { DELIVERY_PARTS, type DeliveryRow, toOutgoing } from "./to-outgoing";
 
 export const DELIVERY_WORK = "sendDelivery";
 
@@ -31,13 +22,6 @@ type DeliveryWork = { rowId: string; schoolId: string };
 
 /** More ways than anybody has, so a mistake here can't write to someone for ever. */
 const MOST_STEPS = 12;
-
-const include = {
-  message: { include: { absence: { select: { state: true } } } },
-  person: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
-} satisfies MessageDeliveryInclude;
-
-type DeliveryRow = MessageDeliveryGetPayload<{ include: typeof include }>;
 
 /** Held until the transaction ends, so two workers never decide about one copy together. */
 async function holdDelivery(db: SchoolsDb, id: string): Promise<DeliveryRow | null> {
@@ -49,7 +33,7 @@ async function holdDelivery(db: SchoolsDb, id: string): Promise<DeliveryRow | nu
       JOIN message_deliveries delivery ON delivery.message_id = message.id
     WHERE delivery.id = ${id}::uuid FOR SHARE OF absence`;
 
-  return db.messageDelivery.findUnique({ include, where: { id } });
+  return db.messageDelivery.findUnique({ include: DELIVERY_PARTS, where: { id } });
 }
 
 /** The children of this copy its person may hear about right now. Custody is read at the moment it goes. */
@@ -73,56 +57,6 @@ function isOver({ answeredAt, message }: DeliveryRow): boolean {
   return answeredAt !== null || (isAbout && message.absence?.state !== "asked");
 }
 
-function getPageUrl({ language, link }: { language: string; link: string }): string {
-  const path = isValidLocale(language) && language !== "en" ? `/${language}/m` : "/m";
-  return `${SCHOOLS_URL}${path}#${link}`;
-}
-
-async function toOutgoing({
-  childIds,
-  db,
-  delivery,
-  school,
-  tried,
-}: {
-  childIds: string[];
-  db: SchoolsDb;
-  delivery: DeliveryRow;
-  school: SchoolFacts;
-  tried: DeliveryTry;
-}): Promise<OutgoingMessage> {
-  const { message, person } = delivery;
-
-  const contacts = person.contacts.toSorted(
-    (a, b) => Number(b.id === tried.contactId) - Number(a.id === tried.contactId),
-  );
-
-  const language = pickLanguage({ contacts, person, school });
-  const composed = await readMessageFor({ childIds, db, language, message });
-  const link = makeDeliveryLink({ deliveryId: delivery.id, now: tried.at, schoolId: school.id });
-  const url = getPageUrl({ language, link });
-
-  return {
-    action: composed.action,
-    child: joinNames(await readChildNames(db, childIds), language),
-    choices:
-      message.absenceId === null
-        ? []
-        : composed.choices.map(({ key, label }) => ({ label, payload: `${link}:${key}` })),
-    language,
-    reference: toReference({ deliveryId: delivery.id, schoolId: school.id, tryId: tried.id }),
-    school: school.name,
-    stop: {
-      oneClickUrl: `${API_URL}/messages/stop?link=${link}`,
-      url,
-      words: getFamilyWords(language).stop,
-    },
-    title: composed.title,
-    url,
-    words: composed.words,
-  };
-}
-
 type Step =
   | {
       address: string;
@@ -137,6 +71,92 @@ type Step =
 
 const OVER: Step = { what: "over" };
 
+type Asked = {
+  channels: ReadonlyMap<SendingChannel, Channel>;
+  db: SchoolsDb;
+  delivery: DeliveryRow;
+  now: Date;
+  school: SchoolFacts;
+};
+
+const dueFor = ({ id }: Pick<DeliveryRow, "id">) => ({ kind: DELIVERY_WORK, rowId: id }) as const;
+
+/** Nothing more to do for this copy, with what its sender sees when it never got there. */
+async function endWork({
+  db,
+  delivery,
+  state,
+}: Pick<Asked, "db" | "delivery"> & { state?: "stopped" | "unreached" }): Promise<Step> {
+  if (state) {
+    await db.messageDelivery.update({ data: { state }, where: { id: delivery.id } });
+  }
+
+  await finishSchoolWork(db, dueFor(delivery));
+  return OVER;
+}
+
+async function waitUntil({
+  at,
+  db,
+  delivery,
+}: Pick<Asked, "db" | "delivery"> & { at: Date }): Promise<Step> {
+  await delaySchoolWork(db, { ...dueFor(delivery), dueAt: at });
+  return OVER;
+}
+
+/** Writes a new try down before it leaves, with everything it says. */
+async function startTry({
+  channels,
+  childIds,
+  contact,
+  db,
+  delivery,
+  now,
+  school,
+}: Asked & {
+  childIds: string[];
+  contact: { address: string; channel: SendingChannel; id: string };
+}): Promise<Step> {
+  const channel = channels.get(contact.channel);
+
+  if (!channel) {
+    throw new Error(`Nothing sends by ${contact.channel} here`);
+  }
+
+  const tried: DeliveryTry = {
+    at: now,
+    channel: contact.channel,
+    contactId: contact.id,
+    id: randomUUID(),
+    providerId: null,
+    result: null,
+  };
+
+  await db.messageDelivery.update({
+    data: { state: "sending", tries: toJson([...readTries(delivery.tries), tried]) },
+    where: { id: delivery.id },
+  });
+
+  // Sooner than a sweep's own ten minutes: if this worker dies now, someone looks at it right after.
+  await waitUntil({ at: new Date(now.getTime() + SENDING_MS), db, delivery });
+
+  const outgoing = await toOutgoing({ childIds, db, delivery, school, tried });
+  const { personId } = delivery;
+  return { address: contact.address, channel, outgoing, personId, tried, what: "send" };
+}
+
+function toLookUp({
+  channels,
+  delivery,
+  school,
+  tried,
+}: Pick<Asked, "channels" | "delivery" | "school"> & { tried: DeliveryTry }): Step {
+  const contact = delivery.person.contacts.find(({ id }) => id === tried.contactId);
+  const channel = tried.channel === "call" ? null : (channels.get(tried.channel) ?? null);
+  const link = makeDeliveryLink({ deliveryId: delivery.id, now: tried.at, schoolId: school.id });
+  return { address: contact?.address ?? "", channel, tried, url: link, what: "lookUp" };
+}
+
 /**
  * Decides what to do for one copy now, and writes it down before anything leaves. Whatever happens after, the
  * next one to look knows what was tried. Null right to hear about the child, and nothing goes.
@@ -147,31 +167,23 @@ async function planStep({
   now,
   school,
   work: { rowId },
-}: {
-  channels: ReadonlyMap<SendingChannel, Channel>;
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-  work: DeliveryWork;
-}): Promise<Step> {
-  const due = { kind: DELIVERY_WORK, rowId } as const;
+}: Omit<Asked, "delivery"> & { work: DeliveryWork }): Promise<Step> {
   const delivery = await holdDelivery(db, rowId);
 
-  if (!delivery || isOver(delivery)) {
-    await finishSchoolWork(db, due);
+  if (!delivery) {
+    await finishSchoolWork(db, { kind: DELIVERY_WORK, rowId });
     return OVER;
   }
 
-  const save = (data: MessageDeliveryUpdateInput) =>
-    db.messageDelivery.update({ data, where: { id: rowId } });
+  if (isOver(delivery)) {
+    return endWork({ db, delivery });
+  }
 
   const childIds = await listTheirChildren(db, delivery);
   const asked = { action: "change", area: "messages", audiences: ["staff"] } as const;
 
   if (childIds.length === 0 || checkOpen(school, asked) !== "open") {
-    await save({ state: "stopped" });
-    await finishSchoolWork(db, due);
-    return OVER;
+    return endWork({ db, delivery, state: "stopped" });
   }
 
   const { isUrgent } = delivery.message;
@@ -179,63 +191,35 @@ async function planStep({
   const mayGoAt = isUrgent ? now : afterQuietHours({ now, quiet, timeZone: school.timeZone });
 
   if (mayGoAt > now) {
-    await delaySchoolWork(db, { ...due, dueAt: mayGoAt });
-    return OVER;
+    return waitUntil({ at: mayGoAt, db, delivery });
   }
 
-  const tries = readTries(delivery.tries);
-  const { contacts } = delivery.person;
-  const ways = listWaysToReach({ channels: new Set(channels.keys()), contacts });
-
-  const plan = planDelivery({ isOpened: delivery.openedAt !== null, isUrgent, now, tries, ways });
+  const plan = planDelivery({
+    isOpened: delivery.openedAt !== null,
+    isUrgent,
+    now,
+    tries: readTries(delivery.tries),
+    ways: listWaysToReach({
+      channels: new Set(channels.keys()),
+      contacts: delivery.person.contacts,
+    }),
+  });
 
   switch (plan.what) {
     case "done":
-      await finishSchoolWork(db, due);
-      return OVER;
+      return endWork({ db, delivery });
 
     case "unreached":
-      await save({ state: "unreached" });
-      await finishSchoolWork(db, due);
-      return OVER;
+      return endWork({ db, delivery, state: "unreached" });
 
     case "wait":
-      await delaySchoolWork(db, { ...due, dueAt: plan.until });
-      return OVER;
+      return waitUntil({ at: plan.until, db, delivery });
 
-    case "lookUp": {
-      const { tried } = plan;
-      const contact = contacts.find(({ id }) => id === tried.contactId);
-      const channel = tried.channel === "call" ? null : (channels.get(tried.channel) ?? null);
-      const link = makeDeliveryLink({ deliveryId: rowId, now: tried.at, schoolId: school.id });
-      return { address: contact?.address ?? "", channel, tried, url: link, what: "lookUp" };
-    }
+    case "lookUp":
+      return toLookUp({ channels, delivery, school, tried: plan.tried });
 
-    case "send": {
-      const { contact } = plan;
-      const channel = channels.get(contact.channel);
-
-      if (!channel) {
-        throw new Error(`Nothing sends by ${contact.channel} here`);
-      }
-
-      const tried: DeliveryTry = {
-        at: now,
-        channel: contact.channel,
-        contactId: contact.id,
-        id: randomUUID(),
-        providerId: null,
-        result: null,
-      };
-
-      await save({ state: "sending", tries: toJson([...tries, tried]) });
-      // Sooner than a sweep's own ten minutes: if this worker dies now, someone looks at it right after.
-      await delaySchoolWork(db, { ...due, dueAt: new Date(now.getTime() + SENDING_MS) });
-
-      const outgoing = await toOutgoing({ childIds, db, delivery, school, tried });
-      const { personId } = delivery;
-      return { address: contact.address, channel, outgoing, personId, tried, what: "send" };
-    }
+    case "send":
+      return startTry({ channels, childIds, contact: plan.contact, db, delivery, now, school });
 
     default:
       return plan satisfies never;

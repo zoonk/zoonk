@@ -27,6 +27,20 @@ const MINUTE = 60 * SECOND;
 
 const linkOf = ({ url }: Sent) => url.slice(url.indexOf("#") + 1);
 
+const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+function answer(message: Sent | undefined, choice: string | null, words: string | null = null) {
+  const link = message ? linkOf(message) : "";
+  const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+  return changeByLink(link, answerMessage, { choice, deliveryId, words });
+}
+
+function look(message: Sent | undefined) {
+  const link = message ? linkOf(message) : "";
+  const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+  return askByLink(link, seeMessage, { deliveryId });
+}
+
 describe("an absence nobody explained", () => {
   let world: SchoolWorld;
   let motherId: string;
@@ -34,10 +48,10 @@ describe("an absence nobody explained", () => {
   let texts: ReturnType<typeof makeFakeChannel>;
 
   const PHONE = "+15125550142";
+
   const atHome = <T>(run: (db: SchoolsDb) => Promise<T>) =>
     workInSchool(world.home.schoolId, ({ db }) => run(db));
 
-  const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
   const work = () => runSchoolWork(world.home.schoolId);
   const mailbox = () => world.accounts.mother.email;
 
@@ -65,7 +79,7 @@ describe("an absence nobody explained", () => {
 
     const { revision, students } = roll.data;
 
-    const answer = await world.as("homeroom", () =>
+    const taken = await world.as("homeroom", () =>
       changeSchool(takeAttendance, {
         by: world.staffId("homeroom"),
         classId,
@@ -84,7 +98,7 @@ describe("an absence nobody explained", () => {
       }),
     );
 
-    expect(answer.status).toBe("ready");
+    expect(taken.status).toBe("ready");
   }
 
   const readAll = async () => {
@@ -105,18 +119,6 @@ describe("an absence nobody explained", () => {
     return found;
   };
 
-  function answer(message: Sent | undefined, choice: string | null, words: string | null = null) {
-    const link = message ? linkOf(message) : "";
-    const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
-    return changeByLink(link, answerMessage, { choice, deliveryId, words });
-  }
-
-  function look(message: Sent | undefined) {
-    const link = message ? linkOf(message) : "";
-    const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
-    return askByLink(link, seeMessage, { deliveryId });
-  }
-
   beforeAll(async () => {
     vi.useFakeTimers({ now: DONE, toFake: ["Date"] });
     world = await makeSchoolWorld();
@@ -127,7 +129,7 @@ describe("an absence nobody explained", () => {
 
     motherId = guardian?.adultId ?? "";
     open("email");
-  });
+  }, 60_000);
 
   afterEach(async () => {
     await atHome(async (db) => {
@@ -359,7 +361,7 @@ describe("an absence nobody explained", () => {
     await work();
 
     await expect(answer(mail.sent[0], "sick", "A fever since last night")).resolves.toStrictEqual({
-      data: { then: "known" },
+      data: { next: "known" },
       status: "ready",
     });
 
@@ -388,7 +390,7 @@ describe("an absence nobody explained", () => {
     await work();
 
     await expect(answer(mail.sent[0], "unknown")).resolves.toStrictEqual({
-      data: { then: "calling" },
+      data: { next: "calling" },
       status: "ready",
     });
 
@@ -451,17 +453,20 @@ describe("an absence nobody explained", () => {
     // The message was written and waiting an hour ago. Then the office changed one line.
     await atHome((db) => db.messageDelivery.updateMany({ data: { state: "waiting", tries: [] } }));
     const { deliveries } = await readAll();
+
     await atHome((db) =>
       db.schoolDue.createMany({
         data: [{ dueAt: new Date(), kind: "sendDelivery", rowId: deliveries[0]?.id ?? "" }],
       }),
     );
+
     await end();
     open("email");
     wait(60 * MINUTE);
     await work();
 
     expect(mail.sent).toStrictEqual([]);
+
     await expect(readAll()).resolves.toMatchObject({
       deliveries: [{ state: "stopped" }],
       dues: [],

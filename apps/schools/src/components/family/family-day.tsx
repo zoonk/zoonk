@@ -1,4 +1,4 @@
-import { showComingDay } from "@/lib/school-clock";
+import { showComingDay, showSchoolMoment } from "@/lib/school-clock";
 import { getChildPath } from "@/lib/school-paths";
 import {
   getChildren,
@@ -28,7 +28,7 @@ import {
   HomeIcon,
   ListChecksIcon,
 } from "lucide-react";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { Face } from "../class/face";
 import { MeetingsTogether } from "./meetings-together";
 import { QuestionCard } from "./question-card";
@@ -44,10 +44,8 @@ async function TodayMark({
   timeZone: string;
   today: FamilyChild["today"];
 }) {
-  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
-
-  const time =
-    at && format.dateTime(new Date(at), { hour: "numeric", minute: "2-digit", timeZone });
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const time = at && showSchoolMoment({ at, locale, timeZone }).time;
 
   const marks = {
     away: { icon: <HomeIcon aria-hidden="true" className="size-5" />, label: t("Not at school") },

@@ -1,20 +1,14 @@
 import "server-only";
 import { type SchoolKey } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getSession } from "../../users/get-session";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolTag } from "../access/school-tags";
-import { type FoundTarget } from "../access/targets";
-import { type SchoolCaller, getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
-import { writeSchoolHistory } from "../history/write-history";
 import { findKeyByCode, findKeyByLink } from "../keys/find-key";
 import { toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
-import { joinRecords } from "./join-records";
+import { type Adult, clearJoined, getAdult, isWrittenAsThem, joinPerson } from "./join-person";
 import { readOffers } from "./offers";
 
 /** A printed code as it was typed, or what the square or the email's link holds. */
@@ -22,16 +16,9 @@ export type InvitationProof = { code: string } | { link: string };
 
 type Invitation = { keyId: string; personId: string; roleIds: string[]; schoolId: string };
 
-type NotOpen = "ended" | "notFound" | "otherPerson" | "signedOut" | "tooMany" | "used";
-
 const NAMES = { calledName: true, familyName: true, givenName: true } as const;
 
-type Adult = Extract<SchoolCaller, { kind: "adult" }>;
-
-async function getAdult(): Promise<Adult | null> {
-  const caller = await getSchoolCaller();
-  return caller?.kind === "adult" ? caller : null;
-}
+type NotOpen = "ended" | "notFound" | "otherPerson" | "signedOut" | "tooMany" | "used";
 
 /** Six typed letters can be guessed, so an account gets only so many wrong ones a day. */
 const WRONG_CODES_A_DAY = 10;
@@ -62,28 +49,6 @@ async function findTyped({
   }
 
   return found;
-}
-
-/**
- * Whether the school wrote this account's own address on the invited record. Paper and links get into other
- * hands, and whoever is already in the school under another record would take this person's children with them.
- */
-async function isWrittenAsThem({
-  db,
-  personId,
-}: {
-  db: SchoolsDb;
-  personId: string;
-}): Promise<boolean> {
-  const session = await getSession();
-
-  if (!session?.user.emailVerified) {
-    return false;
-  }
-
-  const address = session.user.email.toLowerCase();
-  const where = { address, channel: "email" as const, personId, stoppedAt: null };
-  return (await db.contact.count({ where })) > 0;
 }
 
 /** Someone's own code, still open. */
@@ -213,96 +178,6 @@ export async function seeInvitation(
     : { status: invitation ?? "ended" };
 }
 
-function toPersonTarget({
-  personId,
-  schoolId,
-}: Pick<Invitation, "personId" | "schoolId">): FoundTarget {
-  return {
-    classId: null,
-    classSubjectId: null,
-    forEnrollmentIds: [],
-    id: personId,
-    message: null,
-    ownerId: null,
-    personId,
-    schoolId,
-  };
-}
-
-/**
- * Makes this account that person at the school. Someone who's already there under another record gets what the
- * person has, only when they proved it's them: "otherPerson" saves nothing.
- */
-async function joinPerson({
-  adult,
-  db,
-  isProven,
-  personId,
-  schoolId,
-}: Pick<Invitation, "personId" | "schoolId"> & {
-  adult: Adult;
-  db: SchoolsDb;
-  /** A code sent to the person's own phone or address came back right. */
-  isProven: boolean;
-}): Promise<"otherPerson" | "ready"> {
-  const now = new Date();
-
-  await db.schoolLogin.createMany({
-    data: { personId, userId: adult.userId },
-    skipDuplicates: true,
-  });
-
-  const login = await db.schoolLogin.findUniqueOrThrow({
-    include: { person: { select: NAMES } },
-    where: { userSchool: { schoolId, userId: adult.userId } },
-  });
-
-  const isSomeoneElse = login.personId !== personId;
-
-  // Nothing was saved yet: their login was there before.
-  if (isSomeoneElse && !isProven && !(await isWrittenAsThem({ db, personId }))) {
-    return "otherPerson";
-  }
-
-  const actor = { name: toFullName(login.person), personId: login.personId, role: "" };
-
-  const children = isSomeoneElse
-    ? await joinRecords({ db, from: personId, now, to: login.personId })
-    : [];
-
-  // Whose adult changed is read where custody is, whatever changed it.
-  for (const { childId, mayPickUp, maySee } of children) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await writeSchoolHistory({
-      db,
-      entry: {
-        action: "change",
-        actor,
-        after: { adultId: login.personId, mayPickUp, maySee },
-        area: "custody",
-        before: { adultId: personId, mayPickUp, maySee },
-        capability: "joinSchool",
-        target: toPersonTarget({ personId: childId, schoolId }),
-      },
-    });
-  }
-
-  await writeSchoolHistory({
-    db,
-    entry: {
-      action: "change",
-      actor,
-      after: { joined: true },
-      area: "roles",
-      before: null,
-      capability: "joinSchool",
-      target: toPersonTarget({ personId, schoolId }),
-    },
-  });
-
-  return "ready";
-}
-
 async function takeInvitation({
   adult,
   db,
@@ -339,36 +214,6 @@ async function takeInvitation({
   }
 
   return joined;
-}
-
-function clearJoined(schoolId: string): void {
-  revalidateCacheTags([
-    getSchoolTag({ area: "people", schoolId }),
-    getSchoolTag({ area: "roles", schoolId }),
-  ]);
-}
-
-/**
- * Someone with an account who proved a family's phone or address is theirs: their children join what they
- * already have here, with nobody logging out of anything.
- */
-export async function joinProvenPerson({
-  personId,
-  schoolId,
-}: Pick<Invitation, "personId" | "schoolId">): Promise<boolean> {
-  const adult = await getAdult();
-
-  const joined =
-    adult &&
-    (await workInSchool(schoolId, ({ db }) =>
-      joinPerson({ adult, db, isProven: true, personId, schoolId }),
-    ));
-
-  if (joined === "ready") {
-    clearJoined(schoolId);
-  }
-
-  return joined === "ready";
 }
 
 /** Joins the invited person to the account that's signed in. */

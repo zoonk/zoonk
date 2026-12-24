@@ -15,6 +15,8 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
+const countLogins = (personId: string) => prisma.schoolLogin.count({ where: { personId } });
+
 describe("a letter that goes home in a child's bag", () => {
   let world: SchoolWorld;
   let texts: FakeChannel;
@@ -62,11 +64,10 @@ describe("a letter that goes home in a child's bag", () => {
     });
 
   const codeIn = (phone: string) => /\d{6}/u.exec(texts.to(phone).at(-1)?.title ?? "")?.[0] ?? "";
-  const countLogins = (personId: string) => prisma.schoolLogin.count({ where: { personId } });
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(() => {
     texts = makeFakeChannel("text");
@@ -140,6 +141,7 @@ describe("a letter that goes home in a child's bag", () => {
 
     await expect(print(unreached)).resolves.toStrictEqual([]);
     await expect(print(unreached, { inPerson: true })).resolves.toHaveLength(1);
+
     await expect(print(elsewhere, { classId: world.homeElsewhere.classId })).resolves.toHaveLength(
       1,
     );

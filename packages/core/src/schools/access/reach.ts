@@ -144,6 +144,7 @@ function byMessage(scope: Scope): Where[] {
   const [bySchool = {}, ...rest] = people({ ...scope, personIds: scope.helpedIds });
 
   const own = { in: scope.staffIds };
+
   const isOwn = {
     OR: [{ message: { senderId: null } }, { message: { senderId: own } }, { personId: own }],
   };

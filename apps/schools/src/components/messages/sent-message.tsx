@@ -135,11 +135,12 @@ async function NotReached({ families, withoutAdult }: Pick<Seen, "families" | "w
   );
 }
 
+const isLost = ({ state }: Family) => state === "unreached" || state === "stopped";
+
 /** A message to many: what was said, what each family answered, and whom it never reached. */
 export async function SentMessage({ message }: { message: Seen }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
   const { choices, families, kind, languages, withoutAdult, words } = message;
-  const isLost = ({ state }: Family) => state === "unreached" || state === "stopped";
   const lost = families.filter((family) => isLost(family));
   const reached = families.filter((family) => !isLost(family));
   const names = new Intl.DisplayNames([locale], { type: "language" });

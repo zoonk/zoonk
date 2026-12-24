@@ -29,7 +29,7 @@ export async function seeInvitationAction(sent: Unchecked<InvitationProof>) {
 /** `code` is what the school sent to the invited person's own phone or address, once it asked for one. */
 export async function joinSchoolAction(
   sent: Unchecked<InvitationProof>,
-  code: Unchecked<string> | null = null,
+  code: Unchecked<string | null> = null,
 ) {
   const proof = proofSchema.safeParse(sent);
   const typed = codeSchema.safeParse(code);

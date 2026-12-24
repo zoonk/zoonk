@@ -41,6 +41,7 @@ async function Details({ params }: Pick<Props, "params">) {
   }
 
   const family = readyOrMissing(answer);
+
   const child =
     children.status === "ready" ? children.data.find(({ id }) => id === personId) : null;
 

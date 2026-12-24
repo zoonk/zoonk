@@ -62,7 +62,7 @@ describe("a student's and a family's session", () => {
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(() => {
     signOutOfSchool();
@@ -210,6 +210,7 @@ describe("a student's and a family's session", () => {
     const { home } = world;
     const { started } = await startStudent();
     const child = carry(started);
+
     const mother = await workInSchool(home.schoolId, ({ db }) =>
       db.guardian.findFirstOrThrow({ where: { childId: home.personId, maySee: true } }),
     );

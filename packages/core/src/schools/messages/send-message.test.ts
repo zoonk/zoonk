@@ -34,12 +34,20 @@ const MORNING = new Date("2026-09-08T15:00:00Z");
 const linkOf = ({ url }: Sent) => url.slice(url.indexOf("#") + 1);
 const deliveryOf = (sent: Sent) => readDeliveryLink(linkOf(sent), new Date())?.deliveryId ?? "";
 
+const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+const toPerson = (id: string, givenName: string) => ({
+  familyName: "Lote",
+  givenName,
+  id,
+  searchName: givenName.toLowerCase(),
+});
+
 describe("a message to families", { timeout: 60_000 }, () => {
   let world: SchoolWorld;
   let mail: FakeChannel;
   let texts: FakeChannel;
 
-  const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
   const work = () => runSchoolWork(world.home.schoolId);
 
   const atHome = async <T>(run: (db: SchoolsDb) => Promise<T>) => {
@@ -73,12 +81,13 @@ describe("a message to families", { timeout: 60_000 }, () => {
   beforeAll(async () => {
     vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
     mail = makeFakeChannel("email");
     texts = makeFakeChannel("text");
+
     channels.open = new Map([
       ["email", mail.channel],
       ["text", texts.channel],
@@ -119,6 +128,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
 
     // Her father may not hear about Ava.
     expect(mail.sent).toHaveLength(1);
+
     expect(arrived).toMatchObject({
       language: "ar",
       words: "[ar] Ava needs a jacket on Friday. Write to hana@example.com, says Hana.",
@@ -251,13 +261,6 @@ describe("a message to families", { timeout: 60_000 }, () => {
     }));
 
     await atHome(async (db) => {
-      const toPerson = (id: string, givenName: string) => ({
-        familyName: "Lote",
-        givenName,
-        id,
-        searchName: givenName.toLowerCase(),
-      });
-
       await db.schoolPerson.createMany({
         data: families.flatMap(({ adultId, childId, index }) => [
           toPerson(childId, `Child${index}`),

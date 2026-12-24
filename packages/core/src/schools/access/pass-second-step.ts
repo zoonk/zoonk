@@ -29,6 +29,7 @@ async function getPerson(): Promise<SecondStepPerson | null> {
 }
 
 const passkeyOf = ({ sessionId }: SecondStepPerson) => `school-second-step-passkey:${sessionId}`;
+
 const codeFor = ({ sessionId, userId }: SecondStepPerson): CodeFor => ({
   opens: sessionId,
   owner: userId,

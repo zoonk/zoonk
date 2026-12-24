@@ -41,14 +41,17 @@ function answers(status: number, body: unknown) {
   vi.stubGlobal("fetch", fetched);
 }
 
-const sentBody = () => String(fetched.mock.calls.at(-1)?.[1]?.body);
-
-afterEach(() => {
-  fetched.mockReset();
-  vi.unstubAllGlobals();
-});
+function readSentBody(): unknown {
+  const body = fetched.mock.calls.at(-1)?.[1]?.body;
+  return JSON.parse(typeof body === "string" ? body : "{}");
+}
 
 describe("what a provider answers when we send", () => {
+  afterEach(() => {
+    fetched.mockReset();
+    vi.unstubAllGlobals();
+  });
+
   it.each([
     [201, { sid: "SM1" }, { providerId: "SM1", result: "sent" }],
     [429, { code: 20_429 }, { result: "busy" }],
@@ -101,12 +104,22 @@ describe("what a provider answers when we send", () => {
     answers(200, { messages: [{ id: "wamid.1" }] });
     await whatsapp.send(MESSAGE);
 
-    const { biz_opaque_callback_data: reference, template, to } = JSON.parse(sentBody());
+    const sent = readSentBody();
 
-    expect({ reference, to }).toStrictEqual({ reference: "copy.try", to: "15125550142" });
-    expect(template).toMatchObject({ language: { code: "pt_BR" }, name: "child_away" });
-    expect(template.components).toHaveLength(4);
-    expect(JSON.stringify(template.components[3])).toContain(`${LINK}:unknown`);
+    expect(sent).toMatchObject({
+      biz_opaque_callback_data: "copy.try",
+      template: {
+        components: [
+          { parameters: [{ text: "Ava" }] },
+          { parameters: [{ payload: `${LINK}:sick` }] },
+          { parameters: [{ payload: `${LINK}:later` }] },
+          { parameters: [{ payload: `${LINK}:unknown` }] },
+        ],
+        language: { code: "pt_BR" },
+        name: "child_away",
+      },
+      to: "15125550142",
+    });
   });
 });
 
@@ -116,7 +129,7 @@ describe("who is calling us", () => {
     const url = "https://api.example.com/messages/text";
 
     const signature = createHmac("sha1", "token")
-      .update(`${url}Bodyyes` + "From+15125550142")
+      .update(`${url}BodyyesFrom+15125550142`)
       .digest("base64");
 
     const check = (changes: Partial<Parameters<typeof isFromTwilio>[0]>) =>
@@ -153,13 +166,14 @@ describe("who is calling us", () => {
 
 describe("what they tell us", () => {
   it("a mailbox nobody has, one that's full, and a person who calls it spam", () => {
-    const say = (name: string) =>
+    const results = ["hardbounce", "softbounce", "feedback_loop", "email_open"].map((name) =>
       readEmailEvents({
         event_message: [{ email_info: { client_reference: "copy.try" } }],
         event_name: [name],
-      }).map((event) => event.kind === "report" && event.result);
+      }).map((event) => event.kind === "report" && event.result),
+    );
 
-    expect(["hardbounce", "softbounce", "feedback_loop", "email_open"].map(say)).toStrictEqual([
+    expect(results).toStrictEqual([
       ["gone"],
       ["returned"],
       ["stopped"],

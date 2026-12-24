@@ -11,6 +11,8 @@ import { cutIntoTimes } from "./meeting-times";
 const MOST_EVENINGS = 5;
 const MAX_PLACE = 300;
 const MAX_NOTE = 500;
+const SHORTEST_MINUTES = 5;
+const LONGEST_MINUTES = 120;
 const time = z.iso.time({ precision: -1 });
 
 export const MEETING_WAYS = ["inPerson", "phone", "video"] as const;
@@ -30,7 +32,7 @@ export const offerMeetings = defineSchoolChange({
       .min(1)
       .max(MOST_EVENINGS),
     how: z.enum(MEETING_WAYS),
-    minutes: z.int().min(5).max(120),
+    minutes: z.int().min(SHORTEST_MINUTES).max(LONGEST_MINUTES),
     note: z.string().trim().max(MAX_NOTE).default(""),
     /** Whose families to ask. Null for the whole class. */
     personIds: z.array(uuidSchema()).min(1).nullable(),

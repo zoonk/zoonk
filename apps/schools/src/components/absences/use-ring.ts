@@ -10,8 +10,11 @@ const NOTES = [
   { at: 0.5, hertz: 880 },
   { at: 0.75, hertz: 660 },
 ] as const;
+
 const NOTE_SECONDS = 0.2;
 const VOLUME = 0.25;
+/** A ramp can't reach zero, and nobody hears this. */
+const SILENT = 0.001;
 
 function ringOnce(context: AudioContext) {
   NOTES.forEach(({ at, hertz }) => {
@@ -19,7 +22,7 @@ function ringOnce(context: AudioContext) {
     const from = context.currentTime + at;
     tone.frequency.value = hertz;
     volume.gain.setValueAtTime(VOLUME, from);
-    volume.gain.exponentialRampToValueAtTime(0.001, from + NOTE_SECONDS);
+    volume.gain.exponentialRampToValueAtTime(SILENT, from + NOTE_SECONDS);
     tone.connect(volume).connect(context.destination);
     tone.start(from);
     tone.stop(from + NOTE_SECONDS);

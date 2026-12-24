@@ -8,6 +8,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -30,16 +31,18 @@ export function QuestionCard({
     setBusy(choice);
 
     startAnswer(async () => {
-      const said = await askMessage<typeof answerMessage>(
-        "answerMessage",
-        { deliveryId },
-        { choice, words: null },
-        crypto.randomUUID(),
+      const { data: said } = await safeAsync(() =>
+        askMessage<typeof answerMessage>(
+          "answerMessage",
+          { deliveryId },
+          { choice, words: null },
+          crypto.randomUUID(),
+        ),
       );
 
       if (said?.status !== "ready") {
         showErrorToast(t("That didn’t get through. Try again."));
-      } else if (said.data.then === "calling") {
+      } else if (said.data.next === "calling") {
         // Who is calling is on the message's own page.
         router.push(getTalkPath(deliveryId));
       } else {

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordSecondStep } from "../access/second-step";
-import { workInSchool } from "../access/work-in-school";
 import {
   seededClassId,
   seededEnrollmentId,
@@ -12,6 +11,7 @@ import {
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { makeDeliveryLink } from "../sessions/delivery-link";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { askFamily } from "./ask-family";
 import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 import {
   type Account,
@@ -273,19 +273,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
 
   const motherId = seededPersonId(keys.home, FAMILIES.mother.name);
 
-  const delivery = await workInSchool(home.schoolId, ({ db }) =>
-    db.messageDelivery.create({
-      data: {
-        childIds: [home.personId],
-        message: {
-          create: { aboutId: home.personId, language: "en", words: "Is Ava coming today?" },
-        },
-        person: { connect: { id: motherId } },
-      },
-    }),
-  );
-
-  const deliveryId = delivery?.id ?? "";
+  const deliveryId = await askFamily(home, motherId);
 
   const withSession: Record<Exclude<WithoutAccount, "linkHolder">, SchoolSessionInput> = {
     motherByPhone: { kind: "family", personId: motherId, schoolId: home.schoolId },
@@ -330,9 +318,9 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     /** The mother's copy of a message about the child, and the address she got it with. */
     deliveryId,
     home,
-    link: makeDeliveryLink({ deliveryId, now: new Date(), schoolId: home.schoolId }),
     /** Another class and another child of the same school. */
     homeElsewhere,
+    link: makeDeliveryLink({ deliveryId, now: new Date(), schoolId: home.schoolId }),
     /** The first school's children besides the one everything is about. */
     others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
     practice,

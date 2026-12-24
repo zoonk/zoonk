@@ -67,7 +67,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
           <OtherTalks currentId={deliveryId} />
         </Suspense>
         <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-8">
-          {asked && <OwnMessage deliveryId={asked.deliveryId} />}
+          {asked && <OwnMessage deliveryId={asked.deliveryId} key={asked.deliveryId} />}
           <Talk
             canWrite={canWrite}
             id={deliveryId}

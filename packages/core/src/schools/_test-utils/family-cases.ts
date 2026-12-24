@@ -47,16 +47,6 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "",
     }),
   },
-  changeQuietHours: {
-    can: ["principal"],
-    canElsewhere: ["principal"],
-    input: ({ schoolId }) => ({ quietHours: { from: "20:00", to: "07:00" }, schoolId }),
-  },
-  seeQuietHours: {
-    can: ["finance", "office", "principal", "townOffice"],
-    canElsewhere: ["finance", "office", "principal", "townOffice"],
-    input: ({ schoolId }) => ({ schoolId }),
-  },
   answerFamilyRequest: {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],
@@ -85,10 +75,15 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   // Nobody in the world offered a time, so there's none to take back. `meetings.test.ts` has them.
   cancelMeeting: { can: [], canElsewhere: [], input: () => ({ slotId: randomUUID() }) },
+  changeQuietHours: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ quietHours: { from: "20:00", to: "07:00" }, schoolId }),
+  },
   chooseLanguage: { ...onOwnChild, input: ({ personId }) => ({ language: "en", personId }) },
   listChildren: ofFamily,
   listMeetingsTogether: { ...ofFamily, can: [], canElsewhere: [] },
-  listMyMeetings: { can: [], canElsewhere: [], input: () => ({}) },
+  listMyMeetings: { ...ofFamily, can: [], canElsewhere: [] },
   listQuestions: { ...ofFamily, can: [], canElsewhere: [] },
   // Through a link, the list holds that one message.
   listTalks: { ...ofFamily, can: RECIPIENT, canElsewhere: RECIPIENT },
@@ -140,19 +135,24 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeMeetingTimes: onOwnCopy,
   seeMessage: onOwnCopy,
-  seeReportWords: { ...onOwnChild },
+  seeQuietHours: {
+    can: ["finance", "office", "principal", "townOffice"],
+    canElsewhere: ["finance", "office", "principal", "townOffice"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seeRecipients: {
     can: WRITES_TO_FAMILIES,
     canElsewhere: SCHOOL_WIDE,
     input: ({ classId }) => ({ classId }),
   },
+  seeReportWords: { ...onOwnChild },
   seeSentMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },
+  seeTeachers: onOwnChild,
   seeThread: {
     can: [...RECIPIENT, ...WRITES_TO_FAMILIES, "helper"],
     canElsewhere: [],
     input: copyOf,
   },
-  seeTeachers: onOwnChild,
   sendMessage: {
     can: WRITES_TO_FAMILIES,
     canElsewhere: SCHOOL_WIDE,

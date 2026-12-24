@@ -16,6 +16,9 @@ export type AlarmTeam = {
   others: { id: string; name: string }[];
 };
 
+const toList = (people: ReadonlyMap<string, string>) =>
+  [...people].map(([id, name]) => ({ id, name }));
+
 /**
  * Who answers for a child the school can't place: whoever keeps the families' phones first, then everyone
  * else who sees the whole school's attendance. It comes from what each role may do, so no school sets it up
@@ -57,9 +60,6 @@ export async function listAlarmTeam({
     team.filter(({ id }) => !first.has(id)).map(({ id, name }) => [id, name] as const),
   );
 
-  const toList = (people: ReadonlyMap<string, string>) =>
-    [...people].map(([id, name]) => ({ id, name }));
-
   return { first: toList(first), others: toList(others) };
 }
 
@@ -89,6 +89,7 @@ export async function planAlarmToTell({
 
     if (tell.length > 0) {
       const steps = tell.map((personId) => ({ at: now, personId, step: "told" as const }));
+
       await db.absence.update({
         data: { story: toJson([...story, ...steps]) },
         where: { id: rowId },

@@ -2,7 +2,7 @@ import "server-only";
 import { checkOpen } from "../access/check-open";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork, finishSchoolWork } from "../due/school-due";
-import { getFamilyWords, fillWords } from "../messages/family-words/family-words";
+import { fillWords, getFamilyWords } from "../messages/family-words/family-words";
 import { getSchoolLanguage, readChildNames } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
 import { holdAbsence } from "./settle-absence";

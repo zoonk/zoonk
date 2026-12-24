@@ -1,4 +1,5 @@
 import "server-only";
+import { type Absence } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type StoryStep, readStory } from "../absences/absence-story";
@@ -15,6 +16,8 @@ import { pickLanguage, readMessageFor } from "./read-message";
 const seenMessageSchema = z.object({
   /** What they said already. */
   answer: z.object({ choice: z.string().nullable(), words: z.string().nullable() }).nullable(),
+  /** Who is calling them, once they said they didn't know. */
+  calledBy: z.string().nullable(),
   choices: z.array(z.object({ key: z.string(), label: z.string() })),
   id: z.string(),
   kind: z.enum([
@@ -30,27 +33,9 @@ const seenMessageSchema = z.object({
   ]),
   /** The reader's. `writtenIn` is what the words are in, when nobody could translate them. */
   language: z.string(),
-  /** Whose report it is, for the page that shows all of it. */
-  reportOf: z.string().nullable(),
   lines: z.array(z.object({ subject: z.string(), subjectKey: z.string(), words: z.string() })),
-  schoolId: z.string(),
   /** The sender's own words, when these are a translation. */
   original: z.object({ language: z.string(), words: z.string() }).nullable(),
-  school: z.object({
-    color: z.string().nullable(),
-    crestUrl: z.string().nullable(),
-    name: z.string(),
-  }),
-  sentAt: z.iso.datetime(),
-  /** Who wrote it. Null for the school itself. */
-  sender: z.string().nullable(),
-  /** `asked` until somebody says something, then what became of it. Only for an absence. */
-  state: z.enum(["alarm", "asked", "closed", "explained"]).nullable(),
-  timeZone: z.string(),
-  title: z.string(),
-  /** Who is calling them, once they said they didn't know. */
-  calledBy: z.string().nullable(),
-  words: z.string(),
   /** Our own words around it, in their language, which may be one the app doesn't speak. */
   ours: z.object({
     calling: z.string(),
@@ -59,6 +44,22 @@ const seenMessageSchema = z.object({
     write: z.string(),
     yourChild: z.string(),
   }),
+  /** Whose report it is, for the page that shows all of it. */
+  reportOf: z.string().nullable(),
+  school: z.object({
+    color: z.string().nullable(),
+    crestUrl: z.string().nullable(),
+    name: z.string(),
+  }),
+  schoolId: z.string(),
+  /** Who wrote it. Null for the school itself. */
+  sender: z.string().nullable(),
+  sentAt: z.iso.datetime(),
+  /** `asked` until somebody says something, then what became of it. Only for an absence. */
+  state: z.enum(["alarm", "asked", "closed", "explained"]).nullable(),
+  timeZone: z.string(),
+  title: z.string(),
+  words: z.string(),
   writtenIn: z.string(),
 });
 export type SeenMessage = z.output<typeof seenMessageSchema>;
@@ -74,6 +75,11 @@ function nameCaller({
   const calling = story.findLast(({ step }) => step === "calling")?.personId;
   const team = [...first, ...others];
   return (team.find(({ id }) => id === calling) ?? team[0])?.name ?? null;
+}
+
+/** Said ahead or said after, the school knows. */
+function toState(state: Absence["state"]) {
+  return state === "announced" ? ("explained" as const) : state;
 }
 
 /** One message as its person reads it. Opening its page only reads: a phone's preview opens it too. */
@@ -143,20 +149,15 @@ export const seeMessage = defineSchoolRead({
         subjectKey,
         words,
       })),
-      reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
       original:
         isTranslated && message.words ? { language: message.language, words: message.words } : null,
       ours: { calling, stop, thanks, write, yourChild },
-      schoolId: school.id,
+      reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
+      schoolId: school.id,
       sender: sender ? getFullName(sender) : null,
       sentAt: message.createdAt.toISOString(),
-      state:
-        absence === null
-          ? null
-          : absence.state === "announced"
-            ? ("explained" as const)
-            : absence.state,
+      state: absence && toState(absence.state),
       timeZone: school.timeZone,
       title: composed.title,
       words: composed.words,

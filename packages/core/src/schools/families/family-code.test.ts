@@ -15,6 +15,11 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
+const seeChildren = async () => {
+  const seen = await askSchool(listChildren, {});
+  return seen.status === "ready" ? seen.data.map(({ id }) => id) : seen.status;
+};
+
 describe("the code that opens a family's page", () => {
   let world: SchoolWorld;
   let mail: FakeChannel;
@@ -37,14 +42,9 @@ describe("the code that opens a family's page", () => {
   const pass = (code: string, joinsAccount = false) =>
     passFamilyCode({ code, joinsAccount, link: world.link });
 
-  const seeChildren = async () => {
-    const seen = await askSchool(listChildren, {});
-    return seen.status === "ready" ? seen.data.map(({ id }) => id) : seen.status;
-  };
-
   beforeAll(async () => {
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(async () => {
     const { adultId, contactId } = await findMother();

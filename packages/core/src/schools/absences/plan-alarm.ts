@@ -1,10 +1,11 @@
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type StoryStep } from "./absence-story";
 
 /** How long the office has before everyone who answers for the school hears it too. */
-export const NEXT_PERSON_MS = 5 * MS_PER_MINUTE;
+export const NEXT_PERSON_MS = 300_000;
 /** Someone said they're calling, and nobody has written where the child is. */
-const STILL_OPEN_MS = 15 * MS_PER_MINUTE;
+const STILL_OPEN_MS = 900_000;
+
+const after = (at: Date, ms: number) => new Date(at.getTime() + ms);
 
 /**
  * Whom to tell now about a child nobody can place, and when to look again. The office hears at once. While
@@ -29,7 +30,6 @@ export function planAlarm({
   const lastTold = since.findLast(({ step }) => step === "told")?.at;
   const taken = since.findLast(({ step }) => step === "calling")?.at;
   const everyone = [...first, ...others];
-  const after = (at: Date, ms: number) => new Date(at.getTime() + ms);
 
   if (!lastTold) {
     const tell = first.length > 0 ? [...first] : everyone;

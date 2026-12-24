@@ -167,6 +167,7 @@ export const sendToSchool = defineSchoolChange({
     }));
 
     const senderId = actor.personId;
+
     return sendTo({
       asks,
       className: null,

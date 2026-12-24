@@ -43,7 +43,7 @@ export const FAMILY_LANGUAGES = Object.keys(FAMILY_WORDS);
 const toBase = (language: string) => language.split("-", 1)[0]?.toLowerCase() ?? "";
 
 /** The first of these languages we have words in, English when there's none. */
-export function pickFamilyLanguage(languages: readonly (string | null | undefined)[]): string {
+function pickFamilyLanguage(languages: readonly (string | null | undefined)[]): string {
   return (
     languages.map((language) => toBase(language ?? "")).find((base) => base in FAMILY_WORDS) ??
     DEFAULT_LOCALE

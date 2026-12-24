@@ -17,6 +17,34 @@ import { getExtracted, getFormatter } from "next-intl/server";
 import { Face } from "../class/face";
 import { AudienceName } from "./audience-name";
 
+/** The other person, a class for a message to many, or the school when it wrote itself. */
+function Who({
+  initials,
+  isToMany,
+  school,
+}: {
+  initials: string | null;
+  isToMany: boolean;
+  school: MySchool | undefined;
+}) {
+  if (initials) {
+    return <Face className="size-10" initials={initials} />;
+  }
+
+  return isToMany ? (
+    <span className="bg-muted flex size-10 items-center justify-center rounded-full">
+      <UsersIcon aria-hidden="true" className="size-4.5" />
+    </span>
+  ) : (
+    <CompanyMark
+      className="size-10 rounded-full"
+      color={school?.color}
+      logo={school?.crestUrl}
+      name={school?.name ?? ""}
+    />
+  );
+}
+
 /** Everyone this person is writing with, the last one first. A dot is something they haven't read. */
 export async function TalkList({
   currentId,
@@ -44,20 +72,7 @@ export async function TalkList({
             key={id}
           >
             <ListRowLeading>
-              {initials ? (
-                <Face className="size-10" initials={initials} />
-              ) : audience ? (
-                <span className="bg-muted flex size-10 items-center justify-center rounded-full">
-                  <UsersIcon aria-hidden="true" className="size-4.5" />
-                </span>
-              ) : (
-                <CompanyMark
-                  className="size-10 rounded-full"
-                  color={school?.color}
-                  logo={school?.crestUrl}
-                  name={school?.name ?? ""}
-                />
-              )}
+              <Who initials={initials} isToMany={audience !== null} school={school} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle className={isNew ? "font-semibold" : undefined}>

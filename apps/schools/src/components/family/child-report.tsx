@@ -27,6 +27,7 @@ import { HomeIdea, SubjectName } from "./report-lines";
 type Report = NonNullable<
   Extract<Awaited<ReturnType<typeof getReport>>, { data: unknown }>["data"]
 >;
+
 type Term = Report["terms"][number];
 type Subject = Term["subjects"][number];
 type Said = { language: string; words: string };

@@ -1,5 +1,5 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { formatIsoDate } from "@zoonk/utils/date-format";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { type DateFormat, formatIsoDate, formatTimeOfDay } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 
 const HOUR_AT = "YYYY-MM-DDT".length;
@@ -25,4 +25,20 @@ export function getTimeOfDay(at: string, timeZone: string): string {
   const date = new Date(at);
   const local = new Date(date.getTime() + getTimeZoneOffsetMs({ date, timeZone }));
   return local.toISOString().slice(HOUR_AT, HOUR_AT + "HH:MM".length);
+}
+
+/** An instant as the school's own clock and calendar show it, for a reader who may be somewhere else. */
+export function showSchoolMoment({
+  at,
+  locale,
+  timeZone,
+  ...options
+}: DateFormat & { at: string; locale: string; timeZone: string }): { day: string; time: string } {
+  const isoDate = getIsoDay({ now: new Date(at), timeZone });
+  const today = getIsoDay({ now: new Date(), timeZone });
+
+  return {
+    day: formatIsoDate({ ...options, isoDate, locale, today }),
+    time: formatTimeOfDay({ locale, time: getTimeOfDay(at, timeZone) }),
+  };
 }

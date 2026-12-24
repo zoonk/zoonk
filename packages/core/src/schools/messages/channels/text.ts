@@ -1,21 +1,26 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { safeAsync } from "@zoonk/utils/error";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { z } from "zod";
 import {
   type Channel,
-  PROVIDER_TIMEOUT_MS,
   type ProviderEvent,
   type SendOutcome,
+  askProvider,
   readRefusal,
 } from "./channel";
 
 const API = "https://api.twilio.com/2010-04-01";
 
 /** Twilio's own numbers for a phone nobody has, one that takes no texts, and one that asked to stop. */
-const NOBODY_THERE = new Set([21_211, 21_214, 21_614]);
-const ASKED_TO_STOP = 21_610;
+const REFUSED = {
+  cantArrive: 21_614,
+  invalid: 21_211,
+  notAPhone: 21_214,
+  stopped: 21_610,
+} as const;
+
+const NOBODY_THERE = new Set<number>([REFUSED.cantArrive, REFUSED.invalid, REFUSED.notAPhone]);
 
 const sentSchema = z.object({ sid: z.string() });
 const refusedSchema = z.object({ code: z.number() });
@@ -41,7 +46,7 @@ function readRefused(status: number, body: unknown): SendOutcome {
     return { result: "gone" };
   }
 
-  return refused.success && refused.data.code === ASKED_TO_STOP
+  return refused.success && refused.data.code === REFUSED.stopped
     ? { result: "stopped" }
     : readRefusal(status);
 }
@@ -55,29 +60,22 @@ export function openTexts({
 }: Account): Channel {
   const messages = `${API}/Accounts/${accountSid}/Messages.json`;
 
-  const ask = async (url: string, form?: URLSearchParams) => {
-    const { data: response } = await safeAsync(() =>
-      fetch(url, {
-        body: form,
-        headers: {
-          Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`,
-        },
-        method: form ? "POST" : "GET",
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-      }),
-    );
-
-    const { data: body } = await safeAsync(async (): Promise<unknown> => response?.json());
-    return { body, response };
-  };
+  const ask = (url: string, form?: URLSearchParams) =>
+    askProvider(url, {
+      body: form,
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`,
+      },
+      method: form ? "POST" : "GET",
+    });
 
   return {
     kind: "text",
     lookUp: async ({ address, at, url }) => {
       const query = new URLSearchParams({ To: address });
       query.set("DateSent>", at.toISOString().slice(0, "YYYY-MM-DD".length));
-      const { body } = await ask(`${messages}?${query}`);
-      const read = listSchema.safeParse(body);
+      const listed = await ask(`${messages}?${query}`);
+      const read = listSchema.safeParse(listed?.body);
       // Each message has an address of its own in it, so it says which one it was.
       const found = read.data?.messages.find((message) => message.body.includes(url));
 
@@ -93,7 +91,7 @@ export function openTexts({
       const report = new URL(reportUrl);
       report.searchParams.set("reference", reference);
 
-      const { body, response } = await ask(
+      const answer = await ask(
         messages,
         new URLSearchParams({
           Body: [`${school}: ${title}`, words, url].filter(Boolean).join("\n"),
@@ -103,9 +101,11 @@ export function openTexts({
         }),
       );
 
-      if (!response) {
+      if (!answer) {
         return { result: "unknown" };
       }
+
+      const { body, response } = answer;
 
       if (!response.ok) {
         return readRefused(response.status, body);

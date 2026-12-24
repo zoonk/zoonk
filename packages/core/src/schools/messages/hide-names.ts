@@ -13,14 +13,14 @@ function escape(text: string): string {
 /** "Joao" finds "João" and the other way round, as people write on a phone. */
 function toPattern(word: string): string {
   const plain = word.normalize("NFD").replaceAll(/\p{Diacritic}/gu, "");
-  return [...plain].map((letter) => String.raw`${escape(letter)}\p{M}*`).join("");
+  return Array.from(plain, (letter) => String.raw`${escape(letter)}\p{M}*`).join("");
 }
 
 /** The words a person is called by: "Maria Eduarda dos Santos" is three of them, without the "dos". */
 export function toNameWords(names: readonly (string | null)[]): string[] {
   return names.flatMap((name) =>
     (name ?? "").split(/[\s'’-]+/u).filter((word) => {
-      const isLongEnough = [...word].length >= SHORTEST_NAME || NO_SPACES.test(word);
+      const isLongEnough = word.length >= SHORTEST_NAME || NO_SPACES.test(word);
       // A particle is written small, and a name isn't.
       return isLongEnough && !/^\p{Ll}/u.test(word);
     }),

@@ -1,6 +1,5 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { safeAsync } from "@zoonk/utils/error";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { z } from "zod";
 import {
@@ -8,6 +7,7 @@ import {
   type OutgoingMessage,
   PROVIDER_TIMEOUT_MS,
   type ProviderEvent,
+  askProvider,
   readRefusal,
 } from "./channel";
 
@@ -23,7 +23,8 @@ const TEMPLATES = { childAway: "child_away", message: "school_message" } as cons
 const LANGUAGE_CODES: Partial<Record<string, string>> = { en: "en_US", pt: "pt_BR", zh: "zh_CN" };
 
 /** The answers that mean "too many now": the account's limit, and one phone's. */
-const BUSY_CODES = new Set([4, 80_007, 130_429, 131_056]);
+const BUSY = { account: 80_007, app: 4, phone: 131_056, sending: 130_429 } as const;
+const BUSY_CODES = new Set<number>(Object.values(BUSY));
 
 const sentSchema = z.object({ messages: z.array(z.object({ id: z.string() })).min(1) });
 const refusedSchema = z.object({ error: z.object({ code: z.number() }) });
@@ -68,26 +69,23 @@ export function openWhatsApp({ accessToken, phoneNumberId }: Account): Channel {
   return {
     kind: "whatsapp",
     send: async (message) => {
-      const { data: response } = await safeAsync(() =>
-        fetch(`${API}/${phoneNumberId}/messages`, {
-          body: JSON.stringify({
-            biz_opaque_callback_data: message.reference,
-            messaging_product: "whatsapp",
-            template: toTemplate(message),
-            to: message.address.replace(/^\+/u, ""),
-            type: "template",
-          }),
-          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-          method: "POST",
-          signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+      const answer = await askProvider(`${API}/${phoneNumberId}/messages`, {
+        body: JSON.stringify({
+          biz_opaque_callback_data: message.reference,
+          messaging_product: "whatsapp",
+          template: toTemplate(message),
+          to: message.address.replace(/^\+/u, ""),
+          type: "template",
         }),
-      );
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        method: "POST",
+      });
 
-      const { data: body } = await safeAsync(async (): Promise<unknown> => response?.json());
-
-      if (!response) {
+      if (!answer) {
         return { result: "unknown" };
       }
+
+      const { body, response } = answer;
 
       if (!response.ok) {
         const refused = refusedSchema.safeParse(body);
@@ -104,35 +102,27 @@ export function openWhatsApp({ accessToken, phoneNumberId }: Account): Channel {
   };
 }
 
-const eventSchema = z.object({
-  entry: z.array(
-    z.object({
-      changes: z.array(
-        z.object({
-          value: z.object({
-            messages: z
-              .array(
-                z.object({
-                  audio: z.object({ id: z.string() }).optional(),
-                  button: z.object({ payload: z.string(), text: z.string() }).optional(),
-                  context: z.object({ id: z.string().optional() }).optional(),
-                  // Left out for someone who goes by a username, whose phone we can't know.
-                  from: z.string().optional(),
-                  text: z.object({ body: z.string() }).optional(),
-                }),
-              )
-              .default([]),
-            statuses: z
-              .array(
-                z.object({ biz_opaque_callback_data: z.string().optional(), status: z.string() }),
-              )
-              .default([]),
-          }),
-        }),
-      ),
-    }),
-  ),
+const repliedSchema = z.object({
+  audio: z.object({ id: z.string() }).optional(),
+  button: z.object({ payload: z.string(), text: z.string() }).optional(),
+  context: z.object({ id: z.string().optional() }).optional(),
+  // Left out for someone who goes by a username, whose phone we can't know.
+  from: z.string().optional(),
+  text: z.object({ body: z.string() }).optional(),
 });
+
+const reportedSchema = z.object({
+  biz_opaque_callback_data: z.string().optional(),
+  status: z.string(),
+});
+
+const valueSchema = z.object({
+  messages: z.array(repliedSchema).default([]),
+  statuses: z.array(reportedSchema).default([]),
+});
+
+const entrySchema = z.object({ changes: z.array(z.object({ value: valueSchema })) });
+const eventSchema = z.object({ entry: z.array(entrySchema) });
 
 const REPORTS: Partial<Record<string, "read" | "returned" | "sent">> = {
   delivered: "sent",

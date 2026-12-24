@@ -96,6 +96,7 @@ export async function answerAbsence({
     step: "answered",
     words,
   });
+
   const where = { id: absenceId };
 
   if (choice === null || absence.state === "alarm") {
@@ -117,6 +118,7 @@ export async function answerAbsence({
         data: { alarmedAt: now, reason: null, state: "alarm", story },
         where,
       });
+
       await oweSchoolWork(db, { dueAt: now, kind: ALARM_WORK, rowId: absenceId });
     }
 

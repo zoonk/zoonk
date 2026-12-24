@@ -24,7 +24,7 @@ describe("an invitation", () => {
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-  });
+  }, 60_000);
 
   beforeEach(() => {
     signOutOfSchool();

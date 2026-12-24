@@ -1,10 +1,5 @@
-import {
-  announceAbsence,
-  callFamily,
-  sayWhereTheyAre,
-  seeAbsences,
-  seeAlarms,
-} from "../absences/list-absences";
+import { announceAbsence } from "../absences/announce-absence";
+import { callFamily, sayWhereTheyAre, seeAbsences, seeAlarms } from "../absences/list-absences";
 import { type SchoolCapability } from "../access/define-school-capability";
 import {
   bookMeeting,

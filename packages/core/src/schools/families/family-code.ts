@@ -4,7 +4,7 @@ import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { getSession } from "../../users/get-session";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
-import { joinProvenPerson } from "../invitations/join-school";
+import { joinProvenPerson } from "../invitations/join-person";
 import { openChannels } from "../messages/channels/open-channels";
 import { readTries } from "../messages/delivery-tries";
 import { getFamilyWords } from "../messages/family-words/family-words";
@@ -13,10 +13,12 @@ import { pickLanguage } from "../messages/read-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { type StartedSchoolSession, startFamilySession } from "../sessions/start-school-session";
 
+const LAST_DIGITS = 2;
+
 /** Only enough to know which phone or inbox to look at, since whoever holds a link asks. */
 export function hideAddress(address: string): string {
   const [name = "", domain] = address.split("@");
-  return domain ? `${name.slice(0, 1)}•••@${domain}` : `•••• ${address.slice(-2)}`;
+  return domain ? `${name.slice(0, 1)}•••@${domain}` : `•••• ${address.slice(-LAST_DIGITS)}`;
 }
 
 type Known = {

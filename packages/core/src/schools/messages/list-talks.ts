@@ -80,6 +80,7 @@ function toListed({
   const { fromFamily, sender } = message;
   const isMine = own.has(message.senderId ?? "");
   const other = isMine ? person : sender;
+
   const audience =
     isMine && !fromFamily && !message.threadId ? readAudience(message.audience) : null;
 
@@ -140,6 +141,7 @@ export const listTalks = defineSchoolList({
     });
 
     const own = new Set(personIds);
+
     const unread = new Set(
       rows.filter((row) => own.has(row.personId) && !row.openedAt).map((row) => toKey(row)),
     );

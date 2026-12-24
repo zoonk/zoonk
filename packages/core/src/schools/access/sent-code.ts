@@ -24,6 +24,7 @@ export type CodeFor = {
 };
 
 const codeOf = ({ opens, what }: CodeFor) => `${what}-code:${opens}`;
+
 const dailyKeyOf = ({ owner, what }: CodeFor, kind: keyof typeof DAILY) =>
   `${what}-${kind}:${owner}`;
 

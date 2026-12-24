@@ -52,7 +52,7 @@ export async function voiceMessage(
     });
 
     const { aboutId } = row.message;
-    return (await mayAiReadMessage({ aboutId, db, school })) ? await listNameWords(db) : null;
+    return (await mayAiReadMessage({ aboutId, db, school })) ? listNameWords(db) : null;
   });
 
   if (!known) {
@@ -61,9 +61,12 @@ export async function voiceMessage(
 
   const text = toSpoken({ message, names: known });
   const pathname = toPathname({ language, text });
-  const { data: earlier } = await safeAsync(() => head(pathname, getPrivateBlobStore()));
+  // One nobody asked for yet isn't there, and the store says so with an error.
+  const { data: earlier, error: isMissing } = await safeAsync(() =>
+    head(pathname, getPrivateBlobStore()),
+  );
 
-  if (earlier) {
+  if (earlier && !isMissing) {
     return openVoice(pathname);
   }
 

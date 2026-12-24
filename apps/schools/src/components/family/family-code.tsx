@@ -16,7 +16,7 @@ import { StepPage, type StepSchool } from "../setup/step-page";
 
 type Problem = "failed" | "gone" | "notFound" | "tooMany" | "wrong";
 
-export function useCodeProblems(): Record<Problem, string> {
+function useCodeProblems(): Record<Problem, string> {
   const t = useExtracted();
 
   return {

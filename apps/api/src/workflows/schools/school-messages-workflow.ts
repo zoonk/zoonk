@@ -17,9 +17,11 @@ type DueRow = Awaited<ReturnType<typeof takeDueMessagesStep>>[number];
 /** Every language a message goes out in, one call each. One that fails is tried again on the next run. */
 async function prepareMessage(message: DueRow): Promise<void> {
   const languages = await listMessageLanguagesStep(message);
+
   await Promise.all(
     languages.map((language) => translateSchoolMessageStep({ ...message, language })),
   );
+
   await releaseSchoolMessageStep(message);
 }
 

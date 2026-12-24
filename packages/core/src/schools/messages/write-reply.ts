@@ -8,15 +8,12 @@ import { pickLanguage } from "./read-message";
 import { writeMessage } from "./write-message";
 
 /** The voice a message came with, in the language it was spoken in. */
-export function toVoice(language: string, pathname: string | null) {
+function toVoice(language: string, pathname: string | null) {
   return pathname ? toJson({ [language]: pathname }) : undefined;
 }
 
 /** The record a child's staff find them by, when this copy went out with an older one that was joined to it. */
-export async function findChild(
-  db: SchoolsDb,
-  childIds: readonly string[],
-): Promise<string | null> {
+async function findChild(db: SchoolsDb, childIds: readonly string[]): Promise<string | null> {
   const [id] = childIds;
   const child = id ? await db.schoolPerson.findUnique({ where: { id } }) : null;
   return child?.mergedIntoId ?? child?.id ?? null;

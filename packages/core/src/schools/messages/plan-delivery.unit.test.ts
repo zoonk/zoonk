@@ -25,6 +25,9 @@ const tried = (contactId: string, result: DeliveryTry["result"], minutes: number
   result,
 });
 
+const busy = (count: number, minutes: number) =>
+  Array.from({ length: count }, () => tried("text", "busy", minutes));
+
 describe(listWaysToReach, () => {
   const channels = new Set(["email", "text", "whatsapp"] as const);
 
@@ -84,9 +87,6 @@ describe(planDelivery, () => {
   });
 
   it("asks a busy provider again, a little later each time, then goes another way", () => {
-    const busy = (count: number, minutes: number) =>
-      Array.from({ length: count }, () => tried("text", "busy", minutes));
-
     expect(plan(busy(1, 0.5))).toBe("wait");
     expect(plan(busy(1, 1))).toBe("send text");
     expect(plan(busy(3, 2))).toBe("wait");

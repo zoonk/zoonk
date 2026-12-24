@@ -1,10 +1,12 @@
 "use client";
 
 import { openTalkAction, writeInTalkAction } from "@/lib/message-actions";
+import { showSchoolMoment } from "@/lib/school-clock";
 import { getAnswerFilePath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button } from "@zoonk/ui/components/button";
 import { Message, MessageContent } from "@zoonk/ui/components/message";
@@ -12,7 +14,7 @@ import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { ClockIcon, LanguagesIcon, PaperclipIcon, TriangleAlertIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
 import { useMessage } from "../family/use-message";
@@ -54,11 +56,12 @@ function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
 
 function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
   const t = useExtracted();
-  const format = useFormatter();
+  const locale = useAppLocale();
   const nameLanguage = useLanguageName();
   const [isOriginal, setIsOriginal] = useState(false);
   const { answer, at, choices, deliveryId, hasVoice, isMine, language, original } = said;
   const shown = isOriginal && original ? original : { language, words: said.words || said.title };
+  const when = showSchoolMoment({ at, locale, timeZone });
   const align = isMine ? "end" : "start";
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
 
@@ -114,13 +117,7 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
               {nameLanguage(isOriginal ? language : original.language)}
             </Button>
           )}
-          {format.dateTime(new Date(at), {
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            month: "short",
-            timeZone,
-          })}
+          {`${when.day}, ${when.time}`}
           {isMine && <Reached said={said} />}
         </span>
       </MessageContent>
@@ -130,9 +127,11 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
 
 function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
   const t = useExtracted();
+
   const { change, pending } = useChange({
     nobodyToTell: t("Nobody in this family gets messages now. The office can change that."),
   });
+
   const [words, setWords] = useState("");
 
   return (

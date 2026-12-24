@@ -1,6 +1,8 @@
 import { type Channel, type OutgoingMessage, type SendOutcome } from "../channels/channel";
 import { type SendingChannel } from "../plan-delivery";
 
+const NAME_LENGTH = 8;
+
 export type Sent = OutgoingMessage & { address: string; kind: SendingChannel };
 
 type Answer = SendOutcome | "diesAfter" | "diesBefore";
@@ -18,8 +20,9 @@ export function makeFakeChannel(kind: SendingChannel, { canLookUp = false } = {}
     ...(canLookUp && {
       lookUp: async ({ url }) => {
         const found = sent.find((message) => message.url.includes(url));
+
         return found
-          ? { providerId: `sid-${url.slice(0, 8)}`, result: "sent" }
+          ? { providerId: `sid-${url.slice(0, NAME_LENGTH)}`, result: "sent" }
           : { result: "unknown" };
       },
     }),

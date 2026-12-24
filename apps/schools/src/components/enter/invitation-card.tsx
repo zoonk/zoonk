@@ -63,6 +63,7 @@ export function InvitationCard({
   const [asked, setAsked] = useState<{ problem: "gone" | "wrong" | null; sentTo: string } | null>(
     null,
   );
+
   const { children, isSignedIn, person, roles, school } = invitation;
 
   function join(code: string | null = null) {

@@ -11,7 +11,7 @@ export const ABSENCE_ANSWERS = ["sick", "later", "unknown"] as const;
 export type AbsenceAnswer = (typeof ABSENCE_ANSWERS)[number];
 
 /** `SchoolMessage.asks`: what a message wants back. Null when it only tells something. */
-export const messageAsksSchema = z.discriminatedUnion("kind", [
+const messageAsksSchema = z.discriminatedUnion("kind", [
   /** Its words are ours, in every language: no model stands between a school and a missing child. */
   z.object({ kind: z.literal("absence") }),
   /** The child came in after all, so whoever was told hears that too. */
@@ -41,15 +41,15 @@ export function showsMarks(stored: unknown): boolean {
 }
 
 /** `MessageDelivery.answer`. A choice is its place in the options, so it's the same in every language. */
-export const messageAnswerSchema = z.object({
+const messageAnswerSchema = z.object({
   /** `sick`, `later` or `unknown`, `yes` or `no`, `signed`, `file`, or an option's place. */
   choice: z.string().max(MAX_OPTION).nullable(),
   /** A photo or a paper they sent back, by its private path. */
   file: z.string().nullable().default(null),
-  /** Sealed: what they wrote or said. */
-  words: z.string().nullable(),
   /** Their own voice, kept for the office when it wasn't clear. By its private path. */
   voice: z.string().nullable().default(null),
+  /** Sealed: what they wrote or said. */
+  words: z.string().nullable(),
 });
 export type MessageAnswer = z.output<typeof messageAnswerSchema>;
 
@@ -59,32 +59,27 @@ export function readAnswer(stored: unknown): MessageAnswer | null {
 
 /** What goes with the words and is translated with them: the answers it offers, or each teacher's comment. */
 export function listOptions(asks: MessageAsks | null): string[] {
-  switch (asks?.kind) {
-    case "choice":
-      return asks.options;
-    case "report":
-      return asks.lines.map(({ words }) => words);
-    default:
-      return [];
+  if (asks?.kind === "choice") {
+    return asks.options;
   }
+
+  return asks?.kind === "report" ? asks.lines.map(({ words }) => words) : [];
 }
+
+const CHOICES: Partial<Record<MessageAsks["kind"], readonly string[]>> = {
+  absence: ABSENCE_ANSWERS,
+  file: ["file"],
+  signature: ["signed"],
+  yesNo: ["yes", "no"],
+};
 
 /** What someone may tap for each kind. A message that asks nothing takes only words. */
 export function listChoices(asks: MessageAsks | null): readonly string[] {
-  switch (asks?.kind) {
-    case "absence":
-      return ABSENCE_ANSWERS;
-    case "yesNo":
-      return ["yes", "no"];
-    case "signature":
-      return ["signed"];
-    case "file":
-      return ["file"];
-    case "choice":
-      return asks.options.map((_, index) => String(index));
-    default:
-      return [];
+  if (asks?.kind === "choice") {
+    return asks.options.map((_, index) => String(index));
   }
+
+  return (asks && CHOICES[asks.kind]) ?? [];
 }
 
 const textSchema = z.object({ options: z.array(z.string()).default([]), words: z.string() });

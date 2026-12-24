@@ -145,6 +145,13 @@ async function listNotHandedIn({
   });
 }
 
+const studentSchema = z.object({
+  /** The languages their adults read. Empty when nobody hears about them. */
+  languages: z.array(z.string()),
+  name: z.string(),
+  personId: z.string(),
+});
+
 /**
  * Whom a message to a class could be for, the fewest first, from what the class's own records say: who didn't
  * answer, who didn't hand something in, who isn't here. The whole class is one tap away and never the start.
@@ -157,14 +164,7 @@ export const seeRecipients = defineSchoolRead({
     className: z.string(),
     groups: z.array(groupSchema),
     schoolId: z.string(),
-    students: z.array(
-      z.object({
-        /** The languages their adults read. Empty when nobody hears about them. */
-        languages: z.array(z.string()),
-        name: z.string(),
-        personId: z.string(),
-      }),
-    ),
+    students: z.array(studentSchema),
   }),
   run: async ({ actor, db, now, school }, { classId }) => {
     const { name } = await db.schoolClass.findUniqueOrThrow({ where: { id: classId } });

@@ -5,7 +5,7 @@ import {
   getFamilyWords,
   joinNames,
 } from "./family-words/family-words";
-import { type MessageAsks, type MessageText, listOptions } from "./message-asks";
+import { type MessageAsks, type MessageText, listChoices, listOptions } from "./message-asks";
 
 export type ComposedMessage = {
   /** What a button that opens it says. */
@@ -28,25 +28,24 @@ function toChoices({
   family: FamilyWords;
   options: readonly string[];
 }): ComposedMessage["choices"] {
-  switch (asks?.kind) {
-    case "absence":
-      return [
-        { key: "sick", label: family.sick },
-        { key: "later", label: family.later },
-        { key: "unknown", label: family.unknown },
-      ];
-    case "yesNo":
-      return [
-        { key: "yes", label: family.yes },
-        { key: "no", label: family.no },
-      ];
-    case "signature":
-      return [{ key: "signed", label: family.signed }];
-    case "choice":
-      return options.map((label, index) => ({ key: String(index), label }));
-    default:
-      return [];
+  if (asks?.kind === "choice") {
+    return options.map((label, index) => ({ key: String(index), label }));
   }
+
+  const labels: Partial<Record<string, string>> = {
+    later: family.later,
+    no: family.no,
+    sick: family.sick,
+    signed: family.signed,
+    unknown: family.unknown,
+    yes: family.yes,
+  };
+
+  // A photo or a paper is sent, not tapped.
+  return listChoices(asks).flatMap((key) => {
+    const label = labels[key];
+    return label ? [{ key, label }] : [];
+  });
 }
 
 function toTitle({
@@ -60,18 +59,14 @@ function toTitle({
   names: string;
   teacher: string;
 }): string {
-  switch (asks?.kind) {
-    case "absence":
-      return fillWords(family.away, { child: names });
-    case "arrived":
-      return fillWords(family.arrived, { child: names });
-    case "meeting":
-      return fillWords(family.meeting, { child: names, teacher });
-    case "report":
-      return fillWords(family.report, { child: names });
-    default:
-      return fillWords(family.about, { child: names });
-  }
+  const titles: Partial<Record<MessageAsks["kind"], string>> = {
+    absence: fillWords(family.away, { child: names }),
+    arrived: fillWords(family.arrived, { child: names }),
+    meeting: fillWords(family.meeting, { child: names, teacher }),
+    report: fillWords(family.report, { child: names }),
+  };
+
+  return (asks && titles[asks.kind]) ?? fillWords(family.about, { child: names });
 }
 
 /** A message as one person reads it: the school's own words in their language, and a sender's translated. */

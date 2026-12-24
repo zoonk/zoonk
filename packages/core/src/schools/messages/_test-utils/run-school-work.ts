@@ -11,6 +11,8 @@ import {
   translateMessage,
 } from "../prepare-message";
 
+const AGAIN_MS = 600_000;
+
 type Row = { rowId: string; schoolId: string; tries: number };
 
 async function takeDue(schoolId: string, kind: string): Promise<Row[]> {
@@ -22,7 +24,7 @@ async function takeDue(schoolId: string, kind: string): Promise<Row[]> {
     for (const { id, tries } of due) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await db.schoolDue.update({
-        data: { dueAt: new Date(now.getTime() + (tries + 1) * 600_000), tries: tries + 1 },
+        data: { dueAt: new Date(now.getTime() + (tries + 1) * AGAIN_MS), tries: tries + 1 },
         where: { id },
       });
     }

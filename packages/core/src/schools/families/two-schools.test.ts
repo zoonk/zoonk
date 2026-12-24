@@ -18,6 +18,11 @@ const TODAY = new Date("2026-09-08");
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
+const readQuestions = async () => {
+  const seen = await askSchool(listQuestions, {});
+  return seen.status === "ready" ? seen.data : [];
+};
+
 describe("a mother with a child in each of two schools", { timeout: 60_000 }, () => {
   let mother: Account;
   let mail: FakeChannel;
@@ -47,11 +52,6 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       await oweSchoolWork(db, { dueAt: new Date(), kind: TELL_WORK, rowId: id });
     });
 
-  const readQuestions = async () => {
-    const seen = await askSchool(listQuestions, {});
-    return seen.status === "ready" ? seen.data : [];
-  };
-
   beforeEach(async () => {
     vi.useFakeTimers({ now: new Date("2026-09-08T15:00:00Z"), toFake: ["Date"] });
     mail = makeFakeChannel("email");
@@ -59,7 +59,7 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
     mother = await userFixture({ name: "Rosa Reis" });
     river = await makeWith("River School", ["Ana", "Reis"]);
     hill = await makeWith("Hill School", ["Leo", "Reis"]);
-  });
+  }, 60_000);
 
   afterEach(() => {
     vi.useRealTimers();

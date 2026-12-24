@@ -8,10 +8,9 @@ import { type SchoolFacts } from "../access/school-facts";
 import { deriveCode, makeKeyLink } from "../keys/derive-key";
 import { toFullName } from "../keys/key-students";
 import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
-import { openChannels } from "../messages/channels/open-channels";
-import { listWaysToReach } from "../messages/plan-delivery";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
+import { mayGoHome } from "./may-go-home";
 import { type Offers, readOffers } from "./offers";
 
 const INVITATION_DAYS = 14;
@@ -240,19 +239,6 @@ export const inviteStaff = defineSchoolChange({
 
 const childSchema = z.object({ name: z.string(), relation: z.string() });
 
-/**
- * Whether a letter may go home in a child's bag. Not when nothing else could tell whose hands it's in: we can't
- * send this adult a code, and another adult of the same child may not see them.
- */
-function mayGoHome({ children, contacts }: Pick<FamilyNotIn, "children" | "contacts">): boolean {
-  const canBeAsked =
-    listWaysToReach({ channels: new Set(openChannels().keys()), contacts }).length > 0;
-
-  return canBeAsked || children.every(({ child }) => child.adults.every(({ maySee }) => maySee));
-}
-
-type FamilyNotIn = Awaited<ReturnType<typeof listFamiliesNotIn>>[number];
-
 /** The adults who may see a child of this class and have no way in yet. */
 async function listFamiliesNotIn({
   classId,
@@ -337,6 +323,7 @@ export const inviteFamilies = defineSchoolChange({
     const asked = new Set(personIds);
 
     const everyone = await listFamiliesNotIn({ classId, db, now, school });
+
     const people = everyone.filter(
       (person) => asked.has(person.id) && (inPerson || mayGoHome(person)),
     );

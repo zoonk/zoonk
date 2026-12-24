@@ -15,6 +15,9 @@ const LEO = ["Leo", "Reis"] as const;
 const TOM = ["Tom", "Reis"] as const;
 const EVE = ["Eve", "Holt"] as const;
 
+const teach = (account: Account, name: readonly [string, string], inClass: string) =>
+  ({ email: account.email, name, place: { inClass }, role: "teacher" }) as const;
+
 describe("meetings with teachers", { timeout: 60_000 }, () => {
   let school: Awaited<ReturnType<typeof makeOneSchool>>;
   let people: Record<"ida" | "max" | "mother" | "other" | "pia", Account>;
@@ -58,9 +61,6 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
 
     people = { ida, max, mother, other, pia } as typeof people;
 
-    const teach = (account: Account, name: readonly [string, string], inClass: string) =>
-      ({ email: account.email, name, place: { inClass }, role: "teacher" }) as const;
-
     school = await makeOneSchool({
       classes: [
         { grade: "6", name: "6A", students: [ANA, EVE], subjects: ["math"] },
@@ -87,7 +87,7 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
         teach(people.pia, ["Pia", "Lund"], "8A"),
       ],
     });
-  });
+  }, 60_000);
 
   afterEach(() => {
     vi.useRealTimers();
@@ -121,11 +121,15 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     await expect(book(late, nextId)).resolves.toMatchObject({ status: "ready" });
 
     const mine = await as("ida", () => askSchool(listMyMeetings, {}));
+
     expect(mine).toMatchObject({ status: "ready" });
 
     const taken = mine.status === "ready" ? mine.data.filter(({ childId }) => childId) : [];
 
-    expect(taken.map(({ child }) => child).toSorted()).toStrictEqual(["Ana Reis", "Eve Holt"]);
+    expect(taken.map(({ child }) => child ?? "").toSorted()).toStrictEqual([
+      "Ana Reis",
+      "Eve Holt",
+    ]);
 
     // Another teacher's time isn't theirs to take away.
     const cancel = (teacher: "ida" | "max", id: string) =>
@@ -179,6 +183,7 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
 
     // The last of them goes while she looks.
     const lastId = others.at(-1)?.slotId ?? "";
+
     const release = (takenById: string | null) =>
       school.within((db) => db.meetingSlot.update({ data: { takenById }, where: { id: lastId } }));
 

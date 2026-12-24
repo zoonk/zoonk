@@ -7,16 +7,7 @@ const CHANNELS = ["call", "email", "text", "whatsapp"] as const satisfies Contac
  * `busy`: the provider took nothing for now. `gone`: nobody has that address. `returned`: this one came back,
  * and the next may not. `stopped`: they asked us not to write there. `unknown`: nobody ever said.
  */
-export const TRY_RESULTS = [
-  "busy",
-  "gone",
-  "refused",
-  "returned",
-  "sent",
-  "stopped",
-  "unknown",
-] as const;
-export type TryResult = (typeof TRY_RESULTS)[number];
+const TRY_RESULTS = ["busy", "gone", "refused", "returned", "sent", "stopped", "unknown"] as const;
 
 /** `MessageDelivery.tries`, oldest first. Each is written before it's sent, and its id goes with it. */
 const triesSchema = z.array(

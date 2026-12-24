@@ -1,4 +1,5 @@
 import "server-only";
+import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -233,13 +234,14 @@ async function tellEarlierContacts({
   const { language, school, ways } = known;
   const title = fillWords(getFamilyWords(language).newContact, { address: hideAddress(address) });
 
-  const told = await Promise.allSettled(
-    ways.map((contact) => writeToContact({ contact, language, school, title, words: "" })),
-  );
+  for (const contact of ways) {
+    // oxlint-disable-next-line no-await-in-loop -- One that fails doesn't keep the next from hearing.
+    const { error } = await safeAsync(() =>
+      writeToContact({ contact, language, school, title, words: "" }),
+    );
 
-  told.forEach((one) => {
-    if (one.status === "rejected") {
-      reportFailure("Somebody's earlier phone didn't hear about a new one", { error: one.reason });
+    if (error) {
+      reportFailure("Somebody's earlier phone didn't hear about a new one", { error });
     }
-  });
+  }
 }

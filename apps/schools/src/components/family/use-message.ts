@@ -2,8 +2,7 @@
 
 import { type MessageAddress, askMessage } from "@/lib/message-requests";
 import { type openMessage } from "@zoonk/core/schools/messages/open-message";
-import { type seeMessage } from "@zoonk/core/schools/messages/see-message";
-import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
+import { type SeenMessage, type seeMessage } from "@zoonk/core/schools/messages/see-message";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
 export type OpenedMessage =
@@ -34,8 +33,9 @@ export function useMessage(address: MessageAddress) {
   const readFirst = useEffectEvent(() => void read());
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The message comes after the page, from the address in it.
     readFirst();
-  }, [deliveryId, link]);
+  }, []);
 
   const isReady = opened.status === "ready";
 

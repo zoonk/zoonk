@@ -8,6 +8,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { MicIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -49,10 +50,11 @@ export function SayMore({
       startHearing(async () => {
         const file = new File([audio], "voice", { type: audio.type || "audio/webm" });
 
-        const [stored, spoken] = await Promise.all([
-          sendAnswerFile(address, file),
-          hearSpoken(address, file),
-        ]);
+        const { data } = await safeAsync(() =>
+          Promise.all([sendAnswerFile(address, file), hearSpoken(address, file)]),
+        );
+
+        const [stored, spoken] = data ?? [];
 
         const voice = stored?.status === "ready" ? stored.file : null;
         const said = spoken?.status === "ready" ? spoken.data : null;

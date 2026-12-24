@@ -25,6 +25,7 @@ async function Navigation({ at }: { at: "side" | "tabs" }) {
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     isStudent: mine?.kind === "student",
   };
+
   return at === "side" ? <SchoolSideNavigation {...menu} /> : <SchoolTabBar {...menu} />;
 }
 

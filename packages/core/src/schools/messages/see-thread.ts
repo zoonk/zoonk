@@ -40,6 +40,7 @@ const said = z.object({
   choices: z.array(choiceSchema),
   /** This reader's own copy or the one they sent. */
   deliveryId: z.string(),
+  hasVoice: z.boolean(),
   id: z.string(),
   isMine: z.boolean(),
   isOpened: z.boolean(),
@@ -50,7 +51,6 @@ const said = z.object({
   original: z.object({ language: z.string(), words: z.string() }).nullable(),
   state: deliveryStates,
   title: z.string(),
-  hasVoice: z.boolean(),
   words: z.string(),
 });
 export type SaidMessage = z.output<typeof said>;
@@ -89,10 +89,10 @@ export const seeThread = defineSchoolRead({
   input: z.strictObject({ deliveryId: uuidSchema() }),
   name: "seeThread",
   output: z.object({
-    /** What each child it's about is called, with a person's page for the staff. */
-    children: z.array(z.object({ id: z.string(), name: z.string() })),
     /** False for what the school's own rules said, which nobody writes back on. */
     canWrite: z.boolean(),
+    /** What each child it's about is called, with a person's page for the staff. */
+    children: z.array(z.object({ id: z.string(), name: z.string() })),
     className: z.string().nullable(),
     id: z.string(),
     messages: z.array(said),
@@ -160,7 +160,7 @@ export const seeThread = defineSchoolRead({
           at: message.createdAt.toISOString(),
           choices: composed.choices,
           deliveryId: row.id,
-          hasVoice: Object.keys(Object(message.voice)).length > 0,
+          hasVoice: hasRecording(message.voice),
           id: message.id,
           isMine,
           isOpened: row.openedAt !== null,
@@ -183,6 +183,23 @@ export const seeThread = defineSchoolRead({
   target: ({ deliveryId }) => ({ delivery: deliveryId }),
 });
 
+/** Recordings by language, and none is an empty object. */
+function hasRecording(voice: unknown): boolean {
+  return typeof voice === "object" && voice !== null && Object.keys(voice).length > 0;
+}
+
+const reachedSchema = z.object({
+  answer: answerSchema.nullable(),
+  children: z.array(z.string()),
+  deliveryId: z.string(),
+  /** They wrote back, and the talk with them opens from here. */
+  hasWritten: z.boolean(),
+  initials: z.string(),
+  isOpened: z.boolean(),
+  name: z.string(),
+  state: deliveryStates,
+});
+
 /** A message to many: how many it reached, and what each family said. */
 export const seeSentMessage = defineSchoolRead({
   area: "messages",
@@ -192,25 +209,13 @@ export const seeSentMessage = defineSchoolRead({
     at: z.iso.datetime(),
     audience: audienceSchema.nullable(),
     choices: z.array(choiceSchema),
-    families: z.array(
-      z.object({
-        answer: answerSchema.nullable(),
-        children: z.array(z.string()),
-        deliveryId: z.string(),
-        initials: z.string(),
-        isOpened: z.boolean(),
-        /** They wrote back, and the talk with them opens from here. */
-        hasWritten: z.boolean(),
-        name: z.string(),
-        state: deliveryStates,
-      }),
-    ),
+    families: z.array(reachedSchema),
     kind: z.string(),
     /** Every language it went out in. */
     languages: z.array(z.string()),
+    schoolId: z.string(),
     /** Students with nobody who may hear about them. */
     withoutAdult: z.array(z.string()),
-    schoolId: z.string(),
     words: z.string(),
   }),
   run: async ({ db, school }, { deliveryId }) => {

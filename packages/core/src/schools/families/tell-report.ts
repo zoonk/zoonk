@@ -32,7 +32,7 @@ const MOST_TRIES = 2;
 /** Three short sentences in any language. Longer isn't what was asked for. */
 const MAX_IDEA = 400;
 
-export type ReportAsks = Extract<MessageAsks, { kind: "report" }>;
+type ReportAsks = Extract<MessageAsks, { kind: "report" }>;
 type ReportWork = Pick<TakenWork, "rowId" | "schoolId" | "tries">;
 
 /** In the transaction that shares a subject's term: one word owed for each student, whoever shares next. */
@@ -79,6 +79,7 @@ async function findReportMessage(
 
   return messages.find(({ asks: stored }) => {
     const asks = readAsks(stored);
+
     return (
       asks?.kind === "report" && asks.enrollmentId === enrollmentId && asks.termKey === termKey
     );
@@ -241,6 +242,7 @@ async function thinkOfIdea({
  */
 export async function tellReport({ rowId, schoolId, tries }: ReportWork): Promise<void> {
   const now = new Date();
+
   const plan = await workInSchool(schoolId, ({ db, school }) =>
     planReport({ db, now, rowId, school }),
   );

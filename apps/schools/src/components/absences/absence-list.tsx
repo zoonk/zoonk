@@ -11,13 +11,13 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   CircleDashedIcon,
   ClockIcon,
   MailOpenIcon,
   PhoneIcon,
-  SendIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -96,6 +96,7 @@ function Phones({
           )}
           href={`tel:${number}`}
           key={`${name}-${number}`}
+          // oxlint-disable-next-line zoonk/held-press-control -- A link that dials: the phone takes the press itself.
           onClick={() => void callFamilyAction({ absenceId, personId })}
         >
           <PhoneIcon aria-hidden="true" className="size-4.5!" />
