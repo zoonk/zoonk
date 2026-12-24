@@ -5,11 +5,12 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { cellSchema } from "./cell-schema";
-import { type PaperFacts, isHeldBack, paperFactsSchema } from "./paper-facts";
+import { type PaperFacts, paperFactsSchema } from "./paper-facts";
 import { getFamilyTime } from "./plan-sharing";
 import { readMarkBook } from "./read-mark-book";
 import { isSharedWith, readSharedPaper } from "./read-shared-paper";
 import { readWorkSays } from "./read-work-says";
+import { isHeldBack } from "./report-card";
 
 const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
 

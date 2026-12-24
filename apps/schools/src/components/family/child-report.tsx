@@ -1,6 +1,7 @@
 "use client";
 
 import { type getReport } from "@zoonk/core/schools/families/get-family";
+import { saysYear } from "@zoonk/core/schools/marks/report-card";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
@@ -120,6 +121,7 @@ export function ChildReport({
   } = report;
 
   const say = useSaid(report, term);
+  const nameOf = (own: Subject["name"]) => readName({ language: locale, languages, name: own });
   const subjects = term?.subjects ?? [];
   const heard = subjects.flatMap((subject) => say(subject) ?? []);
 
@@ -143,24 +145,29 @@ export function ChildReport({
       })}
     >
       <MyYear
-        nameOf={(own) => readName({ language: locale, languages, name: own })}
+        nameOf={nameOf}
         scale={scale}
         student={students[0]}
         subjects={taught}
         words={wordsHere ?? words}
       />
-      {subjects.length > 0 && (
-        <ul className="flex flex-col gap-8">
-          {subjects.map((subject) => (
-            <SubjectReport
-              key={subject.id}
-              name={readName({ language: locale, languages, name: subject.name })}
-              said={say(subject)}
-              scale={scale}
-              subject={subject}
-            />
-          ))}
-        </ul>
+      {term && (
+        <PageSection>
+          {students.some((student) => saysYear(student)) && (
+            <PageSectionTitle>{nameOf(term.name)}</PageSectionTitle>
+          )}
+          <ul className="flex flex-col gap-8">
+            {subjects.map((subject) => (
+              <SubjectReport
+                key={subject.id}
+                name={nameOf(subject.name)}
+                said={say(subject)}
+                scale={scale}
+                subject={subject}
+              />
+            ))}
+          </ul>
+        </PageSection>
       )}
       {atHome && (
         <PageSection>

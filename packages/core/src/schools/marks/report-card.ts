@@ -133,6 +133,16 @@ function listColumns(sheet: Sheet): Column[] {
   ];
 }
 
+/** How the year ended, or what a subject added up to, is there to read. */
+export function saysYear({ outcome, subjects }: PaperStudent): boolean {
+  return outcome !== null || subjects.some(({ year }) => year !== null);
+}
+
+/** They repeat the grade, or have something more to do before the next one: news a person gives first. */
+export function isHeldBack({ outcome }: Pick<PaperStudent, "outcome">): boolean {
+  return outcome !== null && outcome !== "passed" && outcome !== "passedByCouncil";
+}
+
 /** How a year ended, in the place's own words. Null where only credits count. */
 export function nameOutcome(
   outcome: NonNullable<PaperStudent["outcome"]>,

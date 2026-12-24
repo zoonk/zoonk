@@ -63,16 +63,6 @@ export const paperFactsSchema = z.object({
 export type PaperFacts = z.output<typeof paperFactsSchema>;
 export type PaperStudent = PaperFacts["students"][number];
 
-/** How the year ended, or what a subject added up to, is there to read. */
-export function hasYear({ outcome, subjects }: PaperStudent): boolean {
-  return outcome !== null || subjects.some(({ year }) => year !== null);
-}
-
-/** They repeat the grade, or have something more to do before the next one: news a person gives first. */
-export function isHeldBack({ outcome }: Pick<PaperStudent, "outcome">): boolean {
-  return outcome !== null && outcome !== "passed" && outcome !== "passedByCouncil";
-}
-
 /**
  * A class's report cards as facts, never as a drawing. `isShown` says which terms their reader may see: the
  * school prints what's closed, and a family reads what was shared with it by now.

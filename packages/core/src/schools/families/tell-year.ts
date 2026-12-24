@@ -11,9 +11,9 @@ import {
   finishSchoolWork,
   oweSchoolWorks,
 } from "../due/school-due";
-import { hasYear } from "../marks/paper-facts";
 import { readMarkBook } from "../marks/read-mark-book";
 import { isSharedWith, readSharedPaper } from "../marks/read-shared-paper";
+import { saysYear } from "../marks/report-card";
 import { readAsks } from "../messages/message-asks";
 import { getSchoolLanguage } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
@@ -75,7 +75,7 @@ async function isOnTheirPage({
     school,
   });
 
-  return students.some((student) => hasYear(student));
+  return students.some((student) => saysYear(student));
 }
 
 /**

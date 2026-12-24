@@ -4,10 +4,11 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
-import { isHeldBack, paperFactsSchema } from "./paper-facts";
+import { paperFactsSchema } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
 import { readMarkBook } from "./read-mark-book";
+import { isHeldBack } from "./report-card";
 
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const wholeClass = ({ classId }: { classId: string }) => ({ wholeClass: classId });
