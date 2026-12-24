@@ -2881,9 +2881,7 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "Which is right?"
 
-#. Beside the reader's own name.
 #: src/components/attendance/which-is-right.tsx
-#: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
 msgstr "You"
@@ -3229,17 +3227,17 @@ msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "What the room has"
 
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share} taught"
-
 #: src/components/classes/class-list.tsx
 #: src/components/classes/class-setup.tsx
 msgctxt "LdbbXy"
 msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
 msgstr "{count, plural, =0 {# students} one {# student} other {# students}}"
+
+#. For screen readers, on a class: how much of the year's curriculum was taught.
+#: src/components/classes/class-list.tsx
+msgctxt "ajUnbQ"
+msgid "{share} taught"
+msgstr "{share} taught"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
@@ -4214,6 +4212,11 @@ msgid "Who can pick them up"
 msgstr "Who can pick them up"
 
 #: src/components/family/family-details.tsx
+msgctxt "m0eWew"
+msgid "This is you"
+msgstr "This is you"
+
+#: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
 msgid "Can’t pick them up"
 msgstr "Can’t pick them up"
@@ -5018,9 +5021,9 @@ msgid "It doesn’t say what they learn"
 msgstr "It doesn’t say what they learn"
 
 #: src/components/grading/sheet-problems.tsx
-msgctxt "l_WGqx"
-msgid "“{value}” isn’t a grade here"
-msgstr "“{value}” isn’t a grade here"
+msgctxt "AaL1Kc"
+msgid "“{value}” isn’t a grade level here"
+msgstr "“{value}” isn’t a grade level here"
 
 #. Which line of a spreadsheet.
 #: src/components/grading/sheet-problems.tsx
@@ -11632,17 +11635,17 @@ msgctxt "7xUNXz"
 msgid "{got, number}/{of, number}"
 msgstr "{got, number}/{of, number}"
 
-#. Students answer a test on paper.
 #: src/components/tests/test-ways.tsx
-msgctxt "lrdFIK"
-msgid "Paper"
-msgstr "Paper"
+#: src/components/work/check-work.tsx
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "On paper"
 
 #. Students answer a test on their screens.
 #: src/components/tests/test-ways.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "Screens"
+msgctxt "0PMm4L"
+msgid "On screens"
+msgstr "On screens"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "I2PlUc"
@@ -12177,11 +12180,6 @@ msgctxt "66cCwR"
 msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
 msgstr "{count, plural, one {# for your teacher} other {# for your teacher}}"
 
-#: src/components/work/check-work.tsx
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "On paper"
-
 #. An answer the lesson would accept, for the teacher who compares.
 #: src/components/work/check-work.tsx
 msgctxt "vCB3Gm"
@@ -12543,11 +12541,10 @@ msgctxt "0QGq_h"
 msgid "Change these"
 msgstr "Change these"
 
-#. One more thing to read a text for.
 #: src/components/writing/rubric-fields.tsx
-msgctxt "JVsiOv"
-msgid "Add a point"
-msgstr "Add a point"
+msgctxt "xYKkQd"
+msgid "Add something to look for"
+msgstr "Add something to look for"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx

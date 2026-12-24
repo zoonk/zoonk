@@ -2881,9 +2881,7 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "どちらが正しいですか？"
 
-#. Beside the reader's own name.
 #: src/components/attendance/which-is-right.tsx
-#: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
 msgstr "自分"
@@ -3229,17 +3227,17 @@ msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "教室にあるもの"
 
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share}実施済み"
-
 #: src/components/classes/class-list.tsx
 #: src/components/classes/class-setup.tsx
 msgctxt "LdbbXy"
 msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
 msgstr "{count, plural, =0 {生徒#人} other {生徒#人}}"
+
+#. For screen readers, on a class: how much of the year's curriculum was taught.
+#: src/components/classes/class-list.tsx
+msgctxt "ajUnbQ"
+msgid "{share} taught"
+msgstr "{share}実施済み"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
@@ -4214,6 +4212,11 @@ msgid "Who can pick them up"
 msgstr "お迎えに来られる方"
 
 #: src/components/family/family-details.tsx
+msgctxt "m0eWew"
+msgid "This is you"
+msgstr "ご本人"
+
+#: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
 msgid "Can’t pick them up"
 msgstr "お迎えに来られません"
@@ -5018,8 +5021,8 @@ msgid "It doesn’t say what they learn"
 msgstr "学習内容が書かれていません"
 
 #: src/components/grading/sheet-problems.tsx
-msgctxt "l_WGqx"
-msgid "“{value}” isn’t a grade here"
+msgctxt "AaL1Kc"
+msgid "“{value}” isn’t a grade level here"
 msgstr "「{value}」という学年はありません"
 
 #. Which line of a spreadsheet.
@@ -11632,17 +11635,17 @@ msgctxt "7xUNXz"
 msgid "{got, number}/{of, number}"
 msgstr "{got, number}/{of, number}"
 
-#. Students answer a test on paper.
 #: src/components/tests/test-ways.tsx
-msgctxt "lrdFIK"
-msgid "Paper"
-msgstr "紙"
+#: src/components/work/check-work.tsx
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "紙で"
 
 #. Students answer a test on their screens.
 #: src/components/tests/test-ways.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "画面"
+msgctxt "0PMm4L"
+msgid "On screens"
+msgstr "画面で"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "I2PlUc"
@@ -12177,11 +12180,6 @@ msgctxt "66cCwR"
 msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
 msgstr "{count, plural, other {先生が見る問題#問}}"
 
-#: src/components/work/check-work.tsx
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "紙で"
-
 #. An answer the lesson would accept, for the teacher who compares.
 #: src/components/work/check-work.tsx
 msgctxt "vCB3Gm"
@@ -12543,11 +12541,10 @@ msgctxt "0QGq_h"
 msgid "Change these"
 msgstr "観点を変更する"
 
-#. One more thing to read a text for.
 #: src/components/writing/rubric-fields.tsx
-msgctxt "JVsiOv"
-msgid "Add a point"
-msgstr "ポイントを追加"
+msgctxt "xYKkQd"
+msgid "Add something to look for"
+msgstr "観点を追加"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
