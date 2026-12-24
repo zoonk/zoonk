@@ -288,18 +288,6 @@ describe("a problem brought to a company", () => {
     const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
     const { organizationId } = brand;
 
-    await prisma.brandProblem.create({
-      data: {
-        answerable: true,
-        identityKey: "run a calmer business",
-        language: "en",
-        organizationId,
-        starterPosition: 0,
-        summary: "Run a calmer business",
-        title: "Run a calmer business",
-      },
-    });
-
     mockNeed();
     const problemId = await readRequestInSteps(await ask({ ...brand, user: first }));
 
@@ -324,10 +312,7 @@ describe("a problem brought to a company", () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.brandProblem.findMany({
-        include: { products: true },
-        where: { organizationId, starterPosition: null },
-      }),
+      prisma.brandProblem.findMany({ include: { products: true }, where: { organizationId } }),
     ).resolves.toMatchObject([{ id: problemId, products: [] }]);
 
     mockNeed({ outcome: "unsafe", sameAs: "N1" });
@@ -798,14 +783,10 @@ describe("the plan it leads to", () => {
       where: { id: answer.lessonIds[0] },
     });
 
-    const [byProblem, byLesson] = await Promise.all([
-      searchSite({ ...place, query: "get paid" }),
-      searchSite({ ...place, query: lesson.title }),
-    ]);
+    const { lessons } = await searchSite({ ...place, query: lesson.title });
 
     expect(problemId).not.toBeNull();
-    expect(byProblem.problems).toStrictEqual([]);
-    expect(byLesson.lessons).toStrictEqual([]);
+    expect(lessons).toStrictEqual([]);
 
     mockNeed({ sameAs: "N1" });
 

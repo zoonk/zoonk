@@ -84,9 +84,8 @@ async function writeForCustomers({
   problemId,
   userId,
 }: { problemId: string } & Pick<BrandActor, "userId">): Promise<string | null> {
-  // Someone on the team wants customers to learn this, so its title may go on the company's pages.
   const { organizationId } = await prisma.brandProblem.update({
-    data: { answerable: true, publishedAt: new Date() },
+    data: { answerable: true },
     where: { id: problemId },
   });
 

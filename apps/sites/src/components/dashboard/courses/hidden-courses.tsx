@@ -1,6 +1,5 @@
 "use client";
 
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { type BrandAcademy, type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
 import {
   LIST_ROW_CLASS,
@@ -14,6 +13,7 @@ import {
   ROW_FOLD_CLASS,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection } from "@zoonk/learn/_components/page";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import {
   Collapsible,
   CollapsibleContent,

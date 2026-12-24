@@ -43,7 +43,7 @@ describe("Ticket imports", () => {
 
     await expect(
       prisma.brandProblem.findUnique({ where: { id: problem.id } }),
-    ).resolves.toMatchObject({ courseId: problem.courseId, starterPosition: 0, ticketCount: 2 });
+    ).resolves.toMatchObject({ courseId: problem.courseId, ticketCount: 2 });
 
     await expect(prisma.brandProblem.count({ where: { organizationId } })).resolves.toBe(2);
   });

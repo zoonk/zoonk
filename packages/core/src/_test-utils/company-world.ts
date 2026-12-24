@@ -123,7 +123,7 @@ export async function companyWorld() {
         example: "receber dos clientes em dia",
         language: "pt",
         organizationId,
-        question: "O que atrasa suas faturas?",
+        line: "Faturas para quem trabalha por conta própria.",
       },
     }),
   ]);

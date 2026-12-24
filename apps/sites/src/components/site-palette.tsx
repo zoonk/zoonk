@@ -37,7 +37,7 @@ import { useExtracted } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 
-type Ask = { problemId: string } | { words: string };
+type Ask = { words: string };
 
 type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & (
   | { ask: Ask }
@@ -48,7 +48,7 @@ type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
 
-const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], problems: [], products: [] };
+const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], products: [] };
 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
@@ -124,15 +124,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
       label: t("Lessons"),
     },
     {
-      items: [
-        ...results.problems.map((problem) => ({
-          ask: { problemId: problem.id },
-          icon: SendIcon,
-          id: problem.id,
-          label: problem.title,
-        })),
-        ...(words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : []),
-      ],
+      items: words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : [],
       label: wantLabel,
     },
   ];

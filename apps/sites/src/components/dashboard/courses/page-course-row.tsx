@@ -1,6 +1,5 @@
 "use client";
 
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
 import {
   ListRowContent,
@@ -10,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SortableGrip } from "@zoonk/learn/_components/sortable-list";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import {

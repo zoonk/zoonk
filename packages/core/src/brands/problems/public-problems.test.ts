@@ -12,7 +12,6 @@ import { getBrandProblem } from "./get-brand-problem";
 /** A company whose only problem, with its course written, came from someone outside its team. */
 async function visitorProblem() {
   const { answer, organizationId, owner, problem } = await payingCompany();
-  await prisma.brandProblem.update({ data: { starterPosition: null }, where: { id: problem.id } });
   const [first] = answer.lessons;
 
   if (!first) {
@@ -23,16 +22,14 @@ async function visitorProblem() {
 
   /** Everything anyone can read without the dashboard. */
   const look = async () => {
-    const [academy, byProblem, byLesson] = await Promise.all([
+    const [academy, byLesson] = await Promise.all([
       getAcademy(place),
-      searchSite({ ...place, query: problem.title }),
       searchSite({ ...place, query: first.lesson.title }),
     ]);
 
     return {
       courses: academy.courses.map((course) => course.title),
       lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
-      search: byProblem.problems.map((found) => found.id),
     };
   };
 
@@ -47,7 +44,7 @@ async function visitorProblem() {
   return { answer, look, organizationId, owner, problem, show };
 }
 
-const HIDDEN = { courses: [], lesson: false, search: [] };
+const HIDDEN = { courses: [], lesson: false };
 
 describe("a problem a visitor brought", () => {
   it("stays the team's once its course is on the page, in the course's own words", async () => {
@@ -83,11 +80,7 @@ describe("a problem a visitor brought", () => {
       ],
     });
 
-    await expect(look()).resolves.toStrictEqual({
-      ...HIDDEN,
-      courses: [words.title],
-      lesson: true,
-    });
+    await expect(look()).resolves.toStrictEqual({ courses: [words.title], lesson: true });
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
       problem: { course: { isOnPage: true } },
@@ -155,11 +148,7 @@ describe("a problem a visitor brought", () => {
         where: { id: problem.id },
       });
 
-      expect(shown).toMatchObject({
-        publishedAt: expect.any(Date),
-        summary: words.description,
-        title: words.title,
-      });
+      expect(shown).toMatchObject({ summary: words.description, title: words.title });
 
       expect(shown.products.map(({ line }) => line)).toStrictEqual([words.description]);
     },

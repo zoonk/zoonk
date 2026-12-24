@@ -321,14 +321,8 @@ describe("a problem that a course on the page solves", () => {
   });
 
   it("leaves the course's lessons in the site's search, whoever brought the problem", async () => {
-    const { course, organizationId, problem } = await solved();
+    const { course, organizationId } = await solved();
     const { chapterId } = await answerInSteps({ id: course.id, kind: "academy" });
-
-    // Nobody at the company put this problem on the page.
-    await prisma.brandProblem.update({
-      data: { publishedAt: null, starterPosition: null },
-      where: { id: problem.id },
-    });
 
     await prisma.lesson.updateMany({
       data: { contentStatus: "completed" },

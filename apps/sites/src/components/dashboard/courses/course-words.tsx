@@ -1,11 +1,11 @@
 "use client";
 
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";

@@ -9,12 +9,14 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
+import { companyAcademy } from "../../_test-utils/company-academy";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { getAcademy } from "../academy/get-academy";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
 import {
@@ -307,20 +309,21 @@ describe("a page given to someone else", () => {
     const [change, course] = await Promise.all([
       unpublished(organizationId, owner),
       companyCourseFixture({ organizationId, visibility: "private" }),
-      prisma.brandProblem.updateMany({
-        data: { publishedAt: new Date() },
-        where: { organizationId },
-      }),
     ]);
+
+    const product = await prisma.product.findFirstOrThrow({ where: { organizationId } });
+    const ours = await companyAcademy({ organizationId, productId: product.id });
+
+    await prisma.course.update({ data: { model: "test" }, where: { id: ours.courses.other.id } });
 
     const { disputeId, hiddenId } = await givePage(organizationId, winner);
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
 
-    // What the last team chose to show speaks for them, not for whoever runs the page now.
-    await expect(
-      prisma.brandProblem.count({ where: { organizationId, publishedAt: { not: null } } }),
-    ).resolves.toBe(0);
+    // What the last team wrote speaks for them, not for whoever runs the page now.
+    const { courses } = await getAcademy({ language: "en", organizationId });
+
+    expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });

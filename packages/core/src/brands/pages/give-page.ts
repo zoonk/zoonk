@@ -82,7 +82,13 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.invitation.deleteMany({ where: { organizationId } });
   await tx.member.deleteMany({ where: { organizationId } });
   await endConnections(tx, { organizationId });
-  await tx.brandProblem.updateMany({ data: { publishedAt: null }, where: { organizationId } });
+
+  // What this team wrote on the page speaks for it, so the next one decides whether it shows.
+  await tx.academyCourse.updateMany({
+    data: { hiddenAt: new Date() },
+    where: { course: { model: null, organizationId }, hiddenAt: null },
+  });
+
   await dropTeamProofs(tx, organizationId);
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);

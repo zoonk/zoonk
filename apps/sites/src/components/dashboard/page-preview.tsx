@@ -1,8 +1,8 @@
 "use client";
 
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { type Academy } from "@zoonk/core/brands/academy/get-academy";
 import { WantLabel } from "@zoonk/learn/company/want-label";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";

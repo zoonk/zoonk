@@ -136,7 +136,6 @@ describe("Asking for company pages", () => {
         example: "keep my moss green",
         language: "en",
         organizationId,
-        question: "What do you grow?",
       })),
     });
 
