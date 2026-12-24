@@ -9,6 +9,7 @@ import {
   makeTeamTopics,
 } from "@zoonk/core/teams/results/make-topics";
 import {
+  askKeepers,
   bringBackWhoIsDue,
   closeLastDays,
   findMonday,
@@ -43,6 +44,11 @@ export async function renewStep(input: Parameters<typeof renew>[0]) {
 export async function oweRemindersStep(company: Company) {
   "use step";
   await oweReminders(company);
+}
+
+export async function askKeepersStep(company: Company) {
+  "use step";
+  await askKeepers(company);
 }
 
 export async function prepareFirstDaysStep(company: Company) {

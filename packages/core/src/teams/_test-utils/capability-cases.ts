@@ -11,6 +11,11 @@ const LEAD = ["elena", "leo", ...RUN] as const;
 /** Whoever leads Support, about somebody in it. */
 const THEIR_LEAD = ["leo", ...RUN] as const;
 
+/** Whoever keeps every course there right, and whoever runs it. */
+const KEEP = [...RUN, "writer"] as const;
+/** Everybody but whoever left or waits for a yes. */
+const WORK = ["carla", "elena", "leo", "marcus", "nina", "noah", "priya", ...KEEP] as const;
+
 const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
 
 /** Refunds, to one of its teams, by a day far off. */
@@ -138,6 +143,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listRoles: { can: RUN, input: () => ({}) },
   listSentCertificates: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listToKeepRight: { can: WORK, input: () => ({}) },
   listWaitingPeople: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeInspectorLink: { can: RUN, input: () => ({ days: 7 }) },
@@ -207,11 +213,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: forklifts.trainingId,
     }),
   },
-  sayStillRight: {
-    can: RUN,
-    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
-    input: ({ lifting }) => ({ trainingId: lifting.trainingId }),
-  },
+  sayStillRight: { can: KEEP, input: ({ lifting }) => ({ trainingId: lifting.trainingId }) },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
@@ -244,6 +246,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
+  seeToKeepRight: { can: KEEP, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },

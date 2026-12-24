@@ -16,6 +16,24 @@ export function getPointsPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/left-out`);
 }
 
+/** Where whoever keeps a course right reads it again and says so. */
+export function getStillRightPath({ company, trainingId }: OfTraining): string {
+  return getCompanyPath(company, `/courses/${trainingId}/still-right`);
+}
+
+/** One of its lessons whole, for whoever keeps it right. */
+export function getStillRightLessonPath({
+  lessonId,
+  ...training
+}: OfTraining & { lessonId: string }): string {
+  return `${getStillRightPath(training)}/${lessonId}`;
+}
+
+/** Who was in the room when somebody taught it in person. */
+export function getTaughtPath({ company, trainingId }: OfTraining): string {
+  return getCompanyPath(company, `/courses/${trainingId}/taught`);
+}
+
 /** What changed since people took it, before somebody says yes. */
 export function getChangesPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/changes`);

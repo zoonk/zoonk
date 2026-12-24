@@ -24,7 +24,7 @@ Nothing else opens these tables, and lint says so.
 
 Everything a page, a file, an email or the company's AI shows comes from one declaration, in [capabilities.ts](capabilities.ts). [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
 
-- **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`.
+- **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`. `works` is anybody there, for what only the capability can say who it's about, such as whoever keeps a course right.
 - **`reach`** is `people` for whatever reads or changes a record, which arrives already cut to whoever this person reaches, or `company` for the rest. Whoever writes courses reaches nobody, so `writes` with `people` doesn't compile. From a table of the company's, a person is their `id` and `name`.
 - **`tool`** is whether the company's own AI may use it. A name goes to one only when `actor.seesNames`.
 - **`output`** is a schema, and what it doesn't declare is dropped.

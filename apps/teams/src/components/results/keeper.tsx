@@ -1,5 +1,6 @@
 "use client";
 
+import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
   ListGroup,
@@ -18,7 +19,6 @@ import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { useLanguageName } from "../given/given-title";
 import { useChange } from "../use-change";
-import { sayStillRightAction } from "./lead-actions";
 
 type Props = { company: string } & Pick<
   z.output<typeof seeProgress.output>,

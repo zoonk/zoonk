@@ -12,8 +12,12 @@ import { type TeamsReach } from "./reach";
 
 type TeamsRole = TeamsPerson["role"];
 
-/** What a capability asks for. Leading a team is a mark on that team, and whoever runs the company leads all. */
-export type TeamsNeed = "leads" | Exclude<TeamsRole, "learns">;
+/**
+ * What a capability asks for. Leading a team is a mark on that team, and whoever runs the company leads all.
+ * `works`: anybody who works there gets to ask, and the capability answers only who it's about, such as whoever
+ * keeps a course right.
+ */
+export type TeamsNeed = "leads" | "works" | Exclude<TeamsRole, "learns">;
 
 export type TeamsActor = OwnScope & {
   /** Who is asking: themselves in the app, or an AI in their name. */
@@ -29,7 +33,18 @@ export type TeamsActor = OwnScope & {
 const RANK: Record<TeamsRole, number> = { learns: 0, owns: 3, runs: 2, writes: 1 };
 
 export function holdsNeed({ leads, role }: Pick<TeamsActor, "leads" | "role">, need: TeamsNeed) {
-  return need === "leads" ? leads.length > 0 || RANK[role] >= RANK.runs : RANK[role] >= RANK[need];
+  switch (need) {
+    case "works":
+      return true;
+    case "leads":
+      return leads.length > 0 || RANK[role] >= RANK.runs;
+    case "writes":
+    case "runs":
+    case "owns":
+      return RANK[role] >= RANK[need];
+    default:
+      return need satisfies never;
+  }
 }
 
 type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
