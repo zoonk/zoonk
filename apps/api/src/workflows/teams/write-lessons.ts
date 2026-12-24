@@ -28,7 +28,7 @@ async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | nul
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ lessonId, payer: { holdId }, wait: "soon" }],
+          [{ lessonId, payer: { holdId }, wait: "later" }],
           getLessonContentHookToken(lessonId),
         ),
       );
