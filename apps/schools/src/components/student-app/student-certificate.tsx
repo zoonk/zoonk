@@ -1,6 +1,5 @@
 "use client";
 
-import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { type StudentCertificates } from "@zoonk/core/schools/student/get-certificates";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useCertificateDate } from "@zoonk/learn/certificates/certificate-labels";
@@ -18,13 +17,14 @@ export function StudentCertificate({
   certificate: { code, completedOn, language, title },
   name,
   school: { crestUrl, name: schoolName, place },
+  url,
 }: Pick<StudentCertificates, "name" | "school"> & {
   certificate: StudentCertificates["certificates"][number];
+  url: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const date = useCertificateDate();
-  const url = getCertificateUrl(code);
 
   return (
     <PlaceChildPage
