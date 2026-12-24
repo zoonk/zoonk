@@ -38,6 +38,8 @@ type KindView = {
   facts: Readout[];
   finePrint: string;
   graph: CertificateGraph;
+  /** Whoever counts the hours reads what was learned on the paper, so a long name steps down first. */
+  keepsTopics?: true;
   meta: string;
   stats: CertificateStat[];
   subject: { label: string; text: string; tint: string } | null;
@@ -200,6 +202,7 @@ async function getCourseView(input: KindInput): Promise<KindView> {
     facts: studyFacts,
     finePrint: await getCourseFinePrint({ facts, locale }),
     graph: { kind: "route", label: level, stations: topics },
+    ...(facts.school && { keepsTopics: true }),
     meta: facts.school?.name ?? meta,
     stats,
     subject: facts.category
