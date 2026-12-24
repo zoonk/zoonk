@@ -10,6 +10,7 @@ export function readCompanies(db: TransactionClient) {
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
       address: true,
+      aiCeilingEndedAt: true,
       closedAt: true,
       color: true,
       country: true,

@@ -26,13 +26,17 @@ export type TeamsCustomer = {
   id: string;
   learned: number;
   logo: string | null;
-  month: { cents: number; currency: string } | null;
   name: string;
   needs: TeamsNeed[];
   /** `card`, or how the contract is paid. */
   payHow: string | null;
   people: number;
   stage: ContractStage | "none";
+};
+
+/** With what it pays this month, which only the rows on a page need. */
+export type ListedTeamsCustomer = TeamsCustomer & {
+  month: { cents: number; currency: string } | null;
 };
 
 export type StoredTeamsContract = OrganizationContract & {
@@ -52,7 +56,6 @@ export type StoredTeamsCompany = {
   id: string;
   learned: number;
   logo: string | null;
-  month: { cents: number; currency: string } | null;
   name: string;
   people: number;
   timeZone: string;
@@ -171,7 +174,6 @@ export function toTeamsRequest({
     id,
     learned: 0,
     logo: null,
-    month: null,
     name: askedFor?.split("\n")[0] ?? contactName ?? "",
     needs: [{ kind: "asked", since: createdAt }],
     payHow: null,

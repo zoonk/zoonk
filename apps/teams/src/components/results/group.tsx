@@ -89,7 +89,7 @@ function GivenRow({
         <ListRowTitle>
           {given.trainingId ? (
             <LearnLink
-              className="hover:underline"
+              className="hit-area relative hover:underline"
               href={getTrainingPath(company, given.trainingId)}
             >
               {title}

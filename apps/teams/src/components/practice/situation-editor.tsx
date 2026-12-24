@@ -58,26 +58,26 @@ function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: 
     <dl className="flex flex-col">
       {fields.map((field) => (
         <div
-          className="border-border flex items-start gap-4 border-t py-4"
+          className="border-border grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t py-4"
           key={field.label + field.words}
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <dt className="text-muted-foreground text-sm">{field.label}</dt>
-            <dd className="leading-7 wrap-break-word whitespace-pre-line">{field.words}</dd>
-            {field.now !== undefined && <StillHave words={field.now} />}
-          </div>
-          <Button
-            aria-label={t({
-              description:
-                "Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.",
-              message: "Change: {what}",
-              values: { what: field.label },
-            })}
-            icon={<PencilIcon aria-hidden="true" />}
-            onClick={() => onEdit(field)}
-            size="icon"
-            variant="ghost"
-          />
+          <dt className="text-muted-foreground text-sm">{field.label}</dt>
+          <dd className="leading-7 wrap-break-word whitespace-pre-line">{field.words}</dd>
+          {field.now !== undefined && <StillHave words={field.now} />}
+          <dd className="col-start-2 row-span-2 row-start-1">
+            <Button
+              aria-label={t({
+                description:
+                  "Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.",
+                message: "Change: {what}",
+                values: { what: field.label },
+              })}
+              icon={<PencilIcon aria-hidden="true" />}
+              onClick={() => onEdit(field)}
+              size="icon"
+              variant="ghost"
+            />
+          </dd>
         </div>
       ))}
     </dl>

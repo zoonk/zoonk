@@ -21,6 +21,12 @@ const entrySchema = z.object({
   toolName: z.string().nullable(),
 });
 
+/** What somebody held is for undoing the press that took them out. Some of it was sent to them alone. */
+function readBefore(before: unknown): z.output<typeof fieldsSchema> {
+  const { held: _held, ...fields } = fieldsSchema.safeParse(before).data ?? {};
+  return fields;
+}
+
 /** Who did what, the newest first: a person, an AI and whose, or us. */
 export const readHistory = defineTeamsRead({
   input: z.strictObject({ after: uuidSchema().optional() }),
@@ -66,7 +72,7 @@ export const readHistory = defineTeamsRead({
         about: nameOf.get(entry.aboutId ?? "") ?? null,
         after: fieldsSchema.safeParse(entry.after).data ?? {},
         at: entry.createdAt,
-        before: fieldsSchema.safeParse(entry.before).data ?? {},
+        before: readBefore(entry.before),
         by: entry.by,
         id: entry.id,
         kind: z.enum(HISTORY_KINDS).parse(entry.what),

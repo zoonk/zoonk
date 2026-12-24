@@ -146,7 +146,7 @@ export function PersonFacts({
     <>
       {groups.map(({ id, name }) => (
         <LearnLink
-          className="hover:text-foreground hover:underline"
+          className="hit-area hover:text-foreground relative hover:underline"
           href={getGroupPath(company, id)}
           key={id}
         >

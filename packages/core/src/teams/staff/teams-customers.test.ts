@@ -1,4 +1,6 @@
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +14,7 @@ import { hasLivePlan } from "../has-live-plan";
 import { getTeamsCustomer } from "./get-teams-customer";
 import { endTeamsPlan, giveTeamsPlan, stopTeamsCard } from "./give-teams-plan";
 import { liftAiCeiling } from "./lift-ai-ceiling";
-import { listTeamsCustomers } from "./list-teams-customers";
+import { countTeamsToDo, listTeamsCustomers } from "./list-teams-customers";
 import { openTeamsCompany } from "./open-teams-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
@@ -73,6 +75,32 @@ function contract({
       startsOn,
     },
   };
+}
+
+/** One that pays by card and never paid a bill, opened by somebody or by our team. */
+async function openOpal(userId?: string) {
+  const company = await makeCompany({ name: "Opal" });
+  const { db } = company;
+  await startPaying(company);
+
+  if (userId) {
+    const { id: personId } = await db.teamsPerson.create({
+      data: { approvedAt: new Date(), name: "Ana", role: "owns", userId },
+    });
+
+    await db.teamsHistory.create({ data: { by: "person", personId, what: "openCompany" } });
+  }
+}
+
+/** Of the number on every page of our Admin, and of the list. */
+async function countStatements() {
+  const frame = await countDatabaseStatements(countTeamsToDo);
+
+  const list = await countDatabaseStatements(() =>
+    listTeamsCustomers({ limit: 50, offset: 0, search: "opal", view: "all" }),
+  );
+
+  return { frame: frame.statements, list: list.statements };
 }
 
 const findPaused = () =>
@@ -239,6 +267,20 @@ describe("a company our team looks after", () => {
     await expect(db.teamsHistory.findMany()).resolves.toMatchObject([
       { by: "zoonk", what: "liftAiCeiling" },
     ]);
+  });
+
+  it("costs our Admin as many statements for a dozen companies as for two that share a ceiling", async () => {
+    const { id: userId } = await userFixture();
+    await Promise.all([openOpal(userId), openOpal(userId)]);
+    const two = await countStatements();
+
+    await Promise.all([
+      ...Array.from({ length: 8 }, () => openOpal()),
+      openOpal(userId),
+      openOpal(userId),
+    ]);
+
+    await expect(countStatements()).resolves.toStrictEqual(two);
   });
 
   it("comes first on our list when it made a course and is still alone", async () => {

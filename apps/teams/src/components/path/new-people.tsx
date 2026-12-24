@@ -37,7 +37,10 @@ function PersonLink({
   row: Pick<Asked["rows"][number], "leads" | "personId">;
 }) {
   return leads ? (
-    <LearnLink className="hover:underline" href={getFirstMonthPath(company, personId)}>
+    <LearnLink
+      className="hit-area relative hover:underline"
+      href={getFirstMonthPath(company, personId)}
+    >
       {children}
     </LearnLink>
   ) : (

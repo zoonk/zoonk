@@ -29,8 +29,9 @@ function Decline({ company, person: { id, name } }: { company: string; person: P
   return (
     <Button
       aria-label={t({
-        description: "{name} asked to join a company, and nobody there knows them.",
-        message: "Don’t let {name} in",
+        description:
+          "Names the button “Not ours”, which turns down somebody who asked to join. {name} is that person.",
+        message: "Not ours: {name}",
         values: { name },
       })}
       busy={pending}

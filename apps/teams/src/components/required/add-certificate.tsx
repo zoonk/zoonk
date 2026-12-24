@@ -5,6 +5,7 @@ import { readCertificatePhotoAction, sendCertificateAction } from "@/lib/actions
 import { getCompanyPath } from "@/lib/company-paths";
 import { type CertificateReading } from "@zoonk/core/teams/proof/certificate-reading";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { TaskHeaderTitle } from "@zoonk/learn/_components/task-header";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
@@ -137,10 +138,14 @@ export function AddCertificate({ company }: { company: string }) {
           </TaskActionLabel>
         </EnterButton>
       }
-      headerTitle={t({
-        description: "Title of a page to send a certificate from another school.",
-        message: "Your certificate",
-      })}
+      headerTitle={
+        <TaskHeaderTitle
+          title={t({
+            description: "Title of a page to send a certificate from another school.",
+            message: "Your certificate",
+          })}
+        />
+      }
     >
       <PhotoField
         company={company}

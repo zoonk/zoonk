@@ -87,7 +87,7 @@ export function Progress({
         {WORK_STATES.filter((state) => counts[state] > 0).map((state) => (
           <li key={state}>
             <LearnLink
-              className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-9 items-center gap-2 rounded-lg px-2 text-sm"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-11 items-center gap-2 rounded-lg px-2 text-sm sm:h-9"
               href={getProgressPath({ company, state, trainingId })}
             >
               <span

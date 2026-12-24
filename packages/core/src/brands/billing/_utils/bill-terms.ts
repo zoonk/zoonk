@@ -2,7 +2,7 @@ import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { type AiCeiling, readAiCeiling } from "../../../teams/money/_utils/ai-ceiling";
+import { type AiCeiling, readAiCeilings } from "../../../teams/money/_utils/ai-ceiling";
 import { listTeamsBillSettings } from "../../../teams/money/_utils/teams-bill-settings";
 import { CHAT_HOLD_MICROS, TEAMS_PLAN } from "../../../teams/money/_utils/teams-plan";
 import { NEW_LESSON_MICROS, SUBSCRIPTION_MICROS } from "./bill-amounts";
@@ -35,14 +35,14 @@ function toBrandTerms(limitMicros: bigint | null): BillTerms {
   };
 }
 
-async function readTeamsTerms(
-  db: TransactionClient,
+function toTeamsTerms(
   company: Awaited<ReturnType<typeof listTeamsBillSettings>>[number],
-): Promise<BillTerms> {
+  ceiling: AiCeiling | null,
+): BillTerms {
   const { aiLimitMicros, country, currency } = company;
 
   return {
-    ceiling: await readAiCeiling(db, company),
+    ceiling,
     currency: currency ?? getBillCurrency(country),
     fixedMicros: 0n,
     limitMicros: aiLimitMicros,
@@ -68,12 +68,13 @@ export async function listBillTerms(
 
   const limits = new Map(sites.map((site) => [site.organizationId, site.monthlyLimitMicros]));
 
+  const ceilings = await readAiCeilings(db, teams);
+
   const ofTeams = new Map(
-    await Promise.all(
-      teams.map(
-        async (company) => [company.organizationId, await readTeamsTerms(db, company)] as const,
-      ),
-    ),
+    teams.map((company) => {
+      const { organizationId } = company;
+      return [organizationId, toTeamsTerms(company, ceilings.get(organizationId) ?? null)] as const;
+    }),
   );
 
   return new Map(

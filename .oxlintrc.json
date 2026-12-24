@@ -633,6 +633,8 @@
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/list-who-left.ts",
         "packages/core/src/teams/people/stays.ts",
+        "packages/core/src/teams/people/take-out.ts",
+        "packages/core/src/teams/people/what-they-held.ts",
         "packages/core/src/teams/proof/_utils/outside-proof.ts",
         "packages/core/src/teams/proof/correct-proof.ts",
         "packages/core/src/teams/proof/forget-proofs.ts",
