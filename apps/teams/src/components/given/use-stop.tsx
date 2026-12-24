@@ -50,7 +50,7 @@ function useStopWords() {
           t({
             description: "What happens when people stop having something they were given.",
             message:
-              "{count, plural, one {It leaves the # person who hasn’t started.} other {It leaves the # people who haven’t started.}}",
+              "{count, plural, one {# person hasn’t started, and won’t have it anymore.} other {# people haven’t started, and won’t have it anymore.}}",
             values: { count: notYet },
           }),
         started > 0 &&

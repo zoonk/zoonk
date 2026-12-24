@@ -13,12 +13,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 
 type Team = Extract<Awaited<ReturnType<typeof getTeamPractice>>, { status: "ready" }>["data"];
@@ -79,7 +74,7 @@ export async function HardForTeams({ company, mayWrite }: { company: string; may
     <PageSection key={group}>
       <PageSectionHeader>
         <PageSectionTitle>{t("Hard for {team}", { team: group })}</PageSectionTitle>
-        <PageSectionDetail>{t("New on Mondays")}</PageSectionDetail>
+        <span className="text-muted-foreground text-sm">{t("New on Mondays")}</span>
       </PageSectionHeader>
       <ListGroup as="ol">
         {topics.map((topic, index) => (

@@ -28,6 +28,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
     <LessonPreview
       check={checkTriedAnswerAction}
       exitHref={getReadyLawPath(company, card)}
+      isHelp
       preview={preview ?? notFound()}
     />
   );

@@ -24,6 +24,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
     <LessonPreview
       check={checkKeptAnswerAction.bind(null, { company, trainingId })}
       exitHref={getStillRightPath({ company, trainingId })}
+      isHelp
       preview={preview ?? notFound()}
     />
   );

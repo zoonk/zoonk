@@ -133,7 +133,9 @@ test("a day changes for one person or for a team, and what's taken back leaves w
   await page.getByRole("button", { name: "More about Safe lifting" }).click();
   await page.getByRole("menuitem", { name: "Take it back" }).click();
 
-  await expect(page.getByText("It leaves the 2 people who haven’t started.")).toBeVisible();
+  await expect(
+    page.getByText("2 people haven’t started, and won’t have it anymore."),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Take it back" }).click();
 
