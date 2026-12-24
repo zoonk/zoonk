@@ -117,6 +117,9 @@ test("a call that drops, or a phone that locks, loses nothing: they call again a
 
   const voice = await fakeVoice(page, { ...PLAN, opening: sofaArrivedTorn.page.opening });
   await startCall(page, address);
+
+  await expect(page.getByText("Your driver just left me a sofa")).toBeVisible();
+
   await voice.say(ASK);
 
   await expect(page.getByText("My mother’s turning eighty.")).toBeVisible();
