@@ -19,7 +19,7 @@ import { lang } from "next/root-params";
 import { Suspense } from "react";
 import "../base.css";
 
-/** What a page may read from a request. The build fails on one that reads a name missing here. */
+/** What a page may read from a request, for the check `next dev` makes. No build of this app makes it. */
 export const instant = {
   unstable_samples: [
     {
