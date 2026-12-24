@@ -17,13 +17,6 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
-import {
-  Route,
-  RouteMark,
-  RouteStop,
-  RouteTitle,
-  RouteZone,
-} from "@zoonk/learn/_components/route-line";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph, SubjectLabel } from "@zoonk/learn/_components/subject-label";
 import { Surface } from "@zoonk/learn/_components/surface";
@@ -35,6 +28,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { DoDont, DocHeader, DocSection, Specimen } from "../_components/doc";
 import { CurrentSpecimen } from "./current-specimen";
 import { ActionsSpecimen, BottomBarSpecimen, PageTopSpecimen } from "./frame-specimens";
+import { Route, RouteMark, RouteStop, RouteTitle, RouteZone } from "./route-line";
 import { WordsSpecimen } from "./words-specimen";
 
 export const metadata: Metadata = { title: "Components and patterns" };
