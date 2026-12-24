@@ -278,10 +278,18 @@
   }
 }
 
+[data-kind="minutes"] section {
+  margin-top: 6mm;
+}
+
 [data-slot="facts"] {
   display: flex;
   flex-wrap: wrap;
   gap: 1mm 8mm;
+  margin-top: 5mm !important;
+}
+
+[data-slot="note"] {
   margin-top: 5mm !important;
 }
 
@@ -380,6 +388,7 @@
   }
 
   b {
+    flex: none;
     margin-left: auto;
     font-family: var(--print-mono);
     font-size: 11pt;

@@ -18,7 +18,7 @@ async function oweThree() {
     data: { id: schoolId, name: "Riverbend School", place: "US", timeZone: "America/Chicago" },
   });
 
-  const rowIds = [randomUUID(), randomUUID(), randomUUID()];
+  const rowIds: string[] = [randomUUID(), randomUUID(), randomUUID()];
 
   await prisma.schoolDue.createMany({
     data: rowIds.map((rowId) => ({ dueAt: new Date(0), kind: "readWriting", rowId, schoolId })),

@@ -4,6 +4,8 @@ import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
+  /** A first draft of one student's report comment, which a teacher asked for. */
+  | "draftComment"
   /** A list somebody brought, once it can no longer be undone. */
   | "forgetList"
   /** A text a student handed in, for a first read before their teacher's. */
@@ -27,9 +29,10 @@ export async function oweSchoolWork(
   await db.schoolDue.createMany({ data: { ...work, dueAt }, skipDuplicates: true });
 }
 
-/** In the transaction that did the work, or that found there was nothing left to do. */
-export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<void> {
-  await db.schoolDue.deleteMany({ where: work });
+/** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */
+export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<boolean> {
+  const { count } = await db.schoolDue.deleteMany({ where: work });
+  return count > 0;
 }
 
 /** Looks again at that time, when the work isn't over yet. */

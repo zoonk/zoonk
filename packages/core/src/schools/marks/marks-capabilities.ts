@@ -1,0 +1,43 @@
+import { type SchoolCapability } from "../access/define-school-capability";
+import { changeCalmTime, seeCalmTime } from "./calm-time";
+import {
+  changeClosedMark,
+  closeTerm,
+  saveBroughtResult,
+  shareTerm,
+  takeBackTerm,
+} from "./close-term";
+import { addMarkColumn, askForMissing, changeMarkColumn, removeMarkColumn } from "./columns";
+import { decideYear, seeCouncil } from "./council";
+import { closeClassYear, seePapers } from "./papers";
+import { draftComments, saveComment, seeReports } from "./reports";
+import { saveMarks } from "./save-marks";
+import { seeGrades } from "./see-grades";
+import { seeOwnTest } from "./see-own-test";
+import { seeSharedMarks } from "./shared-marks";
+
+/** Marks, comments, the council and report cards. */
+export const MARKS_CAPABILITIES = [
+  addMarkColumn,
+  askForMissing,
+  changeCalmTime,
+  changeClosedMark,
+  changeMarkColumn,
+  closeClassYear,
+  closeTerm,
+  decideYear,
+  draftComments,
+  removeMarkColumn,
+  saveBroughtResult,
+  saveComment,
+  saveMarks,
+  seeCalmTime,
+  seeCouncil,
+  seeGrades,
+  seeOwnTest,
+  seePapers,
+  seeReports,
+  seeSharedMarks,
+  shareTerm,
+  takeBackTerm,
+] as const satisfies readonly SchoolCapability[];

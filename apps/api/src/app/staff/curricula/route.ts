@@ -20,7 +20,8 @@ const inputSchema = z
   .refine(
     ({ apply, release, source }) => !apply || (source === "learning-commons") === Boolean(release),
     {
-      error: "Learning Commons needs its release, such as v1.18.0. The BNCC and our texts come with ours.",
+      error:
+        "Learning Commons needs its release, such as v1.18.0. The BNCC and our texts come with ours.",
       path: ["release"],
     },
   );

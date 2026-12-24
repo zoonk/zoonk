@@ -157,9 +157,9 @@ function askFirst({ schoolId, toRead }: { schoolId: string; toRead: ToRead }) {
 
         return stored;
       },
+      enrollmentId: work.enrollmentId,
       schoolId,
       tool: "writing",
-      workId: work.id,
     }),
   );
 }

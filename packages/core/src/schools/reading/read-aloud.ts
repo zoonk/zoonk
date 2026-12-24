@@ -194,13 +194,28 @@ export const seeReadingPlace = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeReadingPlace",
-  output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
+  output: z
+    .object({
+      enrollmentId: uuidSchema(),
+      language: z.string(),
+      schoolId: uuidSchema(),
+      text: z.string(),
+    })
+    .nullable(),
   run: async ({ db, school }, { workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
     const place = work.state === "started" ? readPlace(work) : null;
     const given = await readText(db, work.assignmentId);
 
-    return place && given && { language: given.language, schoolId: school.id, text: given.text };
+    return (
+      place &&
+      given && {
+        enrollmentId: work.enrollmentId,
+        language: given.language,
+        schoolId: school.id,
+        text: given.text,
+      }
+    );
   },
   target: ({ workId }) => ({ work: workId }),
 });

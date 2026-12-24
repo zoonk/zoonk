@@ -1,0 +1,98 @@
+"use client";
+
+import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
+import { isMarked } from "@zoonk/core/schools/places/scale-values";
+import { ClosedMarkSheet } from "./closed-mark-sheet";
+import { AddColumnSheet, ColumnSheet } from "./column-sheets";
+import { ResultSheet } from "./result-sheet";
+import { type GradeColumn, type GradeStudent, toResult, toSaved } from "./sheet-view";
+import { type OpenedSheet } from "./term-table";
+import { type useMarkSaver } from "./use-mark-saver";
+
+/** Whatever was opened from a term's table: a column, a closed mark, or how a result was made. */
+export function TermSheets({
+  columns,
+  grades,
+  onClose,
+  save,
+  sheet,
+  students,
+  term,
+  termName,
+}: Pick<ReturnType<typeof useMarkSaver>, "save"> & {
+  columns: readonly GradeColumn[];
+  grades: SeenGrades;
+  onClose: () => void;
+  sheet: OpenedSheet | null;
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+  termName: string;
+}) {
+  const { classSubjectId, may, scales } = grades;
+  const isClosed = term.closedOn !== null;
+
+  if (!sheet) {
+    return null;
+  }
+
+  if (sheet.is === "add") {
+    return <AddColumnSheet grades={grades} onClose={onClose} termKey={term.key} />;
+  }
+
+  if (sheet.is === "column") {
+    return (
+      <ColumnSheet
+        classSubjectId={classSubjectId}
+        column={sheet.column}
+        marks={students.filter(({ cells }) => cells[sheet.column.id]?.isTyped).length}
+        onClose={onClose}
+      />
+    );
+  }
+
+  const enrollmentId = sheet.is === "closed" ? sheet.student.enrollmentId : sheet.enrollmentId;
+  const student = students.find((one) => one.enrollmentId === enrollmentId);
+  const scale = (student && scales[student.gradeKey]) ?? null;
+
+  if (!student || !isMarked(scale)) {
+    return null;
+  }
+
+  if (sheet.is === "closed") {
+    return (
+      <ClosedMarkSheet
+        classSubjectId={classSubjectId}
+        column={sheet.column}
+        onClose={onClose}
+        scale={scale}
+        student={student}
+      />
+    );
+  }
+
+  return (
+    <ResultSheet
+      classSubjectId={classSubjectId}
+      columns={columns}
+      mayChange={may.changeMarks && !isClosed}
+      onClose={onClose}
+      onExcuse={(columnId) =>
+        save([
+          {
+            columnId,
+            enrollmentId,
+            typed: { is: "excused" },
+            was: toSaved(
+              grades.students.find((one) => one.enrollmentId === enrollmentId)?.cells[columnId],
+            ),
+          },
+        ])
+      }
+      scale={scale}
+      student={student}
+      termKey={term.key}
+      termName={termName}
+      value={toResult({ columns, isClosed, scale, student, termKey: term.key }).value}
+    />
+  );
+}

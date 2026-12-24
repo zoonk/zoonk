@@ -1,0 +1,140 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { openOn } from "../access/school-day";
+import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { paperFactsSchema, readPaperFacts } from "./paper-facts";
+import { getFamilyTime } from "./plan-sharing";
+import { readMarkBook } from "./read-mark-book";
+import { readWorkSays } from "./read-work-says";
+import { cellSchema } from "./see-grades";
+
+const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
+
+const subjectSchema = z.object({
+  comment: z.string().nullable(),
+  id: z.string(),
+  key: z.string(),
+  name: localizedSchema,
+  parts: z.array(partSchema),
+  value: z.number().nullable(),
+});
+
+const sharedSchema = z.object({
+  /** What their official paper is made of, with the shared terms alone. */
+  paper: paperFactsSchema,
+  scale: scaleSchema.nullable(),
+  /** The newest first: how each term of each subject was made. */
+  terms: z.array(
+    z.object({ key: z.string(), name: localizedSchema, subjects: z.array(subjectSchema) }),
+  ),
+  /** Tests whose results are out, the newest first. */
+  tests: z.array(
+    z.object({
+      assignmentId: z.string(),
+      outOf: z.number(),
+      points: z.number(),
+      subjectKey: z.string(),
+      title: z.string(),
+    }),
+  ),
+});
+
+export type SharedMarks = z.output<typeof sharedSchema>;
+
+/**
+ * What a student sees of their own marks, and a family of its child's: only what a teacher shared, once its
+ * hour came. The student's comes first. Null before anything was, and in a class nobody's in anymore.
+ */
+export const seeSharedMarks = defineSchoolRead({
+  area: "marks",
+  audiences: ["student", "family"],
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "seeSharedMarks",
+  output: sharedSchema.nullable(),
+  run: async ({ actor, db, now, school }, { personId }) => {
+    const enrollment = await db.enrollment.findFirst({
+      orderBy: { startsOn: "desc" },
+      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+    });
+
+    if (!enrollment) {
+      return null;
+    }
+
+    const { classId } = enrollment;
+    const isFamily = actor.audience === "family";
+    const book = await readMarkBook({ classId, db, now, school });
+    const student = book.students.find((one) => one.personId === personId);
+
+    const isShown = ({ familySeesAt, studentSeesAt }: ReturnType<typeof book.termOf>) => {
+      const at = isFamily ? familySeesAt : studentSeesAt;
+      return at !== null && at <= now;
+    };
+
+    const terms = book.rules.terms
+      .map(({ key, name }) => ({
+        key,
+        name,
+        subjects: book.subjects.flatMap((subject) => {
+          const term = book.termOf(personId, { subjectKey: subject.key, termKey: key });
+
+          return isShown(term)
+            ? [
+                {
+                  comment: term.comment,
+                  id: subject.id,
+                  key: subject.key,
+                  name: subject.name,
+                  parts: term.parts.map(({ cell, column }) => ({
+                    cell,
+                    title: column.title,
+                    weight: column.weight,
+                  })),
+                  value: term.value,
+                },
+              ]
+            : [];
+        }),
+      }))
+      .filter(({ subjects }) => subjects.length > 0)
+      .toReversed();
+
+    const asked = await db.assignment.findMany({
+      orderBy: { resultsAt: "desc" },
+      where: { classId, kind: "test", resultsAt: { lte: now } },
+    });
+
+    const work = await readWorkSays({ asked, db, now });
+    const keys = new Map(book.subjects.map(({ id, key }) => [id, key]));
+
+    const tests = asked
+      .filter(({ resultsAt }) => resultsAt && (!isFamily || getFamilyTime(resultsAt) <= now))
+      .flatMap((one) => {
+        const says = work.says(enrollment.id, one);
+
+        return says?.is === "scored"
+          ? [
+              {
+                assignmentId: one.id,
+                outOf: says.outOf,
+                points: says.points,
+                subjectKey: keys.get(one.classSubjectId) ?? "",
+                title: one.title ?? "",
+              },
+            ]
+          : [];
+      });
+
+    return terms.length === 0 && tests.length === 0
+      ? null
+      : {
+          paper: await readPaperFacts({ book, db, isShown, personIds: [personId], school }),
+          scale: student?.scale ?? null,
+          terms,
+          tests,
+        };
+  },
+  target: ({ personId }) => ({ person: personId }),
+});

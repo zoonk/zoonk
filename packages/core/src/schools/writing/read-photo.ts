@@ -19,7 +19,12 @@ export const seePhotoToRead = defineSchoolRead({
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seePhotoToRead",
   output: z
-    .object({ language: z.string(), pathname: z.string(), schoolId: uuidSchema() })
+    .object({
+      enrollmentId: uuidSchema(),
+      language: z.string(),
+      pathname: z.string(),
+      schoolId: uuidSchema(),
+    })
     .nullable(),
   run: async ({ db, school }, { name, workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
@@ -35,7 +40,10 @@ export const seePhotoToRead = defineSchoolRead({
     }
 
     const { language } = readAssignmentContent({ content, kind });
-    return getWorkFileKind(name) === "photo" ? { language, pathname, schoolId: school.id } : null;
+
+    return getWorkFileKind(name) === "photo"
+      ? { enrollmentId: work.enrollmentId, language, pathname, schoolId: school.id }
+      : null;
   },
   target: ({ workId }) => ({ work: workId }),
 });
@@ -58,7 +66,7 @@ export async function readPhoto({
     return null;
   }
 
-  const { language, pathname, schoolId } = photo;
+  const { enrollmentId, language, pathname, schoolId } = photo;
 
   const { data, error } = await safeAsync(() =>
     askForTeacher({
@@ -74,9 +82,9 @@ export async function readPhoto({
           })
         );
       },
+      enrollmentId,
       schoolId,
       tool: "handwriting",
-      workId,
     }),
   );
 

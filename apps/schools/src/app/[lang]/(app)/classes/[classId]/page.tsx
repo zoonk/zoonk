@@ -2,14 +2,11 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPage } from "@/components/class/class-page";
 import { StuckGroup } from "@/components/class/stuck-group";
 import { StudentList } from "@/components/class/student-list";
+import { SubjectTabs } from "@/components/class/subject-tabs";
 import { getClassPath, getClassSubjectPath } from "@/lib/school-paths";
 import { getClassLearning } from "@zoonk/core/schools/day/get-class-learning";
 import { getClass } from "@zoonk/core/schools/day/get-day";
-import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { readName } from "@zoonk/core/schools/places/read-name";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -24,29 +21,6 @@ const ROWS = 8;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t({ description: "A page about one class.", message: "Class" }) };
-}
-
-async function SubjectTabs({
-  classId,
-  current,
-  languages,
-  subjects,
-}: Pick<SeenClass, "languages" | "subjects"> & { classId: string; current: string | undefined }) {
-  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
-
-  return (
-    <PageTabs label={t("Subjects")}>
-      {subjects.map(({ id, name }) => (
-        <PageTab
-          current={id === current}
-          href={getClassSubjectPath({ classId, subjectId: id })}
-          key={id}
-        >
-          {readName({ language, languages, name })}
-        </PageTab>
-      ))}
-    </PageTabs>
-  );
 }
 
 async function Class({ params, searchParams }: Props) {
@@ -85,10 +59,10 @@ async function Class({ params, searchParams }: Props) {
     <ClassPage askedSubjectId={picked?.id} seen={seen} subjectId={subject?.id} tab="students">
       {worked.length > 1 && seen.may.seeLearning && (
         <SubjectTabs
-          classId={classId}
           current={subject?.id}
           languages={seen.languages}
           subjects={worked}
+          toPath={(subjectId) => getClassSubjectPath({ classId, subjectId })}
         />
       )}
       {subject && learning?.group && (

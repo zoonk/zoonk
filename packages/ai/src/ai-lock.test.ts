@@ -156,6 +156,7 @@ describe("the lock on a school's AI", () => {
 
   it("lets a student's voice reach one transcriber, and no other model", async () => {
     const said = { audio, language: "en" };
+
     const hear = (model: (typeof TRANSCRIPTION_MODELS)[number]) =>
       aboutStudent(() => transcribeSpeech({ ...said, model }));
 
@@ -166,6 +167,7 @@ describe("the lock on a school's AI", () => {
     const refused = /only goes to the one transcriber/u;
 
     await Promise.all(others.map((model) => expect(hear(model)).rejects.toThrow(refused)));
+
     await expect(aboutStudent(() => transcribeSpeech(said))).rejects.toThrow(refused);
 
     await expect(

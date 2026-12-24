@@ -2,8 +2,8 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 
-const DAYS_A_NAME_IS_ENOUGH = 6;
 const HOUR_AT = "YYYY-MM-DDT".length;
+const DAYS_A_NAME_IS_ENOUGH = 6;
 
 /** "Monday". A day further than a week away says its date too. */
 export function showComingDay({

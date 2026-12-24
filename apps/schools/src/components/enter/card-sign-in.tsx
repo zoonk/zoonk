@@ -106,6 +106,7 @@ function CardFlow({ adult: signedIn }: { adult: string | null }) {
   if (problem) {
     return (
       <AskTeacher
+        hasLeft={problem === "schoolLeft"}
         onBack={() => {
           setProblem(null);
           setLink(null);

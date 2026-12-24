@@ -8,10 +8,7 @@ import { getRepairActor } from "./_utils/repair-actor";
 /** What the shared library is filled from: official curricula, and our own texts to read aloud. */
 export const LIBRARY_SOURCES = [...CURRICULUM_SOURCES, "reading-texts"] as const;
 
-export type CurriculaRequest = {
-  release: string | null;
-  source: (typeof LIBRARY_SOURCES)[number];
-};
+export type CurriculaRequest = { release: string | null; source: (typeof LIBRARY_SOURCES)[number] };
 
 type LoadedFramework = { items: number; name: string; place: string | null; version: string };
 

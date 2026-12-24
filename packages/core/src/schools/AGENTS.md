@@ -52,7 +52,11 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A whole room answers through `saveRoom`** ([save-room.ts](room/save-room.ts)). Its questions were sealed for the teacher's phone before the class (`sealRoomSet`), so what comes back is what was asked, with or without a signal, and can't be made up. A card's number is whoever had it in that class that day. What's on a class's board is `showOnBoard`, one kind for each thing that can go there ([board.ts](room/board.ts)), and it says `isPassing`: no history and no page read again. A place whose file says `answerCards: false` never mentions cards.
 
-**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or `askForTeacher`, for what a teacher will read. Both ask what's saved at that moment. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
+**A mark is typed, then closed, then shared** (`marks/`). `readMarkBook` is the one reader of a class's marks, live or closed: a term nobody closed is worked out as it's read, and `closeTerm` writes `TermResult`, which a later change of rules never touches. A mark in a closed term changes only through `changeClosedMark`, with a reason. A blank is never a zero.
+
+**What a student and a family see of a mark goes out through `shareResults`** ([share-results.ts](marks/share-results.ts)), a test's too: at the school's calm hour, the student first. Both read it with `seeSharedMarks`, which asks who may see it again at every read, so nothing about a mark is ever sent in a message.
+
+**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or `askForTeacher`, for what a teacher asks or will read. Both ask what's saved at that moment. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
 
 **A child's voice is never stored.** `hearPiece` ([hear-piece.ts](reading/hear-piece.ts)) has a few seconds of it in one request's memory, sends it to the one transcriber `ai-exit.ts` lets through, and saves a position in the text. There's no fallback: when it fails, the reading gets no number. The notice families get and `/safety` say so, so a change here changes them.
 
@@ -68,6 +72,8 @@ One question judges every change here: can one school's child ever show up anywh
 
 - **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Contract page says what's left out, to whoever handles the money.
 - **After it ends:** 30 days as before, then 90 when nothing changes (`planEnded`), then closed. Safety, access, money and taking the records out are never stopped.
+- **A student gets in until it's closed.** Then a class's code, a card and the pictures open nothing, a session already open ends, and the screen says the school isn't using Zoonk, never why. `letsStudentsIn` and `hasLeft` ([grants.ts](access/grants.ts)) are the one check.
+- **Our team invites only who runs a place nobody is in** ([invite-leaders.ts](staff/invite-leaders.ts)): a school's principal, or a town's office, with the invitation a school makes for its own staff. Whoever is in invites the rest. A code is only for the address it went to: another address, or another person, ends it.
 - **Nobody asks if it was paid,** or how many students there are. Both are notes for our team.
 - **A new way to get a plan** (a card, a trial) calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
 - **Our team's side is `staff/`:** counts and names of schools, never a person of one. A new number is counted inside the school by the nightly sweep ([count-school-use.ts](staff/count-school-use.ts)).

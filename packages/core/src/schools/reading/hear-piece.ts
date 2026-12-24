@@ -91,7 +91,7 @@ export async function hearPiece({
     return { status: "notThere" };
   }
 
-  const { language, schoolId, text } = reading;
+  const { enrollmentId, language, schoolId, text } = reading;
   const work = { schoolId, workId };
   const claimed = await claimPiece({ ...work, number, piece });
 
@@ -112,9 +112,9 @@ export async function hearPiece({
           language,
           model: STUDENT_TRANSCRIBER,
         }),
+      enrollmentId,
       schoolId,
       tool: "readAloud",
-      workId,
     }),
   );
 
