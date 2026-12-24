@@ -1,0 +1,296 @@
+import "server-only";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getRoleAccess } from "../access/roles";
+import { getSchoolDay, openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { unseal } from "../access/seal";
+import { toDay } from "../day/day-date";
+import { getFullName, getInitials } from "../day/shown-name";
+import { heldOn } from "../day/their-subjects";
+import { findPlace } from "../places/find-place";
+import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { ruleFor } from "../places/rule-for";
+import { yearRulesSchema } from "../places/year-schema";
+import { listOpenTalks, readSaid, readSeen, readTalked } from "./hold-talk";
+import { type Seen } from "./notice-rules";
+import { readNoticed } from "./read-noticed";
+import { RULES, toRule } from "./talk-reasons";
+
+/** Long enough for what was agreed to change something. */
+export const DAYS_TO_HELP = 14;
+/** A tick stays on the list for the rest of its week. */
+const DAYS_TICKED = 6;
+
+const fallSchema = z.object({
+  /** Null for whoever doesn't see marks here. */
+  marks: z.object({ from: z.number(), to: z.number() }).nullable(),
+  subject: localizedSchema,
+});
+
+const reasonSchema = z.discriminatedUnion("is", [
+  z.object({ away: z.int(), is: z.literal("awayOften"), of: z.int() }),
+  z.object({
+    away: z.int(),
+    is: z.literal("awayWeekday"),
+    of: z.int(),
+    /** Sunday is 0. */
+    weekday: z.int(),
+  }),
+  z.object({ falls: z.array(fallSchema), is: z.literal("marksFell") }),
+  z.object({ count: z.int(), is: z.literal("notHandedIn") }),
+  z.object({
+    is: z.literal("nearMinimum"),
+    /** The least the law asks for, from 0 to 1. */
+    least: z.number(),
+    missed: z.int(),
+    standing: z.enum(["below", "close", "plan"]),
+  }),
+  z.object({ by: z.string().nullable(), is: z.literal("said"), words: z.string() }),
+]);
+
+const talkSchema = z.object({
+  /** Whether the place's law names somebody to tell about it. */
+  canRefer: z.boolean(),
+  className: z.string(),
+  initials: z.string(),
+  name: z.string(),
+  nextStep: z.string().nullable(),
+  owner: z.object({ id: z.string(), initials: z.string(), name: z.string() }).nullable(),
+  /** Who can do it: whoever has this student, by id. */
+  ownerIds: z.array(z.string()),
+  personId: z.string(),
+  reasons: z.array(reasonSchema),
+  scale: scaleSchema.nullable(),
+  /** `back` asks if it helped, two weeks after it was done. */
+  state: z.enum(["back", "done", "new", "planned"]),
+});
+export type TalkRow = z.output<typeof talkSchema>;
+export type TalkReason = z.output<typeof reasonSchema>;
+
+const inSchool = z.strictObject({ schoolId: uuidSchema() });
+const STATES = ["back", "new", "planned", "done"] as const;
+
+type Opened = Awaited<ReturnType<typeof listOpenTalks>>;
+
+function getState(open: Opened, today: string): TalkRow["state"] {
+  const planned = open.find(({ nextStep }) => nextStep);
+
+  if (!planned) {
+    return "new";
+  }
+
+  if (!planned.lookAgainOn) {
+    return "planned";
+  }
+
+  return toDay(planned.lookAgainOn) <= today ? "back" : "done";
+}
+
+/** Everything the rules see about each student and everything the team said, one entry a student. */
+async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
+  const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const talked = await readTalked(db);
+  const noticed = await readNoticed({ db, now, school, talked });
+  const openOf = Map.groupBy(await listOpenTalks(db), ({ personId }) => personId);
+
+  return [...new Set([...openOf.keys(), ...noticed.keys()])].flatMap((personId) => {
+    const open = openOf.get(personId) ?? [];
+    const live = noticed.get(personId) ?? [];
+    const state = getState(open, today);
+    const [ticked] = open.flatMap(({ lookAgainOn }) => (lookAgainOn ? [toDay(lookAgainOn)] : []));
+
+    const isOver =
+      state === "done" &&
+      ticked !== undefined &&
+      ticked < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
+
+    // The numbers of today, and what was seen then for a thing that isn't so anymore.
+    const seen = [...live, ...open.flatMap((one) => readSeen(one))].filter(
+      (one, index, all) => all.findIndex(({ is }) => is === one.is) === index,
+    );
+
+    return isOver ? [] : [{ open, personId, seen, state }];
+  });
+}
+
+/** Whoever works with a student: the whole school's people, and those of their class. */
+async function readOwners({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
+  const changes = Object.fromEntries(
+    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
+  );
+
+  const roles = await db.schoolRole.findMany({
+    include: { classSubject: { select: { classId: true } }, person: true },
+    orderBy: { person: { searchName: "asc" } },
+    where: heldOn(now),
+  });
+
+  return roles
+    .filter(({ role }) => getRoleAccess({ changes, role }).notes === "change")
+    .map(({ classId, classSubject, person, reach, studentId }) => ({
+      classId: classId ?? classSubject?.classId ?? null,
+      hasSchool: reach === "school",
+      person,
+      studentId,
+    }));
+}
+
+/** The short list for the week's meeting: what was seen of each student, what's next and who does it. */
+export const seeToTalk = defineSchoolRead({
+  area: "care",
+  input: inSchool,
+  name: "seeToTalk",
+  output: z.object({
+    canChange: z.boolean(),
+    languages: z.array(z.string()),
+    people: z.array(z.object({ id: z.string(), initials: z.string(), name: z.string() })),
+    talks: z.array(talkSchema),
+  }),
+  run: async ({ db, may, now, school }) => {
+    const talks = await readTalks({ db, now, school });
+    const place = findPlace({ changes: school.settings.place, code: school.place });
+
+    const enrollments = await db.enrollment.findMany({
+      include: { person: true, schoolClass: { include: { year: true } } },
+      where: {
+        AND: openOn({ now, schools: [school] }),
+        kind: "main",
+        personId: { in: talks.map(({ personId }) => personId) },
+      },
+    });
+
+    const placeOf = new Map(enrollments.map((enrollment) => [enrollment.personId, enrollment]));
+    const owners = await readOwners({ db, now, school });
+    const staff = new Map(owners.map(({ person }) => [person.id, person]));
+
+    const said = talks.flatMap(({ open }) => open.flatMap((one) => readSaid(one)));
+
+    const speakers = await db.schoolPerson.findMany({
+      where: {
+        id: {
+          in: [
+            ...said.map(({ byId }) => byId),
+            ...talks.flatMap(({ open }) => open.flatMap(({ ownerId }) => ownerId ?? [])),
+          ],
+        },
+      },
+    });
+
+    const nameOf = new Map(speakers.map((person) => [person.id, person]));
+    const seesMarks = may("see", "marks");
+
+    const rows = talks.flatMap(({ open, personId, seen, state }): TalkRow[] => {
+      const enrollment = placeOf.get(personId);
+
+      // Whoever left the school isn't this meeting's anymore.
+      if (!enrollment) {
+        return [];
+      }
+
+      const { classId, gradeKey: grade, person, schoolClass } = enrollment;
+      const rules = yearRulesSchema.parse(schoolClass.year.rules);
+      const planned = open.find(({ nextStep }) => nextStep);
+      const owner = nameOf.get(planned?.ownerId ?? "");
+
+      const toReason = (one: Seen): TalkReason =>
+        one.is === "marksFell"
+          ? {
+              falls: one.falls.map(({ from, subjectKey, to }) => ({
+                marks: seesMarks ? { from, to } : null,
+                subject: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? {
+                  en: subjectKey,
+                },
+              })),
+              is: one.is,
+            }
+          : one;
+
+      return [
+        {
+          canRefer:
+            place.absenceNotice !== undefined && seen.some(({ is }) => is === "nearMinimum"),
+          className: schoolClass.name,
+          initials: getInitials(person),
+          name: getFullName(person),
+          nextStep: planned?.nextStep ?? null,
+          owner: owner
+            ? { id: owner.id, initials: getInitials(owner), name: getFullName(owner) }
+            : null,
+          ownerIds: [
+            ...new Set(
+              owners
+                .filter(
+                  (one) => one.hasSchool || one.classId === classId || one.studentId === personId,
+                )
+                .map((one) => one.person.id),
+            ),
+          ],
+          personId,
+          reasons: [
+            ...seen
+              .toSorted(
+                (a, b) => RULES.indexOf(toRule(a.is) ?? a.is) - RULES.indexOf(toRule(b.is) ?? b.is),
+              )
+              .map((one) => toReason(one)),
+            ...open.flatMap((one) =>
+              readSaid(one).map(({ byId, is, words }) => {
+                const by = nameOf.get(byId);
+                return { by: by ? getFullName(by) : null, is, words: unseal(words) };
+              }),
+            ),
+          ],
+          scale: ruleFor({ grade, rules: rules.scales, stages: rules.stages }),
+          state,
+        },
+      ];
+    });
+
+    return {
+      canChange: may("change", "care"),
+      languages: place.languages,
+      people: [...staff.values()].map((person) => ({
+        id: person.id,
+        initials: getInitials(person),
+        name: getFullName(person),
+      })),
+      talks: rows.toSorted(
+        (a, b) =>
+          STATES.indexOf(a.state) - STATES.indexOf(b.state) ||
+          a.className.localeCompare(b.className, undefined, { numeric: true }) ||
+          a.name.localeCompare(b.name),
+      ),
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/** How many students wait for the team: seen and with no next step, or back to say if it helped. */
+export const countToTalk = defineSchoolRead({
+  area: "care",
+  input: inSchool,
+  name: "countToTalk",
+  namesNobody: true,
+  output: z.object({ waiting: z.int() }),
+  run: async ({ db, now, school }) => {
+    const talks = await readTalks({ db, now, school });
+
+    const here = await db.enrollment.count({
+      where: {
+        AND: openOn({ now, schools: [school] }),
+        kind: "main",
+        personId: {
+          in: talks.flatMap(({ personId, state }) =>
+            state === "new" || state === "back" ? [personId] : [],
+          ),
+        },
+      },
+    });
+
+    return { waiting: here };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});

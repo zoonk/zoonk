@@ -22,26 +22,40 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { getMeetingKey } from "./pick-now";
+import { type WaitingLine } from "./use-waiting-lines";
+import { WaitingRow } from "./waiting-card";
 
-/** What waits for a teacher beside their classes. */
-export function ToCheck({
+/** What waits besides the card: the school's own lines first, then this person's classes. */
+export function AlsoWaiting({
   fixedTests,
+  isAlone,
+  lines,
   newcomers,
   news,
-  toRead,
   untaken,
 }: Pick<Today, "fixedTests" | "newcomers"> & {
+  /** Nothing more urgent is above it. */
+  isAlone: boolean;
+  lines: readonly WaitingLine[];
+  /** What changed in the classes this person planned. */
   news: readonly PlanNews[];
-  toRead: number;
   untaken: TodayMeeting[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
+  if (fixedTests.length + lines.length + newcomers.length + news.length + untaken.length === 0) {
+    return null;
+  }
+
   return (
     <PageSection>
-      <PageSectionTitle>{t("To check")}</PageSectionTitle>
+      <PageSectionTitle>{isAlone ? t("To check") : t("Also waiting")}</PageSectionTitle>
       <ListGroup>
+        {lines.map((line) => (
+          <WaitingRow key={line.key} line={line} />
+        ))}
         {news.map(({ className, id, kind, title }) => (
           <ListRowLink href={getPlanPath(id)} key={id}>
             <ListRowIcon>
@@ -67,17 +81,6 @@ export function ToCheck({
             <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
           </ListRowLink>
         ))}
-        {toRead > 0 && (
-          <ListRowLink href="/plans">
-            <ListRowIcon>
-              <FileTextIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Plans to read")}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{toRead}</ListRowTrailing>
-          </ListRowLink>
-        )}
         {untaken.map((meeting) => (
           <ListRowLink
             href={getRollPath({
@@ -85,7 +88,7 @@ export function ToCheck({
               day: meeting.day,
               slot: meeting.roll?.slot,
             })}
-            key={`${meeting.classId}:${meeting.day}:${meeting.starts}`}
+            key={getMeetingKey(meeting)}
           >
             <ListRowIcon>
               <ClipboardListIcon />

@@ -109,6 +109,7 @@ const RIVERBEND: SeededSchool = {
       className: "6A",
       subject: "math",
     },
+    { className: "7B", hasMarks: false, subject: "math" },
   ],
   name: "Riverbend School",
   place: "US-OR",

@@ -74,6 +74,13 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.
 
+## What whoever leads a school sees
+
+- **Who to talk about is found by rules anyone can read** ([notice-rules.ts](attention/notice-rules.ts)), never by a model or a score. What a rule sees is worked out as the list is read, and no row is written about a child until somebody does something. Whoever gets a next step reads the step and the name, never why.
+- **A list nobody can finish is a list nobody opens.** Before changing a rule, count who comes up each week in a simulated year: about ten new names in a school of 400.
+- **Results are never a ranking of a person** ([see-results.ts](results/see-results.ts)): classes come by name, nobody who teaches is named, and fewer than five students are never a number, nor one that can be worked out from the numbers beside it.
+- **Time a read of a whole school on the made-up town** (`db:town`), and check it against a count written another way. Row security hides from the planner how few rows are a school's, so start from its classes and look the rest up one by one.
+
 ## What a family hears
 
 Two mistakes hurt a child here: a message to an adult who may no longer hear about them, and a child nobody looked for.
