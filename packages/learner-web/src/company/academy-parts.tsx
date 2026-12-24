@@ -128,40 +128,14 @@ function ShelfCourses({
   );
 }
 
-async function GuideSection({
-  coursesPath,
-  guide,
-  wide,
-}: Pick<Place, "coursesPath"> & { guide: Guide; wide: boolean }) {
+async function GuideSection({ coursesPath, guide }: Pick<Place, "coursesPath"> & { guide: Guide }) {
   const id = guideId(guide);
 
   return (
     <section aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-5" id={id}>
       <PartTitle id={`${id}-title`}>{await getGuideTitle(guide.product.name)}</PartTitle>
-      <HowToList
-        className={cn(wide && "lg:grid-cols-2")}
-        courses={guide.courses}
-        coursesPath={coursesPath}
-      />
+      <HowToList courses={guide.courses} coursesPath={coursesPath} />
     </section>
-  );
-}
-
-function Guides({
-  coursesPath,
-  guides,
-}: Pick<Place, "coursesPath"> & { guides: readonly Guide[] }) {
-  return (
-    <div className={cn("grid gap-10", guides.length > 1 && "lg:grid-cols-2")}>
-      {guides.map((guide) => (
-        <GuideSection
-          coursesPath={coursesPath}
-          guide={guide}
-          key={guide.product.id}
-          wide={guides.length === 1}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -212,14 +186,11 @@ export function listAcademyParts({
         ),
         id,
       },
-      guides.length > 0 && {
-        content: (
-          <KeepFirst arriving={arriving}>
-            <Guides coursesPath={place.coursesPath} guides={guides} />
-          </KeepFirst>
-        ),
-        id: `${id}-guides`,
-      },
+      // Each product's list is written on its own, so each is a part that can arrive.
+      ...guides.map((guide) => ({
+        content: <GuideSection coursesPath={place.coursesPath} guide={guide} />,
+        id: `${id}:${guide.product.id}`,
+      })),
     ];
   });
 

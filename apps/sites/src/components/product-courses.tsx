@@ -19,9 +19,7 @@ export function ProductCourses({
 
   return (
     <div className="flex flex-col gap-10 empty:hidden">
-      {isNumbered && (
-        <HowToList className="lg:grid-cols-2" courses={guides} coursesPath="/courses" />
-      )}
+      {isNumbered && <HowToList courses={guides} coursesPath="/courses" />}
       {cards.length > 0 && <CourseCards color={color} courses={cards} coursesPath="/courses" />}
     </div>
   );
