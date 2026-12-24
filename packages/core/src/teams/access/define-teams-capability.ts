@@ -65,8 +65,8 @@ type ChangeSpec<
   Shape<Input, Output> &
   Extract<Access, { reach: Reach }> & {
     /**
-     * It changes who works there or who may do what. The company is held before whoever asks is read, so
-     * nobody acts with a role somebody else just took away.
+     * It changes who works there or who may do what, so nothing else changes in the company while it runs.
+     * Every other change runs beside the rest.
      */
     changesPeople?: boolean;
     run: (

@@ -1,11 +1,65 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 
+const COMPANY_LOCK_NAMESPACE = 51_887;
+const STAY_LOCK_NAMESPACE = 51_888;
+
+/** Writes under way that hold their company with others, or only somebody's own stay there. */
+const ordinary = new WeakSet<TransactionClient>();
+
 /**
- * Held from before a company's people are counted until the write ends, so two people joining at once can't both
- * be its first. Taken before the bill's lock.
+ * Holds the company alone, for what changes who's there or who may do what: from before anybody is read until the
+ * write ends. First in a write, before the people's locks and the bill's. Two ordinary changes that took it halfway
+ * would each wait for the other.
  */
 export async function lockCompany(tx: TransactionClient, organizationId: string): Promise<void> {
+  if (ordinary.has(tx)) {
+    throw new Error("A change that opens or ends a stay declares `changesPeople: true`.");
+  }
+
   await tx.$queryRaw`
-    SELECT 1 FROM teams_companies WHERE organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+    SELECT pg_advisory_xact_lock(${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`;
+}
+
+/**
+ * Holds the company with every other ordinary change, before whoever asks is read, so nobody acts with a role
+ * somebody else is taking away. They never wait for each other.
+ */
+export async function shareCompany(tx: TransactionClient, organizationId: string): Promise<void> {
+  ordinary.add(tx);
+
+  await tx.$queryRaw`
+    SELECT pg_advisory_xact_lock_shared(
+      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`;
+}
+
+function toStayKey({ organizationId, userId }: { organizationId: string; userId: string }) {
+  return `${organizationId}:${userId}`;
+}
+
+/**
+ * Holds somebody's own stay while they change something of theirs. It waits only for that stay to end, and never
+ * for what else changes in the company, so a lesson is saved while five hundred people come in.
+ */
+export async function shareOwnStay(
+  tx: TransactionClient,
+  mine: { organizationId: string; userId: string },
+): Promise<void> {
+  ordinary.add(tx);
+
+  await tx.$queryRaw`
+    SELECT pg_advisory_xact_lock_shared(
+      ${STAY_LOCK_NAMESPACE}::int, hashtext(${toStayKey(mine)}))::text`;
+}
+
+/** Waits for what they're saving themselves, and lets them save nothing more. Under the company's lock. */
+export async function lockStays(
+  tx: TransactionClient,
+  { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
+): Promise<void> {
+  const keys = userIds.map((userId) => toStayKey({ organizationId, userId }));
+
+  await tx.$queryRaw`
+    SELECT pg_advisory_xact_lock(${STAY_LOCK_NAMESPACE}::int, hashtext(key))::text
+    FROM unnest(${keys}::text[]) AS key`;
 }

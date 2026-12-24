@@ -31,6 +31,8 @@ Everything a page, a file, an email or the company's AI shows comes from one dec
 - **A change returns `before` and `after`,** and the runner writes the history. The company reads both, so nothing of somebody's own goes there. `refuse("reason")` and `notThere()` save nothing. `tx` is there for core's functions that need the same transaction, such as `placeHolds`.
 - **The person's own** (`defineOwnRead`, `defineOwnChange`) needs no role, is never a tool and writes no history.
 
+**Who may do what never changes under a change.** The runner holds the company before it reads who asks: with every other change for most, so they never wait for each other, and alone for one that declares `changesPeople: true`. Declare it when yours opens or ends a stay, or changes a role or who leads a team: roles, teams' people, taking out and bringing back, answers to who asked to join, a list and its undo. What the person changes of their own holds only their stay, so no lesson waits for the company. Outside the runner, `openStay` and `endStay` take the lock themselves, so call them before another lock. The order is the company, its people, the bill.
+
 In a page, export a function of your own with `"use cache: private"` and plain values that calls `askTeams` or `askOwn`; in an action, `changeTeams` or `changeOwn`. A lesson being played saves with `runOwnCapability`, which leaves the pages alone.
 
 ## Giving and finishing

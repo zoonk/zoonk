@@ -5,7 +5,7 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { giveMissing } from "../work/give-missing";
 import { handOver } from "./_utils/hand-over";
-import { lockCompany } from "./_utils/lock-company";
+import { lockCompany, lockStays } from "./_utils/lock-company";
 import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
@@ -260,9 +260,11 @@ export async function endStays(
   const db = systemDb(tx, organizationId);
 
   const people = await db.teamsPerson.findMany({
-    select: { id: true, role: true },
+    select: { id: true, role: true, userId: true },
     where: { id: { in: [...personIds] }, leftOn: null },
   });
+
+  await lockStays(tx, { organizationId, userIds: people.flatMap(({ userId }) => userId ?? []) });
 
   const ids = people.map(({ id }) => id);
 
