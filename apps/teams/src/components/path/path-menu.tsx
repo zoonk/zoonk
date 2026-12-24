@@ -17,15 +17,16 @@ import {
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useGiveMonth } from "./open-give-month";
 import { type SeenPath, usePathRefusals } from "./row-words";
 
 const MAX_TITLE = 80;
 
-/** Its name, whoever stops getting it, and deleting one nobody was given. */
+/** Its name, whoever else gets it or stops getting it, and deleting one nobody was given. */
 export function PathMenu({
   canGive,
   company,
-  path: { givenTo, id: pathId, isGiven, title },
+  path: { givenTo, id: pathId, isGiven, title, today },
 }: {
   canGive: boolean;
   company: string;
@@ -35,6 +36,7 @@ export function PathMenu({
   const router = useRouter();
   const refusals = usePathRefusals();
   const { change, pending } = useChange();
+  const giveMonth = useGiveMonth({ company, path: { id: pathId, title }, today });
   const [opened, setOpened] = useState<"delete" | "name" | null>(null);
 
   const stops = [
@@ -80,6 +82,9 @@ export function PathMenu({
           <DropdownMenuItem onClick={() => setOpened("name")}>
             {t("Change its name")}
           </DropdownMenuItem>
+          {canGive && stops.length > 0 && (
+            <DropdownMenuItem onClick={giveMonth.open}>{giveMonth.label}</DropdownMenuItem>
+          )}
           {canGive &&
             stops.map(({ from, key, label }) => (
               <DropdownMenuItem
@@ -98,6 +103,7 @@ export function PathMenu({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {giveMonth.sheet}
       {opened === "name" && (
         <EditTextDialog
           label={t("Name")}

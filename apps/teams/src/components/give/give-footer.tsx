@@ -43,7 +43,7 @@ export function GiveFooter({
             })
           : t({
               description: "[button] Gives a course to whoever joins later.",
-              message: "Give it",
+              message: "Give it to whoever joins",
             })}
       </EnterButton>
     </DrawerFooter>

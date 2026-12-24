@@ -1,6 +1,6 @@
 import { AddRow } from "@/components/path/add-row";
-import { GiveMonth } from "@/components/path/give-month";
 import { GivenTo } from "@/components/path/given-to";
+import { GiveMonth } from "@/components/path/open-give-month";
 import { PathEditor } from "@/components/path/path-editor";
 import { PathMenu } from "@/components/path/path-menu";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -36,7 +36,7 @@ async function getBack(company: string) {
     href: getCompanyPath(company, PATHS_PATH),
     label: t({
       description: "The page of what each new person at a company gets in their first month.",
-      message: "First months",
+      message: "New hires",
     }),
   };
 }
@@ -66,9 +66,10 @@ async function SeenPath({ params }: Pick<Props, "params">) {
   }
 
   const { address, leads, role } = mine;
-  const { id, people, title, today } = seen.data;
+  const { givenTo, id, people, title, today } = seen.data;
   const choices = await readChoices(address);
   const canGive = leads || role === "runs" || role === "owns";
+  const isGivenToNewPeople = givenTo.everyone || givenTo.groups.length > 0;
 
   return (
     <PlaceChildPage
@@ -80,7 +81,8 @@ async function SeenPath({ params }: Pick<Props, "params">) {
       }
       back={await getBack(address)}
       bar={
-        canGive && (
+        canGive &&
+        !isGivenToNewPeople && (
           <BottomBar>
             <BottomBarActions>
               <GiveMonth company={address} path={{ id, title }} today={today} />
@@ -89,7 +91,7 @@ async function SeenPath({ params }: Pick<Props, "params">) {
         )
       }
       className="gap-9"
-      subtitle={<GivenTo givenTo={seen.data.givenTo} />}
+      subtitle={<GivenTo givenTo={givenTo} />}
       title={title}
     >
       <PathEditor choices={choices} company={address} path={seen.data} />
