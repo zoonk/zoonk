@@ -215,8 +215,9 @@ public final class HandInFlow {
 
   /// Quiet: the text stays on the device, and goes again.
   private func keep(_ now: String) async {
+    let pastes = paste.pastes
     guard (try? await api.keepDraft(now, pasted: paste.hasPasted)) != nil else { return }
-    paste.forget()
+    paste.tell(of: pastes)
     saved = now
     if text == now { await draft.forget() }
   }
@@ -324,10 +325,10 @@ public final class HandInFlow {
     saving?.cancel()
 
     change { [self] in
-      let now = text
+      let (now, pastes) = (text, paste.pastes)
       try await api.handIn(task?.asksText == true ? now : nil, pasted: paste.hasPasted)
       saved = now
-      paste.forget()
+      paste.tell(of: pastes)
       task?.state = .handedIn
       task?.text = now
       await draft.forget()

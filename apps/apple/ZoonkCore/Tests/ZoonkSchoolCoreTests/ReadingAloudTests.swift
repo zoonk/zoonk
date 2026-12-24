@@ -42,6 +42,17 @@ struct ReadingAloudTests {
     #expect(reading.step == .ready)
   }
 
+  @Test func leavingWhileTheMicrophoneIsBeingTurnedOnTurnsItOff() async throws {
+    let reading = reading()
+    microphone.isHeld = true
+    reading.start(words: Self.words)
+    try await eventually { microphone.wasAsked }
+    reading.leave()
+    microphone.isHeld = false
+    try await eventually { microphone.wasOn && !microphone.isOn }
+    #expect(reading.step == .ready)
+  }
+
   @Test func aChildWhoReadALotTodayIsToldToRestNotThatItFailed() async throws {
     let reading = reading()
     api.failures = [SchoolRefusal(code: "REFUSED", reason: "enoughForToday")]
@@ -146,24 +157,28 @@ private final class FakeReading: ReadingAPI {
 }
 
 @MainActor
-private final class FakeMicrophone: ReadingMicrophone {
+private final class FakeMicrophone: ReadingMicrophone, VoiceListening {
   let level: Float = 0.5
+  let (pieces, said) = AsyncThrowingStream.makeStream(of: [Float].self, throwing: (any Error).self)
+  /// It takes its time to be turned on.
+  var isHeld = false
   private(set) var isOn = false
-  private var pieces: AsyncThrowingStream<[Float], any Error>.Continuation?
+  private(set) var wasAsked = false
+  private(set) var wasOn = false
 
   func isAllowed() async -> Bool { true }
 
-  func listen() async throws -> AsyncThrowingStream<[Float], any Error> {
-    isOn = true
-    let (stream, continuation) = AsyncThrowingStream.makeStream(of: [Float].self)
-    pieces = continuation
-    return stream
+  func listen() async throws -> any VoiceListening {
+    wasAsked = true
+    while isHeld { await Task.yield() }
+    (isOn, wasOn) = (true, true)
+    return self
   }
 
-  func say() { pieces?.yield([0, 0]) }
+  func say() { said.yield([0, 0]) }
 
   func stop() {
     isOn = false
-    pieces?.finish()
+    said.finish()
   }
 }

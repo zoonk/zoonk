@@ -36,7 +36,11 @@ struct OwnWordsTests {
     watch.paste(
       String(repeating: "Someone else wrote this about the same river. ", count: 4), into: own)
     #expect(watch.hasPasted)
-    watch.forget()
+    let left = watch.pastes
+    watch.paste(String(repeating: "And this came while it was being saved. ", count: 4), into: own)
+    watch.tell(of: left)
+    #expect(watch.hasPasted)
+    watch.tell(of: watch.pastes)
     #expect(!watch.hasPasted)
   }
 

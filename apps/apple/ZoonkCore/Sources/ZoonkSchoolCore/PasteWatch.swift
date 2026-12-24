@@ -8,7 +8,10 @@ public struct PasteWatch {
   /// A word or a line is how anyone types. This is a piece somebody would want to know about.
   public static let longPaste = 120
 
-  public private(set) var hasPasted = false
+  /// How many long pastes there were, and how many of them the school was told of.
+  public private(set) var pastes = 0
+  private var told = 0
+  public var hasPasted: Bool { pastes > told }
   private var theirs: [String] = []
 
   public init() {}
@@ -24,12 +27,13 @@ public struct PasteWatch {
   public mutating func paste(_ words: String, into text: String) {
     let pasted = Self.bare(words)
     guard pasted.count >= Self.longPaste else { return }
-    if !(theirs + [Self.bare(text)]).contains(where: { $0.contains(pasted) }) { hasPasted = true }
+    if !(theirs + [Self.bare(text)]).contains(where: { $0.contains(pasted) }) { pastes += 1 }
   }
 
-  /// Once it's saved, so a save that didn't get through still says it next time.
-  public mutating func forget() {
-    hasPasted = false
+  /// Once a save that said so got through. `pastes` is what there was as it left, so one made
+  /// meanwhile is still said next time.
+  public mutating func tell(of pastes: Int) {
+    told = max(told, pastes)
   }
 
   private static func bare(_ text: String) -> String {

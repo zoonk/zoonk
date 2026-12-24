@@ -55,16 +55,22 @@ public protocol ReadingAPI {
   func finish(_ reading: ReadingTry) async throws -> ReadingResult
 }
 
-/// What it hears is only ever in memory, and each piece leaves once.
+/// One time the microphone is on. What it hears is only ever in memory, and each piece leaves once.
 @MainActor
-public protocol ReadingMicrophone: AnyObject {
+public protocol VoiceListening: AnyObject {
+  /// The pieces it cuts, the last one once `stop` was called.
+  var pieces: AsyncThrowingStream<[Float], any Error> { get }
   /// How loud it is now, from 0 to 1.
   var level: Float { get }
+  func stop()
+}
+
+@MainActor
+public protocol ReadingMicrophone {
   /// Asks for it the first time.
   func isAllowed() async -> Bool
-  /// The pieces it cuts, the last one once `stop` was called. Throws when it can't be had.
-  func listen() async throws -> AsyncThrowingStream<[Float], any Error>
-  func stop()
+  /// It's on once this returns, until its own `stop`. Throws when it can't be had.
+  func listen() async throws -> any VoiceListening
 }
 
 /// One reading at a time: each piece goes out as it's cut, and the phone forgets it once it's sent.
@@ -96,6 +102,7 @@ public final class ReadingAloud {
   private let microphone: any ReadingMicrophone
   private let pause: (Duration) async throws -> Void
   @ObservationIgnored private var reading: Task<Void, Never>?
+  @ObservationIgnored private var listening: (any VoiceListening)?
 
   public init(
     api: any ReadingAPI, microphone: any ReadingMicrophone,
@@ -108,7 +115,7 @@ public final class ReadingAloud {
 
   public var isBusy: Bool { step == .acquiring || isReading }
   public var isReading: Bool { step == .reading || step == .ending }
-  public var level: Float { microphone.level }
+  public var level: Float { listening?.level ?? 0 }
 
   public func readAgain() {
     result = nil
@@ -137,7 +144,7 @@ public final class ReadingAloud {
 
       // Whoever left already stopped it, and may be reading again.
       guard !Task.isCancelled else { return }
-      microphone.stop()
+      stopListening()
       step = ended
     }
   }
@@ -146,12 +153,19 @@ public final class ReadingAloud {
     guard await microphone.isAllowed() else { return .blocked }
     let started = try await api.start()
     try Task.checkCancellation()
-    let pieces = try await microphone.listen()
-    try Task.checkCancellation()
+    let listening = try await microphone.listen()
+
+    // They left while it was being turned on, and nothing else would turn it off.
+    guard !Task.isCancelled else {
+      listening.stop()
+      throw CancellationError()
+    }
+
+    self.listening = listening
     step = .reading
     var number = 0
 
-    for try await piece in pieces {
+    for try await piece in listening.pieces {
       at = max(at, try await hear(VoiceCutter.file(of: piece), number: number, in: started))
       try Task.checkCancellation()
       number += 1
@@ -183,14 +197,19 @@ public final class ReadingAloud {
   public func stop() {
     guard step == .reading else { return }
     step = .ending
-    microphone.stop()
+    listening?.stop()
+  }
+
+  private func stopListening() {
+    listening?.stop()
+    listening = nil
   }
 
   /// The page or the app is leaving the screen: nobody is heard behind it.
   public func leave() {
     guard isBusy else { return }
     reading?.cancel()
-    microphone.stop()
+    stopListening()
     step = .ready
   }
 }
