@@ -1,10 +1,15 @@
 import "server-only";
-import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
+import { toDay } from "../day/day-date";
+import { toInstant } from "../day/school-time";
+import { buildCalendar } from "../places/calendar";
+import { yearRulesSchema } from "../places/year-schema";
 import { answerQuestions } from "../work/answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import { listDueDays } from "../work/due-days";
 import { makeVersion } from "../work/make-version";
 import { sealWords } from "../work/own-words";
 import { copyBankQuestions } from "../work/practice-questions";
@@ -20,7 +25,6 @@ import {
 import { type SeededSchool } from "./write-school";
 
 const DAYS_AWAY = 2;
-const DUE_IN_DAYS = 3;
 const ANSWER_MS = 9000;
 /** In the middle of a school day, wherever the school is. */
 const NOON_MS = 18 * MS_PER_HOUR;
@@ -154,7 +158,7 @@ export async function seedClassWork({
   const copied = await copyBankQuestions(itemIds);
   const questions = copied.map(({ question }) => question);
   const classId = seededClassId(key, className);
-  const students = classes.find(({ name }) => name === className)?.students ?? [];
+  const { grade = "", students = [] } = classes.find(({ name }) => name === className) ?? {};
   const here = students.filter((name) => name !== away);
   const id = (work: string) => seededId(key, "assignment", className, work);
   const subject = (name: string) => seededSubjectId(key, { name: className, subject: name });
@@ -163,7 +167,17 @@ export async function seedClassWork({
     const given = { classId, db, key, teacherId: seededPersonId(key, teacher) };
     const [first = new Date(), second = first] = await beAway({ ...given, name: away });
     const today = getSchoolDay({ now: new Date(), timeZone: school.timeZone });
-    const dueAt = new Date(today.getTime() + DUE_IN_DAYS * MS_PER_DAY + NOON_MS);
+
+    const { year } = await db.schoolClass.findUniqueOrThrow({
+      include: { year: true },
+      where: { id: classId },
+    });
+
+    const [soon, later = soon] = listDueDays({
+      calendar: buildCalendar({ grade, rules: yearRulesSchema.parse(year.rules) }),
+      today: toDay(today),
+    }).map((day) => toInstant({ day, time: "23:59", timeZone: school.timeZone }));
+
     const shared = { classId, givenById: given.teacherId };
 
     await db.assignment.createMany({
@@ -177,7 +191,7 @@ export async function seedClassWork({
               "Put one plant by a window and one in a dark cupboard. After a week, tell what happened to each one, with a photo or in your own words.",
           }),
           createdAt: first,
-          dueAt,
+          dueAt: later,
           id: id("plants"),
           kind: "file" as const,
           title: "A plant in the dark",
@@ -196,7 +210,7 @@ export async function seedClassWork({
             },
           }),
           createdAt: second,
-          dueAt: new Date(dueAt.getTime() - MS_PER_DAY),
+          dueAt: soon,
           id: id("practice"),
           kind: "practice" as const,
           title: skillName,
