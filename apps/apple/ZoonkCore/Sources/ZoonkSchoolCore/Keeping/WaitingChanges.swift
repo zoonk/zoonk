@@ -18,7 +18,21 @@ public struct Waiting<Content: Codable & Sendable>: Codable, Sendable {
   public let saidAt: Date
   public let content: Content
   /// A try didn't get through, so it's only on this device for now.
-  public fileprivate(set) var wasTried = false
+  public fileprivate(set) var wasTried: Bool
+
+  public init(
+    key: UUID, kind: String, place: String, owner: String, label: String, saidAt: Date,
+    content: Content, wasTried: Bool = false
+  ) {
+    self.key = key
+    self.kind = kind
+    self.place = place
+    self.owner = owner
+    self.label = label
+    self.saidAt = saidAt
+    self.content = content
+    self.wasTried = wasTried
+  }
 }
 
 extension Waiting: Equatable where Content: Equatable {}

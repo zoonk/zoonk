@@ -222,6 +222,20 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     revision += 1
   }
 
+  /// What the device kept from before: shown while there's nothing else and never fresh, so it's still
+  /// asked for, and a failed read keeps it.
+  public func offer(_ value: Value) {
+    followSession()
+
+    guard canRequest, !storedState.hasContent else {
+      return
+    }
+
+    isRefreshing = request != nil
+    storedState = .loaded(value)
+    revision += 1
+  }
+
   public func followSession() {
     guard audience != .everyone, owner != session.authenticatedSession else {
       return

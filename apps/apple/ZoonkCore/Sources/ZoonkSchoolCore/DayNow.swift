@@ -25,6 +25,23 @@ public struct ClassTimes: Hashable, Sendable {
   }
 }
 
+/// A class's one next step on a phone.
+public enum DayStep: Hashable, Sendable {
+  case attendance, howItWent
+}
+
+extension ClassTimes {
+  /// How it went is asked while the class packs up.
+  private static let wrapUp: TimeInterval = 10 * 60
+
+  /// `isPlanned` is a subject's class nobody has written in its diary yet.
+  public func step(at now: Date, isPlanned: Bool) -> DayStep? {
+    if isUntaken { return .attendance }
+    let isEnding = end.map { $0.addingTimeInterval(-Self.wrapUp) <= now } ?? false
+    return isPlanned && isEnding ? .howItWent : nil
+  }
+}
+
 /// Which class the clock is at, as the web's `pickNow` says it.
 public struct DayNow<Meeting> {
   /// The next class shows this long before it starts, since the room fills up first.
