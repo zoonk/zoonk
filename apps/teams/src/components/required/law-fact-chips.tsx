@@ -1,9 +1,7 @@
 "use client";
 
-import { EditFact } from "@/components/company/fact-sheets";
+import { ChangeFact } from "@/components/company/change-fact";
 import { useWorkWords } from "@/components/company/work-words";
-import { useChange } from "@/components/use-change";
-import { changeCompanyAction } from "@/lib/actions/company-actions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -50,7 +48,6 @@ export function LawFactChips({
 }) {
   const t = useExtracted();
   const words = useWorkWords();
-  const { change, pending } = useChange();
   const [editing, setEditing] = useState<LawFact | null>(null);
   const { size, work } = facts;
 
@@ -79,14 +76,11 @@ export function LawFactChips({
           : t("What does your company have?")}
       </FactChip>
       {editing && (
-        <EditFact
-          busy={pending}
+        <ChangeFact
+          company={company}
           fact={editing}
           facts={facts}
           onClose={() => setEditing(null)}
-          onSave={(changed) =>
-            change(() => changeCompanyAction(company, changed), { onReady: () => setEditing(null) })
-          }
         />
       )}
     </div>
