@@ -51,7 +51,7 @@ const reasonSchema = z.enum([
   "openQuestions",
   "unchecked",
   "unread",
-  "untested",
+  "notTested",
   "unwritten",
 ]);
 

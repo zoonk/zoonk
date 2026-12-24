@@ -31,12 +31,12 @@ export function useCourseRefusals(): Readonly<Record<string, string>> {
       message: "Your company needs a plan to write more.",
     }),
     notReady: t("Say it’s ready first."),
+    notTested: t("Its practice changed. Test it again first."),
     openPoints: t("Something your document says is still open."),
     openQuestions: t("A question is still open."),
     tooLong: t("That’s too long for people to sign. Pick a shorter document."),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
     unread: t("Open every lesson first."),
-    untested: t("Its practice changed. Test it again first."),
     unwritten: t("Some lessons are still being written."),
   };
 }

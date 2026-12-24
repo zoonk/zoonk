@@ -136,12 +136,9 @@ async function toFresh(
 
   const versions = new Map(current.map(({ lessonId, version }) => [lessonId, version]));
 
-  // One a company sent with its own questions at the end is a test by its place alone.
-  const test = lessons.find(({ isTest }) => isTest) ?? lessons.at(-1);
-
-  return lessons.map(({ id, isWritten, minutes, title }) => ({
+  return lessons.map(({ id, isTest, isWritten, minutes, title }) => ({
     id,
-    isCheck: training.mark !== null && id === test?.id,
+    isCheck: training.mark !== null && isTest,
     isKnown: false,
     minutes,
     part: null,

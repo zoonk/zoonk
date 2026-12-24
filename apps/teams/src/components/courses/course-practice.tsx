@@ -97,7 +97,7 @@ function PracticeSheet({
               description:
                 "Under “Start with a practice”, for whoever writes a course: what happens after it.",
               message:
-                "Once somebody practiced, they’re done. The lessons they missed come next, only for them.",
+                "Whoever practices doesn’t need the lessons. The ones they missed come next, only for them.",
             })}
           </DrawerDescription>
         </SheetHeader>

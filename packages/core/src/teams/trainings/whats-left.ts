@@ -97,7 +97,7 @@ export type NotYet =
   | "openQuestions"
   | "unchecked"
   | "unread"
-  | "untested"
+  | "notTested"
   | "unwritten";
 
 export function findNotYet(left: WhatsLeft): NotYet | null {
@@ -106,7 +106,7 @@ export function findNotYet(left: WhatsLeft): NotYet | null {
     left.isUnchecked && "unchecked",
     left.openPoints > 0 && "openPoints",
     left.openQuestions > 0 && "openQuestions",
-    left.isUntested && "untested",
+    left.isUntested && "notTested",
     left.unread.length > 0 && "unread",
   ] as const;
 
@@ -116,13 +116,12 @@ export function findNotYet(left: WhatsLeft): NotYet | null {
 /**
  * Why a training can't be given now. Whatever gives one asks here inside its write, whoever asked for it: a person
  * at the company, its AI, a first month or a link. `notReady`: nobody said yes to it. `openPoints`: its documents
- * changed since and nobody settled what that means, or a new version of a lesson waits for a yes. `untested`: its
- * practice changed since and has to pass its own test again.
+ * changed since and nobody settled what that means, or a new version of a lesson waits for a yes.
  */
 export async function findGivingProblem(
   tx: TransactionClient,
   { organizationId, trainingId }: Asked,
-): Promise<"notReady" | "openPoints" | "untested" | "unwritten" | null> {
+): Promise<"notReady" | "openPoints" | "unwritten" | null> {
   const db = systemDb(tx, organizationId);
   const training = await findTraining(db, trainingId);
 
@@ -139,10 +138,6 @@ export async function findGivingProblem(
 
   if (!left || left.isEmpty || left.unwritten.length > 0) {
     return "unwritten";
-  }
-
-  if (left.isUntested) {
-    return "untested";
   }
 
   const isSettled =

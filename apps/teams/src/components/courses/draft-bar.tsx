@@ -117,7 +117,7 @@ export function ChangeIt({
 /** The practice opens the course, so it's the first thing to read. */
 function hasPracticeToSee({ notYet, situation }: SeenTraining): boolean {
   return (
-    situation !== null && ((notYet === "unread" && !situation.isRead) || notYet === "untested")
+    situation !== null && ((notYet === "unread" && !situation.isRead) || notYet === "notTested")
   );
 }
 
