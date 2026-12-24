@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
@@ -15,7 +15,10 @@ type ExamResultRow = {
   withinEstimate: number;
 };
 
-export const getExamResults = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+export async function getExamResults(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const range = getZonedRange({ end, start, timeZone });
 
   return prisma.$queryRaw<ExamResultRow[]>`
@@ -42,4 +45,4 @@ export const getExamResults = cacheAdminData(async (start: Date, end: Date, time
     GROUP BY exam_results.exam_name
     ORDER BY reports DESC
   `;
-});
+}

@@ -1,7 +1,7 @@
+import { Link } from "@/components/link";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { BackLink, PageTop } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
-import Link from "next/link";
 import { AdminBarMenuButton, AdminBarSearchButton } from "./admin-bar-buttons";
 
 export type AdminParent = { href: string; label: string };
@@ -43,10 +43,7 @@ export function AdminHeader({
         }
         back={
           parent ? (
-            <BackLink
-              aria-label={`Back to ${parent.label}`}
-              render={<Link href={parent.href} prefetch />}
-            >
+            <BackLink aria-label={`Back to ${parent.label}`} render={<Link href={parent.href} />}>
               {parent.label}
             </BackLink>
           ) : null

@@ -1,8 +1,8 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -25,17 +25,19 @@ export type SignupRetentionRow = {
 const LAST_STUDY_DAY = 34;
 
 /** Signup weeks use the staff calendar. Elapsed days and study use each learner's calendar. */
-export const getSignupRetention = cacheAdminData(
-  async (start: Date, end: Date, timeZone: string) => {
-    const range = getZonedRange({ end, start, timeZone });
-    const createdAtSql = getZonedTimestampSql({ column: sql`users.created_at`, timeZone });
-    // The local signup date can be one day either side of the UTC timestamp.
-    const activity = getLearnerActivityDaysSql({
-      end: new Date(range.end.getTime() + (LAST_STUDY_DAY + 1) * MS_PER_DAY),
-      start: new Date(range.start.getTime() - MS_PER_DAY),
-    });
+export async function getSignupRetention(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    return prisma.$queryRaw<SignupRetentionRow[]>`
+  const range = getZonedRange({ end, start, timeZone });
+  const createdAtSql = getZonedTimestampSql({ column: sql`users.created_at`, timeZone });
+  // The local signup date can be one day either side of the UTC timestamp.
+  const activity = getLearnerActivityDaysSql({
+    end: new Date(range.end.getTime() + (LAST_STUDY_DAY + 1) * MS_PER_DAY),
+    start: new Date(range.start.getTime() - MS_PER_DAY),
+  });
+
+  return prisma.$queryRaw<SignupRetentionRow[]>`
     WITH valid_zones AS MATERIALIZED (SELECT name FROM pg_timezone_names),
     cohort AS (
       SELECT
@@ -88,5 +90,4 @@ export const getSignupRetention = cacheAdminData(
     GROUP BY signup_week
     ORDER BY signup_week DESC
   `;
-  },
-);
+}

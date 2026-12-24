@@ -1,11 +1,14 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getLessonRegenerationWhere } from "@zoonk/core/library/lessons/regeneration-filter";
 import { prisma } from "@zoonk/db";
 
-const cachedCountLessonsForRegeneration = cacheAdminData((model?: string, promptVersion?: string) =>
-  prisma.lesson.count({ where: getLessonRegenerationWhere({ model, promptVersion }) }),
-);
+async function cachedCountLessonsForRegeneration(model?: string, promptVersion?: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.lesson.count({ where: getLessonRegenerationWhere({ model, promptVersion }) });
+}
 
 export async function countLessonsForRegeneration({
   model,

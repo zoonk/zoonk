@@ -13,8 +13,6 @@ export async function RewriteLessons({
   model?: string;
   promptVersion?: string;
 }) {
-  "use cache: private";
-
   if (!(model || promptVersion)) {
     return null;
   }

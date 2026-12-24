@@ -1,5 +1,6 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -19,7 +20,6 @@ import {
   RotateCcwIcon,
   RouteIcon,
 } from "lucide-react";
-import Link from "next/link";
 
 type CurrentStage = NonNullable<UserGoal["currentStage"]>;
 
@@ -75,7 +75,6 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
             <Link
               className="hit-area relative underline-offset-3 hover:underline"
               href={`/courses/${goal.primaryCourse.id}`}
-              prefetch
             >
               {title}
             </Link>
@@ -130,8 +129,6 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
 
 /** Overview: what they're studying and how far they are. A goal's name opens its course. */
 export async function UserGoals({ userId }: { userId: string }) {
-  "use cache: private";
-
   const goals = await listUserGoals(userId);
 
   return (
@@ -236,8 +233,6 @@ async function PlanFacts({ goal }: { goal: UserGoal }) {
 }
 
 export async function UserPlans({ userId }: { userId: string }) {
-  "use cache: private";
-
   const goals = await listUserGoals(userId);
 
   return (

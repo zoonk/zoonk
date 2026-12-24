@@ -1,6 +1,7 @@
 import { AdminSectionEmpty } from "@/components/admin-section";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminTableSkeletonRows } from "@/components/admin-table-skeleton";
+import { Link } from "@/components/link";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import {
   Table,
@@ -13,7 +14,6 @@ import {
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon } from "lucide-react";
-import Link from "next/link";
 
 export type AdminTableColumn = {
   align?: "right";
@@ -219,7 +219,6 @@ function AdminTableColumnHead({ column, sized }: { column: AdminTableColumn; siz
           align === "right" ? "text-right [&>svg]:me-1" : "text-left [&>svg]:ms-1",
         )}
         href={sort.href}
-        prefetch
       >
         {/* Before an end-aligned label, so the label still ends on its numbers' edge. */}
         {sort.isActive && align === "right" ? (

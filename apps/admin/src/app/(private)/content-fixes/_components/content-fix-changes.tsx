@@ -2,7 +2,6 @@ import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
-import { connection } from "next/server";
 import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./company-row-change";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";
@@ -207,7 +206,7 @@ function OperationChange({
 }
 
 /**
- * jsdiff reads the clock for its time limit, which Next.js refuses while it prerenders a prefetch.
+ * Cached here, not only in its read: jsdiff reads the clock for its time limit, which a prefetch allows only inside a cache.
  * `compact` shows only the values that change, without each JSON field's whole before and after.
  */
 export async function ContentFixChanges({
@@ -220,7 +219,7 @@ export async function ContentFixChanges({
     "changes" | "location" | "media" | "names" | "pictures" | "rowLabels"
   >;
 }) {
-  await connection();
+  "use cache: private";
 
   const media = new Map(fix.media.map((item) => [item.need.key, item]));
   const lang = fix.location.targetLanguage ?? fix.location.language ?? undefined;

@@ -144,8 +144,6 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
 }
 
 async function UserHeader({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const [user, subscriptions] = await Promise.all([getUser(userId), getUserSubscriptions(userId)]);
 
@@ -182,8 +180,6 @@ async function UserHeader({ userId }: { userId: string }) {
 }
 
 async function UserBanNotice({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const user = await getUser(userId);
 

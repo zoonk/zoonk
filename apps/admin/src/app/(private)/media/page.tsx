@@ -1,9 +1,9 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
+import { Link } from "@/components/link";
 import { countMissingAudio } from "@/data/media/list-missing-audio";
 import { Button } from "@zoonk/ui/components/button";
 import { MicOffIcon } from "lucide-react";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { MediaFilters, MediaFiltersSkeleton } from "./media-filters";
 import { MediaList, MediaListSkeleton } from "./media-list";
@@ -15,8 +15,6 @@ const COUNT_CLASS =
   "text-muted-foreground inline-block min-w-[2ch] text-end font-mono tabular-nums";
 
 async function MissingAudioCount() {
-  "use cache: private";
-
   const missing = await countMissingAudio();
 
   return <span className={COUNT_CLASS}>{missing.toLocaleString("en")}</span>;
@@ -29,7 +27,7 @@ export default function MediaPage({ searchParams }: PageProps<"/media">) {
         actions={
           <Button
             icon={<MicOffIcon aria-hidden="true" />}
-            render={<Link href="/media/missing-audio" prefetch />}
+            render={<Link href="/media/missing-audio" />}
             size="bar"
             variant="outline"
           >

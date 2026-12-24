@@ -8,7 +8,7 @@ import {
   LearnerMilestoneUsersTableSkeleton,
 } from "./learner-milestone-users-table";
 
-export function LearnerMilestoneUsers({
+export async function LearnerMilestoneUsers({
   emptyMessage,
   kind,
   params,
@@ -20,33 +20,6 @@ export function LearnerMilestoneUsers({
   threshold: number;
 }) {
   const { limit, page } = parseSearchParams(params);
-
-  return (
-    <CachedLearnerMilestoneUsers
-      emptyMessage={emptyMessage}
-      kind={kind}
-      limit={limit}
-      page={page}
-      threshold={threshold}
-    />
-  );
-}
-
-/** Normalized values stay stable across both runtime-prefetch passes, unlike the raw search params. */
-async function CachedLearnerMilestoneUsers({
-  emptyMessage,
-  kind,
-  limit,
-  page,
-  threshold,
-}: {
-  emptyMessage: string;
-  kind: LearnerMilestoneKind;
-  limit: number;
-  page: number;
-  threshold: number;
-}) {
-  "use cache: private";
 
   const {
     users,

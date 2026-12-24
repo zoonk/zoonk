@@ -1,11 +1,19 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 const SOURCE_EXCERPT_LENGTH = 3000;
 
-const cachedGetSource = cacheAdminData(async (sourceId: string) => {
+type AdminSource = NonNullable<Awaited<ReturnType<typeof getSource>>>;
+export type AdminPublicSource = Extract<AdminSource, { visibility: "public" }>;
+export type AdminPrivateSource = Extract<AdminSource, { visibility: "private" }>;
+
+/** A private upload is personal data: only its metadata leaves this function. */
+export async function getSource(sourceId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [source, publicText] = await Promise.all([
     prisma.source.findUnique({
       include: {
@@ -52,13 +60,4 @@ const cachedGetSource = cacheAdminData(async (sourceId: string) => {
     textLength: publicText?.extractedText?.length ?? 0,
     visibility: "public" as const,
   };
-});
-
-type AdminSource = NonNullable<Awaited<ReturnType<typeof getSource>>>;
-export type AdminPublicSource = Extract<AdminSource, { visibility: "public" }>;
-export type AdminPrivateSource = Extract<AdminSource, { visibility: "private" }>;
-
-/** A private upload is personal data: only its metadata leaves this function. */
-export async function getSource(sourceId: string) {
-  return cachedGetSource(sourceId);
 }

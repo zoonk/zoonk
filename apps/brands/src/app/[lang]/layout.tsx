@@ -16,7 +16,8 @@ import "../globals.css";
 
 const CLIENT_NAMESPACES = ["bill", "websiteBox"] as const;
 
-export const dynamicParams = false;
+/** Every page is written at build, so the build fails on one that reads a request. */
+export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
   return routing.locales.map((lang) => ({ lang }));

@@ -1,7 +1,7 @@
+import { Link } from "@/components/link";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Route } from "next";
-import Link from "next/link";
 import { DetailFieldsSkeleton } from "./detail-field";
 
 export function AdminSection({
@@ -51,7 +51,6 @@ export function AdminSectionMore({
       aria-expanded={expanded}
       className="text-muted-foreground hover:text-foreground text-compact hit-area relative inline-flex items-center gap-1 self-start font-medium"
       href={href}
-      prefetch
       scroll={false}
     >
       {children}

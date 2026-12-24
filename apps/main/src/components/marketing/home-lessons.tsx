@@ -24,7 +24,6 @@ function LessonLink({ course, kind, lesson }: ReadyLesson) {
       <Link
         className="st-try-row st-card"
         href={getReadyLessonHref({ lessonId: lesson.id, origin: "/" })}
-        prefetch="auto"
         rel="nofollow"
       >
         <Icon aria-hidden="true" className="st-try-kind" />

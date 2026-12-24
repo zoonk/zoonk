@@ -31,8 +31,6 @@ function getUsageDescription(total: number): string | undefined {
 }
 
 export async function SkillUsage({ skillId }: { skillId: string }) {
-  "use cache: private";
-
   const [skill, usage] = await Promise.all([getSkill(skillId), getSkillUsage(skillId)]);
   const counts = skill?._count ?? { chapters: 0, items: 0, lessons: 0 };
 
@@ -72,9 +70,7 @@ function SkillLessonsTable({ lessons }: { lessons: SkillUsageRows["lessons"] }) 
       {lessons.map((lesson) => (
         <AdminTableRow key={lesson.id}>
           <TableCell className="text-foreground whitespace-normal">
-            <AdminTableRowLink href={`/lessons/${lesson.id}`} prefetch={false}>
-              {lesson.title}
-            </AdminTableRowLink>
+            <AdminTableRowLink href={`/lessons/${lesson.id}`}>{lesson.title}</AdminTableRowLink>
           </TableCell>
           <TableCell>{toWords(lesson.level)}</TableCell>
           <TableCell>
@@ -115,7 +111,7 @@ function SkillItemsTable({ items }: { items: SkillUsageRows["items"] }) {
       {items.map((item) => (
         <AdminTableRow key={item.id}>
           <TableCell className="text-foreground whitespace-normal">
-            <AdminTableRowLink href={`/items/${item.id}`} prefetch={false}>
+            <AdminTableRowLink href={`/items/${item.id}`}>
               <span className="line-clamp-2">{getItemLabel(item)}</span>
             </AdminTableRowLink>
           </TableCell>

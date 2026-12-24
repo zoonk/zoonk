@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
 import { escapeLike } from "@zoonk/db/utils";
@@ -20,30 +20,31 @@ function getActiveSubscriberWhere({ language, search, source }: NewsletterFilter
 
 const SUBSCRIBER_FIELDS = { email: true, id: true, locale: true, source: true, subscribedAt: true };
 
-const cachedListNewsletterSubscribers = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    language?: string,
-    search?: string,
-    source?: NewsletterSource,
-  ) => {
-    const where = getActiveSubscriberWhere({ language, search, source });
+async function cachedListNewsletterSubscribers(
+  limit: number,
+  offset: number,
+  language?: string,
+  search?: string,
+  source?: NewsletterSource,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [subscribers, total] = await Promise.all([
-      prisma.newsletterSubscriber.findMany({
-        orderBy: [{ subscribedAt: "desc" }, { id: "asc" }],
-        select: SUBSCRIBER_FIELDS,
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.newsletterSubscriber.count({ where }),
-    ]);
+  const where = getActiveSubscriberWhere({ language, search, source });
 
-    return { subscribers, total };
-  },
-);
+  const [subscribers, total] = await Promise.all([
+    prisma.newsletterSubscriber.findMany({
+      orderBy: [{ subscribedAt: "desc" }, { id: "asc" }],
+      select: SUBSCRIBER_FIELDS,
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.newsletterSubscriber.count({ where }),
+  ]);
+
+  return { subscribers, total };
+}
 
 export async function listNewsletterSubscribers({
   filters,

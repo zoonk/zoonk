@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma } from "@zoonk/db";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
-export const getLessonQuestion = cacheAdminData(async (id: string) => {
+export async function getLessonQuestion(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const question = await prisma.lessonQuestion.findUnique({
     include: lessonQuestionReviewInclude,
     omit: { contextSnapshot: true },
@@ -31,4 +34,4 @@ export const getLessonQuestion = cacheAdminData(async (id: string) => {
       : null;
 
   return { ...question, failureDismissedAt: dismissal?.dismissedAt ?? null, status };
-});
+}

@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { type AdminPrompt, getPrompt } from "@/data/prompts/get-prompt";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
@@ -14,7 +15,6 @@ import { LINK_CLASS } from "@/lib/link-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -47,7 +47,7 @@ async function PromptDetails({ prompt }: { prompt: AdminPrompt }) {
   return (
     <DetailFields>
       <DetailField label="Learner">
-        <Link className={LINK_CLASS} href={`/users/${user.id}`} prefetch>
+        <Link className={LINK_CLASS} href={`/users/${user.id}`}>
           {getPromptLearnerLabel(user)}
         </Link>
         {email && <span className="text-muted-foreground block">{email}</span>}
@@ -76,8 +76,6 @@ async function PromptDetailContent({ params }: Pick<PageProps<"/prompts/[id]">, 
 }
 
 async function PromptDetail({ id }: { id: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const prompt = await getPrompt(id);
 

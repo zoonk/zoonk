@@ -20,12 +20,6 @@ const columns: AdminTableColumn[] = [
 export async function ExamList({ searchParams }: Pick<PageProps<"/exams">, "searchParams">) {
   const { limit, page } = parseSearchParams(await searchParams);
 
-  return <CachedExamList limit={limit} page={page} />;
-}
-
-async function CachedExamList({ limit, page }: { limit: number; page: number }) {
-  "use cache: private";
-
   const {
     exams,
     page: shownPage,
