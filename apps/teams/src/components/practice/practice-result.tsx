@@ -119,7 +119,8 @@ function WholeTalk({
               <LearnerBubble className={cn(isDropped && "line-through opacity-60")}>
                 {words || "…"}
               </LearnerBubble>
-              {drop && !isDropped && (
+              {/* What somebody typed was never heard wrong. */}
+              {isCall && drop && !isDropped && (
                 <Button
                   disabled={drop.isBusy}
                   onClick={() => drop.onDrop(position)}
