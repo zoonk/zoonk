@@ -58,8 +58,17 @@ export async function findPeopleAction(
     return [];
   }
 
-  const found = await getPeople({ kind, query, schoolId, skip: 0 });
-  return found.status === "ready" ? found.data.people : [];
+  // A teacher whose child goes to the school is in its records already, and is one person.
+  const kinds = kind === "staff" ? (["staff", "families"] as const) : [kind];
+
+  const found = await Promise.all(
+    kinds.map((one) => getPeople({ kind: one, query, schoolId, skip: 0 })),
+  );
+
+  const people = found.flatMap((answer) => (answer.status === "ready" ? answer.data.people : []));
+  return [
+    ...new Map(people.toReversed().map((person) => [person.id, person])).values(),
+  ].toReversed();
 }
 
 const MOST_EMAILS = 400;
