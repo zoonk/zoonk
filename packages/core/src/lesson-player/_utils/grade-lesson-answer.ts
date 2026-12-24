@@ -40,7 +40,7 @@ type OpenAnswerGrade = {
   step: PlayableLibraryStep;
   /** Disable once the daily per-screen model-grading cap is reached. */
   useModel: boolean;
-  /** Whom a model call is counted for. A school's student has no account to name. */
+  /** Whom a model call is counted for. Someone whose organization keeps their record may have no account to name. */
   userId?: string;
 };
 

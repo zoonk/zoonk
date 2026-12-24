@@ -59,6 +59,9 @@ export type {
   Contact,
   ContentFix,
   Course,
+  ContractPayment,
+  ContractPriceUnit,
+  ContractProduct,
   CourseCategory,
   CourseChapter,
   CurriculumFramework,
@@ -116,6 +119,7 @@ export type {
   OfficialSchool,
   OnboardingDraft,
   Organization,
+  OrganizationContract,
   PersonNote,
   Plan,
   PlanChange,
@@ -128,7 +132,6 @@ export type {
   SchoolAgreement,
   SchoolClass,
   SchoolConsent,
-  SchoolContract,
   SchoolDue,
   SchoolHistory,
   SchoolImport,
@@ -138,7 +141,6 @@ export type {
   SchoolYearState,
   SchoolLogin,
   SchoolMessage,
-  SchoolPayment,
   SchoolPerson,
   SchoolReach,
   SchoolReceipt,
@@ -225,6 +227,7 @@ export type {
 } from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
+export type { SchoolCreateManyInput, SchoolWhereInput } from "./generated/prisma/models/School";
 export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";

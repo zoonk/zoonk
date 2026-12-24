@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { readIconColor } from "./brand-color";
+import { readIconColor } from "./logo-color";
 
 function icon({ background, mark }: { background: string; mark: string }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${background}"/><rect x="16" y="16" width="32" height="32" fill="${mark}"/></svg>`;

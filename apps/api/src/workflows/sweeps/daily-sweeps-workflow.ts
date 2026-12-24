@@ -8,6 +8,7 @@ import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-document-reading";
 import { startDueOpenings } from "../brands/openings/start-openings";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
+import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
@@ -42,9 +43,9 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
-import { forgetSchoolLists } from "../schools/forget-school-lists";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
+import { sweepSchools } from "./school-sweep";
 import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
@@ -272,6 +273,7 @@ async function sweep(): Promise<SweepCounts> {
     brandDocuments: readDueDocuments(),
     brandDomains: checkBrandDomains(),
     brandHandovers: sweepHandoversStep(),
+    brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),
@@ -298,7 +300,7 @@ async function sweep(): Promise<SweepCounts> {
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
-    schoolLists: forgetSchoolLists(),
+    schools: sweepSchools(),
     sentenceOrders: writeOwedSentenceOrders(),
     silentAudio: voiceSilentAudio(),
     skillLevels: tagOwedSkillLevels(),

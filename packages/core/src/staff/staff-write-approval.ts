@@ -12,12 +12,15 @@ export type StaffWrite = {
   kind:
     | "banUser"
     | "changePlan"
+    | "endContract"
     | "eraseMemoryFact"
     | "freshnessCommand"
+    | "giveContract"
     | "makeBrandPages"
     | "removeBrandPage"
     | "mergeSkill"
     | "nameBrandPage"
+    | "openSchoolCustomer"
     | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"
@@ -28,6 +31,7 @@ export type StaffWrite = {
     | "setAnalyticsDisabled"
     | "setMissingAudio"
     | "settleBrandClaim"
+    | "settleSchoolAgreement"
     | "unbanUser"
     | "undoBrandHandover"
     | "unsubscribeNewsletter";

@@ -11,15 +11,20 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { StepPage } from "./step-page";
 
-/** Someone opened this school first. They decide who works there, so the second person asks them. */
+/**
+ * Someone opened this school first. They decide who works there, so the second person asks them. With nobody
+ * in it yet, our team opened it and answers.
+ */
 export function TakenStep({
   canOpenApart,
+  isEmpty,
   name,
   onOpenApart,
   opening,
   schoolId,
 }: {
   canOpenApart: boolean;
+  isEmpty: boolean;
   name: string;
   onOpenApart: () => void;
   opening: boolean;
@@ -44,10 +49,12 @@ export function TakenStep({
 
   if (isAsked) {
     return (
-      <StepPage title={t("We let them know")}>
+      <StepPage title={isEmpty ? t("We got it") : t("We let them know")}>
         <p className="flex items-center gap-3 text-sm" role="status">
           <MailCheckIcon aria-hidden="true" className="text-success size-5 shrink-0" />
-          {t("Their invitation comes to your email.")}
+          {isEmpty
+            ? t("We call the school first. Then your invitation comes to your email.")
+            : t("Their invitation comes to your email.")}
         </p>
       </StepPage>
     );
@@ -83,7 +90,11 @@ export function TakenStep({
           </BottomBarActions>
         </BottomBar>
       }
-      title={t("Someone at {school} is already here", { school: name })}
+      title={
+        isEmpty
+          ? t("{school} is already here", { school: name })
+          : t("Someone at {school} is already here", { school: name })
+      }
     />
   );
 }

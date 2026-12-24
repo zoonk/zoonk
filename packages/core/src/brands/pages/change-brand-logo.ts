@@ -33,7 +33,11 @@ export async function changeBrandLogo({
     throw uploaded.error;
   }
 
-  await prisma.organization.update({ data: { logo: uploaded?.data ?? null }, where: { id } });
+  await prisma.organization.update({
+    data: { logo: uploaded?.data ?? null, logoOwedAt: null },
+    where: { id },
+  });
+
   revalidateCourseContent(sitePageTags(id));
 
   return { status: "saved" };

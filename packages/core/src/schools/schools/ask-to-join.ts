@@ -2,11 +2,15 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { sendSchoolJoinRequest } from "@zoonk/auth/school-emails";
 import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { logWarning } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
+import { ADMIN_URL } from "@zoonk/utils/url";
 import { getSession } from "../../users/get-session";
 import { getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
+import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
 
 const DECIDERS = ["principal", "teacherAlone"];
 const MOST_EMAILS = 3;
@@ -33,6 +37,41 @@ function claimAsk({ schoolId, userId }: { schoolId: string; userId: string }): P
   });
 }
 
+/** With nobody in the school yet, our team opened it and answers. It waits in Admin's Schools too. */
+async function askOurTeam({
+  account: { email, name },
+  school,
+  userId,
+}: {
+  account: { email: string; name: string };
+  school: { id: string; name: string };
+  userId: string;
+}): Promise<void> {
+  await prisma.school.update({
+    data: { joinAskedAt: new Date(), joinAskedById: userId },
+    where: { id: school.id },
+  });
+
+  const { error } = await sendEmail({
+    replyTo: email,
+    subject: `Schools: ${name.trim() || email} wants into ${school.name}`,
+    textBody: [
+      `${name.trim() || email} (${email}) says they work at ${school.name}. Nobody is in it yet.`,
+      "Call the school's official contact before you invite them.",
+      "",
+      new URL(`/schools/${school.id}`, ADMIN_URL).toString(),
+    ].join("\n"),
+    to: SCHOOLS_TEAM,
+  });
+
+  if (error) {
+    logWarning("Failed to email the team about someone who wants into a school", {
+      error,
+      schoolId: school.id,
+    });
+  }
+}
+
 /**
  * Tells the people who run a school that someone says they work there. It gives no access and says nothing
  * of who they are: they invite the person, or don't.
@@ -45,7 +84,12 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
   }
 
   const school = await prisma.school.findUnique({
-    select: { name: true, officialSchoolId: true },
+    select: {
+      id: true,
+      logins: { select: { id: true }, take: 1 },
+      name: true,
+      officialSchoolId: true,
+    },
     where: { id: schoolId },
   });
 
@@ -73,6 +117,11 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
   }
 
   const { email, name } = session.user;
+
+  if (school.logins.length === 0) {
+    await askOurTeam({ account: { email, name }, school, userId: caller.userId });
+    return { status: "asked" };
+  }
 
   await Promise.all(
     logins.map(({ user }) =>

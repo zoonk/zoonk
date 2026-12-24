@@ -1,5 +1,5 @@
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
-import { canChangeRules, canKeepClasses, canOpenSettings } from "./can-open";
+import { canChangeRules, canKeepClasses, canOpenSettings, canSeeContract } from "./can-open";
 
 const ID = /^[\da-f]{8}-[\da-f]{4}-/u;
 
@@ -9,6 +9,7 @@ const OPENS: Record<string, (areas: SchoolAreas) => boolean> = {
   "/people": ({ people }) => people === "change",
   "/people/invite": ({ roles }) => roles === "change",
   "/settings": canOpenSettings,
+  "/settings/contract": canSeeContract,
   "/settings/grading": canChangeRules,
   "/settings/history": ({ history }) => history !== undefined,
   "/settings/roles": ({ roles }) => roles !== undefined,

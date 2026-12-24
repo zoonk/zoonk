@@ -69,6 +69,21 @@ describe("Asking for company pages", () => {
     });
   });
 
+  it("keeps Zoonk's name for Zoonk's own page", async () => {
+    await expect(requestBrandPage({ locale: "en", website: "zoonk.com" })).resolves.toMatchObject({
+      slug: "zoonk-com",
+      status: "accepted",
+    });
+
+    await expect(
+      requestBrandPage({ locale: "en", website: `zoonk-${newDomain()}` }),
+    ).resolves.toMatchObject({ slug: expect.stringMatching(/^company-/u), status: "accepted" });
+
+    await expect(
+      requestBrandPage({ locale: "en", website: "acme.zoonk.app" }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
   it("stops at its own daily ceiling, which guests learning on zoonk.com never pay for, and keeps a refused site refused", async () => {
     const [late, scam] = [newDomain(), newDomain()];
     vi.mocked(countOnceToday).mockResolvedValueOnce(false);

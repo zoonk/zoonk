@@ -2,6 +2,7 @@ import "server-only";
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
 import { isPrivateArea } from "./areas";
+import { checkOpen } from "./check-open";
 import { givesArea } from "./covers";
 import { type ListCapability, type SeeCapability } from "./define-school-capability";
 import {
@@ -88,6 +89,19 @@ function isOfSchool(grant: Grant, schoolId: string): boolean {
     : grant.schoolId === schoolId;
 }
 
+/** A town's role reaches many schools, and a list only the ones it was asked for whose plan has this. */
+function cutToSchools(grant: Grant, schoolIds: readonly string[]): Grant {
+  return grant.audience === "staff" && grant.reach.kind === "school"
+    ? {
+        ...grant,
+        reach: {
+          kind: "school",
+          schoolIds: grant.reach.schoolIds.filter((id) => schoolIds.includes(id)),
+        },
+      }
+    : grant;
+}
+
 async function runList({
   capability,
   reader,
@@ -104,7 +118,14 @@ async function runList({
   }
 
   const { from } = prepared;
-  const schools = reader.schools.filter(({ id }) => from === "everySchool" || id === from.school);
+  const asked = toAsked(capability);
+
+  const schools = reader.schools.filter(
+    (school) =>
+      (from === "everySchool" || school.id === from.school) &&
+      checkOpen(school, asked) !== "absent",
+  );
+
   const [only] = schools;
   const isPrivate = isPrivateArea(capability.area);
 
@@ -123,14 +144,17 @@ async function runList({
   const read = reader.schools.map(({ id }) => id);
 
   return openSchools({ read, writes: isPrivate }, async ({ db, narrow }) => {
-    const asked = toAsked(capability);
     const every = await listGrants({ caller: reader.caller, db, now, schools: reader.schools });
 
-    const grants = every.filter(
-      (grant) =>
-        givesArea({ asked, grant, schools: reader.schools }) &&
-        schools.some(({ id }) => isOfSchool(grant, id)),
-    );
+    const listed = schools.map(({ id }) => id);
+
+    const grants = every
+      .filter(
+        (grant) =>
+          givesArea({ asked, grant, schools: reader.schools }) &&
+          listed.some((id) => isOfSchool(grant, id)),
+      )
+      .map((grant) => cutToSchools(grant, listed));
 
     const [grant] = grants;
 

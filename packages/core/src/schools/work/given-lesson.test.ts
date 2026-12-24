@@ -454,7 +454,7 @@ describe("a lesson given to a student", () => {
   it("picks a scene from the student's own work, and grades the one they saw", async () => {
     const { lesson, rows, schoolClass } = await setUpLesson(
       [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
-      { students: 6 },
+      { students: 2 },
     );
 
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
@@ -473,15 +473,15 @@ describe("a lesson given to a student", () => {
       }),
     );
 
-    // Enough works that chance alone never gives them all the same scene.
-    const seen = Array.from({ length: 64 }, () => {
+    // Two students can draw the same scene, so the whole of a large class never should.
+    const scenes = Array.from({ length: 60 }, () => {
       const enrollmentId = randomUUID();
 
       return toRodAnswer(showGivenLesson({ enrollmentId, lesson: loaded, round: 1 }).steps[0])
         .moved;
     });
 
-    expect(new Set(seen).size).toBeGreaterThan(1);
+    expect(new Set(scenes).size).toBeGreaterThan(1);
   });
 
   it("never opens a lesson that isn't written", async () => {

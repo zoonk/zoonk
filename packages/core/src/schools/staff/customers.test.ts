@@ -1,0 +1,370 @@
+import { randomUUID } from "node:crypto";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockAdminSession } from "../../_test-utils/mock-session";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { askForContract } from "../../contracts/ask-for-contract";
+import { type ContractInput } from "../../contracts/contract-terms";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { inSchools } from "../access/in-schools";
+import { readSchoolFacts } from "../access/school-facts";
+import { workInSchool } from "../access/work-in-school";
+import { askToJoin } from "../schools/ask-to-join";
+import { openSchool } from "../schools/open-school";
+import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids";
+import { writeSchool } from "../seed/write-school";
+import { settleSchoolAgreement } from "./confirm-school";
+import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
+import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-customer";
+import { giveSchoolPlan } from "./give-school-plan";
+import { listSchoolCustomers } from "./list-customers";
+import { openSchoolCustomer } from "./open-customer";
+import { refuseJoin } from "./refuse-join";
+
+const TIME_ZONE = "America/Sao_Paulo";
+
+async function addOfficialSchools(town: string, count: number): Promise<string[]> {
+  const rows = Array.from({ length: count }, (_, index) => ({
+    authority: town,
+    id: randomUUID(),
+    name: `Escola ${index + 1}`,
+    number: String(index),
+    place: "BR-SC",
+    searchName: `escola ${index + 1} ${town}`,
+    town,
+  }));
+
+  await prisma.officialSchool.createMany({ data: rows });
+  return rows.map(({ id }) => id);
+}
+
+function dayFromNow(days: number): string {
+  return getIsoDay({ now: new Date(Date.now() + days * MS_PER_DAY), timeZone: TIME_ZONE });
+}
+
+function accept(schoolId: string) {
+  return prisma.schoolAgreement.create({
+    data: {
+      acceptedAs: "Diretora",
+      acceptedAt: new Date(),
+      acceptedById: randomUUID(),
+      acceptedByName: "Beatriz Nunes",
+      schoolId,
+      version: "2026-12",
+    },
+  });
+}
+
+function open(
+  input: { name?: string; officialSchoolIds: string[]; requestId?: string },
+  approval?: PasskeyAssertion,
+) {
+  const sent = { name: null, place: null, requestId: null, timeZone: TIME_ZONE, ...input };
+  return openSchoolCustomer({ approval, sent });
+}
+
+function plan(input: Partial<ContractInput> = {}): ContractInput {
+  return {
+    coveredIds: [],
+    facts: {
+      contactEmail: null,
+      contactName: "Rute Paiva",
+      contactPhone: null,
+      contactRole: null,
+      fileName: null,
+      fileUrl: null,
+      notes: null,
+      orderNumber: null,
+    },
+    requestId: null,
+    stops: [],
+    terms: {
+      endsOn: dayFromNow(364),
+      people: 1200,
+      plan: "schoolAndLessons",
+      price: {
+        amount: 10_800_000,
+        currency: "BRL",
+        payEveryMonths: 1,
+        payHow: "bankTransfer",
+        unit: "everyone",
+      },
+      startsOn: dayFromNow(0),
+    },
+    ...input,
+  };
+}
+
+async function find(search: string) {
+  const list = await listSchoolCustomers({ limit: 10, offset: 0, search, view: "all" });
+  return list.status === "ready" ? list.customers : [];
+}
+
+describe("a school our team sells to", () => {
+  let key: Awaited<ReturnType<typeof signInStaffWithPasskey>>["key"];
+
+  beforeEach(async () => {
+    ({ key } = await signInStaffWithPasskey());
+  });
+
+  function give(schoolId: string, sent: ContractInput) {
+    return withApproval(key, (approval) => giveSchoolPlan({ approval, schoolId, sent }));
+  }
+
+  function settle(agreementId: string, isTheirs: boolean) {
+    return withApproval(key, (approval) =>
+      settleSchoolAgreement({ agreementId, approval, isTheirs, note: "Called the school" }),
+    );
+  }
+
+  it("goes from asking to talk to 14 open schools, and one that joins later opens too", async () => {
+    const town = `Vale ${randomUUID().slice(0, 8)}`;
+    const officialSchoolIds = await addOfficialSchools(town, 14);
+
+    const { id: requestId } = await askForContract({
+      asked: {
+        askedFor: town,
+        contactEmail: `${randomUUID()}@example.test`,
+        contactName: "Rute Paiva",
+        contactPhone: null,
+        contactRole: null,
+      },
+      product: "schools",
+    });
+
+    await expect(find(town)).resolves.toMatchObject([
+      { id: requestId, kind: null, needs: [{ kind: "asked" }] },
+    ]);
+
+    const opened = await open({ name: town, officialSchoolIds, requestId });
+
+    const networkId = "schoolId" in opened ? opened.schoolId : "";
+
+    // The team's email still links to the request.
+    const settled = { organizationId: networkId, status: "opened" };
+
+    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+      ...settled,
+      isWaiting: true,
+    });
+
+    await expect(give(networkId, plan({ requestId }))).resolves.toMatchObject({ status: "given" });
+
+    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+      ...settled,
+      isWaiting: false,
+    });
+
+    await expect(find(town)).resolves.toMatchObject([
+      { id: networkId, needs: [], plan: "schoolAndLessons", schoolCount: 14, stage: "active" },
+    ]);
+
+    const [late = ""] = await addOfficialSchools(`${town} 2`, 1);
+
+    const joined = await open({ officialSchoolIds: [late] });
+
+    await prisma.school.updateMany({
+      data: { parentId: networkId },
+      where: { id: "schoolId" in joined ? joined.schoolId : "" },
+    });
+
+    const schools = await prisma.school.findMany({ where: { parentId: networkId } });
+    const facts = await Promise.all(schools.map(({ id }) => readSchoolFacts(id)));
+
+    expect(facts.map((one) => one?.plan.state)).toStrictEqual(
+      Array.from({ length: 15 }, () => "active"),
+    );
+  });
+
+  it("opens the school somebody already has, and never takes one from another network", async () => {
+    const town = `Serra ${randomUUID().slice(0, 8)}`;
+    const officialSchoolIds = await addOfficialSchools(town, 2);
+    const [one = ""] = officialSchoolIds;
+
+    const first = await open({ officialSchoolIds: [one] });
+    const again = await open({ officialSchoolIds: [one] });
+
+    expect(again).toStrictEqual(first);
+
+    const network = { name: town, officialSchoolIds };
+    const join = () => withApproval(key, (approval) => open(network, approval));
+
+    await expect(open(network)).resolves.toMatchObject({ status: "approvalNeeded" });
+    await expect(join()).resolves.toMatchObject({ status: "opened" });
+
+    const schoolId = "schoolId" in first ? first.schoolId : "";
+
+    await expect(
+      inSchools({ read: [schoolId] }, (db) => db.schoolHistory.findMany()),
+    ).resolves.toMatchObject([{ actorName: "", capability: "joinNetwork" }]);
+
+    await expect(join()).resolves.toMatchObject({ status: "inAnotherNetwork" });
+
+    await expect(prisma.school.count({ where: { name: town } })).resolves.toBe(1);
+  });
+
+  it("hears from whoever finds the school we opened, instead of opening theirs without its plan", async () => {
+    const town = `Praia ${randomUUID().slice(0, 8)}`;
+    const officialSchoolIds = await addOfficialSchools(town, 2);
+    const [officialSchoolId = ""] = officialSchoolIds;
+    const network = await open({ name: town, officialSchoolIds });
+    const networkId = "schoolId" in network ? network.schoolId : "";
+
+    const { id: schoolId } = await prisma.school.findFirstOrThrow({
+      where: { officialSchoolId, parentId: networkId },
+    });
+
+    const principal = await userFixture({ name: "Rosa Lira" });
+    await signInToSchool(principal);
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+
+    await expect(
+      openSchool({
+        apart: true,
+        from: "list",
+        key: randomUUID(),
+        officialSchoolId,
+        timeZone: TIME_ZONE,
+      }),
+    ).resolves.toMatchObject({ canOpenApart: false, isEmpty: true, schoolId, status: "taken" });
+
+    await expect(askToJoin({ schoolId })).resolves.toStrictEqual({ status: "asked" });
+
+    await signInStaffWithPasskey();
+
+    await expect(find(town)).resolves.toMatchObject([
+      { id: networkId, needs: [{ kind: "wantsIn" }] },
+    ]);
+
+    await expect(getSchoolCustomer(networkId)).resolves.toMatchObject({
+      joins: [{ email: principal.email, name: "Rosa Lira", school: { id: schoolId } }],
+    });
+
+    await expect(refuseJoin({ schoolId, userId: randomUUID() })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(refuseJoin({ schoolId, userId: principal.id })).resolves.toStrictEqual({
+      status: "done",
+    });
+
+    await expect(find(town)).resolves.toMatchObject([{ needs: [] }]);
+  });
+
+  it("confirms who answers for a school once, and only one school of each official one", async () => {
+    const town = `Lago ${randomUUID().slice(0, 8)}`;
+    const [officialSchoolId = ""] = await addOfficialSchools(town, 1);
+
+    const [first = "", second = ""] = await Promise.all(
+      ["a", "b"].map((name) =>
+        writeSchool({
+          classes: [],
+          confirmed: false,
+          contract: null,
+          key: `${town}-${name}`,
+          name: `${town} ${name}`,
+          place: "BR",
+          staff: [],
+          timeZone: TIME_ZONE,
+          year: 2026,
+        }),
+      ),
+    );
+
+    await prisma.school.updateMany({
+      data: { officialSchoolId },
+      where: { id: { in: [first, second] } },
+    });
+
+    const [mine, theirs] = await Promise.all([accept(first), accept(second)]);
+
+    await expect(find(town)).resolves.toMatchObject([
+      { needs: [{ kind: "confirm" }] },
+      { needs: [{ kind: "confirm" }] },
+    ]);
+
+    await expect(settle(mine.id, true)).resolves.toStrictEqual({ status: "confirmed" });
+    await expect(settle(mine.id, false)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(settle(theirs.id, true)).resolves.toStrictEqual({ status: "alreadyConfirmed" });
+
+    await expect(readSchoolFacts(first)).resolves.toMatchObject({
+      isConfirmed: true,
+      plan: { state: "none" },
+    });
+
+    await expect(settle(theirs.id, false)).resolves.toStrictEqual({ status: "refused" });
+    await expect(readSchoolFacts(second)).resolves.toMatchObject({ isConfirmed: false });
+  });
+
+  it("counts what a school did without showing whose it was", async () => {
+    const seed = randomUUID();
+    const ana = ["Ana", "Prado"] as const;
+
+    const id = await writeSchool({
+      classes: [{ grade: "6", name: "6A", students: [ana, ["Ben", "Ito"]], subjects: ["math"] }],
+      confirmed: true,
+      key: seed,
+      name: `Counted ${seed}`,
+      place: "US-TX",
+      staff: [],
+      timeZone: "America/Chicago",
+      year: 2026,
+    });
+
+    await workInSchool(id, ({ db }) =>
+      db.attendanceRoll.create({
+        data: {
+          classId: seededId(seed, "class", "6A"),
+          day: new Date("2026-11-16"),
+          expected: [seededEnrollmentId(seed, ana)],
+          takenAt: new Date("2026-11-16T14:00:00Z"),
+        },
+      }),
+    );
+
+    // Past midnight in Chicago on the 1st, which still closes November.
+    const now = new Date("2026-12-01T06:30:00Z");
+
+    await expect(listSchoolsToCount(now)).resolves.toContain(id);
+
+    await countSchoolsUse({ now, schoolIds: [id] });
+    await countSchoolsUse({ now, schoolIds: [id] });
+
+    const use = await getCustomerUse({ id, months: 12 });
+
+    expect(use).toMatchObject({
+      schools: [{ months: [{ attendance: 1, month: "2026-11", students: 2, work: 0 }] }],
+    });
+
+    const customer = await getSchoolCustomer(id);
+
+    expect(customer).toMatchObject({ status: "ready", students: 2 });
+
+    const shown = JSON.stringify([use, customer]);
+
+    expect(shown).not.toContain("Prado");
+    expect(shown).not.toContain(seededPersonId(seed, ana));
+  });
+
+  it("shows nothing to somebody who isn't staff", async () => {
+    const learner = await userFixture();
+    mockAdminSession(learner.id);
+
+    await expect(
+      Promise.all([
+        listSchoolCustomers({ limit: 10, offset: 0, view: "all" }),
+        getSchoolCustomer(randomUUID()),
+        openSchoolCustomer({ sent: {} }),
+      ]),
+    ).resolves.toStrictEqual([
+      { status: "forbidden" },
+      { status: "forbidden" },
+      { status: "forbidden" },
+    ]);
+  });
+});

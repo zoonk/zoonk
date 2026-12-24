@@ -55,7 +55,7 @@ function lessonVersion({
   version,
 }: {
   lessonId: string;
-  /** Null when a school gave the lesson, which is what lets its students read it. */
+  /** Null when an organization gave the lesson, which is what lets its people read it. */
   userId: string | null;
   version: number | null;
 }) {
@@ -237,7 +237,7 @@ export async function findPlayableStepRow({ stepId, userId }: { stepId: string; 
   return row ?? null;
 }
 
-/** For a lesson a school gave: whoever calls checks that the student's work is on this lesson and version. */
+/** For a lesson an organization gave: whoever calls checks that the person's own record is on this version. */
 export function findGivenStepRow(stepId: string) {
   return prisma.step.findFirst({
     include: stepRowInclude(null),

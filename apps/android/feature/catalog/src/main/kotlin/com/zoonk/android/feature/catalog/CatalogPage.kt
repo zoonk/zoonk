@@ -70,6 +70,7 @@ internal fun <T : Any> CatalogPage(
     state: LoadState<T>,
     title: String?,
     report: FeedbackTarget? = null,
+    shareUrl: String? = null,
     alsoShown: List<Resource<*>> = emptyList(),
     blocks: (T, CatalogPageLayout) -> List<CatalogBlock>,
 ) {
@@ -91,7 +92,8 @@ internal fun <T : Any> CatalogPage(
             title = { title?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             columnWidth = PAGE_WIDTH,
             actions = {
-                VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE)
+                VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE + SHARE_WIDTH)
+                if (shareUrl != null && state is LoadState.Loaded) ShareButton(shareUrl, title)
                 if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report)
             },
         ) { padding ->
@@ -323,3 +325,5 @@ private val PAGE_WIDTH = 1040.dp
 
 /** What a catalog bar keeps beside a visitor's links: the way back and room for the page's title. */
 internal val CATALOG_BAR_BESIDE = 168.dp
+
+private val SHARE_WIDTH = 48.dp
