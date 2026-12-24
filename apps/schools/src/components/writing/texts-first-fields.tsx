@@ -60,7 +60,7 @@ function OneText({
   const remove = (
     <Button
       aria-label={t({
-        description: "[button] Takes a text out of what a class reads first.",
+        description: "Takes a text out of what a class reads first.",
         message: "Remove {title}",
         values: { title: text.title },
       })}
