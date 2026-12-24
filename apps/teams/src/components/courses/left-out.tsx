@@ -19,6 +19,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { listToAdd } from "./list-to-add";
 import { PlaceLink, type Point, usePlace } from "./place-link";
 import { SettledPoint } from "./settled-point";
 import { useCourseRefusals } from "./use-refusals";
@@ -139,14 +140,20 @@ export function LeftOut({
   company,
   cost,
   points,
+  toWrite,
   trainingId,
-}: OfTraining & { cost: WritingCost; points: readonly Point[] }) {
+}: OfTraining & {
+  cost: WritingCost;
+  points: readonly Point[];
+  /** How many lessons are written again to add all of them. Null when none can be yet. */
+  toWrite: number | null;
+}) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
   const open = points.filter(({ state }) => state === "open");
-  const about = open.filter(({ isAside }) => !isAside);
+  const about = listToAdd(points);
   const aside = open.filter(({ isAside }) => isAside);
   const settled = points.filter(({ state }) => state !== "open");
 
@@ -207,7 +214,7 @@ export function LeftOut({
           ))}
         </ListGroup>
       )}
-      <BottomBar note={about.length > 0 && toPrice()}>
+      <BottomBar note={about.length > 0 && toPrice(toWrite ?? undefined)}>
         <BottomBarActions>
           {about.length > 0 ? (
             <EnterButton

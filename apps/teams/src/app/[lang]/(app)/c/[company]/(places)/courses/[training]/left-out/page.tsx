@@ -1,6 +1,7 @@
 import { LeftOut } from "@/components/courses/left-out";
+import { listToAdd } from "@/components/courses/list-to-add";
 import { OpenPointsWords } from "@/components/courses/open-points-words";
-import { getPoints, getWritingCost } from "@/lib/my-trainings";
+import { getLessonsToAdd, getPoints, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -25,6 +26,11 @@ async function Points({ params }: Pick<Props, "params">) {
   ]);
 
   const open = points.filter(({ state }) => state === "open").length;
+  const pointIds = listToAdd(points).map(({ id }) => id);
+
+  const toWrite =
+    pointIds.length > 0 ? await getLessonsToAdd({ company, pointIds, trainingId }) : null;
+
   const isLaw = points.length > 0 && points.every((point) => point.isLaw);
 
   const settled = isLaw
@@ -48,7 +54,13 @@ async function Points({ params }: Pick<Props, "params">) {
         )
       }
     >
-      <LeftOut company={company} cost={cost} points={points} trainingId={trainingId} />
+      <LeftOut
+        company={company}
+        cost={cost}
+        points={points}
+        toWrite={toWrite}
+        trainingId={trainingId}
+      />
     </PlaceChildPage>
   );
 }
