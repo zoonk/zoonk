@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 import { findContentFeedbackHrefs, toContentKey } from "./_utils/content-feedback-hrefs";
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
-export const getFeedbackMessage = cacheAdminData(async (id: string) => {
+export async function getFeedbackMessage(id: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const feedback = await prisma.feedback.findUnique({
     include: {
       user: { select: { email: true, id: true, isAnonymous: true, name: true, username: true } },
@@ -27,4 +30,4 @@ export const getFeedbackMessage = cacheAdminData(async (id: string) => {
     contentHref: content ? (hrefs.get(toContentKey(content)) ?? null) : schoolHref,
     context,
   };
-});
+}

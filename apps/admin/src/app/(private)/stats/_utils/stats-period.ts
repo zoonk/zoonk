@@ -1,4 +1,5 @@
 import { formatDayRange } from "@/lib/format";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
   type HistoryPeriod,
@@ -110,10 +111,8 @@ function getValidCustomRange({
  * `timeZone` goes with them so timestamp reads can find where those days start.
  */
 export async function getStatsPeriod(params: StatsSearchParams) {
-  "use cache: private";
-
   const { timeZone } = params;
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
   const requestedPeriod = parseAdminStatsPeriod(String(params.period ?? "year"));
   const customRange = getValidCustomRange({ end: params.end, start: params.start, today });
 

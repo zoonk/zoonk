@@ -1,4 +1,5 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import {
   type CourseCurriculumChapter,
@@ -7,7 +8,6 @@ import {
 import { formatCount } from "@/lib/format";
 import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import Link from "next/link";
 
 type Chapter = CourseCurriculumChapter["chapter"];
 
@@ -134,8 +134,6 @@ function CurriculumLevel({
 }
 
 export async function CourseCurriculum({ courseId }: { courseId: string }) {
-  "use cache: private";
-
   const placements = await getCourseCurriculum(courseId);
   const levels = Map.groupBy(placements, (placement) => placement.level);
 

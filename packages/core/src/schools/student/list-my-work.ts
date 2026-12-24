@@ -38,6 +38,8 @@ export const mySubjectSchema = z.object({
 export const myWorkSchema = z.object({
   /** The days they weren't here lately, by the school's own calendar. */
   awayOn: z.array(z.iso.date()),
+  /** Their main class. Null for one who's in no class yet. */
+  classId: z.string().nullable(),
   /** Nothing new is opened once it's over. */
   isYearOpen: z.boolean(),
   languages: z.array(z.string()),
@@ -104,6 +106,7 @@ export const listMyWork = defineSchoolList({
     if (!main) {
       return {
         awayOn: [],
+        classId: null,
         isYearOpen: false,
         languages: [],
         now: now.toISOString(),
@@ -157,6 +160,7 @@ export const listMyWork = defineSchoolList({
 
     return {
       awayOn: [...new Set(away.map(({ roll }) => toDay(roll.day)))].toSorted(),
+      classId: main.classId,
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,
       now: now.toISOString(),

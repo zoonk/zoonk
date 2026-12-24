@@ -1,6 +1,7 @@
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { getMessages } from "./messages";
 import { LOCALE_HEADER, routing } from "./routing";
@@ -14,12 +15,16 @@ async function getRequestedLocale() {
   }
 
   const requestHeaders = await headers();
-  return requestHeaders.get(LOCALE_HEADER);
+  return requestHeaders.get(LOCALE_HEADER) ?? routing.defaultLocale;
 }
 
 export default getRequestConfig(async () => {
-  const requested = await getRequestedLocale();
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const locale = await getRequestedLocale();
+
+  // A file this app lacks (`/x.txt`) skips the proxy and reads as a language.
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
 
   return { locale, messages: await getMessages(locale), timeZone: "UTC" };
 });

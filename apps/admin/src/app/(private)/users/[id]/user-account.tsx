@@ -15,8 +15,6 @@ import {
 } from "lucide-react";
 
 export async function UserAccount({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const user = await getUser(userId);
 

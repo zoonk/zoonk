@@ -7,7 +7,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { asSchool } from "../../_test-utils/school-class";
 import { getPublicCertificate } from "../../certificates/get-public-certificate";
-import { loadTrainingCourse } from "../../courses/training-courses";
+import { loadCatalogCourse } from "../../courses/training-courses";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { takeRecords } from "../data/take-records";
@@ -278,7 +278,7 @@ describe("a teacher's own training", () => {
 
       await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lessonId } });
 
-      await expect(loadTrainingCourse(course.id)).resolves.toMatchObject({ isOffered: false });
+      await expect(loadCatalogCourse(course.id)).resolves.toMatchObject({ isOffered: false });
 
       await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
 

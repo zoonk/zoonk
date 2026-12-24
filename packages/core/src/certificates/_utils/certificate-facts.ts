@@ -44,7 +44,12 @@ function toCertifiedLevel(level: string | null): CertifiedLevel | null {
 
 function getKindDetails(row: CertificateRow) {
   if (row.kind === "course") {
-    return courseCertificateDetailsSchema.parse(row.details);
+    const { isStudents, ...details } = courseCertificateDetailsSchema.parse(row.details);
+
+    return {
+      ...details,
+      ...(row.issuerId && { school: { isStudents: isStudents === true, name: row.issuerName } }),
+    };
   }
 
   return languageLevelCertificateDetailsSchema.parse(row.details);
@@ -66,7 +71,6 @@ export function toCertificateFacts(row: CertificateRow): CertificateFacts {
     recipientName: getRecipientName(row),
     targetLanguage: row.targetLanguage,
     title: row.title,
-    ...(row.issuerId && { school: { name: row.issuerName } }),
   };
 }
 

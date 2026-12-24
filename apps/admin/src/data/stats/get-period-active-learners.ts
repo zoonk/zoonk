@@ -1,12 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 type PeriodLearners = { active: number; finishers: number; repeat: number };
 
-export const getPeriodActiveLearners = cacheAdminData(async (start: Date, end: Date) => {
+export async function getPeriodActiveLearners(start: Date, end: Date) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [learners] = await prisma.$queryRaw<[PeriodLearners]>`
     SELECT
       COUNT(*)::int AS active,
@@ -22,4 +25,4 @@ export const getPeriodActiveLearners = cacheAdminData(async (start: Date, end: D
   `;
 
   return learners;
-});
+}

@@ -137,7 +137,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   school_people: {
     forget: async (db, { goneIds, ids }) => {
       await db.schoolPerson.updateMany({
-        data: { photoUrl: null, wantsSigning: false },
+        data: { buddyKind: null, buddyName: null, photoUrl: null, wantsSigning: false },
         where: { id: { in: ids } },
       });
 

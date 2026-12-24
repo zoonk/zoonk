@@ -1,18 +1,20 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 type ActivityBucket = { active: number; date: Date; days: number; finishers: number };
 
-export const getActiveLearnerTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod) => {
-    const dateBucketSql = getStatsDateBucketSql({ date: sql`days.activity_date`, period });
+export async function getActiveLearnerTrend(start: Date, end: Date, period: HistoryPeriod) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    return prisma.$queryRaw<ActivityBucket[]>`
+  const dateBucketSql = getStatsDateBucketSql({ date: sql`days.activity_date`, period });
+
+  return prisma.$queryRaw<ActivityBucket[]>`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(DISTINCT days.user_id)::int AS active,
@@ -24,5 +26,4 @@ export const getActiveLearnerTrend = cacheAdminData(
       GROUP BY 1
       ORDER BY 1
     `;
-  },
-);
+}

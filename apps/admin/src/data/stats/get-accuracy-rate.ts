@@ -1,14 +1,17 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import {
   type AnswerSumsRow,
   getAnswerAccuracy,
   getAnswersSql,
 } from "@/data/stats/_utils/answer-accuracy";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
-export const getAccuracyRate = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+export async function getAccuracyRate(start: Date, end: Date, timeZone: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const range = getZonedRange({ end, start, timeZone });
 
   const [sums] = await prisma.$queryRaw<[AnswerSumsRow]>`
@@ -17,4 +20,4 @@ export const getAccuracyRate = cacheAdminData(async (start: Date, end: Date, tim
   `;
 
   return getAnswerAccuracy(sums);
-});
+}

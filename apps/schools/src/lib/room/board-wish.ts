@@ -23,6 +23,10 @@ export type QuestionWish = {
   answered: number;
   at: number;
   isOver: boolean;
+  /** Everything answered is on our side, so the class's goal counts it. */
+  isSaved: boolean;
+  /** Each student's own result, which the wall says nothing of. */
+  isTest: boolean;
   length: number;
   of: number;
   questionId: string;
@@ -31,10 +35,12 @@ export type QuestionWish = {
 };
 
 export function toBoardWish({
+  isSaved,
   of,
   run,
   set,
 }: {
+  isSaved: boolean;
   of: number;
   run: RoomRun;
   set: RoomSet;
@@ -53,6 +59,8 @@ export function toBoardWish({
     answered: countAnswered(asked),
     at: run.asked.length - 1,
     isOver: run.isOver,
+    isSaved,
+    isTest: set.testId !== undefined,
     length: run.length,
     of,
     questionId: question.id,
@@ -65,12 +73,16 @@ function getQuestionStep(
   says: QuestionWish | null,
   wish: QuestionWish,
 ): ShowOnBoard["shown"] | null {
-  if (wish.isOver && !wish.race) {
+  const { isOver, isSaved, race: raced } = wish;
+
+  if (isOver && wish.isTest && !raced) {
     return says ? { kind: "nothing" } : null;
   }
 
-  if (wish.isOver && wish.race) {
-    return says?.isOver ? null : { kind: "finish", race: wish.race };
+  if (isOver) {
+    return says?.isOver && says.isSaved === isSaved
+      ? null
+      : { isSaved, kind: "finish", race: raced };
   }
 
   if (says?.questionId !== wish.questionId) {

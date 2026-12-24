@@ -1,4 +1,4 @@
-Wrap every admin data query in `cacheAdminData` (`src/data/_utils/admin-data-cache.ts`): it is the staff check for page data. The layout checks only in its account slot, so pages render without waiting on it.
+Every read in `src/data` starts with `"use cache: private"` and `await requireAdminRouteAccess()` (lint: `zoonk/admin-read`). The guard is the staff check for page data, since the layout checks only in its account slot and pages render without waiting on it. The cache lets a link's prefetch hold the read, so its page opens at once ([what is ready before a tap](../../.agents/guides/web-links.md#what-is-ready-before-a-tap)). A page or component never reads the clock itself, which would stop the prefetch there: it takes `getRequestInstant()`.
 
 Admin pages are designed too: each answers one question for a staff person and leads with what they came for, as zoonk-design's [internal tools](../../.agents/skills/zoonk-design/references/internal-tools.md) says.
 

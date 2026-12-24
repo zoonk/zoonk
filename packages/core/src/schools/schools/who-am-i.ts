@@ -3,6 +3,7 @@ import { z } from "zod";
 import { schoolAreasSchema } from "../access/areas-schema";
 import { readSchoolReader } from "../access/reader";
 import { defineSchoolTask } from "../phone/define-school-task";
+import { studentBuddySchema } from "../student/buddy-schema";
 import { getMyName } from "./my-name";
 import { getMyAreas, getMySchools } from "./my-schools";
 
@@ -30,6 +31,8 @@ export const whoAmI = defineSchoolTask({
   input: z.strictObject({}),
   name: "whoAmI",
   output: z.object({
+    /** A student's own. Null until they pick one, and for everybody else. */
+    buddy: studentBuddySchema.nullable(),
     kind: z.enum(["adult", "family", "student"]),
     /** Null for an adult's account, which has its own. */
     name: z.string().nullable(),
@@ -58,6 +61,9 @@ export const whoAmI = defineSchoolTask({
       })),
     );
 
-    return { data: { kind: mine.kind, name: named?.name ?? null, schools }, status: "ready" };
+    return {
+      data: { buddy: named?.buddy ?? null, kind: mine.kind, name: named?.name ?? null, schools },
+      status: "ready",
+    };
   },
 });

@@ -24,6 +24,7 @@ function ShowdownSpecimen() {
           className={buttonVariants({ variant: "outline" })}
           href={showdown.href}
           key={showdown.href}
+          prefetch
         >
           {showdown.label}
         </Link>

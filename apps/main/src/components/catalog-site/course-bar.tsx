@@ -39,7 +39,7 @@ export async function CourseStart({
         continueLink={<CourseContinueLink className="st-cstart-go" courseId={courseId} />}
         courseId={courseId}
         startLinks={
-          <Link className="st-cstart-go" href={href} prefetch={false} rel="nofollow">
+          <Link className="st-cstart-go" href={href} rel="nofollow">
             {t("Start course")}
           </Link>
         }

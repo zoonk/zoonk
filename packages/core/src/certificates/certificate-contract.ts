@@ -36,6 +36,8 @@ const certifiedLevelSchema = z.enum(CERTIFIED_LEVELS);
 
 export const courseCertificateDetailsSchema = z.object({
   category: z.enum(COURSE_CATEGORIES).nullable(),
+  /** A school gave it to a student, whose page says the course, the school, the day and no more. */
+  isStudents: z.literal(true).optional(),
   lessonsStudied: countSchema,
   lessonsTestedOut: countSchema,
   minutes: countSchema.nullable(),
@@ -120,7 +122,7 @@ export type CertificateFacts = z.infer<z.ZodObject<typeof certificateFactsShape>
    * Only on one a school gave, which is in no learner's own list. Its `minutes` are then the time really
    * spent, by our clock. The name is null while our team hasn't confirmed the school.
    */
-  school?: { name: string | null };
+  school?: { isStudents: boolean; name: string | null };
 };
 
 export const ownedCertificateShape = {

@@ -112,7 +112,8 @@ export function CertificateView({
             {ownerActions && (
               <CertificateOwnerActions facts={facts} links={links} owner={ownerActions} />
             )}
-            {facts.school && <SchoolCertificateActions links={links} />}
+            {/* A student's is printed at school, with their whole name. */}
+            {facts.school && !facts.school.isStudents && <SchoolCertificateActions links={links} />}
             <CertificateDetails facts={facts} links={links} owner={ownerActions} />
           </div>
         </div>

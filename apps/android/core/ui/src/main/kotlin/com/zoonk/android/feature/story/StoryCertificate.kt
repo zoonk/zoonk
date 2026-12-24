@@ -86,8 +86,9 @@ fun DrawnCertificate(
                     it,
                     Modifier.padding(top = unit * 2),
                     color = INK,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
                     style =
                         TextStyle(
                             fontSize = sp(7.5f),

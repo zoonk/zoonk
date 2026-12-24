@@ -1,9 +1,9 @@
 import { AdminJson } from "@/components/admin-json";
+import { Link } from "@/components/link";
 import { ScreenWords, screenKindLabel } from "@/components/screen-words";
 import { type LibraryLessonStep } from "@/data/lessons/get-library-lesson";
 import { formatCount, formatPercent, toWords } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 
 export type StepAnswers = { correct: number; total: number };
 

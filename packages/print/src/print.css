@@ -612,6 +612,112 @@
   margin-top: 6mm;
 }
 
+/* One page to sign and hang up: the school at the top, whose it is in the middle, and how to check it at the foot. */
+[data-kind="certificate"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 296mm;
+  border: 0;
+  padding: 26mm 24mm 24mm;
+
+  &[data-paper="letter"] {
+    height: 278mm;
+  }
+
+  /* A thick line and a thin one, clear of what an office printer can't reach. */
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 9mm;
+    border: 0.8mm solid black;
+    content: "";
+  }
+
+  &::after {
+    inset: 11mm;
+    border-width: 0.2mm;
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5mm;
+
+    img {
+      height: 30mm;
+      max-width: 60mm;
+      object-fit: contain;
+    }
+
+    strong {
+      font-size: 15pt;
+    }
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9mm;
+
+    > * {
+      text-align: center;
+    }
+
+    > p {
+      font-size: 13pt;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 40pt;
+      line-height: 1.08;
+    }
+
+    h2 {
+      font-size: 22pt;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+  }
+
+  footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16mm;
+  }
+
+  [data-slot="signatures"] {
+    flex: 1;
+    margin-top: 0 !important;
+  }
+
+  [data-slot="check"] {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 2mm;
+
+    svg {
+      width: 26mm;
+      height: 26mm;
+    }
+
+    p {
+      font-size: 9pt;
+      text-align: end;
+    }
+
+    strong {
+      display: block;
+    }
+  }
+}
+
 [data-slot="facts"] {
   display: flex;
   flex-wrap: wrap;

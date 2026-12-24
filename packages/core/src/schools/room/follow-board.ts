@@ -2,7 +2,8 @@ import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
 import { inSchools } from "../access/in-schools";
 import { readTypedCode } from "../keys/key-code";
-import { type RoomBoard, digestBoardCode, readBoardJson } from "./board";
+import { type RoomBoard, readBoardJson } from "./board";
+import { digestBoardCode } from "./board-code";
 
 export type FollowedBoard = {
   /** Null while the teacher has nothing on it. */

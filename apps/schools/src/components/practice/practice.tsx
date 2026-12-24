@@ -22,6 +22,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
+import { BuddyCheer } from "../buddy/school-buddy";
 import { TalkMenu } from "../safety/talk-menu";
 import { SignQuestion } from "../signing/sign-question";
 import { SigningChoice } from "../signing/signing-choice";
@@ -47,6 +48,7 @@ function PracticeEnd({ finished, title }: { finished: FinishedLesson; title: str
       </TaskHeader>
       <main className="flex flex-1 flex-col">
         <TaskBody className="gap-8">
+          <BuddyCheer />
           <MomentHeader title={title} />
           <AnswerMarks finished={finished} />
         </TaskBody>
