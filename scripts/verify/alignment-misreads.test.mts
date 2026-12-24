@@ -229,7 +229,6 @@ test("a scene's picture over words fails, while one beside them or cut off by it
   assert.deepEqual(faults("cut"), []);
 });
 
-/** A row of a list: its name, its role, then what follows the role. */
 function memberRow(action: string) {
   return `<div data-list="flat" data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
     <span data-slot="list-row-leading" data-box="16,12,20,20"><button data-size="icon-sm" style="background:transparent; border:0" data-box="16,12,20,20"><svg data-box="18,14,16,16"></svg></button></span>
