@@ -24,7 +24,7 @@ function readPolicy() {
 }
 
 function point(words: string, page = 1) {
-  return { isAboutNeed: true, page, words };
+  return { isAboutNeed: true, opening: null, page, words };
 }
 
 function answer(attrs: object) {
@@ -52,22 +52,74 @@ describe(readDocumentPoints, () => {
     ]);
   });
 
-  it("reads again when a sentence with a number was passed over", async () => {
-    const [first, last] = [
-      point("Money goes back in the first 30 days."),
-      point("Above $2,000, a lead has to agree."),
-    ];
+  it("asks once more about a number nobody listed, and only about that", async () => {
+    await answerOnceWith({ points: [point("Money goes back in the first 30 days.")] });
 
-    await answerOnceWith({ points: [first] });
-    await answerOnceWith({ points: [first, point("Store credit from day 31\nto day 90."), last] });
+    await answerOnceWith({
+      points: [point("Above $2,000, a lead has to agree."), point("a lead has to agree.")],
+    });
 
     const { data } = await readPolicy();
     const again = vi.mocked(generateText).mock.lastCall;
 
-    expect(data.points).toHaveLength(3);
+    expect(data.points.map(({ words }) => words)).toStrictEqual([
+      "Money goes back in the first 30 days.",
+      "Above $2,000, a lead has to agree.",
+    ]);
+
     expect(JSON.stringify(again?.[0].prompt)).toContain("Above $2,000, a lead has to agree.");
   });
+
+  it("gives an item of a list the words its sentence starts with", async () => {
+    const text = "Never leave without:\n- the keys\n- the signed paper";
+
+    await answerOnceWith({
+      points: [
+        { ...point("the keys"), opening: "Never leave without:" },
+        { ...point("the signed paper"), opening: "Always take" },
+      ],
+    });
+
+    const { data } = await readDocumentPoints({ need: "Doors", pages: [{ text, title: "Doors" }] });
+
+    expect(data.points.map(({ words }) => words)).toStrictEqual([
+      "Never leave without: … the keys",
+      "the signed paper",
+    ]);
+  });
+
+  it("takes the page's own words when a copy has a slip, never when a number changed", async () => {
+    const text =
+      "Keep hot food above 60 degrees for six hours at the most, and then throw it away.";
+
+    await answerOnceWith({
+      points: [
+        point("Keep hot food over 60 degrees for six hours at the most, and then throw it away."),
+        point("Keep hot food above 50 degrees for six hours at the most, and then throw it away."),
+      ],
+    });
+
+    const { data } = await readDocumentPoints({ need: "Food", pages: [{ text, title: "Food" }] });
+
+    expect(data.points.map(({ words }) => words)).toStrictEqual([text.replace(/\.$/u, "")]);
+  });
 });
+
+async function placeOne({
+  lessonWords,
+  rule,
+  text,
+}: Record<"lessonWords" | "rule" | "text", string>) {
+  await answerOnceWith({ rules: [answer({ lessonWords, rule: 1, says: "same" })] });
+
+  const { data } = await placeDocumentPoints({
+    language: "en",
+    lessons: [{ text, title: "One" }],
+    rules: [rule],
+  });
+
+  return data.points[0]?.state;
+}
 
 describe(placeDocumentPoints, () => {
   const LESSONS = [
@@ -108,6 +160,38 @@ describe(placeDocumentPoints, () => {
       { lesson: null, state: "missing", why: null },
       { lesson: null, state: "missing", why: null },
     ]);
+  });
+
+  it("never takes an article's number for something a lesson has to say", async () => {
+    await expect(
+      placeOne({
+        lessonWords: "Open at 9 and count 2000 dollars",
+        rule: "4.8.10 Under § 260.6(a)(2), 14 CFR 374.3 and art. 5, open at 9:00 and count $2,000.00.",
+        text: "Open at 9 and count 2000 dollars.",
+      }),
+    ).resolves.toBe("taught");
+  });
+
+  it("finds a rule's words in another lesson than the one the model named", async () => {
+    await answerOnceWith({
+      rules: [answer({ lesson: 1, lessonWords: "Call Leo", rule: 1, says: "same" })],
+    });
+
+    const { data } = await placeDocumentPoints({
+      language: "en",
+      lessons: [...LESSONS, { text: "Call Leo.", title: "Who decides" }],
+      rules: ["Call Leo."],
+    });
+
+    expect(data.points).toStrictEqual([{ lesson: 1, state: "taught", words: "Call Leo" }]);
+  });
+
+  it("never takes an answer the course calls wrong for what it teaches", async () => {
+    const text = "How many days?\n✗ Sixty days\n✓ Ninety days";
+    const rule = "They have some days.";
+
+    await expect(placeOne({ lessonWords: "Sixty days", rule, text })).resolves.toBe("missing");
+    await expect(placeOne({ lessonWords: "✓ Ninety days", rule, text })).resolves.toBe("taught");
   });
 });
 

@@ -34,6 +34,7 @@ export type PlacedPoint =
 export type PlaceDocumentPointsParams = TeamsTaskOptions & {
   /** What whoever decides reads. */
   language: string;
+  /** With `✓` before a right answer and `✗` before a wrong one. */
   lessons: readonly { text: string; title: string }[];
   /** The conversation the course has, as whoever practices it can meet it. */
   practice?: string | null;
@@ -43,29 +44,41 @@ export type PlaceDocumentPointsParams = TeamsTaskOptions & {
 
 type Placed = z.infer<typeof schema>["rules"][number];
 
-/** The words the model points at: a lesson's, or the practice's with no `index`. */
-function findPlace({
-  lessons,
-  placed,
-  practice,
-}: Pick<PlaceDocumentPointsParams, "lessons" | "practice"> & { placed: Placed | undefined }): {
-  index: number | null;
-  text: string | null;
-} {
-  const number = placed?.lesson ?? null;
+type Course = Pick<PlaceDocumentPointsParams, "lessons" | "practice">;
 
-  if (number === 0) {
-    return { index: null, text: practice ?? null };
-  }
+/** A place that can teach a rule: a lesson, or the practice with no `index`. */
+type Place = { index: number | null; text: string };
 
-  const index = number === null ? -1 : number - 1;
-  const lesson = lessons[index];
-  return lesson ? { index, text: `${lesson.title}\n${lesson.text}` } : { index: null, text: null };
+/** Every place of the course, the one the model points at first: it sometimes gives a lesson's words and another's number. */
+function listPlaces({ lessons, placed, practice }: Course & { placed: Placed }): Place[] {
+  const pointed = placed.lesson === 0 ? null : (placed.lesson ?? 0) - 1;
+
+  const places: Place[] = [
+    ...lessons.map(({ text, title }, index) => ({ index, text: `${title}\n${text}` })),
+    ...(practice ? [{ index: null, text: practice }] : []),
+  ];
+
+  return places.toSorted(
+    (one, other) => Number(other.index === pointed) - Number(one.index === pointed),
+  );
+}
+
+/** The course shows it as what not to do. */
+function isWrongAnswer({ text, words }: { text: string; words: string }): boolean {
+  const [start = ""] = words.split("\n");
+  return text.split("\n").every((line) => line.startsWith("✗") || !line.includes(start));
+}
+
+function findWords({ lessonWords, places }: { lessonWords: string; places: readonly Place[] }) {
+  return places.flatMap(({ index, text }) => {
+    const words = findOnPage({ page: text, words: lessonWords })?.replace(/^✓\s*/u, "");
+    return words && !isWrongAnswer({ text, words }) ? [{ index, words }] : [];
+  })[0];
 }
 
 /**
- * A rule counts as taught only when code finds the lesson's words the model points at, and every number of the
- * rule in that lesson. Anything less stays missing, for a person to look at.
+ * A rule counts as taught only when code finds the words the model points at, and every number of the rule
+ * somewhere in the course. Anything less stays missing, for a person to look at.
  */
 function settle({
   params: { lessons, practice, rules },
@@ -76,28 +89,29 @@ function settle({
   placed: Placed | undefined;
   position: number;
 }): PlacedPoint {
-  const { index, text } = findPlace({ lessons, placed, practice });
-  const missing = { lesson: index, state: "missing" as const, why: null };
-
-  if (!placed || !text) {
-    return missing;
+  if (!placed) {
+    return { lesson: null, state: "missing", why: null };
   }
 
-  if (placed.says !== "same") {
-    const why = placed.difference && toPlainLine(placed.difference);
-    return { ...missing, why: placed.says === "different" && why ? why : null };
+  const { difference, lesson, lessonWords, says } = placed;
+  const index = lesson !== null && lessons[lesson - 1] ? lesson - 1 : null;
+
+  if (says !== "same") {
+    const why = difference && toPlainLine(difference);
+    return { lesson: index, state: "missing", why: says === "different" && why ? why : null };
   }
 
-  const words = findOnPage({ page: text, words: placed.lessonWords ?? "" });
+  const places = listPlaces({ lessons, placed, practice });
+  const found = findWords({ lessonWords: lessonWords ?? "", places });
+  const course = places.map(({ text }) => text).join("\n");
 
-  if (
-    words === null ||
-    findUnsaidNumbers({ lesson: text, rule: rules[position] ?? "" }).length > 0
-  ) {
-    return missing;
+  if (!found || findUnsaidNumbers({ lesson: course, rule: rules[position] ?? "" }).length > 0) {
+    return { lesson: index, state: "missing", why: null };
   }
 
-  return index === null ? { state: "practiced" } : { lesson: index, state: "taught", words };
+  return found.index === null
+    ? { state: "practiced" }
+    : { lesson: found.index, state: "taught", words: found.words };
 }
 
 /** Reads a course backwards: for each rule of its documents, the lesson that teaches it, or that none does. */
