@@ -74,10 +74,6 @@ msgctxt "047lOm"
 msgid "Mark: {arg1}"
 msgstr "Mark: {arg1}"
 
-msgctxt "0A6-wn"
-msgid "Right"
-msgstr "Right"
-
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"

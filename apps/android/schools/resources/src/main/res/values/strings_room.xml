@@ -25,6 +25,7 @@
     <string name="school_room_true">True</string>
     <!-- The answer to a true or false question. -->
     <string name="school_room_false">False</string>
+    <!-- [answer-status] Marks the right answer among a question's choices. -->
     <string name="school_room_right">Right</string>
     <!-- %1$s is a choice's letter, such as B. -->
     <string name="school_room_hands_for">How many hands for %1$s?</string>
