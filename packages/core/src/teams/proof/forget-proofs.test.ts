@@ -14,6 +14,9 @@ const daysAgo = (days: number) => new Date(TODAY.getTime() - days * MS_PER_DAY);
 const YESTERDAY = daysAgo(1);
 const TOMORROW = daysAgo(-1);
 
+/** What tells these from the records everybody in the test world already has. */
+const TITLE = "Heights, long ago";
+
 describe("how long a proof is kept", () => {
   let world: TeamsWorld;
 
@@ -38,7 +41,7 @@ describe("how long a proof is kept", () => {
         personId: world.people[persona].id,
         personName: "As it was",
         source: "here",
-        title: "Heights",
+        title: TITLE,
         ...data,
       },
     });
@@ -48,7 +51,12 @@ describe("how long a proof is kept", () => {
 
   const readKept = async () => {
     await closeLastDays({ now: NOW, organizationId: world.organizationId });
-    const kept = await world.db.teamsProof.findMany({ select: { id: true } });
+
+    const kept = await world.db.teamsProof.findMany({
+      select: { id: true },
+      where: { title: TITLE },
+    });
+
     return new Set(kept.map(({ id }) => id));
   };
 

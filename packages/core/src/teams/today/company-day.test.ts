@@ -107,7 +107,7 @@ describe("a company's morning", () => {
 
     await prisma.$transaction((tx) =>
       finishWork(tx, {
-        facts: { taught: { at: "The shop", by: "Ruth Adler", on: new Date("2026-06-18") } },
+        facts: { taught: { at: "The shop", by: "Ruth Adler", on: new Date("2026-06-17") } },
         now: back,
         organizationId,
         workId: first?.id ?? "",
