@@ -1,6 +1,6 @@
 import { type AggregateSelector } from "@prisma/orm-postgres/orm-client";
 
-export { all, and, not, or } from "@prisma/orm-postgres/orm-client";
+export { all, and, not, or } from "./shared-prisma";
 
 /** Thrown when an update or a delete that names one row finds none. */
 class RowNotFoundError extends Error {

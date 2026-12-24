@@ -1,6 +1,6 @@
-import { and, not, or } from "@prisma/orm-postgres/orm-client";
 import { type Filter } from "./filter";
 import { type BrandSite, type Course } from "./generated/contract/models";
+import { and, not, or } from "./shared-prisma";
 
 const isPublished: Filter<"Course"> = (course) => course.isPublished.eq(true);
 

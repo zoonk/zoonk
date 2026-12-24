@@ -7,7 +7,6 @@ import {
 } from "@sentry/nextjs";
 import { registerFailureReporter } from "@zoonk/utils/logger";
 import { getSentryPrivacyOptions, sendFailureReport, withSiteHost } from "@zoonk/utils/sentry";
-import { skipPrismaTracing } from "./skip-prisma-tracing";
 
 /**
  * Steps that take a millisecond or so on every request, such as Next's module lookups, a "use
@@ -51,8 +50,6 @@ export function startSentryServer({ manySites = false }: { manySites?: boolean }
     sendClientReports: false,
     tracesSampleRate: 0.1,
   });
-
-  skipPrismaTracing();
 
   registerFailureReporter((report) =>
     sendFailureReport({ captureException, captureMessage }, report),

@@ -1,12 +1,13 @@
-import { CastExpr, type ProjectionExpr } from "@prisma/orm-family-sql/relational-core/ast";
-import {
-  CodecImpl,
-  type DataTypeValue,
-  renderTsLiteral,
-} from "@prisma/orm-framework/components/codec";
+import { type ProjectionExpr } from "@prisma/orm-family-sql/relational-core/ast";
+import { type DataTypeValue } from "@prisma/orm-framework/components/codec";
 import { type JsonValue } from "@prisma/orm-framework/contract/types";
-import { PostgresCodecDescriptor } from "@prisma/orm-target-postgres/target/codec-descriptor";
-import { pgDate } from "@prisma/orm-target-postgres/target/data-types";
+import {
+  CastExpr,
+  CodecImpl,
+  PostgresCodecDescriptor,
+  pgDate,
+  renderTsLiteral,
+} from "../shared-prisma";
 
 export const DAY_CODEC_ID = "zoonk/day@1";
 const TRAITS = ["equality", "order"] as const;
