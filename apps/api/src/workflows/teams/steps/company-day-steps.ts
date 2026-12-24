@@ -30,9 +30,9 @@ export async function bringBackWhoIsDueStep(company: Company) {
   await bringBackWhoIsDue(company);
 }
 
-export async function listRenewalLotsStep(organizationId: string) {
+export async function listRenewalLotsStep(company: Company) {
   "use step";
-  return listRenewalLots(organizationId);
+  return listRenewalLots(company);
 }
 
 export async function renewStep(input: Parameters<typeof renew>[0]) {
