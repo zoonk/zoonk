@@ -15,9 +15,7 @@ import {
 } from "@zoonk/core/teams/try/practice-with-visitor";
 import { checkTriedAnswer } from "@zoonk/core/teams/try/try-lesson";
 import { VISITOR_PLACE } from "@zoonk/core/teams/try/visitor";
-import { safeAsync } from "@zoonk/utils/error";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { logWarning } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -41,12 +39,7 @@ export async function answerThemAction(sent: Unchecked<z.input<typeof answerSche
     return FAILED;
   }
 
-  const { data: started, error } = await safeAsync(() => startVisitorPractice(data));
-
-  if (error) {
-    logWarning("A visitor's practice couldn't start:", error);
-  }
-
+  const started = await startVisitorPractice(data);
   return { href: started ? getTryRunPath(started.runId) : getTogetherPath(data.readyId) };
 }
 

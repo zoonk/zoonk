@@ -83,6 +83,17 @@ async function decideWithModel(asked: Asked): Promise<Tried> {
   return { kind: "plan", lessons: data.lessons.map((lesson) => toTitle(lesson)), title };
 }
 
+async function mayAskModel(): Promise<boolean> {
+  const organizationId = await findVisitorPlace();
+
+  return (
+    organizationId !== null &&
+    prisma.$transaction((tx) =>
+      claimVisit(tx, { now: new Date(), organizationId, what: "sentence" }),
+    )
+  );
+}
+
 /**
  * Decides what a visitor's sentence opens, at their press: by its words when they already say it, and by one
  * small model call when they don't. A day with no money left and a call that fails both still open something.
@@ -100,19 +111,9 @@ export async function decideNeed({ need: typed, ...asked }: Asked): Promise<Trie
     return matched;
   }
 
-  const organizationId = await findVisitorPlace();
-
-  const mayAsk =
-    organizationId !== null &&
-    (await prisma.$transaction((tx) =>
-      claimVisit(tx, { now: new Date(), organizationId, what: "sentence" }),
-    ));
-
-  if (!mayAsk) {
-    return decideByWords({ ...asked, need });
-  }
-
-  const { data, error } = await safeAsync(() => decideWithModel({ ...asked, need }));
+  const { data, error } = await safeAsync(async () =>
+    (await mayAskModel()) ? decideWithModel({ ...asked, need }) : null,
+  );
 
   if (error) {
     logWarning("A visitor's sentence couldn't be read:", error);

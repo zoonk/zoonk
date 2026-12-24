@@ -1,5 +1,7 @@
 import "server-only";
+import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { logWarning } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getPracticeHelp } from "../../practice/danger/get-practice-help";
@@ -51,15 +53,19 @@ export async function startVisitorPractice({
   locale: SupportedLocale;
   readyId: string;
 }): Promise<{ runId: string } | null> {
-  const visitor = await startVisitor();
+  const { data: started, error } = await safeAsync(async () => {
+    const visitor = await startVisitor();
 
-  const started =
-    visitor &&
-    (await runVisitorCapability({
-      capability: startReadyPractice,
-      sent: { locale, readyId },
-      visitor,
-    }));
+    return (
+      visitor &&
+      runVisitorCapability({ capability: startReadyPractice, sent: { locale, readyId }, visitor })
+    );
+  });
+
+  // A minute with more visitors than our database opens at once is no reason to show anybody an error.
+  if (error) {
+    logWarning("A visitor's practice couldn't start:", error);
+  }
 
   return started?.status === "ready" ? started.data : null;
 }
