@@ -1,5 +1,4 @@
 import { type SchoolBill } from "@zoonk/core/schools/billing/bill-ask";
-import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import {
   ListGroup,
   ListRow,
@@ -83,17 +82,15 @@ async function NextInvoice({ running }: { running: Running }) {
 /** A plan that renews by itself: its year's price, what it's for, and the next time it's paid. */
 export async function CardPlan({
   payUrl,
-  plan,
   running,
   schoolId,
 }: {
   /** The page of the oldest invoice nobody paid. */
   payUrl: string | null;
-  plan: SchoolPlanName;
   running: Running;
   schoolId: string;
 }) {
-  const { amount, currency, email, isFailing, perStudent, students, upgrade } = running;
+  const { amount, currency, email, isFailing, perStudent, plan, students, upgrade } = running;
 
   const [t, { toCount, toPrice }, name, leftOut] = await Promise.all([
     getExtracted(),

@@ -4,6 +4,7 @@ import { addStudentAction } from "@/lib/people-actions";
 import { getStudentPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { useChange } from "@/lib/use-change";
+import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -17,15 +18,13 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { ClassFields, useClassPick } from "./class-fields";
 import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
-
-type ClassChoice = { id: string; name: string };
 
 function AddStudent({
   classes,
@@ -45,21 +44,22 @@ function AddStudent({
   const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
-  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const pick = useClassPick({ classes });
   const [startsOn, setStartsOn] = useState(today);
 
   return (
     <FormSheet
       action={t("Add")}
       busy={pending}
-      canSave={givenName.trim() !== "" && classId !== ""}
+      canSave={givenName.trim() !== "" && pick.isReady}
       onClose={onClose}
       onSave={() =>
         change(
           () =>
             addStudentAction({
-              classId,
+              classId: pick.classId,
               facts: { familyName: familyName.trim() || null, givenName },
+              gradeKey: pick.gradeKey,
               schoolId: school.id,
               startsOn,
             }),
@@ -102,20 +102,7 @@ function AddStudent({
           />
         </Field>
       )}
-      <Field>
-        <FieldLabel htmlFor={`${id}-class`}>{t("Class")}</FieldLabel>
-        <NativeSelect
-          id={`${id}-class`}
-          onChange={(event) => setClassId(event.target.value)}
-          value={classId}
-        >
-          {classes.map((one) => (
-            <NativeSelectOption key={one.id} value={one.id}>
-              {one.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      <ClassFields classes={classes} pick={pick} />
       <Field>
         <FieldLabel htmlFor={`${id}-day`}>{t("Starts")}</FieldLabel>
         <Input

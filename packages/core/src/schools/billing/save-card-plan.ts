@@ -69,12 +69,17 @@ async function endTrials({
   });
 }
 
-/** The other plans on its days, once its trials are out of the way. More than none means it can't stay. */
+/**
+ * Every day from this one on, once its trials are out of the way: a card renews until it's stopped. `ownId` is
+ * a plan that has some of them already.
+ */
 async function claimDays({
+  ownId = null,
   schoolId,
   startsAt,
   tx,
 }: {
+  ownId?: string | null;
   schoolId: string;
   startsAt: Date;
   tx: TransactionClient;
@@ -85,12 +90,14 @@ async function claimDays({
     return "taken";
   }
 
-  const plans = await claimPlanDays({
+  const onDays = await claimPlanDays({
     asked: { coveredIds: [], endsAt: null, referenceId: schoolId, startsAt },
     family,
     product: "schools",
     tx,
   });
+
+  const plans = onDays.filter(({ id }) => id !== ownId);
 
   const isOwnTrial = (plan: HeldPlan) =>
     plan.isTrial && plan.provider === "zoonk" && plan.referenceId === schoolId;
@@ -168,6 +175,12 @@ async function saveRead(
   return { ...saved, isExtra: false };
 }
 
+function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> {
+  return stripeClient.subscriptions.retrieve(subscriptionId, {
+    expand: ["latest_invoice.payments"],
+  });
+}
+
 /**
  * Makes our copy of a school's subscription match Stripe's, as it is now and not as an event saw it. Null for
  * one that isn't a school's.
@@ -175,11 +188,31 @@ async function saveRead(
 export function saveCardPlan(subscriptionId: string): Promise<SavedCardPlan | null> {
   return prisma.$transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
+    return saveRead(tx, await readSubscription(subscriptionId));
+  }, READ_STRIPE);
+}
 
-    const subscription = await stripeClient.subscriptions.retrieve(subscriptionId, {
-      expand: ["latest_invoice.payments"],
+/** Takes back stopping one, once the days after it are claimed like any new plan's. */
+export function keepCardPlan({
+  schoolId,
+  subscriptionId,
+}: {
+  schoolId: string;
+  subscriptionId: string;
+}): Promise<"done" | "hasPlan"> {
+  return prisma.$transaction(async (tx) => {
+    await lockPlan(tx, subscriptionId);
+
+    const { id } = await tx.subscription.findFirstOrThrow({
+      where: { provider: "stripe", referenceId: schoolId, stripeSubscriptionId: subscriptionId },
     });
 
-    return saveRead(tx, subscription);
+    if ((await claimDays({ ownId: id, schoolId, startsAt: new Date(), tx })) === "taken") {
+      return "hasPlan";
+    }
+
+    await stripeClient.subscriptions.update(subscriptionId, { cancel_at_period_end: false });
+    await saveRead(tx, await readSubscription(subscriptionId));
+    return "done";
   }, READ_STRIPE);
 }

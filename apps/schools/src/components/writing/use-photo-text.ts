@@ -6,6 +6,8 @@ import { useState } from "react";
 
 /** Turns the last photo of a page into words for the box. With nothing to show for it, the photo stays. */
 export function usePhotoText(onText: (words: string) => void): {
+  /** No more pages are read today, so this one is typed or handed in. */
+  isEnough: boolean;
   isReading: boolean;
   readPage: (added: { files: readonly ShownWorkFile[]; workId: string }) => Promise<void>;
   /** Some of what's in the box came from a photo, so it wants a look. */
@@ -13,6 +15,7 @@ export function usePhotoText(onText: (words: string) => void): {
 } {
   const [reading, setReading] = useState(0);
   const [wasRead, setWasRead] = useState(false);
+  const [isEnough, setIsEnough] = useState(false);
 
   const readPage = async ({
     files,
@@ -28,14 +31,16 @@ export function usePhotoText(onText: (words: string) => void): {
     }
 
     setReading((count) => count + 1);
-    const words = await readPhotoText({ name: page.name, workId });
+    const read = await readPhotoText({ name: page.name, workId });
     setReading((count) => count - 1);
 
-    if (words) {
+    setIsEnough(read.status === "enoughForToday");
+
+    if (read.status === "read") {
       setWasRead(true);
-      onText(words);
+      onText(read.text);
     }
   };
 
-  return { isReading: reading > 0, readPage, wasRead };
+  return { isEnough, isReading: reading > 0, readPage, wasRead };
 }

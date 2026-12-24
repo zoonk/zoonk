@@ -43,6 +43,7 @@ export const seeAgreement = defineSchoolRead({
   area: "settings",
   input: onSchool,
   name: "seeAgreement",
+  notOnPhone: "setup",
   output: agreementSchema,
   run: async ({ db, school }) => {
     const last = await readLast(db);
@@ -68,6 +69,7 @@ export const acceptAgreement = defineSchoolChange({
     version: z.literal(AGREEMENT_VERSION),
   }),
   name: "acceptAgreement",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { acceptedAs, name, version }) => {
     if (school.isConfirmed) {

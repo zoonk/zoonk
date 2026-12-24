@@ -5,6 +5,7 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
+import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
 import { readAsks, readTranslations, showsMarks } from "../messages/message-asks";
 import { pickLanguage } from "../messages/read-message";
@@ -12,6 +13,7 @@ import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { nameLessons } from "../work/name-lessons";
 
 /** How far ahead a family plans: a test on Thursday, no school on Monday. */
 const AHEAD_DAYS = 7;
@@ -74,6 +76,15 @@ function readToday(rolls: readonly { mark: Mark; takenAt: Date }[]) {
 export const listChildren = defineSchoolList({
   area: "people",
   audiences: ["family"],
+  complete: async (children) => {
+    const named = await nameLessons(children.flatMap(({ coming }) => coming));
+    const inOrder = named.values();
+
+    return children.map((child) => ({
+      ...child,
+      coming: child.coming.map((one) => inOrder.next().value ?? one),
+    }));
+  },
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listChildren",
@@ -175,7 +186,7 @@ export const listChildren = defineSchoolList({
 });
 
 const questionSchema = z.object({
-  choices: z.array(z.object({ key: z.string(), label: z.string() })),
+  choices: z.array(answerChoiceSchema),
   deliveryId: z.string(),
   kind: z.string(),
   language: z.string(),

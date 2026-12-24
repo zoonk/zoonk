@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { toNameFields, toNumberFields } from "../people/person-fields";
+import { type OfficialNumber, openNumbers } from "./existing-people";
 import { type Filled } from "./import-content";
 import { type MadeRows } from "./saving";
 
@@ -107,22 +108,30 @@ async function findKeptPeople(
   return new Set([...ids, ...family.flatMap(({ adultId, childId }) => [adultId, childId])]);
 }
 
+/** The same labels and values, in the same order. */
+function toNumberText(numbers: readonly OfficialNumber[]): string {
+  return JSON.stringify(numbers.map(({ label, value }) => [label, value]));
+}
+
+/** Each answer the list gave goes only while it's still the very one the list wrote. */
 async function takeBackFilled(db: SchoolsDb, filled: Filled[]): Promise<void> {
-  for (const { birthDate, givenName, id, numberDigest, wasNamed } of filled) {
+  for (const { birthDate, id, name, numbers } of filled) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
     const row = await db.schoolPerson.findUnique({ where: { id } });
     const hasBirth = birthDate && row?.birthDate?.toISOString().startsWith(birthDate);
-    const hasName = wasNamed && row?.givenName === givenName;
 
-    const hasNumber = numberDigest && row?.officialNumberDigest === numberDigest;
+    const hasName = name && row?.givenName === name.givenName && row.familyName === name.familyName;
 
-    if (row && (hasBirth || hasName || hasNumber)) {
+    const hasNumbers =
+      numbers && toNumberText(openNumbers(row?.officialNumbers ?? null)) === toNumberText(numbers);
+
+    if (row && (hasBirth || hasName || hasNumbers)) {
       // oxlint-disable-next-line no-await-in-loop -- The same connection.
       await db.schoolPerson.update({
         data: {
           ...(hasBirth && { birthDate: null }),
-          ...(hasNumber && toNumberFields([])),
-          ...(hasName && toNameFields({ ...row, familyName: null, givenName: wasNamed })),
+          ...(hasNumbers && toNumberFields([])),
+          ...(hasName && toNameFields({ ...row, familyName: null, givenName: name.wasGivenName })),
         },
         where: { id },
       });

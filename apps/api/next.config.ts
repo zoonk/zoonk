@@ -175,6 +175,8 @@ const nextConfig: NextConfig = {
       "../../packages/print/src/print.css",
       "../../packages/ui/src/styles/math.css",
     ],
+    // A teacher's own file is read here, a page at a time. A route's brackets would be a glob's.
+    "/v1/schools/*": PDF_RENDER_FILES,
   },
   partialPrefetching: true,
   reactCompiler: true,

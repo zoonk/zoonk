@@ -8,7 +8,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
+import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
+import { seenWordsSchema } from "../safety/open-asks";
 import { AI_TOOLS } from "../schools/school-settings";
 import { giveWork } from "../work/give-work";
 import { addWorkFile, handIn } from "../work/hand-in";
@@ -137,9 +139,16 @@ describe("with everything a school can turn on, AI", () => {
       inSchool(({ db }) => db.concern.findMany({ where: { personId } })),
     ]);
 
-    // The people the school named are told where to look, and nothing about what a model made of it.
-    expect(concerns).toHaveLength(1);
-    expect(JSON.stringify({ concerns, person })).not.toMatch(/zz|depress/u);
+    // The people the school named read the student's own words, and nothing of what a model made of them.
+    const seen = concerns?.flatMap((concern) => seenWordsSchema.parse(concern.seen));
+
+    expect(seen?.map(({ words }) => unseal(words))).toStrictEqual([
+      "nobody would notice if I left",
+    ]);
+
+    const rows = { concerns: concerns?.map((concern) => ({ ...concern, seen: null })), person };
+
+    expect(JSON.stringify(rows)).not.toMatch(/zz|depress/u);
     expect(notes).toBe(0);
   });
 

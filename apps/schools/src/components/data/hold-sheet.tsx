@@ -25,7 +25,12 @@ export function HoldSheet({
 }) {
   const t = useExtracted();
   const id = useId();
-  const { change, pending } = useChange({ past: t("Pick a day that hasn’t passed.") });
+
+  const { change, pending } = useChange({
+    beingDeleted: t("Records are being deleted right now. Try again in a few minutes."),
+    past: t("Pick a day that hasn’t passed."),
+  });
+
   const [hold, setHold] = useState(EMPTY);
   const { askedBy, until, why } = hold;
 

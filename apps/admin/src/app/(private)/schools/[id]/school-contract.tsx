@@ -34,8 +34,12 @@ export function RequestSection({ request }: { request: ShownContract }) {
 }
 
 /** Its network's plan, or the card it pays with: what it has with nothing signed here. */
-function OtherPlan({ customer: { plans, school } }: { customer: SchoolCustomerDetail }) {
-  const plan = plans.find(({ isCard, isLent }) => isCard || isLent);
+function OtherPlan({
+  customer: { currentPlanId, plans, school },
+}: {
+  customer: SchoolCustomerDetail;
+}) {
+  const plan = plans.find(({ id }) => id === currentPlanId);
 
   if (!plan) {
     return <AdminSectionEmpty>No plan yet.</AdminSectionEmpty>;
@@ -61,7 +65,7 @@ function OtherPlan({ customer: { plans, school } }: { customer: SchoolCustomerDe
 }
 
 export function SchoolContract({ customer }: { customer: SchoolCustomerDetail }) {
-  const { contracts, currentId, school, students, today } = customer;
+  const { contracts, currentId, school, studentsCovered, today } = customer;
   const contract = contracts.find(({ id, state }) => id === currentId && state === "agreed");
   const request = contracts.find(({ state }) => state === "asked");
   const shown = contract ?? request;
@@ -79,7 +83,7 @@ export function SchoolContract({ customer }: { customer: SchoolCustomerDetail })
               covers={describeCovers(contract, customer)}
               fileHref={`/schools/${school.id}/files?of=${contract.id}`}
               people={STUDENTS}
-              peopleNow={students}
+              peopleNow={studentsCovered}
             />
           </AdminSection>
           <Suspense fallback={<AdminSectionSkeleton />}>

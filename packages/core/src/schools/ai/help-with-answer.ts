@@ -2,6 +2,8 @@ import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { type WorkAnswer } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
@@ -9,7 +11,7 @@ import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answ
 import { type LessonStepCheckResult } from "../../lesson-player/contract";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
-import { listNamesIn } from "../messages/hide-names";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { loadScreen } from "../work/answer-lesson";
 import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
@@ -18,12 +20,18 @@ import { decideAnswer } from "../work/record-answers";
 import { readSavedAnswer } from "../work/saved-answer";
 import { toJson } from "../work/to-json";
 import { askAboutStudent } from "./ask-about-student";
-import { listNamesAround, takeNamesOut } from "./names-around";
+import { type NamesAround, leaveOut, listNamesAround, takeNamesOut } from "./names-around";
 import { oweWatch, watchWords } from "./watch-words";
 
 type Question = { stepId: string; workId: string };
 type Help = "explanation" | "verdict";
-type Claimed = { names: string[]; row: WorkAnswer };
+
+type Claimed = {
+  /** No model read these words before, so another looks in them for danger. */
+  isNew: boolean;
+  names: NamesAround;
+  row: WorkAnswer;
+};
 
 async function patchAnswer(
   db: SchoolsDb,
@@ -63,11 +71,13 @@ async function claimHelp({
       patch: { modelAskedAt: { ...modelAskedAt, [help]: now.toISOString() } },
     });
 
-    if (help === "verdict" && answer.words) {
+    const isNew = answer.words !== null && !modelAskedAt;
+
+    if (isNew) {
       await oweWatch(db, { isLookedAtNow: true, now, rowId: answer.id });
     }
 
-    return { names: await listNamesAround(db, held.work.enrollmentId), row: answer };
+    return { isNew, names: await listNamesAround(db, held.work.enrollmentId), row: answer };
   });
 }
 
@@ -79,17 +89,39 @@ function readNamelessAnswer({
   names,
   row,
   step,
-}: Claimed & { step: Parameters<typeof getStepQuestion>[0] }) {
+}: Pick<Claimed, "names" | "row"> & { step: Parameters<typeof getStepQuestion>[0] }) {
   const asked = `${getStepQuestion(step) ?? ""}\n${getStepSampleAnswer(step) ?? ""}`;
-  const ofQuestion = listNamesIn(asked, names);
 
-  const { putBack, texts } = takeNamesOut(
-    row.words ? openWords(row.words) : [],
-    names.filter((name) => !ofQuestion.has(name)),
-  );
+  const { putBack, texts } = takeNamesOut({
+    names: leaveOut(names, asked),
+    of: "answer",
+    texts: row.words ? openWords(row.words) : [],
+  });
 
   const words = row.words && sealWords(texts);
   return { answer: readLessonAnswer({ ...row, words }).answer, putBack };
+}
+
+/** Asks a model about an answer, with the look for danger its words owe. One that fails doesn't cut the other short. */
+async function askWatched<Result>({
+  ask,
+  claimed: { isNew, row },
+  schoolId,
+}: {
+  ask: () => Promise<Result>;
+  claimed: Claimed;
+  schoolId: string;
+}): Promise<Result> {
+  const [{ data, error }] = await Promise.all([
+    safeAsync(ask),
+    isNew && watchWords({ rowId: row.id, schoolId, tries: 0 }),
+  ]);
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
 }
 
 /**
@@ -119,19 +151,13 @@ export function readWaitingAnswer({
         return null;
       }
 
-      // One that fails doesn't cut the other short.
-      const [read] = await Promise.all([
-        safeAsync(() =>
-          gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
-        ),
-        watchWords({ rowId: row.id, schoolId, tries: 0 }),
-      ]);
-
-      if (read.error) {
-        throw read.error;
-      }
-
-      const verdict = putBack(read.data);
+      const verdict = putBack(
+        await askWatched({
+          ask: () => gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
+          claimed,
+          schoolId,
+        }),
+      );
 
       if (!verdict?.checked) {
         return null;
@@ -192,14 +218,19 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
       const { step } = screen.loaded;
       const { answer, putBack } = readNamelessAnswer({ ...claimed, step });
 
-      const { data } = await explainWrongAnswer({
-        analytics: { contentScope: "personal" },
-        answer: answer && "text" in answer ? answer.text : (picked ?? ""),
-        correctAnswer: getStepSampleAnswer(step) ?? "",
-        country: null,
-        language: lesson.language,
-        question: getStepQuestion(step) ?? "",
-        targetLanguage: lesson.targetLanguage,
+      const { data } = await askWatched({
+        ask: () =>
+          explainWrongAnswer({
+            analytics: { contentScope: "personal" },
+            answer: answer && "text" in answer ? answer.text : (picked ?? ""),
+            correctAnswer: getStepSampleAnswer(step) ?? "",
+            country: null,
+            language: lesson.language,
+            question: getStepQuestion(step) ?? "",
+            targetLanguage: lesson.targetLanguage,
+          }),
+        claimed,
+        schoolId,
       });
 
       const explanation = putBack(data.explanation);
@@ -232,3 +263,14 @@ function readExplanation({
     return (answer && readSavedAnswer(answer.answer).explanation) ?? null;
   });
 }
+
+export const askWhyWrong = defineSchoolTask({
+  input: z.strictObject({ stepId: uuidSchema(), workId: uuidSchema() }),
+  name: "askWhyWrong",
+  /** Null when nobody may say it, or it couldn't be worked out. */
+  output: z.object({ explanation: z.string().nullable() }),
+  run: async (asked) => ({
+    data: { explanation: await explainGivenAnswer(asked) },
+    status: "ready",
+  }),
+});

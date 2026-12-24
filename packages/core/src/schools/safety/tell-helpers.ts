@@ -1,8 +1,4 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { after } from "next/server";
-import { askApi } from "../../follow-ups/ask-api";
 import { workInSchool } from "../access/work-in-school";
 import {
   type TakenWork,
@@ -74,20 +70,4 @@ export async function planHelpersToTell({
   });
 
   return (told ?? []).map((personId) => ({ personId, schoolId }));
-}
-
-/**
- * Starts telling right after the student pressed. If our API can't be reached, its own check within a minute
- * finds the ask, and the page of whoever answers shows it either way.
- */
-export function startTellingHelpers(): void {
-  after(async () => {
-    const { error } = await safeAsync(() => askApi({ input: {}, path: "school-asks" }));
-
-    if (error) {
-      reportFailure("A student asked for a person and telling them waits for the next check", {
-        error,
-      });
-    }
-  });
 }

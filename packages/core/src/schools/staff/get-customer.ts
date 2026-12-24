@@ -4,7 +4,7 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
-import { readHeldPlans } from "../../contracts/find-plans";
+import { findPlan, readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { sumStudents } from "./customer-row";
@@ -115,7 +115,8 @@ export async function getSchoolCustomer(id: string) {
   await io();
   const { contracts, school } = found;
   const { officialSchool, parent, schools } = school;
-  const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+  const now = new Date();
+  const today = getIsoDay({ now, timeZone: school.timeZone });
   const inside = school.kind === "network" ? schools : [school];
 
   const names = await readStaffNames([
@@ -124,9 +125,10 @@ export async function getSchoolCustomer(id: string) {
     ...[school, ...schools].flatMap((one) => one.agreements.map(({ checkedById }) => checkedById)),
   ]);
 
-  const shown = pickContract(contracts, today);
+  const holder = { id: school.id, lenderId: parent?.id ?? null };
 
-  const [joins, leaders, plans] = await Promise.all([
+  const [plan, joins, leaders, plans] = await Promise.all([
+    findPlan({ holder, now, product: "schools" }),
     readJoins([school, ...schools]),
     readLeaders([school.id, ...schools.map((one) => one.id)]),
     readPlans({ parent, school }),
@@ -135,7 +137,9 @@ export async function getSchoolCustomer(id: string) {
   return {
     agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
     contracts: contracts.map((contract) => toShownContract(contract, today)),
-    currentId: shown?.id ?? null,
+    /** The contract the page is about. Null while a card or its network's plan runs. */
+    currentId: pickContract(contracts, plan)?.id ?? null,
+    currentPlanId: plan.current?.id ?? null,
     joins,
     leaders,
     names,
@@ -159,6 +163,7 @@ export async function getSchoolCustomer(id: string) {
     })),
     status: "ready" as const,
     students: sumStudents(inside),
+    studentsCovered: sumStudents(inside, plan.current?.coveredIds),
     today,
   };
 }

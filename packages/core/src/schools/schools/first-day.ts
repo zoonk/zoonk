@@ -3,8 +3,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
+import { inClassFrom } from "../people/enroll";
 import { listHelpers } from "../safety/helpers";
 
 /** How long after it was confirmed Today still leads a school through what it could set up. */
@@ -61,6 +63,7 @@ export const seeFirstDay = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFirstDay",
+  notOnPhone: "setup",
   output: firstDaySchema,
   run: async ({ db, now, school }) => {
     const { confirmedAt } = await db.school.findUniqueOrThrow({
@@ -98,7 +101,9 @@ export const seeFirstDay = defineSchoolRead({
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
       needsTeam: isNew && !(await hasTeam({ db, now })),
-      students: await db.enrollment.count({ where: { endsOn: null } }),
+      students: await db.enrollment.count({
+        where: inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+      }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

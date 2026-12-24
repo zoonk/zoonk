@@ -3,21 +3,17 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listNoteKinds } from "../notes/note-kinds";
-import { openWords } from "../work/own-words";
 import { ASKED, HURT, WHY, WROTE } from "./ask-reasons";
 import { listHelpers } from "./helpers";
-import { findGoing, openAsks, seenNotesSchema, whoKnows } from "./open-asks";
+import { findGoing, openAsks, seenNotesSchema, seenWordsSchema, whoKnows } from "./open-asks";
 import { readTold } from "./plan-telling";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
-/** `Concern.seen` of something a student wrote: what a model thought someone should read. */
-const seenWordsSchema = z.array(
-  z.union([z.object({ answerId: z.string() }), z.object({ workId: z.string() })]),
-);
 
 /** How many students wait for this person, for a card that names nobody. */
 export const countAsks = defineSchoolRead({
@@ -68,16 +64,9 @@ const askSchema = z.object({
 
 export type SeenAsk = z.output<typeof askSchema>;
 
-async function readWrittenWords(db: SchoolsDb, seen: unknown): Promise<string[]> {
-  const written = seenWordsSchema.parse(seen);
-  const answerIds = written.flatMap((one) => ("answerId" in one ? one.answerId : []));
-  const workIds = written.flatMap((one) => ("workId" in one ? one.workId : []));
-  const answers = await db.workAnswer.findMany({ where: { id: { in: answerIds } } });
-  const works = await db.work.findMany({ where: { id: { in: workIds } } });
-
-  return [...answers, ...works].flatMap(({ words }) =>
-    words ? openWords(words).filter(Boolean) : [],
-  );
+/** The same words flagged twice are read once. */
+function readWrittenWords(seen: unknown): string[] {
+  return [...new Set(seenWordsSchema.parse(seen).map(({ words }) => unseal(words)))];
 }
 
 async function readSeriousNotes({
@@ -128,7 +117,7 @@ export const seeAsks = defineSchoolRead({
       include: {
         enrollments: {
           include: { schoolClass: { select: { name: true } } },
-          where: { endsOn: null, kind: "main" },
+          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
         },
       },
       where: { id: { in: concerns.map(({ personId }) => personId) } },
@@ -157,8 +146,7 @@ export const seeAsks = defineSchoolRead({
           notes: why === HURT ? await readSeriousNotes({ db, school, seen }) : [],
           personId,
           why: WHY.find((one) => one === why) ?? ASKED,
-          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-          words: why === WROTE ? await readWrittenWords(db, seen) : [],
+          words: why === WROTE ? readWrittenWords(seen) : [],
         });
       }
     }

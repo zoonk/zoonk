@@ -1,6 +1,6 @@
 import "server-only";
 import { type ContentPiece } from "@zoonk/db";
-import { findPlanSize } from "../../contracts/find-plans";
+import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
 import { type ContentPayment } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
 import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./content-limits";
@@ -8,12 +8,16 @@ import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./con
 /** Null while its plan is over: what's owed waits for the next one. */
 export async function findPayment({
   now,
-  school: { id, plan },
+  school,
 }: {
   now: Date;
   school: Pick<SchoolFacts, "id" | "plan">;
 }): Promise<ContentPayment | null> {
-  const { isTrial, name, state, subscriptionId } = plan;
+  const { id, plan } = school;
+  const { isTrial, name, state } = plan;
+  // A school has one trial in its life, so adding a card to it goes on with the same amount.
+  const trialId = isTrial && plan.isCard ? await findOwnTrial(id, "schools") : null;
+  const subscriptionId = trialId ?? plan.subscriptionId;
 
   if (name === null) {
     return {

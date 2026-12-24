@@ -8,6 +8,7 @@ import { isSharedLesson, readLessonStage } from "../../library/lessons/read-less
 import { defineSchoolRead } from "../access/define-school-capability";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { shaped } from "../access/shaped";
 import { mayUseLesson } from "../library/own-lessons";
 import { loadGivenLesson } from "../work/given-lesson";
 import { readClassToGive } from "../work/given-to";
@@ -64,7 +65,7 @@ export async function readClassForLesson({
 const boardLessonSchema = z.object({
   classId: z.string(),
   className: z.string(),
-  lesson: z.custom<PlayableLibraryLesson>(),
+  lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
   version: z.int(),
 });
 

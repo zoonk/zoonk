@@ -54,8 +54,11 @@ export async function leaveSchoolAction(input: Unchecked<z.input<typeof leaveSch
   return parsed.success ? changeSchool(leaveSchool, parsed.data) : INVALID;
 }
 
-export async function undoEnrollmentAction(personId: Unchecked<string>) {
-  return isUuid(personId) ? changeSchool(undoEnrollmentChange, { personId }) : INVALID;
+export async function undoEnrollmentAction(
+  input: Unchecked<z.input<typeof undoEnrollmentChange.input>>,
+) {
+  const parsed = undoEnrollmentChange.input.safeParse(input);
+  return parsed.success ? changeSchool(undoEnrollmentChange, parsed.data) : INVALID;
 }
 
 /** Opened by a press, since each opening of what an adult may do is in the school's history. */

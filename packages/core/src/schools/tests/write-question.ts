@@ -13,13 +13,14 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { isAiToolOn } from "../ai/ai-tools";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
 import { listQuestionTexts } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { STAGES, isOldEnough } from "../work/old-enough";
 import { toJson } from "../work/to-json";
 import { holdDraftTest } from "./hold-test";
-import { type OwnQuestion } from "./own-question";
+import { type OwnQuestion, ownChoiceSchema } from "./own-question";
 import { MOST_WRITTEN, type TestRules } from "./test-rules";
 
 const OPTIONS = 4;
@@ -41,6 +42,7 @@ export const askForQuestion = defineSchoolChange({
   isPassing: true,
   load: ({ skillId }) => readTestSkill(skillId),
   name: "askForQuestion",
+  notOnPhone: "step",
   output: askedSchema,
   run: async ({ db, loaded: skill, now, school, target }, { assignmentId, skillId }) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
@@ -168,3 +170,10 @@ export async function writeQuestionForTest({
     status: "ready",
   };
 }
+
+export const askForTestQuestion = defineSchoolTask({
+  input: z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema() }),
+  name: "askForTestQuestion",
+  output: ownChoiceSchema,
+  run: writeQuestionForTest,
+});

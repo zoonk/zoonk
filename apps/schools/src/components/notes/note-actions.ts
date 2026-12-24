@@ -1,7 +1,7 @@
 "use server";
 
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
-import { removeNote, saveNoteNow } from "@zoonk/core/schools/notes/person-notes";
+import { removeNote, saveNote } from "@zoonk/core/schools/notes/person-notes";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 
@@ -24,7 +24,7 @@ export async function saveNoteAction(
   }
 
   const { familySees, key, kind, personId, words } = sent.data;
-  const answer = await saveNoteNow({ familySees, kind, personId, words }, { key });
+  const answer = await changeSchool(saveNote, { familySees, kind, personId, words }, { key });
   return answer.status === "ready" ? answer.data.id : null;
 }
 

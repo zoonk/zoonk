@@ -34,6 +34,35 @@ export async function* listSchoolFiles(prefix: string): AsyncGenerator<string[]>
   } while (cursor);
 }
 
+const ANSWERS = "messages/";
+
+/**
+ * Every file sent for these copies of messages, also one that was replaced or never became an answer. Each is
+ * in the folder of its copy.
+ */
+export async function listAnswerFiles({
+  deliveryIds,
+  schoolId,
+}: {
+  deliveryIds: ReadonlySet<string>;
+  schoolId: string;
+}): Promise<string[]> {
+  const folder = `${getSchoolFolder(schoolId)}${ANSWERS}`;
+  const files: string[] = [];
+
+  if (deliveryIds.size === 0) {
+    return files;
+  }
+
+  for await (const paths of listSchoolFiles(folder)) {
+    files.push(
+      ...paths.filter((path) => deliveryIds.has(path.slice(folder.length).split("/", 1)[0] ?? "")),
+    );
+  }
+
+  return files;
+}
+
 const MOST_AT_ONCE = 100;
 
 /** One that's gone already is no error, so work that died halfway goes on. Another school's path is left alone. */

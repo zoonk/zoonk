@@ -24,6 +24,7 @@ export function toYearView({ language, year }: { language: string; year: SavedYe
     calendars: calendars.map(({ days, names, ...calendar }) => ({
       ...calendar,
       days: days.map(({ holiday, ...day }) => ({ ...day, holiday: holiday && read(holiday) })),
+      for: names.map(({ key }) => key),
       name: nameCalendar(names),
     })),
     stages: every,

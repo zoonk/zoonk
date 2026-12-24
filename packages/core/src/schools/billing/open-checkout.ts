@@ -1,20 +1,17 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
-import { type School, prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { prisma } from "@zoonk/db";
 import { ensureCompanyCustomer } from "../../brands/billing/_utils/company-customer";
-import { findPlans } from "../../contracts/find-plans";
+import { findPlan } from "../../contracts/find-plans";
 import { type HeldPlan } from "../../contracts/plan-days";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
+import { getFirstCharge } from "./first-charge";
 import { syncSchoolBill } from "./sync-card-plan";
 import { dropWaiting } from "./waiting-plan";
 import type Stripe from "stripe";
-
-/** Stripe starts a trial's clock no closer than this. */
-const SHORTEST_WAIT_MS = 2 * MS_PER_DAY;
 
 function getPlanPage(): URL {
   return new URL("/settings/contract", getSchoolsApp());
@@ -25,16 +22,6 @@ function getPaidUrl(schoolId: string): string {
   const url = new URL("/settings/contract/paid", getSchoolsApp());
   url.searchParams.set("school", schoolId);
   return url.toString();
-}
-
-async function findPlanNow({ id: schoolId, parentId }: Pick<School, "id" | "parentId">) {
-  const plans = await findPlans({
-    holders: [{ id: schoolId, lenderId: parentId }],
-    now: new Date(),
-    product: "schools",
-  });
-
-  return plans.get(schoolId)?.current ?? null;
 }
 
 /** Only one can be paid: what was open closes first, so two tabs never both charge. */
@@ -49,13 +36,13 @@ async function closeOpenCheckouts(customer: string): Promise<string> {
   return latest?.id ?? "first";
 }
 
-/** A trial goes on to its last day, and the first year is paid then. */
-function getFirstBill(now: HeldPlan | null): Stripe.Checkout.SessionCreateParams.SubscriptionData {
-  const endsAt = now?.isTrial ? now.endsAt : null;
-
-  return endsAt && endsAt.getTime() - Date.now() > SHORTEST_WAIT_MS
-    ? { trial_end: Math.floor(endsAt.getTime() / 1000) }
-    : {};
+function getFirstBill(
+  trial: HeldPlan | null,
+  timeZone: string,
+): Stripe.Checkout.SessionCreateParams.SubscriptionData {
+  const trialEndsAt = trial?.endsAt ?? null;
+  const { waitsUntil } = getFirstCharge({ now: new Date(), timeZone, trialEndsAt });
+  return waitsUntil ? { trial_end: Math.floor(waitsUntil.getTime() / 1000) } : {};
 }
 
 /**
@@ -81,9 +68,17 @@ export async function openCheckout({
 
   // Paid in another tab, before Stripe told us: a second checkout would charge twice.
   await syncSchoolBill(schoolId);
-  const now = await findPlanNow(school);
 
-  if (now && !(now.isTrial && now.provider === "zoonk" && now.referenceId === schoolId)) {
+  const { current: now, next } = await findPlan({
+    holder: { id: schoolId, lenderId: school.parentId },
+    now: new Date(),
+    product: "schools",
+  });
+
+  const isOwnTrial = now?.isTrial && now.provider === "zoonk" && now.referenceId === schoolId;
+
+  // One agreed for later would only give the money back.
+  if (next || (now && !isOwnTrial)) {
     return { problem: "hasPlan" };
   }
 
@@ -114,7 +109,11 @@ export async function openCheckout({
       line_items: [{ price_data: { ...price, product }, quantity }],
       metadata,
       mode: "subscription",
-      subscription_data: { billing_mode: { type: "flexible" }, metadata, ...getFirstBill(now) },
+      subscription_data: {
+        billing_mode: { type: "flexible" },
+        metadata,
+        ...getFirstBill(now, school.timeZone),
+      },
       success_url: getPaidUrl(schoolId),
       tax_id_collection: { enabled: true },
     },

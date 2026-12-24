@@ -17,6 +17,7 @@ import {
   sayTyped,
   writeMarks,
 } from "./save-marks";
+import { seeGrades } from "./see-grades";
 import { settleYear } from "./settle-year";
 import { shareResults, takeBackResults } from "./share-results";
 import { isTermEnding } from "./term-days";
@@ -138,6 +139,11 @@ export const changeClosedMark = defineSchoolChange({
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+  whenChanged: {
+    ask: ({ classSubjectId }) => ({ classSubjectId }),
+    reason: "changedMeanwhile",
+    see: seeGrades,
+  },
 });
 
 const sharingSchema = z.object({ studentSeesAt: z.iso.datetime() });

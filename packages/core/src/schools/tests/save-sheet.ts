@@ -42,8 +42,6 @@ const saveSheetInput = z.strictObject({
   enrollmentId: uuidSchema(),
   /** What its printed code says. */
   sheet: z.int().min(1),
-  /** Only where it moves a mark in a term that's closed. */
-  why: whySchema.optional(),
 });
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
@@ -105,7 +103,7 @@ export const saveSheet = defineSchoolChange({
   area: "work",
   input: saveSheetInput,
   name: "saveSheet",
-  needsSecondStep: ({ why }) => why !== undefined,
+  notOnPhone: "step",
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),
@@ -113,8 +111,8 @@ export const saveSheet = defineSchoolChange({
     pictures: z.array(z.string()),
   }),
   run: async (
-    { actor, db, may, now, school, target },
-    { answers, assignmentId, at, by, enrollmentId, sheet: number, why },
+    { actor, db, now, school, target },
+    { answers, assignmentId, at, by, enrollmentId, sheet: number },
   ) => {
     if (by !== actor.personId) {
       return refuse("otherPerson");
@@ -161,18 +159,9 @@ export const saveSheet = defineSchoolChange({
       });
     }
 
-    const settled = await settleClosedTest({
-      assignmentId,
-      db,
-      enrollmentIds: [enrollmentId],
-      now,
-      school,
-      who: { mayChangeClosed: may("see", "results"), why },
-    });
-
     return {
-      after: { answers: fresh.length, enrollmentId, sheet: number, ...settled },
-      before: why ? {} : null,
+      after: { answers: fresh.length, enrollmentId, sheet: number },
+      before: null,
       output: {
         isNew: fresh.length > 0,
         pictures: answers

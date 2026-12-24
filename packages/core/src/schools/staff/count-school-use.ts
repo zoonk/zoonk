@@ -4,8 +4,9 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
+import { countStudents } from "../people/count-students";
 import { type MonthlyUse, addMonth, readMonthlyUse } from "./monthly-use";
 
 /** Long enough to count a plan's last days after it ended. */
@@ -58,9 +59,7 @@ async function countSchoolUse({ now, schoolId }: { now: Date; schoolId: string }
     const to = getStartOfLocalDay({ localDate: nextDay, timeZone });
 
     // One transaction has one connection, so these take turns.
-    const students = await db.enrollment.count({
-      where: { ...openOn({ now: yesterday, schools: [school] }), kind: "main" },
-    });
+    const students = await countStudents(db, { now: yesterday, school });
 
     const attendance = await db.attendanceRoll.count({
       where: { day: { gte: firstDay, lt: nextDay } },

@@ -303,6 +303,30 @@ describe("who passes", () => {
   });
 });
 
+/** With one failed subject allowed, on the average of the year. */
+function judgeAverage(marks: number[]) {
+  const rules: YearRules = {
+    ...BRAZIL,
+    passing: [{ by: "year", carry: 1, council: false, kind: "marks" }],
+  };
+
+  const subjects = ["math", "history", "science"].map((key, index) =>
+    subject(
+      key,
+      Array.from({ length: 4 }, () => marks[index] ?? 0),
+    ),
+  );
+
+  return getYearResult({ attendance: LESSONS, grade: "6", rules, subjects }).outcome;
+}
+
+describe("subjects a student may take along", () => {
+  it("counts the subjects they failed, and not the one average that says so", () => {
+    expect(judgeAverage([0, 0, 0])).toBe("failed");
+    expect(judgeAverage([2, 6, 7])).toBe("passed");
+  });
+});
+
 describe("England", () => {
   it.each(ENGLISH_STUDENTS)("$name ($law)", (student) => {
     expect(finish({ rules: ENGLAND, student })).toStrictEqual(toExpected(student));

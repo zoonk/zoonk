@@ -8,6 +8,7 @@ import { returnTry, takeTry } from "../access/daily-tries";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { askAboutContent } from "../ai/ask-about-content";
 import { getSharedItem, getSharedPlan } from "../library/shared-items";
+import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
 import { changeClassPlan, saidSchema } from "./change-plan";
 import { toClassContent } from "./own-plan";
@@ -151,3 +152,10 @@ export async function askPlanChange(sent: z.input<typeof inputSchema>): Promise<
     ? refused("changedElsewhere")
     : refused("failed");
 }
+
+export const askToChangePlan = defineSchoolTask({
+  input: inputSchema,
+  name: "askToChangePlan",
+  output: z.object({ revision: z.int() }),
+  run: async (asked) => toTaskAnswer(await askPlanChange(asked)),
+});

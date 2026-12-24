@@ -10,6 +10,14 @@ import { type Records, takeRecords } from "./take-records";
 
 const DAY = new Date("2026-09-08");
 
+const toCell = (value: number) => ({
+  from: null,
+  isAsked: false,
+  isTyped: false,
+  state: "given",
+  value,
+});
+
 async function readAll<T>(rows: AsyncIterable<T> | null): Promise<T[]> {
   return rows ? Array.fromAsync(rows) : [];
 }
@@ -61,12 +69,24 @@ describe("taking a school's records out", () => {
         data: columns.map(({ id }) => ({ classId, columnId: id, enrollmentId, number: 88 })),
       });
 
+      const homework = await db.markColumn.create({
+        data: { ...ofClass, key: "homework:1", termKey: "1", title: "Homework" },
+      });
+
+      const [quiz] = columns;
+
+      // Closed with a homework mark nobody typed, which has no row of its own.
+      const calculated = {
+        cells: { [homework.id]: toCell(80), [quiz?.id ?? ""]: toCell(88) },
+        value: 84,
+      };
+
       // The first is out, the second comes out tomorrow, and nobody shared the third.
       await db.termResult.createMany({
         data: [
-          { familySeesAt: new Date(Date.now() - MS_PER_DAY), termKey: "1" },
-          { familySeesAt: new Date(Date.now() + MS_PER_DAY), termKey: "2" },
-        ].map((result) => ({ ...result, ...ofClass, enrollmentId })),
+          { calculated, familySeesAt: new Date(Date.now() - MS_PER_DAY), termKey: "1" },
+          { calculated, familySeesAt: new Date(Date.now() + MS_PER_DAY), termKey: "2" },
+        ].map((result) => ({ ...result, ...ofClass, closedAt: DAY, enrollmentId })),
       });
     });
   });
@@ -87,9 +107,11 @@ describe("taking a school's records out", () => {
 
     const [students, tables] = [await readAll(records.students), await readAll(records.tables)];
 
-    expect(students.map(({ name }) => name)).toStrictEqual(
-      expect.arrayContaining(["Ava Moss", "Ben Ito", "Noah Reyes"]),
-    );
+    expect(students.map(({ name }) => name).toSorted()).toStrictEqual([
+      "Ava Moss",
+      "Ben Ito",
+      "Noah Reyes",
+    ]);
 
     const written = JSON.stringify(tables);
 
@@ -124,7 +146,15 @@ describe("taking a school's records out", () => {
         adults: [],
         name: "Ava Moss",
         notes: [{ words: "Helped a friend read" }],
-        years: [{ marks: [{ title: "Quiz 1" }] }],
+        years: [
+          {
+            marks: [
+              { title: "Quiz 1", value: "88 B" },
+              { title: "Homework", value: "80 B" },
+            ],
+            results: [{ subject: "Mathematics", term: "Semester 1", value: "84 B" }],
+          },
+        ],
       },
     ]);
   });

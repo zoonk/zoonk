@@ -34,17 +34,23 @@ export function openOn({
     OR: schools.map(({ id, timeZone }) => {
       const today = getIsoDay({ now, timeZone });
       const day = toDate(today);
+      const lastToFinish = toDate(addIsoDays({ day: today, days: -DAYS_TO_FINISH }));
 
       return {
         OR: [
           { OR: [{ endsOn: null }, { endsOn: { gte: day } }], startsOn: { lte: day } },
           {
-            schoolClass: {
-              year: {
-                endsOn: { gte: toDate(addIsoDays({ day: today, days: -DAYS_TO_FINISH })) },
-                state: "open" as const,
+            // Whoever left the year after it is out of this one too, though its marks aren't finished.
+            person: {
+              enrollments: {
+                none: {
+                  endsOn: { lt: day },
+                  schoolClass: { year: { startsOn: { gte: lastToFinish } } },
+                  whyEnded: "left",
+                },
               },
             },
+            schoolClass: { year: { endsOn: { gte: lastToFinish }, state: "open" as const } },
             whyEnded: YEAR_ENDED,
           },
           {

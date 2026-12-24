@@ -6,7 +6,7 @@ import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { giveWork } from "../work/give-work";
-import { keepDraft } from "../work/hand-in";
+import { keepDraft, removeWorkFile } from "../work/hand-in";
 import { storeOwnWorkFile } from "../work/store-work-file";
 import { readPhoto } from "./read-photo";
 
@@ -83,29 +83,73 @@ describe("a photo of a student's page", () => {
 
     const said = await Promise.all([read(page), read(page), read(page)]);
 
-    expect(said.filter(Boolean)).toStrictEqual(["They grew."]);
+    expect(said.filter(({ status }) => status === "read")).toStrictEqual([
+      { status: "read", text: "They grew." },
+    ]);
 
     // What's written meanwhile doesn't make it new.
     await world.as("student", () =>
       changeSchool(keepDraft, { assignmentId, pasted: true, text: "They grew." }),
     );
 
-    await expect(read(page)).resolves.toBeNull();
+    await expect(read(page)).resolves.toStrictEqual({ status: "none" });
     expect(readHandwriting).toHaveBeenCalledOnce();
 
-    await expect(read(await addPage(assignmentId))).resolves.toBe("They grew.");
+    await expect(read(await addPage(assignmentId))).resolves.toStrictEqual({
+      status: "read",
+      text: "They grew.",
+    });
+  });
+
+  it("is one of twelve a day, and then it's kept and nobody reads it", async () => {
+    await setUp({ grades: { "6": "on" } });
+
+    await prisma.verification.deleteMany({
+      where: { identifier: `school-photo:${world.home.personId}` },
+    });
+
+    const assignmentId = await give();
+
+    const readOne = async () => {
+      const page = await addPage(assignmentId);
+      const { status } = await read(page);
+
+      const taken = await world.as("student", () =>
+        changeSchool(removeWorkFile, { assignmentId, name: page.name }),
+      );
+
+      return [status, taken.status];
+    };
+
+    const said: string[][] = [];
+
+    for (let count = 0; count < 14; count += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- Take one, have it read, take it out, again.
+      said.push(await readOne());
+    }
+
+    expect(said.map(([status]) => status)).toStrictEqual([
+      ...Array.from({ length: 12 }, () => "read"),
+      "enoughForToday",
+      "enoughForToday",
+    ]);
+
+    expect(readHandwriting).toHaveBeenCalledTimes(12);
+
+    // The photo itself can still be handed in.
+    await expect(addPage(assignmentId)).resolves.toMatchObject({ name: expect.any(String) });
   });
 
   it("goes to no model in a grade the school left off, or past what the place allows", async () => {
     await setUp({ grades: {} });
     const page = await addPage(await give());
 
-    await expect(read(page)).resolves.toBeNull();
+    await expect(read(page)).resolves.toStrictEqual({ status: "none" });
 
     // Only with the teacher there, who has nothing open.
     await setUp({ grades: { "6": "on" }, place: "BR" });
 
-    await expect(read(page)).resolves.toBeNull();
+    await expect(read(page)).resolves.toStrictEqual({ status: "none" });
     expect(readHandwriting).not.toHaveBeenCalled();
   });
 });

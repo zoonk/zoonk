@@ -186,6 +186,38 @@ describe("how much a plan may have written", () => {
     });
   });
 
+  it("goes on with what a trial spent once a card is added to it", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: TRIAL });
+    const { subscriptionId } = await readPayment(school);
+    await spend({ costUsd: 30, payer: "trial", subscriptionId });
+
+    await prisma.subscription.updateMany({
+      data: { periodEnd: new Date() },
+      where: { referenceId: school.schoolId },
+    });
+
+    await prisma.subscription.create({
+      data: {
+        periodEnd: addMonths(new Date(), 1),
+        periodStart: new Date(),
+        plan: "school",
+        provider: "stripe",
+        referenceId: school.schoolId,
+        seats: 300,
+        status: "trialing",
+      },
+    });
+
+    const {
+      limits: [own],
+      ...payment
+    } = await readPayment(school);
+
+    expect(payment).toMatchObject({ payer: "trial", subscriptionId });
+    expect(own).toMatchObject({ limitUsd: 30 });
+    await expect(own && readSpent(own)).resolves.toBe(30);
+  });
+
   it("gives the last of the trials' pot to one of two that ask at once, and our team hears it once", async () => {
     const trials = [
       await makeOneSchool({ classes: [CLASS], contract: TRIAL }),

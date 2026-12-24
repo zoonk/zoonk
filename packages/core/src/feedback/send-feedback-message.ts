@@ -1,20 +1,21 @@
 import { sendEmail } from "@zoonk/mailer";
-import { type FeedbackContext } from "./contract";
+import { type StoredFeedbackContext } from "./contract";
 
 const FEEDBACK_RECIPIENT = "hello@zoonk.com";
 const FEEDBACK_SUBJECT = "Zoonk Feedback";
 
 type SendFeedbackMessageParams = {
-  context: FeedbackContext;
+  context: StoredFeedbackContext;
   email: string | null;
   message: string;
   subject?: string;
 };
 
-function formatContext(context: FeedbackContext): string {
+function formatContext(context: StoredFeedbackContext): string {
   const lines = [
     context.reportType && `Report: ${context.reportType}`,
     context.screen && `Screen: ${context.screen}`,
+    context.schoolId && `School: ${context.schoolId}`,
     context.url && `Page: ${context.url}`,
     context.contentKind && `Content: ${context.contentKind} ${context.contentId ?? ""}`.trim(),
     context.platform && `Platform: ${context.platform}`,

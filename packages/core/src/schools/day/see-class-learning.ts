@@ -1,6 +1,7 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { readInClassNow } from "../attendance/expected-students";
@@ -26,7 +27,8 @@ const learningSchema = z.object({
     })
     .nullable(),
   /** The unit's skills, in the order the class met them. */
-  skillIds: z.array(z.string()),
+  /** The skills of the unit the class is in. */
+  skills: z.array(z.object({ id: z.string(), name: z.string() })),
   /** By person, one for each skill: knows it, is learning it, or nothing yet. */
   students: z.record(z.string(), z.array(z.enum(["full", "half", "empty"]))),
 });
@@ -130,6 +132,11 @@ async function findNextGroup({
 /** What each student of a class knows of the unit it's in, and who needs a hand with the same thing. */
 export const seeClassLearning = defineSchoolRead({
   area: "learning",
+  complete: async ({ skills, ...learning }) => {
+    const rows = await getSkillNameRows(skills.map(({ id }) => id));
+    const names = new Map(rows.map(({ id, name }) => [id, name]));
+    return { ...learning, skills: skills.map(({ id }) => ({ id, name: names.get(id) ?? "" })) };
+  },
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeClassLearning",
   output: learningSchema,
@@ -159,7 +166,7 @@ export const seeClassLearning = defineSchoolRead({
     const personIds = enrollments.map(({ personId }) => personId);
 
     if (skillIds.length === 0 || personIds.length === 0) {
-      return { group: null, skillIds: [], students: {} };
+      return { group: null, skills: [], students: {} };
     }
 
     const masteries = await db.mastery.findMany({
@@ -193,7 +200,7 @@ export const seeClassLearning = defineSchoolRead({
 
     return {
       group: group && { choice, personIds: group.personIds, skillId: group.skillId },
-      skillIds,
+      skills: skillIds.map((id) => ({ id, name: "" })),
       students: Object.fromEntries(
         personIds.map((personId) => [
           personId,

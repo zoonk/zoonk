@@ -98,8 +98,11 @@ export function openSchools<T>(
  *
  * A person's request comes through the runner, and a workflow's step through `workInSchool`.
  */
-export function inSchools<T>(reach: Reach, run: (db: SchoolsDb) => Promise<T>): Promise<T> {
-  return openTransaction({ reach, writes: Boolean(reach.change) }, run);
+export function inSchools<T>(
+  { timeout, ...reach }: Reach & { timeout?: number },
+  run: (db: SchoolsDb) => Promise<T>,
+): Promise<T> {
+  return openTransaction({ reach, timeout, writes: Boolean(reach.change) }, run);
 }
 
 /**

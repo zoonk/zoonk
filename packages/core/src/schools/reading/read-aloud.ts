@@ -194,6 +194,7 @@ export const seeReadingPlace = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeReadingPlace",
+  notOnPhone: "step",
   output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
   run: async ({ db, school }, { workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });

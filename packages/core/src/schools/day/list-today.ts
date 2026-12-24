@@ -1,7 +1,10 @@
 import { z } from "zod";
+import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
+import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
@@ -38,11 +41,11 @@ const todayMeetingSchema = meetingSchema.extend({
     })
     .nullable(),
   /** What the class diary says so far. */
-  state: z.enum(["planned", "skipped", "taught"]),
+  state: classStateSchema,
 });
 export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
-const todaySchema = z.object({
+export const todaySchema = z.object({
   asOf: z.iso.datetime(),
   /** Tests they gave with a question whose key we found wrong, in the last few days. */
   fixedTests: z.array(
@@ -84,9 +87,33 @@ export type Today = z.output<typeof todaySchema>;
 
 const PRESENT = new Set(["late", "present"]);
 
+/** Each planned class by what it's on. */
+async function namePlans(today: Today): Promise<Today> {
+  const { meetings, next } = today;
+  const planned = [...meetings, ...(next ? [next] : [])].flatMap(({ plans }) => plans);
+  const names = await listItemNames(toIdKey(planned.map(({ itemId }) => itemId)));
+
+  const named = <Meeting extends { plans: Today["meetings"][number]["plans"] }>(
+    meeting: Meeting,
+  ): Meeting => ({
+    ...meeting,
+    plans: meeting.plans.map((plan) => ({
+      ...plan,
+      title: names.find(({ id }) => id === plan.itemId)?.title ?? null,
+    })),
+  });
+
+  return {
+    ...today,
+    meetings: meetings.map((meeting) => named(meeting)),
+    next: next && named(next),
+  };
+}
+
 /** One teacher's day in every school they work at, each class by its own school's clock. */
 export const listToday = defineSchoolList({
   area: "teaching",
+  complete: namePlans,
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listToday",

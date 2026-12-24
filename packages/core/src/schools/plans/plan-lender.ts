@@ -10,14 +10,15 @@ export async function readPlanSurroundings(schoolId: string) {
   const school = await prisma.school.findUnique({
     select: {
       parent: { select: { id: true, name: true } },
-      schools: { select: { monthlyUse: true } },
+      schools: { select: { id: true, monthlyUse: true } },
     },
     where: { id: schoolId },
   });
 
   return {
+    /** Only in the schools a contract covers, or in all of them when it names none. */
+    countInside: (coveredIds: readonly string[]) => sumStudents(school?.schools ?? [], coveredIds),
     networkName: school?.parent?.name ?? null,
     schoolCount: school?.schools.length ?? 0,
-    studentsInside: sumStudents(school?.schools ?? []),
   };
 }

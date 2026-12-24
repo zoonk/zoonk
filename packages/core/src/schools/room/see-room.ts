@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
+import { nameCourses } from "../classes/name-courses";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -17,7 +18,7 @@ import { readClassToGive } from "../work/given-to";
 import { listAway } from "./list-away";
 import { readRoomRules } from "./room-rules";
 
-const roomViewSchema = z.object({
+export const roomViewSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
   askedItemIds: z.array(z.string()),
   classId: z.string(),
@@ -66,9 +67,11 @@ async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }
 /** Everything a teacher needs to ask the whole room something: who's here, and where the class is. */
 export const seeRoom = defineSchoolRead({
   area: "teaching",
+  complete: async (seen) => seen && { ...seen, subjects: await nameCourses(seen.subjects) },
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
+  notOnPhone: "step",
   output: roomViewSchema.nullable(),
   run: async ({ actor, db, now, school }, { classId, classSubjectId: asked }) => {
     const given = await readClassToGive({ classId, db, now, school });

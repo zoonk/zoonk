@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
+import { nameCourses } from "../classes/name-courses";
 import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
@@ -10,11 +11,9 @@ import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
 
-export const shownNameSchema = z.object({
-  full: z.string(),
-  initials: z.string(),
-  short: z.string(),
-});
+export const shownNameSchema = z
+  .object({ full: z.string(), initials: z.string(), short: z.string() })
+  .meta({ id: "ShownName" });
 
 const classSchema = z.object({
   id: z.string(),
@@ -68,6 +67,7 @@ export type SeenClass = z.output<typeof classSchema>;
 /** A class and its students today, in the order the school keeps them. */
 export const seeClass = defineSchoolRead({
   area: "classes",
+  complete: async (seen) => ({ ...seen, subjects: await nameCourses(seen.subjects) }),
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClass",
   output: classSchema,

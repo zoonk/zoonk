@@ -2,9 +2,6 @@ import "server-only";
 import { readStudentWriting } from "@zoonk/ai/tasks/schools/read-student-writing";
 import { type Work } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { after } from "next/server";
-import { askApi } from "../../follow-ups/ask-api";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { askForTeacher } from "../ai/ask-about-student";
@@ -52,17 +49,6 @@ export async function oweFirstRead({
   // Handed in again while the last words were still being read.
   await delaySchoolWork(db, { dueAt: now, kind: KIND, rowId: workId });
   await oweWatch(db, { now, rowId: workId });
-}
-
-/** Starts reading right after it's handed in. If our API can't be reached, its own check finds it. */
-export function startFirstRead(): void {
-  after(async () => {
-    const { error } = await safeAsync(() => askApi({ input: {}, path: "school-writing" }));
-
-    if (error) {
-      reportFailure("A student's text waits for the next check to be read first", { error });
-    }
-  });
 }
 
 type ToRead = NonNullable<Awaited<ReturnType<typeof loadToRead>>>;
@@ -127,10 +113,11 @@ async function read({ age, before, given, names, text }: ToRead) {
 
   const { language, prompt, rubric } = given;
 
-  const { putBack, texts } = takeNamesOut(
-    [text, prompt, before?.text ?? "", before?.teacherSaid ?? ""],
+  const { putBack, texts } = takeNamesOut({
     names,
-  );
+    of: "text",
+    texts: [text, prompt, before?.text ?? "", before?.teacherSaid ?? ""],
+  });
 
   const [ownWords = "", task = "", earlier = "", teacherSaid = ""] = texts;
 

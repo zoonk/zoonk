@@ -86,12 +86,15 @@ function AskRow({
           <p className="text-muted-foreground text-sm">
             {t({
               description:
-                "Over a student's own words from a lesson, which made us think an adult should read them.",
-              message: "Wrote this in a lesson",
+                "Over a student's own words from a lesson or a text, which made us think an adult should read them.",
+              message: "Wrote this",
             })}
           </p>
           {words.map((said) => (
-            <blockquote className="bg-muted/60 rounded-xl p-4 text-base wrap-anywhere" key={said}>
+            <blockquote
+              className="bg-muted/60 rounded-xl p-4 text-base wrap-anywhere whitespace-pre-line"
+              key={said}
+            >
               {said}
             </blockquote>
           ))}

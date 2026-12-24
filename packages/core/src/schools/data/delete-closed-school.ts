@@ -5,20 +5,28 @@ import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
+import { lockPlanDays } from "../../contracts/claim-plan-days";
+import { findPlans } from "../../contracts/find-plans";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
-import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import {
+  beginSchoolWork,
+  delaySchoolWork,
+  finishSchoolWork,
+  oweSchoolWork,
+} from "../due/school-due";
 import { findPlace } from "../places/find-place";
+import { toSchoolPlan } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { deleteSchool } from "../schools/delete-school";
-import { deleteAsOwner } from "./as-owner";
+import { actAsOwner, deleteAsOwner } from "./as-owner";
 import { logDeletion } from "./deletion-log";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages } from "./forget-messages";
 import { forgetWork } from "./forget-work";
-import { type Held, readHeld } from "./hold-records";
+import { type Held, lockRecords, readHeld } from "./hold-records";
 import { deleteSchoolFiles, getSchoolFolder, listSchoolFiles } from "./school-files";
 
 /** The last word before a school is deleted, which waits this long for an answer. */
@@ -153,9 +161,11 @@ async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Prom
   });
 
   const heldAndTheirs = kept ?? heldIds;
+  const now = new Date();
+  const rest = { alsoHeld: heldAndTheirs, now, schoolId };
 
-  await forgetWork({ endedBefore: null, heldIds: heldAndTheirs, personIds: null, schoolId });
-  await forgetMessages({ before: new Date(), heldIds: heldAndTheirs, schoolId });
+  await forgetWork({ endedBefore: null, personIds: null, ...rest });
+  await forgetMessages({ before: now, ...rest });
 
   await workInSchool(schoolId, async ({ db }) => {
     // A message to a whole class is another family's too, and their copy goes.
@@ -179,7 +189,47 @@ async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Prom
     await db.schoolPerson.deleteMany({ where: { id: others } });
   });
 
-  await forgetOldHistory({ before: new Date(), heldIds: heldAndTheirs, schoolId });
+  await forgetOldHistory({ before: now, ...rest });
+}
+
+type Closing = { now: Date; schoolId: string };
+
+/**
+ * The last look, under the locks a plan and a hold take: whichever comes second sees the first. Who's held then,
+ * or null when the school stays.
+ */
+function beginDeleting({ now, schoolId }: Closing): Promise<Held | null> {
+  return prisma.$transaction(async (tx) => {
+    const { parentId, timeZone } = await tx.school.findUniqueOrThrow({ where: { id: schoolId } });
+    await lockPlanDays(tx, { headId: parentId ?? schoolId, product: "schools" });
+    await lockRecords(tx, schoolId);
+
+    const holders = [{ id: schoolId, lenderId: parentId }];
+    const plans = await findPlans({ db: tx, holders, now, product: "schools" });
+    const held = await actAsOwner(tx, (db) => readHeld(db, { now, schoolId }));
+
+    const { state } = toSchoolPlan({ now, plan: plans.get(schoolId), timeZone });
+
+    if (state !== "closed" || held.everyone) {
+      return null;
+    }
+
+    await beginSchoolWork(tx, { kind: "deleteSchool", now, rowId: schoolId });
+    return held;
+  });
+}
+
+/** Everyone but whoever is held, and what a hold may name again after. It's all done again each night. */
+async function deleteAroundHeld({ now, schoolId }: Closing): Promise<void> {
+  const held = await beginDeleting({ now, schoolId });
+
+  if (held && held.ids.length > 0) {
+    await deleteEveryoneBut(held, schoolId);
+  }
+
+  await workInSchool(schoolId, ({ db }) =>
+    delaySchoolWork(db, { dueAt: now, kind: "deleteSchool", rowId: schoolId }),
+  );
 }
 
 export type ClosedSchool = {
@@ -258,14 +308,14 @@ export async function tendClosedSchool({
     return { is: "waiting" };
   }
 
-  const held = await workInSchool(schoolId, ({ db }) => readHeld(db, now));
+  const held = await workInSchool(schoolId, ({ db }) => readHeld(db, { now, schoolId }));
 
   if (!held || held.everyone) {
     return { is: "held" };
   }
 
   if (held.ids.length > 0) {
-    await deleteEveryoneBut(held, schoolId);
+    await deleteAroundHeld({ now, schoolId });
     return { is: "held" };
   }
 
@@ -283,7 +333,7 @@ export async function tendClosedSchool({
   };
 }
 
-/** Looks once more right before, since a school may pay or be held between two steps. */
+/** Looks once more, since a school may pay or be held between two steps. */
 export async function deleteClosedSchool(
   schoolId: string,
   { now = new Date() }: { now?: Date } = {},
@@ -293,6 +343,17 @@ export async function deleteClosedSchool(
     const tended = await tendClosedSchool({ now, schoolId });
 
     if (tended.is !== "deletable") {
+      return "stays";
+    }
+
+    const held = await beginDeleting({ now, schoolId });
+
+    if (!held) {
+      return "stays";
+    }
+
+    if (held.ids.length > 0) {
+      await deleteAroundHeld({ now, schoolId });
       return "stays";
     }
 

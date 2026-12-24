@@ -1,14 +1,15 @@
-import { AssignmentKind } from "@zoonk/db/enums";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, openOn } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { isLeftOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
+import { assignmentKindSchema } from "../work/assignment-kind";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { isForWholeClass } from "../work/whole-class";
@@ -20,7 +21,7 @@ const AWAY = ["excused", "unexcused"] as const;
 
 const taughtSchema = z.object({ day: z.iso.date(), itemIds: z.array(z.string()) });
 
-const mySubjectSchema = z.object({
+export const mySubjectSchema = z.object({
   age: z.int().nullable(),
   courseId: z.string().nullable(),
   id: z.string(),
@@ -33,7 +34,7 @@ const mySubjectSchema = z.object({
   taught: z.array(taughtSchema),
 });
 
-const myWorkSchema = z.object({
+export const myWorkSchema = z.object({
   /** The days they weren't here lately, by the school's own calendar. */
   awayOn: z.array(z.iso.date()),
   /** Nothing new is opened once it's over. */
@@ -57,7 +58,7 @@ const myWorkSchema = z.object({
       /** A teacher gave it. The class's next lesson is given by nobody. */
       isGiven: z.boolean(),
       isStarted: z.boolean(),
-      kind: z.enum(AssignmentKind),
+      kind: assignmentKindSchema,
       lessonId: z.string().nullable(),
       /** They do it on their own screen. A test on paper or with cards is only a day to know about. */
       onScreen: z.boolean(),
@@ -78,9 +79,11 @@ export type MyWork = z.output<typeof myWorkSchema>;
 export const listMyWork = defineSchoolList({
   area: "learning",
   audiences: ["student"],
+  complete: async (mine) => ({ ...mine, subjects: await nameCourses(mine.subjects) }),
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listMyWork",
+  notOnPhone: "step",
   output: myWorkSchema,
   run: async ({ now, personIds, reach, schools }) => {
     const [school] = schools;
@@ -89,7 +92,7 @@ export const listMyWork = defineSchoolList({
 
     const enrollments = await reach.enrollment.findMany({
       include: { schoolClass: { include: { year: true } } },
-      where: { endsOn: null, personId: { in: [...personIds] } },
+      where: { AND: openOn({ now, schools }), personId: { in: [...personIds] } },
     });
 
     const [main] = enrollments.toSorted(

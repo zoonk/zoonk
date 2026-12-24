@@ -3,7 +3,6 @@
 import { formatCount } from "@/lib/format";
 import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { useState } from "react";
 import { LabeledField } from "./labeled-field";
 
 export type Place = { id: string; name: string };
@@ -18,29 +17,26 @@ export function ContractPlaces({
   places,
   words,
 }: {
-  coveredIds: readonly string[];
-  onChange: (ids: string[]) => void;
+  /** Null for all of them. */
+  coveredIds: readonly string[] | null;
+  onChange: (ids: string[] | null) => void;
   places: readonly Place[];
   words: PlaceWords;
 }) {
-  const [picking, setPicking] = useState(coveredIds.length > 0);
-
   return (
     <div className="flex flex-col gap-3 sm:col-span-2">
       <LabeledField
         label={words.title}
-        note={picking ? `${coveredIds.length} of ${places.length}` : null}
+        note={coveredIds && `${coveredIds.length} of ${places.length}`}
       >
         {(id) => (
           <NativeSelect
             className="w-full"
             id={id}
-            onChange={(event) => {
-              const next = event.target.value === "some";
-              setPicking(next);
-              onChange(next ? places.map((place) => place.id) : []);
-            }}
-            value={picking ? "some" : "all"}
+            onChange={(event) =>
+              onChange(event.target.value === "some" ? places.map((place) => place.id) : null)
+            }
+            value={coveredIds ? "some" : "all"}
           >
             <NativeSelectOption value="all">
               All {formatCount(places.length, words.one, words.many)}, and any that joins
@@ -50,7 +46,7 @@ export function ContractPlaces({
         )}
       </LabeledField>
 
-      {picking && (
+      {coveredIds && (
         <ul className="grid max-h-52 gap-x-4 overflow-y-auto rounded-lg border px-3 py-1.5 sm:grid-cols-2">
           {places.map(({ id, name }) => (
             <li key={id}>

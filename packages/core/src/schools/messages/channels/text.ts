@@ -69,6 +69,24 @@ export function openTexts({
       method: form ? "POST" : "GET",
     });
 
+  const text = async (form: Record<string, string>): Promise<SendOutcome> => {
+    const sending = new URLSearchParams({ MessagingServiceSid: messagingServiceSid, ...form });
+    const answer = await ask(messages, sending);
+
+    if (!answer) {
+      return { result: "unknown" };
+    }
+
+    const { body, response } = answer;
+
+    if (!response.ok) {
+      return readRefused(response.status, body);
+    }
+
+    const sent = sentSchema.safeParse(body);
+    return sent.success ? { providerId: sent.data.sid, result: "sent" } : { result: "unknown" };
+  };
+
   return {
     kind: "text",
     lookUp: async ({ address, at, url }) => {
@@ -91,29 +109,13 @@ export function openTexts({
       const report = new URL(reportUrl);
       report.searchParams.set("reference", reference);
 
-      const answer = await ask(
-        messages,
-        new URLSearchParams({
-          Body: [`${school}: ${title}`, words, url].filter(Boolean).join("\n"),
-          MessagingServiceSid: messagingServiceSid,
-          StatusCallback: report.toString(),
-          To: address,
-        }),
-      );
-
-      if (!answer) {
-        return { result: "unknown" };
-      }
-
-      const { body, response } = answer;
-
-      if (!response.ok) {
-        return readRefused(response.status, body);
-      }
-
-      const sent = sentSchema.safeParse(body);
-      return sent.success ? { providerId: sent.data.sid, result: "sent" } : { result: "unknown" };
+      return text({
+        Body: [`${school}: ${title}`, words, url].filter(Boolean).join("\n"),
+        StatusCallback: report.toString(),
+        To: address,
+      });
     },
+    writeBack: ({ address, words }) => text({ Body: words, To: address }),
   };
 }
 
@@ -161,10 +163,12 @@ export function readTwilioEvent({
     return result ? { kind: "report", reference, result } : null;
   }
 
-  return form.From
+  return form.From && form.MessageSid
     ? {
+        channel: "text",
         choice: null,
         from: form.From,
+        id: form.MessageSid,
         kind: "reply",
         quotes: null,
         // Twilio reads "stop" in many languages by itself and tells us with the message.
