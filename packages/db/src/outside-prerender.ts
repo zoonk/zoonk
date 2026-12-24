@@ -1,4 +1,4 @@
-import { io } from "next/cache";
+import { io } from "next/cache.js";
 
 /**
  * Prisma gives every query a random id, and Next fails a prerender that makes one. This stops the
