@@ -16,9 +16,10 @@ import promptTemplate from "./write-practice-line.prompt.md";
 
 /**
  * All three passed every check on this task's cases, and Sonnet is the only one that talks like
- * somebody in the middle of their day: Terra and Gemini answer in whole, polite sentences. It held
- * six whole chats typed by hand, for about a third more than Terra, in 1.2 s p50. Whoever read them
- * was a Claude model too, so a reader from another maker is still missing.
+ * somebody in the middle of their day: Terra and Gemini answer in whole, polite sentences, even
+ * with examples of how people type. At the priority tier Terra costs what Sonnet does: the same six
+ * chats came to $0.0127 and $0.0126 each, in 1.5 s and 1.2 s p50. Whoever read them was a Claude
+ * model too, so a reader from another maker is still missing.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const defaultReasoning: Reasoning = "none";
