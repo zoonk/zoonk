@@ -6,8 +6,9 @@ import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { changeTeams } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
-import { notThere, refuse } from "../access/teams-answer";
+import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import {
   MAX_CELL,
   MAX_COLUMNS,
@@ -15,6 +16,7 @@ import {
   MAX_ROWS,
   UNDO_DAYS,
 } from "../joining/_utils/list-contract";
+import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { giveMissing } from "../work/give-missing";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { type PastPlace, planPast } from "./past/plan-past";
@@ -97,6 +99,24 @@ export const startPastTraining = defineTeamsChange({
   },
   tool: false,
 });
+
+/** Reads a list of what people were taught before, as somebody dropped or pasted it. The file itself isn't kept. */
+export async function readPastFrom({
+  company,
+  list,
+}: {
+  company: string;
+  list: SentList;
+}): Promise<TeamsAnswer<{ id: string }>> {
+  const rows = await readSentRows({ company, list });
+
+  return rows.status === "ready"
+    ? changeTeams(startPastTraining, {
+        company,
+        input: { fileName: list.fileName, rows: rows.data },
+      })
+    : rows;
+}
 
 const doubtSchema = z.object({
   id: z.string(),

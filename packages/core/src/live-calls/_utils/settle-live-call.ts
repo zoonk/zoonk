@@ -1,4 +1,5 @@
 import { type LiveCallConnection, type LiveCallEndReason, type TransactionClient } from "@zoonk/db";
+import { settleHoldInWrite } from "../../brands/billing/holds";
 
 /** Requires the learner's lock; returns whether this caller changed the connection to ended. */
 export async function settleLiveCall({
@@ -27,6 +28,11 @@ export async function settleLiveCall({
 
   if (count === 0) {
     return false;
+  }
+
+  // Its cost is charged right after, in the same write, and still counts.
+  if (connection.holdId) {
+    await settleHoldInWrite(transaction, connection.holdId);
   }
 
   if (connection.userId) {

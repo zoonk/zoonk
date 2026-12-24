@@ -80,6 +80,7 @@ export async function explainAnswer({
         question: context.context ? `${context.context}\n\n${context.question}` : context.question,
         targetLanguage: context.targetLanguage,
       }),
+    subject: { language: context.targetLanguage },
   });
 
   if (result.status !== "ready") {

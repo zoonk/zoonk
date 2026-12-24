@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { isLastOwner } from "./_utils/is-last-owner";
 
 const roleSchema = z.enum(["learns", "writes", "runs", "owns"]);
 
@@ -24,19 +25,8 @@ export const changeRole = defineTeamsChange({
       return refuse("ownersOnly");
     }
 
-    if (person.role === "owns" && role !== "owns") {
-      const others = await db.teamsPerson.count({
-        where: {
-          id: { not: personId },
-          leftOn: null,
-          role: "owns",
-          stays: { some: { toDay: null } },
-        },
-      });
-
-      if (others === 0) {
-        return refuse("lastOwner");
-      }
+    if (person.role === "owns" && role !== "owns" && (await isLastOwner(db, personId))) {
+      return refuse("lastOwner");
     }
 
     await db.teamsPerson.updateMany({ data: { role }, where: { id: personId } });

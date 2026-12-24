@@ -2,14 +2,18 @@ import { randomUUID } from "node:crypto";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
-import { type WritingPayer } from "@zoonk/core/teams/jobs";
+import { type TeamsJob, type WritingPayer } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
+import { HookConflictError } from "workflow/errors";
 import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
 import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
+import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
@@ -124,6 +128,30 @@ async function askedLanguage() {
   };
 }
 
+/** A company's press on a course of ours, up to the job it leaves to do. */
+async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: string[] }) {
+  const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
+
+  await prisma.$transaction(async (tx) => {
+    await createTraining(tx, { course: { id: courseId }, organizationId, title: "Excel" });
+
+    // Pressing it is the yes: one of ours is never a draft.
+    await tx.teamsTraining.updateMany({ data: { state: "ready" }, where: { organizationId } });
+
+    await requestWriting(tx, {
+      lessons: lessonIds,
+      payer: { kind: "company", organizationId },
+      userId: user.id,
+    });
+  });
+
+  const { input } = await prisma.followUp.findFirstOrThrow({
+    where: { kind: "teams", userId: user.id },
+  });
+
+  return { job: input as TeamsJob, organizationId };
+}
+
 describe(teamsJobWorkflow, () => {
   beforeEach(() => {
     getStartMock().mockResolvedValue({ runId: "writing-run" } as never);
@@ -154,6 +182,81 @@ describe(teamsJobWorkflow, () => {
 
     expect(holds.every(({ settledAt }) => settledAt !== null)).toBe(true);
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
+
+  it("writes one of ours once when two companies give it in the same second, on one bill, and both have it", async () => {
+    const { courseId, lessonIds } = await makeCourse({
+      chapters: [["Formulas"]],
+      contentStatus: "pending",
+      organizationId: null,
+    });
+
+    const given = await Promise.all([
+      giveOurs({ courseId, lessonIds }),
+      giveOurs({ courseId, lessonIds }),
+    ]);
+
+    // The workflow's own token lets one run write a lesson, and tells the other which one that is.
+    const writers: string[] = [];
+
+    getStartMock().mockImplementation(async (_, args) => {
+      const [{ payer }] = args as [Writing];
+      const holdId = "holdId" in payer ? payer.holdId : null;
+
+      if (writers.length > 0) {
+        throw new HookConflictError("taken", "writing-run");
+      }
+
+      writers.push(holdId ?? "");
+
+      await prisma.$transaction((tx) =>
+        chargeHold(tx, {
+          holdId: holdId ?? "",
+          kind: "ai",
+          micros: 700,
+          occurredAt: new Date(),
+          sourceKey: randomUUID(),
+        }),
+      );
+
+      await prisma.lesson.updateMany({
+        data: { contentStatus: "completed" },
+        where: { id: { in: lessonIds } },
+      });
+
+      return { runId: "writing-run" } as never;
+    });
+
+    await Promise.all(given.map(({ job }) => teamsJobWorkflow(job)));
+
+    const holds = await prisma.brandHold.findMany({
+      where: { organizationId: { in: given.map(({ organizationId }) => organizationId) } },
+    });
+
+    expect(writers).toHaveLength(1);
+
+    expect(holds.map(({ settledAt }) => settledAt)).toStrictEqual([
+      expect.any(Date),
+      expect.any(Date),
+    ]);
+
+    // What the one that wrote it cost is on its company's bill, and the other has nothing on theirs.
+    expect(
+      holds.map(({ settledMicros }) => settledMicros ?? 0).toSorted((a, b) => a - b),
+    ).toStrictEqual([0, 700]);
+
+    const months = await Promise.all(
+      given.map(({ organizationId }) => getBillPeriod(organizationId)),
+    );
+
+    expect(months.map(({ reservedMicros }) => reservedMicros)).toStrictEqual([0n, 0n]);
+
+    const editions = await prisma.teamsEdition.findMany({ where: { courseId } });
+
+    expect(editions.map(({ readyAt }) => readyAt)).toStrictEqual([
+      expect.any(Date),
+      expect.any(Date),
+    ]);
   });
 
   it("says a free course is nobody's bill, even when the company has a plan by then", async () => {

@@ -36,6 +36,7 @@ async function ownedCall(call: Partial<OwnedCall> = {}) {
         spoken: { language: "en", region: "GB" },
       }),
       refuse: () => null,
+      subject: {},
       ...call,
     }),
     onLive: wentLive,

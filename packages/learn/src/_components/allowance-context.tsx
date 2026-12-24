@@ -8,7 +8,10 @@ type AllowanceActions = {
   finishUpload: (outcome: "refresh" | "refused") => void;
 };
 
-type AllowanceState = AllowanceActions & { allowance: Allowance | null };
+type AllowanceState = AllowanceActions & {
+  allowance: Allowance | null;
+  coveredBy: string | null;
+};
 
 const AllowanceContext = createContext<AllowanceState | null>(null);
 
@@ -29,10 +32,13 @@ function withSpent(item: AllowanceItem, spent: number): AllowanceItem {
 export function AllowanceProvider({
   allowance,
   children,
+  coveredBy = null,
   refresh,
 }: {
   allowance: Allowance | null;
   children: React.ReactNode;
+  /** The company that pays for what they learn alone. */
+  coveredBy?: string | null;
   refresh: () => void;
 }) {
   const [read, setRead] = useState(allowance);
@@ -64,7 +70,7 @@ export function AllowanceProvider({
   };
 
   return (
-    <AllowanceContext value={{ allowance: shown, finishUpload, startUpload }}>
+    <AllowanceContext value={{ allowance: shown, coveredBy, finishUpload, startUpload }}>
       {children}
     </AllowanceContext>
   );
@@ -72,6 +78,10 @@ export function AllowanceProvider({
 
 export function useLearnerAllowance(): Allowance | null {
   return use(AllowanceContext)?.allowance ?? null;
+}
+
+export function useCoveredBy(): string | null {
+  return use(AllowanceContext)?.coveredBy ?? null;
 }
 
 export function useAllowanceActions(): AllowanceActions {

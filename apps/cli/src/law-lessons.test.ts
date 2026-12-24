@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import { type ApiRequest } from "./http.ts";
+import { type LawLessonsCommand, runLawLessons } from "./law-lessons.ts";
+
+const row = (id: string, place: string, language: string, contentStatus = "pending") => ({
+  contentStatus,
+  id,
+  identityKey: `teams-law:ladders:${place}`,
+  language,
+  title: `${place} in ${language}`,
+});
+
+const ROWS = [
+  row("en-check", "check", "en"),
+  row("en-2", "2", "en"),
+  row("es-1", "1", "es"),
+  row("en-1", "1", "en", "completed"),
+];
+
+/** An API with these lessons, one on each page, and what it was asked to change. */
+function lessonsApi() {
+  const proposals: unknown[] = [];
+
+  const send = async (request: ApiRequest): Promise<Record<string, unknown>> => {
+    const { path } = request;
+    const body = "body" in request ? request.body : {};
+
+    if (path === "/staff/content-fixes") {
+      proposals.push(body);
+      return { reviewUrl: "https://admin.example/review" };
+    }
+
+    if (path.startsWith("/staff/lessons/")) {
+      return { version: 3 };
+    }
+
+    if (body.model === "Organization") {
+      return { hasMore: false, records: [{ id: "ours" }] };
+    }
+
+    const offset = Number(body.offset);
+    return { hasMore: offset + 1 < ROWS.length, records: ROWS.slice(offset, offset + 1) };
+  };
+
+  return { proposals, send };
+}
+
+const packed = JSON.stringify([
+  {
+    card: "ladders",
+    language: "en",
+    lessons: ["1", "2", "check"].map((place) => ({
+      identityKey: `teams-law:ladders:${place}`,
+      screens: [place],
+    })),
+  },
+]);
+
+async function run(command: LawLessonsCommand) {
+  const { proposals, send } = lessonsApi();
+  const answer = await runLawLessons({ command, core: () => packed, send });
+  return { answer, proposals };
+}
+
+function fix(id: string, place: string, version: number) {
+  return {
+    changes: [{ id, model: "Lesson", setScreens: { screens: [place], version } }],
+    reason: `${place} in en`,
+  };
+}
+
+describe(runLawLessons, () => {
+  it("lists each course's lessons in the order people take them, its questions last", async () => {
+    const { answer } = await run({ action: "list", name: "lawLessons" });
+
+    expect(answer).toMatchObject({
+      courses: [
+        {
+          card: "ladders",
+          language: "en",
+          lessons: [
+            { id: "en-1", isWritten: true },
+            { id: "en-2", isWritten: false },
+            { id: "en-check", isWritten: false },
+          ],
+        },
+        { language: "es", lessons: [{ id: "es-1" }] },
+      ],
+    });
+  });
+
+  it("sends each lesson to its own language's row, and writes over one only when told to", async () => {
+    const command = { action: "send", name: "lawLessons", path: "lessons" } as const;
+    const first = await run({ ...command, again: false });
+
+    expect(first.proposals).toMatchObject([
+      { fixes: [fix("en-2", "2", 0), fix("en-check", "check", 0)] },
+    ]);
+
+    const again = await run({ ...command, again: true });
+
+    expect(again.proposals).toMatchObject([
+      { fixes: [fix("en-1", "1", 3), fix("en-2", "2", 0), fix("en-check", "check", 0)] },
+    ]);
+  });
+
+  it("sends nothing while something in the folder has a problem", async () => {
+    const { proposals, send } = lessonsApi();
+
+    const sent = runLawLessons({
+      command: { action: "send", again: false, name: "lawLessons", path: "lessons" },
+      core: () => null,
+      send,
+    });
+
+    await expect(sent).rejects.toThrow("Nothing was sent.");
+    expect(proposals).toStrictEqual([]);
+  });
+});

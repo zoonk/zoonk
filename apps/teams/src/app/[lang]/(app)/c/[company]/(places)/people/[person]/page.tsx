@@ -1,9 +1,11 @@
 import { getPeopleBack } from "@/components/app/people-back";
 import { Give } from "@/components/give/give";
+import { PersonActions } from "@/components/people/person-actions";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
-import { getPerson } from "@/lib/lead-reads";
+import { getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
+import { hasSettings } from "@/lib/places";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -33,13 +35,27 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
 
   const { address } = mine;
   const { id, name, today } = seen.data;
+  const place = hasSettings(mine) ? await getPlace({ company: address, personId: id }) : null;
 
   return (
     <PlaceChildPage
-      actions={<Give company={address} from={{ people: [{ id, name }] }} today={today} />}
+      actions={
+        <>
+          <Give company={address} from={{ people: [{ id, name }] }} today={today} />
+          {place?.status === "ready" && (
+            <PersonActions company={address} person={{ ...place.data, id, name }} />
+          )}
+        </>
+      }
       back={await getPeopleBack(mine)}
       className="gap-9"
-      subtitle={<PersonFacts company={address} {...seen.data} />}
+      subtitle={
+        <PersonFacts
+          company={address}
+          lastDay={place?.status === "ready" ? place.data.lastDay : null}
+          {...seen.data}
+        />
+      }
       title={
         <span className="flex items-center gap-4">
           <PersonAvatar className="size-11" person={{ name }} size="default" />

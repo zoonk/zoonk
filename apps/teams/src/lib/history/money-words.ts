@@ -3,7 +3,14 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type Said } from "./history-entry";
 
-type Kind = "askOwnerToPay" | "givePlan" | "recordPlanChange" | "setAiLimit" | "switchUse";
+type Kind =
+  | "askOwnerToPay"
+  | "givePlan"
+  | "markClosed"
+  | "openAgain"
+  | "recordPlanChange"
+  | "setAiLimit"
+  | "switchUse";
 
 /** The plan, and what its AI may cost. */
 export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>> {
@@ -18,6 +25,8 @@ export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>
   return {
     askOwnerToPay: () => t("asked the owner to add a card"),
     givePlan: () => t("started the plan"),
+    markClosed: () => t("closed the company"),
+    openAgain: () => t("opened the company again"),
     recordPlanChange: ({ after }) =>
       after.plan === "canceled" ? t("canceled the plan") : t("kept the plan going"),
     setAiLimit: ({ after }) =>

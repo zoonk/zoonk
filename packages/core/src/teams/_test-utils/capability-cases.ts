@@ -65,12 +65,16 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  changeLastDay: { can: RUN, input: ({ people }) => ({ day: null, personId: people.noah.id }) },
+  // One of a law only a person teaches, which has no course of ours to change.
+  changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
   // Corrected once already, which whoever may correct one hears.
   correctProof: {
@@ -106,6 +110,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   // Already in, which whoever may invite hears.
   inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
+  listCourseWords: { can: RUN, input: () => ({}) },
+  listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   // Courses and conversations are the company's, whoever leads.
   listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
@@ -137,6 +143,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), maxPeople: 5 }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
   },
+  markClosed: { can: ["victor"], input: () => ({}) },
+  openAgain: { can: ["victor"], input: () => ({}) },
   openPerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
@@ -161,6 +169,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   readPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   readRequired: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
+  readSheets: {
     can: LEAD,
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
@@ -193,6 +206,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
+  seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
@@ -208,13 +222,21 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
     input: ({ people }) => ({ personId: people.nina.id }),
   },
+  seePlace: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   seeProgress: {
     can: LEAD,
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  seeProofFile: {
+    can: THEIR_LEAD,
+    elsewhere: ({ warehouseProofId }) => ({ id: warehouseProofId }),
+    input: ({ correctedProofId }) => ({ id: correctedProofId }),
+  },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
+  seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
+  seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },

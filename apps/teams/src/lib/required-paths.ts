@@ -1,0 +1,24 @@
+import { getCompanyPath } from "./company-paths";
+
+/** Everything a law or the company makes its people do. */
+export function getRequiredPath(company: string, path = ""): string {
+  return getCompanyPath(company, `/required${path}`);
+}
+
+export function getRequirementPath(company: string, trainingId: string, path = ""): string {
+  return getRequiredPath(company, `/${trainingId}${path}`);
+}
+
+/** A law's course as we wrote it, before the company sets it up. */
+export function getReadyLawPath(company: string, cardId: string): string {
+  return getRequiredPath(company, `/law/${cardId}`);
+}
+
+/** What's left of something somebody was given, once its lessons are over. */
+export function getFinishPath(company: string, workId: string): string {
+  return getCompanyPath(company, `/finish/${workId}`);
+}
+
+export function getCertificatePath(code: string): string {
+  return `/certificate/${code}`;
+}

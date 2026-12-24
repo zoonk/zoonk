@@ -311,7 +311,11 @@ describe("a certificate from another school", () => {
     ]);
 
     await expect(get(world, { as: "noah", capability: seeMyCertificates })).resolves.toMatchObject({
-      certificates: [{ isWaiting: true, title: "First aid" }, { title: "First aid" }],
+      certificates: [
+        { isWaiting: true, title: "First aid" },
+        { isWaiting: true, title: "First aid" },
+        { isWaiting: false, title: "First aid" },
+      ],
     });
 
     expect(noah.id).not.toBe(nina.id);

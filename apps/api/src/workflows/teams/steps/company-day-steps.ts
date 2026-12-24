@@ -1,4 +1,8 @@
 import {
+  issueCoveredCertificates,
+  listLockedCertificateOwners,
+} from "@zoonk/core/certificates/issue-covered-certificates";
+import {
   listTopicsToMake,
   makeCourseTopics,
   makeTeamTopics,
@@ -63,4 +67,14 @@ export async function makeTeamTopicsStep(input: Parameters<typeof makeTeamTopics
 export async function oweLeadNotesStep(input: Parameters<typeof oweLeadNotes>[0]) {
   "use step";
   await oweLeadNotes(input);
+}
+
+export async function listLockedCertificateOwnersStep(organizationId: string) {
+  "use step";
+  return listLockedCertificateOwners(organizationId);
+}
+
+export async function issueCoveredCertificatesStep(userId: string) {
+  "use step";
+  await issueCoveredCertificates(userId);
 }

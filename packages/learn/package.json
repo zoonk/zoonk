@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/learn",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#math-renderer": {
-      "browser": "./src/rich-text/math-renderer.browser.ts",
-      "default": "./src/rich-text/math-renderer.ts"
-    }
-  },
   "exports": {
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
@@ -160,6 +151,7 @@
     "./conversation/tutor-conversation-content": "./src/conversation/tutor-conversation-content.tsx",
     "./conversation/tutor-identity": "./src/conversation/tutor-identity.tsx",
     "./conversation/tutor-offer-card": "./src/conversation/tutor-offer-card.tsx",
+    "./country/country-picker": "./src/country/country-picker.tsx",
     "./course/course-release-label": "./src/course/course-release-label.tsx",
     "./exam/exam-screen": "./src/exam/exam-screen.tsx",
     "./explain/explain-ending": "./src/explain/explain-ending.tsx",
@@ -200,7 +192,6 @@
     "./language/pronunciation/pronunciation-round-end": "./src/language/pronunciation/pronunciation-round-end.tsx",
     "./language/today/language-today-section": "./src/language/today/language-today-section.tsx",
     "./language/unit/language-unit-screen": "./src/language/unit/language-unit-screen.tsx",
-    "./country/country-picker": "./src/country/country-picker.tsx",
     "./learn-context": "./src/learn-context.tsx",
     "./learn-link": "./src/learn-link.tsx",
     "./learn-provider": "./src/learn-provider.tsx",
@@ -393,6 +384,15 @@
     "./writing/writing-start": "./src/writing/writing-start.tsx",
     "./writing/writing-walk": "./src/writing/writing-walk.ts",
     "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
+  },
+  "name": "@zoonk/learn",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#math-renderer": {
+      "browser": "./src/rich-text/math-renderer.browser.ts",
+      "default": "./src/rich-text/math-renderer.ts"
+    }
   },
   "scripts": {
     "i18n:lint": "eloqnt lint --strict",

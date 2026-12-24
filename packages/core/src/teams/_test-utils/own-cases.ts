@@ -85,6 +85,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     isAboutTheirs: true,
   },
   seeCourse: aboutCourse(),
+  seeLeaving: { input: () => ({}), isAboutTheirs: false },
   seeLesson: aboutLesson(),
   seeLessonFile: { input: () => ({ pathname: "images/nobody/none.webp" }), isAboutTheirs: false },
   seeMyCertificates: { input: () => ({}), isAboutTheirs: false },
@@ -125,6 +126,12 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   startHelp: aboutLesson(() => ({ stepId: null, version: 1 })),
   startLanguage: {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
+    isAboutTheirs: true,
+  },
+  startReadingPhoto: {
+    input: ({ organizationId, people }, persona) => ({
+      url: certificateOf({ organizationId, personId: people[persona].id }),
+    }),
     isAboutTheirs: true,
   },
   tickWork: { input: ({ taskOf }, persona) => ({ workId: taskOf(persona) }), isAboutTheirs: true },

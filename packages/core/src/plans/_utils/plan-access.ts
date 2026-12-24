@@ -1,23 +1,23 @@
 import "server-only";
-import { type GoalKind } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { type PlanView } from "../plan-view-contract";
 
 export async function getPlanAccess({
   calls,
-  goalKind,
+  goal: { id, kind },
 }: {
   calls: boolean;
-  goalKind: GoalKind;
+  goal: Pick<Goal, "id" | "kind">;
 }): Promise<PlanView["access"]> {
-  if (goalKind === "language") {
+  if (kind === "language") {
     return { callsRequirePlus: !calls, mocksRequirePlus: false };
   }
 
-  if (goalKind !== "exam") {
+  if (kind !== "exam") {
     return { mocksRequirePlus: false };
   }
 
-  const allowance = await getAllowance();
+  const allowance = await getAllowance(id);
   return { mocksRequirePlus: !(allowance?.examPrep?.includesMockExams ?? false) };
 }

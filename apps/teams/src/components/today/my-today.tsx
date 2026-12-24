@@ -3,6 +3,7 @@ import { type seeToday } from "@zoonk/core/teams/today/see-today";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { AnswerRow } from "./answer-row";
+import { LastDayRow } from "./last-day-row";
 import { PracticeRows } from "./practice-rows";
 import { TodayNext, TodayNow } from "./today-list";
 
@@ -41,6 +42,7 @@ export function MyToday({ company, companyName, open, today, ...rest }: Props) {
         today={today}
         {...rest}
       />
+      <LastDayRow company={company} day={rest.leavesOn} today={today} />
       <OwnZoonkRow />
     </>
   );
@@ -76,6 +78,7 @@ export function MyTodayAfterHome({
         today={today}
         {...rest}
       />
+      <LastDayRow company={company} day={rest.leavesOn} today={today} />
       <OwnZoonkRow />
     </>
   );

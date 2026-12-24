@@ -1,8 +1,59 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { findOwnHold, holdOwnAgain, isPaidStart } from "../../entitlements/_utils/admit-cover";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
+import { findPlus } from "../../plus/find-plus";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { findHold, placeHolds } from "./holds";
+
+/**
+ * What the company somebody works for sets aside for a lesson of ours they picked alone. Their request placed it
+ * already, unless this run was started again or writes ahead for a goal. One on their own free plan, as when the
+ * company's month was full, never comes to its bill.
+ */
+async function holdOwnLesson(
+  tx: TransactionClient,
+  { goalId, lessonId, userId }: { goalId?: string; lessonId: string; userId: string },
+): Promise<string | null> {
+  const open = await findOwnHold(tx, { kind: "lessonStart", targetId: lessonId, userId });
+
+  if (open) {
+    return open.id;
+  }
+
+  const now = new Date();
+  const plus = await findPlus({ db: tx, now, subject: { goalId, lessonId }, userId });
+
+  if (plus?.kind !== "company") {
+    return null;
+  }
+
+  const { organizationId } = plus;
+
+  const asked = await tx.usageRecord.count({
+    where: { kind: "lessonStart", targetId: lessonId, userId },
+  });
+
+  const started = await isPaidStart(tx, { lessonId, organizationId, userId });
+
+  if (asked > 0 && !started) {
+    return null;
+  }
+
+  const held = await holdOwnAgain(tx, {
+    costMicros: LESSON_HOLD_MICROS,
+    goalId,
+    kind: "lessonStart",
+    lessonId,
+    now,
+    organizationId,
+    started,
+    targetId: lessonId,
+    userId,
+  });
+
+  return held.status === "held" ? held.holdId : null;
+}
 
 /**
  * For the one run that claimed a lesson's writing: the hold its calls carry. A learner's request may
@@ -25,7 +76,7 @@ export async function holdLessonWriting({
     return userId || !placed.settledAt ? placed.id : null;
   }
 
-  if (!userId || !goalId) {
+  if (!userId) {
     return null;
   }
 
@@ -36,13 +87,16 @@ export async function holdLessonWriting({
     where: { id: userId },
   });
 
-  const sponsor =
-    user && !user.isAnonymous
-      ? await findLessonSponsor({ now, subject: { goalId, lessonId }, userId })
-      : null;
+  if (!user || user.isAnonymous) {
+    return null;
+  }
+
+  const sponsor = goalId
+    ? await findLessonSponsor({ now, subject: { goalId, lessonId }, userId })
+    : null;
 
   if (!sponsor) {
-    return null;
+    return prisma.$transaction((tx) => holdOwnLesson(tx, { goalId, lessonId, userId }));
   }
 
   const held = await prisma.$transaction((tx) =>

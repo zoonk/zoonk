@@ -1,5 +1,6 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { DayOne } from "@/components/company/day-one";
+import { QuestionsRow } from "@/components/required/questions-row";
 import { Home } from "@/components/results/home";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
 import { getOffer } from "@/lib/billing";
@@ -87,6 +88,9 @@ export default function TodayPage({ params }: Props) {
         </Suspense>
       }
     >
+      <Suspense fallback={null}>
+        <QuestionsRow params={params} />
+      </Suspense>
       <Suspense fallback={<RowsSkeleton />}>
         <Today params={params} />
       </Suspense>

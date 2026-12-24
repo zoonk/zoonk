@@ -233,12 +233,13 @@ export const seeToday = defineOwnRead({
     answers: z.array(answerSchema),
     /** What they practiced days ago, with somebody new. Each comes once. */
     comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
+    /** Their last day, once somebody set it. */
+    leavesOn: z.date().nullable(),
     open: z.array(itemSchema),
     /** Questions they missed on another day, a few at a time. */
     returns: z.int(),
     /** Whether some come back on another day. */
     returnsLater: z.boolean(),
-    /** Their day, where they are. */
     /** Whoever gave something asked to be shown one practice of it, which they pick. */
     toShow: z.array(
       z.object({
@@ -251,17 +252,19 @@ export const seeToday = defineOwnRead({
         workId: uuidSchema(),
       }),
     ),
+    /** Their day, where they are. */
     today: z.date(),
   }),
   run: async ({ actor, db, now }) => {
     const timeZone = await readTimeZone(db);
     const today = getDateInTimeZone({ date: now, timeZone });
 
-    const [answers, asked, open, returns] = await Promise.all([
+    const [answers, asked, open, returns, person] = await Promise.all([
       readAnswersWaiting(db),
       readAsked(db, now),
       readOpenWork(db, { ...actor, now }),
       readReturns(db, { now, timeZone }),
+      db.teamsPerson.findFirst(),
     ]);
 
     const comingBack = await readComingBack(db, { open, timeZone, today });
@@ -269,6 +272,7 @@ export const seeToday = defineOwnRead({
     return {
       answers,
       comingBack,
+      leavesOn: person?.leavesOn ?? null,
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,

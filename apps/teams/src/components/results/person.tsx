@@ -83,8 +83,13 @@ export function PersonFacts({
   company,
   groups,
   isAway,
+  lastDay,
   today,
-}: Pick<SeenPerson, "awayUntil" | "groups" | "isAway" | "today"> & { company: string }) {
+}: Pick<SeenPerson, "awayUntil" | "groups" | "isAway" | "today"> & {
+  company: string;
+  /** Once whoever runs the company set it. */
+  lastDay: string | null;
+}) {
   const t = useExtracted();
   const words = useDayWords(today);
 
@@ -108,6 +113,15 @@ export function PersonFacts({
                 values: { day: words(awayUntil) },
               })
             : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
+        </span>
+      )}
+      {lastDay && (
+        <span>
+          {t({
+            description: "Beside the name of somebody who is leaving the company. {day} is a date.",
+            message: "Last day {day}",
+            values: { day: words(new Date(lastDay)) },
+          })}
         </span>
       )}
     </>

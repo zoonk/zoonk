@@ -9,6 +9,7 @@ type Kind =
   | "addSignedSheet"
   | "answerCertificate"
   | "answerLawQuestion"
+  | "changeLawCourse"
   | "correctProof"
   | "excusePerson"
   | "makeInspectorLink"
@@ -35,6 +36,8 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
         ? t("said yes to a certificate {name} sent", { name: about ?? "" })
         : t("said no to a certificate {name} sent", { name: about ?? "" }),
     answerLawQuestion: () => t("answered a question about what the law asks"),
+    changeLawCourse: ({ about }) =>
+      t("made {course} the company’s own, to change it", { course: about ?? "" }),
     correctProof: ({ about }) => t("corrected a record of {name}", { name: about ?? "" }),
     excusePerson: ({ about, after }) =>
       after.until === null

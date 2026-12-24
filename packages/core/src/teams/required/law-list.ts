@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { getNextLawQuestion, listCompanyLaws } from "../../requirements/company-laws";
 import {
   COMPANY_FACTS,
@@ -8,6 +9,7 @@ import {
 } from "../../requirements/requirement-contract";
 import { hasLessons } from "../../requirements/requirements";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { getLawDates } from "./law-dates";
 import { type LawFacts, type PlacedCompany, readLawFacts, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
@@ -24,6 +26,12 @@ const questionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("riskGrade") }),
   z.object({ kind: z.literal("work"), options: z.array(workSchema) }),
 ]);
+
+/** How often a law wants it, which its list says in a few words. */
+function pickOften(card: LawCard, facts: RequirementFacts) {
+  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
+  return { everyMonths, isCompanysChoice };
+}
 
 function getQuestion(company: PlacedCompany) {
   return getNextLawQuestion(toRequirementFacts(company), new Set(readLawFacts(company).skipped));
@@ -50,6 +58,10 @@ export const readLawList = defineTeamsRead({
     laws: z.array(
       z.object({
         cardId: z.string(),
+        /** Every how many months, for a company like this one. Null: once, or as often as it says. */
+        everyMonths: z.int().nullable(),
+        /** The law wants it again and leaves how often to the company. */
+        isCompanysChoice: z.boolean(),
         /** A law orders it for them. Otherwise it's what most companies add. */
         isOrdered: z.boolean(),
         /** Something they couldn't answer decides it. */
@@ -78,11 +90,13 @@ export const readLawList = defineTeamsRead({
       findOurTrainings(),
     ]);
 
+    const facts = toRequirementFacts(company);
     const byCard = new Map(trainings.map(({ cardId, id }) => [cardId, id]));
 
     return {
-      laws: listCompanyLaws(toRequirementFacts(company)).map(({ card, isOrdered, isUnsure }) => ({
+      laws: listCompanyLaws(facts).map(({ card, isOrdered, isUnsure }) => ({
         cardId: card.id,
+        ...pickOften(card, facts),
         isOrdered,
         isUnsure,
         taught: getWayTaught(card, ours),

@@ -185,8 +185,14 @@ type LimitRefusal = Extract<LessonRunRefusal, { reason: "limitReached" }>;
 
 function LimitReached({ refusal }: { refusal: LimitRefusal }) {
   if ("period" in refusal) {
-    const { reason: _reason, total, ...limit } = refusal;
-    return <SubscribeGateScreen limit={{ ...limit, status: "limitReached" }} total={total} />;
+    const { reason: _reason, total, ...rolling } = refusal;
+    const limit: ReachedLimit = { ...rolling, status: "limitReached" };
+
+    return limit.tier === "plus" ? (
+      <SubscriberLimitReached limit={limit} />
+    ) : (
+      <SubscribeGateScreen limit={limit} total={total} />
+    );
   }
 
   const { reason: _reason, ...rest } = refusal;

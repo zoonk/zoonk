@@ -90,7 +90,12 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   readDocumentAgain: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   // A law's, which nobody retires here, so the others still find theirs.
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
+  searchLibrary: { can: WRITE, input: () => ({ words: "excel formulas" }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeLibraryChapter: {
+    can: WRITE,
+    input: ({ draft }) => ({ chapterId: draft.library.chapterIds[0] }),
+  },
   seeOwnAi: { can: WRITE, input: () => ({}) },
   seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },

@@ -1,7 +1,11 @@
 import "server-only";
 import { del, get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { getPrivateBlobPathname, isFileInFolder } from "@zoonk/utils/user-blobs";
+import {
+  getPrivateBlobPathname,
+  getUserBlobFolders,
+  isFileInFolder,
+} from "@zoonk/utils/user-blobs";
 import { z } from "zod";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { defineOwnRead, defineTeamsRead } from "../access/define-teams-capability";
@@ -51,6 +55,15 @@ function getPersonFolder({
   personId: string;
 }) {
   return `teams-people/${organizationId}-${personId}/`;
+}
+
+/** Where all of a company's private files are: what its people sent, its documents and its pictures. */
+export function listCompanyFolders(organizationId: string): string[] {
+  return [
+    getCompanyFolder(organizationId),
+    `teams-people/${organizationId}-`,
+    ...getUserBlobFolders(organizationId),
+  ];
 }
 
 const FILE_HOST = "https://files.private.blob.vercel-storage.com";
@@ -103,19 +116,33 @@ export type StoredProofFile =
   | { status: "refused"; reason: "tooLarge" | "wrongType" }
   | Exclude<Outcome, { status: "ready" }>;
 
+type Whose = {
+  company: string;
+  /** The company's, or the person's own. */
+  whose: "company" | "person";
+};
+
+/** Where this person may put a file, asked before any byte of theirs is kept. */
+async function askFolder({
+  company,
+  whose,
+}: Whose): Promise<{ folder: string; status: "ready" } | Exclude<Outcome, { status: "ready" }>> {
+  const asked =
+    whose === "company"
+      ? await runTeamsCapability({ capability: seeProofFolder, company, sent: {} })
+      : await runOwnCapability({ capability: seeMyProofFolder, company, sent: {} });
+
+  return asked.status === "ready"
+    ? { folder: folderSchema.parse(asked.data).folder, status: "ready" }
+    : asked;
+}
+
 /** Puts a photo or a PDF in our private storage, for a day, until something records it. */
 export async function storeProofFile({
   bytes,
-  company,
   type,
-  whose,
-}: {
-  bytes: Uint8Array;
-  company: string;
-  type: string;
-  /** The company's, or the person's own. */
-  whose: "company" | "person";
-}): Promise<StoredProofFile> {
+  ...whose
+}: Whose & { bytes: Uint8Array; type: string }): Promise<StoredProofFile> {
   if (bytes.byteLength > MAX_PROOF_FILE_BYTES) {
     return { reason: "tooLarge", status: "refused" };
   }
@@ -124,18 +151,13 @@ export async function storeProofFile({
     return { reason: "wrongType", status: "refused" };
   }
 
-  const asked =
-    whose === "company"
-      ? await runTeamsCapability({ capability: seeProofFolder, company, sent: {} })
-      : await runOwnCapability({ capability: seeMyProofFolder, company, sent: {} });
+  const asked = await askFolder(whose);
 
   if (asked.status !== "ready") {
     return asked;
   }
 
-  const { folder } = folderSchema.parse(asked.data);
-
-  const pathname = `${folder}${crypto.randomUUID()}.${EXTENSIONS[type]}`;
+  const pathname = `${asked.folder}${crypto.randomUUID()}.${EXTENSIONS[type]}`;
 
   await put(pathname, Buffer.from(bytes), {
     access: "private",
@@ -159,12 +181,20 @@ function toPathname(url: string): string {
 }
 
 /**
- * Keeps a file for good, before the change that records it, so what a record names can't expire. A
- * change that's refused deletes nothing: whoever sends an address may be sending the one of a sheet that's
- * recorded already.
+ * Keeps for good a file this person may have put there, before the change that records it, so what a record names
+ * can't expire. A change that's refused deletes nothing: whoever sends an address may be sending the one of a
+ * sheet that's recorded already.
  */
-export async function keepProofFile(url: string): Promise<void> {
-  await setTtl(toPathname(url), { ttlDays: null, ...getPrivateBlobStore() });
+export async function keepSentFile({ url, ...whose }: Whose & { url: string }): Promise<boolean> {
+  const asked = await askFolder(whose);
+  const file = asked.status === "ready" ? toFileIn(asked.folder, url) : null;
+
+  if (!file) {
+    return false;
+  }
+
+  await setTtl(toPathname(file), { ttlDays: null, ...getPrivateBlobStore() });
+  return true;
 }
 
 /** For the photo of a certificate that was turned down, once the change that forgot it is saved. */

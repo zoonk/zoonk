@@ -11,7 +11,7 @@ import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
-import { readActiveSubscription } from "../../learner/facts/subscription";
+import { readPlus } from "../../learner/facts/plus";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
@@ -166,11 +166,7 @@ export async function buildPathView({
   const [{ bases: projectedBases, graph, items: saved }, calls, blueprint, started] =
     await Promise.all([
       loadPlanPathData({ context, now }),
-      hasUnitCalls({
-        goalKind: goal.kind,
-        readSubscription: readActiveSubscription,
-        userId: goal.userId,
-      }),
+      hasUnitCalls({ goal, readPlus }),
       goal.examBlueprintId
         ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
         : null,
@@ -213,7 +209,7 @@ export async function buildPathView({
     skipped,
     shareable,
   ] = await Promise.all([
-    getPlanAccess({ calls, goalKind: goal.kind }),
+    getPlanAccess({ calls, goal }),
     readPathBases({ blueprint, context, now, projectedBases }),
     readPlanUnitCalls({ calls, goal, items }),
     readPathChangeViews(context),

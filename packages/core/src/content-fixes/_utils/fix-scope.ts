@@ -1,5 +1,6 @@
 import { type CompanyProduct } from "../../companies/get-company-editor";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
+import { ZOONK_TEAMS_SLUG } from "../../teams/zoonk-company";
 
 /**
  * Whose content a change may touch and who reviews it: Zoonk's staff or one company's team. Without
@@ -33,6 +34,14 @@ export function isPrivateTo(
   row: { ownerId: string | null; visibility: string },
 ): boolean {
   return row.ownerId !== null || (scope.kind === "staff" && row.visibility !== "public");
+}
+
+/**
+ * Whether a lesson is our own Teams company's, whose courses every company may give. It's the one company whose
+ * lessons staff write.
+ */
+export function isOurTeamsLesson(lesson: { organization: { slug: string } | null }): boolean {
+  return lesson.organization?.slug === ZOONK_TEAMS_SLUG;
 }
 
 /** Whether a new row is for the team alone, before it exists to be asked. */

@@ -161,6 +161,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/teams/ask-about-course": { askAboutCourse: vi.fn() },
   "@zoonk/ai/tasks/teams/place-document-points": { placeDocumentPoints: vi.fn() },
+  "@zoonk/ai/tasks/teams/read-certificate-photo": { readCertificatePhoto: vi.fn() },
   "@zoonk/ai/tasks/teams/read-document-points": { readDocumentPoints: vi.fn() },
   "@zoonk/ai/tasks/teams/sort-team-need": { sortTeamNeed: vi.fn() },
   "@zoonk/ai/tasks/teams/translate-course-outline": { translateCourseOutline: vi.fn() },

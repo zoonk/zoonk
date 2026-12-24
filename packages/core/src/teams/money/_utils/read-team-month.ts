@@ -10,7 +10,7 @@ import { listMonthStays } from "./teams-bill-settings";
 /** Below this many people, what AI was for would say who used it. */
 const LEAST_PEOPLE_FOR_KINDS = 5;
 
-export type AiKinds = Partial<Record<BrandChargeWork, number>>;
+type AiKinds = Partial<Record<BrandChargeWork, number>>;
 
 export type TeamMonth = {
   ai: {

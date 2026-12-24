@@ -18,18 +18,24 @@ export function ConfirmDialog({
   busy,
   children,
   description,
+  disabled,
   onClose,
   onConfirm,
   title,
+  variant = "destructive",
 }: {
   action: string;
   busy: boolean;
   /** A field the change needs, such as a last day. */
   children?: React.ReactNode;
   description?: string;
+  /** While what the change needs isn't there. */
+  disabled?: boolean;
   onClose: () => void;
   onConfirm: () => void;
   title: string;
+  /** Red, unless nothing is lost. */
+  variant?: "default" | "destructive";
 }) {
   const t = useExtracted();
 
@@ -50,7 +56,13 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t("Cancel")}</AlertDialogCancel>
-          <AlertDialogAction busy={busy} enter="off" onClick={onConfirm} variant="destructive">
+          <AlertDialogAction
+            busy={busy}
+            disabled={disabled}
+            enter="off"
+            onClick={onConfirm}
+            variant={variant}
+          >
             {action}
           </AlertDialogAction>
         </AlertDialogFooter>

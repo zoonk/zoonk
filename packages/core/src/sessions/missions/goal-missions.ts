@@ -1,13 +1,12 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { type findActiveSubscription } from "../../auth/subscription";
 import {
   type UsageTotals,
   getUsageCounts,
   loadUsageTotals,
 } from "../../entitlements/_utils/usage-counts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { getLearnerTier } from "../../lookahead/learner-lookahead";
+import { type PlusReader, getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PracticeMistake } from "../../mistakes/mistake-practice-eligibility";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { parsePlanSettings } from "../../plans/path/plan-state";
@@ -33,7 +32,7 @@ type MissionReads = {
   readItems?: () => Promise<readonly PathItem[] | null>;
   readMistakes?: () => Promise<readonly PracticeMistake[]>;
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
-  readSubscription?: typeof findActiveSubscription;
+  readPlus?: PlusReader;
   readUsage?: () => Promise<UsageTotals>;
 };
 
@@ -107,7 +106,7 @@ async function loadOutsideCandidates({
   items,
   now,
   readMistakes,
-  readSubscription,
+  readPlus,
   readUsage,
 }: Omit<GoalMissionInput, "items" | "next"> & { items: readonly PathItem[] }): Promise<
   MissionPick[]
@@ -115,7 +114,7 @@ async function loadOutsideCandidates({
   const { userId } = goal;
 
   const [tier, usage, done, mistakes] = await Promise.all([
-    getLearnerTier(userId, readSubscription),
+    getLearnerTier({ goalId: goal.id, readPlus, userId }),
     readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
     listDoneOutside({ goal, now }),
     practiceMistakesCandidate({ goal, now, readMistakes }),

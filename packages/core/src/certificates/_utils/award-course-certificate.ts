@@ -1,5 +1,4 @@
 import "server-only";
-import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type Goal, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
@@ -13,6 +12,7 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type CourseCertificateDetails } from "../certificate-contract";
 import { createCertificateCode } from "./certificate-code";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
+import { issueCertificates } from "./issue-certificates";
 import {
   UNIT_PLAN_SELECT,
   type UnitGoal,
@@ -154,7 +154,7 @@ export async function writeFinishedUnits(
   }));
 
   await tx.certificate.createMany({ data: rows });
-  await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
+  await issueCertificates(tx, { now: new Date(), userId: goal.userId });
 
   return {
     ...loaded,
