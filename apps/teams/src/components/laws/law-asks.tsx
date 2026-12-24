@@ -4,15 +4,9 @@ import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useConditionWords } from "./law-words";
+import { listLessons } from "./list-lessons";
 
 type Ask = LawCard["asks"][number];
-
-/** The lessons that teach a line, counted from 1. */
-function listLessons(card: LawCard, { id }: Ask): number[] {
-  return hasLessons(card)
-    ? card.lessons.flatMap(({ covers }, index) => (covers.includes(id) ? [index + 1] : []))
-    : [];
-}
 
 function Where({ ask, card }: { ask: Ask; card: LawCard }) {
   const t = useExtracted();

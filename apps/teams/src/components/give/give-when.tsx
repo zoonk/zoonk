@@ -10,7 +10,7 @@ import { useId } from "react";
 import { type When, getFridays } from "./giving";
 
 /** Days after each person starts there, for something whoever joins gets. */
-const DAYS_IN = [7, 30] as const;
+const DAYS_IN: readonly number[] = [7, 30];
 
 function WhenChip({
   checked,
@@ -41,11 +41,14 @@ function WhenChip({
 
 /** By when. A day for everybody, days after each one starts, or none. */
 export function GiveWhen({
+  lawDays,
   onChange,
   today,
   when,
   withDaysIn,
 }: {
+  /** So many days as a law gives somebody new. 0 is before they start. */
+  lawDays: number | null;
   onChange: (when: When) => void;
   today: Date;
   when: When;
@@ -56,6 +59,11 @@ export function GiveWhen({
   const words = useDateWords(today);
   const name = useId();
   const fridays = getFridays(today);
+
+  const daysIn = [...new Set([...DAYS_IN, ...(lawDays === null ? [] : [lawDays])])].toSorted(
+    (a, b) => a - b,
+  );
+
   const day = when.kind === "day" ? when.day : fridays.next;
 
   return (
@@ -82,19 +90,25 @@ export function GiveWhen({
           {words(day)}
         </WhenChip>
         {withDaysIn &&
-          DAYS_IN.map((days) => (
+          daysIn.map((days) => (
             <WhenChip
               checked={when.kind === "daysIn" && when.days === days}
               key={days}
               name={name}
               onPick={() => onChange({ days, kind: "daysIn" })}
             >
-              {t({
-                description:
-                  "By when a new person has to do something: so many days after they start there.",
-                message: "{days, number} days after they start",
-                values: { days },
-              })}
+              {days === 0
+                ? t({
+                    description:
+                      "By when a new person has to do something: the day they start there.",
+                    message: "The day they start",
+                  })
+                : t({
+                    description:
+                      "By when a new person has to do something: so many days after they start there.",
+                    message: "{days, number} days after they start",
+                    values: { days },
+                  })}
             </WhenChip>
           ))}
         <WhenChip

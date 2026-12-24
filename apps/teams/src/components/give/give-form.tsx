@@ -18,6 +18,7 @@ import {
   type GiveFrom,
   type NamedThing,
   type Thing,
+  type When,
   getFridays,
   hasTargets,
   toGiving,
@@ -26,7 +27,7 @@ import { useGiveIt } from "./use-give-it";
 import { usePreview } from "./use-preview";
 
 const YEAR = 12;
-const EVERY_MONTHS = [3, 6, YEAR, 24, 36] as const;
+const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
 
 function GiveAgain({
   everyMonths,
@@ -56,15 +57,19 @@ function GiveAgain({
           onChange={(event) => onChange(Number(event.target.value))}
           value={String(everyMonths)}
         >
-          {EVERY_MONTHS.map((months) => (
-            <NativeSelectOption key={months} value={String(months)}>
-              {months % YEAR === 0
-                ? t("{count, plural, one {Every year} other {Every # years}}", {
-                    count: months / YEAR,
-                  })
-                : t("{count, plural, one {Every month} other {Every # months}}", { count: months })}
-            </NativeSelectOption>
-          ))}
+          {[...new Set([...EVERY_MONTHS, everyMonths])]
+            .toSorted((a, b) => a - b)
+            .map((months) => (
+              <NativeSelectOption key={months} value={String(months)}>
+                {months % YEAR === 0
+                  ? t("{count, plural, one {Every year} other {Every # years}}", {
+                      count: months / YEAR,
+                    })
+                  : t("{count, plural, one {Every month} other {Every # months}}", {
+                      count: months,
+                    })}
+              </NativeSelectOption>
+            ))}
         </NativeSelect>
       )}
     </div>
@@ -158,14 +163,27 @@ function GiveMore({
   );
 }
 
-function getFirstDraft({ thing, today }: { thing: Thing; today: Date }): Draft {
+function getFirstWhen({
+  law,
+  thing,
+  today,
+}: Pick<GiveFrom, "law"> & { thing: Thing; today: Date }): When {
+  if (typeof law?.days === "number") {
+    return { days: law.days, kind: "daysIn" };
+  }
+
+  return thing.kind === "language"
+    ? { kind: "none" }
+    : { day: getFridays(today).next, kind: "day" };
+}
+
+function getFirstDraft(first: Pick<GiveFrom, "law"> & { thing: Thing; today: Date }): Draft {
   return {
-    everyMonths: null,
-    everyone: false,
+    everyMonths: first.law?.everyMonths ?? null,
+    everyone: first.law?.everyone ?? false,
     groupIds: [],
     showOne: false,
-    when:
-      thing.kind === "language" ? { kind: "none" } : { day: getFridays(today).next, kind: "day" },
+    when: getFirstWhen(first),
     whoeverJoins: true,
   };
 }
@@ -190,7 +208,7 @@ export function GiveForm({
 }) {
   const t = useExtracted();
   const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone });
-  const [draft, setDraft] = useState<Draft>(() => getFirstDraft({ thing, today }));
+  const [draft, setDraft] = useState<Draft>(() => getFirstDraft({ law: from.law, thing, today }));
   const { preview, read } = usePreview({ company, draft, from, thing });
   const giving = toGiving(draft, { from, thing });
   const isCourse = thing.kind === "training" || thing.kind === "situation";
@@ -200,7 +218,7 @@ export function GiveForm({
 
     // Days after somebody starts are only for whoever joins.
     const isLost = !changed.whoeverJoins && changed.when.kind === "daysIn";
-    setDraft(isLost ? { ...changed, when: getFirstDraft({ thing, today }).when } : changed);
+    setDraft(isLost ? { ...changed, when: getFirstWhen({ thing, today }) } : changed);
 
     if ("everyone" in next || "groupIds" in next) {
       void read(changed);
@@ -241,6 +259,7 @@ export function GiveForm({
             onChange={(when) => update({ when })}
             today={today}
             when={draft.when}
+            lawDays={from.law?.days ?? null}
             withDaysIn={giving.whoeverJoins}
           />
         )}
