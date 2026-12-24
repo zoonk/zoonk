@@ -14,6 +14,7 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 const isE2E = process.env.E2E_TESTING === "true";
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   // The build writes the API's address into the code, so tests build with their stand-in's.
   ...(isE2E ? { env: { NEXT_PUBLIC_API_URL: FAKE_API_URL } } : {}),
@@ -36,6 +37,7 @@ const nextConfig: NextConfig = {
     },
   ],
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
+  partialPrefetching: true,
   reactCompiler: true,
   rewrites: async () => ({
     afterFiles: [],

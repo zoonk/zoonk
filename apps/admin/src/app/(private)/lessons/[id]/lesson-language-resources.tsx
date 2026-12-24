@@ -1,6 +1,6 @@
 import { AdminSection } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { type LibraryLessonDetail } from "@/data/lessons/get-library-lesson";
-import Link from "next/link";
 
 type Lesson = LibraryLessonDetail["lesson"];
 

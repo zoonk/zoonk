@@ -26,6 +26,7 @@ import {
 import { type LessonScreenSuggestion } from "../../lesson-questions/contract";
 import { findAnswerExplanation } from "../../library/items/answer-explanations";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { getBrandReader } from "../_utils/brand-reader";
 
 /** What the buddy already has to say on a screen, by the suggestion that asks for it. */
 type ReadyAnswers = Partial<Record<LessonScreenSuggestion, string>>;
@@ -62,7 +63,9 @@ export async function getLessonPreview({
   lessonId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { preview: LessonPreview; status: "ready" }> {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  "use cache: private";
+
+  const actor = await getBrandReader(organizationId);
 
   if (actor.status !== "ready") {
     return actor;

@@ -36,7 +36,7 @@ export function ReturningRow({ open, stop }: { open: StopOpen; stop: GoalStop })
   return (
     <div data-slot="returning-row">
       {"href" in open ? (
-        <ListRowLink href={open.href} lessonWritten={open.lessonWritten} prefetch={open.prefetch}>
+        <ListRowLink href={open.href} lessonWritten={open.lessonWritten}>
           {children}
         </ListRowLink>
       ) : (

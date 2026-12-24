@@ -5,6 +5,7 @@ import {
   AdminTableColumnsSkeleton,
 } from "@/components/admin-table-columns";
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
+import { Link } from "@/components/link";
 import {
   MAX_MISSING_AUDIO_ROWS,
   type MissingAudioResource,
@@ -13,7 +14,6 @@ import {
 import { languageName } from "@/lib/language-filter";
 import { type MissingAudioResourceKind } from "@zoonk/core/staff/missing-audio";
 import { TableCell } from "@zoonk/ui/components/table";
-import Link from "next/link";
 import { MissingAudioUploadForm } from "./missing-audio-upload-form";
 
 /** The upload sits under its text, so a phone shows the row's action without scrolling sideways. */
@@ -30,8 +30,6 @@ function getQueueDescription(total: number): string | undefined {
 }
 
 export async function MissingAudioList() {
-  "use cache: private";
-
   const { sentenceTotal, sentences, wordTotal, words } = await listMissingAudio();
 
   return (
@@ -118,7 +116,6 @@ function MissingAudioLessons({
             className={index > 0 ? "flex min-h-11 items-center hover:underline" : undefined}
             href={`/lessons/${lesson.id}`}
             key={lesson.id}
-            prefetch={false}
           >
             {lesson.title}
           </LessonLink>

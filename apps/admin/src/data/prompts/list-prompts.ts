@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type Sql, prisma, sql } from "@zoonk/db";
 import {
   type PromptOutcome,
@@ -49,24 +49,30 @@ function promptPageSql({
   `;
 }
 
-const cachedListPrompts = cacheAdminData(
-  async (limit: number, offset: number, outcome?: PromptOutcome, search?: string) => {
-    // Staff and Firebase Test Lab robots aren't learners, as on the stats pages.
-    const where = sql`u.analytics_disabled = FALSE AND ${promptSearchSql(search)}`;
-    const outcomeFilter = outcome ? sql`outcome = ${outcome}` : sql`TRUE`;
+async function cachedListPrompts(
+  limit: number,
+  offset: number,
+  outcome?: PromptOutcome,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [rows, [count]] = await Promise.all([
-      prisma.$queryRaw<PromptOutcomeRow[]>(promptPageSql({ limit, offset, outcome, where })),
-      prisma.$queryRaw<[{ total: bigint }]>`
+  // Staff and Firebase Test Lab robots aren't learners, as on the stats pages.
+  const where = sql`u.analytics_disabled = FALSE AND ${promptSearchSql(search)}`;
+  const outcomeFilter = outcome ? sql`outcome = ${outcome}` : sql`TRUE`;
+
+  const [rows, [count]] = await Promise.all([
+    prisma.$queryRaw<PromptOutcomeRow[]>(promptPageSql({ limit, offset, outcome, where })),
+    prisma.$queryRaw<[{ total: bigint }]>`
         SELECT COUNT(*) AS total
         FROM (${promptOutcomesSql({ where })}) prompts
         WHERE ${outcomeFilter}
       `,
-    ]);
+  ]);
 
-    return { prompts: await loadPrompts(rows), total: Number(count.total) };
-  },
-);
+  return { prompts: await loadPrompts(rows), total: Number(count.total) };
+}
 
 export function listPrompts({
   limit,

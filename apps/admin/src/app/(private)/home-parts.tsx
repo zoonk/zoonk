@@ -1,4 +1,5 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import {
   STAT_TILES_CLASS,
   STAT_TILE_ROWS_CLASS,
@@ -27,7 +28,6 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { type Route } from "next";
-import Link from "next/link";
 import { pageIcon } from "./admin-navigation";
 import { type AttentionItem, type WeekNumber, type loadWeek } from "./home-data";
 import { toPercent } from "./stats/_utils/metric-trend";
@@ -64,7 +64,7 @@ export function AttentionTiles({ items }: { items: AttentionItem[] }) {
                 STAT_TILE_ROWS_CLASS,
                 "group hover:bg-muted/50 gap-2 transition-colors",
               )}
-              render={<Link href={item.href} prefetch />}
+              render={<Link href={item.href} />}
             >
               {/* Labeled as the week's tiles under them are; the chevron says it opens the queue. */}
               <StatLabel className="items-start">

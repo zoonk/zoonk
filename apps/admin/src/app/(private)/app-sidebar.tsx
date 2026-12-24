@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@/components/link";
 import { type InboxQueueName } from "@/data/inbox/get-inbox";
 import { SidePanel, SidePanelContent, SidePanelTitle } from "@zoonk/ui/components/side-panel";
 import {
@@ -14,7 +15,6 @@ import {
 import { SidebarSearch, SidebarToggle, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { adminNavigation } from "./admin-navigation";
@@ -82,7 +82,6 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
               data-slot="sidebar-item"
               href={url}
               onNavigate={onNavigate}
-              prefetch
               ref={current ? keepInView : undefined}
             >
               <Icon aria-hidden="true" />

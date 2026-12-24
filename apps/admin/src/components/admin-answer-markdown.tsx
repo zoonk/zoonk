@@ -1,8 +1,8 @@
 "use client";
 
+import { Link } from "@/components/link";
 import { readCodeLine } from "@zoonk/learn/code/spoken-code";
 import { LessonQuestionMarkdown } from "@zoonk/player/questions/lesson-question-markdown";
-import Link from "next/link";
 
 const appLinks = { Link, verified: false };
 

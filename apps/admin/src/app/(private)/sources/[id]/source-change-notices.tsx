@@ -4,8 +4,6 @@ import { listChangeNotices } from "@/data/sources/list-change-notices";
 import { ChangeNoticeTable } from "../change-notice-table";
 
 export async function SourceChangeNotices({ sourceId }: { sourceId: string }) {
-  "use cache: private";
-
   const [source, notices] = await Promise.all([
     getSource(sourceId),
     listChangeNotices({ id: sourceId, owner: "source" }),

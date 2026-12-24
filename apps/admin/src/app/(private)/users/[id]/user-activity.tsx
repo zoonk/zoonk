@@ -3,6 +3,7 @@ import { listUserActivity } from "@/data/users/list-user-activity";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay, formatMonth } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import {
   ContributionCalendar,
@@ -81,10 +82,8 @@ const PHONE_WEEKS = 26;
 
 /** The last 12 months, a square a day, as the learner's own Activity page draws them. */
 export async function UserActivity({ userId }: { userId: string }) {
-  "use cache: private";
-
   const range = getContributionCalendarDateRange({
-    now: new Date(),
+    now: await getRequestInstant(),
     timeZone: await getAdminTimeZone(),
   });
 
