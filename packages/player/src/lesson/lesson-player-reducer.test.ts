@@ -17,10 +17,11 @@ import {
   typedAnswerStep,
   workedExampleStep,
 } from "./_test-utils/lesson-steps";
+import { countLessonAnswers } from "./_utils/lesson-answer-count";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { revealGuess } from "./_utils/lesson-results";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
+import { getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,

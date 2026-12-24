@@ -87,6 +87,8 @@ function answer({
   });
 }
 
+const turn = (id: string, presses: string[]) => ({ id, presses, shown: false });
+
 function complete({ lessonId, runId }: { lessonId: string; runId: string }) {
   return completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId });
 }
@@ -667,7 +669,6 @@ describe(completeLibraryLesson, () => {
     });
 
     const runId = await startRun(lesson.id);
-    const turn = (id: string, presses: string[]) => ({ id, presses, shown: false });
 
     await answer({
       runId,
