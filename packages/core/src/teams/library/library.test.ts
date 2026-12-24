@@ -1,0 +1,152 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ask, get } from "../_test-utils/ask-teams";
+import { startPaying } from "../_test-utils/paying-team";
+import { makeCourse, readHolds } from "../_test-utils/teams-courses";
+import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { ownDb } from "../access/own-db";
+import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "../cover/who-learns-alone";
+import { takeLibraryCourse } from "../trainings/take-library-course";
+import { findKeepGoing } from "./find-keep-going";
+import { searchLibrary } from "./search-library";
+import { seeLibraryChapter } from "./see-library-chapter";
+
+async function payingWorld() {
+  const world = await makeTeamsWorld({ isPaid: false });
+  await startPaying(world);
+  return world;
+}
+
+async function named(course: Awaited<ReturnType<typeof makeCourse>>, title: string) {
+  await prisma.chapter.updateMany({ data: { title }, where: { id: { in: course.chapterIds } } });
+  return course;
+}
+
+function take(world: TeamsWorld, course: Awaited<ReturnType<typeof makeCourse>>) {
+  return get(world, {
+    capability: takeLibraryCourse,
+    sent: { chapterIds: course.chapterIds.slice(0, 1), courseId: course.courseId, title: "Excel" },
+  });
+}
+
+describe("zoonk's courses, for a company", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("are found by what's typed, public ones alone, and open with the chapter after", async () => {
+    const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
+    const subject = `Zymurgy${randomUUID().slice(0, 8)}`;
+
+    const [ours, theirs] = await Promise.all([
+      makeCourse({
+        chapters: [["Yeast", "Malt"], ["Hops"]],
+        contentStatus: "pending",
+        organizationId: null,
+      }).then((course) => named(course, `${subject} basics`)),
+      makeCourse({ organizationId: other.organizationId }).then((course) =>
+        named(course, `${subject} secrets`),
+      ),
+    ]);
+
+    const found = await get(world, { capability: searchLibrary, sent: { words: subject } });
+
+    expect(found.map(({ id }) => id).toSorted()).toStrictEqual(ours.chapterIds.toSorted());
+
+    const see = (chapterId?: string) =>
+      ask(world, { capability: seeLibraryChapter, sent: { chapterId } });
+
+    await expect(see(ours.chapterIds[0])).resolves.toMatchObject({
+      data: {
+        chapter: {
+          id: ours.chapterIds[0],
+          lessons: [
+            { isWritten: false, title: "Yeast" },
+            { isWritten: false, title: "Malt" },
+          ],
+        },
+        next: { id: ours.chapterIds[1] },
+      },
+      status: "ready",
+    });
+
+    await expect(see(theirs.chapterIds[0])).resolves.toMatchObject({ status: "notFound" });
+    // Looking costs nothing.
+    await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("learned alone: everyone, some teams or nobody, and never a team of another company's", async () => {
+    const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
+    const support = world.groupId("Support");
+
+    const change = (sent: { groupIds?: string[]; who: string }) =>
+      ask(world, { capability: changeWhoLearnsAlone, sent });
+
+    await expect(change({ who: "someGroups" })).resolves.toMatchObject({ reason: "teamNeeded" });
+
+    await expect(
+      change({ groupIds: [other.groupId("Support")], who: "someGroups" }),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(change({ groupIds: [support], who: "someGroups" })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const seen = await get(world, { capability: seeWhoLearnsAlone });
+
+    expect(seen.who).toBe("someGroups");
+
+    expect(seen.groups.filter(({ hasOwnCourses }) => hasOwnCourses)).toMatchObject([
+      { id: support },
+    ]);
+  });
+
+  it("go on alone at the chapter after, for whoever may learn anything, and never a company's own", async () => {
+    const world = await payingWorld();
+    const { nina } = world.people;
+
+    const [ours, own] = await Promise.all([
+      makeCourse({ chapters: [["Cells"], ["Formulas"]], organizationId: null }),
+      makeCourse({ organizationId: world.organizationId }),
+    ]);
+
+    const { trainingId } = await take(world, ours);
+
+    const { trainingId: ownTraining } = world.refunds;
+
+    await world.db.teamsEdition.updateMany({
+      data: { courseId: own.courseId },
+      where: { trainingId: ownTraining },
+    });
+
+    const next = (id: string) =>
+      findKeepGoing(
+        {
+          db: ownDb(prisma, {
+            organizationId: world.organizationId,
+            personId: nina.id,
+            userId: nina.userId,
+          }),
+          tx: prisma,
+        },
+        { language: "en", now: new Date(), trainingId: id, userId: nina.userId },
+      );
+
+    const letLearn = (who: string) =>
+      get(world, { capability: changeWhoLearnsAlone, sent: { who } });
+
+    await letLearn("nobody");
+
+    await expect(next(trainingId)).resolves.toBeNull();
+
+    await letLearn("everyone");
+
+    await expect(next(trainingId)).resolves.toStrictEqual({
+      chapterId: ours.chapterIds[1],
+      courseId: ours.courseId,
+    });
+
+    await expect(next(ownTraining)).resolves.toBeNull();
+  });
+});
