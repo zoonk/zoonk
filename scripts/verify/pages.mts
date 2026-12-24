@@ -104,7 +104,7 @@ const loadAtStart = loadPerCore();
 const browser = await chromium.launch();
 
 const press = values.press
-  ? { browser: await launchPressBrowser(), pictured: new Set<string>() }
+  ? { browser: await launchPressBrowser(), seen: new Set<string>() }
   : undefined;
 
 const actions = readActionNames(served);

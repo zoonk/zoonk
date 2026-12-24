@@ -49,6 +49,9 @@ export function pressSection(
         coverage.held.submit.length > 0
           ? `submit buttons (send a form): ${coverage.held.submit.join(", ")}`
           : "",
+        coverage.held.missed.length > 0
+          ? `not pressed, no longer on the page when their turn came: ${coverage.held.missed.join(", ")}`
+          : "",
         coverage.held.sent.length > 0
           ? `pressed but sent a request the walk blocked, so not judged (it may save or start a model call): ${coverage.held.sent.join(", ")}`
           : "",

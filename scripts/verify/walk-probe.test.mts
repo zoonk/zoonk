@@ -64,7 +64,14 @@ function elements(selector: string) {
 
 function fixture(html: string) {
   const origin = "https://fixture.test/";
-  const state = { clicks: [] as string[], closed: false, fills: [] as string[], url: origin };
+
+  const state = {
+    clicks: [] as string[],
+    closed: false,
+    fills: [] as string[],
+    url: "about:blank",
+  };
+
   const requests: { method: string; aborted: boolean; continued: boolean }[] = [];
 
   function locator(selector: string) {
@@ -102,22 +109,7 @@ function fixture(html: string) {
     };
   }
 
-  const page = {
-    addInitScript: () => Promise.resolve(),
-    evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
-    frames: () => [],
-    goto: async (url: string) => {
-      state.url = url;
-      document.body.innerHTML = html;
-    },
-    keyboard: { press: () => Promise.resolve() },
-    locator,
-    mouse: {
-      down: () => Promise.resolve(),
-      move: () => Promise.resolve(),
-      up: () => Promise.resolve(),
-    },
-    on: vi.fn(),
+  const context = {
     route: async (_pattern: string, handle: (route: unknown) => Promise<void>) => {
       await Promise.all(
         ["GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE"].map(async (method) => {
@@ -136,6 +128,26 @@ function fixture(html: string) {
         }),
       );
     },
+    setStorageState: () => Promise.resolve(),
+  };
+
+  const page = {
+    addInitScript: () => Promise.resolve(),
+    context: () => context,
+    evaluate: async (run: (argument: unknown) => unknown, argument?: unknown) => run(argument),
+    frames: () => [],
+    goto: async (url: string) => {
+      state.url = url;
+      document.body.innerHTML = html;
+    },
+    keyboard: { press: () => Promise.resolve() },
+    locator,
+    mouse: {
+      down: () => Promise.resolve(),
+      move: () => Promise.resolve(),
+      up: () => Promise.resolve(),
+    },
+    on: vi.fn(),
     screenshot: (_options: { path: string }) => Promise.resolve(),
     url: () => state.url,
     waitForLoadState: () => Promise.resolve(),
@@ -240,7 +252,7 @@ test("undoes a tab switch in its own list without pressing an active tab twice",
       }
     },
     path: "/",
-    press: { browser: target.browser, pictured: new Set() },
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
@@ -263,7 +275,7 @@ test("never clicks a link or submit tab when restoring tabs or radio choices", a
 
   const report = await walkStates(target, {
     path: "/",
-    press: { browser: target.browser, pictured: new Set() },
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
@@ -384,8 +396,10 @@ test("opens a menu item's panel and accepts focus on the surviving menu trigger"
     assert.equal(report.panelsOpened, 2);
     assert.ok(!report.findings.some(({ message }) => message.includes("focus")));
     assert.equal(document.querySelector("[role=menu]"), null);
+    const trigger = document.querySelector<HTMLElement>("#menu-trigger")?.dataset.zoonkAct;
+    assert.ok(trigger);
     document.querySelector<HTMLElement>("#unrelated")?.focus();
-    assert.equal(focusReturned({ opener: "2", returnTo: "0" }), false);
+    assert.equal(focusReturned({ opener: "edit", returnTo: trigger }), false);
   } finally {
     document.removeEventListener("click", menuClick);
   }
@@ -419,7 +433,7 @@ test.each([
 
     const report = await walkStates(
       { ...target, out: tmpdir() },
-      { path: "/", press: { browser: target.browser, pictured: new Set() }, viewport: "laptop" },
+      { path: "/", press: { browser: target.browser, seen: new Set() }, viewport: "laptop" },
     );
 
     assert.ok(report.findings.some(({ check }) => check === "Press: not back after undoing it"));
@@ -454,7 +468,7 @@ test("the press walk reaches the demo's controls past its introduction", async (
 
   await walkStates(target, {
     path: "/demo/lesson-piano",
-    press: { browser: target.browser, pictured: new Set() },
+    press: { browser: target.browser, seen: new Set() },
     viewport: "phone",
   });
 
@@ -503,7 +517,7 @@ test("clicks a plain button and every row of a menu, and pictures each thing the
   try {
     const report = await walkStates(
       { ...target, out },
-      { path: "/", press: { browser: target.browser, pictured: new Set() }, viewport: "phone" },
+      { path: "/", press: { browser: target.browser, seen: new Set() }, viewport: "phone" },
     );
 
     assert.deepEqual(pictures, [

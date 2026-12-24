@@ -3,7 +3,7 @@ import { type Browser, type Locator, type Page } from "@playwright/test";
 import { type Finding } from "./checks.mts";
 import { pressKeys } from "./keys.mts";
 import { type Target, slug } from "./measure.mts";
-import { type Opened, openingAlbum, readScreen } from "./openings.mts";
+import { type Opened, type Pressing, openingAlbum, readScreen, unwalkedRows } from "./openings.mts";
 /* oxlint-disable max-lines-per-function -- The walk acts on one page, one step at a time, and its steps share that page and its counters. */
 import { installPageHelpers } from "./page-helpers.mts";
 import { OVERLAY, closeOverlay, inspectPanel, overlayOpen } from "./panels.mts";
@@ -54,7 +54,7 @@ async function walk(
   }: {
     guard: WriteGuard;
     phone: boolean;
-    press?: { folder: string; pictured: Set<string>; size: ViewportName };
+    press?: Pressing;
     url: string;
     capture?: (page: Page, state: string) => Promise<void>;
   },
@@ -72,11 +72,7 @@ async function walk(
   const presses = press ? pressWalk(page, { folder: `${press.folder}-presses`, reload }) : null;
 
   const album = press
-    ? openingAlbum(page, {
-        folder: `${press.folder}-opened`,
-        seen: press.pictured,
-        size: press.size,
-      })
+    ? openingAlbum(page, { folder: `${press.folder}-opened`, seen: press.seen, size: press.size })
     : null;
 
   const { findings, step, steps } = walkSteps(page, { guard, presses, reload, url });
@@ -154,19 +150,20 @@ async function walk(
     const panel = await inspectPanel(page, phone, action.id);
     coverage.panelsOpened += panel ? 1 : 0;
     await capture?.(page, `opening ${action.id}`);
-    const isNew = await album?.picture(trail.join(" › "));
-    let rows: Action[] = [];
+    await album?.picture(trail.join(" › "));
+    const rows: Action[] = [];
 
     // One level in: the choices and fields in what just opened, such as a dialog's options.
     if (await overlayOpen(page)) {
       const inside = await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
 
       // A menu closes on its first row, so with --press its rows wait, and each opens it again.
-      rows = isNew && trail.length === 1 ? inside.filter((each) => isMenuRow(each)) : [];
+      if (press && trail.length === 1) {
+        rows.push(...unwalkedRows(press, action, inside));
+      }
 
       const choices = inside.filter(
-        (each) =>
-          each.kind !== "control" && each.kind !== "fold" && !(presses && each.role === "menuitem"),
+        (each) => each.kind !== "control" && each.kind !== "fold" && !(presses && isMenuRow(each)),
       );
 
       coverage.actionsSkipped += inside.length - choices.length - rows.length;
@@ -207,10 +204,9 @@ async function walk(
   async function openRow(menu: Action, row: Action) {
     await click(marked(menu.id));
     await settle(page, STEP_SETTLE_MS);
-    const inside = await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
-    const again = inside.find((each) => each.name === row.name) ?? row;
+    await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
     coverage.actionsTried += 1;
-    await open(again, marked(again.id));
+    await open(row, marked(row.id));
   }
 
   /**
@@ -286,6 +282,7 @@ async function walk(
 
     if (!(await element.isVisible().catch(() => false))) {
       coverage.actionsSkipped += 1;
+      presses?.hold(action, "missed");
       return;
     }
 
@@ -347,9 +344,9 @@ export async function walkStates(
     path: string;
     /**
      * With `--press`, the browser to press in, where every press is judged and what it opens
-     * pictured, and what the run has pictured so far.
+     * pictured, and the menus and pictures the run has seen so far.
      */
-    press?: { browser: Browser; pictured: Set<string> };
+    press?: { browser: Browser; seen: Set<string> };
     viewport: ViewportName;
     capture?: (page: Page, state: string) => Promise<void>;
   },
@@ -363,7 +360,7 @@ export async function walkStates(
   const page = await context.newPage();
   page.on("dialog", (dialog) => void dialog.dismiss());
 
-  const guard = await guardWrites(page);
+  const guard = await guardWrites(page, target.storageState);
 
   try {
     const url = new URL(path, target.baseUrl).toString();
@@ -378,7 +375,7 @@ export async function walkStates(
       phone: viewport === "phone",
       press: press && {
         folder: join(target.out, slug(path), viewport),
-        pictured: press.pictured,
+        seen: press.seen,
         size: viewport,
       },
       url: page.url(),

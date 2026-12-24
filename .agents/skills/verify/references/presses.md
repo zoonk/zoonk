@@ -22,6 +22,7 @@ Each failing press lists the control's role and name, the size, what moved and b
 Each sheet, dialog and menu a press opens is pictured once per run and size, and its end too when it scrolls, under `<page>/<size>-opened/`, with all of a page's in its `opened.png`. **Open every `opened.png` and read each one as the person who pressed it would.** The checks hold where a sheet sits, its focus and its closing, so what's wrong inside one is seen, not measured: a title that says "No" over an empty box, a field that says "Pick a course" when one is picked, a cut label, a date field with room for a letter count.
 
 - "Couldn't load the list" in a sheet is usually the walk's own doing: the sheet asks for its list by POST, and the walk aborts it. Open that one by hand.
+- A menu with the same name and rows on several pages, such as the account's, has its rows pressed once per run.
 - What opens only after a form is filled in, from a button inside a sheet, or with data the seed doesn't have (a list with no rows has no ⋯) isn't reached. Seed it or walk it.
 
 ## What a learner reads

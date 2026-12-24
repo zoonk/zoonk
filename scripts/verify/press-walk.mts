@@ -30,10 +30,10 @@ import { type Action, type Comparison, snapshotLayout } from "./states-probe.mts
  * the page and a submit button would send its form, so they're only held, never clicked. Another
  * button (`button`) is clicked to see what it opens, and one that opened nothing changed the screen
  * as it's meant to. A press that sent a request (`sent`) shows a failed save, since the walk aborted
- * it, not what a learner sees.
+ * it, not what a learner sees. A control was `missed` when an earlier press took it off the page.
  */
 export type PressCoverage = {
-  held: Record<"button" | "link" | "sent" | "submit", string[]>;
+  held: Record<"button" | "link" | "missed" | "sent" | "submit", string[]>;
   pressed: string[];
 };
 
@@ -57,7 +57,7 @@ export function pressWalk(
   { folder, reload }: { folder: string; reload: () => Promise<void> },
 ) {
   const coverage: PressCoverage = {
-    held: { button: [], link: [], sent: [], submit: [] },
+    held: { button: [], link: [], missed: [], sent: [], submit: [] },
     pressed: [],
   };
 
@@ -139,9 +139,9 @@ export function pressWalk(
     },
     coverage,
     findings,
-    hold(action: Action) {
-      if (action.effect) {
-        coverage.held[action.effect].push(controlName(action));
+    hold(action: Action, why: keyof PressCoverage["held"] | undefined = action.effect) {
+      if (why) {
+        coverage.held[why].push(controlName(action));
       }
     },
     leaveUnjudged,

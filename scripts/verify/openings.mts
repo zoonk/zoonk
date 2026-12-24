@@ -4,9 +4,14 @@ import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import { OVERLAY } from "./panels.mts";
 import { screenshot } from "./screenshot.mts";
+import { type Action, isMenuRow } from "./states-probe.mts";
+import { type ViewportName } from "./viewports.mts";
 
 /** A sheet, dialog or menu a press opened: the presses that led to it, and its pictures. */
 export type Opened = { files: string[]; how: string };
+
+/** Where a walk's pictures go, its size, and the menus and pictures the run has seen so far. */
+export type Pressing = { folder: string; seen: Set<string>; size: ViewportName };
 
 const PICTURE_DIGITS = 2;
 
@@ -49,17 +54,14 @@ export async function readScreen(page: Page) {
  * most of a form's faults are seen, not measured: a sheet's title that says nothing, a field showing
  * the wrong words, a cut label. One that scrolls is pictured at its end too.
  */
-export function openingAlbum(
-  page: Page,
-  { folder, seen, size }: { folder: string; seen: Set<string>; size: string },
-) {
+export function openingAlbum(page: Page, { folder, seen, size }: Pressing) {
   const opened: Opened[] = [];
   const selector = OVERLAY.replaceAll(":visible", "");
 
   return {
     opened,
-    /** False when nothing is open, or this run already pictured it. */
-    async picture(how: string): Promise<boolean> {
+    /** Nothing when nothing is open, or this run already pictured it. */
+    async picture(how: string) {
       const found = await page.evaluate(readOpened, { selector, toEnd: false });
 
       const words = createHash("sha256")
@@ -67,7 +69,7 @@ export function openingAlbum(
         .digest("hex");
 
       if (!found || seen.has(words)) {
-        return false;
+        return;
       }
 
       seen.add(words);
@@ -86,7 +88,19 @@ export function openingAlbum(
       }
 
       opened.push({ files, how });
-      return true;
     },
   };
+}
+
+/** The rows of a menu this run hasn't walked yet at this size: the account's is on every page. */
+export function unwalkedRows({ seen, size }: Pressing, menu: Action, inside: Action[]) {
+  const rows = inside.filter((each) => isMenuRow(each));
+  const key = [size, menu.id, ...rows.map((row) => row.id)].join(" ");
+
+  if (seen.has(key)) {
+    return [];
+  }
+
+  seen.add(key);
+  return rows;
 }

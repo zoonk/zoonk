@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type BrowserContextOptions, type Page } from "@playwright/test";
 import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { holdStill } from "./states-wait.mts";
 import { LOAD_TIMEOUT_MS } from "./tap.mts";
@@ -27,15 +27,25 @@ function closeSilently() {
   }
 }
 
-export type WriteGuard = { blocked: () => number; loading: (on: boolean) => void };
+export type WriteGuard = {
+  blocked: () => number;
+  /** Leaves the page and puts back what the device kept, as before the walk. */
+  leave: () => Promise<void>;
+  loading: (on: boolean) => void;
+};
 
-export async function guardWrites(page: Page): Promise<WriteGuard> {
+/** `kept` is what the device starts with: the session, and what the run was told to keep there. */
+export async function guardWrites(
+  page: Page,
+  kept: BrowserContextOptions["storageState"],
+): Promise<WriteGuard> {
   let blocked = 0;
   let loading = false;
 
   await page.addInitScript(closeSilently);
 
-  await page.route("**/*", async (route) => {
+  // The context's, so a window a press opens is guarded too.
+  await page.context().route("**/*", async (route) => {
     if (loading || READS.has(route.request().method())) {
       await route.continue();
       return;
@@ -47,14 +57,33 @@ export async function guardWrites(page: Page): Promise<WriteGuard> {
 
   return {
     blocked: () => blocked,
+    async leave() {
+      // A browser's error page has no storage to clear.
+      await page
+        .evaluate(() => {
+          sessionStorage.clear();
+        })
+        .catch(() => null);
+
+      await page.goto("about:blank");
+      await page.context().setStorageState(kept ?? { cookies: [], origins: [] });
+    },
     loading: (on) => {
       loading = on;
     },
   };
 }
 
-/** Loads the page with its own writes let through, and waits until it holds still. */
+/**
+ * Loads the page with its own writes let through, and waits until it holds still. A page keeps an
+ * answer it couldn't save on the device and sends it on its next load, so one it already showed is
+ * left first, with nothing kept.
+ */
 export async function loadPage(page: Page, url: string, guard: WriteGuard) {
+  if (page.url() !== "about:blank") {
+    await guard.leave();
+  }
+
   guard.loading(true);
   const network = watchNetwork(page);
 
