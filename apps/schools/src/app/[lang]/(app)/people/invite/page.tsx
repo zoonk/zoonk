@@ -1,5 +1,6 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { AddStaff } from "@/components/invite/add-staff";
+import { EveryoneIsIn } from "@/components/invite/everyone-is-in";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
 import { type ClassChoice } from "@/components/roles/give-role";
@@ -27,16 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Invite people") };
 }
 
-async function EveryoneIsIn() {
-  const t = await getExtracted();
-
-  return (
-    <p className="text-muted-foreground text-sm" role="status">
-      {t("Everyone here can already log in.")}
-    </p>
-  );
-}
-
 async function Staff({ classes, school }: { classes: readonly ClassChoice[]; school: MySchool }) {
   const { id: schoolId } = school;
 
@@ -46,23 +37,19 @@ async function Staff({ classes, school }: { classes: readonly ClassChoice[]; sch
     getPeople({ kind: "staff", query: "", schoolId, skip: 0 }).then(readyOrMissing),
   ]);
 
-  const add = (
-    <AddStaff
-      classes={classes}
-      roles={seen.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
+  return (
+    <InviteStaff
+      hasOthers={everyone.counts.staff > 1}
+      school={school}
       schoolId={schoolId}
-    />
-  );
-
-  return staff.length > 0 ? (
-    <InviteStaff school={school} schoolId={schoolId} staff={staff}>
-      {add}
+      staff={staff}
+    >
+      <AddStaff
+        classes={classes}
+        roles={seen.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
+        schoolId={schoolId}
+      />
     </InviteStaff>
-  ) : (
-    <>
-      {everyone.counts.staff > 1 && <EveryoneIsIn />}
-      {add}
-    </>
   );
 }
 
