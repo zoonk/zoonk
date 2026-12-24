@@ -29,6 +29,15 @@ export type AlignmentException = {
 const TOOL_PAGES = ["/features/mind-maps", "/features/short-lessons"];
 
 export const EXCEPTIONS: AlignmentException[] = [
+  ...["/codes/us/6-rp-a-3-a", "/codes/br/ef06ma22"].map((scenario) => ({
+    grantedBy: "user" as const,
+    maxMeasured: 36,
+    piece: "page",
+    reason: "The lesson list follows the inset of the curriculum example card on both sides",
+    relation: "column" as const,
+    scenario,
+    words: "starts 36 inside it and ends 36 short of it",
+  })),
   ...TOOL_PAGES.map((scenario) => ({
     grantedBy: "user" as const,
     maxMeasured: 2,
