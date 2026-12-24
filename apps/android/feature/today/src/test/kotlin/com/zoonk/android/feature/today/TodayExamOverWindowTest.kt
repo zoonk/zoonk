@@ -108,7 +108,7 @@ class ExamOverTestActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ZoonkTheme {
-                val snackbars = rememberWindowSnackbars(ExamOverTest.app)
+                val snackbars = rememberWindowSnackbars(ExamOverTest.app.snackbars)
 
                 CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
                     Box {

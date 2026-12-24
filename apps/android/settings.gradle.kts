@@ -18,7 +18,17 @@ dependencyResolutionManagement {
 rootProject.name = "ZoonkAndroid"
 
 include(":app", ":api", ":baselineprofile", ":lint-checks")
-include(":core:data", ":core:designsystem", ":core:lesson", ":core:navigation", ":core:resources", ":core:tutor", ":core:ui")
+include(
+    ":core:data",
+    ":core:designsystem",
+    ":core:lesson",
+    ":core:navigation",
+    ":core:question",
+    ":core:resources",
+    ":core:runtime",
+    ":core:tutor",
+    ":core:ui",
+)
 include(
     ":feature:account",
     ":feature:brands",

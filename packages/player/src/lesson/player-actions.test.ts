@@ -27,7 +27,7 @@ const players = [
     platform: "Android",
     scope: /^(?:(?:private|internal|public) )?fun /gmu,
     sources: [
-      "apps/android/core/ui/src/main/**/feature/audio/VoiceAnswer.kt",
+      "apps/android/core/question/src/main/**/feature/audio/VoiceAnswer.kt",
       "apps/android/feature/{player,practice,exam}/src/main/**/*.kt",
       "apps/android/core/*/src/main/**/feature/{activities,player,practice,questions,exam,mock,placementtest,mistakes}/**/*.kt",
     ],

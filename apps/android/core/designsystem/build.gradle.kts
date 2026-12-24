@@ -16,8 +16,7 @@ android {
 
 dependencies {
     implementation(project(":core:resources"))
-    implementation(project(":core:navigation"))
-    implementation(project(":core:data"))
+    implementation(project(":core:runtime"))
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
@@ -47,7 +46,7 @@ dependencies {
     testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
     testFixturesCompileOnly(libs.robolectric)
 
-    testImplementation(testFixtures(project(":core:data")))
+    testImplementation(testFixtures(project(":core:runtime")))
     testImplementation(composeBom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.ext.junit)

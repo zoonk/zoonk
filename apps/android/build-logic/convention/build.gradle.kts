@@ -18,6 +18,10 @@ gradlePlugin {
             id = "zoonk.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidScreens") {
+            id = "zoonk.android.screens"
+            implementationClass = "AndroidScreensConventionPlugin"
+        }
         register("androidFeature") {
             id = "zoonk.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"

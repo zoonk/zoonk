@@ -106,7 +106,6 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AnswerOption
@@ -115,6 +114,7 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LessonSummaryIdeas
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
@@ -426,7 +426,7 @@ internal fun ExplanationView(
     step: LessonStep,
     content: StepContent.Explanation,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     part: StepPart,
     marking: LessonMarking?,
 ) {
@@ -753,7 +753,7 @@ internal fun SpokenAnswerView(
     answer: LessonAnswer?,
     state: LessonPlayerState,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     language: LessonLanguage,
     part: StepPart,
 ) {
