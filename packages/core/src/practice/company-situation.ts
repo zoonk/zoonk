@@ -1,5 +1,11 @@
 import "server-only";
-
+import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import {
+  type PracticeStop,
+  writePracticeSituation,
+} from "@zoonk/ai/tasks/practice/write-practice-situation";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { settleHoldInWrite } from "../brands/billing/holds";
@@ -8,10 +14,6 @@ import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
 import { HOLD_REASONS } from "./_utils/hold-reasons";
-import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { type PracticeStop, writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 
 const MAX_WORDS = 1000;
 
