@@ -260,6 +260,12 @@ export const schoolChangesSchema = z
 export type SchoolChanges = z.input<typeof schoolChangesSchema>;
 
 export const placeFileSchema = schoolChangesSchema.extend({
+  absenceNotice: z
+    .strictObject({ source: sourceSchema, to: localizedSchema })
+    .optional()
+    .describe(
+      "Whom the law has a school tell once a student missed as much as `attendance.warnAt`. A person sends it",
+    ),
   ai: z
     .array(z.strictObject({ ...reach, most: z.enum(AI_HELP) }))
     .optional()

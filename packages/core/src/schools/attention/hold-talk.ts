@@ -1,0 +1,146 @@
+import "server-only";
+import { randomUUIDv7 } from "node:crypto";
+import { type Concern } from "@zoonk/db";
+import { z } from "zod";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { toJson } from "../work/to-json";
+import { type Rule, type Seen } from "./notice-rules";
+import { type TalkedAbout, readNoticed } from "./read-noticed";
+import { RULES, TALK, TALKS, toRule } from "./talk-reasons";
+
+const seenSchema = z.discriminatedUnion("is", [
+  z.object({ away: z.number(), is: z.literal("awayOften"), of: z.number() }),
+  z.object({ away: z.number(), is: z.literal("awayWeekday"), of: z.number(), weekday: z.number() }),
+  z.object({
+    falls: z.array(z.object({ from: z.number(), subjectKey: z.string(), to: z.number() })),
+    is: z.literal("marksFell"),
+  }),
+  z.object({ count: z.number(), is: z.literal("notHandedIn") }),
+  z.object({
+    is: z.literal("nearMinimum"),
+    least: z.number(),
+    missed: z.number(),
+    standing: z.enum(["below", "close", "plan"]),
+  }),
+]);
+
+/** What somebody of the team said, sealed. */
+const saidSchema = z.object({ byId: z.string(), is: z.literal("said"), words: z.string() });
+export type Said = z.infer<typeof saidSchema>;
+
+export function readSeen({ seen }: Pick<Concern, "seen">): Seen[] {
+  return z
+    .array(z.unknown())
+    .parse(seen)
+    .flatMap((one) => seenSchema.safeParse(one).data ?? []);
+}
+
+export function readSaid({ seen }: Pick<Concern, "seen">): Said[] {
+  return z
+    .array(z.unknown())
+    .parse(seen)
+    .flatMap((one) => saidSchema.safeParse(one).data ?? []);
+}
+
+/** The last talk about each thing, with whoever's. */
+export async function readTalked(db: SchoolsDb, personId?: string): Promise<TalkedAbout> {
+  const closed = await db.concern.findMany({
+    distinct: ["personId", "why"],
+    orderBy: { closedAt: "desc" },
+    where: { closedAt: { not: null }, personId, why: { in: [...RULES] } },
+  });
+
+  return new Map(
+    [...Map.groupBy(closed, (concern) => concern.personId)].map(([id, own]) => [
+      id,
+      Object.fromEntries(
+        own.flatMap((concern): [Rule, { at: Date; seen: Seen[] }][] => {
+          const rule = toRule(concern.why);
+
+          return rule && concern.closedAt
+            ? [[rule, { at: concern.closedAt, seen: readSeen(concern) }]]
+            : [];
+        }),
+      ),
+    ]),
+  );
+}
+
+export function listOpenTalks(db: SchoolsDb, personId?: string) {
+  return db.concern.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { closedAt: null, personId, why: { in: TALKS } },
+  });
+}
+
+/** Two people of the meeting may press at once, and what they press is one student's. */
+export async function holdTalks(db: SchoolsDb, personId: string) {
+  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
+  return listOpenTalks(db, personId);
+}
+
+/**
+ * A student's open talks, with a row for each thing the rules see now, as they see it. A row is written only
+ * here, when somebody does something about it, so nothing is on record about a child nobody talked about.
+ */
+export async function openTalks({
+  db,
+  now,
+  personId,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personId: string;
+  school: SchoolFacts;
+}) {
+  const open = await holdTalks(db, personId);
+  const talked = await readTalked(db, personId);
+  const noticed = await readNoticed({ db, now, personId, school, talked });
+  const known = new Set(open.map(({ why }) => why));
+  const news = (noticed.get(personId) ?? []).filter(({ is }) => !known.has(is));
+
+  if (news.length === 0) {
+    return open;
+  }
+
+  await db.concern.createMany({
+    data: news.map((seen) => ({
+      createdAt: now,
+      id: randomUUIDv7(),
+      personId,
+      seen: toJson([seen]),
+      why: seen.is,
+    })),
+    skipDuplicates: true,
+  });
+
+  return listOpenTalks(db, personId);
+}
+
+/** Added to what the team already said, when somebody put this student on the list before. */
+export async function addSaid({
+  db,
+  now,
+  personId,
+  said,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personId: string;
+  said: Said | null;
+}): Promise<void> {
+  const open = await holdTalks(db, personId);
+  const talk = open.find(({ why }) => why === TALK);
+  const seen = [...(talk ? readSaid(talk) : []), ...(said ? [said] : [])];
+
+  if (talk) {
+    await db.concern.update({ data: { seen: toJson(seen) }, where: { id: talk.id } });
+    return;
+  }
+
+  await db.concern.create({
+    data: { createdAt: now, id: randomUUIDv7(), personId, seen: toJson(seen), why: TALK },
+  });
+}

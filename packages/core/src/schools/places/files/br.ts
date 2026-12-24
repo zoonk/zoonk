@@ -24,6 +24,10 @@ const FUNDAMENTAL = ["anos-iniciais", "anos-finais"];
 const YEAR_NAME = { en: "Grade {n}", pt: "{n}º ano" };
 
 export const BRAZIL: PlaceFile = {
+  absenceNotice: {
+    source: ldb("art. 12, VIII"),
+    to: { en: "Child protection council", pt: "Conselho Tutelar" },
+  },
   ai: [
     { for: EARLY_CHILDHOOD, most: "off", source: aiResolution("art. 21, § 1º") },
     { for: ["anos-iniciais"], most: "off", source: aiResolution("art. 22, § 2º") },
