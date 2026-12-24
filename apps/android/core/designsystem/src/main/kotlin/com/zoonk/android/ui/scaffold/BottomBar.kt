@@ -255,8 +255,9 @@ val LocalBarRoom = staticCompositionLocalOf { 0.dp }
 
 /**
  * Main's band: after a check the bar grows upward by what [band] holds (the verdict), in the task's column so it starts on the
- * question's edge, and the buttons under it stay where they were. [arrives] plays the rise for a verdict a press just earned; a
- * verdict shown again is still. It's read out once, whole, as it comes, and never takes more than half the window: past that its
+ * question's edge, and the buttons under it stay where they were. [arrives] plays the rise for a verdict a press just earned,
+ * uncovering words and controls that already sit at their final place, so a press on one is never lost to it moving; a verdict
+ * shown again is still. It's read out once, whole, as it comes, and never takes more than half the window: past that its
  * words scroll inside the bar, over its [BarBandFoot], which stays in reach.
  */
 @Composable
@@ -273,7 +274,16 @@ private fun BarBand(
     Box(
         Modifier
             .fillMaxWidth()
-            .then(if (arrives) Modifier.animateContentSize(tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut)) else Modifier)
+            .then(
+                if (arrives) {
+                    Modifier.animateContentSize(
+                        animationSpec = tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut),
+                        alignment = Alignment.BottomStart,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         if (band != null) {
