@@ -28,25 +28,31 @@ export const classGoalSchema = z
 
 export type ClassGoal = z.output<typeof classGoalSchema>;
 
-type Week = { from: Date; to: Date };
-
-/** The right answers of one week, whoever gave them. */
+/** The right answers of each week from its start on, whoever gave them: in one pass, since Today asks for it. */
 async function countAnswers({
   classId,
   db,
-  week: { from, to },
+  starts,
 }: {
   classId: string;
   db: SchoolsDb;
-  week: Week;
-}): Promise<number> {
-  return db.workAnswer.count({
-    where: {
-      answeredAt: { gte: from, lt: to },
-      verdict: "right",
-      work: { assignment: { classId, kind: { in: [...COUNTED] } } },
-    },
-  });
+  /** Each week's first moment, the earliest first. */
+  starts: readonly Date[];
+}): Promise<number[]> {
+  const moments = starts.map((start) => start.toISOString());
+
+  const rows = await db.$queryRaw<{ count: number; week: number }[]>`
+    SELECT width_bucket(answer.answered_at, ${moments}::timestamp[]) AS week, count(*)::int AS count
+    FROM work_answers AS answer
+    JOIN assignments AS given ON given.id = answer.assignment_id
+    WHERE given.class_id = ${classId}::uuid
+      AND given.kind::text = ANY(${[...COUNTED]})
+      AND answer.verdict = 'right'
+      AND answer.answered_at >= ${moments[0]}::timestamp
+    GROUP BY 1`;
+
+  // PostgreSQL's first bucket is 1.
+  return starts.map((_, index) => rows.find(({ week }) => week === index + 1)?.count ?? 0);
 }
 
 /** Hands a teacher counted, which are nobody's answers and the whole class's. */
@@ -96,36 +102,30 @@ export async function readClassGoal({
 
   const start = getWeekStart({ day: toDay(day), week: yearRulesSchema.parse(year.rules).week });
 
-  const startOf = (weeksAgo: number) =>
+  const starts = Array.from({ length: WEEKS_BEFORE + 1 }, (_, week) =>
     getStartOfLocalDay({
-      localDate: toDate(addIsoDays({ day: start, days: -weeksAgo * DAYS_PER_WEEK })),
+      localDate: toDate(addIsoDays({ day: start, days: (week - WEEKS_BEFORE) * DAYS_PER_WEEK })),
       timeZone,
-    });
+    }),
+  );
 
-  const weeks = Array.from({ length: WEEKS_BEFORE + 1 }, (_, ago) => ({
-    from: startOf(ago),
-    to: startOf(ago - 1),
-  }));
+  const [first = day] = starts;
+  const thisWeek = starts.at(-1) ?? day;
+  const answers = await countAnswers({ classId, db, starts });
+  const hands = await listHands({ classId, db, from: first });
 
-  const hands = await listHands({ classId, db, from: startOf(WEEKS_BEFORE) });
+  const before = answers.map((right, week) =>
+    hands
+      .filter(({ at }) => starts.findLastIndex((from) => at >= from) === week)
+      .reduce((sum, room) => sum + room.right, right),
+  );
 
-  const counts = await weeks.reduce<Promise<number[]>>(async (earlier, week) => {
-    const done = await earlier;
-    const answers = await countAnswers({ classId, db, week });
-
-    const shown = hands
-      .filter(({ at }) => at >= week.from && at < week.to)
-      .reduce((sum, { right }) => sum + right, 0);
-
-    return [...done, answers + shown];
-  }, Promise.resolve([]));
-
-  const [count = 0, ...before] = counts;
+  const count = before.pop() ?? 0;
 
   const hasWork =
     count > 0 ||
     (await db.assignment.count({
-      where: { classId, createdAt: { gte: startOf(0) }, kind: { in: [...COUNTED] } },
+      where: { classId, createdAt: { gte: thisWeek }, kind: { in: [...COUNTED] } },
     })) > 0;
 
   return hasWork ? { share: toShare({ count, goal: pickGoal({ before, students }) }) } : null;
