@@ -5,12 +5,12 @@ import { z } from "zod";
 import { readReadySituations } from "../../practice/list-practices";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
-import { getGivenId, openCourse } from "../lessons/given";
+import { getGivenId, outlineCourses } from "../lessons/given";
 import { readOwnProofs } from "../proof/sent-certificates";
 import { listMyCourses } from "../today/see-my-courses";
 import { pickFew, pickTitled, searchInput } from "./search-contract";
 
-/** Only the few that match are opened, which is what tells whether somebody can. */
+/** Only the few that match are read whole, which is what tells whether somebody can open them. */
 async function findCourses(
   db: OwnDb,
   { organizationId, search }: { organizationId: string; search: string },
@@ -20,13 +20,14 @@ async function findCourses(
   const given = titled.filter(({ course }) => course.work !== null);
   const open = titled.filter(({ course }) => course.work === null);
 
-  const opened = await Promise.all(
-    pickFew([...pickTitled(given, search), ...pickTitled(open, search)]).map(({ course }) =>
-      openCourse({ client: prisma, db, organizationId }, course),
+  const found = await outlineCourses(
+    { client: prisma, db, organizationId },
+    pickFew([...pickTitled(given, search), ...pickTitled(open, search)]).map(
+      ({ course }) => course,
     ),
   );
 
-  return opened.filter((course) => course !== null);
+  return found.filter((course) => course !== null);
 }
 
 /** What's somebody's own to open, by name: the lists of their Courses, Practice and Certificates pages. */
