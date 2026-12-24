@@ -65270,6 +65270,11 @@
       "SeeFamiliesWaitingOutput": {
         "type": "object",
         "properties": {
+          "families": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "today": {
             "type": "string",
             "format": "date",
@@ -65313,6 +65318,7 @@
           }
         },
         "required": [
+          "families",
           "today",
           "waiting"
         ],

@@ -56,5 +56,5 @@ export async function countFamiliesWaiting({
   }
 
   const answer = await askSchoolNow(seeFamiliesWaiting, { schoolId });
-  return answer.status === "ready" ? toCounted(answer.data.waiting.length) : null;
+  return answer.status === "ready" ? toCounted(answer.data.families) : null;
 }

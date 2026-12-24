@@ -16,7 +16,7 @@ import { MailIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type z } from "zod";
 
-type Waiting = z.output<typeof seeFamiliesWaiting.output>;
+type Waiting = Pick<z.output<typeof seeFamiliesWaiting.output>, "today" | "waiting">;
 
 /** Whose family wrote and to whom, never what: only the person they wrote to opens it. */
 export async function FamiliesWaiting({ today, waiting }: Waiting) {
