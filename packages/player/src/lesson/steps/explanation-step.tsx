@@ -11,7 +11,11 @@ import { ActivityBadge } from "../../activities/_components/activity-badge";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
 import { ActivityExplore, exploreBadge } from "../../activities/activity-explore";
 import { PlayerReadScene } from "../../components/player-read-scene";
-import { LessonStepPicture, useIsExploredPictureLost } from "../_components/lesson-pictures";
+import {
+  LessonStepPicture,
+  useHasStepPicture,
+  useIsExploredPictureLost,
+} from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
@@ -24,6 +28,7 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const exploredPictureLost = useIsExploredPictureLost(step);
+  const hasPicture = useHasStepPicture(step);
   const ideaId = useId();
   const spoken = useSpokenText();
   const highlighter = useTermHighlighter();
@@ -35,6 +40,7 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
       <QuestionPages
+        fillsPage={hasPicture || [applied, content.visual, explored].some(Boolean)}
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}

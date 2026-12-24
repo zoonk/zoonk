@@ -5,7 +5,7 @@ import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { ListOrderedIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerReadScene } from "../../components/player-read-scene";
-import { LessonStepPicture } from "../_components/lesson-pictures";
+import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { ScreenSupport } from "../_components/screen-support";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { useLessonPlayer } from "../lesson-player-context";
@@ -15,6 +15,7 @@ import { WorkedExampleContent } from "./worked-example-content";
 export function WorkedExampleStepView({ step }: LessonStepViewProps<StepOf<"workedExample">>) {
   const t = useExtracted();
   const { state } = useLessonPlayer();
+  const hasPicture = useHasStepPicture(step);
   const revealed = state.revealed[step.id] ?? 1;
 
   return (
@@ -29,6 +30,7 @@ export function WorkedExampleStepView({ step }: LessonStepViewProps<StepOf<"work
             <LessonVisual visual={step.content.visual} />
           </ScreenSupport>
         }
+        hasPicture={hasPicture}
         marks={step.marks}
         revealed={revealed}
       />

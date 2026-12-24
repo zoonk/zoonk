@@ -15,7 +15,9 @@ import androidx.window.core.layout.WindowSizeClass
 /**
  * A screen that shows as two pages: across an unfolded book's fold, and down the middle of a window
  * Material calls expanded (840dp and wider) that's wider than it's tall. In portrait the turn fits
- * under the question, and two halves would leave the bottom of both blank. It decides once for the whole
+ * under the question, and two halves would leave the bottom of both blank. A tall window, such as a
+ * tablet in landscape, also needs something that [fillsPage] beside the turn (a passage, a picture, a
+ * chart): a title alone would face its answers across an empty half. It decides once for the whole
  * screen, so its frame, top bar, docked action bar, snackbars, sheets and pages ([spreadFold]) agree
  * on every frame. A short phone can split for [hasPassage]. Otherwise narrower windows stay one column, as does text too
  * large for two pages, except while the screen shows its [result] ([ResultPages]): the fold sets each
@@ -30,10 +32,17 @@ fun SpreadScreen(
     spreads: Boolean = true,
     singlePage: Boolean = false,
     hasPassage: Boolean = false,
+    fillsPage: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
-        LocalSpread provides spread(acrossWindow = spreads, result = result, singlePage = singlePage, hasPassage = hasPassage),
+        LocalSpread provides
+            spread(
+                acrossWindow = spreads && (fillsPage || isShortWindow()),
+                result = result,
+                singlePage = singlePage,
+                hasPassage = hasPassage,
+            ),
         content = content,
     )
 }
@@ -89,13 +98,35 @@ internal data class Spread(
 @Composable
 fun passageBeside(): Boolean = LocalSpread.current?.passage == true
 
+/** A window with no height to spare, such as a phone in landscape. */
+@Composable
+private fun isShortWindow(): Boolean =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp() < 480.dp
+    }
+
 @Composable
 fun passageFitsBeside(): Boolean {
     val window = LocalWindowInfo.current.containerSize
     return with(LocalDensity.current) {
-        window.height.toDp() < 480.dp && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale) &&
+        isShortWindow() && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale) &&
             windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty()
     }
+}
+
+/**
+ * Whether a question outside a [SpreadScreen], such as the setup's tests, puts what it has the learner read beside its
+ * answer without a fold, where a [SpreadScreen] would.
+ */
+@Composable
+fun readingBeside(
+    hasPassage: Boolean,
+    fillsPage: Boolean,
+): Boolean {
+    val splits = if (isShortWindow()) hasPassage && passageFitsBeside() else fillsPage
+    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() &&
+        spread(acrossWindow = splits, result = false, hasPassage = hasPassage).shows
 }
 
 internal val LocalSpread = compositionLocalOf<Spread?> { null }

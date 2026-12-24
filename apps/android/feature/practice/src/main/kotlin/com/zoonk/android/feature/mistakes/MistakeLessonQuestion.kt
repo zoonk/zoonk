@@ -61,6 +61,7 @@ import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.drawsTurn
+import com.zoonk.android.feature.player.steps.fillsPage
 import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
@@ -259,6 +260,7 @@ internal fun MistakeLessonQuestion(
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
         hasPassage = !ideas && task.step.hasPassage,
+        fillsPage = !ideas && task.step.fillsPage,
         place = state.place,
         app = app,
         onClose = viewModel::leave,

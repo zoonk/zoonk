@@ -1,3 +1,5 @@
+@reference "@zoonk/ui/styles/theme.css";
+
 .question-pages,
 .question-reading,
 .question-turn {
@@ -5,25 +7,28 @@
   gap: inherit;
 }
 
-@media (35rem <= width < 64rem) and (height < 480px),
-  (width >= 35rem) and (orientation: landscape) and (pointer: coarse) {
-  :is(
-    [data-slot="task-body"],
-    [data-slot="question-block"],
-    [data-slot="lesson-screen"] .max-w-column,
-    [data-slot="activity-step"],
-    [data-slot="player-choice-scene"],
-    [data-slot="interactive-step-layout"],
-    [data-slot="onboarding-column"]
-  ):has(.question-pages) {
+:is(
+  [data-slot="task-body"],
+  [data-slot="question-block"],
+  [data-slot="lesson-screen"] .max-w-column,
+  [data-slot="activity-step"],
+  [data-slot="player-choice-scene"],
+  [data-slot="interactive-step-layout"],
+  [data-slot="onboarding-column"]
+) {
+  @variant has-question-spread {
     max-width: none;
   }
+}
 
-  [data-slot="lesson-player"]:has([data-slot="lesson-screen"]),
+:is(
+  main,
+  [data-slot="session-frame"],
+  [data-slot="task-frame"],
   [data-slot="mistake-practice"],
-  :is(main, [data-slot="session-frame"], [data-slot="task-frame"]):has(
-    .question-pages:not([hidden] *, [data-screen-hidden] *)
-  ) {
+  [data-slot="lesson-player"]
+) {
+  @variant has-question-spread {
     :is(
       [data-slot="task-header-progress"],
       [data-slot="task-header-segments"],
@@ -48,8 +53,10 @@
       }
     }
   }
+}
 
-  .question-pages:not(.question-turn *) {
+.question-pages:not(.question-turn *) {
+  @variant question-pages-apart {
     display: flex;
     container: question / inline-size;
     flex-wrap: wrap;
@@ -65,25 +72,25 @@
       min-width: 0;
       max-width: 38rem;
     }
-  }
 
-  @container question (width >= 32rem) {
-    .question-turn :focus {
-      scroll-margin-top: 4.5rem;
-    }
+    @container question (width >= 32rem) {
+      & > .question-turn :focus {
+        scroll-margin-top: 4.5rem;
+      }
 
-    .question-reading:not(.question-turn *) {
-      position: sticky;
-      top: 4.5rem;
-      align-self: flex-start;
-      max-height: max(5rem, 100dvh - 5rem - var(--task-dock, 5.5rem));
-      overflow-y: auto;
-      padding-inline: var(--spacing-bleed);
-      margin-inline: calc(-1 * var(--spacing-bleed));
-    }
+      & > .question-reading {
+        position: sticky;
+        top: 4.5rem;
+        align-self: flex-start;
+        max-height: max(5rem, 100dvh - 5rem - var(--task-dock, 5.5rem));
+        overflow-y: auto;
+        padding-inline: var(--spacing-bleed);
+        margin-inline: calc(-1 * var(--spacing-bleed));
 
-    [data-slot="lesson-screen"] .question-reading {
-      top: 1rem;
+        [data-slot="lesson-screen"] & {
+          top: 1rem;
+        }
+      }
     }
   }
 }
