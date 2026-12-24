@@ -2,7 +2,6 @@ import { useTakenOffWords } from "@/components/courses/taken-off-words";
 import { useDayWords } from "@/components/given/day";
 import { ProposedPath } from "@/components/path/proposed-path";
 import { useEvery } from "@/components/required/use-rule-words";
-import { toIsoDay } from "@/lib/days";
 import { type getProposal } from "@/lib/my-trainings";
 import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
 import {
@@ -21,7 +20,6 @@ import { type ReviewWords } from "@zoonk/review/review-words";
 import { MailIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { io } from "next/cache";
 import { PartRow } from "./part-row";
 
 export type SeenProposal = Extract<
@@ -148,12 +146,12 @@ function ByWhen({ by, today }: { by: By; today: Date }) {
       });
 }
 
-async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">) {
+async function ForWhom({ give, message, today }: Pick<SeenProposal, "give" | "message" | "today">) {
   if (!give && !message) {
     return null;
   }
 
-  const [t, now] = await Promise.all([getExtracted(), io().then(() => new Date())]);
+  const t = await getExtracted();
 
   const toNames = (groups: { name: string }[] | null) =>
     groups === null ? t("Everybody") : groups.map(({ name }) => name).join(", ");
@@ -185,7 +183,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             </ListRowContent>
             {give.by && (
               <ListRowTrailing>
-                <ByWhen by={give.by} today={new Date(toIsoDay(now))} />
+                <ByWhen by={give.by} today={today} />
               </ListRowTrailing>
             )}
           </ListRow>
@@ -221,7 +219,7 @@ export async function Proposal({
 }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
   const changes = new Map((review?.changes ?? []).map((change) => [change.id, change]));
-  const { give, message, parts, path, reason, situation, why } = proposal;
+  const { give, message, parts, path, reason, situation, today, why } = proposal;
 
   return (
     <>
@@ -281,7 +279,7 @@ export async function Proposal({
         </PageSection>
       )}
       {path && <ProposedPath path={path} />}
-      <ForWhom give={give} message={message} />
+      <ForWhom give={give} message={message} today={today} />
     </>
   );
 }

@@ -14,6 +14,7 @@ import { readOften } from "../giving/_utils/law-giving";
 import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
 import { byName } from "../people/_utils/by-name";
+import { readToday } from "../people/_utils/read-today";
 import { closeProposal } from "./close-proposal";
 import {
   type Proposal,
@@ -118,11 +119,12 @@ export const seeProposal = defineTeamsRead({
     reviewed: z.string(),
     situation: payloadSchema.shape.situation,
     state: z.enum(TeamsProposalState),
+    today: z.date(),
     via: z.string().nullable(),
     why: z.string().nullable(),
   }),
   reach: "company",
-  run: async ({ actor, db }, { proposalId }) => {
+  run: async ({ actor, db, now }, { proposalId }) => {
     const { organizationId, userId } = actor;
     const proposal = await findProposal(prisma, { id: proposalId, organizationId });
 
@@ -134,6 +136,7 @@ export const seeProposal = defineTeamsRead({
     const { give, message, path, reason, situation } = payload;
     const opened = new Set(openedIds);
     const names = await findToolNames(prisma, [clientId]);
+    const { today } = await readToday(db, now);
 
     const readGiven = async () => {
       if (!give || give.what.kind === "newCourse") {
@@ -180,6 +183,7 @@ export const seeProposal = defineTeamsRead({
       reviewed: digestProposal(proposal, { userId }),
       situation,
       state,
+      today,
       via: names.get(clientId) ?? null,
       why,
     };

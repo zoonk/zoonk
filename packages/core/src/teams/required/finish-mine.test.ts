@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -263,6 +263,35 @@ describe("a certificate from another school", () => {
     title: "Forklift operator",
     validUntil: null,
   };
+
+  afterEach(() => vi.useRealTimers());
+
+  it("may be from this morning where somebody works, though it’s still yesterday elsewhere", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-24T15:30:00Z"), toFake: ["Date"] });
+    const world = await makeTeamsWorld();
+    const { id: personId } = world.people.nina;
+
+    await world.db.teamsPerson.updateMany({
+      data: { timeZone: "Asia/Tokyo" },
+      where: { id: personId },
+    });
+
+    const url = certificateOf({ organizationId: world.organizationId, personId });
+
+    const send = (doneOn: string) =>
+      ask(world, {
+        as: "nina",
+        capability: sendCertificate,
+        sent: { said: { ...said, doneOn }, url },
+      });
+
+    await expect(send("2026-12-26")).resolves.toStrictEqual({
+      reason: "notYet",
+      status: "refused",
+    });
+
+    await expect(send("2026-12-25")).resolves.toMatchObject({ status: "ready" });
+  });
 
   it("counts once somebody says yes, by the law’s own dates, and one photo is one certificate", async () => {
     const world = await makeTeamsWorld();

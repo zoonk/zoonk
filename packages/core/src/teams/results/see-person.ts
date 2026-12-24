@@ -105,12 +105,7 @@ export const seePerson = defineTeamsRead({
       }),
       db.teamsProof.findMany({
         orderBy: [{ doneOn: "desc" }],
-        where: {
-          OR: [{ validUntil: null }, { validUntil: { gte: now } }],
-          correctedBy: { none: {} },
-          personId,
-          source: { in: ["elsewhere", "inPerson"] },
-        },
+        where: { correctedBy: { none: {} }, personId, source: { in: ["elsewhere", "inPerson"] } },
       }),
       readToday(db, now),
     ]);
@@ -119,9 +114,11 @@ export const seePerson = defineTeamsRead({
       return notThere();
     }
 
+    const good = proofs.filter(({ validUntil }) => !validUntil || validUntil >= today);
+
     return {
       awayUntil: person.awayUntil,
-      certificates: proofs.map((proof) => ({
+      certificates: good.map((proof) => ({
         code: proof.source === "inPerson" ? proof.code : null,
         hasFile: getProofFile(proof) !== null,
         id: proof.id,
