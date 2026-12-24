@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type SchoolDue, prisma } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
@@ -77,12 +77,28 @@ export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<boole
   return count > 0;
 }
 
+/** Past its last check: only a deletion says so, and a hold for what it deletes is refused from here on. */
+export async function beginSchoolWork(
+  db: SchoolsDb,
+  { now, ...work }: Work & { now: Date },
+): Promise<void> {
+  await db.schoolDue.updateMany({ data: { begunAt: now }, where: { ...work, begunAt: null } });
+}
+
+/** What had begun when a backup was made, in every school. */
+export function listBegunSchoolWork(): Promise<Pick<SchoolDue, "kind" | "rowId" | "schoolId">[]> {
+  return prisma.schoolDue.findMany({
+    orderBy: { begunAt: "asc" },
+    where: { begunAt: { not: null } },
+  });
+}
+
 /** Looks again at that time, when the work isn't over yet. */
 export async function delaySchoolWork(
   db: SchoolsDb,
   { dueAt, ...work }: Work & { dueAt: Date },
 ): Promise<void> {
-  await db.schoolDue.updateMany({ data: { dueAt, tries: 0 }, where: work });
+  await db.schoolDue.updateMany({ data: { begunAt: null, dueAt, tries: 0 }, where: work });
 }
 
 /** Whether a sweep has anything to take, so nothing starts for nothing. */

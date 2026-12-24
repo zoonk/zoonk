@@ -19,7 +19,7 @@ const HELD: HeldPlan = {
 /** The school's plan some days after its last. */
 function after(days: number) {
   const now = new Date(ENDS.getTime() + days * DAY_MS);
-  return toSchoolPlan({ now, plan: { current: null, last: HELD } });
+  return toSchoolPlan({ now, plan: { current: null, last: HELD, next: null } });
 }
 
 const staff = ["staff"] as const;

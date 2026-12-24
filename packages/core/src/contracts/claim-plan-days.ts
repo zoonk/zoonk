@@ -51,6 +51,14 @@ export function findPlansOnDays({
   );
 }
 
+/** Held until the transaction ends, so nobody makes a plan for this family meanwhile. */
+export async function lockPlanDays(
+  tx: Pick<TransactionClient, "$queryRaw">,
+  { headId, product }: { headId: string; product: ContractProduct },
+): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${headId}`}))::text`;
+}
+
 /**
  * The plans already on these days for anyone the new one covers. Whoever makes a plan, by hand or from a card,
  * asks here first in the transaction that writes it. The lock lasts until it ends, so of two at the same
@@ -67,8 +75,7 @@ export async function claimPlanDays({
   product: ContractProduct;
   tx: TransactionClient;
 }): Promise<HeldPlan[]> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${family.headId}`}))::text`;
-
+  await lockPlanDays(tx, { headId: family.headId, product });
   const plans = await readHeldPlans({ db: tx, organizationIds: family.memberIds, product });
   return findPlansOnDays({ asked, family, plans });
 }
