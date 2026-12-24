@@ -20,7 +20,7 @@ One question judges every change here: can one school's child ever show up anywh
 - **An enrollment that ends only because its year did** has `whyEnded: YEAR_ENDED`. `openOn` still counts it until the year is closed, for 90 days at most, and counts next year's from the day that year opens (a draft's places already have a last day, since a person has one open place), so the holidays between them put nobody out. Count a class's students with `inClassOn`.
 - **Private areas** (care, custody, health) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
 - **Who asked for a person** (the `asks` area) is seen only by the people the school named in `settings.helpers`, through a role nobody can be given. No other role has the area, a student's own ask writes no history, and no message names the student. Never show, count or log that it happened anywhere else ([asks.ts](safety/asks.ts)).
-- **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([health-notes.ts](people/health-notes.ts)). `reach.personNote` shows a note only in its own area, and alerts in the others.
+- **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([read-alerts.ts](day/read-alerts.ts)), and by their family. Everything else about a child's health opens only in its own area ([health-notes.ts](people/health-notes.ts)).
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
 - **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
 

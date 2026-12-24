@@ -3,10 +3,10 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { seeFamily } from "../families/family-people";
 import { addStudent, changePerson } from "./change-person";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
 import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
-import { listAlerts } from "./health-notes";
 import { joinPeople, splitPeople } from "./join-people";
 import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
@@ -237,11 +237,11 @@ describe("the people of a school", () => {
     });
 
     const openAs = (persona: "mother" | "motherByPhone") =>
-      world.as(persona, () => askSchool(listAlerts, { personId, schoolId }));
+      world.as(persona, () => askSchool(seeFamily, { personId }));
 
     // Signed in on her computer and on her phone.
-    await expect(openAs("mother")).resolves.toMatchObject({ data: [{ personId }] });
-    await expect(openAs("motherByPhone")).resolves.toMatchObject({ data: [{ personId }] });
+    await expect(openAs("mother")).resolves.toStrictEqual(READY);
+    await expect(openAs("motherByPhone")).resolves.toStrictEqual(READY);
 
     const before = await world.as("office", () => openSchoolRecord(seeCustody, { personId }));
 

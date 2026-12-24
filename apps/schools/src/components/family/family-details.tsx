@@ -38,6 +38,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { AddAdult, AddContact } from "./add-to-family";
+import { WhatWeKnow } from "./what-we-know";
 
 type Family = z.output<typeof seeFamily.output>;
 
@@ -270,6 +271,7 @@ export function FamilyDetails({
         personId={personId}
       />
       <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
+      <WhatWeKnow family={family} personId={personId} />
       {adding === "contact" && <AddContact onClose={() => setAdding(null)} personId={personId} />}
       {adding === "adult" && <AddAdult onClose={() => setAdding(null)} personId={personId} />}
     </>

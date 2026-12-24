@@ -72,7 +72,13 @@ import {
   seeCustody,
   stopContact,
 } from "./people/family";
-import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import {
+  askToCorrectAlert,
+  removeHealthNote,
+  saveHealthNote,
+  seeHealth,
+  settleAskedAlert,
+} from "./people/health-notes";
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
@@ -146,12 +152,12 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   keepLessonClock,
   keepLessonPlace,
   leaveSchool,
-  listAlerts,
   listPeople,
   moveStudent,
   openFirstYear,
   openNextLesson,
   removeGuardian,
+  removeHealthNote,
   saveHealthNote,
   saveImport,
   seeAgreement,
@@ -162,6 +168,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeFirstDay,
   seeGivenLesson,
   seeGivenWork,
+  seeHealth,
   seeImport,
   seeLastImport,
   seeNextLesson,
@@ -215,6 +222,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeSchoolStart,
   splitPeople,
   startImport,
+  settleAskedAlert,
   startLesson,
   stopContact,
   undoEnrollmentChange,

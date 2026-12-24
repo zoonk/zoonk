@@ -1,47 +1,51 @@
+import { randomUUID } from "node:crypto";
 import { type PersonNote } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { seal, unseal } from "../access/seal";
+import { readAskedAlert, saveAskedAlert } from "../families/asked-alert";
+import { listPersonIds } from "./person-ids";
 
 const MAX_WORDS = 2000;
-const MAX_KIND = 60;
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
+const aboutChild = z.strictObject({ personId: uuidSchema() });
+const target = ({ personId }: { personId: string }) => ({ person: personId });
 
-/**
- * What everyone with these children must know today: an allergy, a medicine to give in an emergency. The
- * rest of a child's health stays in its own area.
- */
-export const listAlerts = defineSchoolList({
-  area: "people",
-  audiences: ["family", "staff"],
-  from: ({ schoolId }) => ({ school: schoolId }),
-  input: z.strictObject({
-    classId: uuidSchema().optional(),
-    personId: uuidSchema().optional(),
-    schoolId: uuidSchema(),
-  }),
-  name: "listAlerts",
-  output: z.array(
-    z.object({ id: z.string(), kind: z.string(), personId: z.string(), words: z.string() }),
-  ),
-  run: async ({ reach }, { classId, personId }) => {
-    const notes = await reach.personNote.findMany({
+const HEALTH_KINDS = ["allergy", "medicine", "condition", "diet", "other"] as const;
+export type HealthKind = (typeof HEALTH_KINDS)[number];
+const kindSchema = z.enum(HEALTH_KINDS);
+
+const noteSchema = z.object({
+  id: z.string(),
+  /** Everyone who's with this child reads it, on their face and their page, with no second step. */
+  isAlert: z.boolean(),
+  kind: kindSchema,
+  words: z.string(),
+});
+
+export type HealthNote = z.output<typeof noteSchema>;
+
+/** Everything the school wrote about a child's health. Few may open it, and each opening is in the history. */
+export const seeHealth = defineSchoolRead({
+  area: "health",
+  input: aboutChild,
+  name: "seeHealth",
+  output: z.array(noteSchema),
+  run: async ({ db }, { personId }) => {
+    const notes = await db.personNote.findMany({
       orderBy: { createdAt: "asc" },
-      where: {
-        isAlert: true,
-        personId,
-        ...(classId && { person: { enrollments: { some: { classId } } } }),
-      },
+      where: { area: "health", personId: { in: await listPersonIds(db, personId) } },
     });
 
-    return notes.map(({ id, kind, personId: child, words }) => ({
+    return notes.map(({ id, isAlert, kind, words }) => ({
       id,
-      kind,
-      personId: child,
+      isAlert,
+      kind: kindSchema.parse(kind),
       words: words ? unseal(words) : "",
     }));
   },
+  target,
 });
 
 function toFields({ isAlert, kind, words }: Pick<PersonNote, "isAlert" | "kind" | "words">) {
@@ -52,11 +56,10 @@ function toFields({ isAlert, kind, words }: Pick<PersonNote, "isAlert" | "kind" 
 export const saveHealthNote = defineSchoolChange({
   alsoChanges: ["people"],
   area: "health",
-  input: z.strictObject({
+  input: aboutChild.extend({
     isAlert: z.boolean(),
-    kind: z.string().trim().min(1).max(MAX_KIND),
+    kind: kindSchema,
     noteId: uuidSchema().optional(),
-    personId: uuidSchema(),
     words: wordsSchema,
   }),
   name: "saveHealthNote",
@@ -73,7 +76,7 @@ export const saveHealthNote = defineSchoolChange({
     }
 
     const before = await db.personNote.findFirst({
-      where: { area: "health", id: noteId, personId },
+      where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
     });
 
     if (!before) {
@@ -83,30 +86,73 @@ export const saveHealthNote = defineSchoolChange({
     const after = await db.personNote.update({ data, where: { id: noteId } });
     return { after: toFields(after), before: toFields(before), output: { id: noteId } };
   },
-  target: ({ personId }) => ({ person: personId }),
+  target,
 });
 
-/** A family's own words on what everyone must know about their child. The office decides. */
-export const askToCorrectAlert = defineSchoolChange({
-  area: "people",
-  audiences: ["family"],
-  input: z.strictObject({
-    noteId: uuidSchema().optional(),
-    personId: uuidSchema(),
-    words: wordsSchema,
-  }),
-  name: "askToCorrectAlert",
+export const removeHealthNote = defineSchoolChange({
+  alsoChanges: ["people"],
+  area: "health",
+  input: aboutChild.extend({ noteId: uuidSchema() }),
+  name: "removeHealthNote",
   output: z.object({}),
-  run: async ({ actor, db }, { noteId = null, personId, words }) => {
-    const guardian = await db.guardian.findUniqueOrThrow({
-      where: { childAdult: { adultId: actor.personId, childId: personId } },
+  run: async ({ db }, { noteId, personId }) => {
+    const before = await db.personNote.findFirst({
+      where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
     });
 
-    const asked = z.record(z.string(), z.json()).nullable().parse(guardian.asked);
-    const alert = { noteId, words: seal(words) };
+    if (!before) {
+      return refuse("notFound");
+    }
 
-    await db.guardian.update({ data: { asked: { ...asked, alert } }, where: { id: guardian.id } });
-    return { after: { alert }, before: { alert: asked?.alert ?? null }, output: {} };
+    await db.personNote.deleteMany({ where: { id: noteId } });
+    return { after: { words: null }, before: toFields(before), output: {} };
   },
-  target: ({ personId }) => ({ person: personId }),
+  target,
+});
+
+/**
+ * A family's own words on what everyone must know about their child: something's wrong, or missing. It changes
+ * nothing until the office does. Null takes them back.
+ */
+export const askToCorrectAlert = defineSchoolChange({
+  alsoChanges: ["contacts"],
+  area: "people",
+  audiences: ["family"],
+  input: aboutChild.extend({ words: wordsSchema.nullable() }),
+  name: "askToCorrectAlert",
+  output: z.object({}),
+  run: async ({ actor, db }, { personId, words }) => {
+    const own = await db.guardian.findFirstOrThrow({
+      where: { adultId: actor.personId, childId: { in: await listPersonIds(db, personId) } },
+    });
+
+    const after = words === null ? null : { id: randomUUID(), words: seal(words) };
+    await saveAskedAlert({ alert: after, db, guardian: own });
+    return { after: { alert: after }, before: { alert: readAskedAlert(own) }, output: {} };
+  },
+  target,
+});
+
+/** The office read what a family said, and put it right where it was wrong. */
+export const settleAskedAlert = defineSchoolChange({
+  alsoChanges: ["contacts", "people"],
+  area: "health",
+  input: aboutChild.extend({ requestId: uuidSchema() }),
+  name: "settleAskedAlert",
+  output: z.object({}),
+  run: async ({ db }, { personId, requestId }) => {
+    const guardians = await db.guardian.findMany({
+      where: { childId: { in: await listPersonIds(db, personId) } },
+    });
+
+    const guardian = guardians.find((one) => readAskedAlert(one)?.id === requestId);
+
+    if (!guardian) {
+      return refuse("alreadyAnswered");
+    }
+
+    await saveAskedAlert({ alert: null, db, guardian });
+    return { after: { alert: null }, before: { alert: readAskedAlert(guardian) }, output: {} };
+  },
+  target,
 });

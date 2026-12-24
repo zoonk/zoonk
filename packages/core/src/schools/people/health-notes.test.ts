@@ -1,109 +1,134 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { z } from "zod";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { defineSchoolList } from "../access/define-school-capability";
 import { inSchools } from "../access/in-schools";
-import { askSchool, changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
-import { askToCorrectAlert, listAlerts, saveHealthNote } from "./health-notes";
+import { seeStudent } from "../day/see-student";
+import { seeFamily, seeFamilyRequests } from "../families/family-people";
+import { askToCorrectAlert, saveHealthNote, seeHealth, settleAskedAlert } from "./health-notes";
 
-const WORDS = "Peanuts. The pen is in the office";
+const ALLERGY = "Peanut allergy. Her EpiPen is in the office";
+const PRIVATE = "Sees a doctor on Tuesdays";
 
-/** A list whose writer took every note it was given. */
-const listNotes = defineSchoolList({
-  area: "notes",
-  from: ({ schoolId }) => ({ school: schoolId }),
-  input: z.strictObject({ schoolId: z.string() }),
-  name: "listNotes",
-  output: z.array(z.object({ kind: z.string() })),
-  run: ({ reach }) => reach.personNote.findMany(),
-});
-
-describe("what everyone with a child must know", () => {
+describe("a child's health", () => {
   let world: SchoolWorld;
+
+  async function signInOffice() {
+    const sessionId = await world.signIn("office");
+    await recordSecondStep({ sessionId, userId: world.accounts.office.id });
+  }
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
-    const { personId, schoolId } = world.home;
-    const happenedOn = new Date("2026-09-01");
+    const { personId } = world.home;
+    await signInOffice();
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.personNote.createMany({
-        data: [
-          { area: "health", happenedOn, kind: "medicine", personId },
-          { area: "notes", happenedOn, kind: "kind-to-others", personId },
-        ],
-      }),
-    );
+    await changeSchool(saveHealthNote, {
+      isAlert: true,
+      kind: "allergy",
+      personId,
+      words: ALLERGY,
+    });
 
-    const sessionId = await world.signIn("office");
-    await recordSecondStep({ sessionId, userId: world.accounts.office.id });
-
-    await changeSchool(saveHealthNote, { isAlert: true, kind: "allergy", personId, words: WORDS });
+    await changeSchool(saveHealthNote, {
+      isAlert: false,
+      kind: "condition",
+      personId,
+      words: PRIVATE,
+    });
   });
 
-  async function readAlerts(persona: Persona, personId?: string) {
-    await world.signIn(persona);
-    return askSchool(listAlerts, { personId, schoolId: world.home.schoolId });
-  }
+  const seen = (persona: Persona) =>
+    world.as(persona, () => askSchool(seeStudent, { personId: world.home.personId }));
 
-  it.each<Persona>(["homeroom", "mathTeacher", "mother", "substitute"])(
-    "is there for the %s with no second step, and nothing else of the child's health is",
+  it.each<Persona>(["homeroom", "mathTeacher", "substitute"])(
+    "tells the %s what everyone must know, with no second step, and nothing else of it",
     async (persona) => {
-      await expect(readAlerts(persona)).resolves.toMatchObject({
-        data: [{ kind: "allergy", personId: world.home.personId, words: WORDS }],
+      await expect(seen(persona)).resolves.toMatchObject({
+        data: { alerts: [ALLERGY] },
         status: "ready",
       });
     },
   );
 
-  it("never reaches a parent who may not see the child, or someone with no child here", async () => {
-    await expect(readAlerts("father")).resolves.toStrictEqual({ status: "notFound" });
-    await expect(readAlerts("finance")).resolves.toStrictEqual({ status: "notFound" });
+  it("is told to the family in the school's words, and never to a parent who may not see the child", async () => {
+    const { personId } = world.home;
+    const family = () => askSchool(seeFamily, { personId });
+
+    await expect(world.as("mother", family)).resolves.toMatchObject({
+      data: { alerts: [ALLERGY] },
+    });
+
+    await expect(world.as("father", family)).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("opens whole only after the second step", async () => {
+    const { personId } = world.home;
+    await world.signIn("principal");
+
+    await expect(openSchoolRecord(seeHealth, { personId })).resolves.toStrictEqual({
+      status: "secondStepNeeded",
+    });
+
+    await world.signIn("homeroom");
+
+    await expect(openSchoolRecord(seeHealth, { personId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
   });
 
   it("is sealed where it's kept and in the history", async () => {
     const [notes, history] = await inSchools({ read: [world.home.schoolId] }, async (db) => [
-      await db.personNote.findMany({ where: { isAlert: true } }),
+      await db.personNote.findMany({ where: { area: "health" } }),
       await db.schoolHistory.findMany({ where: { capability: "saveHealthNote" } }),
     ]);
 
-    expect(history).toMatchObject([{ after: { isAlert: true }, before: null }]);
-    expect(JSON.stringify([notes, history])).not.toContain("Peanuts");
+    expect(history).toHaveLength(2);
+    expect(JSON.stringify([notes, history])).not.toMatch(/Peanut|doctor/u);
   });
 
-  it("shows a list of ordinary notes no health note", async () => {
-    await world.signIn("homeroom");
+  it("follows a child whose second record is joined to the first", async () => {
+    const { schoolId } = world.home;
 
-    await expect(askSchool(listNotes, { schoolId: world.home.schoolId })).resolves.toStrictEqual({
-      data: [{ kind: "kind-to-others" }],
-      status: "ready",
+    const [kept, second] = await workInSchool(schoolId, async ({ db }) => {
+      const make = () => db.schoolPerson.create({ data: { givenName: "Ode", searchName: "ode" } });
+
+      return [await make(), await make()];
+    }).then((made) => made ?? []);
+
+    await signInOffice();
+
+    await changeSchool(saveHealthNote, {
+      isAlert: true,
+      kind: "medicine",
+      personId: second?.id ?? "",
+      words: "Inhaler",
+    });
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.schoolPerson.update({ data: { mergedIntoId: kept?.id }, where: { id: second?.id ?? "" } }),
+    );
+
+    await expect(askSchool(seeStudent, { personId: kept?.id ?? "" })).resolves.toMatchObject({
+      data: { alerts: ["Inhaler"] },
     });
   });
 
-  it("is corrected by the family through the office", async () => {
-    const { personId } = world.home;
-    await world.signIn("mother");
+  it("waits for the office when the family says it's wrong, and changes nothing by itself", async () => {
+    const { personId, schoolId } = world.home;
+    const words = "It's sesame too";
+    await world.as("mother", () => changeSchool(askToCorrectAlert, { personId, words }));
 
-    await expect(
-      changeSchool(askToCorrectAlert, { personId, words: "It's sesame" }),
-    ).resolves.toStrictEqual({ data: {}, status: "ready" });
+    const requests = await world.as("office", () => askSchool(seeFamilyRequests, { schoolId }));
 
-    await expect(readAlerts("mother")).resolves.toMatchObject({ data: [{ words: WORDS }] });
-  });
+    expect(requests).toMatchObject({ data: [{ childId: personId, what: "alert", words }] });
+    await expect(seen("homeroom")).resolves.toMatchObject({ data: { alerts: [ALLERGY] } });
 
-  it("takes two of one parent's changes at the same moment, from two devices", async () => {
-    const { personId } = world.home;
+    const requestId = requests.status === "ready" ? (requests.data[0]?.id ?? "") : "";
+    await signInOffice();
+    await changeSchool(settleAskedAlert, { personId, requestId });
 
-    const answers = await Promise.all(
-      (["mother", "motherByPhone", "mother", "motherByPhone"] as const).map((persona, index) =>
-        world.as(persona, () =>
-          changeSchool(askToCorrectAlert, { personId, words: `Sesame ${index}` }),
-        ),
-      ),
-    );
-
-    expect(answers.map(({ status }) => status)).toStrictEqual(["ready", "ready", "ready", "ready"]);
+    await expect(askSchool(seeFamilyRequests, { schoolId })).resolves.toMatchObject({ data: [] });
   });
 });

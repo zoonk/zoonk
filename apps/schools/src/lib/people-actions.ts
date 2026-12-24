@@ -16,10 +16,17 @@ import {
   stopContact,
 } from "@zoonk/core/schools/people/family";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
+import {
+  removeHealthNote,
+  saveHealthNote,
+  seeHealth,
+  settleAskedAlert,
+} from "@zoonk/core/schools/people/health-notes";
 import { joinPeople, splitPeople } from "@zoonk/core/schools/people/join-people";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
+import { runChange } from "./run-change";
 
 const INVALID = { status: "invalid" } as const;
 
@@ -55,6 +62,27 @@ export async function openCustodyAction(personId: Unchecked<string>) {
 export async function changeCustodyAction(input: Unchecked<z.input<typeof changeCustody.input>>) {
   const parsed = changeCustody.input.safeParse(input);
   return parsed.success ? changeSchool(changeCustody, parsed.data) : INVALID;
+}
+
+/** Opened by a press for the same reason. */
+export async function openHealthAction(personId: Unchecked<string>) {
+  return isUuid(personId) ? openSchoolRecord(seeHealth, { personId }) : INVALID;
+}
+
+export async function saveHealthNoteAction(input: Unchecked<z.input<typeof saveHealthNote.input>>) {
+  return runChange(saveHealthNote, input);
+}
+
+export async function removeHealthNoteAction(
+  input: Unchecked<z.input<typeof removeHealthNote.input>>,
+) {
+  return runChange(removeHealthNote, input);
+}
+
+export async function settleAskedAlertAction(
+  input: Unchecked<z.input<typeof settleAskedAlert.input>>,
+) {
+  return runChange(settleAskedAlert, input);
 }
 
 export async function addGuardianAction(input: Unchecked<z.input<typeof addGuardian.input>>) {

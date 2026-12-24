@@ -19,6 +19,7 @@ import {
 } from "@zoonk/core/schools/families/own-contacts";
 import { bookTogether } from "@zoonk/core/schools/meetings/book-meeting";
 import { startSendingMessages } from "@zoonk/core/schools/messages/run-due-messages";
+import { askToCorrectAlert } from "@zoonk/core/schools/people/health-notes";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -75,6 +76,12 @@ export async function answerFamilyRequestAction(
   sent: Unchecked<z.input<typeof answerFamilyRequest.input>>,
 ) {
   return runChange(answerFamilyRequest, sent);
+}
+
+export async function askToCorrectAlertAction(
+  sent: Unchecked<z.input<typeof askToCorrectAlert.input>>,
+) {
+  return runChange(askToCorrectAlert, sent);
 }
 
 export async function chooseLanguageAction(sent: Unchecked<z.input<typeof chooseLanguage.input>>) {

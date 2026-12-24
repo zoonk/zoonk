@@ -3,7 +3,8 @@ import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signInWithSchoolSession, signOutOfSchool } from "../_test-utils/sign-in";
-import { listAlerts, saveHealthNote } from "../people/health-notes";
+import { saveHealthNote } from "../people/health-notes";
+import { listPeople } from "../people/list-people";
 import { askSecondStep, passSecondStep } from "./pass-second-step";
 import { askSchool, changeSchool } from "./run-school-capability";
 
@@ -35,7 +36,10 @@ describe("the second step", () => {
     await signInToSchool(principal);
     const { schoolId } = world.home;
 
-    await expect(askSchool(listAlerts, { schoolId })).resolves.toMatchObject({ status: "ready" });
+    await expect(askSchool(listPeople, { kind: "students", schoolId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
     await expect(write()).resolves.toStrictEqual({ status: "secondStepNeeded" });
 
     await expect(askSecondStep({ byEmail: false })).resolves.toStrictEqual({

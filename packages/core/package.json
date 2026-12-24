@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1179,6 +1188,7 @@
     "./schools/people/enrollments": "./src/schools/people/enrollments.ts",
     "./schools/people/family": "./src/schools/people/family.ts",
     "./schools/people/get-people": "./src/schools/people/get-people.ts",
+    "./schools/people/health-notes": "./src/schools/people/health-notes.ts",
     "./schools/people/join-people": "./src/schools/people/join-people.ts",
     "./schools/people/list-people": "./src/schools/people/list-people.ts",
     "./schools/people/see-person": "./src/schools/people/see-person.ts",
@@ -1446,15 +1456,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
