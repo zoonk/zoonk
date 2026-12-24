@@ -2,8 +2,9 @@ import { formatPlacePrice } from "@/components/site/place-price";
 import { Prices } from "@/components/site/prices";
 import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
+import { getFirstPlace } from "@/lib/first-price-place";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { PRICES, getFirstPlace } from "@/lib/prices";
+import { PRICES } from "@zoonk/core/schools/billing/prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -12,7 +13,7 @@ export const ensureStatic = "navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const { currency, lessons, school } = PRICES[getFirstPlace(locale)];
+  const { currency, school, schoolAndLessons } = PRICES[getFirstPlace(locale)];
 
   return getPageMetadata({
     description: t({
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
       message:
         "A teacher pays nothing. A school pays {school} a student a year, or {lessons} with lessons for every student. Pay by card, or by contract and invoice.",
       values: {
-        lessons: formatPlacePrice({ amount: lessons, currency, locale }),
+        lessons: formatPlacePrice({ amount: schoolAndLessons, currency, locale }),
         school: formatPlacePrice({ amount: school, currency, locale }),
       },
     }),

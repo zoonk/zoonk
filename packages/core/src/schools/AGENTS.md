@@ -87,15 +87,29 @@ Two mistakes hurt a child here: a message to an adult who may no longer hear abo
 - **A paper that goes home in a bag isn't proof.** `checkHolder` asks for a code wherever we can reach the adult, and what we can't is handed over in person ([may-go-home.ts](invitations/may-go-home.ts)). A family's code never brings a job here.
 - **An alarm ends when somebody writes where the child is,** or the class sees them. A family's tap, a reload or a day later never ends it.
 
+## A school's records, out and gone
+
+- **[record-tables.ts](data/record-tables.ts) names every table with records.** A new one goes there, with its reader in [table-readers.ts](data/table-readers.ts), or the test fails: what a school takes out is whole.
+- **The school's download holds what few may open there too,** messages between a teacher and a family, custody, health and who asked for help, since the school answers for them. It takes `exports` and the second step, the history says so, and the page inside it says what's private.
+- **A family gets a page and its child's files, never a table:** only marks shared with it, notes marked for it, and no word of one adult to another.
+- **How long each kind stays** is the place's `keeps`, read live.
+- **Each night deletes what's too old** ([forget-old-records.ts](data/forget-old-records.ts)), found by its own dates, with its files and what the history said of it. An answer's words go and whether it was right stays, so a grade never changes. A new kind of record gets its place there.
+- **A hold stops it** for the student or the school it names, and is read again right before anything is deleted.
+- **A school goes four months after its plan ends,** 14 days after someone who answers for it was told ([delete-closed-school.ts](data/delete-closed-school.ts)). What it paid stays for our books, without a name. The certificate goes by email, and we keep none.
+- **What somebody chose to delete is logged by id, outside the database.** A restored backup is cleaned with `pnpm --filter @zoonk/core schools:clean-backup <when it's from>` before any app reads it.
+- [as-owner.ts](data/as-owner.ts) is the only way past row security, and only for deleting.
+
 ## A school's plan
 
 `school.plan` in every capability says what it has now: its own or its network's, by contract or by card. [school-plan.ts](plans/school-plan.ts) is the one place that says what a plan opens, and the runner asks it, so a capability in the right area needs nothing more.
 
-- **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Contract page says what's left out, to whoever handles the money.
+- **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Plan and billing page says what's left out, to whoever handles the money.
 - **After it ends:** 30 days as before, then 90 when nothing changes (`planEnded`), then closed. Safety, access, money and taking the records out are never stopped.
 - **A student gets in until it's closed.** Then a class's code, a card and the pictures open nothing, a session already open ends, and the screen says the school isn't using Zoonk, never why. `letsStudentsIn` and `hasLeft` ([grants.ts](access/grants.ts)) are the one check.
 - **Our team invites only who runs a place nobody is in** ([invite-leaders.ts](staff/invite-leaders.ts)): a school's principal, or a town's office, with the invitation a school makes for its own staff. Whoever is in invites the rest. A code is only for the address it went to: another address, or another person, ends it.
 - **Nobody asks if it was paid,** or how many students there are. Both are notes for our team.
-- **A new way to get a plan** (a card, a trial) calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
+- **A plan by card is Stripe's to say** ([billing/](billing)): an event only names a subscription, which is read fresh. The price is worked out from the school's place and its students that day, never sent. Students are counted on the last day before each yearly bill, and new ones are free until then. Only the API has Stripe's key, so the app asks it with `askBill`, after `mayChangeSchool` checked the person.
+- **Stripe archives a product made inside a checkout** once it's paid, and a line on it can't be changed again: `makePlanProduct` makes ours first.
+- **A new way to get a plan** calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
 - **Our team's side is `staff/`:** counts and names of schools, never a person of one. A new number is counted inside the school by the nightly sweep ([count-school-use.ts](staff/count-school-use.ts)).
 - [contracts/](../contracts) is every product's. Nothing in it, or in Admin's `components/contracts`, names a school.

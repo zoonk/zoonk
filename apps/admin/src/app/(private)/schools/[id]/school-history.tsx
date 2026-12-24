@@ -54,8 +54,9 @@ function listContractEntries(contract: Contract, names: Record<string, string>):
             at: givenAt,
             id: `${id} given`,
             note: describeTerms(contract),
-            what: "Plan given",
-            who: nameOf(givenById),
+            // Nobody of ours gave a trial the school started itself.
+            what: givenById ? "Plan given" : "Trial started",
+            who: givenById ? nameOf(givenById) : contactName,
           },
         ]
       : []),

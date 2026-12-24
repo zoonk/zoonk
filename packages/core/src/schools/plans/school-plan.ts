@@ -15,6 +15,8 @@ export type SchoolPlanName = ContractPlan<"schools">;
 export type SchoolPlan = {
   /** When it ends or ended. Null for one that renews by itself, or for none. */
   endsAt: Date | null;
+  /** Paid by card or another way Stripe takes, so it renews by itself. */
+  isCard: boolean;
   isTrial: boolean;
   /** Null for a teacher alone, or a school that never had one. */
   name: SchoolPlanName | null;
@@ -30,6 +32,7 @@ export type SchoolPlan = {
 
 const NO_PLAN: SchoolPlan = {
   endsAt: null,
+  isCard: false,
   isTrial: false,
   name: null,
   signedById: null,
@@ -60,6 +63,7 @@ export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefin
 
   return {
     endsAt: held.endsAt,
+    isCard: held.provider === "stripe",
     isTrial: held.isTrial,
     name: held.plan,
     signedById: held.referenceId,

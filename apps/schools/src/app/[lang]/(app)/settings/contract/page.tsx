@@ -4,6 +4,7 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { getZoonkUrl } from "@/components/site/site-links";
 import { canSeeContract } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getSchoolBill } from "@zoonk/core/schools/billing/get-bill";
 import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { MessageCircleIcon } from "lucide-react";
@@ -13,12 +14,16 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Contract") };
+  return { title: t("Plan and billing") };
 }
 
-async function Contract({ schoolId }: { schoolId: string }) {
-  const answer = await getSchoolContract({ schoolId });
-  return <ContractView contract={readyOrMissing(answer)} schoolId={schoolId} />;
+async function Plan({ schoolId }: { schoolId: string }) {
+  const [answer, bill] = await Promise.all([
+    getSchoolContract({ schoolId }),
+    getSchoolBill({ schoolId }),
+  ]);
+
+  return <ContractView bill={bill} contract={readyOrMissing(answer)} schoolId={schoolId} />;
 }
 
 export default async function ContractPage() {
@@ -35,14 +40,11 @@ export default async function ContractPage() {
           })}
         </a>
       }
-      title={t({
-        description: "The page with what a school agreed to pay Zoonk, and its invoices.",
-        message: "Contract",
-      })}
+      title={t("Plan and billing")}
     >
       <Suspense fallback={<ContractViewSkeleton />}>
         <SchoolOnly can={canSeeContract} next="/settings/contract">
-          {({ school }) => <Contract schoolId={school.id} />}
+          {({ school }) => <Plan schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>
     </SettingsPage>

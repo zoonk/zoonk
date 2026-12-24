@@ -4,6 +4,10 @@ import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
+  /** A school whose time to take its records is ending, to delete it. */
+  | "deleteSchool"
+  /** A student whose family asked us to forget them. */
+  | "forgetChild"
   /** A first draft of one student's report comment, which a teacher asked for. */
   | "draftComment"
   /** A list somebody brought, once it can no longer be undone. */

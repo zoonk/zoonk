@@ -43,6 +43,10 @@ export const HELD_PLAN_FIELDS = {
 /** A card's row isn't a plan until its first payment goes through. */
 const NEVER_PAID = new Set(["incomplete", "incomplete_expired"]);
 
+export function isNeverPaid(status: string | null): boolean {
+  return NEVER_PAID.has(status ?? "");
+}
+
 /**
  * A plan's days, however it's paid. One given by hand ends on its own date. One paid by card renews, and
  * Stripe's row says when it ended, so a renewal we hear about late closes nothing.
@@ -50,7 +54,7 @@ const NEVER_PAID = new Set(["incomplete", "incomplete_expired"]);
 export function toHeldPlan(stored: StoredPlan): HeldPlan | null {
   const { cancelAt, contract, endedAt, periodEnd, periodStart, status } = stored;
 
-  if (!periodStart || NEVER_PAID.has(status ?? "")) {
+  if (!periodStart || isNeverPaid(status)) {
     return null;
   }
 

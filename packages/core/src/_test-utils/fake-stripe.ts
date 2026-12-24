@@ -5,6 +5,7 @@ type Row = Record<string, unknown> & { id: string; metadata: Record<string, stri
 type Options = { idempotencyKey?: string };
 
 const MONTH = 2_592_000;
+const YEAR = 31_536_000;
 
 const COMPANY_PRICE = {
   currency: "usd",
@@ -29,23 +30,108 @@ function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
     .reduce((sum, refund) => sum + Number(refund.amount), 0);
 }
 
+type NewLine = {
+  price_data: { currency: string; product: string; unit_amount: number };
+  quantity: number;
+};
+
+type SubscriptionUpdate = Record<string, unknown> & {
+  items?: NewLine[];
+  metadata?: Record<string, string>;
+};
+
+function toLine({ price_data: price, quantity }: NewLine) {
+  return { price, quantity };
+}
+
+function getLine(row: Row): Record<string, unknown> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What `addSubscription` wrote.
+  return (row.items as { data: Record<string, unknown>[] }).data[0] ?? {};
+}
+
 function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
 
-/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
-export function createFakeStripe() {
-  const rows = {
-    checkouts: [] as Row[],
-    customers: [] as Row[],
-    invoices: [] as Row[],
-    items: [] as Row[],
-    refunds: [] as Row[],
-    subscriptions: [] as Row[],
-  };
+type SchoolCheckout = Row & {
+  customer: string;
+  line_items: [NewLine];
+  subscription_data: { metadata: Record<string, string>; trial_end?: number };
+};
 
+function toCompanyPlan({
+  customer,
+  organizationId,
+  start,
+}: {
+  customer: string;
+  organizationId: string;
+  start: number;
+}) {
+  return {
+    cancel_at: null,
+    cancel_at_period_end: false,
+    canceled_at: null,
+    customer,
+    ended_at: null,
+    items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
+    metadata: { kind: "company", organizationId },
+    status: "active",
+  };
+}
+
+function readUpdate(row: Row, { items, ...data }: SubscriptionUpdate) {
+  const [line] = items ?? [];
+
+  return {
+    ...data,
+    items: line ? { data: [{ ...getLine(row), ...toLine(line) }] } : row.items,
+    metadata: { ...row.metadata, ...data.metadata },
+  };
+}
+
+function readPaid(row: Row) {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What `openCheckout` sent.
+  const { customer, line_items: lines, subscription_data: data } = row as SchoolCheckout;
+  const [{ price_data: price, quantity }] = lines;
+  const start = Math.floor(Date.now() / 1000);
+  const amount = price.unit_amount * quantity;
+  const isTrial = data.trial_end !== undefined;
+
+  return {
+    invoice: {
+      currency: price.currency,
+      customer,
+      payments: { data: isTrial ? [] : [paidNow(amount)] },
+      status: "paid",
+      total: isTrial ? 0 : amount,
+    },
+    subscription: {
+      cancel_at: null,
+      cancel_at_period_end: false,
+      canceled_at: null,
+      customer,
+      ended_at: null,
+      items: {
+        data: [
+          {
+            current_period_end: data.trial_end ?? start + YEAR,
+            current_period_start: start,
+            id: `si_${randomUUID()}`,
+            price,
+            quantity,
+          },
+        ],
+      },
+      metadata: data.metadata,
+      status: isTrial ? "trialing" : "active",
+    },
+  };
+}
+
+/** Rows as Stripe keeps them: what it accepted stays, and a repeated key gets the same answer. */
+function createRows() {
   const answers = new Map<string, Row>();
-  const periodEnds = new Map<string, number>();
 
   function insert(list: Row[], row: Record<string, unknown>, options?: Options): Row {
     const known = options?.idempotencyKey && answers.get(options.idempotencyKey);
@@ -82,6 +168,24 @@ export function createFakeStripe() {
   const ofCustomer = (list: Row[], customer?: string) =>
     structuredClone(list.filter((row) => !customer || row.customer === customer));
 
+  return { change, forgetKeys: () => answers.clear(), get, insert, ofCustomer };
+}
+
+/** Stripe's side of company and school billing. */
+export function createFakeStripe() {
+  const rows = {
+    checkouts: [] as Row[],
+    customers: [] as Row[],
+    invoices: [] as Row[],
+    items: [] as Row[],
+    products: [] as Row[],
+    refunds: [] as Row[],
+    subscriptions: [] as Row[],
+  };
+
+  const { change, forgetKeys, get, insert, ofCustomer } = createRows();
+  const periodEnds = new Map<string, number>();
+
   const client = {
     checkout: {
       sessions: {
@@ -91,6 +195,7 @@ export function createFakeStripe() {
             { ...input, status: "open", url: `https://checkout.stripe.test/${randomUUID()}` },
             options,
           ),
+        expire: async (id: string) => change(rows.checkouts, id, { status: "expired" }),
         list: async ({ customer }: { customer: string }) => ({
           data: ofCustomer(rows.checkouts, customer).toReversed().slice(0, 1),
         }),
@@ -99,6 +204,7 @@ export function createFakeStripe() {
     customers: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.customers, input, options),
+      retrieve: async (id: string) => get(rows.customers, id),
     },
     invoiceItems: {
       create: async (input: Record<string, unknown> & { invoice: string }, options?: Options) => {
@@ -120,6 +226,7 @@ export function createFakeStripe() {
         ...get(rows.invoices, id),
         lines: { data: rows.items.filter((item) => item.invoice === id) },
       }),
+      voidInvoice: async (id: string) => change(rows.invoices, id, { status: "void" }),
     },
     paymentIntents: {
       retrieve: async (id: string) => ({
@@ -127,6 +234,10 @@ export function createFakeStripe() {
       }),
     },
     prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
+    products: {
+      create: async (input: Record<string, unknown>, options?: Options) =>
+        insert(rows.products, input, options),
+    },
     refunds: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.refunds, input, options),
@@ -139,9 +250,15 @@ export function createFakeStripe() {
           (row) => status === "all" || row.status === status,
         ),
       }),
-      retrieve: async (id: string) => get(rows.subscriptions, id),
-      update: async (id: string, data: Record<string, unknown>) =>
-        change(rows.subscriptions, id, data),
+      retrieve: async (id: string, options?: { expand?: string[] }) => {
+        const row = get(rows.subscriptions, id);
+
+        return options?.expand && typeof row.latest_invoice === "string"
+          ? { ...row, latest_invoice: get(rows.invoices, row.latest_invoice) }
+          : row;
+      },
+      update: async (id: string, data: SubscriptionUpdate) =>
+        change(rows.subscriptions, id, readUpdate(get(rows.subscriptions, id), data)),
     },
   };
 
@@ -167,22 +284,23 @@ export function createFakeStripe() {
       const start = Math.floor(startsAt.getTime() / 1000);
 
       const subscription = insert(rows.subscriptions, {
-        cancel_at: null,
-        cancel_at_period_end: false,
-        canceled_at: null,
-        customer,
-        ended_at: null,
-        items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
+        ...toCompanyPlan({ customer, organizationId, start }),
         latest_invoice: addInvoice(customer, "subscription_create").id,
-        metadata: { kind: "company", organizationId },
-        status: "active",
       });
 
       periodEnds.set(subscription.id, start + MONTH);
       return subscription;
     },
     client,
-    forgetKeys: () => answers.clear(),
+    forgetKeys,
+    /** What Stripe makes once a school's checkout is paid. */
+    payCheckout: (id: string) => {
+      const paid = readPaid(get(rows.checkouts, id));
+      const invoice = insert(rows.invoices, paid.invoice);
+      const made = insert(rows.subscriptions, { ...paid.subscription, latest_invoice: invoice.id });
+      change(rows.checkouts, id, { status: "complete", subscription: made.id });
+      return made.id;
+    },
     /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
     renew(id: string) {
       const start = periodEnds.get(id) ?? 0;

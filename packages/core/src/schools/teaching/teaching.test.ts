@@ -6,7 +6,7 @@ import { changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { sayHowItWent } from "../day/say-how-it-went";
 import { correctPlan } from "../library/store-unit";
-import { answerNewerPlan, changePlan, undoPlanChange } from "./change-plan";
+import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
 import { getWeek } from "./get-week";
 import { getPlanForSkill } from "./plan-for-skill";
@@ -56,7 +56,7 @@ async function changeWords(
 
   const { hasCheck, hasWorksheet, minutes, plan } = content;
 
-  return changeSchool(changePlan, {
+  return changeSchool(changeClassPlan, {
     content: { hasCheck, hasWorksheet, minutes, plan: { ...plan, goal } },
     revision,
     said: "Make it harder",

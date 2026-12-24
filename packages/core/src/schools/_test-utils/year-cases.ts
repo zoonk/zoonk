@@ -128,6 +128,7 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   seeGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
   seeNewClass: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
   seeNextYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
+  seeSchoolData: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
   seeSchoolTools: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
   seeSchoolYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
   setClassCurriculum: everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({
