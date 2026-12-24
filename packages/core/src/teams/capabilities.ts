@@ -21,6 +21,13 @@ import { listGroups, makeGroup, renameGroup } from "./people/groups";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import { correctProof } from "./proof/correct-proof";
+import {
+  listInspectorLinks,
+  makeInspectorLink,
+  readInspectorFile,
+  stopInspectorLink,
+} from "./proof/inspector";
 import {
   addPastTraining,
   readPastTraining,
@@ -50,17 +57,21 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  correctProof,
   declinePeople,
   excusePerson,
   listGroups,
+  listInspectorLinks,
   listJoinLinks,
   listPeople,
   listPeopleLists,
   listRequired,
   listWaitingPeople,
   makeGroup,
+  makeInspectorLink,
   makeJoinLink,
   readCompanySettings,
+  readInspectorFile,
   readLawList,
   readPastTraining,
   readPeopleList,
@@ -72,6 +83,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   setUpLaws,
   startPastTraining,
   startPeopleList,
+  stopInspectorLink,
   stopJoinLink,
   takeOutPerson,
   undoPastTraining,

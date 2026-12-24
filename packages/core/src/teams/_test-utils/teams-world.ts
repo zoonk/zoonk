@@ -232,6 +232,23 @@ export async function makeTeamsWorld() {
     data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
   });
 
+  const record = {
+    doneOn: new Date("2026-03-20"),
+    personId: people.noah.id,
+    personName: "Noah Fischer",
+    source: "inPerson" as const,
+    taughtBy: "Sam Okafor",
+    title: "First aid",
+  };
+
+  const proof = await db.teamsProof.create({
+    data: { ...record, code: randomUUID(), taughtBy: "S. Okafor" },
+  });
+
+  await db.teamsProof.create({
+    data: { ...record, code: randomUUID(), correctsId: proof.id, why: "The whole name" },
+  });
+
   const pastList = await db.teamsImport.create({
     data: {
       appliedAt: new Date(),
@@ -247,6 +264,8 @@ export async function makeTeamsWorld() {
     addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
+    /** A proof that another takes the place of. */
+    correctedProofId: proof.id,
     forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,

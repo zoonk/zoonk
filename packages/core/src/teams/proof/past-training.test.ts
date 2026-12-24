@@ -67,7 +67,10 @@ describe("last year's training", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
-    const proofs = await world.db.teamsProof.findMany({ orderBy: { personName: "asc" } });
+    const proofs = await world.db.teamsProof.findMany({
+      orderBy: { personName: "asc" },
+      where: { importId: listId },
+    });
 
     expect(proofs).toMatchObject([
       { cardId: null, personName: "Marcus Lee", title: "First aid", trainingId: null },

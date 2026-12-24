@@ -1,0 +1,250 @@
+import { prisma } from "@zoonk/db";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { ask, get } from "../_test-utils/ask-teams";
+import { sheetOf } from "../_test-utils/capability-cases";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { endStay } from "../people/stays";
+import { recordTaught } from "../required/record-taught";
+import { correctProof } from "./correct-proof";
+import {
+  listInspectorLinks,
+  makeInspectorLink,
+  openInspectorLink,
+  readInspectorFile,
+  readInspectorLink,
+  readInspectorVisit,
+  stopInspectorLink,
+} from "./inspector";
+import { readCertificate } from "./read-certificate";
+
+/** Heights, taught in person and signed on paper, for whoever is named. */
+async function makeTrained(...personas: readonly Persona[]) {
+  const world = await makeTeamsWorld();
+  await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
+
+  const { id: trainingId } = await world.db.teamsTraining.create({
+    data: {
+      cardId: "br-heights",
+      companyFacts: { technicalLead: { name: "Rui Prado", qualification: "Safety engineer" } },
+      state: "ready",
+      title: "Trabalho em altura",
+    },
+  });
+
+  await get(world, {
+    capability: recordTaught,
+    sent: {
+      at: "Curitiba",
+      by: "Sam Okafor",
+      day: "2026-04-07",
+      personIds: personas.map((persona) => world.people[persona].id),
+      sheet: sheetOf(world.organizationId),
+      trainingId,
+    },
+  });
+
+  const proofOf = (persona: Persona) =>
+    world.db.teamsProof.findFirstOrThrow({
+      where: { correctedBy: { none: {} }, personId: world.people[persona].id, trainingId },
+    });
+
+  return { proofOf, trainingId, world };
+}
+
+function readToken(path: string): string {
+  return path.split("/").at(-1) ?? "";
+}
+
+/** Whoever has each link says who they are, and gets a way to read it again. */
+function openAll(links: readonly { path: string }[]) {
+  return Promise.all(
+    links.map(async ({ path }) => {
+      const token = readToken(path);
+      const visit = await openInspectorLink({ name: "Ana Rocha", token });
+      return () => readInspectorVisit({ token, visitId: visit?.visitId ?? "" });
+    }),
+  );
+}
+
+describe("a proof", () => {
+  it("stays when the person it names is taken off the company’s list for good", async () => {
+    const { proofOf, world } = await makeTrained("carla");
+    const { code, id } = await proofOf("carla");
+
+    await prisma.teamsPerson.delete({ where: { id: world.people.carla.id } });
+
+    await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
+    await expect(readCertificate(code)).resolves.toMatchObject({ name: "Carla Mendes" });
+  });
+
+  it("is corrected by a new one that says why, once, and never the day we measured", async () => {
+    const { proofOf, trainingId, world } = await makeTrained("carla");
+    const proof = await proofOf("carla");
+
+    const correct = (sent: Record<string, unknown>) =>
+      ask(world, { capability: correctProof, sent: { proofId: proof.id, ...sent } });
+
+    const sent = { changes: { personName: "Carla M. Mendes" }, why: "Her whole name" };
+    const [first, second] = [await correct(sent), await correct(sent)];
+
+    expect(first.status).toBe("ready");
+    expect(second).toStrictEqual({ reason: "alreadyCorrected", status: "refused" });
+
+    const file = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    expect(file.trainings[0]?.records).toMatchObject([
+      {
+        corrected: "Her whole name",
+        name: "Carla M. Mendes",
+        signed: { how: "paper" },
+        source: "inPerson",
+        taught: { at: "Curitiba", by: "Sam Okafor", on: "2026-04-07" },
+      },
+    ]);
+
+    const [old, now] = await Promise.all([
+      readCertificate(proof.code),
+      readCertificate(first.status === "ready" ? first.data.code : ""),
+    ]);
+
+    expect(old).toMatchObject({ isCurrent: false, name: "Carla Mendes", replacedBy: now?.code });
+    expect(now).toMatchObject({ isCurrent: true, name: "Carla M. Mendes", replacedBy: null });
+
+    const here = await world.db.teamsProof.create({
+      data: {
+        code: "HERE00000000",
+        doneOn: new Date("2026-04-07"),
+        personId: world.people.nina.id,
+        personName: "Nina Park",
+        source: "here",
+        title: "Harassment at work",
+      },
+    });
+
+    await expect(
+      correct({ changes: { doneOn: "2025-01-01" }, proofId: here.id, why: "Earlier" }),
+    ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
+  });
+
+  it("opens by its code as people type it, with what its law wants and nothing of how they signed in", async () => {
+    const { proofOf } = await makeTrained("carla");
+    const { code } = await proofOf("carla");
+    const typed = `${code.slice(0, 4)}-${code.slice(4, 8)} ${code.slice(8)}`.toLowerCase();
+    const certificate = await readCertificate(typed);
+
+    expect(certificate).toMatchObject({
+      company: { name: "Finch Home" },
+      fields: ["date", "hours", "place", "instructors", "primaryLanguage"],
+      isCurrent: true,
+      isOnPaper: true,
+      name: "Carla Mendes",
+      taught: { at: "Curitiba", by: "Sam Okafor" },
+      technicalLead: { name: "Rui Prado", qualification: "Safety engineer" },
+    });
+
+    expect(certificate?.topics).toHaveLength(3);
+    expect(JSON.stringify(certificate)).not.toMatch(/signedIn|personId|fileUrl/u);
+
+    await expect(readCertificate("0000-0000-0000")).resolves.toBeNull();
+  });
+});
+
+describe("an inspector's link", () => {
+  let world: TeamsWorld;
+  let trainingId: string;
+
+  beforeAll(async () => {
+    ({ trainingId, world } = await makeTrained("carla", "elena"));
+  });
+
+  const make = (company = world) =>
+    get(company, {
+      capability: makeInspectorLink,
+      sent: { days: 7, shown: { trainingIds: company === world ? [trainingId] : [] } },
+    });
+
+  it("asks everybody who opens it who they are, shows only its file, and says who came", async () => {
+    const link = await make();
+    const token = readToken(link.path);
+
+    await expect(readInspectorLink(token)).resolves.toStrictEqual({ company: "Finch Home" });
+    await expect(openInspectorLink({ name: "  ", token })).resolves.toBeNull();
+
+    // Forwarded: the second person says who they are too.
+    const visits = [
+      await openInspectorLink({ name: "Ana Rocha, inspector", token }),
+      await openInspectorLink({ name: "Rui Costa", token }),
+    ];
+
+    const [visit] = visits;
+    const file = await readInspectorVisit({ token, visitId: visit?.visitId ?? "" });
+
+    expect(file).toMatchObject({
+      company: "Finch Home",
+      trainings: [
+        { id: trainingId, records: [{ name: "Carla Mendes" }, { name: "Elena Petrova" }] },
+      ],
+    });
+
+    const [listed] = await get(world, { capability: listInspectorLinks });
+
+    expect(listed).toMatchObject({
+      isOpen: true,
+      openedBy: [{ name: "Rui Costa" }, { name: "Ana Rocha, inspector" }],
+    });
+  });
+
+  it("opens nothing with a made-up visit, another link’s, or another company’s", async () => {
+    const other = await makeTeamsWorld();
+    const [mine, theirs] = await Promise.all([make(), make(other)]);
+    const token = readToken(mine.path);
+    const elsewhere = readToken(theirs.path);
+    const visit = await openInspectorLink({ name: "Ana Rocha", token: elsewhere });
+
+    const answers = await Promise.all([
+      readInspectorVisit({ token, visitId: visit?.visitId ?? "" }),
+      readInspectorVisit({ token, visitId: crypto.randomUUID() }),
+      readInspectorVisit({ token, visitId: "' OR 1=1" }),
+      readInspectorVisit({ token: "nothing", visitId: visit?.visitId ?? "" }),
+    ]);
+
+    expect(answers).toStrictEqual([null, null, null, null]);
+  });
+
+  it("closes when it’s stopped, when its day comes and when whoever made it stops running the company", async () => {
+    const [stopped, ended, made] = await Promise.all([make(), make(), make()]);
+
+    const reads = await openAll([stopped, ended, made]);
+    const [readStopped, readEnded, readMade] = reads;
+
+    await expect(Promise.all(reads.map((read) => read()))).resolves.not.toContain(null);
+
+    await get(world, { capability: stopInspectorLink, sent: { linkId: stopped.id } });
+
+    await expect(readStopped?.()).resolves.toBeNull();
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      vi.setSystemTime(ended.endsAt.getTime() + 1000);
+
+      await expect(readEnded?.()).resolves.toBeNull();
+      await expect(readInspectorLink(readToken(ended.path))).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+
+    await prisma.$transaction((tx) =>
+      endStay(tx, {
+        now: new Date(),
+        organizationId: world.organizationId,
+        personId: world.people.maya.id,
+      }),
+    );
+
+    await expect(readMade?.()).resolves.toBeNull();
+  });
+});
