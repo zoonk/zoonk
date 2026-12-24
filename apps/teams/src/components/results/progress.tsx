@@ -107,8 +107,11 @@ export function Progress({
   );
 }
 
-/** The subjects most people get wrong at first: an order, no numbers, and never who. */
-export function HardSubjects({ hard }: Pick<SeenProgress, "hard">) {
+/** The subjects most people get wrong at first: an order, no numbers, and never who. `action` is for the hardest. */
+export function HardSubjects({
+  action,
+  hard,
+}: Pick<SeenProgress, "hard"> & { action?: React.ReactNode }) {
   const t = useExtracted();
 
   return hard.length > 0 ? (
@@ -131,13 +134,14 @@ export function HardSubjects({ hard }: Pick<SeenProgress, "hard">) {
       <ListGroup as="ol">
         {hard.map((subject, index) => (
           <li key={subject}>
-            <ListRow>
+            <ListRow className="items-center">
               <ListRowLeading className="text-muted-foreground font-mono text-xs">
                 {index + 1}
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>{subject}</ListRowTitle>
               </ListRowContent>
+              {index === 0 && action && <div className="py-1">{action}</div>}
             </ListRow>
           </li>
         ))}

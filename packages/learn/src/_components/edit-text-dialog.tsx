@@ -28,6 +28,7 @@ import { SheetHeader } from "./sheet-header";
  */
 export function EditTextDialog({
   description,
+  draft,
   label,
   maxLength,
   multiline = false,
@@ -38,6 +39,8 @@ export function EditTextDialog({
   value,
 }: {
   description?: string;
+  /** Words already typed when it opens, which can be saved as they are. */
+  draft?: string;
   /** The field's name, read to screen readers. */
   label: string;
   maxLength: number;
@@ -50,7 +53,7 @@ export function EditTextDialog({
 }) {
   const t = useExtracted();
   const fieldId = useId();
-  const [text, setText] = useState(value);
+  const [text, setText] = useState(draft ?? value);
   const [isPending, startTransition] = useTransition();
   const saveFailed = useChangeSaveFailed();
   const trimmed = text.trim();
