@@ -60,7 +60,7 @@ export async function readPointBatch({
   const { data } = await readDocumentPoints({
     analytics: toAnalytics({ ...run, organizationId: course.organizationId }),
     need,
-    pages: batch.map(({ text, title }) => ({ text, title })),
+    pages: batch.map(({ sourceId, text, title }) => ({ isTyped: sourceId === null, text, title })),
   });
 
   return data.points.flatMap(({ isAboutNeed, page, words }) => {

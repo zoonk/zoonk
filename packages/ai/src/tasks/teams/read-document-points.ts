@@ -33,7 +33,8 @@ export type DocumentPoint = {
 
 export type ReadDocumentPointsParams = TeamsTaskOptions & {
   need: string;
-  pages: readonly { text: string; title: string }[];
+  /** `isTyped`: what somebody wrote to ask for the course, and no document. */
+  pages: readonly { isTyped?: boolean; text: string; title: string }[];
 };
 
 function formatPages(
@@ -117,7 +118,7 @@ async function read({
     schema,
     systemPrompt: selectPromptVariants({
       template: promptTemplate,
-      variants: { passedOver: passedOver.length > 0 },
+      variants: { passedOver: passedOver.length > 0, typed: pages.some(({ isTyped }) => isTyped) },
     }),
     task: "read-document-points",
   });

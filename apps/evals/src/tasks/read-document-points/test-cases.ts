@@ -181,6 +181,6 @@ export const TEST_CASES: TestCase<PointsExpected, ReadDocumentPointsParams>[] = 
     expected: { rules },
     id,
     language,
-    userInput: { need: text, pages: [{ text, title: "What the company typed" }] },
+    userInput: { need: text, pages: [{ isTyped: true, text, title: "What the company typed" }] },
   })),
 ];
