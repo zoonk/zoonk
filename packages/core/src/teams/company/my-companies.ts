@@ -1,8 +1,9 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TeamsPerson, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
+import { getNoticeVersion } from "../settings/notice-version";
 
 /** A company somebody works at, and what they are there. */
 export type MyCompany = {
@@ -10,6 +11,8 @@ export type MyCompany = {
   address: string;
   /** `#rrggbb`. */
   color: string | null;
+  /** They read what it sees of them, as it is today. */
+  hasReadNotice: boolean;
   /** They lead at least one team. */
   leads: boolean;
   logo: string | null;
@@ -19,11 +22,24 @@ export type MyCompany = {
   role: "learns" | "owns" | "runs" | "writes";
 };
 
+/** `yes`: somebody there has to say it. `day`: their first one is ahead. `plan`: the company isn't set up yet. */
+export type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
+
 export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
-  /** By name. A company they left, or that hasn't said yes to them, isn't here. */
+  /** By name. A company they left isn't here. */
   companies: MyCompany[];
+  /** The ones that can't let them in yet, by nothing but their name. */
+  waiting: { name: string; waitsFor: WaitsFor }[];
 };
+
+function whatFor({ approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">): WaitsFor {
+  if (!approvedAt) {
+    return { for: "yes" };
+  }
+
+  return firstDay && firstDay > new Date() ? { day: firstDay, for: "day" } : { for: "plan" };
+}
 
 /** Null for whoever isn't signed in, a guest included. It decides what a menu shows; each page asks for itself. */
 export async function getMyCompanies(): Promise<MyCompanies | null> {
@@ -40,10 +56,11 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
 
   const people = await prisma.teamsPerson.findMany({
     include: {
-      company: { select: { address: true, color: true } },
+      company: { select: { address: true, color: true, noticeLine: true } },
       groups: { select: { groupId: true }, take: 1, where: { leads: true } },
+      stays: { select: { id: true }, take: 1, where: { toDay: null } },
     },
-    where: { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } }, userId },
+    where: { leftOn: null, userId },
   });
 
   const looks = await prisma.organization.findMany({
@@ -53,28 +70,30 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
 
   const lookOf = new Map(looks.map((look) => [look.id, look]));
 
-  const companies = people.flatMap(
-    ({ company, groups, name: personName, organizationId, role }) => {
-      const look = lookOf.get(organizationId);
+  const mine = people.flatMap((person) => {
+    const look = lookOf.get(person.organizationId);
+    return look ? [{ ...person, look }] : [];
+  });
 
-      return look
-        ? [
-            {
-              address: company.address,
-              color: company.color,
-              leads: groups.length > 0,
-              logo: look.logo,
-              name: look.name,
-              personName,
-              role,
-            },
-          ]
-        : [];
-    },
-  );
+  const sorted = mine.toSorted((a, b) => a.look.name.localeCompare(b.look.name));
+  const isIn = ({ approvedAt, stays }: (typeof mine)[number]) => approvedAt && stays.length > 0;
 
   return {
     account: { email, image: image ?? null, name },
-    companies: companies.toSorted((a, b) => a.name.localeCompare(b.name)),
+    companies: sorted
+      .filter((person) => isIn(person))
+      .map(({ company, groups, look, name: personName, noticeHash, role }) => ({
+        address: company.address,
+        color: company.color,
+        hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
+        leads: groups.length > 0,
+        logo: look.logo,
+        name: look.name,
+        personName,
+        role,
+      })),
+    waiting: sorted
+      .filter((person) => !isIn(person))
+      .map((person) => ({ name: person.look.name, waitsFor: whatFor(person) })),
   };
 }

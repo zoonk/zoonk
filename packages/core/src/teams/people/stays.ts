@@ -283,7 +283,7 @@ export async function endStays(
 
   await holders.reduce<Promise<unknown>>(async (earlier, personId) => {
     await earlier;
-    return handOver(db, { now, personId });
+    return handOver(db, { now, personId, tx });
   }, Promise.resolve());
 
   await db.teamsWork.deleteMany({

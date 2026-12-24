@@ -1,0 +1,95 @@
+"use client";
+
+import { type ContractDraft } from "@/components/contracts/contract-draft";
+import { ContractForm } from "@/components/contracts/contract-form";
+import { type RunningPlan } from "@/components/contracts/running-plan";
+import { CONTRACT_PLANS } from "@zoonk/core/contracts/contract-terms";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useState } from "react";
+import { PEOPLE, PLACES } from "../team-words";
+import { givePlanAction } from "./_actions/give-plan";
+
+const OpenPlanSheet = createContext<(() => void) | undefined>(undefined);
+
+/** The header draws its buttons once for each width, so they share the one form below. */
+export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: boolean }) {
+  const open = useContext(OpenPlanSheet);
+
+  return (
+    <Button onClick={open} size="bar" variant={isMain ? "default" : "outline"}>
+      {hasPlan ? "Change the plan" : "Give a plan"}
+    </Button>
+  );
+}
+
+/** `startsOpen` comes from a link to the form: after adding the company. */
+export function PlanSheet({
+  children,
+  draft,
+  hasPlan,
+  name,
+  requestId,
+  running,
+  companyId,
+  startsOpen,
+}: {
+  children: React.ReactNode;
+  draft: ContractDraft;
+  hasPlan: boolean;
+  name: string;
+  requestId: string | null;
+  running: readonly RunningPlan[];
+  companyId: string;
+  startsOpen: boolean;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(startsOpen);
+
+  function change(isOpen: boolean) {
+    setOpen(isOpen);
+
+    if (!isOpen && startsOpen) {
+      router.replace(`/teams/${companyId}`, { scroll: false });
+    }
+  }
+
+  return (
+    <OpenPlanSheet value={() => setOpen(true)}>
+      {children}
+
+      <Drawer onOpenChange={change} open={open}>
+        <DrawerPopup className="sm:max-w-2xl">
+          <DrawerHeader closeLabel="Close">
+            <DrawerTitle>{hasPlan ? `Change ${name}’s plan` : `Give ${name} a plan`}</DrawerTitle>
+            <DrawerDescription>
+              It opens on the first day, paid or not. Nothing closes on the last one.
+            </DrawerDescription>
+          </DrawerHeader>
+
+          <ContractForm
+            action={givePlanAction}
+            draft={draft}
+            // What they have changed, so the next form starts from it.
+            key={JSON.stringify([draft, running])}
+            onGiven={() => change(false)}
+            ownerId={companyId}
+            people={PEOPLE}
+            placeWords={PLACES}
+            places={[]}
+            plans={CONTRACT_PLANS.teams}
+            requestId={requestId}
+            running={running}
+          />
+        </DrawerPopup>
+      </Drawer>
+    </OpenPlanSheet>
+  );
+}

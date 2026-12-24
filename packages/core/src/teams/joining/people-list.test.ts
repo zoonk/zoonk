@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
@@ -287,8 +288,10 @@ describe("bringing people from a list", () => {
       { email: null, inviteDigest: null, name: "Victor Hale" },
     ]);
 
+    const cameByIt = await userFixture();
+
     await world.db.teamsPerson.updateMany({
-      data: { inviteDigest: listId },
+      data: { inviteDigest: listId, userId: cameByIt.id },
       where: { id: nina.id },
     });
 
@@ -298,5 +301,9 @@ describe("bringing people from a list", () => {
       { email: null, inviteDigest: null },
       { email: null },
     ]);
+
+    await expect(world.db.teamsPerson.findFirst({ where: { id: nina.id } })).resolves.toMatchObject(
+      { userId: null },
+    );
   });
 });

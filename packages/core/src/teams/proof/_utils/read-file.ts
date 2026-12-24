@@ -1,0 +1,122 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { type LawCard } from "../../../requirements/requirement-contract";
+import { findLawCard } from "../../../requirements/requirements";
+import { type PeopleDb } from "../../access/company-db";
+import { readCoverage } from "../../required/_utils/coverage";
+import { getCompanyDay, toIsoDay } from "../../required/_utils/today";
+import { proofRecordSchema, toProofRecord } from "./proof-record";
+
+const daySchema = z.iso.date();
+
+/** What an inspector is shown, which is all `TeamsLink.shows` holds. Everything left out is everything there is. */
+export const shownSchema = z.strictObject({
+  from: daySchema.nullable().default(null),
+  to: daySchema.nullable().default(null),
+  /** Empty: whatever a law asks of the company. */
+  trainingIds: z.array(uuidSchema()).default([]),
+});
+
+export type Shown = z.output<typeof shownSchema>;
+
+const missingSchema = z.object({
+  excused: z.object({ until: daySchema, why: z.string().nullable() }).nullable(),
+  name: z.string(),
+});
+
+const trainingSchema = z.object({
+  cardId: z.string().nullable(),
+  id: uuidSchema(),
+  law: z.object({ name: z.string(), url: z.string() }).nullable(),
+  /** First in the file: who still has to, and who's on leave, until when and why. */
+  missing: z.array(missingSchema),
+  records: z.array(proofRecordSchema),
+  title: z.string(),
+});
+
+/** The exact words people were shown, once however many people saw them. */
+const wordsSchema = z.object({
+  hash: z.string(),
+  language: z.string(),
+  title: z.string().nullable(),
+  words: z.string(),
+});
+
+export const inspectorFileSchema = z.object({
+  company: z.string(),
+  from: daySchema.nullable(),
+  madeOn: daySchema,
+  to: daySchema.nullable(),
+  trainings: z.array(trainingSchema),
+  words: z.array(wordsSchema),
+});
+
+export type InspectorFile = z.output<typeof inspectorFileSchema>;
+
+function toLaw(card: LawCard | null): { name: string; url: string } | null {
+  const [text] = card?.texts ?? [];
+  return text ? { name: text.name, url: text.url } : null;
+}
+
+/** Everything a company can show about what its people were taught. Whose records it has is the door's to say. */
+export async function readFile(
+  db: PeopleDb,
+  { now, shown: { from, to, trainingIds } }: { now: Date; shown: Shown },
+): Promise<InspectorFile> {
+  const [company, { name }, trainings] = await Promise.all([
+    db.teamsCompany.findFirstOrThrow(),
+    db.organization.read(),
+    db.teamsTraining.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      where:
+        trainingIds.length > 0
+          ? { id: { in: trainingIds } }
+          : { cardId: { not: null }, state: { not: "retired" } },
+    }),
+  ]);
+
+  const ids = trainings.map(({ id }) => id);
+  const today = getCompanyDay(company, now);
+
+  const [coverage, proofs] = await Promise.all([
+    readCoverage(db, { today, trainingIds: ids }),
+    db.teamsProof.findMany({
+      orderBy: [{ personName: "asc" }, { doneOn: "desc" }],
+      where: {
+        correctedBy: { none: {} },
+        doneOn: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
+        trainingId: { in: ids },
+      },
+    }),
+  ]);
+
+  const texts = await db.teamsText.findMany({
+    orderBy: [{ title: "asc" }, { hash: "asc" }],
+    where: {
+      hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
+      kind: { in: ["lesson", "policy"] },
+    },
+  });
+
+  return {
+    company: name,
+    from,
+    madeOn: toIsoDay(today),
+    to,
+    trainings: trainings.map(({ cardId, id, title }) => ({
+      cardId,
+      id,
+      law: toLaw(cardId ? findLawCard(cardId) : null),
+      missing: coverage(id).missing.map(({ excused, name: missing }) => ({
+        excused: excused && { ...excused, until: toIsoDay(excused.until) },
+        name: missing,
+      })),
+      records: proofs
+        .filter(({ trainingId }) => trainingId === id)
+        .map((proof) => toProofRecord(proof)),
+      title,
+    })),
+    words: texts,
+  };
+}

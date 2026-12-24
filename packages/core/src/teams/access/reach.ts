@@ -54,7 +54,8 @@ export function cutFor(
   }
 
   if (reach.kind === "everyone") {
-    return null;
+    // A question goes to the one who was picked: it may be about whoever runs the company.
+    return model === "TeamsNote" ? { OR: [{ kind: { not: "question" } }, { toId: me }] } : null;
   }
 
   const isLead = reach.kind === "teams";

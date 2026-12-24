@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../../library/_utils/library-rows";
+import { readTrainingNeed } from "../../../teams/trainings/training-need";
 import { type AnswerTarget } from "../brand-request-contract";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./answered-problem";
 import { readBrandUnderstanding } from "./read-understanding";
@@ -127,6 +128,7 @@ async function readCulture(
 /** Its name is what the team asked for, kept on the course so no list of what customers ask has it. */
 async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked | null> {
   const course = await db.course.findFirst({
+    include: { organization: { select: { kind: true } } },
     where: {
       archivedAt: null,
       id,
@@ -139,7 +141,10 @@ async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked 
   return course?.organizationId
     ? {
         language: course.language,
-        need: toNeed(course.title),
+        need:
+          course.organization?.kind === "teams"
+            ? await readTrainingNeed(db, { ...course, organizationId: course.organizationId })
+            : toNeed(course.title),
         organizationId: course.organizationId,
         ownerId: null,
         products: [],

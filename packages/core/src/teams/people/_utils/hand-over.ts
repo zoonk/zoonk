@@ -1,5 +1,7 @@
 import "server-only";
+import { type TransactionClient } from "@zoonk/db";
 import { type SystemDb } from "../../access/system-db";
+import { oweMessage } from "../../messages/owe-message";
 
 const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
@@ -29,11 +31,12 @@ export async function findLeads(
 
 /**
  * What somebody kept right, answered about or checked goes to whoever leads them, and the links they made stop.
+ * A question somebody asked them goes to nobody else.
  * Nobody new is anybody's buddy: that was theirs.
  */
 export async function handOver(
   db: SystemDb,
-  { now, personId }: { now: Date; personId: string },
+  { now, personId, tx }: { now: Date; personId: string; tx: TransactionClient },
 ): Promise<void> {
   const [next] = await findLeads(db, personId);
   const nextId = next?.id ?? null;
@@ -64,8 +67,18 @@ export async function handOver(
 
   await db.teamsNote.updateMany({
     data: { toId: nextId },
-    where: { answeredAt: null, toId: personId },
+    where: { answeredAt: null, kind: { not: "question" }, toId: personId },
   });
+
+  // Whoever asked picked them, and may have had a reason not to ask anybody else. They hear it and pick again.
+  const asked = await db.teamsNote.updateManyAndReturn({
+    data: { toId: null },
+    where: { answeredAt: null, kind: "question", toId: personId },
+  });
+
+  await Promise.all(
+    asked.map(({ fromId, id }) => oweMessage(tx, { about: id, kind: "answer", personId: fromId })),
+  );
 
   await db.teamsPerson.updateMany({
     data: { buddyId: null, buddyUntil: null },

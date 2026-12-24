@@ -65,7 +65,13 @@ async function changePeople(db: PeopleDb, changed: ListPlan["changed"]): Promise
 
     const had = { ...person, firstDay: toDay(person.firstDay) };
 
-    return [{ before: personFieldsSchema.parse(pickKeys(had, Object.keys(after))), id }];
+    return [
+      {
+        before: personFieldsSchema.parse(pickKeys(had, Object.keys(after))),
+        hadCome: person.userId !== null,
+        id,
+      },
+    ];
   });
 }
 

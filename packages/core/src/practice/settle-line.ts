@@ -4,8 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
-import { stopForDanger } from "./claim-line";
-import { heardSchema, lastState, lockRun, playRun, runResultSchema } from "./practice-run";
+import { closeRun } from "./_utils/close-run";
+import { heardSchema, lastState, lockRun, playRun } from "./practice-run";
 
 const heardLineSchema = z.object({
   danger: z.enum(PRACTICE_DANGERS).nullable(),
@@ -30,7 +30,7 @@ export const settlePracticeLine = defineOwnChange({
   }),
   name: "settlePracticeLine",
   output: heardLineSchema,
-  run: async ({ db, now }, { danger, heard, requestId, runId }) => {
+  run: async ({ actor: { organizationId }, db, now, tx }, { danger, heard, requestId, runId }) => {
     const open = await lockRun(db, runId);
     const line = open.lines.find((said) => said.requestId === requestId);
     const { turn: before } = lastState(playRun(open));
@@ -45,7 +45,17 @@ export const settlePracticeLine = defineOwnChange({
 
     if (danger && !line.heard) {
       await db.practiceLine.deleteMany({ where: { id: line.id } });
-      await stopForDanger({ danger, db, now, open });
+
+      await closeRun({
+        db,
+        ending: "danger",
+        now,
+        open: { ...open, lines: open.lines.filter(({ id }) => id !== line.id) },
+        organizationId,
+        result: { danger },
+        tx,
+      });
+
       return { danger, leaves: null, turn: before };
     }
 
@@ -59,17 +69,19 @@ export const settlePracticeLine = defineOwnChange({
 
     await db.practiceLine.updateMany({ data: { marks: heard, mood }, where: { id: line.id } });
 
-    await db.practiceRun.updateMany({
-      data: {
-        mood,
-        ...(leaves && {
-          endedAt: now,
-          ending: "theyLeft",
-          result: runResultSchema.parse({ ...open.result, leaves }),
-        }),
-      },
-      where: { endedAt: null, id: runId },
-    });
+    await db.practiceRun.updateMany({ data: { mood }, where: { id: runId } });
+
+    if (leaves) {
+      await closeRun({
+        db,
+        ending: "theyLeft",
+        now,
+        open: { ...open, lines },
+        organizationId,
+        result: { leaves },
+        tx,
+      });
+    }
 
     return { danger: null, leaves, turn };
   },

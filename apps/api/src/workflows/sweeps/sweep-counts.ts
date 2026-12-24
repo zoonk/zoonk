@@ -1,0 +1,30 @@
+/** What one daily run did, for its report. */
+export type SweepCounts = {
+  abandonedAiCalls: number;
+  accessRecordsPurged: number;
+  courseReleaseUpdates: number;
+  sessionsPurged: number;
+  evaluationRunsPurged: number;
+  flaggedContentStarted: boolean;
+  followUpsStarted: number;
+  freshnessChecks: number;
+  guestsDeleted: number;
+  itemsRecalibrated: number;
+  lessonClips: number;
+  levelTestAudio: number;
+  levelTestBankChecks: number;
+  levelTestQuestionsRemoved: number;
+  memoryFactsPurged: number;
+  oauthRecordsPurged: number;
+  pictureChecks: number;
+  practiceWordsForgotten: number;
+  pictureRedraws: number;
+  speechClipChecks: number;
+  retiredStepsDeleted: number;
+  sentenceOrders: number;
+  silentAudio: number;
+  skillLevels: number;
+  spokenTakesCounted: number;
+  spokenTakesDeleted: number;
+  verificationsPurged: number;
+};

@@ -136,7 +136,7 @@ export class CompanyWriter {
   async addCourse(
     course: SeedTeamsCourse,
     training: { isOpen?: boolean; keeper: string; mark?: number; situationId?: string },
-  ): Promise<SeededTeamsCourse & { trainingId: string }> {
+  ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
     const written = await writeSeedTeamsCourse(prisma, {
       course,
       organizationId: this.organizationId,
@@ -164,7 +164,7 @@ export class CompanyWriter {
       },
     });
 
-    return { ...written, trainingId };
+    return { ...written, mark: training.mark, trainingId };
   }
 
   /** Gives something as somebody did it that day, to everybody or to one team. */
@@ -256,7 +256,7 @@ export class CompanyWriter {
     await this.db.teamsOwnPart.createMany({
       data: course.lessons.map(({ id: lessonId, minutes }, position) => ({
         doneAt: position < lessons ? now : null,
-        isCheck: facts?.check !== undefined && position === course.lessons.length - 1,
+        isCheck: course.mark !== undefined && position === course.lessons.length - 1,
         language: course.language,
         lastSeenAt: position <= lessons ? now : null,
         lessonId,

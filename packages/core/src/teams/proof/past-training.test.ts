@@ -1,0 +1,160 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { describe, expect, it } from "vitest";
+import { ask, get } from "../_test-utils/ask-teams";
+import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { listRequired } from "../required/list-required";
+import { findReachedPeople, giveMissing } from "../work/give-missing";
+import {
+  addPastTraining,
+  readPastTraining,
+  startPastTraining,
+  undoPastTraining,
+} from "./past-training";
+
+const NOW = new Date();
+const YEAR = NOW.getUTCFullYear();
+
+const ROWS = [
+  ["Name", "Course", "Completed", "Expires", "Instructor"],
+  ["Nina Park", "Forklift license", `${YEAR - 1}-10-04`, `${YEAR + 2}-10-04`, "Sam Okafor"],
+  ["Noah Fischer", "Forklift license", `${YEAR - 1}-10-04`, "", "Sam Okafor"],
+  ["Marcus Lee", "First aid", `${YEAR - 1}-06-10`, `${YEAR + 1}-06-10`, "Hudson Safety School"],
+  ["Paula Nobody", "First aid", `${YEAR - 1}-06-10`, "", ""],
+];
+
+async function start(world: TeamsWorld, rows = ROWS) {
+  const { id } = await get(world, {
+    capability: startPastTraining,
+    sent: { fileName: "Safety 2025.csv", rows },
+  });
+
+  return id;
+}
+
+/** Given to all of Support, before anybody said what they had done elsewhere. */
+async function giveForklifts(world: TeamsWorld) {
+  const { trainingId } = world.forklifts;
+
+  const assignment = await world.db.teamsAssignment.create({
+    data: { everyMonths: 36, forEveryone: true, kind: "training", trainingId },
+  });
+
+  const personIds = await findReachedPeople(world.db, assignment.id);
+
+  await prisma.$transaction((tx) =>
+    giveMissing(tx, { now: NOW, organizationId: world.organizationId, personIds }),
+  );
+
+  return trainingId;
+}
+
+describe("last year's training", () => {
+  it("comes in whole, marked as from before, and nobody it covers is asked again", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await giveForklifts(world);
+    const listId = await start(world);
+    const plan = await get(world, { capability: readPastTraining, sent: { listId } });
+
+    expect(plan).toMatchObject({ doubts: [], isAdded: false, people: 3, strangers: 1 });
+
+    const keyOf = (title: string) => plan.kinds.find((kind) => kind.title === title)?.key ?? "";
+
+    const places = { [keyOf("First aid")]: null, [keyOf("Forklift license")]: trainingId };
+    const add = () => ask(world, { capability: addPastTraining, sent: { listId, places } });
+
+    const answers = await Promise.all([add(), add()]);
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    const proofs = await world.db.teamsProof.findMany({
+      orderBy: { personName: "asc" },
+      where: { importId: listId },
+    });
+
+    expect(proofs).toMatchObject([
+      { cardId: null, personName: "Marcus Lee", title: "First aid", trainingId: null },
+      {
+        cardId: "us-forklifts",
+        confirmedBy: "Maya Torres",
+        fileName: "Safety 2025.csv",
+        personName: "Nina Park",
+        source: "beforeZoonk",
+        taughtBy: "Sam Okafor",
+        trainingId,
+        validUntil: new Date(`${YEAR + 2}-10-04`),
+        workId: null,
+      },
+      // The list didn't say until when, and the law's three years do.
+      { personName: "Noah Fischer", validUntil: new Date(`${YEAR + 2}-10-04`) },
+    ]);
+
+    await expect(
+      world.db.teamsWork.count({
+        where: { personId: { in: [world.people.nina.id, world.people.noah.id] }, trainingId },
+      }),
+    ).resolves.toBe(0);
+
+    const { trainings } = await get(world, { capability: listRequired });
+
+    expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({ all: 10, done: 2 });
+  });
+
+  it("can be taken back whole for 30 days, and never after", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await giveForklifts(world);
+    const listId = await start(world);
+    const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+    const places = Object.fromEntries(kinds.map(({ key }) => [key, trainingId]));
+
+    await get(world, { capability: addPastTraining, sent: { listId, places } });
+
+    await world.db.teamsImport.updateMany({
+      data: { appliedAt: new Date(NOW.getTime() - 31 * 86_400_000) },
+      where: { id: listId },
+    });
+
+    await expect(
+      ask(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ reason: "tooLate", status: "refused" });
+
+    await world.db.teamsImport.updateMany({ data: { appliedAt: NOW }, where: { id: listId } });
+
+    await expect(
+      get(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ removed: 3 });
+
+    await expect(
+      world.db.teamsWork.count({ where: { personId: world.people.nina.id, trainingId } }),
+    ).resolves.toBe(1);
+  });
+
+  it("can’t be put on another company’s training, or added with no day at all", async () => {
+    const [world, other] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    const listId = await start(world);
+    const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+
+    await expect(
+      ask(world, {
+        capability: addPastTraining,
+        sent: { listId, places: { [kinds[0]?.key ?? ""]: other.forklifts.trainingId } },
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    // Nothing was added, so it can still be.
+    await expect(
+      get(world, { capability: readPastTraining, sent: { listId } }),
+    ).resolves.toMatchObject({ isAdded: false });
+
+    await expect(
+      ask(world, {
+        capability: startPastTraining,
+        sent: { fileName: null, rows: [["Name"], ["Nina Park"]] },
+      }),
+    ).resolves.toStrictEqual({ reason: "noDays", status: "refused" });
+
+    await expect(
+      ask(world, { capability: readPastTraining, sent: { listId: randomUUID() } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+});
