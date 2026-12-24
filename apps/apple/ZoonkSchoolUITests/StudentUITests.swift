@@ -1,0 +1,93 @@
+import Foundation
+import Testing
+import XCUIAutomation
+
+/// A student's own work on a seeded school's own answers.
+@Suite(.serialized)
+@MainActor
+struct StudentUITests {
+  private let app = XCUIApplication()
+
+  /// The line drops after the first answer, and then the app is closed.
+  @Test func aTestGoesOnWithNoSignalAndAfterTheAppWasClosed() throws {
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
+    try start(first: Self.noLine(for: ["answerTest", "beatTest", "handInTest"]))
+    try press("Start")
+    try find("30 min")
+    try press("Start")
+    try press("True")
+    try press("Next")
+    try find("Which is the same mix, in a smaller bowl?")
+    try press("6 cups of oats and 2 of nuts")
+    try find("No connection. Your answers are safe here until it’s back.")
+    app.terminate()
+
+    try start(
+      first: Self.noLine(for: [
+        "answerTest", "beatTest", "handInTest", "openMyDay", "seeTestToTake", "startTest", "whoAmI",
+      ]))
+    try press("Start", within: 30)
+    try find("Which mix has the most mango?")
+    app.terminate()
+
+    // Nobody stays on the device for the next test.
+    try start(first: [["operation": "whoAmI", "status": 401, "body": [String: Any]()]])
+    defer { app.terminate() }
+    #expect(app.textFields["Email"].waitForExistence(timeout: 30))
+  }
+
+  @Test func whatsHandedInCanBeChanged() throws {
+    try start(first: [])
+    defer { app.terminate() }
+    try press("Your street to scale", within: 30)
+    let field = app.textViews["Your answer"].firstMatch
+    try #require(field.waitForExistence(timeout: 10))
+    field.tap()
+    field.typeText("One centimeter is ten meters.")
+    try press("Hand it in")
+    try find("Your teacher has it")
+    try press("Change it")
+    #expect(app.buttons["Hand it in"].waitForExistence(timeout: 10))
+  }
+
+  private static func noLine(for operations: [String]) -> [[String: Any]] {
+    operations.map { ["operation": $0, "status": 0] }
+  }
+
+  /// `first` come before what the school answered.
+  private func start(first: [[String: Any]]) throws {
+    let file = try #require(
+      Bundle(for: StudentToken.self).url(forResource: "study", withExtension: "json"))
+    var stored = try #require(
+      JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+    let theirs = try #require(stored["answers"] as? [[String: Any]])
+    stored["answers"] = first + theirs
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = String(
+      decoding: try JSONSerialization.data(withJSONObject: stored), as: UTF8.self)
+    app.launch()
+  }
+
+  /// Any space may be a no-break one, such as a number's before its unit.
+  private func saying(_ words: String) -> String { words.replacing(" ", with: "?") }
+
+  private func find(_ words: String) throws {
+    let says = NSPredicate(format: "label LIKE %@", "*\(saying(words))*")
+    let line = app.staticTexts.matching(says).firstMatch
+    let group = app.otherElements.matching(says).firstMatch
+    let end = Date.now.addingTimeInterval(10)
+    while !line.exists, !group.exists, .now < end {
+      RunLoop.current.run(until: .now.addingTimeInterval(0.25))
+    }
+    try #require(line.exists || group.exists, "Expected “\(words)”")
+  }
+
+  private func press(_ label: String, within seconds: TimeInterval = 10) throws {
+    let button = app.buttons.matching(
+      NSPredicate(format: "label LIKE %@", "\(saying(label))*")
+    ).firstMatch
+    try #require(button.waitForExistence(timeout: seconds), "Expected a “\(label)” button")
+    button.tap()
+  }
+}
+
+private final class StudentToken {}
