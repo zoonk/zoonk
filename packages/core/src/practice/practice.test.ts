@@ -12,17 +12,21 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
+import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
+import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
 import { forgetOldPractice } from "./forget-old-practice";
 import { goBackInPractice } from "./go-back";
 import { hearLine } from "./hear-line";
+import { seeSituation } from "./list-practices";
 import { startOwnSituation } from "./own-situation";
 import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
+import { saveSituationPage } from "./situations";
 import { startPractice } from "./start-practice";
 
 // The two models: what they'd say of a line and of an end. Everything else is real.
@@ -366,6 +370,95 @@ describe("a practice", () => {
     await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
     await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
     await expect(start("victor")).resolves.toStrictEqual(refused);
+
+    // Deleting them takes their words, and earns no more.
+    const runs = await alone.db.practiceRun.findMany();
+
+    await Promise.all(
+      runs
+        .filter(({ endedAt }) => endedAt !== null)
+        .map(({ id: runId }) =>
+          alone.as("victor", () =>
+            runOwn({ capability: deletePractice, company: alone.address, sent: { runId } }),
+          ),
+        ),
+    );
+
+    const left = await alone.db.practiceLine.findMany();
+
+    expect(new Set(left.map(({ runId }) => runId)).size).toBe(1);
+    await expect(start("victor")).resolves.toStrictEqual(refused);
+  });
+
+  it("goes over a full limit only for what still waits", async () => {
+    const full = await makeTeamsWorld();
+    await startPaying(full, { limit: 0.000001 });
+    const { practice } = full;
+
+    const assignment = await full.db.teamsAssignment.create({
+      data: { kind: "situation", situationId: practice.situationId },
+    });
+
+    const work = await full.db.teamsWork.create({
+      data: {
+        assignmentId: assignment.id,
+        dueOn: new Date("2027-01-08"),
+        kind: "situation",
+        personId: full.people.carla.id,
+        situationId: practice.situationId,
+      },
+    });
+
+    const start = (workId: string | null) =>
+      full.as("carla", () =>
+        runOwn({
+          capability: startPractice,
+          company: full.address,
+          sent: { channel: "chat", isHard: false, situationId: practice.situationId, workId },
+        }),
+      );
+
+    const refused = { reason: "full", status: "refused" };
+
+    await expect(start(null)).resolves.toStrictEqual(refused);
+    await expect(start(work.id)).resolves.toMatchObject({ status: "ready" });
+
+    await full.db.teamsWork.updateMany({
+      data: { practicedOn: new Date("2026-12-23") },
+      where: { id: work.id },
+    });
+
+    await expect(start(work.id)).resolves.toStrictEqual(refused);
+  });
+
+  it("takes an edited situation away from people until it's tested", async () => {
+    const edited = await makeTeamsWorld();
+    const { situationId } = edited.practice;
+    const { page } = sofaArrivedTorn;
+
+    const save = (offer: string) =>
+      edited.as("writer", () =>
+        runTeamsCapability({
+          capability: saveSituationPage,
+          company: edited.address,
+          sent: { channels: ["chat"], page: { ...page, offer }, situationId },
+        }),
+      );
+
+    const isFound = async () => {
+      const seen = await edited.as("nina", () =>
+        runOwn({ capability: seeSituation, company: edited.address, sent: { situationId } }),
+      );
+
+      return seen.status === "ready";
+    };
+
+    await save("Anything they ask for.");
+    const whileEdited = await isFound();
+    await save(page.offer);
+
+    expect(whileEdited).toBe(false);
+    await expect(isFound()).resolves.toBe(true);
   });
 
   it("makes one of their own once, with a first name only, and none about a layoff", async () => {

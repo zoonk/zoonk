@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
+import { eraseRuns } from "./_utils/erase-runs";
 
 const DAYS_KEPT = 30;
 
@@ -13,6 +14,7 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
   const before = new Date(now.getTime() - DAYS_KEPT * MS_PER_DAY);
   const everywhere = everyCompanyDb(prisma);
   const old = { createdAt: { lt: before } };
+  const oldOwn = { ...old, NOT: { page: { equals: {} } }, situationId: null };
   const ofCompany = { organizationId: true } as const;
 
   const found = await Promise.all([
@@ -24,7 +26,7 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
     everywhere.practiceRun.findMany({
       distinct: ["organizationId"],
       select: ofCompany,
-      where: { ...old, situationId: null },
+      where: oldOwn,
     }),
     everywhere.teamsShownPractice.findMany({
       distinct: ["organizationId"],
@@ -39,13 +41,15 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
     companies.map(async (organizationId) => {
       const db = systemDb(prisma, organizationId);
 
+      const own = await db.practiceRun.findMany({ where: oldOwn });
+      const erased = await eraseRuns(db, own);
+
       const gone = await Promise.all([
         db.practiceLine.deleteMany({ where: old }),
-        db.practiceRun.deleteMany({ where: { ...old, situationId: null } }),
         db.teamsShownPractice.deleteMany({ where: { until: { lt: now } } }),
       ]);
 
-      return gone.reduce((total, { count }) => total + count, 0);
+      return gone.reduce((total, { count }) => total + count, erased);
     }),
   );
 

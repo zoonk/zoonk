@@ -9,6 +9,7 @@ import { z } from "zod";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../teams/access/teams-answer";
+import { eraseRuns } from "./_utils/erase-runs";
 import { runOwn } from "./_utils/run-own";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
@@ -81,7 +82,7 @@ export const fillOwnSituation = defineOwnChange({
     }
 
     if (!page) {
-      await db.practiceRun.deleteMany({ where: { id: runId } });
+      await eraseRuns(db, [run]);
 
       if (run.holdId) {
         await settleHoldInWrite(tx, run.holdId);

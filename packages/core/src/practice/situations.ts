@@ -16,10 +16,21 @@ export function hashPage(page: PracticePage): string {
     .digest("hex");
 }
 
-/** Ours are tested before they ship, as long as nobody changed them. */
-function isReadyAsWritten({ page, readyId }: { page: PracticePage; readyId: string | null }) {
-  const ready = READY_SITUATIONS.find(({ id }) => id === readyId);
-  return ready !== undefined && hashPage(ready.page) === hashPage(page);
+export type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
+
+/** The twenty chats this very page was tested with. Null when it was another one. */
+export function readTest({ page, test, testedHash }: Tested & { page: PracticePage }) {
+  return testedHash === hashPage(page) ? (practiceTestSchema.safeParse(test).data ?? null) : null;
+}
+
+/** Whether people may practice this page: it passed its own test, or it's one of ours as we wrote it. */
+export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }): boolean {
+  const ready = READY_SITUATIONS.find(({ id }) => id === tested.readyId);
+
+  return (
+    (ready !== undefined && hashPage(ready.page) === hashPage(page)) ||
+    readTest({ ...tested, page })?.problems.length === 0
+  );
 }
 
 /** What a company wants its people ready for, and what of ours it doesn't use yet. */
@@ -117,24 +128,25 @@ export const seeSituationPage = defineTeamsRead({
       return notThere();
     }
 
-    const { channels, id, isOpen, readyId, test, testedHash } = situation;
+    const { channels, id, isOpen } = situation;
     const page = practicePageSchema.parse(situation.page);
-    const isOwnTest = testedHash === hashPage(page);
-    const found = isOwnTest ? practiceTestSchema.safeParse(test).data : undefined;
 
     return {
       channels: channels.filter((channel) => channel !== "colleague"),
       id,
       isOpen,
-      isTested: isReadyAsWritten({ page, readyId }) || found?.problems.length === 0,
+      isTested: hasPassed({ ...situation, page }),
       page,
-      test: found ?? null,
+      test: readTest({ ...situation, page }),
     };
   },
   tool: false,
 });
 
-/** Saves the page as somebody edited it. Whoever is in a practice goes on with the one it started with. */
+/**
+ * Saves the page as somebody edited it. Nobody practices one that isn't tested: it's a draft again until it
+ * passes, and then it's back wherever it was. Whoever is in a practice goes on with the page it started with.
+ */
 export const saveSituationPage = defineTeamsChange({
   input: z.strictObject({
     channels: z.array(channelSchema).min(1),
@@ -153,7 +165,12 @@ export const saveSituationPage = defineTeamsChange({
     }
 
     await db.teamsSituation.updateMany({
-      data: { channels, page, title: page.title },
+      data: {
+        channels,
+        page,
+        state: hasPassed({ ...before, page }) ? "ready" : "draft",
+        title: page.title,
+      },
       where: { id: situationId },
     });
 
@@ -182,10 +199,8 @@ export const openSituation = defineTeamsChange({
     }
 
     const page = practicePageSchema.parse(situation.page);
-    const test = practiceTestSchema.safeParse(situation.test).data;
-    const passed = situation.testedHash === hashPage(page) && test?.problems.length === 0;
 
-    if (isOpen && !passed && !isReadyAsWritten({ page, readyId: situation.readyId })) {
+    if (isOpen && !hasPassed({ ...situation, page })) {
       return refuse("notTested");
     }
 

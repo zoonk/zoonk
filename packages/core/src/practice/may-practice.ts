@@ -30,7 +30,8 @@ export async function payForRun({
 
   const held = await holdForCompany(tx, {
     id,
-    mustStart: Boolean(work?.dueOn),
+    // Only while it still waits: once practiced, another go fits the limit like anything else.
+    mustStart: Boolean(work?.dueOn && !work.practicedOn && !work.doneOn),
     now,
     organizationId,
     what: channel === "phone" ? "call" : "chat",
