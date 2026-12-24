@@ -43,6 +43,8 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { changeLastDay, seePlace } from "./leaving/change-last-day";
+import { seeLeaving } from "./leaving/see-leaving";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
@@ -132,6 +134,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeLastDay,
   changeNoticeLine,
   changeRole,
   changeWhoLearnsAlone,
@@ -188,6 +191,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeMyTeam,
   seeOffer,
   seePerson,
+  seePlace,
   seeProgress,
   seeProofFolder,
   seeResults,
@@ -245,6 +249,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   sayItsWrong,
   seeAnswer,
   seeCourse,
+  seeLeaving,
   seeLesson,
   seeLessonFile,
   seeMyCourses,

@@ -1,0 +1,46 @@
+import { Leaving } from "@/components/leaving/leaving";
+import { StepPage } from "@/components/steps/step-page";
+import { toIsoDay } from "@/lib/days";
+import { getMyCompany } from "@/lib/my-company";
+import { getLeaving } from "@/lib/my-learning";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/leaving">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("What’s yours") };
+}
+
+async function Mine({ params }: Pick<Props, "params">) {
+  const company = await getMyCompany(params);
+
+  if (!company) {
+    notFound();
+  }
+
+  const seen = await getLeaving(company.address);
+
+  if (seen.status !== "ready") {
+    notFound();
+  }
+
+  return (
+    <Leaving
+      certificates={seen.data.certificates}
+      company={company}
+      day={toIsoDay(seen.data.leavesOn)}
+    />
+  );
+}
+
+export default function LeavingPage({ params }: Props) {
+  return (
+    <Suspense fallback={<StepPage title="" />}>
+      <Mine params={params} />
+    </Suspense>
+  );
+}

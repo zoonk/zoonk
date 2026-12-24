@@ -23,6 +23,7 @@ export const HISTORY_KINDS = [
   "bringBackPerson",
   "changeCompanySettings",
   "changeGroupPeople",
+  "changeLastDay",
   "changeInWords",
   "changeNoticeLine",
   "changeRole",
