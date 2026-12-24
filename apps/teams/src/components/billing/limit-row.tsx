@@ -86,7 +86,7 @@ function LimitForm({
                 description:
                   "Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.",
                 message:
-                  "At the limit, new practice and new lessons wait for next month. What has a date or already started goes on, and is added to your bill.",
+                  "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill.",
               })}
         </p>
       </DrawerContent>

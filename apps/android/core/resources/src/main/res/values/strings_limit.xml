@@ -32,6 +32,7 @@
     <string name="limit_help_guest">That’s all you can try without an account</string>
     <string name="limit_help_day">You’ve reached today’s limit</string>
     <string name="limit_help_used">You’ve reached your limit</string>
+    <string name="limit_paused">This is paused for now</string>
     <string name="limit_messages_day">No more messages today</string>
     <string name="limit_messages_used">You’ve used your messages</string>
     <string name="limit_explanations_day">No more explanations today</string>
@@ -51,6 +52,8 @@
     <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
     <string name="limit_lessons_guest_line">Keep going with a free account. Everything you learned comes with you.</string>
     <string name="limit_lessons_free">You’ve used your free lessons</string>
+    <string name="limit_lessons_paused">New lessons are paused for now</string>
+    <string name="limit_lessons_back">New lessons are back</string>
     <string name="limit_lessons_day">No more new lessons today</string>
     <string name="limit_lesson_ready">Your next free lesson is ready</string>
     <string name="limit_map_not_enough">Not enough free lessons for this map yet</string>

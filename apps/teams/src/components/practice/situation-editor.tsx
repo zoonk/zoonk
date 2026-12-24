@@ -67,7 +67,12 @@ function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: 
             {field.now !== undefined && <StillHave words={field.now} />}
           </div>
           <Button
-            aria-label={t("Change: {what}", { what: field.label })}
+            aria-label={t({
+              description:
+                "Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.",
+              message: "Change: {what}",
+              values: { what: field.label },
+            })}
             icon={<PencilIcon aria-hidden="true" />}
             onClick={() => onEdit(field)}
             size="icon"
@@ -98,7 +103,10 @@ function useFields(page: Page) {
     },
     {
       change: (opening) => ({ ...page, opening }),
-      label: t("The first thing they say"),
+      label: t({
+        description: "Label over the opening line of the person somebody practices with.",
+        message: "The first thing they say",
+      }),
       words: page.opening,
     },
   ];
@@ -112,10 +120,21 @@ function useFields(page: Page) {
     return [
       {
         change: (hides) => withSecret({ hides }),
-        label: t("They won’t say it unless somebody asks"),
+        label: t({
+          description: "Label over a secret of the person somebody practices with.",
+          message: "They won’t say it unless somebody asks",
+        }),
         words: secret.hides,
       },
-      { change: (limit) => withSecret({ limit }), label: t("Their limit"), words: secret.limit },
+      {
+        change: (limit) => withSecret({ limit }),
+        label: t({
+          description:
+            "Label over the least the person somebody practices with accepts, such as a day or an amount.",
+          message: "Their limit",
+        }),
+        words: secret.limit,
+      },
     ];
   });
 
@@ -124,7 +143,10 @@ function useFields(page: Page) {
       const lines = toLines(words);
       return lines.length === page.goals.length ? { ...page, goals: lines } : null;
     },
-    label: t("What good looks like"),
+    label: t({
+      description: "Title over three things whoever practices should do.",
+      message: "What good looks like",
+    }),
     words: page.goals.join("\n"),
   };
 
@@ -172,7 +194,13 @@ export function SituationEditor({ company, situation }: { company: string; situa
         />
         <Fields fields={markChanged(about, now.about)} onEdit={setEditing} />
         <PageSection>
-          <PageSectionTitle>{t("Another each time")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({
+              description:
+                "Title over the secrets of the person somebody practices with. Each practice uses another one.",
+              message: "A different secret each time",
+            })}
+          </PageSectionTitle>
           <div className="flex flex-col gap-8">
             {secrets.map((fields, index) => (
               <Fields
@@ -223,7 +251,10 @@ export function SituationEditor({ company, situation }: { company: string; situa
           <SwitchSettingRow
             checked={!channels.includes("phone")}
             disabled={save.isBusy}
-            label={t("Only by chat")}
+            label={t({
+              description: "A switch: this conversation can't be practiced by phone.",
+              message: "Only by chat",
+            })}
             onCheckedChange={(isChatOnly) =>
               save.run(async () => {
                 const isSaved = await savePage({
@@ -237,7 +268,11 @@ export function SituationEditor({ company, situation }: { company: string; situa
           <SwitchSettingRow
             checked={isOpen}
             disabled={save.isBusy || !(isTested || inUse || isOpen)}
-            label={t("Anybody can practice it")}
+            label={t({
+              description:
+                "A switch: anybody at the company may practice this conversation without being given it.",
+              message: "Anybody can practice it",
+            })}
             onCheckedChange={(next) =>
               save.run(() => openSituationAction({ company, isOpen: next, situationId }))
             }
@@ -251,7 +286,13 @@ export function SituationEditor({ company, situation }: { company: string; situa
       {editing && (
         <EditTextDialog
           description={
-            editing === goals ? t("Three things anybody could hear, one on each line") : undefined
+            editing === goals
+              ? t({
+                  description:
+                    "Under “What good looks like”: how to write its three lines. “They” is whoever practices.",
+                  message: "Three things you could hear them do, one on each line",
+                })
+              : undefined
           }
           label={editing.label}
           maxLength={MAX_CHARACTERS}

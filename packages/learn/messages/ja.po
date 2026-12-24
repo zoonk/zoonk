@@ -529,6 +529,12 @@ msgctxt "8vWw5H"
 msgid "This needs a free account"
 msgstr "無料アカウントが必要です"
 
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "現在、一時停止中です"
+
 #: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
 msgid "That’s all you can try without an account"
@@ -608,6 +614,16 @@ msgstr "無料アカウントで続ける"
 msgctxt "YfDe19"
 msgid "You’ve used your free lessons"
 msgstr "無料レッスンを使い切りました"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "新しいレッスンは現在、一時停止中です"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "新しいレッスンをまた始められます"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -9389,6 +9405,11 @@ msgid "No more new goals today"
 msgstr "今日はこれ以上新しい目標を始められません"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "現在、一時停止中です"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "新しく始められる目標の上限に達しました"
@@ -9520,6 +9541,12 @@ msgstr "学習の始め方"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "どのくらい知っていますか？"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "費用は{company}が負担します。学習内容が{company}に見えることはありません"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"

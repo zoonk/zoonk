@@ -87,7 +87,7 @@ function DeleteEverything({ company, name }: { company: string; name: string }) 
             description:
               "Before a company deletes all it has. The law may ask it to keep proof of training for years, so it should download it first.",
             message:
-              "Courses, people and every proof of training go for good. If a law asks you to keep proof, download it first.",
+              "Courses, people and every proof of training go for good, your people’s certificates too. If a law asks you to keep proof, download it first.",
           })}
           disabled={typed.trim() !== name.trim()}
           onClose={() => setOpen(false)}

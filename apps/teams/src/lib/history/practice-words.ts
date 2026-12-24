@@ -23,7 +23,12 @@ export async function getPracticeWords(locale: SupportedLocale): Promise<Said<Ki
       t("made a practice: {title}", { title: about ?? toText(after.title) }),
     openSituation: ({ about, after }) =>
       after.isOpen === true
-        ? t("put {title} in Practice for everybody", { title: about ?? "" })
+        ? t({
+            description:
+              "A line of a company's history, in the past. “Practice” is the page's name, and {title} a conversation anybody can practice there now.",
+            message: "put {title} in Practice for everybody",
+            values: { title: about ?? "" },
+          })
         : t("took {title} out of Practice", { title: about ?? "" }),
     saveSituationPage: ({ about, after }) =>
       t("changed a practice: {title}", { title: about ?? toText(after.title) }),

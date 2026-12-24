@@ -62,8 +62,9 @@ export function AskQuestion({
 
           showSuccessToast(
             t({
-              description: "Somebody sent a question at work. {day} is a date.",
-              message: "Sent. You’ll have an answer by {day}.",
+              description:
+                "Somebody sent a question to a colleague. “They” is that colleague. {day} is a date.",
+              message: "Sent. They’re asked to answer by {day}.",
               values: {
                 day: formatIsoDate({
                   isoDate: answerBy,

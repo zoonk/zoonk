@@ -26,7 +26,11 @@ export function PickOrJoin({
   const t = useExtracted();
   const router = useRouter();
   const [hasCode, setHasCode] = useState(false);
-  const codeTitle = t("The code on your colleague’s phone");
+
+  const codeTitle = t({
+    description: "A field for the code that joins a practice a colleague started.",
+    message: "The code on your colleague’s phone",
+  });
 
   if (hasCode) {
     return (
@@ -50,7 +54,12 @@ export function PickOrJoin({
             <HashIcon />
           </ListRowIcon>
           <ListRowContent>
-            <ListRowTitle>{t("I have a code")}</ListRowTitle>
+            <ListRowTitle>
+              {t({
+                description: "Row for whoever joins a practice a colleague started.",
+                message: "I have a code",
+              })}
+            </ListRowTitle>
           </ListRowContent>
         </ListRowButton>
         {children}

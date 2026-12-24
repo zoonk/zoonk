@@ -41,7 +41,7 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
     correctProof: ({ about }) => t("corrected a record of {name}", { name: about ?? "" }),
     excusePerson: ({ about, after }) =>
       after.until === null
-        ? t("counted {name} again", { name: about ?? "" })
+        ? t("stopped excusing {name}", { name: about ?? "" })
         : t("excused {name} until {day}", {
             day: formatIsoDate({
               isoDate: toText(after.until),

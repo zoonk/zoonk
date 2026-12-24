@@ -12,7 +12,7 @@ Whoever writes courses can approve lessons and conversations. Giving something t
 
 If a lesson needs a new picture or recording, nothing is made at first. The page says about what it costs. Press to have it made, see the real one, then approve.
 
-Suggestions wait for as long as you like, up to 50 at a time. They're on your Today page in Zoonk, with who asked.
+Suggestions wait for as long as you like, up to 50 at a time. They're on your **Courses** page in Zoonk, each with the AI that asked.
 
 ## What a tool can reach
 

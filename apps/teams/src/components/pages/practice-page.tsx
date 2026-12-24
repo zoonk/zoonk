@@ -80,8 +80,8 @@ export function PracticePage({ currency }: { currency: BillCurrency }) {
         <a className="st-button teams-start" href={getStartHref({ locale, need })}>
           {t({
             description:
-              "The button that opens a practice call with an AI customer, before any account.",
-            message: "Answer a call now",
+              "The button that opens a practice chat with an AI customer who’s angry, before any account.",
+            message: "Answer a customer now",
           })}
         </a>
       </SplitHero>

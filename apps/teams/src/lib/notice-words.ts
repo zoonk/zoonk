@@ -16,7 +16,7 @@ export async function getSeesWords(locale: SupportedLocale) {
   const they: Record<CompanySees, string> = {
     given: t("What they gave you, the day you start and the day you finish"),
     minutes: t("Paid minutes, the same for everyone who finishes"),
-    proof: t("Signatures and certificates they asked for"),
+    proof: t("Signatures and certificates they asked for, with how you logged in"),
     sent: t("A question you send, or a practice you pick to show"),
     teamLevel: t("How five people or more are doing, never who"),
     tests: t("“Passed” or “not yet”, when they call it a test"),

@@ -18,10 +18,26 @@ function useProblemText() {
 
   return (problem: Test["problems"][number]): string =>
     ({
-      neverLeaves: t("They stay even when nobody tries. Say what makes it worse."),
-      saysLimit: t("They gave their limit away. Take the number out of what they want."),
-      tooEasy: t("Somebody rude or careless still wins. Make the limit stricter."),
-      tooHard: t("Somebody good can’t win. Check that what your people can offer fits the limit."),
+      neverLeaves: t({
+        description:
+          "What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.",
+        message: "They stay even when nobody tries. Say what makes it worse.",
+      }),
+      saysLimit: t({
+        description:
+          "What to fix in a conversation to practice, after a test of it: the other person said the least they accept.",
+        message: "They gave their limit away. Take the number out of what they want.",
+      }),
+      tooEasy: t({
+        description:
+          "What to fix in a conversation to practice, after a test of it: it's too easy.",
+        message: "Somebody rude or careless still wins. Make the limit stricter.",
+      }),
+      tooHard: t({
+        description:
+          "What to fix in a conversation to practice, after a test of it: it's too hard.",
+        message: "Somebody good can’t win. Check that what your people can offer fits the limit.",
+      }),
     })[problem];
 }
 
@@ -95,7 +111,11 @@ export function SituationTest({
               })
             }
           >
-            {t("Test it")}
+            {t({
+              description:
+                "[button] Has an AI play both sides of a conversation to practice, to see if it's fair.",
+              message: "Test it",
+            })}
           </Button>
         </>
       )}

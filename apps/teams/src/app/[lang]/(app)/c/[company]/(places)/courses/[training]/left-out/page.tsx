@@ -32,7 +32,7 @@ async function Points({ params }: Pick<Props, "params">) {
         description: "Over the questions about one law on training.",
         message: "What the law asks",
       })
-    : t("Nothing is left open");
+    : t("Nothing left to decide");
 
   return (
     <PlaceChildPage

@@ -6,6 +6,7 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { Page } from "@zoonk/learn/_components/page";
 import { SheetRow } from "@zoonk/learn/_components/sheet-row";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { PaidByNote } from "@zoonk/learn/onboarding/paid-by-note";
 import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -130,6 +131,60 @@ async function WebAction({ planEnding, web }: { planEnding: boolean; web: WebSub
   );
 }
 
+async function PlusSection({ children, state }: { children: React.ReactNode; state: PlanState }) {
+  const t = await getExtracted();
+
+  return (
+    <section
+      aria-labelledby={PLUS_TITLE_ID}
+      className={cn(SURFACE_CLASS, PLAN_CARD_CLASS, "gap-5")}
+    >
+      <div className={PLAN_NAME_ROW_CLASS}>
+        <h2 className="text-section" id={PLUS_TITLE_ID}>
+          {t("Plus")}
+        </h2>
+        <PlanStatus state={state} />
+      </div>
+
+      {children}
+    </section>
+  );
+}
+
+async function IncludedRow() {
+  const t = await getExtracted();
+
+  return (
+    <ListGroup>
+      <SheetRow
+        icon={<ListChecksIcon aria-hidden="true" />}
+        title={t("What’s included")}
+        trailing={PLUS_BENEFIT_COUNT}
+      >
+        <PlusBenefits summaryAs="section" />
+      </SheetRow>
+    </ListGroup>
+  );
+}
+
+/** Plus somebody's company pays for, which isn't theirs to buy, change or cancel. */
+export async function CoveredPlan({ company }: { company: string }) {
+  const t = await getExtracted();
+
+  return (
+    <Page measure="column">
+      <SectionPageHeader title={t("Subscription")} />
+
+      <div className="flex w-full flex-col gap-6">
+        <PlusSection state="active">
+          <PaidByNote company={company} />
+        </PlusSection>
+        <IncludedRow />
+      </div>
+    </Page>
+  );
+}
+
 export async function CurrentPlan({
   subscription,
   webSubscription,
@@ -151,19 +206,9 @@ export async function CurrentPlan({
       <SectionPageHeader title={t("Subscription")} />
 
       <div className="flex w-full flex-col gap-6">
-        <section
-          aria-labelledby={PLUS_TITLE_ID}
-          className={cn(SURFACE_CLASS, PLAN_CARD_CLASS, "gap-5")}
-        >
-          <div className={PLAN_NAME_ROW_CLASS}>
-            <h2 className="text-section" id={PLUS_TITLE_ID}>
-              {t("Plus")}
-            </h2>
-            <PlanStatus state={state} />
-          </div>
-
+        <PlusSection state={state}>
           {date && <PlanDateReadout kind={date.kind} moment={date.moment} />}
-        </section>
+        </PlusSection>
 
         {subscription.provider !== "stripe" && (
           <ManagedSourceRow provider={subscription.provider} />
@@ -175,15 +220,7 @@ export async function CurrentPlan({
           />
         )}
 
-        <ListGroup>
-          <SheetRow
-            icon={<ListChecksIcon aria-hidden="true" />}
-            title={t("What’s included")}
-            trailing={PLUS_BENEFIT_COUNT}
-          >
-            <PlusBenefits summaryAs="section" />
-          </SheetRow>
-        </ListGroup>
+        <IncludedRow />
       </div>
 
       {keepInBar && (
