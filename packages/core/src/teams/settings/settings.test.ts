@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
+import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeOwn } from "../access/run-own-capability";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
-import { TEAMS_CAPABILITIES } from "../capabilities";
 import { getMyCompanies } from "../company/my-companies";
 import { changeRole } from "../people/change-role";
 import { readHistory } from "./history";
-import { HISTORY_KINDS, SILENT_KINDS } from "./history-kinds";
+import { HISTORY_KINDS } from "./history-kinds";
 import { changeNoticeLine, readNotice, sendNotice } from "./notice";
 import { getNoticeVersion } from "./notice-version";
 import { markNoticeRead } from "./own-notice";
 import { listRoles } from "./roles";
+
+/** Kept, and left out of the page: a step on the way to a change that has its own line. */
+const SILENT_KINDS: readonly string[] = [
+  "askSituationTest",
+  "claimSituation",
+  "markLessonRead",
+  "openProposalPart",
+  "sendToChat",
+  "startPastTraining",
+  "startPeopleList",
+];
 
 describe("a company's settings", () => {
   it("has everybody read again when what they were told changes", async () => {

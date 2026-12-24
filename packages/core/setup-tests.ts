@@ -35,6 +35,12 @@ vi.mock("./src/analytics/server", () =>
   import("./src/_test-utils/test-boundaries").then((testBoundaries) => testBoundaries.analytics),
 );
 
+// The permission and leak tests run every capability, the ones a file keeps to itself too.
+vi.mock("./src/teams/access/define-teams-capability", async (importOriginal) => {
+  const { recordDefines } = await import("./src/teams/_test-utils/record-capabilities");
+  return recordDefines(await importOriginal());
+});
+
 Object.entries(boundaries).forEach(([path, mocks]) => {
   vi.doMock(path, async (importOriginal) => ({ ...(await importOriginal<object>()), ...mocks }));
 });

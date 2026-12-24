@@ -17,7 +17,7 @@ import { readPracticeForModel } from "./see-run";
  * Takes the answer to one line before a model writes it, so a second tab or a line sent again never pays for
  * another. For `answerLine` alone.
  */
-export const claimPracticeAnswer = defineOwnChange({
+const claimPracticeAnswer = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema() }),
   name: "claimPracticeAnswer",
   output: z.object({
@@ -58,7 +58,7 @@ export const claimPracticeAnswer = defineOwnChange({
 });
 
 /** Gives back a claim whose model failed, so trying again doesn't wait. For `answerLine` alone. */
-export const releasePracticeAnswer = defineOwnChange({
+const releasePracticeAnswer = defineOwnChange({
   input: z.strictObject({ claimedAt: z.number(), runId: uuidSchema() }),
   name: "releasePracticeAnswer",
   output: z.object({ runId: uuidSchema() }),
@@ -78,7 +78,7 @@ export const releasePracticeAnswer = defineOwnChange({
 });
 
 /** Keeps the other person's answer to one line, once. For `answerLine` alone. */
-export const savePracticeAnswer = defineOwnChange({
+const savePracticeAnswer = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), words: z.string().min(1) }),
   name: "savePracticeAnswer",
   output: z.object({ words: z.string() }),

@@ -1,8 +1,8 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { type RequirementFacts, appliesTo, pickClause } from "./applies-to";
+import { type RequirementFacts, decideReach, pickClause } from "./applies-to";
 import { LEGAL_PROMISES } from "./legal-promises";
-import { inPersonRequirementSchema, requirementSchema } from "./requirement-contract";
+import { inPersonRequirementSchema, requirementSchema } from "./requirement-schema";
 import { findRequirement, hasLessons, lawCards } from "./requirements";
 
 const requirements = lawCards.filter((card) => hasLessons(card));
@@ -131,7 +131,7 @@ describe("requirement cards", () => {
   });
 });
 
-describe(appliesTo, () => {
+describe(decideReach, () => {
   const place = { country: "BR" };
 
   it.each<[string, RequirementFacts, boolean]>([
@@ -143,7 +143,7 @@ describe(appliesTo, () => {
   ])("reaches %s: Brazil’s harassment training", (_, facts, reached) => {
     const card = findRequirement("br-harassment");
 
-    expect(card && appliesTo(card, facts)).toBe(reached);
+    expect(card && decideReach(card, facts).reaches === "yes").toBe(reached);
   });
 
   it.each<[string, string, RequirementFacts, boolean]>([
@@ -216,7 +216,7 @@ describe(appliesTo, () => {
   ])("decides on %s", (_, id, facts, reached) => {
     const card = findRequirement(id);
 
-    expect(card && appliesTo(card, facts)).toBe(reached);
+    expect(card && decideReach(card, facts).reaches === "yes").toBe(reached);
   });
 });
 

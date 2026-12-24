@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  type PlannedAssignment,
-  type PlannedPerson,
-  type PlannedWork,
-  planWorks,
-} from "./plan-works";
+import { type PlannedAssignment, type PlannedPerson, planWorks } from "./plan-works";
+
+type PlannedWork = PlannedPerson["works"][number];
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const JOINED = day("2026-01-05");

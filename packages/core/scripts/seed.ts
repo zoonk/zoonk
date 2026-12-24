@@ -8,7 +8,7 @@ import {
 import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { SCENARIO_STATES, seedPath as seed, seedPathPersonaCopy } from "../src/seed/seed";
-import { seedBigCompany } from "../src/teams/seed/big-company";
+import { seedBigCompany } from "./big-company";
 
 function isPersonaName(value: string): value is SeedPersonaName {
   return SEED_PERSONA_NAMES.some((name) => name === value);

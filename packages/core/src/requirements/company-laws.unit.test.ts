@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type RequirementFacts } from "./applies-to";
-import { getLawQuestionKey, getNextLawQuestion, listCompanyLaws } from "./company-laws";
+import { getNextLawQuestion, listCompanyLaws } from "./company-laws";
+import { getLawQuestionKey } from "./law-question-key";
 
 const NEW_YORK_SHOP: RequirementFacts = {
   company: { handlesHealthRecords: false },
