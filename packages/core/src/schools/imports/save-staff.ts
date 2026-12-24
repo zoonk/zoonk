@@ -18,8 +18,8 @@ function findSubjects(place: Place): Map<string, string> {
 type Assignment = { classId: string; subjectKey: string | null };
 
 /**
- * What someone teaches, class by class. A line that names no subject is the whole class, and so is one whose
- * subject we don't know, unless another line says what they teach there.
+ * What someone teaches, class by class. A line that names no subject is the whole class. One whose subject we
+ * don't know gives nothing until someone does: the whole class would be more than the list said.
  */
 function listAssignments({
   classes,
@@ -32,25 +32,18 @@ function listAssignments({
 }): Assignment[] {
   const known = findSubjects(place);
 
-  const lines = teacher.teaches.flatMap(({ classKeys, subjects }) => {
-    const subjectKeys = subjects.flatMap((subject) => known.get(normalizeString(subject)) ?? []);
-    const isUnread = subjects.length > 0 && subjectKeys.length === 0;
+  const all = teacher.teaches.flatMap(({ classKeys, subjects }) => {
+    const subjectKeys =
+      subjects.length > 0
+        ? subjects.flatMap((subject) => known.get(normalizeString(subject)) ?? [])
+        : [null];
+
     const classIds = classKeys.flatMap((key) => classes.idOf.get(key) ?? []);
 
     return classIds.flatMap((classId) =>
-      (subjectKeys.length > 0 ? subjectKeys : [null]).map((subjectKey) => ({
-        classId,
-        isUnread,
-        subjectKey,
-      })),
+      subjectKeys.map((subjectKey): Assignment => ({ classId, subjectKey })),
     );
   });
-
-  const named = new Set(lines.flatMap(({ classId, isUnread }) => (isUnread ? [] : [classId])));
-
-  const all = lines
-    .filter(({ classId, isUnread }) => !isUnread || !named.has(classId))
-    .map(({ classId, subjectKey }): Assignment => ({ classId, subjectKey }));
 
   return [...new Map(all.map((one) => [`${one.classId} ${one.subjectKey}`, one])).values()];
 }
@@ -101,12 +94,16 @@ function toTeacherRoles({
   personId: string;
   subjectIds: Ids;
 }): RoleRow[] {
-  const rows = assignments.map(({ classId, subjectKey }): RoleRow => {
-    const classSubjectId = subjectKey && subjectIds.get(`${classId} ${subjectKey}`);
+  const rows = assignments.flatMap(({ classId, subjectKey }): RoleRow[] => {
+    if (!subjectKey) {
+      return [{ classId, personId, reach: "schoolClass", role: "teacher" }];
+    }
+
+    const classSubjectId = subjectIds.get(`${classId} ${subjectKey}`);
 
     return classSubjectId
-      ? { classSubjectId, personId, reach: "classSubject", role: "teacher" }
-      : { classId, personId, reach: "schoolClass", role: "teacher" };
+      ? [{ classSubjectId, personId, reach: "classSubject", role: "teacher" }]
+      : [];
   });
 
   return rows.length > 0 ? rows : [{ personId, reach: "schoolClass", role: "teacher" }];
