@@ -36,7 +36,13 @@ export function StudentSignInForm({
   const save = () =>
     change(() => changeSignInSettingsAction({ picturesUpTo: last || null, schoolId }), {
       onDone: () => {
-        showSuccessToast(t("Saved"));
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+        );
+
         router.refresh();
       },
     });
@@ -50,7 +56,7 @@ export function StudentSignInForm({
       }}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-last`}>{t("Sign in with pictures up to")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-last`}>{t("Log in with pictures up to")}</FieldLabel>
         <NativeSelect
           id={`${id}-last`}
           onChange={(event) => setLast(event.target.value)}

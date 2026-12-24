@@ -45,7 +45,7 @@ export function StudentNotes({
   return (
     <PageSection>
       <PageSectionHeader>
-        <PageSectionTitle>{t("Notes")}</PageSectionTitle>
+        <PageSectionTitle>{t("Teachers’ notes")}</PageSectionTitle>
         {canWrite && (
           <Button
             edge="end"

@@ -13,7 +13,10 @@ export function HistorySearch({ kind, name }: { kind: HistoryKind | null; name: 
     <SearchBox
       getPath={(typed) => getHistoryPath({ kind, name: typed })}
       label={t("Search by who did it or whom it’s about")}
-      placeholder={t("Name")}
+      placeholder={t({
+        description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+        message: "Name",
+      })}
       query={name}
     />
   );

@@ -59,7 +59,7 @@ function AskRow({
     run(
       () => talked(true),
       () =>
-        showSuccessToast(t("Closed"), {
+        showSuccessToast(t("Taken care of"), {
           label: t("Undo"),
           onClick: () => run(() => talked(false)),
         }),

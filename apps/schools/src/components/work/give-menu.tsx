@@ -108,7 +108,7 @@ export function GiveMenu({
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>
-                {t({ description: "[noun] A text for students to write.", message: "Writing" })}
+                {t({ description: "A text for students to write.", message: "Writing" })}
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>

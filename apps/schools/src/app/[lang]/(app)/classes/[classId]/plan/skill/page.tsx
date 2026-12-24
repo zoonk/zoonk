@@ -14,7 +14,7 @@ type Props = PageProps<"/[lang]/classes/[classId]/plan/skill">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Class plan") };
+  return { title: t("Lesson plan") };
 }
 
 /** Goes to the class that teaches a skill, or to practice on it when nobody has written one. */

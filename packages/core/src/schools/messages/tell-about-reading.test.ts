@@ -31,7 +31,7 @@ describe("telling families that a device may listen", { timeout: 60_000 }, () =>
     channels.open = new Map([["email", mail.channel]]);
   }, 60_000);
 
-  it("reaches each family in its own language, with words no model wrote", async () => {
+  it("reaches each family once in its own language, whoever presses it too, with words no model wrote", async () => {
     const { personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db }) => {
@@ -46,9 +46,14 @@ describe("telling families that a device may listen", { timeout: 60_000 }, () =>
       data: { mayTellFamilies: true, toldAboutReading: null },
     });
 
-    const told = await world.as("principal", () => changeSchool(tellAboutReading, { schoolId }));
+    const press = (who: "coordinator" | "principal") =>
+      world.as(who, () => changeSchool(tellAboutReading, { schoolId }));
 
-    expect(told).toMatchObject({ data: { people: expect.any(Number) }, status: "ready" });
+    // Two people on two screens, at the same moment.
+    const both = await Promise.all([press("principal"), press("coordinator")]);
+
+    expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+    await expect(press("principal")).resolves.toMatchObject({ reason: "alreadyTold" });
 
     // Past the minute it can still be taken back in.
     vi.setSystemTime(Date.now() + 120_000);

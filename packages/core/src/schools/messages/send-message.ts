@@ -75,6 +75,7 @@ async function sendTo({
   });
 
   const audience: MessageAudience = {
+    childIds: isAll ? [] : students.map(({ personId }) => personId),
     className,
     count: students.length,
     isAll,

@@ -99,7 +99,7 @@ function OptionRows({
           variant="ghost"
         >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "[button] Adds one more answer to a question.", message: "Answer" })}
+          {t("Add an answer")}
         </Button>
       )}
     </div>
@@ -121,7 +121,7 @@ export function OwnQuestionForm({
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={textId}>{t("Question")}</FieldLabel>
+        <FieldLabel htmlFor={textId}>{t("Your question")}</FieldLabel>
         <Textarea
           autoFocus
           className="min-h-24"

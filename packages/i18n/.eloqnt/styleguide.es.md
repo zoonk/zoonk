@@ -88,6 +88,22 @@
 - “Finished”: “Completado”
 - Whom a goal's lessons are written for: “someone in the field”, “I work in this field”: “alguien que trabaja en este campo”, “Trabajo en este campo”; “someone new to the field”, “I'm new to this field”: “alguien que está empezando en este campo”, “Estoy empezando en este campo”, which doesn't mark the learner's gender. The learner's “background” in the field: “experiencia”, never “trasfondo”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families, in every Spanish-speaking country: prefer the word most of them share.
+
+- “Zoonk for Schools”: “Zoonk para escuelas”; beside the logo, “for schools”: “para escuelas”
+- “class”: the group (“6A”): “grupo”; the hour a teacher teaches: “clase”; our own “lesson”: “lección”
+- “lesson plan”: “plan de clase”
+- “grade”: a year of school: “grado”; a result: “calificación”
+- “term”: “periodo”; “close” a term or a year: “cerrar”
+- “take attendance”: “pasar lista”; “attendance”: “asistencia”; “absence”: “falta”; “late”: “llegó tarde”
+- “work” a teacher gives: “tarea”; “give”: “dejar”; “hand in”: “entregar”; “check” (a student's work): “revisar”
+- “test”: “examen”; “answer sheet”: “hoja de respuestas”; “answer key”: “clave de respuestas”; “answer cards”: “tarjetas de respuesta”
+- “report card”: “boleta”; a teacher's “comment” in it: “comentario”; “teachers' council”: “consejo de docentes”; “second exam”: “recuperación”
+- People by their place, without a gender: “principal”: “dirección”; “office”: “oficina de la escuela”; “coordinator”: “coordinación”; “counselor”: “orientación”; “teacher”: “docente”; “guardian”: “madre, padre o tutor”; “families”: “familias”
+- “board”: “pizarrón”; “big screen”: “pantalla grande”; “network” (of schools): “red”; “town”: “municipio”
+
 ## Buddy names
 
 - “Zu”: “Zu”

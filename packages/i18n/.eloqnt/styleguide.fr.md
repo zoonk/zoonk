@@ -74,6 +74,22 @@
 - “Finished”: “Terminé”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “sauter” / “sauté”, never “passer” or “passé”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Zoonk pour les écoles”; beside the logo, “for schools”: “pour les écoles”
+- “class”: the group (“6A”): “classe”; the hour a teacher teaches: “cours”; our own “lesson”: “leçon”
+- “lesson plan”: “plan de cours”
+- “grade”: a year of school: “niveau”; a result: “note”
+- “term”: “période”; “close” a term or a year: “clôturer”
+- “take attendance”: “faire l’appel”; “attendance”: “assiduité”; “absence”: “absence”; “late”: “en retard”
+- “work” a teacher gives: “travail”; “homework”: “devoirs”; “hand in”: “rendre”; “check” (a student's work): “corriger”
+- “test”: “contrôle”, never “examen”; “answer sheet”: “feuille de réponses”; “answer key”: “corrigé”; “answer cards”: “cartes-réponses”
+- “report card”: “bulletin”; a teacher's “comment” in it: “appréciation”; “teachers' council”: “conseil de classe”; “second exam”: “rattrapage”
+- People by their place, without a gender: “principal”: “direction”; “office”: “secrétariat”; “coordinator”: “coordination”; “counselor”: “conseil d’orientation”; “teachers”: “l’équipe enseignante” where it fits; “guardian”: “responsable légal”; “families”: “familles”
+- “board”: “tableau”; “big screen”: “grand écran”; “network” (of schools): “réseau”; “town”: “commune”
+
 ## Buddy names
 
 - “Zu”: “Zu”

@@ -26,7 +26,7 @@ export function OfficialPaper({ backTo, marks }: { backTo: string; marks: Shared
       actions={
         <Button onClick={() => globalThis.print()} size="bar" variant="outline">
           <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "[button] Prints report cards.", message: "Print" })}
+          {t({ description: "Prints report cards.", message: "Print" })}
         </Button>
       }
       back={{ href: backTo, label: student.name }}

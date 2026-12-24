@@ -22,7 +22,7 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
     askForMissing: t("Missing work asked for"),
     changeClosedMark: t({
       description: "[history] A mark changed after its term was closed.",
-      message: "Closed mark changed",
+      message: "Closed grade changed",
     }),
     changeMarkColumn: column,
     closeClassYear: t({

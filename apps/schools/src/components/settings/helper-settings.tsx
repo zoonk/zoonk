@@ -96,7 +96,13 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
 
   const save = () =>
     change(() => changeHelpersAction({ helpers, minutes, schoolId }), {
-      onDone: () => showSuccessToast(t("Saved")),
+      onDone: () =>
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+        ),
     });
 
   const moveUp = (index: number) =>
@@ -181,7 +187,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
         </EnterButton>
         {helpers.length < FEWEST && (
           <p className="text-muted-foreground text-sm">
-            {t("Name two people. Until then no student can sign in.")}
+            {t("Name two people. Until then no student can log in.")}
           </p>
         )}
       </div>

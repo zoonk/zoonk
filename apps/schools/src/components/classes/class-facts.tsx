@@ -76,7 +76,7 @@ function TeacherRow({
 
 export function useTeacherWhy(): Partial<Record<string, string>> {
   const t = useExtracted();
-  return { notYourself: t("Ask someone else to give you a class to mark.") };
+  return { notYourself: t("Someone else has to make you this class’s teacher.") };
 }
 
 function ClassTeacher({
@@ -159,7 +159,15 @@ export function ClassFacts({
   return (
     <>
       <ListGroup>
-        <FactRow icon={TypeIcon} label={t("Name")} onOpen={() => setOpen("name")} value={name} />
+        <FactRow
+          icon={TypeIcon}
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          onOpen={() => setOpen("name")}
+          value={name}
+        />
         <FactRow
           icon={GraduationCapIcon}
           label={t("Grade")}
@@ -190,7 +198,7 @@ export function ClassFacts({
               <KeyRoundIcon aria-hidden="true" />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{t("How students sign in")}</ListRowTitle>
+              <ListRowTitle>{t("How students log in")}</ListRowTitle>
             </ListRowContent>
           </ListRowLink>
         )}

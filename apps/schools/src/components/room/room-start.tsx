@@ -172,7 +172,7 @@ function StartWithSet({
             onClick={() => onStart(startRun({ isRace, now: Date.now(), set, teams, way }))}
           >
             <TaskActionLabel>
-              {t({ description: "[button] Starts asking a class.", message: "Start" })}
+              {t({ description: "[start-button] Starts asking a class.", message: "Start" })}
             </TaskActionLabel>
           </EnterButton>
         </TaskActions>
@@ -205,7 +205,10 @@ function StartWithSet({
             isOn={!isRace}
             onPick={() => setIsRace(false)}
           >
-            {t({ description: "Asks a class a few questions.", message: "Questions" })}
+            {t({
+              description: "[question-label] Asks a class a few questions.",
+              message: "Questions",
+            })}
           </RadioChoice>
           <RadioChoice
             icon={<FlagIcon aria-hidden="true" data-icon="inline-start" />}

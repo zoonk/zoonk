@@ -73,10 +73,7 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
           })}
         </span>
         <EnterLink className="shrink-0" href={`/absences?school=${schoolId}`} size="lg">
-          {t({
-            description: "[button] Opens whom to call for a missing child.",
-            message: "Call now",
-          })}
+          {t({ description: "Opens whom to call for a missing child.", message: "Call now" })}
         </EnterLink>
       </section>
     )

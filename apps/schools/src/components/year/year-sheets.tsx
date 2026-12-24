@@ -23,7 +23,7 @@ function useWhy(): Partial<Record<string, string>> {
 
   return {
     dates: t("Each part of the year has to start after the last one ends."),
-    hasMarks: t("Marks were already given this year, so it stays as it is."),
+    hasMarks: t("Grades were already given this year, so it stays as it is."),
     outsideYear: t("That day isn’t in this school year."),
   };
 }
@@ -46,14 +46,14 @@ function DateFields({
       <legend className="mb-2 text-sm font-medium">{name}</legend>
       <div className="grid grid-cols-2 gap-3">
         <Input
-          aria-label={t({ description: "The date a school term starts.", message: "From" })}
+          aria-label={t({ description: "The date a school term starts.", message: "Starts" })}
           onChange={(event) => onChange({ starts: event.target.value })}
           required
           type="date"
           value={starts}
         />
         <Input
-          aria-label={t({ description: "The date a school term ends.", message: "To" })}
+          aria-label={t({ description: "The date a school term ends.", message: "Ends" })}
           onChange={(event) => onChange({ ends: event.target.value })}
           required
           type="date"

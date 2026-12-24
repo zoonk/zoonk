@@ -71,7 +71,14 @@ function NoteForm({
 
       if (noteId) {
         onSaved();
-        showSuccessToast(t("Saved"), { label: t("Undo"), onClick: () => void takeBack(noteId) });
+
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+          { label: t("Undo"), onClick: () => void takeBack(noteId) },
+        );
       }
     });
   };
@@ -79,7 +86,7 @@ function NoteForm({
   return (
     <>
       <DrawerContent className="flex flex-col gap-6 pt-3">
-        <Choices label={t("What happened")}>
+        <Choices label={t("What happened?")}>
           {kinds.map((one) => (
             <Toggle
               key={one.key}

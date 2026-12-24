@@ -48,14 +48,14 @@ function useWaitWords(wait: ItemWait): { more: string; title: string } {
       return { more: t("We don’t write for this age yet. You can still plan it."), title: notYet };
     case "noneLeft":
       return {
-        more: t("Your school’s plan has no new classes left. You can still plan this one."),
+        more: t("Your school has used this year’s new lesson plans. You can still plan this one."),
         title: notYet,
       };
     case "notWritten":
       return {
         more: wait.opensOn
           ? t("Plan it, and we write it from {day}.", { day: formatDay(wait.opensOn, "sentence") })
-          : t("We write the class, its activity and a worksheet as soon as you plan it."),
+          : t("We write the lesson plan, an activity and a worksheet as soon as you plan it."),
         title: notYet,
       };
     default:

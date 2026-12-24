@@ -190,6 +190,11 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
       }
     });
 
+  const label = t({
+    description: "[question-label] The questions of a test.",
+    message: "Questions",
+  });
+
   return (
     <TaskFrame
       exitHref="/today"
@@ -197,7 +202,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
         <TaskActions>
           {!isFirst && index > 0 && (
             <Button
-              aria-label={t({ description: "[button] The question before.", message: "Back" })}
+              aria-label={t({ description: "The question before.", message: "Back" })}
               onClick={() => move(index - 1)}
               size="icon-bar"
               variant="outline"
@@ -208,10 +213,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
           {isLastLook ? (
             <EnterButton busy={isMoving} onClick={handIn}>
               <TaskActionLabel>
-                {t({
-                  description: "[button] Gives finished work to the teacher.",
-                  message: "Hand in",
-                })}
+                {t({ description: "Gives finished work to the teacher.", message: "Hand in" })}
               </TaskActionLabel>
             </EnterButton>
           ) : (
@@ -221,7 +223,10 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
               onClick={goOn}
             >
               <TaskActionLabel>
-                {t({ description: "[button] Goes to the next question.", message: "Next" })}
+                {t({
+                  description: "[navigation-action] Goes to the next question.",
+                  message: "Next",
+                })}
               </TaskActionLabel>
             </EnterButton>
           )}
@@ -234,9 +239,9 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
       headerTitle={<TestClock deadline={run.deadline} onTimeUp={run.timeUp} />}
       progress={
         isFirst
-          ? { label: t("Questions"), value: ((asked - 1) / Math.max(test.questions, 1)) * 100 }
+          ? { label, value: ((asked - 1) / Math.max(test.questions, 1)) * 100 }
           : {
-              label: t("Questions"),
+              label,
               segments: toSegments({ answered, current: index }),
               value: (answered.filter(Boolean).length / Math.max(answered.length, 1)) * 100,
             }
@@ -285,7 +290,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
           <EnterButton busy={isStarting} onClick={start}>
             <TaskActionLabel>
               {t({
-                description: "[button] Begins a lesson, a practice or a task.",
+                description: "[start-button] Begins a lesson, a practice or a task.",
                 message: "Start",
               })}
             </TaskActionLabel>

@@ -62,10 +62,16 @@ export function NameSheet({ onClose, schoolClass: { id, name } }: SheetProps) {
           why: { nameTaken: t("There’s already a class with that name.") },
         })
       }
-      title={t("Name")}
+      title={t({
+        description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+        message: "Name",
+      })}
     >
       <Input
-        aria-label={t("Name")}
+        aria-label={t({
+          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          message: "Name",
+        })}
         autoComplete="off"
         maxLength={MAX_NAME}
         onChange={(event) => setDraft(event.target.value)}

@@ -54,7 +54,7 @@ export function ClosedMarkSheet({
             {
               onDone: () => {
                 onClose();
-                showSuccessToast(t("Changed. Both are in the history."));
+                showSuccessToast(t("Changed. Both grades are kept."));
               },
               why: {
                 changedMeanwhile: t("Someone else just changed it. Open it again."),

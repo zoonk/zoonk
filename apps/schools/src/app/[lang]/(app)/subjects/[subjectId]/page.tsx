@@ -16,9 +16,7 @@ type Props = PageProps<"/[lang]/subjects/[subjectId]">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
-  return {
-    title: t({ description: "[noun] A school subject, such as math.", message: "Subject" }),
-  };
+  return { title: t({ description: "A school subject, such as math.", message: "Subject" }) };
 }
 
 async function Subject({ back, params }: Props & { back: { href: string; label: string } }) {

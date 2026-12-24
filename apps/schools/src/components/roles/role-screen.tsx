@@ -56,7 +56,13 @@ export function RoleScreen({
         }),
       {
         onDone: () => {
-          showSuccessToast(t("Saved"));
+          showSuccessToast(
+            t({
+              description: "[item-status] What someone just changed was saved.",
+              message: "Saved",
+            }),
+          );
+
           router.refresh();
         },
         why,

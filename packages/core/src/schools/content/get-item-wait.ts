@@ -1,9 +1,7 @@
 import "server-only";
-import { type ContentPayer } from "@zoonk/db";
-import { isPastLimit } from "../../library/official-units/claim-writing";
+import { listFullLimits } from "../../library/official-units/claim-writing";
 import { readSchoolFacts } from "../access/school-facts";
 import { pickStage } from "../work/old-enough";
-import { getNextPotMonth } from "./content-limits";
 import { findPayment, listPieces } from "./content-payment";
 import { readContentState } from "./content-state";
 
@@ -20,18 +18,28 @@ export type ItemWait =
   | { kind: "tooYoung" }
   | { kind: "writing" };
 
-type Room = { isFull: boolean; payer: ContentPayer | null };
+/** `opensAt` is when it has room again. Null when its plan has nothing left. */
+type Room = { isFull: false } | { isFull: true; opensAt: Date | null };
 
 async function readRoom({ now, schoolId }: { now: Date; schoolId: string }): Promise<Room> {
   const school = await readSchoolFacts(schoolId);
-  const payment = school && (await findPayment(school));
+  const payment = school && (await findPayment({ now, school }));
 
-  return school && payment
-    ? {
-        isFull: await isPastLimit({ now, payment, pieces: listPieces(school) }),
-        payer: payment.payer,
-      }
-    : { isFull: true, payer: null };
+  if (!payment) {
+    return { isFull: true, opensAt: null };
+  }
+
+  const full = await listFullLimits({ payment, pieces: listPieces(school) });
+  const { endsAt } = school.plan;
+
+  // A plan that's over by then has nothing to wait for.
+  const opens = full.map(({ opensAt }) =>
+    opensAt && endsAt && endsAt <= opensAt ? null : opensAt,
+  );
+
+  return full.length === 0
+    ? { isFull: false }
+    : { isFull: true, opensAt: opens.includes(null) ? null : (opens[0] ?? null) };
 }
 
 export async function getItemWait({
@@ -64,7 +72,7 @@ export async function getItemWait({
 
   const now = new Date();
 
-  const [state, { isFull, payer }] = await Promise.all([
+  const [state, room] = await Promise.all([
     readContentState({ itemIds: [itemId], language, stage }),
     readRoom({ now, schoolId }),
   ]);
@@ -75,12 +83,10 @@ export async function getItemWait({
     return { kind: classPlan };
   }
 
-  if (isFull && payer !== "alone") {
-    return { kind: "noneLeft" };
-  }
-
-  if (isFull) {
-    return { kind: "notWritten", opensOn: getNextPotMonth(now).toISOString().slice(0, 10) };
+  if (room.isFull) {
+    return room.opensAt
+      ? { kind: "notWritten", opensOn: room.opensAt.toISOString().slice(0, 10) }
+      : { kind: "noneLeft" };
   }
 
   // Its turn comes within minutes, which is the same to whoever waits.

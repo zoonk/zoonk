@@ -70,8 +70,7 @@ export async function setUpItems(input: ItemInput): Promise<WritingKey[]> {
       stage,
       subjectKey,
     })),
-    now: new Date(),
-    payment: { limitUsd: Number.POSITIVE_INFINITY, payer: "zoonk" },
+    payment: { limits: [], organizationId: null, payer: "zoonk", subscriptionId: null },
   });
 
   return claim.status === "claimed" ? claim.runs : [];

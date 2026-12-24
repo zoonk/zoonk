@@ -284,7 +284,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
       <div className="flex flex-col gap-9">
         {!found && classes.length > 1 && (
           <div
-            aria-label={t({ description: "The classes a lesson is for.", message: "For" })}
+            aria-label={t({ description: "The classes a lesson is for.", message: "Who it’s for" })}
             className="flex flex-wrap gap-2"
             role="group"
           >

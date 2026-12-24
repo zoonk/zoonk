@@ -93,7 +93,7 @@ export function TellAbsence({
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel htmlFor={from}>
-                {t({ description: "The day a child's absence starts.", message: "From" })}
+                {t({ description: "The day a child's absence starts.", message: "First day" })}
               </FieldLabel>
               <Input
                 id={from}
@@ -110,7 +110,7 @@ export function TellAbsence({
             </Field>
             <Field>
               <FieldLabel htmlFor={to}>
-                {t({ description: "The day a child's absence ends.", message: "Until" })}
+                {t({ description: "The day a child's absence ends.", message: "Last day" })}
               </FieldLabel>
               <Input
                 id={to}

@@ -66,7 +66,7 @@ export function LevelFields({
         {draft.levels.map(({ id, label }, index) => (
           <div className="flex items-center gap-2" key={id}>
             <Input
-              aria-label={t("Mark {number}", { number: String(index + 1) })}
+              aria-label={t("Level {number}", { number: String(index + 1) })}
               maxLength={MAX_LABEL}
               onChange={(event) =>
                 onChange({

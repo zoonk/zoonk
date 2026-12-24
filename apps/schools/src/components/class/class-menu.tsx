@@ -30,7 +30,7 @@ export function ClassMenu({ id, may }: Pick<SeenClass, "id" | "may">) {
         {may.seeKeys && (
           <DropdownMenuItem render={<LearnLink href={getClassKeysPath(id)} />}>
             <KeyRoundIcon aria-hidden="true" />
-            {t("How students sign in")}
+            {t("How students log in")}
           </DropdownMenuItem>
         )}
       </TaskHeaderMenu>

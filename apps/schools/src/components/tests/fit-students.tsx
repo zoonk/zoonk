@@ -143,7 +143,7 @@ export function FitStudents({
         variant="outline"
       >
         <PlusIcon aria-hidden="true" data-icon="inline-start" />
-        {t({ description: "[button] Picks a student.", message: "Student" })}
+        {t({ description: "Picks a student.", message: "Student" })}
       </Button>
       {open && (
         <FitSheet

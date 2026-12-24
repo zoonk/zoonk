@@ -189,6 +189,46 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     }
   });
 
+  it("asks no model about what goes to a picked few when one of their families said no", async () => {
+    await school.within((db) =>
+      db.contact.updateMany({
+        data: { language: "pt" },
+        where: { personId: school.personId(OLAF) },
+      }),
+    );
+
+    // Rosa may see Ana and gets none of her messages, and still has a say.
+    await school.within((db) =>
+      db.guardian.updateMany({
+        data: { getsMessages: false },
+        where: { childId: school.personId(ANA) },
+      }),
+    );
+
+    await as("rosa", () =>
+      changeSchool(sayAiChoice, { mayUse: false, personId: school.personId(ANA) }),
+    );
+
+    const listLanguages = async (children: (readonly [string, string])[] | null) => {
+      const sent = await as("ida", () =>
+        changeSchool(sendMessage, {
+          asks: null,
+          classId: school.classId("6A"),
+          personIds: children?.map((child) => school.personId(child)) ?? null,
+          words: "They fought at lunch today.",
+        }),
+      );
+
+      const rowId = sent.status === "ready" ? sent.data.messageId : "";
+      return listLanguagesToWrite({ rowId, schoolId: school.schoolId, tries: 1 });
+    };
+
+    await expect(listLanguages([ANA, EVE])).resolves.toStrictEqual([]);
+    await expect(listLanguages([LEO, EVE])).resolves.toStrictEqual(["pt"]);
+    // A whole class is about nobody.
+    await expect(listLanguages(null)).resolves.toStrictEqual(["pt"]);
+  });
+
   it("takes no more words from a family whose child left", async () => {
     await ask();
     const [copy] = await listCopies(OLAF);

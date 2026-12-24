@@ -16,7 +16,7 @@ const MOST_PAST = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Class plans") };
+  return { title: t("Lesson plans") };
 }
 
 async function Plans({ readsFor }: { readsFor: string | null }) {
@@ -56,7 +56,7 @@ export default async function PlansPage() {
         href: "/library",
         label: t({ description: "A school's official topics.", message: "Library" }),
       }}
-      title={t("Class plans")}
+      title={t("Lesson plans")}
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
         <SchoolOnly can={({ teaching }) => teaching === "change"} next="/plans">

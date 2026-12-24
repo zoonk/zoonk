@@ -48,7 +48,7 @@ export function TestWhen({
       <div className="grid grid-cols-2 gap-3">
         <Field>
           <FieldLabel htmlFor={startsId}>
-            {t({ description: "The time a test opens.", message: "From" })}
+            {t({ description: "The time a test opens.", message: "Opens" })}
           </FieldLabel>
           <Input
             id={startsId}
@@ -59,7 +59,7 @@ export function TestWhen({
         </Field>
         <Field>
           <FieldLabel htmlFor={endsId}>
-            {t({ description: "The time a test closes.", message: "Until" })}
+            {t({ description: "The time a test closes.", message: "Closes" })}
           </FieldLabel>
           <Input
             id={endsId}

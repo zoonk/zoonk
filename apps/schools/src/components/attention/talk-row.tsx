@@ -28,10 +28,10 @@ function DidItHelp({ onChange, talk }: { onChange: Change; talk: TalkRow }) {
     <div className="flex flex-wrap items-center gap-2">
       <span className="me-2 text-sm font-medium">{t("Did it help?")}</span>
       <Button disabled={pending} onClick={() => answer(false)} variant="outline">
-        {t("No")}
+        {t({ description: "[pass-option] An answer to a question on the screen.", message: "No" })}
       </Button>
       <Button disabled={pending} onClick={() => answer(true)} variant="outline">
-        {t("Yes")}
+        {t({ description: "[pass-option] An answer to a question on the screen.", message: "Yes" })}
       </Button>
     </div>
   );
@@ -73,7 +73,7 @@ function NextStep({
       <Button
         aria-label={t({
           description: "[toggle] A step about a student was done.",
-          message: "Done",
+          message: "Mark as done",
         })}
         aria-pressed={isDone}
         disabled={!canChange || pending}

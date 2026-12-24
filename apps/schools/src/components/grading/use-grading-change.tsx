@@ -41,27 +41,27 @@ function useEffectWords() {
     [
       nowFail > 0 &&
         t(
-          "{count, plural, one {# mark that passed won’t anymore.} other {# marks that passed won’t anymore.}}",
+          "{count, plural, one {# grade that passed won’t anymore.} other {# grades that passed won’t anymore.}}",
           { count: nowFail },
         ),
       nowPass > 0 &&
         t(
-          "{count, plural, one {# mark that didn’t pass now does.} other {# marks that didn’t pass now do.}}",
+          "{count, plural, one {# grade that didn’t pass now does.} other {# grades that didn’t pass now do.}}",
           { count: nowPass },
         ),
       labels > 0 &&
         t(
-          "{count, plural, one {# mark gets another letter.} other {# marks get another letter.}}",
+          "{count, plural, one {# grade gets another letter.} other {# grades get another letter.}}",
           { count: labels },
         ),
       nowUnder > 0 &&
         t(
-          "{count, plural, one {# student falls under the attendance line.} other {# students fall under the attendance line.}}",
+          "{count, plural, one {# student no longer has enough attendance.} other {# students no longer have enough attendance.}}",
           { count: nowUnder },
         ),
       underNoMore > 0 &&
         t(
-          "{count, plural, one {# student is over the attendance line again.} other {# students are over the attendance line again.}}",
+          "{count, plural, one {# student has enough attendance again.} other {# students have enough attendance again.}}",
           { count: underNoMore },
         ),
     ].filter((line) => line !== false);
@@ -87,13 +87,13 @@ function AskFirst({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {waits ? t("Start with next year?") : t("Change marks already given?")}
+            {waits ? t("Start with next year?") : t("Change grades already given?")}
           </AlertDialogTitle>
           <AlertDialogDescription render={<div className="flex flex-col gap-1" />}>
             {preview.status === "nextYear" ? (
               <p>
                 {t(
-                  "{count, plural, one {# mark was already given this way, so this year stays as it is.} other {# marks were already given this way, so this year stays as it is.}}",
+                  "{count, plural, one {# grade was already given this way, so this year stays as it is.} other {# grades were already given this way, so this year stays as it is.}}",
                   { count: preview.marks },
                 )}
               </p>
@@ -146,10 +146,18 @@ export function useGradingChange({
         onDone: () => {
           setAsking(null);
           onDone();
-          showSuccessToast(preview.status === "ready" ? t("Saved") : t("Saved for next year"));
+
+          showSuccessToast(
+            preview.status === "ready"
+              ? t({
+                  description: "[item-status] What someone just changed was saved.",
+                  message: "Saved",
+                })
+              : t("Saved for next year"),
+          );
         },
         why: {
-          changedMeanwhile: t("Someone gave a mark meanwhile. Try again to see what changes."),
+          changedMeanwhile: t("Someone gave a grade meanwhile. Try again to see what changes."),
         },
       },
     );
@@ -165,7 +173,7 @@ export function useGradingChange({
                   least: preview.least <= 1 ? formatShare(preview.least) : format(preview.least),
                 })
               : t(
-                  "Those numbers don’t fit together. Check the lowest, the highest and the pass mark.",
+                  "Those numbers don’t fit together. Check the lowest, the highest and the passing grade.",
                 ),
           );
 

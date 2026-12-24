@@ -57,7 +57,12 @@ export function NewRole({ schoolId }: { schoolId: string }) {
         title={t("New role")}
       >
         <Field>
-          <FieldLabel htmlFor={`${id}-name`}>{t("Name")}</FieldLabel>
+          <FieldLabel htmlFor={`${id}-name`}>
+            {t({
+              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+              message: "Name",
+            })}
+          </FieldLabel>
           <Input
             autoComplete="off"
             id={`${id}-name`}

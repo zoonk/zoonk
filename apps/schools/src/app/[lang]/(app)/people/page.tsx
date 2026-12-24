@@ -173,7 +173,11 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
               className={buttonVariants({ variant: "outline" })}
               href={getPeoplePath({ kind, query, skip: skip + PAGE })}
             >
-              {t("Next")}
+              {t({
+                description:
+                  "[navigation-action] Goes to the next one of a list, a class or a lesson.",
+                message: "Next",
+              })}
             </LearnLink>
           )}
         </nav>

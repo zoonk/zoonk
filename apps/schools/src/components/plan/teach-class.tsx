@@ -128,7 +128,11 @@ export function TeachClass(props: Props) {
                 description: "[button] Leaves a finished lesson for the Today page.",
                 message: "Done",
               })
-            : t("Next")}
+            : t({
+                description:
+                  "[navigation-action] Goes to the next one of a list, a class or a lesson.",
+                message: "Next",
+              })}
         </TaskActionLabel>
       </EnterButton>
     </>

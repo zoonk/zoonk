@@ -106,6 +106,23 @@
 - “Finished”: “完了”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “スキップ”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “学校向けZoonk”; beside the logo, “for schools”: “学校向け”
+- “class”: the group (“6A”): “クラス”; the hour a teacher teaches: “授業”; our own “lesson” stays “レッスン”
+- “lesson plan”: “授業計画”
+- “grade”: a year of school: “学年”; a result: “成績”, or “点” after a number
+- “term”: “学期”; “close” a term or a year: “締める”
+- “take attendance”: “出席をとる”; “attendance”: “出席”; “absence”: “欠席”; “late”: “遅刻”
+- “work” a teacher gives: “課題”; “homework”: “宿題”; “give”: “出す”; “hand in”: “提出する”; “check” (a student's work): “確認”, a test: “採点”
+- “test”: “テスト”; “answer sheet”: “解答用紙”; “answer key”: “正答”; “answer cards”: “回答カード”
+- “report card”: “通知表”; a teacher's “comment” in it: “所見”; “teachers' council”: “成績会議”; “second exam”: “追試”
+- “principal”: “校長”; “office”: “事務室”; “coordinator”: “主任”; “counselor”: “スクールカウンセラー”; “substitute”: “代わりの先生”; “guardian”, and “families” when the school speaks to them: “保護者”
+- “board”: “黒板”; “big screen”: “大きな画面”; “network” (of schools): “学校グループ”; “town”: “市区町村”
+- To a child, short sentences and easy kanji: “きょう”, “せんせい” where the English speaks to a first reader
+
 ## Buddy names
 
 - “Zu”: “ズー”

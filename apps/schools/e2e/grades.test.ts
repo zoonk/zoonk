@@ -49,7 +49,7 @@ test("a teacher types a column of marks, pastes another, and finds the results a
     );
   }, PASTED);
 
-  await expect(page.getByText("2 marks pasted")).toBeVisible();
+  await expect(page.getByText("2 grades pasted")).toBeVisible();
 
   const results = async () => {
     // 70 and 80. Then the two with nothing in the second column, who keep their first mark alone.

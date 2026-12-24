@@ -85,7 +85,9 @@ export function ComingPlans({
     <>
       {coming.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Coming up")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({ description: "Over the classes a teacher has planned.", message: "Planned" })}
+          </PageSectionTitle>
           <ListGroup as="ul">
             {coming.map(({ plan, title, track }) => (
               <PlanRow
@@ -152,7 +154,10 @@ export function DiaryRows({
             showsClass={showsClass}
             title={
               title ||
-              t({ description: "A day a class met, with nothing else written.", message: "Class" })
+              t({
+                description: "A day a class met, with nothing else written.",
+                message: "Class as usual",
+              })
             }
             track={track}
           />

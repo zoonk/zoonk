@@ -4,8 +4,10 @@ import {
   deliverSchoolMessageStep,
   listMessageLanguagesStep,
   planSchoolAlarmStep,
+  planSchoolWordsStep,
   releaseSchoolMessageStep,
   sendSchoolAlarmStep,
+  sendSchoolWordsStep,
   takeDueMessagesStep,
   tellNewContactStep,
   tellSchoolAbsenceStep,
@@ -44,6 +46,23 @@ async function raiseAlarms(): Promise<void> {
   );
 }
 
+/** That a family wrote about a child who isn't there, once and to the office alone. */
+async function tellWords(): Promise<void> {
+  const words = await takeDueMessagesStep("words");
+
+  const planned = await settle(
+    "planSchoolWords",
+    words.map((one) => planSchoolWordsStep(one)),
+  );
+
+  const people = planned.flatMap((plan) => (plan.status === "fulfilled" ? plan.value : []));
+
+  await settle(
+    "sendSchoolWords",
+    people.map((person) => sendSchoolWordsStep(person)),
+  );
+}
+
 /** Copies go out fifty at a time until none is due. */
 async function deliverCopies(line: "copies" | "urgent"): Promise<number> {
   // One school's letter to everyone is many batches, and a child missing at another school waits for none of them.
@@ -64,6 +83,7 @@ async function deliverCopies(line: "copies" | "urgent"): Promise<number> {
 /** Everything about a child who isn't at school, in every school, before any other message. */
 async function findMissing(): Promise<number> {
   await raiseAlarms();
+  await tellWords();
 
   const absences = await takeDueMessagesStep("absences");
 

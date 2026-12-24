@@ -4,16 +4,7 @@ import { workInSchool } from "../access/work-in-school";
 import { forgetWhatHistorySays } from "./forget-history";
 
 /** What the school wrote about someone, beside their grades and attendance. */
-const ABOUT_THEM = [
-  "asks",
-  "care",
-  "contacts",
-  "custody",
-  "health",
-  "learning",
-  "notes",
-  "support",
-] as const;
+const ABOUT_THEM = ["asks", "care", "contacts", "custody", "health", "learning", "notes"] as const;
 
 /** Everyone whose last class ended before a day, whichever of a joined person's rows it's on. */
 export async function findWhoLeft({

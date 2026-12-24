@@ -89,12 +89,12 @@ export async function ClassPage({
           </PageTab>
           {may.plan && (
             <PageTab current={tab === "plan"} href={getClassPlanPath(id)}>
-              {t({ description: "[noun] What a class is going to be taught.", message: "Plan" })}
+              {t({ description: "What a class is going to be taught.", message: "Plan" })}
             </PageTab>
           )}
           {may.seeWork && (
             <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
-              {t({ description: "[noun] What a class was given to do.", message: "Work" })}
+              {t({ description: "What a class was given to do.", message: "Work" })}
             </PageTab>
           )}
           {may.seeMarks && words && (

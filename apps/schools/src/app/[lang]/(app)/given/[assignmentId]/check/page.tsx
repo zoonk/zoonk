@@ -16,9 +16,7 @@ type Props = PageProps<"/[lang]/given/[assignmentId]/check">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
-  return {
-    title: t({ description: "[button] A teacher reads students' work.", message: "Check" }),
-  };
+  return { title: t({ description: "A teacher reads students' work.", message: "Check" }) };
 }
 
 async function Check({ params, searchParams }: Props) {

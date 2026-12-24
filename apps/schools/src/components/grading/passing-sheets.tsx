@@ -116,7 +116,7 @@ export function PassingSheet({ group, onClose, yearId }: SheetProps) {
       {canUseMarks && (
         <ChoiceRows
           choices={[
-            { label: t("Marks decide"), value: "marks" },
+            { label: t("Grades decide"), value: "marks" },
             { label: t("Everyone moves on"), value: "always" },
           ]}
           label={t("Who passes")}
@@ -163,9 +163,9 @@ export function PassingSheet({ group, onClose, yearId }: SheetProps) {
               <NativeSelectOption value="none">{t("There isn’t one")}</NativeSelectOption>
               <NativeSelectOption value="better">{t("Counts when it’s better")}</NativeSelectOption>
               <NativeSelectOption value="average">
-                {t("Is averaged with the mark")}
+                {t("Is averaged with the grade")}
               </NativeSelectOption>
-              <NativeSelectOption value="latest">{t("Takes the mark’s place")}</NativeSelectOption>
+              <NativeSelectOption value="latest">{t("Takes the grade’s place")}</NativeSelectOption>
             </NativeSelect>
           </Field>
           <Field>

@@ -113,7 +113,7 @@ export function LibraryHome({
       {teaches && (
         <PageSection>
           <PageSectionTitle>
-            {t({ description: "What this teacher planned or made.", message: "Yours" })}
+            {t({ description: "What this teacher planned or made.", message: "Made by you" })}
           </PageSectionTitle>
           <ListGroup>
             <ListRowLink href="/plans">
@@ -121,7 +121,7 @@ export function LibraryHome({
                 <FileTextIcon />
               </ListRowIcon>
               <ListRowContent>
-                <ListRowTitle>{t("Class plans")}</ListRowTitle>
+                <ListRowTitle>{t("Lesson plans")}</ListRowTitle>
               </ListRowContent>
             </ListRowLink>
             {canBringFile && (

@@ -84,7 +84,10 @@ export function QuestionTally({ question }: { question: Question }) {
       {blanks > 0 && (
         <TallyRow count={blanks} isRight={false} most={most}>
           <span className="text-muted-foreground">
-            {t({ description: "A question a student didn't answer.", message: "Blank" })}
+            {t({
+              description: "[answer-status] A question a student didn't answer.",
+              message: "Blank",
+            })}
           </span>
         </TallyRow>
       )}

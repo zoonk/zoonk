@@ -55,7 +55,7 @@ function CloseYear({ year: { id, name } }: { year: Year }) {
             <AlertDialogTitle>{t("Close {year}?", { year: name })}</AlertDialogTitle>
             <AlertDialogDescription>
               {t(
-                "Everyone can still read it. Nobody can change its marks, attendance or classes again.",
+                "Everyone can still read it. Nobody can change its grades, attendance or classes again.",
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>

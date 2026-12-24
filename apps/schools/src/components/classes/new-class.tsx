@@ -89,7 +89,12 @@ export function NewClass({
       >
         <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
           <Field>
-            <FieldLabel htmlFor={nameId}>{t("Name")}</FieldLabel>
+            <FieldLabel htmlFor={nameId}>
+              {t({
+                description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+                message: "Name",
+              })}
+            </FieldLabel>
             <Input
               autoComplete="off"
               id={nameId}

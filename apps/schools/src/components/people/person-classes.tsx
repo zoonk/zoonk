@@ -90,7 +90,7 @@ function MoveForm({
         </NativeSelect>
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-from`}>{t("From")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-from`}>{t("Starts")}</FieldLabel>
         <Input
           id={`${id}-from`}
           onChange={(event) => setFrom(event.target.value)}

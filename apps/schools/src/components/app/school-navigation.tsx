@@ -55,7 +55,8 @@ function useSchoolPlaces({
           href: "/library",
           icon: BookOpenIcon,
           label: t({ description: "A school's official topics.", message: "Library" }),
-          tab: true,
+          // A phone fits four and "More". Whoever keeps the school's people looks for them more often.
+          tab: !(hasMessages && areas.people === "change"),
         }
       : undefined,
     hasMessages

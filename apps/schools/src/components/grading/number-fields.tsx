@@ -114,7 +114,7 @@ export function NumberFields({
       <div className="grid grid-cols-3 gap-3">
         <Field>
           <FieldLabel htmlFor={ids.min}>
-            {t({ description: "The smallest number a mark can be.", message: "From" })}
+            {t({ description: "The smallest number a mark can be.", message: "Lowest" })}
           </FieldLabel>
           <Input
             id={ids.min}
@@ -126,7 +126,7 @@ export function NumberFields({
         </Field>
         <Field>
           <FieldLabel htmlFor={ids.max}>
-            {t({ description: "The largest number a mark can be.", message: "To" })}
+            {t({ description: "The largest number a mark can be.", message: "Highest" })}
           </FieldLabel>
           <Input
             id={ids.max}
@@ -158,7 +158,7 @@ export function NumberFields({
           </NativeSelect>
         </Field>
         <Field className="col-span-2">
-          <FieldLabel htmlFor={ids.better}>{t("The best mark is")}</FieldLabel>
+          <FieldLabel htmlFor={ids.better}>{t("The best grade is")}</FieldLabel>
           <NativeSelect
             className="w-full"
             id={ids.better}
@@ -209,7 +209,7 @@ export function NumberFields({
                   })}
             </span>
             <Input
-              aria-label={t("The mark for {letter}", { letter: label })}
+              aria-label={t("The number for {letter}", { letter: label })}
               inputMode="decimal"
               onChange={(event) => setBand(id, { from: event.target.value })}
               value={from}

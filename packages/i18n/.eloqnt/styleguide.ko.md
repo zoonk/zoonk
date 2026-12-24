@@ -109,6 +109,22 @@
 - “Finished”: “완료”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “건너뛰기” / “건너뜀”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “학교용 Zoonk”; beside the logo, “for schools”: “학교용”
+- “class”: the group (“6A”): “반”; the hour a teacher teaches: “수업”; our own “lesson” stays “레슨”
+- “lesson plan”: “수업 계획안”
+- “grade”: a year of school: “학년”; a result: “성적”, or “점” after a number
+- “term”: “학기”; “close” a term or a year: “마감하다”
+- “take attendance”: “출석 부르기”; “attendance”: “출석”; “absence”: “결석”; “late”: “지각”
+- “work” a teacher gives: “과제”; “homework”: “숙제”; “give”: “내다”; “hand in”: “제출하다”; “check” (a student's work): “확인”, a test: “채점”
+- “test”: “시험”; “answer sheet”: “답안지”; “answer key”: “정답”; “answer cards”: “답 카드”
+- “report card”: “성적표”; a teacher's “comment” in it: “선생님 의견”; “teachers' council”: “교사 회의”; “second exam”: “재시험”
+- “principal”: “교장”; “office”: “행정실”; “coordinator”: “교무 담당”; “counselor”: “상담 선생님”; “substitute”: “대체 교사”; “guardian”: “보호자”; “families”: “가정”
+- “board”: “칠판”; “big screen”: “큰 화면”; “network” (of schools): “학교 그룹”; “town”: “지역”
+
 ## Buddy names
 
 - “Zu”: “Zu”

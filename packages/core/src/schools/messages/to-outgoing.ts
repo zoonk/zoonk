@@ -13,7 +13,7 @@ import { pickLanguage, readChildNames, readMessageFor } from "./read-message";
 
 /** What it takes to send one person's copy. */
 export const DELIVERY_PARTS = {
-  message: { include: { absence: { select: { state: true, story: true } } } },
+  message: { include: { absence: { select: { state: true } } } },
   person: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
 } satisfies MessageDeliveryInclude;
 

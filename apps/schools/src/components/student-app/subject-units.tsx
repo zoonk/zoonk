@@ -34,8 +34,24 @@ function LessonRow({ lesson: { item, state, title } }: { lesson: SubjectLesson }
 
   const marks = {
     ahead: <StatusMark status="todo" />,
-    done: <StatusMark label={t("Done")} status="done" />,
-    next: <StatusMark label={t("Next")} status="next" />,
+    done: (
+      <StatusMark
+        label={t({
+          description: "A lesson or a test the student has finished.",
+          message: "Finished",
+        })}
+        status="done"
+      />
+    ),
+    next: (
+      <StatusMark
+        label={t({
+          description: "[navigation-action] The lesson a student does next.",
+          message: "Next",
+        })}
+        status="next"
+      />
+    ),
     open: <StatusMark status="todo" />,
   };
 
@@ -68,7 +84,14 @@ export function SubjectUnits({ others, units }: Pick<MySubjectPage, "others" | "
                 key={item.key}
                 lead={
                   <StatusMark
-                    label={isDone ? t("Done") : undefined}
+                    label={
+                      isDone
+                        ? t({
+                            description: "A lesson or a test the student has finished.",
+                            message: "Finished",
+                          })
+                        : undefined
+                    }
                     status={isDone ? "done" : "todo"}
                   />
                 }

@@ -15,7 +15,7 @@ type Back = { href: string; label: string };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "[noun] Work a teacher gave.", message: "Work" }) };
+  return { title: t({ description: "Work a teacher gave.", message: "Work" }) };
 }
 
 async function OwnWork({ back, params }: Props & { back: Back }) {

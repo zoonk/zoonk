@@ -93,5 +93,10 @@ export async function changeQuietHoursAction(
 export async function tellAboutReadingAction(
   sent: Unchecked<z.input<typeof tellAboutReading.input>>,
 ) {
-  return thenSend(runChange(tellAboutReading, sent), TAKE_BACK_MS);
+  const answer = await thenSend(runChange(tellAboutReading, sent), TAKE_BACK_MS);
+
+  // Somebody else pressed it first. It was sent, which is what the page read again says.
+  return answer.status === "refused" && answer.reason === "alreadyTold"
+    ? { data: { people: 0 }, status: "ready" as const }
+    : answer;
 }

@@ -57,7 +57,7 @@ export function PersonAi({
             >
               {t({
                 description: "[button] An adult of a student's no longer says no to AI.",
-                message: "Take it back",
+                message: "They changed their mind",
               })}
             </Button>
           </ListRow>

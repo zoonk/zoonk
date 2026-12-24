@@ -65,7 +65,7 @@ export function YearBar({
   const t = useExtracted();
 
   const { change, pending } = useChange({
-    missing: t("Some marks or attendance are still missing."),
+    missing: t("Some grades or attendance are still missing."),
     toDecide: t("Some students still need a decision."),
   });
 

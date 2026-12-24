@@ -40,7 +40,7 @@ const NO_PLAN: SchoolPlan = {
   subscriptionId: null,
 };
 
-function isSchoolPlanName(name: string): name is SchoolPlanName {
+export function isSchoolPlanName(name: string): name is SchoolPlanName {
   return name === "school" || name === "schoolAndLessons";
 }
 

@@ -67,7 +67,7 @@ function RowMark({ isRight }: { isRight: boolean | null }) {
     <CheckIcon aria-label={t("Right")} className="text-success size-4" role="img" />
   ) : (
     <XIcon
-      aria-label={t({ description: "An answer that isn't right.", message: "Missed" })}
+      aria-label={t({ description: "An answer that isn't right.", message: "Got wrong" })}
       className="text-muted-foreground size-4"
       role="img"
     />

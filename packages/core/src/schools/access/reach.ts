@@ -173,11 +173,7 @@ function byMessage(scope: Scope): Where[] {
   ];
 }
 
-const NOTE_AREAS: Partial<Record<SchoolArea, string>> = {
-  health: "health",
-  notes: "notes",
-  support: "support",
-};
+const NOTE_AREAS: Partial<Record<SchoolArea, string>> = { health: "health", notes: "notes" };
 
 /** A note is read in its own area. Any other area shows only what everyone with the child must know. */
 function byNote(scope: Scope): Where[] {

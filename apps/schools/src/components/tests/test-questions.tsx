@@ -108,7 +108,9 @@ export function TestQuestions({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Questions")}</PageSectionTitle>
+      <PageSectionTitle>
+        {t({ description: "[question-label] The questions of a test.", message: "Questions" })}
+      </PageSectionTitle>
       <ol className="divide-border/60 flex flex-col divide-y">
         {questions.map((question, index) => (
           <QuestionRow

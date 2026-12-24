@@ -26,8 +26,8 @@ test("a coordinator adds two strike days and takes them back", async ({
 
   await page.getByRole("button", { name: "Add a day" }).click();
   await page.getByRole("textbox", { name: "What is it?" }).fill("Strike");
-  await page.getByLabel("From", { exact: true }).fill("2027-05-11");
-  await page.getByLabel("To", { exact: true }).fill("2027-05-12");
+  await page.getByLabel("First day", { exact: true }).fill("2027-05-11");
+  await page.getByLabel("Last day", { exact: true }).fill("2027-05-12");
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 
   await expect(page.getByText("222 days")).toBeVisible();
@@ -67,7 +67,7 @@ test("changing what a mark needs says what it does to marks already given", asyn
   await page.getByRole("textbox", { name: "To pass" }).fill("99");
   await page.getByRole("button", { name: "Save" }).click();
 
-  const question = page.getByRole("alertdialog", { name: "Change marks already given?" });
+  const question = page.getByRole("alertdialog", { name: "Change grades already given?" });
 
   await expect(question.getByText(/won’t anymore/u)).toBeVisible();
 

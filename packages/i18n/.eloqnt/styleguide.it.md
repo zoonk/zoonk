@@ -90,6 +90,22 @@
 - “Finished”: “Completato”
 - “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “saltare” / “saltato”
 
+## Zoonk for Schools
+
+The app a school uses. Its readers are teachers, principals, the office, students and families.
+
+- “Zoonk for Schools”: “Zoonk per le scuole”; beside the logo, “for schools”: “per le scuole”
+- “class”: the group (“6A”): “classe”; the hour a teacher teaches: “ora”, so our own “lesson” stays “lezione”
+- “lesson plan”: “piano della lezione”
+- “grade”: a year of school: “anno”; a result: “voto”
+- “term”: “periodo”; “close” a term or a year: “chiudere”
+- “take attendance”: “fare l’appello”; “attendance”: “frequenza”; “absence”: “assenza”; “late”: “in ritardo”
+- “work” a teacher gives: “compito”; “give”: “assegnare”; “hand in”: “consegnare”; “check” (a student's work): “correggere”
+- “test”: “verifica”, never “esame”; “answer sheet”: “foglio delle risposte”; “answer key”: “chiave delle risposte”; “answer cards”: “cartellini delle risposte”
+- “report card”: “pagella”; a teacher's “comment” in it: “giudizio”; “teachers' council”: “consiglio di classe”; “second exam”: “recupero”
+- People by their place, without a gender: “principal”: “dirigenza”; “office”: “segreteria”; “coordinator”: “coordinamento”; “counselor”: “orientamento”; “teacher”: “docente”; “substitute”: “supplente”; “guardian”: “genitore o tutore”; “families”: “famiglie”
+- “board”: “lavagna”; “big screen”: “schermo grande”; “network” (of schools): “rete”; “town”: “comune”
+
 ## Buddy names
 
 - “Zu”: “Zu”

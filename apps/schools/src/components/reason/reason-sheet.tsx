@@ -22,7 +22,7 @@ export function ReasonSheet({
   return (
     <FormSheet
       action={t({
-        description: "[button] Goes on with a change to a term that's closed.",
+        description: "Goes on with a change to a term that's closed.",
         message: "Change it",
       })}
       busy={false}

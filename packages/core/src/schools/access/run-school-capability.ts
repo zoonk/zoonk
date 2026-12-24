@@ -77,7 +77,7 @@ export async function askSchoolNow<
 }
 
 /**
- * Opens what few may read: health, support, custody, who asked for someone. Every opening is in the
+ * Opens what few may read: health, custody, who asked for someone. Every opening is in the
  * history, so it's called from an action the person took, never from a page that may be fetched ahead.
  */
 export async function openSchoolRecord<

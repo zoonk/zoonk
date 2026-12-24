@@ -43,7 +43,12 @@ export function PlaceForm({ busy, onChange, onClose, open, start }: FormProps) {
       title={t("Your school")}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-name`}>{t("Name")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-name`}>
+          {t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+        </FieldLabel>
         <Input
           id={`${id}-name`}
           maxLength={MAX_LENGTH}
@@ -82,7 +87,12 @@ export function GradesForm({ busy, onChange, onClose, open, start }: FormProps) 
       title={t("Your grades")}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-first`}>{t("From")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-first`}>
+          {t({
+            description: "The first year of school it teaches, such as kindergarten.",
+            message: "Lowest grade",
+          })}
+        </FieldLabel>
         <NativeSelect
           id={`${id}-first`}
           onChange={(event) => {
@@ -103,7 +113,12 @@ export function GradesForm({ busy, onChange, onClose, open, start }: FormProps) 
         </NativeSelect>
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-last`}>{t("To")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-last`}>
+          {t({
+            description: "The last year of school it teaches, such as grade 8.",
+            message: "Highest grade",
+          })}
+        </FieldLabel>
         <NativeSelect
           id={`${id}-last`}
           onChange={(event) => setLast(event.target.value)}
@@ -163,7 +178,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-terms`}>{t("Terms")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-terms`}>{t("Terms in the year")}</FieldLabel>
         <NativeSelect
           id={`${id}-terms`}
           onChange={(event) => setTerms(Number(event.target.value))}

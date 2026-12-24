@@ -70,11 +70,7 @@ export async function SettingsList({
         message: "What your school uses",
       }),
     },
-    isTheirs && {
-      href: "/settings/students",
-      icon: KeyRoundIcon,
-      label: t("How students sign in"),
-    },
+    isTheirs && { href: "/settings/students", icon: KeyRoundIcon, label: t("How students log in") },
     isTheirs && {
       href: "/settings/talk",
       icon: HeartHandshakeIcon,
@@ -101,7 +97,11 @@ export async function SettingsList({
       icon: DatabaseIcon,
       label: t("Students’ data"),
     },
-    areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
+    areas.history && {
+      href: "/settings/history",
+      icon: ClockIcon,
+      label: t({ description: "Who saw or changed what in a school.", message: "Who did what" }),
+    },
   ].filter((row): row is Row => Boolean(row));
 
   return (

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** `SchoolMessage.audience`: whom a message to many went to, as they were that day. */
 export const audienceSchema = z.object({
+  /** The students somebody picked, since what's written to a few is about each of them. None for everyone. */
+  childIds: z.array(z.string()).default([]),
   /** Null for the whole school. */
   className: z.string().nullable(),
   /** How many students it's for. */
@@ -15,4 +17,20 @@ export type MessageAudience = z.output<typeof audienceSchema>;
 
 export function readAudience(stored: unknown): MessageAudience | null {
   return audienceSchema.nullable().parse(stored ?? null);
+}
+
+/**
+ * Whom a copy's words are about, to ask what their families said about AI. Only a whole class or school is about
+ * nobody.
+ */
+export function listAboutIds({
+  audience: stored,
+  childIds,
+}: {
+  audience: unknown;
+  /** The copy's own. */
+  childIds: readonly string[];
+}): string[] {
+  const audience = readAudience(stored);
+  return audience?.isAll ? [] : [...new Set([...childIds, ...(audience?.childIds ?? [])])];
 }

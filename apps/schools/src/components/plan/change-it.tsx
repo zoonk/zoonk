@@ -51,7 +51,7 @@ export function ChangeIt({
           value={words}
         />
         <Button busy={busy} disabled={!asked} size="lg" type="submit" variant="outline">
-          {t({ description: "[button] Changes a class plan as asked.", message: "Change it" })}
+          {t({ description: "Changes a class plan as asked.", message: "Change it" })}
         </Button>
       </form>
       {onUndo && (

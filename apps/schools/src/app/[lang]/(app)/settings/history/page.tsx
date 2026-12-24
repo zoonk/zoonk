@@ -25,7 +25,10 @@ const ROWS = 8;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("History") };
+
+  return {
+    title: t({ description: "Who saw or changed what in a school.", message: "Who did what" }),
+  };
 }
 
 function isKind(kind: unknown): kind is HistoryKind {
@@ -66,7 +69,9 @@ async function History({
         </div>
         {canExport && <ExportDay schoolId={school.id} today={today} />}
       </div>
-      <PageTabs label={t("History")}>
+      <PageTabs
+        label={t({ description: "Who saw or changed what in a school.", message: "Who did what" })}
+      >
         <PageTab current={kind === null} href={getHistoryPath({ kind: null, name })}>
           {t("Everything")}
         </PageTab>
@@ -116,7 +121,10 @@ export default async function HistoryPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("History")} wide>
+    <SettingsPage
+      title={t({ description: "Who saw or changed what in a school.", message: "Who did what" })}
+      wide
+    >
       <Suspense fallback={<HistorySkeleton />}>
         <SchoolOnly can={({ history }) => history !== undefined} next="/settings/history">
           {({ school }) => <History school={school} searchParams={searchParams} />}

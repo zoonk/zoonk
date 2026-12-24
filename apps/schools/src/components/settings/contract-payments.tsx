@@ -36,8 +36,11 @@ async function PaymentRow({
     formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 
   const states = {
-    late: t({ description: "A payment whose day passed and that hasn't come.", message: "Late" }),
-    next: t({ description: "The next payment to make.", message: "Next" }),
+    late: t({
+      description: "A payment whose day passed and that hasn't come.",
+      message: "Overdue",
+    }),
+    next: t({ description: "The next payment to make.", message: "Up next" }),
     paid: paidOn && t("Paid on {day}", { day: toDate(paidOn) }),
   };
 

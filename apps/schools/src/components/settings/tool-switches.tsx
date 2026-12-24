@@ -30,7 +30,7 @@ function useToolWords(marks: string): Record<Tool, { icon: LucideIcon; name: str
     attendance: { icon: ClipboardCheckIcon, name: t("Attendance") },
     marks: { icon: FlagIcon, name: marks },
     messages: { icon: MessageCircleIcon, name: t("Messages to families") },
-    readsPlans: { icon: FileTextIcon, name: t("Someone reads class plans first") },
+    readsPlans: { icon: FileTextIcon, name: t("Someone reads lesson plans first") },
   };
 }
 

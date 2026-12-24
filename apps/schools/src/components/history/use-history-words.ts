@@ -18,7 +18,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const records = useRecordsHistoryWords();
 
   const calendar = t("School calendar");
-  const plan = t("Class plan");
+  const plan = t("Lesson plan");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
   const teacher = t("Teacher changed");
   const test = t("Test being made");
@@ -41,7 +41,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
     answerNewerPlan: plan,
-    answerPlan: t("Class plan read"),
+    answerPlan: t("Lesson plan read"),
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
@@ -54,7 +54,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changePerson: t("Details"),
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
-    changeSignInSettings: t("How students sign in"),
+    changeSignInSettings: t("How students log in"),
     changeTest: test,
     checkAnswer: t("Student’s answer checked"),
     checkWork: t("Student’s work checked"),
@@ -64,7 +64,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     dropRole: t("Role put back or deleted"),
     dropTest: t("Test deleted"),
     endRole: t("Role taken away"),
-    exportHistory: t("History downloaded"),
+    exportHistory: t("List of who did what downloaded"),
     fixKey: t("Answer key of a test corrected"),
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),
@@ -82,6 +82,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     inviteFamilies: t("Families invited"),
     inviteSchoolLeaders: t("Invited by Zoonk"),
     inviteStaff: t("Staff invited"),
+    joinNetwork: t("Joined its network"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),
     keepOwnLessons: t("Lessons from a file"),
@@ -146,7 +147,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     splitYear: calendar,
     stopClassCode: t("Class code stopped: too many wrong tries"),
     stopContact: t("Phone or email stopped"),
-    stopStudentKey: t("Sign-in stopped: too many wrong tries"),
+    stopStudentKey: t("Login stopped: too many wrong tries"),
     swapSheets: t("Two students’ tests swapped"),
     switchSchoolTool: t({
       description: "A school's settings: which parts of the app it uses.",

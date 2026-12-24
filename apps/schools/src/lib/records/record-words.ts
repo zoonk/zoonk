@@ -59,7 +59,7 @@ async function getPrivateTables(
     concerns: t("Students who asked for help, or whom someone worried about."),
     guardians: t("Which adult may see, pick up and hear about each student."),
     message_deliveries: t("What families answered, and when they opened a message."),
-    person_notes: t("Notes about students, their health and their support."),
+    person_notes: t("Notes about students and their health."),
     school_messages: t("What teachers and families wrote to each other."),
   };
 }
@@ -90,11 +90,11 @@ export async function getRecordWords(locale: SupportedLocale) {
     family: t({ description: "The adults of a student.", message: "Family" }),
     files: t({ description: "Over the files a student handed in.", message: "Files" }),
     findName: t({ description: "In a box that finds a student by name.", message: "Find a name" }),
-    grade: t({ description: "Over a column of marks.", message: "Grade" }),
+    grade: t({ description: "Over a column of the grades a student got.", message: "Result" }),
     grades: t({ description: "Over all of a student's marks.", message: "Grades" }),
     meanings,
     noteKind: (kind: string) => noteKinds[kind] ?? kind,
-    notes: t("Notes"),
+    notes: t("Teachers’ notes"),
     number: t({ description: "A student's official number.", message: "Number" }),
     privateHelp: t(
       "At your school, few people can open these, or only the two who wrote to each other. They’re here because the school answers for them. Don’t pass them on.",
@@ -118,10 +118,10 @@ export async function getRecordWords(locale: SupportedLocale) {
     tables: t({
       description:
         "The name of a folder with every table, to open in a spreadsheet or another system.",
-      message: "Tables",
+      message: "Spreadsheets",
     }),
     tablesHelp: t(
-      "The “Tables” folder has everything as spreadsheets, to open in Excel or bring into another system.",
+      "The “Spreadsheets” folder has everything, to open in Excel or bring into another system.",
     ),
     takenOn: (day: string) =>
       t({

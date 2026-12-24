@@ -51,7 +51,7 @@ async function WeekLink() {
     today.data.hasClasses && (
       <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
         <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
-        {t({ description: "[noun] A teacher's classes of one week.", message: "Week" })}
+        {t({ description: "A teacher's classes of one week.", message: "Week" })}
       </LearnLink>
     )
   );

@@ -100,7 +100,10 @@ function AccountHere({
             }
           >
             <EnterButton busy={busy} disabled={isEnding} onClick={onJoin}>
-              {t("Yes")}
+              {t({
+                description: "[pass-option] An answer to a question on the screen.",
+                message: "Yes",
+              })}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>

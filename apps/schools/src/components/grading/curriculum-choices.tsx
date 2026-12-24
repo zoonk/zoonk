@@ -163,7 +163,7 @@ function OwnCurriculum({
               }
               variant="destructive"
             >
-              {t({ description: "Deletes a curriculum the school brought.", message: "Remove" })}
+              {t({ description: "Deletes a curriculum the school brought.", message: "Remove it" })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

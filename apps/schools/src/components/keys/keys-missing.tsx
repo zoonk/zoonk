@@ -20,7 +20,7 @@ export function KeysMissing({ missing }: { missing: keyof typeof ICONS }) {
 
   const titles = {
     helpers: t("Who answers when a student asks for help?"),
-    records: t("Students sign in once your school is confirmed"),
+    records: t("Students can log in once your school is confirmed"),
     year: t("That school year is closed."),
   };
 

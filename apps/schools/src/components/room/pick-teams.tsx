@@ -69,7 +69,7 @@ export function PickTeams({
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-medium">
-          {t({ description: "Groups of a class in a race.", message: "Tables" })}
+          {t({ description: "Groups of a class in a race.", message: "Who’s at each table" })}
         </h2>
         <div className="flex gap-1">
           {Array.from({ length: MOST_TEAMS - FEWEST_TEAMS + 1 }, (_, index) => {
