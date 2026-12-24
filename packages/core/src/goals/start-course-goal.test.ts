@@ -464,6 +464,29 @@ describe(startCoursePath, () => {
     });
   });
 
+  it("opens the learner's goal from the course the catalog lists in its place, unless that teaches a language another way", async () => {
+    const [accounting, french, user] = await Promise.all([
+      publicCourse({ title: "Accounting" }),
+      publicCourse({ format: "language", targetLanguage: "fr", title: "French" }),
+      userFixture(),
+    ]);
+
+    const [general, school] = await Promise.all([
+      publicCourse({ listedAsId: accounting.id, title: "General accounting" }),
+      publicCourse({ listedAsId: french.id, title: "French at school" }),
+    ]);
+
+    const [goal] = await Promise.all([
+      goalFixture({ primaryCourseId: general.id, userId: user.id }),
+      goalFixture({ primaryCourseId: school.id, userId: user.id }),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(findCoursePathStart(accounting.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(findCoursePathStart(french.id)).resolves.toBeNull();
+  });
+
   it("starts a language course as a language goal", async () => {
     const [{ course }, user] = await Promise.all([
       outlinedCourse({ language: "pt", targetLanguage: "en", title: "Inglês" }),

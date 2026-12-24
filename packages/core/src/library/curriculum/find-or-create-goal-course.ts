@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type Course, type CourseFormat, prisma } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
@@ -117,6 +118,26 @@ async function createCourse({
 
     return { course, created: true };
   });
+}
+
+/** The one shared course on a language, waiting for its first learner when nobody started it yet. */
+export async function findOrCreateLanguageCourse({
+  language,
+  provenance,
+  targetLanguage,
+}: {
+  language: string;
+  provenance: LibraryProvenance;
+  targetLanguage: string;
+}): Promise<Course> {
+  const { course } = await createCourse({
+    format: "language",
+    provenance,
+    scope: { audience: null, country: null, language, ownerId: null, targetLanguage },
+    title: getLanguageName({ targetLanguage, userLanguage: language }),
+  });
+
+  return course;
 }
 
 /** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */

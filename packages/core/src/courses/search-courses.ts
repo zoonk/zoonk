@@ -27,6 +27,11 @@ function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseW
   return course.organization !== null;
 }
 
+/** A course is also found by the titles the catalog lists under it: "Língua Inglesa" finds "Inglês". */
+function matchesTitle(normalizedTitle: CourseSearchWhere["normalizedTitle"]): CourseSearchWhere {
+  return { OR: [{ normalizedTitle }, { listsCourses: { some: { normalizedTitle } } }] };
+}
+
 function getCourseSearchBuckets({
   baseWhere,
   filterByLanguage,
@@ -38,12 +43,13 @@ function getCourseSearchBuckets({
   language?: string;
   normalizedSearch: string;
 }): CourseSearchWhere[] {
-  const exactMatchWhere = { ...baseWhere, normalizedTitle: normalizedSearch };
+  const isExactMatch = matchesTitle(normalizedSearch);
+  const exactMatchWhere = { ...baseWhere, ...isExactMatch };
 
   const containsMatchWhere = {
     ...baseWhere,
-    NOT: { normalizedTitle: normalizedSearch },
-    normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" as const },
+    NOT: isExactMatch,
+    ...matchesTitle({ contains: escapeLike(normalizedSearch), mode: "insensitive" }),
   };
 
   if (!language || filterByLanguage) {

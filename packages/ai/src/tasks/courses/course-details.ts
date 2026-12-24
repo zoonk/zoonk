@@ -1,5 +1,11 @@
 import "server-only";
-import { COURSE_CATEGORIES, type CourseCategory } from "@zoonk/utils/categories";
+import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
+import { splitTargetLanguage } from "@zoonk/utils/language-regions";
+import {
+  LANGUAGE_CODE_PATTERN,
+  getBaseLanguage,
+  isTTSSupportedLanguage,
+} from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -20,12 +26,8 @@ import promptTemplate from "./course-details.prompt.md";
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
-/** Set by what a course is, never by a model. */
-const FORMAT_CATEGORIES: ReadonlySet<CourseCategory> = new Set(["exams", "languages"]);
-
-export const SUBJECT_CATEGORIES = COURSE_CATEGORIES.filter(
-  (category) => !FORMAT_CATEGORIES.has(category),
-);
+/** `exams` is set by the course's format, never by a model. */
+export const SUBJECT_CATEGORIES = COURSE_CATEGORIES.filter((category) => category !== "exams");
 
 const template = promptTemplate.replace("{{CATEGORIES}}", () => SUBJECT_CATEGORIES.join(", "));
 
@@ -40,6 +42,7 @@ const schema = z.object({
   audience: z.array(z.string()),
   categories: z.array(z.enum(SUBJECT_CATEGORIES)),
   description: z.string(),
+  foreignLanguage: z.string().nullable(),
   outcomes: z.array(z.string()),
   valueProposition: z.string(),
 });
@@ -48,8 +51,10 @@ type RawCourseDetails = z.infer<typeof schema>;
 
 /** `landingPage` is stored as it is here. */
 export type CourseDetails = {
-  categories: CourseCategory[];
+  categories: (typeof SUBJECT_CATEGORIES)[number][];
   description: string;
+  /** The foreign language a school-subject course teaches; null for every other course. */
+  foreignLanguage: string | null;
   landingPage: { audience: string[]; outcomes: string[]; valueProposition: string };
 };
 
@@ -121,10 +126,46 @@ function cleanList({ items, max }: { items: readonly string[]; max: number }): s
   return trimmed.filter((_, index) => keys.indexOf(keys[index] ?? "") === index).slice(0, max);
 }
 
-function normalizeCourseDetails(raw: RawCourseDetails): CourseDetails {
+/**
+ * Null for the language the course is written in, which a school teaches as a subject too, and for
+ * one with no voice, such as a sign language (`ase`), which no language course could teach.
+ */
+function cleanForeignLanguage({
+  code,
+  language,
+}: {
+  code: string | null;
+  language: string;
+}): string | null {
+  const tag = code?.trim() ?? "";
+
+  if (!LANGUAGE_CODE_PATTERN.test(tag)) {
+    return null;
+  }
+
+  const { targetLanguage } = splitTargetLanguage(tag);
+
+  const isOwn = getBaseLanguage(targetLanguage) === getBaseLanguage(language);
+
+  return isOwn || !isTTSSupportedLanguage(targetLanguage) ? null : targetLanguage;
+}
+
+function normalizeCourseDetails({
+  language,
+  raw,
+}: {
+  language: string;
+  raw: RawCourseDetails;
+}): CourseDetails {
+  const foreignLanguage = cleanForeignLanguage({ code: raw.foreignLanguage, language });
+  const teachesLanguage = foreignLanguage !== null || raw.categories.includes("languages");
+
   return {
-    categories: [...new Set(raw.categories)].slice(0, MAX_CATEGORIES),
+    categories: teachesLanguage
+      ? ["languages"]
+      : [...new Set(raw.categories)].slice(0, MAX_CATEGORIES),
     description: raw.description.trim(),
+    foreignLanguage,
     landingPage: {
       audience: cleanList({ items: raw.audience, max: PAGE_LIST_ITEMS.audience }),
       outcomes: cleanList({ items: raw.outcomes, max: PAGE_LIST_ITEMS.outcomes }),
@@ -161,7 +202,7 @@ export async function generateCourseDetails(params: CourseDetailsParams) {
     task: "course-details",
   });
 
-  const data = normalizeCourseDetails(result.output);
+  const data = normalizeCourseDetails({ language: params.language, raw: result.output });
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

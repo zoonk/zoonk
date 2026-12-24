@@ -6,9 +6,11 @@ import {
 } from "@zoonk/ai/tasks/courses/course-details";
 import { prisma } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import { type LibraryProvenance } from "../_utils/library-rows";
+import { findOrCreateLanguageCourse } from "../curriculum/find-or-create-goal-course";
 
 type DetailsAnalytics = CourseDetailsParams["analytics"];
 
@@ -23,6 +25,7 @@ function findCourse(courseId: string) {
         orderBy: [{ level: "asc" }, { position: "asc" }],
         take: MAX_PROMPT_CHAPTERS,
       },
+      organization: { select: { slug: true } },
     },
     where: { id: courseId },
   });
@@ -75,6 +78,33 @@ function toDetailsProvenanceData(provenance: LibraryProvenance) {
   };
 }
 
+/**
+ * An exam's subject course on a foreign language teaches it as schools do, with no speaking, so
+ * people browsing find the language's own course instead. A course on a whole exam stays listed.
+ */
+async function findListedAs({
+  course,
+  generated,
+}: {
+  course: DetailsCourse;
+  generated: GeneratedDetails | null;
+}): Promise<string | null> {
+  const targetLanguage = generated?.data.foreignLanguage;
+  const isSubject = course.format === "core" && !course.targetLanguage;
+
+  if (!targetLanguage || !isSubject || course.organization?.slug !== AI_ORG_SLUG) {
+    return null;
+  }
+
+  const { id } = await findOrCreateLanguageCourse({
+    language: course.language,
+    provenance: generated.provenance,
+    targetLanguage,
+  });
+
+  return id;
+}
+
 type GeneratedDetails = { data: CourseDetails; provenance: LibraryProvenance };
 
 async function saveMissingDetails({
@@ -88,10 +118,12 @@ async function saveMissingDetails({
 }): Promise<void> {
   const details = generated?.data ?? null;
   const categories = missing.categories ? getCategories({ course, details }) : [];
+  const listedAsId = missing.categories ? await findListedAs({ course, generated }) : null;
 
   await prisma.$transaction([
     prisma.course.update({
       data: {
+        ...(listedAsId && { listedAsId }),
         ...(missing.description && details && { description: details.description }),
         ...(missing.landingPage && details && { landingPage: details.landingPage }),
         ...(missing.landingPage && generated && toDetailsProvenanceData(generated.provenance)),
