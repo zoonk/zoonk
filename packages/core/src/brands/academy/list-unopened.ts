@@ -76,13 +76,19 @@ export async function listUnopened({
     return new Set();
   }
 
-  const remembered = await findRemembered({
-    companies: [...new Set(rows.map((row) => row.organizationId))],
-    ids: rows.map((row) => row.id),
-    kind,
-  });
+  const ids = rows.map((row) => row.id);
 
-  // The API never hears that a company went live, so nobody is kept out on what it remembers.
-  const closed = remembered.length > 0 ? await findRows({ ids: remembered, kind }) : [];
+  // The API never hears that a company opened or closed anything, and builds no page ahead.
+  const asked =
+    process.env.ZOONK_APP === "api"
+      ? ids
+      : await findRemembered({
+          companies: [...new Set(rows.map((row) => row.organizationId))],
+          ids,
+          kind,
+        });
+
+  // Nobody is kept out on an old answer.
+  const closed = asked.length > 0 ? await findRows({ ids: asked, kind }) : [];
   return new Set(closed.map((row) => row.id));
 }
