@@ -1,38 +1,52 @@
-import { type TransactionClient } from "@zoonk/db";
-import { type OwnDb } from "../teams/access/own-db";
+import { type TeamsActor } from "../teams/access/teams-actor";
 import { refuse } from "../teams/access/teams-answer";
-import { hasLivePlan } from "../teams/has-live-plan";
+import { holdForCompany } from "../teams/money/hold-for-company";
+import { claimFreePractice } from "./_utils/claim-free-practice";
+import { type InPractice } from "./_utils/close-run";
 import { type PracticeRun } from "./practice-run";
 
+/** What the page says for each: `off`, `full`, `noPlan`. */
+const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
+
 /**
- * Whether a new practice may start. It's read in the write that starts one, and never again: whoever is in one
- * finishes it, whatever the company turns off meanwhile. With a colleague it costs nothing, so it always may.
+ * Sets the company's money aside for a run, in the write that starts it, or refuses. It's asked once: whoever is in
+ * one finishes it, whatever the company turns off meanwhile. With a colleague it costs nothing, so it always may.
  */
-export async function checkMayPractice({
-  channel,
+export async function payForRun({
+  actor,
   db,
-  organizationId,
+  now,
+  run,
   tx,
-}: {
-  channel: PracticeRun["channel"];
-  db: OwnDb;
-  organizationId: string;
-  tx: TransactionClient;
-}): Promise<void> {
+}: Pick<InPractice, "db" | "now" | "tx"> & { actor: TeamsActor; run: PracticeRun }): Promise<void> {
+  const { channel, id, workId } = run;
+
   if (channel === "colleague") {
     return;
   }
 
-  const [company, isPaid] = await Promise.all([
-    db.teamsCompany.findFirst(),
-    hasLivePlan(organizationId, { db: tx }),
-  ]);
+  const { organizationId, role, userId } = actor;
+  const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
 
-  if (!(channel === "phone" ? company?.callsOn : company?.chatsOn)) {
-    refuse(channel === "phone" ? "callsOff" : "chatsOff");
+  const held = await holdForCompany(tx, {
+    id,
+    mustStart: Boolean(work?.dueOn),
+    now,
+    organizationId,
+    what: channel === "phone" ? "call" : "chat",
+  });
+
+  if (held.status === "held") {
+    await db.practiceRun.updateMany({ data: { holdId: held.holdId }, where: { id } });
+    return;
   }
 
-  if (!isPaid) {
-    refuse("noPlan");
+  const isFree =
+    held.status === "unpaid" &&
+    role === "owns" &&
+    (await claimFreePractice(tx, { organizationId, userId }));
+
+  if (!isFree) {
+    refuse(REASONS[held.status]);
   }
 }

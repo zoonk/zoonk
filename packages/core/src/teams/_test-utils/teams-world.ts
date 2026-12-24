@@ -1,18 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
-import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { makePractices } from "./practice-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
-
-/** The request of the one line each of Support said in their chat. */
-export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
 type Role = TeamsPerson["role"];
 type GroupName = "Support" | "Warehouse";
@@ -177,72 +172,7 @@ export async function makeTeamsWorld() {
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
 
-  const situation = await db.teamsSituation.create({
-    data: {
-      channels: ["phone", "chat"],
-      isOpen: true,
-      language: "en",
-      page: sofaArrivedTorn.page,
-      state: "ready",
-      title: sofaArrivedTorn.page.title,
-    },
-  });
-
-  const practiced = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
-  const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
-
-  const runs = await db.practiceRun.createManyAndReturn({
-    data: practiced.map((persona) => ({
-      channel: "chat" as const,
-      mood: 3,
-      page: { isHard: false, language: "en", scene },
-      situationId: situation.id,
-      userId: people[persona].userId,
-    })),
-  });
-
-  await db.practiceLine.createMany({
-    data: runs.flatMap(({ id: runId, userId }) => [
-      { mood: 3, position: 0, runId, side: "other" as const, userId, words: scene.opening },
-      {
-        marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
-        mood: 4,
-        position: 1,
-        requestId: SAID_ID,
-        runId,
-        side: "person" as const,
-        userId,
-        words: "When do you need it by?",
-      },
-    ]),
-  });
-
-  const shown = await db.teamsShownPractice.createManyAndReturn({
-    data: practiced.map((persona) => ({
-      personId: people[persona].id,
-      situationId: situation.id,
-      toId: people.leo.id,
-      until: new Date("2099-01-01"),
-      words: {
-        how: "personLeft",
-        lines: [{ side: "person", words: "When do you need it by?" }],
-        other: scene.person.name,
-        title: scene.title,
-      },
-    })),
-  });
-
-  const withColleagues = await db.practiceRun.createManyAndReturn({
-    data: practiced.map((persona) => ({
-      channel: "colleague" as const,
-      endedAt: FIRST_DAY,
-      ending: "personLeft" as const,
-      mood: 3,
-      page: { isHard: false, language: "en", scene },
-      situationId: situation.id,
-      userId: people[persona].userId,
-    })),
-  });
+  const practices = await makePractices({ db, people });
 
   return {
     ...company,
@@ -251,18 +181,8 @@ export async function makeTeamsWorld() {
     groupId,
     lifting,
     people,
-    /** A situation open to everybody, and for each of Support a chat where they said one line. */
-    practice: {
-      colleagueRunOf: (persona: Persona) =>
-        withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
-      runOf: (persona: Persona) =>
-        runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
-      situationId: situation.id,
-    },
+    ...practices,
     refunds,
-    /** One practice each of Support chose to show Leo. */
-    shownBy: (persona: Persona) =>
-      shown.find(({ personId }) => personId === people[persona].id)?.id ?? "",
   };
 }
 

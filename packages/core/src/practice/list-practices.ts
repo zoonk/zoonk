@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
-import { runResultSchema } from "./practice-run";
+import { runPageSchema, runResultSchema } from "./practice-run";
 
 const personSchema = z.object({ about: z.string(), name: z.string(), relation: z.string() });
 
@@ -24,6 +24,8 @@ export const listMyPractices = defineOwnRead({
         workId: uuidSchema(),
       }),
     ),
+    /** Their own, newest first. Nobody at the company can tell they exist. */
+    mine: z.array(z.object({ runId: uuidSchema(), title: z.string() })),
     open: z.array(z.object({ id: uuidSchema(), isDone: z.boolean(), title: z.string() })),
   }),
   run: async ({ db }) => {
@@ -34,7 +36,7 @@ export const listMyPractices = defineOwnRead({
         orderBy: [{ dueOn: "asc" }],
         where: { doneOn: null, kind: "situation", practicedOn: null },
       }),
-      db.practiceRun.findMany({ where: { endedAt: { not: null } } }),
+      db.practiceRun.findMany({ orderBy: [{ createdAt: "desc" }] }),
     ]);
 
     const done = new Set(
@@ -77,9 +79,15 @@ export const listMyPractices = defineOwnRead({
 
     const givenIds = new Set(given.map(({ situationId }) => situationId));
 
+    const mine = runs.flatMap(({ copiedFromId, id, page, situationId }) => {
+      const own = situationId || copiedFromId ? undefined : runPageSchema.safeParse(page).data;
+      return own ? [{ runId: id, title: own.scene.title }] : [];
+    });
+
     return {
       canChat: company?.chatsOn ?? false,
       given,
+      mine,
       open: situations
         .filter(({ id }) => !givenIds.has(id))
         .map(({ id, title }) => ({ id, isDone: done.has(id), title })),

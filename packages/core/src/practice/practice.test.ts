@@ -6,7 +6,9 @@ import {
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
@@ -14,8 +16,10 @@ import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
+import { forgetOldPractice } from "./forget-old-practice";
 import { goBackInPractice } from "./go-back";
 import { hearLine } from "./hear-line";
+import { startOwnSituation } from "./own-situation";
 import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
@@ -23,8 +27,14 @@ import { startPractice } from "./start-practice";
 
 // The two models: what they'd say of a line and of an end. Everything else is real.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/practice/write-practice-situation", () => ({
+  writePracticeSituation: vi.fn(),
+}));
+
 vi.mock("@zoonk/ai/tasks/practice/review-practice", () => ({ reviewPractice: vi.fn() }));
 
+const DAYS_AGO = 31;
 const RUDE = "Calm down, lady";
 
 const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger }>([
@@ -312,6 +322,112 @@ describe("a practice", () => {
     expect(after).toMatchObject({ doneOn: expect.any(Date), result: null });
   });
 
+  it("sets money aside for each run, gives it back once it ends, and passes it to every model", async () => {
+    const noah = as("noah");
+    const runId = await noah.open();
+    const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+    const hold = () => prisma.brandHold.findUniqueOrThrow({ where: { id: run.holdId ?? "" } });
+    const open = await hold();
+
+    await noah.talk(runId, RUDE);
+    await noah.talk(runId, RUDE);
+    const closed = await hold();
+
+    expect(open).toMatchObject({ organizationId: world.organizationId, settledAt: null });
+    expect(closed.settledAt).not.toBeNull();
+
+    expect(vi.mocked(markPracticeLine).mock.calls[0]?.[0].analytics).toMatchObject({
+      holdId: open.id,
+    });
+  });
+
+  it("gives an owner with no plan one practice and the ways back into it, and nobody else", async () => {
+    const alone = await makeTeamsWorld();
+
+    const start = (persona: "nina" | "victor") =>
+      alone.as(persona, () =>
+        runOwn({
+          capability: startPractice,
+          company: alone.address,
+          sent: {
+            channel: "chat",
+            isHard: false,
+            situationId: alone.practice.situationId,
+            workId: null,
+          },
+        }),
+      );
+
+    await alone.db.practiceRun.deleteMany({ where: {} });
+    const refused = { reason: "noPlan", status: "refused" };
+
+    await expect(start("nina")).resolves.toStrictEqual(refused);
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toStrictEqual(refused);
+  });
+
+  it("makes one of their own once, with a first name only, and none about a layoff", async () => {
+    const writer = as("writer");
+
+    vi.mocked(writePracticeSituation).mockImplementation(async ({ description }) => {
+      const { page } = sofaArrivedTorn;
+      const isLayoff = description.includes("fire");
+
+      return { data: isLayoff ? { page: null, stop: "layoff" } : { page, stop: null } } as Awaited<
+        ReturnType<typeof writePracticeSituation>
+      >;
+    });
+
+    const make = (runId: string, description: string) =>
+      writer.own(() =>
+        startOwnSituation({
+          company: writer.company,
+          description,
+          offer: "",
+          reaction: "Quiet",
+          runId,
+        }),
+      );
+
+    const runId = randomUUID();
+    const layoffId = randomUUID();
+    const twice = await Promise.allSettled([make(runId, "tell Diane"), make(runId, "tell Diane")]);
+    const layoff = await make(layoffId, "fire Ana");
+    const made = await writer.see(runId);
+    const layoffRun = await prisma.practiceRun.findUnique({ where: { id: layoffId } });
+
+    expect(writePracticeSituation).toHaveBeenCalledTimes(2);
+    expect(twice.filter(({ status }) => status === "fulfilled")).not.toHaveLength(0);
+    expect(made).toMatchObject({ person: { name: "Diane" }, situationId: null });
+    expect(layoff).toMatchObject({ data: { stop: "layoff" } });
+    expect(layoffRun).toBeNull();
+  });
+
+  it("forgets what was said after 30 days, and keeps how it ended", async () => {
+    const carla = as("carla");
+    const runId = await carla.open();
+    await carla.talk(runId, RUDE);
+    await carla.talk(runId, RUDE);
+    const lines = () => prisma.practiceLine.count({ where: { runId } });
+
+    await forgetOldPractice({ now: new Date() });
+    const kept = await lines();
+
+    // Only this one is made old, since the clean-up goes over every company at once.
+    await prisma.practiceLine.updateMany({
+      data: { createdAt: new Date(Date.now() - DAYS_AGO * MS_PER_DAY) },
+      where: { runId },
+    });
+
+    await forgetOldPractice({ now: new Date() });
+
+    expect(kept).toBeGreaterThan(0);
+    await expect(lines()).resolves.toBe(0);
+    await expect(carla.see(runId)).resolves.toMatchObject({ end: { counts: true, how: "fedUp" } });
+  });
+
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {
     const other = await makeTeamsWorld();
     const mine = world;
@@ -335,7 +451,7 @@ describe("a practice", () => {
         status: "ready",
       });
 
-      await expect(carla.start()).resolves.toStrictEqual({ reason: "chatsOff", status: "refused" });
+      await expect(carla.start()).resolves.toStrictEqual({ reason: "off", status: "refused" });
 
       await expect(carla.start({ channel: "colleague" })).resolves.toMatchObject({
         status: "ready",

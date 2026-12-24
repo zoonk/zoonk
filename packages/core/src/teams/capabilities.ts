@@ -1,9 +1,11 @@
 import { savePracticeAnswer } from "../practice/answer-line";
 import { claimPracticeLine } from "../practice/claim-line";
+import { deletePractice } from "../practice/delete-practice";
 import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
 import { goBackInPractice } from "../practice/go-back";
 import { listMyPractices, seeSituation } from "../practice/list-practices";
+import { claimOwnSituation, fillOwnSituation } from "../practice/own-situation";
 import { seeColleaguePart } from "../practice/play-colleague";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
@@ -16,6 +18,13 @@ import {
   takePracticeBack,
 } from "../practice/show-practice";
 import { answerShownPractice, listShownToMe, seeShownPractice } from "../practice/shown-to-me";
+import {
+  addReadySituation,
+  listSituations,
+  openSituation,
+  saveSituationPage,
+  seeSituationPage,
+} from "../practice/situations";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeGroupPeople } from "./people/change-group-people";
@@ -31,6 +40,11 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  addReadySituation,
+  listSituations,
+  openSituation,
+  saveSituationPage,
+  seeSituationPage,
   answerShownPractice,
   listShownToMe,
   seeShownPractice,
@@ -46,6 +60,9 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  claimOwnSituation,
+  deletePractice,
+  fillOwnSituation,
   listMyShown,
   seeColleaguePart,
   seeWhoToShow,

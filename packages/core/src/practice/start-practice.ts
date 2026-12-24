@@ -3,9 +3,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
+import { type TeamsActor } from "../teams/access/teams-actor";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { type InPractice, closeRun } from "./_utils/close-run";
-import { checkMayPractice } from "./may-practice";
+import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
 import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
 import { pickScene } from "./scene";
@@ -18,16 +19,33 @@ type Copied = {
   position: number;
 };
 
+/** Only one is open at a time, for each person: the one they left closes when another starts. */
+export async function closeOpenRuns({
+  actor: { organizationId },
+  ...given
+}: Omit<InPractice, "organizationId"> & { actor: TeamsActor }): Promise<void> {
+  const left = await given.db.practiceRun.findMany({ where: { endedAt: null } });
+
+  /* oxlint-disable no-await-in-loop -- One write after another in the same transaction. */
+  for (const { id } of left) {
+    const open = await lockRun(given.db, id);
+    await closeRun({ ...given, ending: "dropped", open, organizationId });
+  }
+  /* oxlint-enable no-await-in-loop */
+}
+
 /**
  * Opens a run with the first thing the other person says, or with what was said until a moment. A colleague
- * says it out loud, and nothing is kept. Only one is open at a time, for each person.
+ * says it out loud, and nothing is kept.
  */
 export async function openRun({
   copied,
   data,
   page,
+  actor,
   ...given
-}: InPractice & {
+}: Omit<InPractice, "organizationId"> & {
+  actor: TeamsActor;
   copied?: Copied;
   data: Pick<PracticeRun, "channel" | "situationId" | "workId">;
   page: RunPage;
@@ -35,12 +53,7 @@ export async function openRun({
   const { db } = given;
   const mood = copied?.mood ?? startMood({ isHard: page.isHard, starts: page.scene.starts }).mood;
 
-  const left = await db.practiceRun.findMany({ where: { endedAt: null } });
-
-  for (const { id } of left) {
-    // oxlint-disable-next-line no-await-in-loop -- One write after another in the same transaction.
-    await closeRun({ ...given, ending: "dropped", open: await lockRun(db, id) });
-  }
+  await closeOpenRuns({ ...given, actor });
 
   const run = await db.practiceRun.create({
     data: {
@@ -51,6 +64,8 @@ export async function openRun({
       page,
     },
   });
+
+  await payForRun({ ...given, actor, run });
 
   if (copied) {
     await db.practiceLine.createMany({
@@ -120,14 +135,13 @@ export const startPractice = defineOwnChange({
       refuse("chatOnly");
     }
 
-    await checkMayPractice({ channel, db, organizationId: actor.organizationId, tx });
     const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null, situationId } });
 
     return openRun({
+      actor,
       data: { channel, situationId, workId },
       db,
       now,
-      organizationId: actor.organizationId,
       page: {
         isHard,
         language: situation.language,

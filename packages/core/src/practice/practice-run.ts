@@ -51,7 +51,10 @@ function toLine({ marks, ...line }: PracticeLine): RunLine {
 export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
   const run = await db.practiceRun.findFirst({ where: { id: runId } });
 
-  if (!run) {
+  const page = runPageSchema.safeParse(run?.page);
+
+  // One of their own has no page until it's written.
+  if (!run || !page.success) {
     return notThere();
   }
 
@@ -62,7 +65,7 @@ export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
 
   return {
     lines: lines.map((line) => toLine(line)),
-    page: runPageSchema.parse(run.page),
+    page: page.data,
     result: runResultSchema.parse(run.result ?? {}),
     run,
   };

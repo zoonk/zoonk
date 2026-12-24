@@ -4,19 +4,21 @@ import {
 } from "@zoonk/ai/tasks/practice/play-practice-trainee";
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
 import { type PracticeSaid } from "@zoonk/ai/tasks/practice/practice-transcript";
+import { z } from "zod";
 import { type PlayedPractice } from "./play-practice";
 import { pickScene } from "./scene";
 
 const CHATS = { good: 8, lazy: 6, rude: 6 } as const satisfies Record<PracticeTrainee, number>;
 
-/** What to change in a page: one line of the screen for each. */
-export type PracticeTestProblem = "neverLeaves" | "saysLimit" | "tooEasy" | "tooHard";
-
 export type PracticeTestChat = { scene: PracticeScene; trainee: PracticeTrainee };
-export type PracticeTestResult = {
-  problems: PracticeTestProblem[];
-  wins: Record<PracticeTrainee, number>;
-};
+/** What a company's page keeps of its twenty chats: what to change, and how many each trainee won. */
+export const practiceTestSchema = z.object({
+  problems: z.array(z.enum(["neverLeaves", "saysLimit", "tooEasy", "tooHard"])),
+  wins: z.object({ good: z.int(), lazy: z.int(), rude: z.int() }),
+});
+
+export type PracticeTestResult = z.output<typeof practiceTestSchema>;
+type PracticeTestProblem = PracticeTestResult["problems"][number];
 
 /** The twenty chats a page is tested with, each secret taking its turn. */
 export function planSelfTest(page: PracticePage): PracticeTestChat[] {

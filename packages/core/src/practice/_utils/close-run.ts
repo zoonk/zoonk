@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { settleHoldInWrite } from "../../brands/billing/holds";
 import { type OwnDb } from "../../teams/access/own-db";
 import { finishWork } from "../../teams/work/finish-work";
 import { countsAsPracticed } from "../mood";
@@ -47,7 +48,16 @@ export async function closeRun({
     where: { endedAt: null, id: run.id },
   });
 
-  if (count > 0 && counts && run.workId) {
+  if (count === 0) {
+    return;
+  }
+
+  if (counts && run.workId) {
     await finishWork(tx, { facts: { practiced: true }, now, organizationId, workId: run.workId });
+  }
+
+  // Last, since the bill's lock comes after a person's and a work's. The review still goes on it.
+  if (run.holdId) {
+    await settleHoldInWrite(tx, run.holdId);
   }
 }

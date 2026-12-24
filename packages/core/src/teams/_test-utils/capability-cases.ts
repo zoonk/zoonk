@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type Persona, SAID_ID, type TeamsWorld } from "./teams-world";
+import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { SAID_ID } from "./practice-world";
+import { type Persona, type TeamsWorld } from "./teams-world";
 
 export type CapabilityCase = {
   /** Everybody who may, by hand and never worked out from the roles. */
@@ -11,10 +13,12 @@ export type CapabilityCase = {
 };
 
 const RUN = ["maya", "victor"] as const;
+const WRITE = [...RUN, "writer"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  addReadySituation: { can: WRITE, input: () => ({ readyId: "no-to-a-raise" }) },
   answerShownPractice: {
     can: ["leo"],
     input: ({ shownBy }) => ({ answer: "Say it's free first.", line: 0, shownId: shownBy("nina") }),
@@ -37,14 +41,31 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
   },
   listShownToMe: { can: LEAD, input: () => ({}) },
+  listSituations: { can: WRITE, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
+  openSituation: {
+    can: WRITE,
+    input: ({ practice }) => ({ isOpen: true, situationId: practice.situationId }),
+  },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
+  saveSituationPage: {
+    can: WRITE,
+    input: ({ practice }) => ({
+      channels: ["phone", "chat"],
+      page: sofaArrivedTorn.page,
+      situationId: practice.situationId,
+    }),
+  },
   seeShownPractice: { can: ["leo"], input: ({ shownBy }) => ({ shownId: shownBy("nina") }) },
+  seeSituationPage: {
+    can: WRITE,
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+  },
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
 };
 
@@ -64,10 +85,23 @@ function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
 }
 
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  claimOwnSituation: { input: () => ({ runId: randomUUID() }), isAboutTheirs: false },
   claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
   claimPracticeReview: aboutRun(),
+  deletePractice: {
+    input: ({ practice }, persona) => ({ runId: practice.deletedRunOf(persona) }),
+    isAboutTheirs: true,
+  },
   dropPracticeLine: aboutRun(() => ({ position: 1 })),
   endPractice: aboutRun(),
+  fillOwnSituation: {
+    input: ({ practice }, persona) => ({
+      language: "en",
+      page: sofaArrivedTorn.page,
+      runId: practice.unwrittenRunOf(persona),
+    }),
+    isAboutTheirs: true,
+  },
   goBackInPractice: aboutRun(() => ({ position: 1 })),
   listMyPractices: { input: () => ({}), isAboutTheirs: false },
   listMyShown: { input: () => ({}), isAboutTheirs: false },
