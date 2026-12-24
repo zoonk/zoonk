@@ -43,4 +43,12 @@ include(
 )
 
 // Zoonk School, the schools' own app.
-include(":schools:api", ":schools:app", ":schools:core", ":schools:enter", ":schools:resources", ":schools:today")
+include(
+    ":schools:api",
+    ":schools:app",
+    ":schools:core",
+    ":schools:enter",
+    ":schools:messages",
+    ":schools:resources",
+    ":schools:today",
+)

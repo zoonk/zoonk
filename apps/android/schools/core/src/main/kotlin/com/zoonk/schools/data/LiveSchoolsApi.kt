@@ -5,6 +5,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.perform
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
@@ -43,4 +44,7 @@ class LiveTodayApi(
 
     override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> =
         api.ask(session) { messages.listQuestions(NOTHING_SENT) }.data
+
+    override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> =
+        api.ask(session) { messages.listMeetingsTogether(NOTHING_SENT) }.data
 }

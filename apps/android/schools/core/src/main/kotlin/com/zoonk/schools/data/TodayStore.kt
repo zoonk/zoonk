@@ -5,6 +5,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.Resource
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
@@ -12,11 +13,16 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlin.time.Duration.Companion.minutes
 
-/** A family's day: their children, and whether a school waits for an answer. */
+/** A family's day: their children, what a school waits for an answer to, and meetings that fit one trip. */
 data class FamilyDay(
     val children: List<ListChildrenOutputInner>,
     val questions: List<ListQuestionsOutputInner>,
-)
+    val together: List<ListMeetingsTogetherOutputInner>,
+) {
+    /** Those booked with one tap aren't asked about again one by one. */
+    val asked: List<ListQuestionsOutputInner>
+        get() = together.map { it.deliveryId }.toSet().let { inARow -> questions.filter { it.deliveryId !in inARow } }
+}
 
 /** One read for each kind of Today. Whoever is signed in has one or, a parent who teaches, two. */
 interface TodayApi {
@@ -27,6 +33,8 @@ interface TodayApi {
     suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner>
 
     suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner>
+
+    suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner>
 }
 
 class TodayStore(
@@ -38,10 +46,11 @@ class TodayStore(
     val student: Resource<OpenMyDayOutput> = cache.resource(Audience.SignedIn, maxAge = FRESH) { api.student(it!!) }
 
     val family: Resource<FamilyDay> =
-        cache.resource(Audience.SignedIn, maxAge = FRESH) { session ->
+        cache.resource(Audience.SignedIn, setOf(SchoolDomain.Family, SchoolDomain.Messages), maxAge = FRESH) { session ->
             coroutineScope {
                 val questions = async { api.questions(session!!) }
-                FamilyDay(api.children(session!!), questions.await())
+                val together = async { api.meetingsTogether(session!!) }
+                FamilyDay(api.children(session!!), questions.await(), together.await())
             }
         }
 
