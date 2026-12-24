@@ -1,16 +1,12 @@
 "use client";
 
+import { MoreMenu } from "@/components/more-menu";
 import { renameGroupAction } from "@/lib/actions/company-actions";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { EllipsisIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react";
+import { PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { GroupPeople } from "./group-people";
@@ -25,37 +21,26 @@ export function GroupMenu({ company, group }: { company: string; group: Group })
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description: "Names a menu about one team of a company.",
-                message: "More about {name}",
-                values: { name: group.name },
-              })}
-              edge="end"
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuItem onClick={() => setOpen("people")}>
-            <UsersIcon aria-hidden="true" />
-            {t({
-              description: "Menu item: opens who's in a team, to add people or take them out.",
-              message: "Who’s in it",
-            })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpen("name")}>
-            <PencilIcon aria-hidden="true" />
-            {t({ description: "Menu item: changes a team's name.", message: "Rename" })}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu
+        className="w-56"
+        label={t({
+          description: "Names a menu about one team of a company.",
+          message: "More about {name}",
+          values: { name: group.name },
+        })}
+      >
+        <DropdownMenuItem onClick={() => setOpen("people")}>
+          <UsersIcon aria-hidden="true" />
+          {t({
+            description: "Menu item: opens who's in a team, to add people or take them out.",
+            message: "Who’s in it",
+          })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpen("name")}>
+          <PencilIcon aria-hidden="true" />
+          {t({ description: "Menu item: changes a team's name.", message: "Rename" })}
+        </DropdownMenuItem>
+      </MoreMenu>
       {open === "people" && (
         <GroupPeople company={company} group={group} onClose={() => setOpen(null)} />
       )}

@@ -2407,15 +2407,6 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Outro idioma"
 
-#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/lesson-menu.tsx
-#: src/components/path/path-menu.tsx
-#: src/components/required/requirement-menu.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "Mais"
-
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 msgctxt "plk1w8"
@@ -4718,6 +4709,12 @@ msgstr "{count, plural, one {# chat} other {# chats}} × {price}"
 msgctxt "teamMonth.F1Urqf"
 msgid "A month, about"
 msgstr "Por mês, cerca de"
+
+#. [other-options] A menu or section of other options and links, like an app’s “More” menu.
+#: src/components/more-menu.tsx
+msgctxt "I5NMJ8"
+msgid "More"
+msgstr "Mais"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-screen.tsx

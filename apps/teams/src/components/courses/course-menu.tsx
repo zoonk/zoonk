@@ -1,19 +1,12 @@
 "use client";
 
+import { MoreMenu } from "@/components/more-menu";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { changeTrainingAction, findColleaguesAction } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSwitchItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon } from "lucide-react";
+import { DropdownMenuItem, DropdownMenuSwitchItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenTraining } from "./course-draft";
@@ -44,54 +37,36 @@ export function CourseMenu({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description:
-                  "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
-                message: "More",
-              })}
-              busy={pending}
-              edge="end"
-              icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        />
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setOpened("name")}>
-            {t("Change its name")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpened("keeper")}>
-            {keeper
-              ? t({
-                  description: "Opens who makes sure a course stays true. {name} does now.",
-                  message: "{name} keeps it right",
-                  values: { name: keeper.name },
-                })
-              : t("Choose who keeps it right")}
-          </DropdownMenuItem>
-          {state === "ready" && (
-            <DropdownMenuSwitchItem
-              checked={isOpen}
-              onCheckedChange={(checked) =>
-                change(() => changeTrainingAction(company, { isOpen: checked, trainingId }), {
-                  refusals,
-                })
-              }
-            >
-              {t({
-                description: "A switch: anybody at the company may take a course nobody gave them.",
-                message: "Anybody can take it",
-              })}
-            </DropdownMenuSwitchItem>
-          )}
-          <DropdownMenuItem onClick={takeOff.press}>{takeOff.label}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu busy={pending}>
+        <DropdownMenuItem onClick={() => setOpened("name")}>
+          {t("Change its name")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpened("keeper")}>
+          {keeper
+            ? t({
+                description: "Opens who makes sure a course stays true. {name} does now.",
+                message: "{name} keeps it right",
+                values: { name: keeper.name },
+              })
+            : t("Choose who keeps it right")}
+        </DropdownMenuItem>
+        {state === "ready" && (
+          <DropdownMenuSwitchItem
+            checked={isOpen}
+            onCheckedChange={(checked) =>
+              change(() => changeTrainingAction(company, { isOpen: checked, trainingId }), {
+                refusals,
+              })
+            }
+          >
+            {t({
+              description: "A switch: anybody at the company may take a course nobody gave them.",
+              message: "Anybody can take it",
+            })}
+          </DropdownMenuSwitchItem>
+        )}
+        <DropdownMenuItem onClick={takeOff.press}>{takeOff.label}</DropdownMenuItem>
+      </MoreMenu>
       {opened === "name" && (
         <EditTextDialog
           label={t({

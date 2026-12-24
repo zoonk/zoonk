@@ -1,19 +1,13 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import { readAgainAction, skipUnreadAction, takeOutAction } from "@/lib/actions/document-actions";
 import { askToSignAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon } from "lucide-react";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ACCEPTED_FILES, sendFile, useReadableFiles } from "./send-files";
@@ -62,65 +56,55 @@ export function DocumentMenu({
         tabIndex={-1}
         type="file"
       />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description: "Opens what can be done with a document. {title} is its name.",
-                message: "More for {title}",
-                values: { title },
-              })}
-              busy={pending}
-              edge="end"
-              icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon-sm"
-              variant="ghost"
-            />
-          }
-        />
-        <DropdownMenuContent align="end">
-          {isWhole && (
-            <DropdownMenuItem
-              onClick={() =>
-                change(() => askToSignAction(company, { documentId }), {
-                  onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
-                  refusals,
-                })
-              }
-            >
-              {t({
-                description:
-                  "Makes a document, such as a handbook, something a company can give people to read and sign.",
-                message: "Ask people to sign it",
-              })}
-            </DropdownMenuItem>
-          )}
-          {isFile && (
-            <DropdownMenuItem onClick={() => input.current?.click()}>
-              {t({
-                description: "Puts a newer file in the place of a document.",
-                message: "Send a newer one",
-              })}
-            </DropdownMenuItem>
-          )}
-          {!isFile && !isReading && (
-            <DropdownMenuItem
-              onClick={() => change(() => readAgainAction(company, { documentId }), { refusals })}
-            >
-              {t("Read it again")}
-            </DropdownMenuItem>
-          )}
-          {unreadPages.length > 0 && (
-            <DropdownMenuItem
-              onClick={() => change(() => skipUnreadAction(company, { documentId }), { refusals })}
-            >
-              {t("Use it without those pages")}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem onClick={() => setIsLeaving(true)}>{t("Take it out")}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu
+        busy={pending}
+        label={t({
+          description: "Opens what can be done with a document. {title} is its name.",
+          message: "More for {title}",
+          values: { title },
+        })}
+        row
+      >
+        {isWhole && (
+          <DropdownMenuItem
+            onClick={() =>
+              change(() => askToSignAction(company, { documentId }), {
+                onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
+                refusals,
+              })
+            }
+          >
+            {t({
+              description:
+                "Makes a document, such as a handbook, something a company can give people to read and sign.",
+              message: "Ask people to sign it",
+            })}
+          </DropdownMenuItem>
+        )}
+        {isFile && (
+          <DropdownMenuItem onClick={() => input.current?.click()}>
+            {t({
+              description: "Puts a newer file in the place of a document.",
+              message: "Send a newer one",
+            })}
+          </DropdownMenuItem>
+        )}
+        {!isFile && !isReading && (
+          <DropdownMenuItem
+            onClick={() => change(() => readAgainAction(company, { documentId }), { refusals })}
+          >
+            {t("Read it again")}
+          </DropdownMenuItem>
+        )}
+        {unreadPages.length > 0 && (
+          <DropdownMenuItem
+            onClick={() => change(() => skipUnreadAction(company, { documentId }), { refusals })}
+          >
+            {t("Use it without those pages")}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={() => setIsLeaving(true)}>{t("Take it out")}</DropdownMenuItem>
+      </MoreMenu>
       {isLeaving && (
         <ConfirmDialog
           action={t("Take it out")}

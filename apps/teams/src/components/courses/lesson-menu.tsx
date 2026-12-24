@@ -1,13 +1,7 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon } from "lucide-react";
+import { MoreMenu } from "@/components/more-menu";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
@@ -25,26 +19,9 @@ export function LessonMenu(
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t({
-                description:
-                  "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
-                message: "More",
-              })}
-              edge="end"
-              icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon-bar"
-              variant="ghost"
-            />
-          }
-        />
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setIsAsking(true)}>{label}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu>
+        <DropdownMenuItem onClick={() => setIsAsking(true)}>{label}</DropdownMenuItem>
+      </MoreMenu>
       {isAsking && (
         <AskForChangeSheet {...asked} onClose={() => setIsAsking(false)} title={label} />
       )}
