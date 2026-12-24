@@ -16,7 +16,6 @@ import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
 
-/** What's picked to give belongs to one opening of its page. */
 export function Give(props: React.ComponentProps<typeof GiveSheet>) {
   return (
     <FreshVisit>
@@ -25,10 +24,6 @@ export function Give(props: React.ComponentProps<typeof GiveSheet>) {
   );
 }
 
-/**
- * The one sheet that gives something: a course, a conversation, a language, something to do or somebody to meet.
- * Opened from a course it asks who, and from a person or a team it asks what.
- */
 function GiveSheet({
   busy = false,
   disabled = false,
@@ -36,10 +31,8 @@ function GiveSheet({
   size,
   ...given
 }: Given & {
-  /** What it gives is still being made. */
   busy?: boolean;
   disabled?: boolean;
-  /** The page's main action, in its bottom bar. */
   isMain?: boolean;
   size?: React.ComponentProps<typeof Button>["size"];
 }) {
@@ -77,15 +70,8 @@ function GiveSheet({
   );
 }
 
-type Given = {
-  company: string;
-  from: GiveFrom;
-  /** Once somebody has it. */
-  onGiven?: () => void;
-  today: Date;
-};
+type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
 
-/** The same sheet for whatever opens it, such as a menu: what a press does, and what it opens. */
 export function useGive({ company, from, onGiven, today }: Given) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);

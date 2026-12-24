@@ -11,14 +11,13 @@ import { useExtracted } from "next-intl";
 import { holdMicrophone, releaseMicrophone } from "./held-call";
 import { trySituationAction } from "./try-actions";
 
-/** Talks to the person on this page, as whoever gets it will. Nobody else sees it, and it counts for nothing. */
+/** Nobody else sees it, and it counts for nothing. */
 export function TryButton({
   byPhone,
   company,
   person,
   situationId,
 }: {
-  /** Out loud where calls are on, and in writing otherwise. */
   byPhone: boolean;
   company: string;
   person: string;

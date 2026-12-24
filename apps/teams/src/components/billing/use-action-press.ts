@@ -5,7 +5,6 @@ import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 
-/** A press that leaves for Stripe's page, busy until that page is on screen. */
 export function useOpenPage(open: () => Promise<string | null>) {
   const onFailed = useChangeSaveFailed();
   const { leave, leaving } = useLeavePage();
@@ -25,7 +24,6 @@ export function useOpenPage(open: () => Promise<string | null>) {
   return { pending: pending || leaving, press };
 }
 
-/** A press that saves something, and says so when it couldn't. */
 export function useSave() {
   const onFailed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();

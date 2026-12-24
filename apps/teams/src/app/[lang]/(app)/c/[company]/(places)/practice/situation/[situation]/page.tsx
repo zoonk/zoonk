@@ -22,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("The other person") };
 }
 
-/** Opened from a course that starts with it, it leads back there, and whoever may say yes has read it. */
 async function readCourse({ params, searchParams }: Props) {
   const [{ company }, { course }] = await Promise.all([params, searchParams]);
   const trainingId = uuidSchema().safeParse(course).data;

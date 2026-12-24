@@ -22,16 +22,13 @@ import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { type Company, FINCH_HOME, type Person } from "./team-people";
 
-/** The day it is in every picture: a Tuesday. */
 export const TODAY = "2027-01-05";
 
 /** The same day for what reads a clock, so a picture taken any day says the same. */
 const CLOCK = Promise.resolve({ now: Date.parse(TODAY), timeZone: "UTC" });
 
-/** Part of an address nothing in a picture opens. */
 export const ADDRESS = "demo";
 
-/** An id the app's own rows ask for. */
 export function toId(number: number): string {
   return `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
 }
@@ -56,15 +53,8 @@ function TeamTabs({ at, name }: { at: PlaceId; name: string }) {
   return <PlaceTabBar label={name} pathname={place?.href ?? null} places={places} />;
 }
 
-type FrameProps = {
-  /** The place whose tab is marked. */
-  at: PlaceId;
-  children: ReactNode;
-  company?: Company;
-  person: Person;
-};
+type FrameProps = { at: PlaceId; children: ReactNode; company?: Company; person: Person };
 
-/** The app's own frame, for whoever is signed in at a made-up company. */
 function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } }: FrameProps) {
   const current = {
     ...company,
@@ -106,7 +96,6 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
   );
 }
 
-/** One of the pages the tabs lead to. */
 export function TeamPage({
   action,
   children,
@@ -127,7 +116,6 @@ export function TeamPage({
   );
 }
 
-/** A page opened from another one, whose name is its way back. */
 export function TeamChildPage({
   actions,
   back,
@@ -155,7 +143,6 @@ export function TeamChildPage({
   );
 }
 
-/** One of the kit's rows, for a list the app reads from its server. */
 export function Row({
   children,
   end,
@@ -168,11 +155,8 @@ export function Row({
   children: ReactNode;
   end?: ReactNode;
   icon?: ComponentType<{ className?: string }>;
-  /** In the icon's place. */
   lead?: ReactNode;
-  /** At the row's end, after its words. */
   mark?: ReactNode;
-  /** It leads somewhere, so it ends in a chevron. */
   opens?: boolean;
   sub?: ReactNode;
 }) {

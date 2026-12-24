@@ -4,7 +4,7 @@ import { MessageCircleIcon, UserCheckIcon } from "lucide-react";
 
 const GIVEN = { do: "task", learn: "training", meet: "meeting", practice: "situation" } as const;
 
-/** What kind of row it is. Before somebody's first day, meeting them is writing to them. */
+/** Before somebody's first day, meeting them is writing to them. */
 export function MonthIcon({
   day,
   isRequired = false,

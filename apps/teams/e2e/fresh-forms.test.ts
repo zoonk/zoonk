@@ -4,7 +4,6 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { prisma } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
-/** Colleagues of the team that already comes with the shop. */
 async function addColleagues(company: string, names: readonly string[]): Promise<void> {
   const { groups, organizationId } = await prisma.teamsCompany.findFirstOrThrow({
     include: { groups: true },
@@ -62,7 +61,6 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();
 
-  // By its link, as anybody opens it again. The app kept the page they left.
   await open();
 
   await expect(page.getByLabel("Taught at")).toHaveValue("");
@@ -71,7 +69,6 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await page.getByLabel("Taught at").fill("The shop");
 
-  // Back and Forward still find what they were writing.
   await page.goBack();
 
   await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();

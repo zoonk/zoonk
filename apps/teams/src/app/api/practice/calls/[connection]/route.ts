@@ -29,7 +29,6 @@ async function readCall(request: Request, { params }: Context) {
   }).data;
 }
 
-/** Answers the browser's one offer with the voice. */
 export async function POST(request: Request, context: Context): Promise<Response> {
   const [call, input] = await Promise.all([
     readCall(request, context),
@@ -57,7 +56,6 @@ export async function POST(request: Request, context: Context): Promise<Response
   return refuseCall(REFUSED);
 }
 
-/** The browser left the call, even as its tab closes. */
 export async function DELETE(request: Request, context: Context): Promise<Response> {
   if (!isSameOriginRequest(request.headers)) {
     return refuseCall(FORBIDDEN);

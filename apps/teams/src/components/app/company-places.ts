@@ -30,7 +30,7 @@ const ICONS: Record<PlaceId, LucideIcon> = {
 /** Asked on Today, about a course. */
 const STILL_RIGHT = "/courses/*/still-right";
 
-/** Other addresses that belong to a place, after the company's own. A page opened from a place and not under it goes here. */
+/** A page opened from a place and not under it goes here. */
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/learn", "/approve"],
   settings: ["/history"],
@@ -68,7 +68,6 @@ export function usePlaceNames(): Record<PlaceId, string> {
   };
 }
 
-/** This person's places at the company on screen, in the sidebar's order. */
 export function useCompanyPlaces(): { places: FramePlace[]; settings: FramePlace | null } | null {
   const names = usePlaceNames();
   const open = useCompany();

@@ -23,7 +23,7 @@ import { useId, useState } from "react";
 
 export type AwayPerson = { id: string; isAway: boolean; name: string };
 
-/** Somebody is out, from a day until the one they're back. Why is never asked. */
+/** Why somebody is out is never asked. */
 function AwaySheet({
   company,
   onClose,
@@ -126,7 +126,6 @@ function AwaySheet({
   );
 }
 
-/** Its line in a menu about somebody, and the sheet that line opens. */
 export function useAway({ company, person }: { company: string; person: AwayPerson }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);

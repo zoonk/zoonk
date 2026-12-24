@@ -11,7 +11,6 @@ import { sendItsWrong } from "@zoonk/core/teams/notes/send-its-wrong";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type Input, NOT_FOUND } from "./change-for";
 
-/** Who reads what somebody is about to write, so the button says it before they do. */
 export async function seeWhoKeepsAction(company: Unchecked<string>, givenId: Unchecked<string>) {
   if (typeof company !== "string") {
     return null;

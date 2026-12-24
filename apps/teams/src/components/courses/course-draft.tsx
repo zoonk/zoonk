@@ -28,7 +28,9 @@ import { type WritingCost } from "./writing-price";
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
 
-/** Its lessons in order. Nobody can say yes to one they didn't read, so until then each shows whether somebody did. */
+/**
+ * Nobody can say yes to a lesson they didn't read, so until then each shows whether somebody did.
+ */
 export function DraftLessons({
   company,
   edition: { isReady, lessons },
@@ -39,9 +41,7 @@ export function DraftLessons({
 }: {
   company: string;
   edition: SeenEdition;
-  /** What it asks for after its lessons. */
   end?: React.ReactNode;
-  /** The practice that opens it. */
   start?: React.ReactNode;
   /** Its test, whose own row is in `end`. */
   testId?: string;
@@ -77,7 +77,6 @@ export function DraftLessons({
   );
 }
 
-/** While its documents are read and its lessons named, there's nothing else to show. */
 function Naming({ hasDocuments }: { hasDocuments: boolean }) {
   const t = useExtracted();
 
@@ -89,7 +88,6 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
   );
 }
 
-/** What's still open before anybody gets it: what its documents say that it doesn't, and what only they know. */
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
   const { documents, id: trainingId, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);

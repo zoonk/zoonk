@@ -66,7 +66,6 @@ function LeftRow({
   );
 }
 
-/** Whoever left and can still come back with what's theirs, under the people who are there. */
 export function WhoLeft({ company, people, today }: Left & { company: string }) {
   const t = useExtracted();
   const { isPicking } = usePicking();

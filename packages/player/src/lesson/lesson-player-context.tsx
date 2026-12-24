@@ -99,7 +99,6 @@ export type LessonPlayerSlots = {
   uncheckedReason?: string;
 };
 
-/** How lessons that aren't a learner's own differ from theirs. */
 export type LessonPlayerRules = {
   /** Every screen is answered: nothing is skipped, and nobody ends it by knowing it already. */
   asksEverything?: boolean;
@@ -152,7 +151,6 @@ export function useLessonPlayerConfig(): LessonPlayerConfig {
   return config;
 }
 
-/** Whether somebody may leave a question that asks for writing. */
 export function useShowsWritingAlternatives(): boolean {
   const { rules, showWritingAlternatives = true } = useLessonPlayerConfig();
   return showWritingAlternatives && !rules?.asksEverything;

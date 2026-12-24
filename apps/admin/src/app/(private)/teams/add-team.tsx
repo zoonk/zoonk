@@ -26,7 +26,6 @@ import { useRouter } from "next/navigation";
 import { startTransition, useState } from "react";
 import { openTeamAction } from "./_actions/open-team";
 
-/** Who asked to talk, when it opens their company. */
 type TeamRequest = { email: string | null; id: string; name: string; person: string | null };
 
 function SelectField({
@@ -172,7 +171,6 @@ function AddTeamForm({
   );
 }
 
-/** Opens one that never signed up. Whoever will run it gets an invitation, and the plan is the next step. */
 export function AddTeamButton({ request }: { request?: TeamRequest }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);

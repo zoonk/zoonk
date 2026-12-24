@@ -113,12 +113,10 @@ function LawsByPlace({ ready }: { ready: Ready }) {
   );
 }
 
-/** The laws whose course is written come first in their place. */
 async function Laws() {
   return <LawsByPlace ready={await listReadyLaws()} />;
 }
 
-/** Every law we have a card for, by the place it applies in. */
 export function RequiredPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 

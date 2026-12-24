@@ -7,7 +7,6 @@ import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SettleLawChange } from "./settle-law-change";
 
-/** The lines that went and those that came, as a change to a file is read. */
 function ChangedLines({ lines }: { lines: string[] }) {
   return (
     <ul className="bg-muted/50 flex max-h-96 flex-col gap-1.5 overflow-y-auto rounded-xl px-4 py-3 text-sm">

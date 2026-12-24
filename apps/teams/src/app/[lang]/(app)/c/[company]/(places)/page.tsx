@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-/** All of the page, so its title comes with the rest of it: whichever part came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readDay(params: Props["params"]) {
   const company = await getMyPlace({ params, place: "today" });
   const { address, isClosed, role } = company;
@@ -41,7 +41,6 @@ async function readDay(params: Props["params"]) {
   return { company, day, home, mine };
 }
 
-/** Somebody's own first day says welcome. After that, this is Today. */
 async function Title({ params }: Pick<Props, "params">) {
   const [t, { company, mine }] = await Promise.all([getExtracted(), readDay(params)]);
 
@@ -54,10 +53,6 @@ async function Title({ params }: Pick<Props, "params">) {
     : t("Today");
 }
 
-/**
- * A new company's first day, then what waits for whoever runs it, and what was given to them after that, like
- * everybody's. A closed one says so first.
- */
 async function Today({ params }: Pick<Props, "params">) {
   const { company, day, home, mine } = await readDay(params);
 

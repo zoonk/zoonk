@@ -7,7 +7,6 @@ import "@/app/utilities.css";
 
 export const metadata: Metadata = { robots: { follow: false, index: false } };
 
-/** Around everything somebody signs in for. A company's pages add its frame; a full-screen task doesn't. */
 export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <AppMessages locale={await getAppLocale()}>

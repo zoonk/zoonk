@@ -32,7 +32,6 @@ import { type WritingCost, useWritingPrice } from "./writing-price";
 
 const MARKS = [50, 60, 70, 80, 90, 100] as const;
 
-/** What it takes to pass, once people are asked it. */
 function MarkField({
   busy,
   mark,
@@ -71,7 +70,6 @@ function MarkField({
   );
 }
 
-/** Has the test written, or changes what it takes to pass, has it written again and takes it out. */
 function TestSheet({
   company,
   cost,
@@ -152,7 +150,6 @@ function TestSheet({
   );
 }
 
-/** A course's last row: the test it ends with, or the way to add one. */
 export function CourseTest({
   company,
   cost,

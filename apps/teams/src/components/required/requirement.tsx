@@ -42,12 +42,10 @@ function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
   return taught === "here" || isOwnCourse;
 }
 
-/** Whoever has something to do, and not only a paper to sign. */
 function listOpen({ missing }: Requirement) {
   return missing.filter(({ excused, left }) => !excused && left !== "sheet");
 }
 
-/** How many have it. */
 function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
   const t = useExtracted();
 
@@ -65,12 +63,10 @@ function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
   );
 }
 
-/** A law for everybody at the company starts with everybody picked. */
 function isForEveryone({ who }: LawCard): boolean {
   return who.conditions.every(({ roles }) => !roles);
 }
 
-/** What the sheet that gives it starts from, with how often and by when its law wants it. */
 export function getGiveFrom({ cardId, dates, id, title }: Requirement): GiveFrom {
   const card = cardId ? findLawCard(cardId) : null;
 
@@ -86,7 +82,6 @@ export function getGiveFrom({ cardId, dates, id, title }: Requirement): GiveFrom
   };
 }
 
-/** Whether giving it to somebody is one of the things to do here, now or later. */
 export function canGive(required: Requirement): boolean {
   return required.isReady && isTaughtHere(required);
 }
@@ -111,7 +106,6 @@ function RecordAction({ company, required }: Shown) {
   );
 }
 
-/** The one next step: write to whoever still has it and whose day it is, give it, or say who was in the room. */
 function NextStep({ company, required }: Shown) {
   const { id, isGiven, isReady, title, today } = required;
   const open = listOpen(required);
@@ -155,7 +149,6 @@ function hasNextStep(required: Requirement): boolean {
   );
 }
 
-/** Who's done but for a paper, and who still has it. */
 function OpenPeople({ company, required: { id: trainingId, missing, today } }: Shown) {
   const others = missing.filter(({ left }) => left !== "sheet");
 
@@ -173,7 +166,6 @@ function OpenPeople({ company, required: { id: trainingId, missing, today } }: S
   );
 }
 
-/** What its law says from a day, while that's new, which opens what to do about it. */
 function LawChange({ card, company, required: { changesOn, id } }: Shown & { card: LawCard }) {
   const locale = useAppLocale();
   const change = changesOn && card.changes?.find(({ since }) => since === changesOn);
@@ -194,7 +186,6 @@ function LawChange({ card, company, required: { changesOn, id } }: Shown & { car
   );
 }
 
-/** A course the company made and asks for every so often. No law stands behind it. */
 function OwnTraining({ company, required }: Shown) {
   return (
     <>
@@ -216,7 +207,6 @@ function OwnTraining({ company, required }: Shown) {
 
 type OfLaw = Shown & { card: LawCard; runs: boolean };
 
-/** What only the company can say, for whoever runs training. */
 function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
   const rows = usePartRows(card, part);
 
@@ -226,7 +216,6 @@ function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
   );
 }
 
-/** The page's main action: fill in what's missing, and once nothing is, the next step with its people. */
 function MainAction({ card, company, required, runs }: OfLaw) {
   const { id, isReady, part } = required;
   const rows = usePartRows(card, part);
@@ -247,7 +236,6 @@ function MainAction({ card, company, required, runs }: OfLaw) {
   );
 }
 
-/** What the law asks people to learn, with what somebody may do about each part of it. */
 function Learned({
   card,
   company,
@@ -278,10 +266,6 @@ function Learned({
   );
 }
 
-/**
- * One thing a law makes a company's people do. What it still needs from the company comes first, then who has it, what
- * the company itself has to do, and what the law asks people to learn.
- */
 function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesson[] | null }) {
   const { card, company, required, runs } = given;
   const { dates, duties, id, isGiven, isReady, keepYears, part, today } = required;
@@ -322,7 +306,6 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
   );
 }
 
-/** One thing a law or the company makes its people do, for whoever runs training or leads some of them. */
 export function RequirementView({
   company,
   lessons,

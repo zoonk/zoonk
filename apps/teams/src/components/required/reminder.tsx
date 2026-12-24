@@ -7,7 +7,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** One message to whoever still has a training, already written, to read before it goes. */
 export function Reminder({
   company,
   dueOn,
@@ -20,7 +19,6 @@ export function Reminder({
   company: string;
   dueOn: Date | null;
   id: string;
-  /** The page's main action, in its bottom bar. */
   isMain?: boolean;
   people: readonly { id: string; name: string }[];
   title: string;

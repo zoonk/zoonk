@@ -9,7 +9,7 @@ function isKind(kind: string): kind is keyof typeof FILES {
   return Object.hasOwn(FILES, kind);
 }
 
-/** The photo behind a record, for whoever may read that record. The storage's own address never leaves us. */
+/** The storage's own address never leaves us. */
 export async function GET(
   request: Request,
   { params }: RouteContext<"/api/proof-files/[kind]/[id]">,

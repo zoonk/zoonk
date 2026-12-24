@@ -9,7 +9,6 @@ import { type Draft, type GiveFrom, type Thing, hasTargets, toTargets } from "./
 
 export type Preview = z.output<typeof previewGiving.output>;
 
-/** What giving it to them would do, read again each time somebody picks other people. */
 export function usePreview({
   company,
   draft,

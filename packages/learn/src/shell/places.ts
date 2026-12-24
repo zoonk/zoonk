@@ -1,6 +1,5 @@
 import { type LucideIcon } from "lucide-react";
 
-/** One of the pages an app's frame lists, for an app whose people work in places instead of goals. */
 export type FramePlace = {
   /** Other addresses that belong to it though they don't start with its own. `*` is any one part, such as an id. */
   covers?: readonly string[];
@@ -15,7 +14,6 @@ export type FramePlace = {
   tab: boolean;
 };
 
-/** A link out of the places, such as a company's public page. */
 export type PlaceLink = Pick<FramePlace, "href" | "icon" | "label">;
 
 function isUnder(pathname: string, href: string): boolean {

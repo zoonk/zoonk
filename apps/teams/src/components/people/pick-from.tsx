@@ -4,7 +4,6 @@ import { useExtracted } from "next-intl";
 import { PeopleChecks } from "./people-checks";
 import { PickButton, type PickedPerson, usePicking } from "./picking";
 
-/** A page's own way of listing people, which gives way to ticks while somebody picks from it. */
 export function PickFrom({
   children,
   people,
@@ -12,7 +11,6 @@ export function PickFrom({
 }: {
   children: React.ReactNode;
   people: readonly PickedPerson[];
-  /** On the button's own line. */
   title?: React.ReactNode;
 }) {
   const t = useExtracted();

@@ -55,10 +55,7 @@ export async function writeLessons(
   );
 }
 
-/**
- * Lessons somebody asked for in a course that has others: the ones that failed, or a written one that gets a rule
- * it didn't have. The course is then read against its rules again, on the first of their holds.
- */
+/** The course is then read against its rules again, on the first of their holds. */
 export async function writeAskedLessons({
   again,
   courseId,

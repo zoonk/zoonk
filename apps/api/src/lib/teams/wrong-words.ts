@@ -32,7 +32,6 @@ export async function writeWrong({
   };
 }
 
-/** What a colleague said back, about something they were told is wrong or a practice they were shown. */
 export async function writeAnswered({
   company,
   facts: { from, path, words },

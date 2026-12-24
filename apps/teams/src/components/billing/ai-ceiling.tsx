@@ -34,7 +34,6 @@ function useCeilingWords({ ceilingCents, currency, state, until, usedCents }: Ce
   });
 }
 
-/** Our own ceiling, only once it's close, with the one thing that lifts it sooner. */
 export function AiCeiling({ ceiling }: { ceiling: Ceiling }) {
   const words = useCeilingWords(ceiling);
   const { label, onClick } = useTalkToUs("teams-ai-ceiling");

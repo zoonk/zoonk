@@ -15,7 +15,6 @@ export function ConfirmingPayment({
   next = getBillingPath(company),
 }: {
   company: string;
-  /** The page to open once it's saved. */
   next?: string;
 }) {
   const t = useExtracted();

@@ -31,7 +31,6 @@ function WhyField({ required }: { required: boolean }) {
   );
 }
 
-/** What's done to a customer less often. Nothing to do, no menu. */
 export function TeamMenu({
   name,
   requestId,
@@ -43,11 +42,9 @@ export function TeamMenu({
 }: {
   name: string;
   requestId: string | null;
-  /** It pays by card, with no day to stop. */
   hasCard: boolean;
   /** It never paid a bill, so ours holds its AI. */
   hasCeiling: boolean;
-  /** The contract that can still be ended. */
   running: { endsOn: string; id: string } | null;
   companyId: string | null;
   today: string;

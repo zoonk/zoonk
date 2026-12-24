@@ -20,7 +20,6 @@ export const CHOICE_CHIP_CLASS = cn(
 
 const CHIPS_CLASS = "flex flex-wrap gap-2";
 
-/** A choice of several: each press adds one or takes it back. */
 export function ChoiceChips({
   className,
   label,
@@ -35,7 +34,7 @@ export function ChoiceChip(props: Omit<React.ComponentProps<typeof Toggle>, "siz
 
 type RadioOption<Value extends string> = { label: React.ReactNode; value: Value };
 
-/** A choice of one. `onPick` also hears a press on the one that's already picked. */
+/** `onPick` also hears a press on the one that's already picked. */
 export function RadioChips<Value extends string>({
   className,
   label,

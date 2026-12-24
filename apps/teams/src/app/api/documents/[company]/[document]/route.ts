@@ -7,7 +7,6 @@ function isDrawn(contentType: string): boolean {
   return contentType === "application/pdf" || /^image\/(?:jpeg|png|webp)$/u.test(contentType);
 }
 
-/** A document as somebody sent it, for whoever writes the company's courses. */
 export async function GET(
   request: Request,
   { params }: RouteContext<"/api/documents/[company]/[document]">,

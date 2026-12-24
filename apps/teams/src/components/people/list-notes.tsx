@@ -3,10 +3,8 @@
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useExtracted, useFormatter } from "next-intl";
 
-/** As many names as a line holds. */
 const NAMED = 5;
 
-/** Some names in a line, and how many more there are. */
 export function useNames() {
   const t = useExtracted();
   const format = useFormatter();
@@ -30,7 +28,6 @@ export function useNames() {
   };
 }
 
-/** What a list makes that nobody asked for by hand, by name: teams, and people who need another way in. */
 export function ListNotes({
   newTeams,
   same,

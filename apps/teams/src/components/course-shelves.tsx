@@ -1,7 +1,6 @@
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { CourseArt, useShelves } from "./shelves";
 
-/** Some of our courses, by kind of work. */
 export function CourseShelves() {
   const shelves = useShelves();
 

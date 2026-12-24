@@ -7,7 +7,6 @@ import { getRequiredPath } from "@/lib/required-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 
-/** Any list of who was taught what and when: a spreadsheet, or another platform's own export. */
 export function BringPast({ company }: { company: string }) {
   const t = useExtracted();
   const router = useRouter();

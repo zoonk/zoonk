@@ -39,7 +39,6 @@ async function* writeHistory({
   }
 }
 
-/** The same history the page shows, as a table, whole. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/[lang]/c/[company]/settings/history/export">,

@@ -69,7 +69,6 @@ function RunRow({
   );
 }
 
-/** Every practice of one thing, to pick the one somebody asked to see. The next page shows what goes. */
 export function PickScreen({ company, runs, title, to }: Picks & { company: string }) {
   const t = useExtracted();
   const name = getFirstName(to);

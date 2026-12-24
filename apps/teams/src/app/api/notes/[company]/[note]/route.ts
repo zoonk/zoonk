@@ -1,6 +1,5 @@
 import { readNotePhoto } from "@zoonk/core/teams/notes/read-note-photo";
 
-/** A photo of how somebody does it, for them and whoever they sent it to. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/notes/[company]/[note]">,

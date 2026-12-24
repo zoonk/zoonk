@@ -7,10 +7,7 @@ import { createContext, use, useState } from "react";
 
 type Named = { id: string; name: string };
 
-export type PickedPerson = Named & {
-  /** The teams they're in. */
-  groups: readonly Named[];
-};
+export type PickedPerson = Named & { groups: readonly Named[] };
 
 type Picking = {
   isPicking: boolean;
@@ -23,7 +20,6 @@ type Picking = {
 
 const PickingContext = createContext<Picking | null>(null);
 
-/** Whoever is picked in a list, kept while somebody searches it and turns its pages. */
 export function PickingProvider({ children }: { children: React.ReactNode }) {
   const [picked, setPicked] = useState<readonly PickedPerson[] | null>(null);
 
@@ -58,7 +54,6 @@ export function usePicking(): Picking {
   return picking;
 }
 
-/** Turns a list of people into one to pick from, and back. */
 export function PickButton() {
   const t = useExtracted();
   const { isPicking, start, stop } = usePicking();

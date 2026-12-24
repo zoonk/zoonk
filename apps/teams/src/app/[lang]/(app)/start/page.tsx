@@ -41,7 +41,7 @@ function Tried(seen: SeenTry) {
   }
 }
 
-/** What a visitor's sentence opens. It only reads: a model is asked by the box's press, never by this page. */
+/** It only reads: a model is asked by the box's press, never by this page. */
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
   const [query, locale] = await Promise.all([searchParams, getAppLocale()]);
   const typed = query[NEED_PARAM];

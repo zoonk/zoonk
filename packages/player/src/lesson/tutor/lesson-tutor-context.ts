@@ -8,7 +8,6 @@ export type LessonTutorConfig = {
   prompts?: { walkThrough: string; why?: string };
   buddy: LearnBuddy | null;
   canAsk: boolean;
-  /** Plain help with a question mark, and no buddy. */
   isHelp?: boolean;
   connection: LessonQuestionConnection;
   navigation: LessonQuestionNavigation;

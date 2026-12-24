@@ -54,7 +54,6 @@ export function CallGoals({ done, goals }: Goals) {
   );
 }
 
-/** The same goals behind a row, where there's no room beside the call. */
 export function CallGoalsRow(props: Goals) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);

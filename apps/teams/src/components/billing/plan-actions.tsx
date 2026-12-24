@@ -77,7 +77,6 @@ function CancelPlan({ company, endsAt }: { company: string; endsAt: Date }) {
   );
 }
 
-/** The card and the end of the plan. A company with a contract has neither. */
 export function PlanActions({
   company,
   monthEndsAt,

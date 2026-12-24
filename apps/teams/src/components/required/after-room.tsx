@@ -53,7 +53,6 @@ function useStillHave(): (what: WhatsLeft, count: number) => string {
   };
 }
 
-/** A class was recorded, and what it left somebody to do, with the way to it. */
 export function AfterRoom({
   back,
   company,
@@ -66,7 +65,6 @@ export function AfterRoom({
   back: string;
   company: string;
   left: Left;
-  /** Whoever was there. */
   people: readonly Person[];
   title: string;
   today: Date;

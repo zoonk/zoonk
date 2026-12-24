@@ -20,7 +20,6 @@ const USUAL_MARK = 80;
 
 type InCompany = { company: string; training: SeenTraining };
 
-/** Writes again what couldn't be written, before anything else can be done with it. */
 function TryAgain({ company, training: { id: trainingId } }: InCompany) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
@@ -68,7 +67,6 @@ function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
   );
 }
 
-/** What can't wait for the finish: what failed, new versions of what people take, and a new test. */
 function findStep({ editions: [first], state, test }: SeenTraining) {
   if (
     first?.naming === "failed" ||
@@ -86,7 +84,6 @@ function findStep({ editions: [first], state, test }: SeenTraining) {
     : "finish";
 }
 
-/** The course's one main action: giving it to people, however much is left. The press says what that is. */
 export function DraftBar({
   cost,
   openPointIds,

@@ -26,7 +26,6 @@ type Document = Extract<
   { status: "ready" }
 >["data"][number];
 
-/** What a document's second line says: what went wrong with it, or the courses that change when it does. */
 function useDocumentLine({ courses, isReading, problem, unreadPages }: Document): string | null {
   const t = useExtracted();
 
@@ -104,13 +103,12 @@ function DocumentRow({ company, document }: { company: string; document: Documen
   );
 }
 
-/** Beside the title once there are some. The first ones are added from the empty page. */
+/** The first ones are added from the empty page. */
 export async function AddToDocuments({ company }: { company: string }) {
   const documents = readyOrMissing(await getDocuments(company));
   return documents.length > 0 && <AddDocument company={company} />;
 }
 
-/** What the company's courses come from, and which ones change when each does. */
 export async function Documents({ company }: { company: string }) {
   const [t, documents] = await Promise.all([
     getExtracted(),

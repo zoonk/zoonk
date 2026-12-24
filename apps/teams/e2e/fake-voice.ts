@@ -6,17 +6,12 @@ const CONNECTION = "019b0000-0000-7000-8000-0000000000aa";
 const CALL_SECONDS = 300;
 const WRAP_UP_SECONDS = 45;
 
-/** How long somebody takes to say a line here, whichever side it is. */
 const SAYS_MS = 700;
 
 type Heard = { door?: string; goalsDone: boolean[]; isDanger?: boolean; leaves?: boolean };
 
-/** What each line comes to, as our server would say it. The rules themselves are core's to test. */
-export type CallPlan = {
-  heard: Record<string, Heard>;
-  /** What the other person starts to answer by themselves. */
-  starts: Record<string, string>;
-};
+/** As our server would say it. The rules themselves are core's to test. */
+export type CallPlan = { heard: Record<string, Heard>; starts: Record<string, string> };
 
 function toNote(words: string): string {
   return `NOTE\n\nSay exactly this, all of it and nothing else: ${JSON.stringify(words)}`;
@@ -184,7 +179,6 @@ function readSent(route: Route, key: "requestId" | "text"): string {
   return getString(route.request().postDataJSON(), key) ?? "";
 }
 
-/** Has this page's calls answered by a voice that follows `plan`, with nothing real behind it. */
 export async function fakeVoice(
   page: Page,
   {
@@ -266,7 +260,6 @@ export async function fakeVoice(
   });
 
   return {
-    /** The network lost the call. */
     drop: () => page.evaluate(() => globalThis.dispatchEvent(new Event("teams-drop"))),
     lines: () => asked.map(({ line }) => line),
     say: (text: string) =>

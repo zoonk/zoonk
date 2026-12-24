@@ -8,8 +8,8 @@ import { holdReadingStep } from "./steps/writing-steps";
 import { MAX_ROOM_WAITS, ROOM_WAIT } from "./write-named-lessons";
 
 /**
- * Reads only the pages that changed. What they say another way now opens again in the course, and until this ends
- * nobody new is given it. One at a time for a course, so the last to end read the last text.
+ * Until this ends nobody new is given the course. One at a time for a course, so the last to end
+ * read the last text.
  */
 export async function rereadCourseWorkflow(course: PointCourse): Promise<void> {
   "use workflow";

@@ -88,7 +88,6 @@ export function StartClient({
   allowance: Allowance | null;
   canAttach: boolean;
   confirmation?: { draft: OnboardingDraftView; goalIds: string[] } | null;
-  /** The company that pays for what they learn alone. */
   coveredBy?: string | null;
   defaultGoal: string;
   embedded?: boolean;

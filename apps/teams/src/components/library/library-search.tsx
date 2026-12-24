@@ -19,14 +19,13 @@ const LEAST_LETTERS = 2;
 
 type Found = { chapters: FoundChapter[]; words: string };
 
-/** A whole word of what was typed names one of the languages people can be given. */
 function useTypedLanguage(words: string): SupportedLocale | null {
   const nameOf = useLanguageName();
   const typed = new Set(words.toLowerCase().split(/[^\p{L}]+/u));
   return SUPPORTED_LOCALES.find((language) => typed.has(nameOf(language).toLowerCase())) ?? null;
 }
 
-/** Asks once somebody stops typing. An answer to words they already changed is dropped. */
+/** An answer to words they already changed is dropped. */
 function useLibrarySearch(company: string) {
   const failed = useChangeSaveFailed();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -80,7 +79,6 @@ function ShelfTile({ course, onPick }: { course: ShelfCourse; onPick: () => void
   );
 }
 
-/** Any subject, typed or taken from a shelf. What zoonk.com has on it opens in place of the shelves. */
 export function LibrarySearch({
   company,
   mayGive,
@@ -89,7 +87,6 @@ export function LibrarySearch({
 }: {
   company: string;
   mayGive: boolean;
-  /** A course of a shelf that somebody pressed on another page. */
   subject?: string;
   today: Date;
 }) {

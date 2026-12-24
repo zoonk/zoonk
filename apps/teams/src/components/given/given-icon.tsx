@@ -20,7 +20,6 @@ const ICONS: Record<GivenKind, LucideIcon> = {
   training: BookOpenIcon,
 };
 
-/** What kind of thing it is. A course a law asks for has its own mark. */
 export function GivenIcon({ isRequired, kind }: { isRequired: boolean; kind: GivenKind }) {
   const Icon = isRequired ? ShieldCheckIcon : ICONS[kind];
   return <Icon aria-hidden="true" />;

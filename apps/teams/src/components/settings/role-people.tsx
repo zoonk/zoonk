@@ -26,7 +26,7 @@ type Group = Named & { leads: Named[] };
 type RolePerson = Named & { teams: Named[] };
 type Given = Exclude<RoleRow, "learns">;
 
-/** Giving and taking a role. Leading is a mark on a team, so it asks which one. */
+/** Leading is a mark on a team, so it asks which one. */
 function useRoleChange({
   company,
   groups,
@@ -155,7 +155,6 @@ function AddToRole({ company, groups, role }: { company: string; groups: Group[]
   );
 }
 
-/** Who has one role, for whoever may give it and take it. */
 export function RolePeople({
   company,
   groups,

@@ -17,7 +17,6 @@ function toIsoDay(day: Date): string {
   return day.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
-/** "R$ 270,000 a year, R$ 90 a student". A trial has none. */
 function describePrice(contract: ShownContract, { one }: PeopleWords): string | null {
   const { currency, endsOn, people, price, priceUnit, startsOn } = contract;
 
@@ -34,7 +33,7 @@ function describePrice(contract: ShownContract, { one }: PeopleWords): string | 
   return `${formatMoney(price, currency)} ${periodWords(days)}${each}`;
 }
 
-/** How many there are beside how many were agreed. Over it is a note for us and closes nothing. */
+/** Over what was agreed is a note for us and closes nothing. */
 function PeopleMeter({ agreed, now }: { agreed: number; now: number | null }) {
   if (now === null) {
     return <span className="font-sans text-sm">{agreed.toLocaleString("en")} agreed</span>;
@@ -56,7 +55,7 @@ function PeopleMeter({ agreed, now }: { agreed: number; now: number | null }) {
   );
 }
 
-/** Which days, and nothing for one that was replaced before it started. */
+/** One that was replaced before it started has no days. */
 export function describeDays({ endsOn, startsOn }: Pick<ShownContract, "endsOn" | "startsOn">) {
   return startsOn && endsOn && endsOn >= startsOn
     ? `${formatDay(startsOn)} to ${formatDay(endsOn)}`
@@ -71,7 +70,6 @@ export function ContractTermsList({
   peopleNow,
 }: {
   contract: ShownContract;
-  /** The places it's for, in words: "all 14 schools". */
   covers: string | null;
   fileHref: string;
   people: PeopleWords;

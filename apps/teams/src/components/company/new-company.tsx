@@ -17,7 +17,6 @@ import { WorkEmail } from "./work-email";
 
 type Place = Pick<CompanyFacts, "city" | "country" | "region">;
 
-/** What a company's page starts from: its own site, a public page of theirs, or only a name to type. */
 export type Found = {
   description: string | null;
   domain: string | null;
@@ -43,7 +42,6 @@ function findPlace(domain: string | null, here: Place): Place {
 
 type Step = { found: Found; name: "check" } | { name: "email" } | { name: "opened" };
 
-/** Opens a company in two screens: whose site it is, then whether we read it right. */
 export function NewCompany({
   language,
   need,
@@ -51,7 +49,6 @@ export function NewCompany({
   start,
 }: {
   language: SupportedLocale;
-  /** What their team needs, typed before there was any account. */
   need: string | null;
   place: Place;
   start: CompanyStart;
@@ -84,7 +81,6 @@ export function NewCompany({
     pageId,
   });
 
-  /** What they tried before an account is there, ready to give. Whoever tried nothing brings their people first. */
   const openFirst = async (company: string) => {
     const { data: given } = await safeAsync(() =>
       giveToCompanyAction({ company, locale: language, need }),

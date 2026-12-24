@@ -85,7 +85,6 @@ function MissingRows({
   );
 }
 
-/** What an inspector gets, before it leaves: who's missing first, then what each record shows. */
 export function InspectorView({
   company,
   file,

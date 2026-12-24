@@ -19,7 +19,6 @@ import { useExtracted } from "next-intl";
 
 const CLAUDE = "Claude";
 
-/** The two ways to connect an AI: Claude's own page, and the address every other one asks for. */
 export function ConnectOwnAi() {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();

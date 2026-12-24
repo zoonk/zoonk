@@ -2,11 +2,9 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-/** Where a week nobody learned anything still shows its place. */
 const LEAST_PERCENT = 5;
 const PERCENT = 100;
 
-/** How many people learned something, week by week, this one last and filled. A bar is as wide on a laptop as on a phone. */
 export function LearnedWeeks({ weeks }: { weeks: readonly number[] }) {
   const t = useExtracted();
   const most = Math.max(1, ...weeks);

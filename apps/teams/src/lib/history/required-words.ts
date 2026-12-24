@@ -23,7 +23,6 @@ type Kind =
   | "tickDuty"
   | "undoPastTraining";
 
-/** What the law asks, and the proof of it. */
 export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const t = await getExtracted({ locale, namespace: "history" });
 

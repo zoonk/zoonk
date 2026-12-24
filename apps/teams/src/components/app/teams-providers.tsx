@@ -30,7 +30,6 @@ const FEEDBACK: ContentFeedbackAdapters = {
   sendMessage: writeToUsAction,
 };
 
-/** Around every signed-in screen. */
 export function TeamsProviders({ children }: { children: React.ReactNode }) {
   return (
     <LearnProvider adapters={ADAPTERS}>

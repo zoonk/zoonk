@@ -1,7 +1,6 @@
 import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
 
-/** To somebody who was given a first month, once, however many things are in it. */
 export async function writeFirstMonth({
   company,
   facts: { by, startsOn },
@@ -33,7 +32,6 @@ export async function writeFirstMonth({
   };
 }
 
-/** To whoever makes somebody new's place ready, meets them or answers about them today. */
 export async function writeNewPeople({
   company,
   facts: { items },
@@ -62,7 +60,6 @@ export async function writeNewPeople({
   };
 }
 
-/** Each week, until the day somebody said, to whoever helps a new person settle in. */
 export async function writeBuddy({
   company,
   facts: { name },

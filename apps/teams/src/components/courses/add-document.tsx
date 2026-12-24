@@ -17,15 +17,7 @@ import { useCourseRefusals } from "./use-refusals";
 
 const MAX_ADDRESS = 2000;
 
-/** Adds files, or an address we read again every week. No course reads one until somebody picks it. */
-export function AddDocument({
-  company,
-  isFirst = false,
-}: {
-  company: string;
-  /** There are none yet, so it's all there is to do on the page. */
-  isFirst?: boolean;
-}) {
+export function AddDocument({ company, isFirst = false }: { company: string; isFirst?: boolean }) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const takeReadable = useReadableFiles();

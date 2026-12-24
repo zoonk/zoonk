@@ -20,7 +20,6 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
 
-/** The same page in another language, which is also the one every other page here opens in from now on. */
 function useOpenIn() {
   const pathname = usePathname();
 
@@ -81,7 +80,6 @@ function Languages({ company }: { company: MyCompany }) {
   );
 }
 
-/** What they read here: the app and the lessons they begin, always the same one. */
 export function LanguageSheet({ company, onClose }: { company: MyCompany; onClose: () => void }) {
   const t = useExtracted();
 

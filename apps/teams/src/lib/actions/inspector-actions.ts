@@ -9,7 +9,7 @@ import { z } from "zod";
 
 const openSchema = z.object({ name: z.string(), token: z.string() });
 
-/** Somebody with the link says who they are. The link's own end closes the file, whatever this cookie says. */
+/** The link's own end closes the file, whatever this cookie says. */
 export async function openInspectorLinkAction(
   sent: Unchecked<{ name: string; token: string }>,
 ): Promise<{ isOpen: boolean }> {

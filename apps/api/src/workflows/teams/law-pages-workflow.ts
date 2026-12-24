@@ -7,7 +7,7 @@ export const LAW_PAGES_TOKEN = "law-pages";
 /** Several of them are one government's, whose site shouldn't hear from us more than this at once. */
 const AT_ONCE = 4;
 
-/** Reads again the official pages our courses stand on. What changed waits for staff, and changes nothing by itself. */
+/** What changed waits for staff, and changes nothing by itself. */
 export async function lawPagesWorkflow(): Promise<void> {
   "use workflow";
 

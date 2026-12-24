@@ -12,7 +12,6 @@ export function useWhoWords(): Record<Who, string> {
   };
 }
 
-/** The setting's name, on its page and on every row that opens it. */
 export function useWhoTitle(): string {
   const t = useExtracted();
 

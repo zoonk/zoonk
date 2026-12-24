@@ -2,7 +2,6 @@
 
 import { fillField } from "@zoonk/ui/lib/fill-field";
 
-/** Something a team needs, that fills the box with `fieldId` at a press. Without scripts it opens what the box would. */
 export function BoxExample({
   fieldId,
   href,

@@ -11,7 +11,7 @@ type Item = Picked & {
   source: { file: File } | { url: string } | null;
 };
 
-/** The files, links and documents one course is written from. Nothing else of the company's is read for it. */
+/** Nothing else of the company's is read for the course. */
 export function useCourseMaterial(company: string, picked: Picked | null) {
   const [items, setItems] = useState<Item[]>(() =>
     picked ? [{ ...picked, documentId: picked.id, source: null }] : [],
@@ -62,7 +62,7 @@ export function useCourseMaterial(company: string, picked: Picked | null) {
     items,
     pick: ({ id, title }: Picked) => add([{ documentId: id, source: null, title }]),
     remove: (id: string) => setItems((current) => current.filter((item) => item.id !== id)),
-    /** The documents they are now. Null when one couldn't be sent. */
+    /** Null when one couldn't be sent. */
     send: async (): Promise<string[] | null> => {
       const sent = await Promise.all(items.map((item) => sendItem(item)));
       setItems(sent);

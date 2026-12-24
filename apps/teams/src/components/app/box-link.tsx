@@ -11,7 +11,7 @@ export const BOX_CLASSES = { controls: "[&>:first-child]:-ms-3 @xl:[&>:first-chi
 
 const LINE_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
 
-/** The box that opens a page of its own to type in. What's typed never goes in an address. */
+/** What's typed never goes in an address. */
 export function BoxLink({
   href,
   label,

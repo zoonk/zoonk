@@ -42,7 +42,6 @@ type ChosenProps = Omit<React.ComponentProps<typeof WayAction>, "way"> & {
   fileNames: readonly string[];
 };
 
-/** What each way is called, and what it is in this case. */
 function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sorted">) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -116,7 +115,6 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
   };
 }
 
-/** The chapters of ours it would take, with how many lessons each has. */
 function LibraryChapters({ chapters }: Pick<Sorted, "chapters">) {
   const t = useExtracted();
 
@@ -141,7 +139,7 @@ function LibraryChapters({ chapters }: Pick<Sorted, "chapters">) {
   );
 }
 
-/** What the box chose, whole, and the other ways. Nothing is written before the press under it. */
+/** Nothing is written before the press under it. */
 export function ChosenWay({ fileNames, ...props }: ChosenProps) {
   const t = useExtracted();
   const { sorted } = props;

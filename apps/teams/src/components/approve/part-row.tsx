@@ -15,7 +15,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** One lesson, change or conversation of what an AI made. Nobody can approve what they didn't open. */
+/** Nobody can approve what they didn't open. */
 export function PartRow({
   children,
   company,
@@ -25,7 +25,6 @@ export function PartRow({
   proposalId,
   title,
 }: {
-  /** Everything in it. */
   children: React.ReactNode;
   company: string;
   detail?: string;

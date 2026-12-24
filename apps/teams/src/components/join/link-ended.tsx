@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 export function LinkEnded({
   loginHref,
 }: {
-  /** The way in for whoever used it already. Left out where nobody has an account, such as an inspector. */
+  /** Left out where nobody has an account, such as an inspector. */
   loginHref?: string;
 }) {
   const t = useExtracted();

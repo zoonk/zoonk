@@ -8,7 +8,6 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
-/** Gives what's new to whoever took the course before. */
 export function TellChange({
   company,
   people,

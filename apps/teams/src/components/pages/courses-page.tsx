@@ -121,7 +121,6 @@ function PriceIdea({ currency }: { currency: BillCurrency }) {
   );
 }
 
-/** Any subject, for a whole company. */
 export function CoursesPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 

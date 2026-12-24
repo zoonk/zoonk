@@ -50,7 +50,6 @@ function Row({
   );
 }
 
-/** Something to do or somebody to meet, in a few words of their own. */
 function GiveWords({ kind, onPick }: OnPick & { kind: "meeting" | "task" }) {
   const t = useExtracted();
   const id = useId();
@@ -121,16 +120,11 @@ function GiveLanguage({ onPick }: OnPick) {
   );
 }
 
-/** Everything that can be given: what the company has ready, then a language, a task or a meeting. */
 export function GiveWhat({
   onMonth,
   onPick,
   things,
-}: OnPick & {
-  /** For one person or one team, who can start a first month. */
-  onMonth?: (path: Path) => void;
-  things: GiveChoices["things"] | null;
-}) {
+}: OnPick & { onMonth?: (path: Path) => void; things: GiveChoices["things"] | null }) {
   const t = useExtracted();
   const [other, setOther] = useState<Other | null>(null);
 

@@ -27,7 +27,6 @@ const LOCALIZED_PATH = new RegExp(
   "u",
 );
 
-/** The static page in the currency of the visitor's country, for everyone who pays in it. */
 function getPathInCurrency(pathname: string, headers: Headers): string | null {
   const { locale, path = "/" } = LOCALIZED_PATH.exec(pathname)?.groups ?? {};
   const visitor = countryToCurrency(getRequestCountry(headers));
@@ -39,13 +38,12 @@ function getPathInCurrency(pathname: string, headers: Headers): string | null {
     : null;
 }
 
-/** A company's page. `/c` alone leads to somebody's own, and answers for itself. */
+/** `/c` alone leads to somebody's own company, and answers for itself. */
 const COMPANY_PAGE = new RegExp(
   `^/(?<locale>${SUPPORTED_LOCALES.join("|")})${MY_COMPANY_PATH}/`,
   "u",
 );
 
-/** Whoever has no session gets the page to log in at once, at the address they came to and go back to. */
 function getPathSignedOut({ cookies, method }: NextRequest, pathname: string): string | null {
   const locale = COMPANY_PAGE.exec(pathname)?.groups?.locale;
   return locale && method === "GET" && !hasSessionCookie(cookies) ? `/${locale}/signed-out` : null;

@@ -4,7 +4,6 @@ import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
 import { SharePhoneScreen } from "./share-phone";
 
-/** What a shared link to the teams' site shows: its headline beside two of its screens. */
 export function TeamShareCard() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();

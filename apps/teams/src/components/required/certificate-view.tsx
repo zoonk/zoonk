@@ -13,7 +13,6 @@ function strong(words: React.ReactNode) {
   return <strong>{words}</strong>;
 }
 
-/** Read out loud and typed in fours: K7F2-91QD-0ABC. */
 function spell(code: string): string {
   return (code.match(new RegExp(`.{1,${GROUP}}`, "gu")) ?? []).join("-");
 }
@@ -111,7 +110,6 @@ function StandingWords({
       });
 }
 
-/** Whether it's real, whether it's still good, and where the signed one is. */
 function Standing({ certificate }: { certificate: Certificate }) {
   const t = useExtracted();
   const { isCurrent, isOnPaper } = certificate;
@@ -139,7 +137,6 @@ function Standing({ certificate }: { certificate: Certificate }) {
   );
 }
 
-/** A picture of the proof. The proof itself is the record behind the code. */
 export function CertificateView({ certificate }: { certificate: Certificate }) {
   const t = useExtracted();
   const locale = useAppLocale();

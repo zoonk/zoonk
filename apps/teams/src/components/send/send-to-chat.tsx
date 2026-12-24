@@ -22,14 +22,10 @@ import { SendParts } from "./send-parts";
 import { type Sending } from "./sending";
 
 const DIGITS = /\D/gu;
-/** With whoever sends it. */
+/** Counts whoever sends it. */
 const USUAL = 8;
 const MOST = 5000;
 
-/**
- * A small company's whole path on one page: what the group gets, what it costs with everybody in, and the message,
- * written. Nobody types a list of people or opens a setting on the way.
- */
 export function SendToChat({
   company,
   confirming,
@@ -38,7 +34,6 @@ export function SendToChat({
   sending,
 }: {
   company: MyCompany;
-  /** In place of the button, while a payment made a moment ago is saved. */
   confirming: React.ReactNode;
   offer: Offer;
   people: number | null;

@@ -15,7 +15,6 @@ import { useCourseRefusals } from "./use-refusals";
 
 const MAX_TITLE = 80;
 
-/** Its name, who keeps it right, whether anybody may take it alone, and taking it off the list. */
 export function CourseMenu({
   company,
   training: { id: trainingId, isAsked, isOpen, keeper, state, title },

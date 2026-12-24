@@ -13,12 +13,7 @@ import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 
-type Listed = {
-  /** What the list says of them, in the order it's read. */
-  facts: readonly (string | null)[];
-  key: number | string;
-  name: string;
-};
+type Listed = { facts: readonly (string | null)[]; key: number | string; name: string };
 
 const SHOWN = 5;
 
@@ -40,7 +35,6 @@ function Rows({ people }: { people: readonly Listed[] }) {
   );
 }
 
-/** The first people of a list as we read them, and the rest one press away. */
 export function ListedPeople({ people, title }: { people: readonly Listed[]; title: string }) {
   const t = useExtracted();
   // One more takes the room of the line that would open it.

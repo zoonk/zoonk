@@ -7,7 +7,6 @@ import { PeopleInput } from "./people-input";
 
 const PAUSE_MS = 250;
 
-/** Finds somebody by name as they type, and keeps what they typed in the address. */
 export function PeopleSearch({ company, search }: { company: string; search: string }) {
   const router = useRouter();
   const [typed, setTyped] = useState(search);

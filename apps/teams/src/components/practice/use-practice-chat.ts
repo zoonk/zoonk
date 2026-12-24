@@ -30,7 +30,6 @@ async function* readEvents(
   }
 }
 
-/** The last line somebody sent before they left the page, when it never got its answer. */
 function findUnanswered(lines: SeenPractice["lines"]): Pending | null {
   const last = lines.at(-1);
 
@@ -39,7 +38,6 @@ function findUnanswered(lines: SeenPractice["lines"]): Pending | null {
     : null;
 }
 
-/** One chat as its screen draws it: what was said, the answer as it comes, and a line that failed. */
 export function usePracticeChat({
   company,
   onDanger,

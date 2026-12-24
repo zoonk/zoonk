@@ -24,7 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("From your AI") };
 }
 
-/** What it's called: the course their AI wrote, or the thing it asks to give. */
 function findName({
   proposal: { give, newCourse },
   review,
@@ -39,7 +38,6 @@ function findName({
   return review?.status === "ready" ? (review.changes[0]?.title ?? null) : null;
 }
 
-/** Where its pictures and recordings are, when nobody can say yes before they're made. */
 async function findMedia({
   company,
   problem,

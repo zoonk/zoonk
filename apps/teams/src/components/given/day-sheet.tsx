@@ -9,7 +9,7 @@ import { useState } from "react";
 
 export type GivenDay = { dueInDays: number | null; dueOn: Date | null };
 
-/** The day it has now. One that passed can't be picked again, so it starts from the next Friday. */
+/** One that passed can't be picked again, so it starts from the next Friday. */
 function toWhen({ dueInDays, dueOn }: GivenDay, today: Date): When {
   if (dueInDays !== null) {
     return { days: dueInDays, kind: "daysIn" };
@@ -20,7 +20,6 @@ function toWhen({ dueInDays, dueOn }: GivenDay, today: Date): When {
     : { kind: "none" };
 }
 
-/** Another day for something somebody already has, and who it changes for. */
 export function DaySheet({
   busy,
   day,
@@ -38,7 +37,6 @@ export function DaySheet({
   onSave: (when: When) => void;
   title: string;
   today: Date;
-  /** Whoever joins later gets it too, so its day can follow each person's first. */
   withDaysIn?: boolean;
 }) {
   const t = useExtracted();

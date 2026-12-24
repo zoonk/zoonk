@@ -15,7 +15,6 @@ export type SaveState = "ended" | "failed" | "saving";
 
 type Run = { attempt: number; earlier: CallSoFar; startWith: RunStart };
 
-/** A call is one run after another: each connects once, and the next continues what it left. */
 export function useCallRuns(startWith: RunStart) {
   const [run, setRun] = useState<Run>({ attempt: 0, earlier: NO_CALL_YET, startWith });
 
@@ -25,10 +24,7 @@ export function useCallRuns(startWith: RunStart) {
   return { restart, run };
 }
 
-/**
- * One run of a call, from its first ring to its save. Give the component that uses it `run.attempt`
- * as its key.
- */
+/** Give the component that uses it `run.attempt` as its key. */
 export function useLiveCallRun({
   onRestart,
   save,
@@ -36,7 +32,7 @@ export function useLiveCallRun({
   ...input
 }: Parameters<typeof useLiveCall>[0] & {
   onRestart: ReturnType<typeof useCallRuns>["restart"];
-  /** Sends what was said. `saved` once the screen is about to show the result instead of the call. */
+  /** `saved` once the screen is about to show the result instead of the call. */
   save: (summary: CallSummary) => Promise<"ended" | "failed" | "saved">;
   startWith: RunStart;
 }) {
@@ -99,12 +95,10 @@ export function useLiveCallRun({
     call,
     dropped: getDroppedCall(call),
     end,
-    /** What the call's screen shows once it's over, until its result takes its place. */
     ending:
       ended && saving !== "ended"
         ? { onRetry: () => void saveCall(), state: saving ?? ("saving" as const) }
         : null,
-    /** It's waiting for a tap to start: no start yet, or one the microphone stopped. */
     onIntro: call.phase === "idle" && (startWith === "intro" || call.microphoneProblem !== null),
     retry: () => restart("call"),
     saveRefused: saving === "ended",

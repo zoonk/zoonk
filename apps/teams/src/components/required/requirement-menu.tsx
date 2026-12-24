@@ -7,7 +7,6 @@ import { getRequiredPath } from "@/lib/required-paths";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 
-/** What's done less often to a training a law asks for, or that the company added. */
 export function RequirementMenu({
   company,
   course,
@@ -16,7 +15,6 @@ export function RequirementMenu({
 }: {
   company: string;
   course: Parameters<typeof useTakeOff>[0]["course"];
-  /** What the sheet that gives it to more people starts from, once some have it. */
   give?: Parameters<typeof useGive>[0]["from"];
   today: Date;
 }) {

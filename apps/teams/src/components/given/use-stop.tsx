@@ -11,7 +11,6 @@ import { useGivenRefusals } from "./use-given-refusals";
 
 type Giving = z.output<typeof seeGiving.output>;
 
-/** What stops, for whom, and what happens to whoever is on it, before anybody presses. */
 function useStopWords() {
   const t = useExtracted();
   const format = useFormatter();
@@ -70,7 +69,6 @@ function useStopWords() {
   };
 }
 
-/** Asks what stopping would do, says it, and stops. */
 export function useStop({
   assignmentId,
   company,

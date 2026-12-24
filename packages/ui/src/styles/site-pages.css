@@ -36,7 +36,6 @@
   }
 }
 
-/* Examples that fill the box at a press. */
 .st-choices {
   display: flex;
   flex-wrap: wrap;

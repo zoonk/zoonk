@@ -98,7 +98,6 @@ function DroppedCallActions({
   );
 }
 
-/** A call that dropped can always be ended and saved, and called again when that can work. */
 export function DroppedCallScreen({
   dropped,
   microphoneProblem,

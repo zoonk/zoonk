@@ -67,12 +67,7 @@ function useWrapUpLine({ call, name }: { call: LiveCall; name: string }) {
 
 type TurnState = { detail: string | null; mark: React.ReactNode; title: string };
 
-type CallTurnProps = {
-  call: LiveCall;
-  name: string;
-  /** What to do next on the call, offered while it's the person's turn. */
-  tip?: string | null;
-};
+type CallTurnProps = { call: LiveCall; name: string; tip?: string | null };
 
 function useYourTurnDetail({ call, name, tip }: CallTurnProps) {
   const t = useExtracted();
@@ -254,7 +249,6 @@ export function CallControls({
   /** "dialog" where Help opens in a sheet, not beside the call. */
   helpPopup?: "dialog";
   onEnd: () => void;
-  /** Left out, the call offers no help. */
   onHelp?: () => void;
 }) {
   const t = useExtracted();

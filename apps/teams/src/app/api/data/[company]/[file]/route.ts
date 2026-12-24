@@ -1,7 +1,6 @@
 import { COMPANY_FILES, isCompanyFile } from "@/lib/company-files";
 import { fileResponse } from "@/lib/file-response";
 
-/** One of the files a company can take any day. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/data/[company]/[file]">,

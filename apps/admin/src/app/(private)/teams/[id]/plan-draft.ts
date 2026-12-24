@@ -59,14 +59,13 @@ function getStart(running: ShownContract | null, today: string): string {
   return left >= 0 && left <= RENEWAL_DAYS ? (getDayAfter(running) ?? today) : today;
 }
 
-/** Who to call and what to remember goes on. The order and the file are the other contract's. */
+/** The order and the file are the other contract's. */
 function toNextFacts(contract: ShownContract | null): ContractFacts {
   return contract
     ? { ...toFacts(contract), fileName: null, fileUrl: null, orderNumber: null }
     : NO_FACTS;
 }
 
-/** What the plan form opens with: what they have, for the year that comes, or who asked to talk. */
 export function toDraft({
   company,
   contracts,

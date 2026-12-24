@@ -14,7 +14,6 @@ import { QuietLine } from "./practice-parts";
 import { ShownWords } from "./shown-words";
 import { usePracticeAction } from "./use-practice-action";
 
-/** Exactly what goes, and to whom, before any of it does. */
 export function ShowScreen({
   company,
   people,

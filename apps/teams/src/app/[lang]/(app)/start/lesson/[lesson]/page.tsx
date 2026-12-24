@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Try it") };
 }
 
-/** One lesson whole, before any account. Nothing is saved, and code alone checks what somebody answers. */
+/** Nothing is saved, and code alone checks what somebody answers. */
 async function Lesson({ params }: Pick<Props, "params">) {
   const { lesson: lessonId } = await params;
   const preview = await openTriedLesson(lessonId);

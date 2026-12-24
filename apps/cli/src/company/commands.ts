@@ -21,16 +21,12 @@ export type CompanyCommand = {
   summary: string;
 };
 
-/** The commands of one of our products, after its name: `zoonk brand` or `zoonk team`. */
 export type Group = {
   /** Made from the API's own list (`pnpm openapi:generate`), so the two never differ. */
   commands: CompanyCommand[];
-  /** Says which company, in place of `--brand` or `--team`. */
   env: "ZOONK_BRAND" | "ZOONK_TEAM";
-  /** For whoever isn't in one yet. */
   start: string;
   name: "brand" | "team";
-  /** What the API calls the companies of this group. */
   product: "brands" | "teams";
 };
 

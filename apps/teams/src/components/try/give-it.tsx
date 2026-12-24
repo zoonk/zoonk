@@ -8,8 +8,7 @@ import { useExtracted } from "next-intl";
 import { giveToCompanyAction } from "./try-actions";
 
 /**
- * For somebody who has a company already: it goes there at once, and the page where they give it opens. Nobody gets it
- * by this press, and whoever may not give takes it too, so it doesn't say "give".
+ * Nobody gets it by this press, and whoever may not give takes it too, so it doesn't say "give".
  */
 export function GiveToCompany({ company, need }: { company: string; need: string }) {
   const t = useExtracted();

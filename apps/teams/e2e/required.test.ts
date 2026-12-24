@@ -7,7 +7,6 @@ import { startPaying } from "./paying";
 
 const FIRST_DAY = new Date("2026-03-02");
 
-/** A shop in Syracuse that somebody runs, with a colleague who drives the forklift. */
 async function openShop({
   baseURL,
   context,
@@ -70,7 +69,6 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await expect(page.getByText("1 of 1 person")).toBeVisible();
 
-  // Last year's list, as anybody pastes one, with nothing over it.
   await page.goto(`${required}/past`);
 
   await page
@@ -82,7 +80,6 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await expect(page.getByText("2 of 2")).toBeVisible();
 
-  // It's found again to be taken back.
   await page.goto(`${required}/past`);
   await page.getByRole("link", { name: "Pasted list" }).click();
 
@@ -104,7 +101,6 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   const link = await page.getByText(/\/inspect\//u).innerText();
   const path = new URL(link).pathname;
 
-  // Whoever has the link has no account, and says who they are before anything shows.
   const outside = await browser.newContext();
   const inspector = await outside.newPage();
   await inspector.goto(path);

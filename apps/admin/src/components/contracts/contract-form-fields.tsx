@@ -66,7 +66,6 @@ function PickField({
   );
 }
 
-/** What they get, for how many, and on which days. */
 export function PlanFields({
   onType,
   people,
@@ -76,7 +75,6 @@ export function PlanFields({
   const { endsOn, startsOn } = typed;
 
   function start(next: string) {
-    // A year follows its start until staff pick another end.
     const isWholeYear = Boolean(startsOn) && endsOn === getYearEnd(startsOn);
     onType({ startsOn: next, ...(next && isWholeYear && { endsOn: getYearEnd(next) }) });
   }
@@ -134,7 +132,6 @@ export function PlanFields({
   );
 }
 
-/** "Price a year", or for each of them when it's agreed that way. */
 function toPriceLabel({ endsOn, startsOn, unit }: TypedContract): string {
   if (unit === "personMonth") {
     return "Price each, a month";
@@ -197,7 +194,6 @@ function PriceField({ onType, people, typed }: FieldsProps) {
 const ON_THEIR_BILL = "bill";
 const IN_THE_PRICE = "price";
 
-/** For a product that sells AI apart: a price for each person, and who pays for the AI they use. */
 export function UseFields({ onType, people, typed }: FieldsProps) {
   const { aiInside, aiUpTo, currency, unit } = typed;
 
@@ -246,7 +242,6 @@ export function UseFields({ onType, people, typed }: FieldsProps) {
   );
 }
 
-/** Any price and way to pay. With no price it's a trial, and there's nothing to say about paying. */
 export function PriceFields({ onType, people, typed }: FieldsProps) {
   return (
     <>

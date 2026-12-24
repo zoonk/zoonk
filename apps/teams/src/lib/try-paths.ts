@@ -6,7 +6,6 @@ export function getTryRunPath(runId: string): string {
 
 type Side = "answer" | "play";
 
-/** The same conversation for two people, with no model. */
 export function getTogetherPath(readyId: string, side?: Side): string {
   return `${START_PATH}/together/${readyId}${side ? `?side=${side}` : ""}`;
 }

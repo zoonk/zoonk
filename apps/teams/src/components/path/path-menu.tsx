@@ -16,7 +16,6 @@ import { type SeenPath, usePathRefusals } from "./row-words";
 
 const MAX_TITLE = 80;
 
-/** Its name, whoever else gets it or stops getting it, and deleting one nobody was given. */
 export function PathMenu({
   canGive,
   company,

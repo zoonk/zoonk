@@ -37,7 +37,6 @@ import { useId, useState } from "react";
 type Buddy = { id: string; met: number; name: string; until: Date | null };
 type Named = { id: string; name: string };
 
-/** As long as a first month. */
 const FOUR_WEEKS = 28;
 
 function useRefusals(): Record<string, string> {
@@ -55,7 +54,6 @@ function useRefusals(): Record<string, string> {
   };
 }
 
-/** Who, and until when they're reminded to meet. */
 function BuddySheet({
   company,
   firstName,
@@ -150,7 +148,6 @@ function BuddySheet({
   );
 }
 
-/** Who helps them settle in, and how many times they met. */
 export function BuddyRow({
   buddy,
   company,

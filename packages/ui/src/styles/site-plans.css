@@ -111,7 +111,6 @@
   }
 }
 
-/* A price card beside an example of its bill. */
 .st-two-plans {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));

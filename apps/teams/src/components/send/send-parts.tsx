@@ -11,7 +11,6 @@ import { BookOpenIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Sending } from "./sending";
 
-/** What the group gets, each part one press from being read. */
 export function SendParts({
   company,
   sending: { lessons, practice },

@@ -8,7 +8,7 @@ import { useTransition } from "react";
 
 export type PracticeAnswer = { href: string } | { isFailed: true; reason?: string } | null;
 
-/** Why a practice didn't start, for whoever practices. What the company may spend is the company's to know. */
+/** What the company may spend is the company's to know. */
 function useStartRefusals(): Readonly<Record<string, string>> {
   const t = useExtracted();
   const paused = t("Practice with an AI is paused at your company for now.");
@@ -22,7 +22,6 @@ function useStartRefusals(): Readonly<Record<string, string>> {
   };
 }
 
-/** Runs one of a practice's actions behind its button, goes where it leads, and says so when it fails. */
 export function usePracticeAction() {
   const [isBusy, startTransition] = useTransition();
   const showFailed = useChangeSaveFailed();

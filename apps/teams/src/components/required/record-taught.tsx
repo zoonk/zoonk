@@ -79,7 +79,6 @@ function TaughtFields({
   );
 }
 
-/** The part a screen can't teach: the day, the place, who taught it and who was there. */
 export function RecordTaught({
   back,
   company,
@@ -90,18 +89,13 @@ export function RecordTaught({
   today,
   trainingId,
 }: {
-  /** The course's page, which shows it once it's recorded. */
   back: string;
   company: string;
-  /** The teams this person may add whole. */
   groups: readonly Room[];
-  /** Whoever still has it to do. */
   people: readonly Person[];
   /** Whoever is recording, when somebody else has to record theirs. */
   selfId: string | null;
-  /** The course's. */
   title: string;
-  /** The day it is at the company. */
   today: string;
   trainingId: string;
 }) {

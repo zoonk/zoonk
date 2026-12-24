@@ -31,7 +31,6 @@ function GivenLesson({
 }: GivenLessonProps) {
   const { refresh } = useRouter();
   const [finished, setFinished] = useState<FinishedLesson | null>(null);
-  /** The screen somebody says isn't how they do it. */
   const [wrongStepId, setWrongStepId] = useState<string | null>(null);
 
   const lastStepId = lesson.steps.at(-1)?.id;
@@ -92,7 +91,6 @@ function GivenLesson({
   );
 }
 
-/** The shared player for a lesson a company gave. */
 export function GivenLessonPlayer(props: GivenLessonProps) {
   return (
     <FreshVisit>

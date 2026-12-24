@@ -9,7 +9,6 @@ import { MonthRowWords } from "./month-row-words";
 import { toState } from "./month-state";
 import { usePartNames } from "./part-names";
 
-/** Everything in somebody's own first month, on its day: what's done and what comes. */
 export function MyMonth({ items, today }: z.output<typeof seeMyMonth.output>) {
   const nameOf = usePartNames();
   const byPart = Map.groupBy(items, ({ day }) => partOfDay(day));

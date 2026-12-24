@@ -38,8 +38,8 @@ export async function leaveCall(call: Call & { connectionId: string }): Promise<
 }
 
 /**
- * Sends one line and brings back what the other person does with it. When our rules open a door, a second
- * request brings what they go on with, from the words they started by themselves.
+ * When our rules open a door, a second request brings what they go on with, from the words they
+ * started by themselves.
  */
 export async function sendCallLine({
   answered,

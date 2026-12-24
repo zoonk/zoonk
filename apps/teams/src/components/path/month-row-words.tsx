@@ -8,7 +8,6 @@ import {
 import { MonthIcon } from "./month-icon";
 import { useWhoWords } from "./who-words";
 
-/** What something in a new person's own month is, and with whom. */
 export function MonthRowWords({ item }: { item: ShownMonthItem }) {
   const wordsOf = useWhoWords();
   const words = wordsOf(item);

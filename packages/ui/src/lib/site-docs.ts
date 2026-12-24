@@ -1,6 +1,5 @@
 import { type Token, type Tokens, marked } from "marked";
 
-/** A site's guide: Markdown files under `public/docs`, by their names in order. `index` is its first page. */
 export const FIRST_DOC = "index";
 
 export type DocGroup = { pages: { name: string; slug: string }[]; title: string };
@@ -19,7 +18,7 @@ export function findDocByPath<Slug extends string>(
   return slugs.find((slug) => getDocPath(slug) === path) ?? null;
 }
 
-/** The page a route's segments ask for. `/docs/index` isn't one. */
+/** `/docs/index` isn't one. */
 export function findDocSlug<Slug extends string>(
   slugs: readonly Slug[],
   segments: readonly string[] | undefined,
@@ -27,7 +26,6 @@ export function findDocSlug<Slug extends string>(
   return findDocByPath(slugs, segments ? `/docs/${segments.join("/")}` : "/docs");
 }
 
-/** What search shows of a page: its title and its first line. */
 export function readDocHead(markdown: string): { lead: string; title: string } {
   const [, title = ""] = /^# (?<title>.+)$/mu.exec(markdown) ?? [];
   const [, lead = ""] = /^# .+\n+(?<lead>[^#\n].*)$/mu.exec(markdown) ?? [];
@@ -46,7 +44,6 @@ function isList(token: Token): token is Tokens.List {
   return token.type === "list";
 }
 
-/** Every link in a token, however deep. */
 function getLinks(token: Token): Tokens.Link[] {
   if (isLink(token)) {
     return [token];
@@ -59,7 +56,6 @@ function getLinks(token: Token): Tokens.Link[] {
   return "tokens" in token ? (token.tokens ?? []).flatMap((part) => getLinks(part)) : [];
 }
 
-/** The guide's pages as its first page lists them: the links under each of its headings. */
 export function getDocMap(slugs: readonly string[], index: string): DocGroup[] {
   const groups: DocGroup[] = [];
 

@@ -12,7 +12,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 
-/** A sheet with ticks in it and one button that saves them. It isn't a form, so a sheet opened from it saves alone. */
+/** It isn't a form, so a sheet opened from it saves alone. */
 export function SaveSheet({
   busy,
   children,
@@ -26,7 +26,6 @@ export function SaveSheet({
   busy: boolean;
   children: React.ReactNode;
   className?: string;
-  /** What saving does to whoever it's about. */
   description: string;
   disabled: boolean;
   onClose: () => void;

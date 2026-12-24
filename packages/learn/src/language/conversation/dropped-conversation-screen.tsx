@@ -31,7 +31,6 @@ function useRefusal({
     : null;
 }
 
-/** Once the limit's day comes, a dropped call can be called again. */
 export function DroppedConversationScreen({
   dropped,
   kind,

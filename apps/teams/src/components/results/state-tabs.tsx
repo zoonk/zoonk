@@ -4,7 +4,6 @@ import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useExtracted } from "next-intl";
 import { useStateNames } from "./state-mark";
 
-/** Everybody who has a course, or whoever is at one point of it. */
 export function StateTabs({
   about,
   company,

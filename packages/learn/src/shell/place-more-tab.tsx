@@ -38,7 +38,6 @@ function MoreRows({ onOpen, rows }: { onOpen: () => void; rows: readonly PlaceLi
   );
 }
 
-/** What a phone's tab bar has no room for. */
 export function PlaceMoreTab({
   links,
   pathname,

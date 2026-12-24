@@ -9,10 +9,6 @@ import { SidebarToggle } from "@zoonk/ui/components/sidebar-toggle";
 import { useExtracted } from "next-intl";
 import { LearnShell, LearnShellContent, LearnShellMain, LearnSkipLink } from "./learn-shell";
 
-/**
- * The learner's frame for an app whose people work in places: the same sidebar, bars and tabs, with
- * whose place it is (`identity`) at the top and the person at the foot.
- */
 export function PlaceFrame({
   account,
   children,
@@ -24,11 +20,9 @@ export function PlaceFrame({
 }: {
   account: React.ReactNode;
   children: React.ReactNode;
-  /** Links over the account. */
   foot?: React.ReactNode;
   identity: React.ReactNode;
   navigation: React.ReactNode;
-  /** The box that finds something in this place. */
   search?: React.ReactNode;
   tabs: React.ReactNode;
 }) {

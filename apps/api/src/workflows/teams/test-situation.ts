@@ -43,7 +43,7 @@ async function playChat({
   return { ...played, scene, trainee };
 }
 
-/** A few chats at once, and more when they're close. Everybody in them is made up, so their words may be here. */
+/** Everybody in these chats is made up, so their words may be in the run's record. */
 export async function testSituation(job: SituationTest): Promise<void> {
   const { holdId } = job;
 

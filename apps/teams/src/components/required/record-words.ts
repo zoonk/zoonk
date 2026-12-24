@@ -18,7 +18,6 @@ export function useLanguageName(): (language: string | null) => string {
   return (language) => (language ? (names.of(language) ?? language) : "");
 }
 
-/** How somebody was signed in when they finished, which is part of what a record is worth. */
 export function useSignInName(): (way: string | null) => string {
   const t = useExtracted();
 
@@ -40,7 +39,6 @@ export function useSignInName(): (way: string | null) => string {
         });
 }
 
-/** What stands behind a record, in words: who measured it, and who only told us. */
 export function useRecordShows(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
@@ -94,7 +92,6 @@ export function useRecordShows(): (record: ProofRecord) => string {
   };
 }
 
-/** How it was signed and when, or nothing for one nobody had to sign. */
 export function useSignedWords(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();

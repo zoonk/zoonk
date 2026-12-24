@@ -12,7 +12,6 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Before a part's name: it's being written, it couldn't be, or somebody read it. Otherwise what it is. */
 export function PartMark({
   children,
   isRead,
@@ -44,7 +43,6 @@ export function PartMark({
   );
 }
 
-/** In a course's list: the way to add a part it doesn't have. */
 export function AddPartRow({ onClick, title }: { onClick: () => void; title: string }) {
   return (
     <ListRowButton chevron={false} onClick={onClick}>
@@ -58,7 +56,6 @@ export function AddPartRow({ onClick, title }: { onClick: () => void; title: str
   );
 }
 
-/** In a part's sheet: one of the things it can be. */
 export function PickPartRow({
   busy,
   icon: Icon,
@@ -82,7 +79,6 @@ export function PickPartRow({
   );
 }
 
-/** At the end of a part's sheet, once the course has it. */
 export function TakeOutFooter({
   variant = "outline",
   ...props

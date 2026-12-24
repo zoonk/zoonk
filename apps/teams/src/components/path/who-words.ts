@@ -1,7 +1,6 @@
 import { type ShownMonthItem } from "@zoonk/core/teams/path/month-contract";
 import { useExtracted } from "next-intl";
 
-/** Under a row: who they meet, or who says it's done. */
 export function useWhoWords(): (item: Pick<ShownMonthItem, "kind" | "who">) => string | null {
   const t = useExtracted();
 

@@ -13,7 +13,7 @@ import { ADDRESS, Row, TeamChildPage, toId } from "./team-frame";
 import { useBillCurrency } from "./team-local";
 import { VICTOR } from "./team-people";
 
-/** What the people of each month used, the one that's running last. A month starts on the day the company paid. */
+/** A month starts on the day the company paid. */
 const MONTHS = [
   { calls: 0, chats: 0, days: ["2026-09-12", "2026-10-12"], lessons: 0, people: 12 },
   { calls: 12, chats: 40, days: ["2026-10-12", "2026-11-12"], lessons: 18, people: 48 },
@@ -41,7 +41,6 @@ function toMonth(
   };
 }
 
-/** The bill's own page is a press away, on each month that closed. */
 const PAGES = new Map(MONTHS.map(({ days: [from] }) => [toId(Date.parse(from)), "#"]));
 
 export function BillingPage() {

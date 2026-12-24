@@ -7,7 +7,6 @@ import { answerForNewPersonAction, answerForWhoTheyLeadAction } from "@/lib/acti
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 
-/** Whose press it is: the new person's own, whoever the row asks, or whoever leads them. */
 export type Presses = "asked" | "leads" | "theirs";
 
 function tick(company: string, { by, workId }: { by: Presses; workId: string }) {
@@ -22,7 +21,6 @@ function tick(company: string, { by, workId }: { by: Presses; workId: string }) 
     : answerForWhoTheyLeadAction(company, input);
 }
 
-/** Says something is done: a round mark to fill. */
 export function RoundTick({
   by,
   company,
@@ -58,7 +56,7 @@ export function RoundTick({
   );
 }
 
-/** What only a person answers of somebody. "Not yet" asks again in a week and is kept nowhere. */
+/** "Not yet" asks again in a week and is kept nowhere. */
 export function SayButtons({
   by,
   company,

@@ -13,7 +13,6 @@ import { usePracticeAction } from "./use-practice-action";
 
 const MAX_CHARACTERS = 1000;
 
-/** The lead reads one, picks a line and says one thing about it. */
 export function AnswerShown({
   company,
   shown,

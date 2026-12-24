@@ -16,7 +16,6 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
-/** What whoever plays the other person gets. */
 export type Part = Pick<
   z.output<typeof seeColleaguePart.output>,
   "cues" | "hides" | "limit" | "name" | "title" | "wants"
@@ -24,7 +23,6 @@ export type Part = Pick<
 
 type Place = { exitHref: string; footer: React.ReactNode; partner?: string | null };
 
-/** What whoever plays the other person has to know: what they want, what they hide and what they accept. */
 export function PartFacts({ hides, limit, wants }: Pick<Part, "hides" | "limit" | "wants">) {
   const t = useExtracted();
 
@@ -63,7 +61,6 @@ export function PartFacts({ hides, limit, wants }: Pick<Part, "hides" | "limit" 
   );
 }
 
-/** For whoever is the other person: what they want, what they hide and what to say when. */
 export function OtherPersonPart({
   exitHref,
   footer,
@@ -114,7 +111,7 @@ export function OtherPersonPart({
   );
 }
 
-/** For whoever answers. What they tick together is kept nowhere. */
+/** What they tick together is kept nowhere. */
 export function AnswererPart({
   exitHref,
   footer,

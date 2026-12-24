@@ -31,7 +31,6 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date }) {
   );
 }
 
-/** What was agreed with our team, in place of a card. */
 export function Agreed({
   currency,
   plan,
@@ -67,7 +66,6 @@ export function Agreed({
   );
 }
 
-/** The one thing about the plan that needs saying, when there is one. */
 export function PlanNotice({ company, plan }: { company: string; plan: Bill["plan"] }) {
   const t = useExtracted();
   const day = useFormatMomentDate();

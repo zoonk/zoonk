@@ -23,7 +23,6 @@ export async function sayStillRightAction(
     : { message: "Not what this takes", status: "invalid" };
 }
 
-/** For whoever keeps a course and can't change it: what they write reaches somebody who can. */
 export async function askForFixAction(
   sent: Unchecked<z.input<typeof fixSchema>>,
 ): Promise<TeamsAnswer<{ to: string }>> {

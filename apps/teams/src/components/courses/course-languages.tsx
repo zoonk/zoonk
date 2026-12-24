@@ -38,7 +38,6 @@ function isBeingWritten({ lessons, naming }: SeenEdition): boolean {
   );
 }
 
-/** One of its other languages: on its way, there, behind the first one, or waiting for somebody who reads it. */
 function LanguageRow({
   company,
   cost,
@@ -153,7 +152,6 @@ function LanguageRow({
   );
 }
 
-/** One it isn't in yet, with what writing it costs. */
 function NewLanguage({
   busy,
   language,
@@ -182,7 +180,7 @@ function NewLanguage({
   );
 }
 
-/** The course's other languages. People get the one they read, once it says every rule the first one says. */
+/** People get the one they read, once it says every rule the first one says. */
 export function CourseLanguages({
   company,
   cost,

@@ -1,6 +1,5 @@
 import { Surface } from "@zoonk/learn/_components/surface";
 
-/** The one thing a page puts first, with its one action. */
 export function NowCard({
   action,
   children,

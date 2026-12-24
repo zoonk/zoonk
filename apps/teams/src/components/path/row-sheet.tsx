@@ -39,7 +39,6 @@ const FIRST: Record<Kind, PathThing> = {
   say: { at: null, day: 20, kind: "say", who: { kind: "lead" }, words: "" },
 };
 
-/** What the row is, whose part, and its day. */
 function RowFields({
   choices,
   draft,
@@ -95,7 +94,6 @@ function RowFields({
   );
 }
 
-/** One row of the month: what it is, whose part, and its day. */
 export function RowSheet({
   choices,
   company,
@@ -108,7 +106,6 @@ export function RowSheet({
   company: string;
   onClose: () => void;
   pathId: string;
-  /** Who's in the month now, whom a change reaches. */
   people: number;
   /** Null: a new one. */
   row: PathRow | null;

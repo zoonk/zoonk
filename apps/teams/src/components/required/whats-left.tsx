@@ -8,7 +8,6 @@ import { type Requirement } from "./part-words";
 
 export type WhatsLeft = NonNullable<Requirement["missing"][number]["left"]>;
 
-/** What's left for somebody, said the same on every page and in the file an inspector gets. */
 export function useWhatsLeftWords(): Record<WhatsLeft, string> {
   const t = useExtracted();
 
@@ -36,7 +35,6 @@ export function useWhatsLeftWords(): Record<WhatsLeft, string> {
 
 type Missing = InspectorFile["trainings"][number]["missing"];
 
-/** Whoever has something said of them, together under the same words, and whoever is simply missing. */
 export function useMissingGroups(missing: Missing) {
   const t = useExtracted();
   const words = useWhatsLeftWords();
@@ -60,7 +58,6 @@ export function useMissingGroups(missing: Missing) {
   };
 }
 
-/** The certificates signed by hand, ready to print. */
 export function PrintSheets({ company, trainingId }: { company: string; trainingId: string }) {
   const t = useExtracted();
 

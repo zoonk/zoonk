@@ -8,14 +8,12 @@ import {
 } from "@zoonk/ui/components/empty";
 import { type LucideIcon } from "lucide-react";
 
-/** A place with nothing in it yet: its mark, one sentence, and the way to fill it when there is one. */
 export function EmptyPlace({
   children,
   description,
   icon: Icon,
   title,
 }: {
-  /** The one action. */
   children?: React.ReactNode;
   description?: React.ReactNode;
   icon: LucideIcon;

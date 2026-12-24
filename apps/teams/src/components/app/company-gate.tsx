@@ -40,7 +40,6 @@ export async function CompanyGate({
   params,
 }: {
   children: React.ReactNode;
-  /** False for the ones that only set things up. */
   isTask?: boolean;
   params: Promise<{ company: string }>;
 }) {

@@ -17,7 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Send a link") };
 }
 
-/** For whoever runs it, and for whoever leads a team, who brings people into that team. */
 async function Link({ params }: Pick<Props, "params">) {
   const company = await getMyCompany(params);
 

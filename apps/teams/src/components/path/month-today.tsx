@@ -28,12 +28,7 @@ import { RoundTick } from "./round-tick";
 
 type Month = NonNullable<z.output<typeof seeToday.output>["month"]>;
 
-type Row = {
-  company: string;
-  item: ShownMonthItem;
-  /** What opens it, for a course or a practice. */
-  open: TodayItem | undefined;
-};
+type Row = { company: string; item: ShownMonthItem; open: TodayItem | undefined };
 
 /** Whoever checks it says it's done, so there's nothing to press. */
 function isTicked({ kind, who }: ShownMonthItem): boolean {
@@ -117,7 +112,6 @@ function Week({
   );
 }
 
-/** Today's part of a first month: where they are in the week, what's for today in order, and the way to the rest. */
 export function MonthToday({
   company,
   month: { isMore, items, open, week },

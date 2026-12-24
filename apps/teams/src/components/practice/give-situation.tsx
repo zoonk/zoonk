@@ -1,6 +1,5 @@
 import { Give } from "@/components/give/give";
 
-/** The company's one sheet for giving, with this conversation already picked. */
 export function GiveSituation({
   company,
   situation: { id, title },

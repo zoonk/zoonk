@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 
-/** Why a sentence wasn't made into a conversation. */
 export function useStopText() {
   const t = useExtracted();
 

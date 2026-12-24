@@ -16,7 +16,6 @@ type SitePageParts = {
   getMetadata: (currency: BillCurrency) => Promise<Metadata>;
 };
 
-/** Each page is built once at its own address, in dollars, and once in every other currency. */
 export const SITE_PAGES: Record<SitePath, SitePageParts> = {
   "/": { Page: HomePage, getMetadata: getHomeMetadata },
   "/courses": { Page: CoursesPage, getMetadata: getCoursesMetadata },

@@ -7,7 +7,7 @@ import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** A link for a group chat. It's shown once, since only its mark is kept. */
+/** It's shown once, since only its mark is kept. */
 export function GiveLink({ path }: { path: string }) {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();

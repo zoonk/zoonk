@@ -32,13 +32,11 @@ type Problem = Exclude<LiveCallError, "dropped" | "limit" | "plusRequired">;
 type Props = {
   company: string;
   exitHref: string;
-  /** Ends the practice, with what the other person said last. */
   onSave: (lastSaid: string) => Promise<"failed" | "saved">;
   practice: SeenPractice;
   runId: string;
 };
 
-/** "a customer", written to go inside a sentence, on a line of its own. */
 function toSentenceStart(text: string, language: string): string {
   const [first = "", ...rest] = text;
   return `${first.toLocaleUpperCase(language)}${rest.join("")}`;
@@ -53,7 +51,6 @@ function toProblem(error: LiveCallError | null): Problem | null {
   return error === "limit" || error === "plusRequired" ? "ended" : error;
 }
 
-/** The same practice in writing, for whoever can't talk now or would rather not. */
 function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
   const t = useExtracted();
   const chat = usePracticeAction();
@@ -252,7 +249,6 @@ function CallRun({
   );
 }
 
-/** Somebody who wants something, on the phone. Our rules hear every line while they answer it. */
 export function PracticeCall(props: Props) {
   const tappedAudio = useFirstValue(takeMicrophone);
   const { restart, run } = useCallRuns(tappedAudio ? "call" : "intro");

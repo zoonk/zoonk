@@ -10,7 +10,6 @@ import { RecordsTable } from "./records-table";
 /** Enough to see what a line says, and all of them to find the one that's wrong. */
 const FEW = 5;
 
-/** One training's records as whoever runs it checks them before they leave. */
 export function FileRecords({
   company,
   records,

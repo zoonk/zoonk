@@ -37,7 +37,6 @@ async function Shown({ params }: Pick<Props, "params">) {
   );
 }
 
-/** Back to the team or the person it was opened from, or to every practice shown to them. */
 async function getBack({ params, searchParams }: Props) {
   const [t, { company }, query] = await Promise.all([getExtracted(), params, searchParams]);
   const from = query[SHOWN_FROM_PARAM];

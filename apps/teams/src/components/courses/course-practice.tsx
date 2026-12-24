@@ -30,12 +30,10 @@ import { type SeenTraining } from "./course-draft";
 import { AddPartRow, PartMark, PickPartRow, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
-/** What of the company's and of ours can open a course. */
 export type Situations = Pick<z.output<typeof listSituations.output>, "ready" | "yours">;
 
 type Practice = Parameters<typeof setOpeningPracticeAction>[1];
 
-/** One of the company's, or a ready one it doesn't use yet, and the way to take it off. */
 function PracticeSheet({
   company,
   onClose,
@@ -117,7 +115,6 @@ function PracticeSheet({
   );
 }
 
-/** A course's first row: the practice that opens it, or the way to add one. */
 export function CoursePractice({
   company,
   situations,

@@ -26,7 +26,7 @@ function toRefusal(reason: string): Response {
   return Response.json({ error }, { status: TOO_MANY });
 }
 
-/** An answer about the lesson on the screen, as it's written. Nobody keeps it. */
+/** Nobody keeps the answer. */
 export async function POST(request: Request): Promise<Response> {
   if (!isSameOriginRequest(request.headers)) {
     return new Response(null, { status: FORBIDDEN });

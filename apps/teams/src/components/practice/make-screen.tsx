@@ -4,7 +4,6 @@ import { useExtracted } from "next-intl";
 import { DescribeScreen } from "./describe-screen";
 import { makeSituationAction } from "./own-actions";
 
-/** One sentence makes a conversation the whole team can practice, once it passes its own test. */
 export function MakeScreen({ company }: { company: string }) {
   const t = useExtracted();
 

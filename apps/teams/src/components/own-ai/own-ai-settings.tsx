@@ -20,7 +20,6 @@ import { ConnectOwnAi } from "./connect-own-ai";
 
 type OwnAi = z.output<typeof seeOwnAi.output>;
 
-/** Whether the company's own AI may suggest things at all. */
 export function SuggestSwitch({
   ai: { canChange, proposes },
   company,
@@ -96,7 +95,6 @@ function NamesSwitch({
   );
 }
 
-/** In Settings: the ways to connect it, and what the company lets it do. */
 export function OwnAiSettings({ ai, company }: { ai: OwnAi; company: string }) {
   const t = useExtracted();
 

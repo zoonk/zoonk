@@ -16,7 +16,6 @@ export type TutorIdentity = {
   avatar: React.ReactNode;
   buddy: LearnBuddy | null;
   figure: React.ReactNode;
-  /** Plain help, where nothing has a character: a question mark, and words with nobody's name in them. */
   isHelp?: boolean;
   name: string;
 };
@@ -36,7 +35,6 @@ export function useTutorIdentity(buddy: LearnBuddy | null | undefined): TutorIde
       };
 }
 
-/** Help with no buddy, for a lesson a company gives. */
 export function useHelpIdentity(): TutorIdentity {
   const t = useExtracted();
 

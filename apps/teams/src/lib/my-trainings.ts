@@ -15,7 +15,7 @@ import { countLessonsToAdd } from "@zoonk/core/teams/trainings/write-points";
 
 type OfTraining = { company: string; trainingId: string };
 
-/** Everything the company can give as a course. Only whoever writes for it gets an answer. */
+/** Only whoever writes for the company gets an answer. */
 export async function getTrainings(company: string) {
   "use cache: private";
   return askTeams(listTrainings, { company, input: {} });
@@ -31,7 +31,7 @@ export async function getPoints({ company, trainingId }: OfTraining) {
   return askTeams(listPoints, { company, input: { trainingId } });
 }
 
-/** How many lessons are written again to add these. Null when none can be yet. */
+/** Null when none can be yet. */
 export async function getLessonsToAdd({
   company,
   pointIds,
@@ -86,7 +86,6 @@ export async function getProposal({
   return askTeams(seeProposal, { company, input: { proposalId } });
 }
 
-/** What people said is wrong in a course they keep. */
 export async function getNotes(company: string) {
   "use cache: private";
   return askOwn(listNotes, { company, input: {} });
@@ -97,7 +96,6 @@ export async function getNote({ company, noteId }: { company: string; noteId: st
   return askOwn(seeNote, { company, input: { noteId } });
 }
 
-/** What the company lets its own AI do. */
 export async function getOwnAi(company: string) {
   "use cache: private";
   return askTeams(seeOwnAi, { company, input: {} });

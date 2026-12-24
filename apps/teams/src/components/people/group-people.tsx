@@ -12,7 +12,6 @@ import { SaveSheet } from "./save-sheet";
 import { SearchFailed } from "./search-failed";
 import { useFoundPeople } from "./use-found-people";
 
-/** Who's in a team, each with a tick. Ticking puts somebody in, and unticking takes them out. */
 export function GroupPeople({
   company,
   group: { id: groupId, name },

@@ -11,7 +11,7 @@ import { RuleMark } from "./rule-mark";
 type SeenPage = z.output<typeof seeDocumentPage.output>;
 type OfDocument = { company: string; documentId: string };
 
-/** The page's words with the rule marked. A file breaks its lines anywhere, so any space matches any other. */
+/** A file breaks its lines anywhere, so any space matches any other. */
 function PageText({ rule, text }: { rule: string | null; text: string }) {
   const words = rule?.trim().split(/\s+/u).filter(Boolean) ?? [];
 
@@ -75,7 +75,6 @@ function Pages({
   );
 }
 
-/** One page of a document as we read it, which is what a course is checked against. */
 export function DocumentPage({ company, documentId, seen }: OfDocument & { seen: SeenPage }) {
   const t = useExtracted();
   const { page, pages, rule, title } = seen;
@@ -105,7 +104,6 @@ export function DocumentPage({ company, documentId, seen }: OfDocument & { seen:
   );
 }
 
-/** The file itself, at the same page where whatever opens it can. */
 export function OpenFile({ company, documentId, page }: OfDocument & { page: number }) {
   const t = useExtracted();
 

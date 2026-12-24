@@ -10,7 +10,7 @@ import { useState } from "react";
 
 const MAX_WORDS = 1000;
 
-/** One message for several people, which goes to each of them alone. */
+/** It goes to each of them alone. */
 export function WriteSheet({
   about,
   company,
@@ -20,14 +20,12 @@ export function WriteSheet({
   title,
   written = "",
 }: {
-  /** The course or the conversation it's about. */
   about?: { id: string; kind: "situation" | "training" };
   company: string;
   onClose: () => void;
   onSent: () => void;
   people: readonly { id: string; name: string }[];
   title?: string;
-  /** The words to start from. */
   written?: string;
 }) {
   const t = useExtracted();

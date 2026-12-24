@@ -23,7 +23,7 @@ async function readOffer(company: string) {
   return askTeams(seeOffer, { company, input: {} });
 }
 
-/** What the company pays. Anybody but an owner gets the answer of a page that isn't there. */
+/** Anybody but an owner gets the answer of a page that isn't there. */
 export async function getBill(params: Promise<{ company: string }>) {
   const { company } = await params;
   const answer = await readBill(company);
@@ -42,7 +42,7 @@ export async function getOffer(params: Promise<{ company: string }>) {
   return answer.status === "ready" ? answer.data : notFound();
 }
 
-/** Where each bill opens. A page that needs Stripe draws what we know when it doesn't answer. */
+/** A page that needs Stripe draws what we know when it doesn't answer. */
 export async function getBillPages(company: string): Promise<Map<string, string>> {
   await io();
   const { data, error } = await safeAsync(() => listBillPages(company));

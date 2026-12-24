@@ -50,14 +50,12 @@ function OwnPages({ onPage, pages }: { onPage: (page: Page) => void; pages: Page
   );
 }
 
-/** The one question before we read a company's site ourselves. */
 export function WorkEmail({
   domain,
   onFound,
   onPage,
   pages,
 }: {
-  /** Their email's own domain, when it already says where their company's site is. */
   domain: string | null;
   /** Null when there's no site to read. */
   onFound: (site: CompanySite | null) => void;

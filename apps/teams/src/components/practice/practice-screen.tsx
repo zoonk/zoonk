@@ -11,7 +11,6 @@ import { PracticeEndScreen } from "./practice-end";
 import { PracticeHelp } from "./practice-help";
 import { usePracticeEnd } from "./use-practice-end";
 
-/** One practice, from its first line to how it ended. The press that ends it also asks for the moment. */
 export function PracticeScreen({
   company,
   practice,

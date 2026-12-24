@@ -46,7 +46,6 @@ function toEvents({
 
 const HEADERS = { "Cache-Control": "no-store", "Content-Type": "application/x-ndjson" };
 
-/** One line of a chat, and the other person's answer as it's written. */
 export async function POST(request: Request): Promise<Response> {
   if (!isSameOriginRequest(request.headers)) {
     return new Response(null, { status: 403 });

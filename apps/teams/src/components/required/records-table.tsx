@@ -21,7 +21,6 @@ type RenderAction = (record: ProofRecord) => React.ReactNode;
 
 type Column = { head: string; isDay?: boolean; read: (record: ProofRecord) => string };
 
-/** What there is to say of a record beside its name, each under its own head. */
 function useColumns(): Column[] {
   const t = useExtracted();
   const day = useRecordDay();
@@ -103,8 +102,8 @@ function Corrected({ why }: { why: string }) {
 }
 
 /**
- * One line for each record, with what it shows and how that person signed in. A column nobody fills isn't there. On a
- * phone each line stands on its own, its days under the name, so nothing an inspector came for is off the edge.
+ * On a phone each line stands on its own, its days under the name, so nothing an inspector came for
+ * is off the edge.
  */
 export function RecordsTable({
   name,
@@ -113,7 +112,7 @@ export function RecordsTable({
 }: {
   name: string;
   records: readonly ProofRecord[];
-  /** What whoever runs training can do with a record. Nobody else gets anything. */
+  /** Only whoever runs training can do something with a record. */
   renderAction?: RenderAction;
 }) {
   const t = useExtracted();

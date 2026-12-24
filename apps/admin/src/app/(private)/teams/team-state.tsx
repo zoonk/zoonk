@@ -13,7 +13,6 @@ const STAGE_TONES: Record<TeamsCustomer["stage"], StateTone> = {
   upcoming: "waiting",
 };
 
-/** What waits for us first. With nothing, how its plan is. */
 export function TeamState({ needs: [first], stage }: Pick<TeamsCustomer, "needs" | "stage">) {
   return first ? (
     <StateMark state={first.kind} tone={first.kind === "asked" ? "unread" : "attention"}>

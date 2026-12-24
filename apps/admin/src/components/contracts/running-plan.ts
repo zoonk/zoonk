@@ -1,9 +1,8 @@
 import { formatDay } from "@/lib/format";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 
-/** A plan somebody has now or later, as the form that gives another one needs to know it. */
 export type RunningPlan = {
-  /** Which places it covers. Empty means all of them. */
+  /** Empty means all of them. */
   covers: string[];
   /** Null for one paid by card, which renews. */
   endsOn: string | null;
@@ -56,7 +55,6 @@ function toWords(plan: RunningPlan, startsOn: string): string {
   return `${whose} stops on ${lastDay}.`;
 }
 
-/** Which plans the new one would stop, said before anybody signs. */
 export function findClash(plans: readonly RunningPlan[], asked: Asked): PlanClash {
   const met =
     asked.startsOn && asked.endsOn ? plans.filter((plan) => isOnSameDays(plan, asked)) : [];

@@ -19,7 +19,6 @@ function FactChip({
 }: {
   children: React.ReactNode;
   icon: LucideIcon;
-  /** Nobody said it yet. */
   isSaid?: boolean;
   onPress: () => void;
 }) {
@@ -35,7 +34,6 @@ function FactChip({
   );
 }
 
-/** What decides the list, each one a press from being put right. */
 export function LawFactChips({
   company,
   facts,
@@ -43,7 +41,6 @@ export function LawFactChips({
 }: {
   company: string;
   facts: CompanyFacts;
-  /** The nearest place whose laws count. */
   placeName: string;
 }) {
   const t = useExtracted();

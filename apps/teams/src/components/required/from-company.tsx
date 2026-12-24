@@ -5,7 +5,6 @@ import { type z } from "zod";
 
 type Left = z.output<typeof seeWhatsLeft.output>;
 
-/** What each thing a company wrote is about, as whoever works there reads it. */
 function usePartLabels(): Record<keyof Left["part"]["words"], string> {
   const t = useExtracted();
 
@@ -43,7 +42,6 @@ function usePartLabels(): Record<keyof Left["part"]["words"], string> {
   };
 }
 
-/** What only their company can tell them, such as who to call. */
 export function FromCompany({ part: { words } }: Pick<Left, "part">) {
   const t = useExtracted();
   const labels = usePartLabels();

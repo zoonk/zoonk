@@ -16,7 +16,7 @@ import { FactRows } from "./fact-rows";
 import { EditFact, type FactId } from "./fact-sheets";
 import { type Found } from "./new-company";
 
-/** What we read, each line one press from being put right. Nothing exists until "Looks right". */
+/** Nothing exists until "Looks right". */
 export function CheckCompany({
   found,
   need,
@@ -25,7 +25,6 @@ export function CheckCompany({
   personName,
 }: {
   found: Found;
-  /** What their team needs, typed before there was any account. The company's first day starts from it. */
   need: string | null;
   onBack: () => void;
   /** Resolves once the next page is on its way, so the button stays busy until then. */

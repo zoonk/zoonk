@@ -32,7 +32,6 @@ function toRow(record: Record<string, unknown>): Row {
   };
 }
 
-/** Every lesson of our own Teams company, through the reads staff have for any record. */
 async function readRows(send: Send): Promise<Row[]> {
   const list = (body: Record<string, unknown>) =>
     send({ body, method: "POST", path: "/staff/records/list" });
@@ -164,7 +163,6 @@ async function sendCourse(
   return { card, language, lessons: fixes.length, reviewUrl };
 }
 
-/** Our own lessons on what laws ask: which are written, what's wrong in a folder of them, and sending it. */
 export async function runLawLessons({
   command,
   core = runCore,

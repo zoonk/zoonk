@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 /** What's in a talk's bar on the same edges as the talk, which has a column of its own from a laptop up. */
 export const TALK_BAR_CLASS = "lg:max-w-column w-full lg:mx-auto lg:px-4";
 
-/** Done, or not. What it's about is beside it, so a screen reader gets the word from `label`. */
+/** What it's about is beside it, so a screen reader gets the word from `label`. */
 export function GoalMark({ isDone, label }: { isDone: boolean; label?: string }) {
   return (
     <span
@@ -31,7 +31,6 @@ export function GoalMark({ isDone, label }: { isDone: boolean; label?: string })
   );
 }
 
-/** What a good answer does: one block before anybody tried and after, when each says whether it was done. */
 export function Goals({ goals }: { goals: readonly { goal: string; isDone?: boolean }[] }) {
   const t = useExtracted();
 
@@ -84,7 +83,6 @@ export function OtherPerson({ name, relation }: { name: string; relation: string
   );
 }
 
-/** One line of the other side's, a message to a row. */
 export function OtherWords({ words }: { words: string }) {
   return (
     <div className="text-reading flex max-w-[85%] flex-col gap-3 self-start leading-relaxed">

@@ -24,7 +24,6 @@ import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 
-/** A company's list in the same place, with the laws it owes there. */
 const PLACE_PIECES: Record<LawPlace, PieceName> = {
   BR: "requiredBrazil",
   DE: "requiredEurope",
@@ -153,15 +152,7 @@ function LawTitle({ card }: { card: LawCard }) {
       });
 }
 
-/** One law on training, for whoever searches for it. Everything on it comes from its card. */
-export function LawPage({
-  card,
-  isReady,
-}: {
-  card: LawCard;
-  /** Every lesson of its course is written, in the page's language. */
-  isReady: boolean;
-}) {
+export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
 

@@ -66,7 +66,6 @@ async function SituationRow({
   );
 }
 
-/** What the company wants its people ready for, and ours that it doesn't use yet. For whoever writes. */
 export async function CompanySituations({ company }: { company: string }) {
   const [t, found, team] = await Promise.all([
     getExtracted(),

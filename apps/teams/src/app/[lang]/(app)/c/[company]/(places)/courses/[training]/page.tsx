@@ -36,7 +36,7 @@ async function readProgress({ params }: Pick<Props, "params">) {
   return { company, seen: await getProgress({ company, trainingId }) };
 }
 
-/** For whoever writes the company's courses. Anybody else who leads sees how it goes, and nothing of how it's made. */
+/** Anybody else who leads sees how the course goes, and nothing of how it's made. */
 async function readMaking({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
 
@@ -50,12 +50,10 @@ async function readMaking({ params }: Pick<Props, "params">) {
     : null;
 }
 
-/** Up to this many, everybody fits under the count. */
 const SMALL_TEAM = 20;
 
 type Seen = Extract<Awaited<ReturnType<typeof getProgress>>, { status: "ready" }>["data"];
 
-/** Whoever still has it and whose day is next, when one message can still be about them. */
 async function readWhoHasIt(company: string, seen: Seen) {
   const { done, people: count, title, today, trainingId } = seen;
 
@@ -92,7 +90,6 @@ const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
 
 type Named = { dueOn: Date | null; state: keyof typeof STATE_ORDER };
 
-/** Whoever still has it first, by the day it's for. */
 function byStateThenDay(a: Named, b: Named): number {
   const toDay = ({ dueOn, state }: Named) =>
     dueOn && state !== "done" ? dueOn.getTime() : Number.MAX_SAFE_INTEGER;
@@ -100,7 +97,6 @@ function byStateThenDay(a: Named, b: Named): number {
   return STATE_ORDER[a.state] - STATE_ORDER[b.state] || toDay(a) - toDay(b);
 }
 
-/** Everybody's names, in a small team. */
 async function readSmallTeam(company: string, { people: count, trainingId }: Seen) {
   if (count === 0 || count > SMALL_TEAM) {
     return null;
@@ -111,7 +107,7 @@ async function readSmallTeam(company: string, { people: count, trainingId }: See
   return names.status === "ready" ? names.data.people.toSorted(byStateThenDay) : null;
 }
 
-/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readPage({ params }: Pick<Props, "params">) {
   const [{ company, seen }, making] = await Promise.all([
     readProgress({ params }),
@@ -142,7 +138,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** How it goes for the people somebody leads. */
 function Going({
   company,
   making,
@@ -198,7 +193,7 @@ function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }
   );
 }
 
-/** How a course goes, for whoever leads people who take it. Whoever only writes sees its lessons and nobody's record. */
+/** Whoever only writes sees its lessons and nobody's record. */
 async function Training({ params }: Pick<Props, "params">) {
   const [t, { company, making, seen: answer, team, whoHasIt }, { training: trainingId }] =
     await Promise.all([getExtracted(), readPage({ params }), params]);
@@ -212,7 +207,6 @@ async function Training({ params }: Pick<Props, "params">) {
   const seen = answer.data;
   const { keeper, languages, said, title, today } = seen;
   const hasLessons = Boolean(making?.training.editions.length);
-  // People read and sign it, with no course around it.
   const isDocument = !hasLessons && Boolean(making?.training.policy);
 
   return (

@@ -35,7 +35,7 @@ function useRefusals(): Record<string, string> {
   };
 }
 
-/** Saves it, and says how many people get it by this: whoever had it isn't counted again. */
+/** Whoever had it isn't counted again. */
 export function useGiveIt({
   company,
   getting,
@@ -43,7 +43,7 @@ export function useGiveIt({
   waiting,
 }: {
   company: string;
-  /** As many as the button said. Null while they're counted. */
+  /** Null while they're counted. */
   getting: number | null;
   onDone: () => void;
   /** Whoever gets it once it's written in their language. */

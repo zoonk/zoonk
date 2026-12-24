@@ -15,7 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("New course") };
 }
 
-/** The course somebody saw for a sentence before they had a company, with the lessons it showed. */
 async function findPlanned(): Promise<{ found: Found; need: string } | null> {
   const visit = await getVisit();
 

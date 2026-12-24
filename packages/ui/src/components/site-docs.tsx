@@ -36,7 +36,6 @@ export type DocsLink = ComponentType<{
 
 type InDocs = { link: DocsLink };
 
-/** The site's own pages open at once, already loaded; a file or another site is a plain link. */
 function DocLink({ children, href, link: Link }: InDocs & { children: ReactNode; href: string }) {
   return href.startsWith("/") && !href.includes(".") ? (
     <Link href={href}>{children}</Link>
@@ -199,7 +198,6 @@ function DocTokens({ link, tokens }: InDocs & { tokens: readonly Token[] }) {
   });
 }
 
-/** One page of a guide, in English like the guide itself. */
 export function DocArticle({ link, markdown }: InDocs & { markdown: string }) {
   return (
     <article className="st-docs" lang="en">
@@ -243,7 +241,6 @@ function DocNavLinks({ current, link, map }: NavProps) {
   );
 }
 
-/** The guide's pages, beside the text on a laptop. */
 export function DocNav({ current, link, map }: NavProps) {
   return (
     <nav aria-label={GUIDE_NAME} className="st-docs-nav" lang="en">
@@ -252,7 +249,6 @@ export function DocNav({ current, link, map }: NavProps) {
   );
 }
 
-/** On a phone, a bar that stays under the header names the page and opens the list over it. */
 export function DocNavBar({ current, link, map }: NavProps) {
   const name = map.flatMap(({ pages }) => pages).find(({ slug }) => slug === current)?.name;
 

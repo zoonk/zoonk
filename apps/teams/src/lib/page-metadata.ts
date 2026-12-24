@@ -9,14 +9,12 @@ import { type SitePath } from "./site-paths";
 
 const SHARE_CARDS: Readonly<Record<string, string>> = manifest.shareCards;
 
-/** A page's metadata with its address in every language and the site's share card. */
 export async function getPageMetadata({
   href,
   locales,
   ...page
 }: Pick<Metadata, "description" | "title"> & {
   href: LawPath | SitePath;
-  /** The languages it exists in, when it isn't all of them. */
   locales?: readonly SupportedLocale[];
 }): Promise<Metadata> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);

@@ -121,7 +121,6 @@ export async function renameGroupAction(
     : NOT_FOUND;
 }
 
-/** Whom a name finds and whether each is in the team. With nothing typed, whoever is in it comes first. */
 export async function findGroupPeopleAction(
   company: Unchecked<string>,
   asked: Unchecked<{ groupId: string; search: string }>,
@@ -252,7 +251,6 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
     : NOT_FOUND;
 }
 
-/** People to pick from by name, as somebody types. */
 export async function findPeopleAction(
   company: Unchecked<string>,
   search: Unchecked<string>,

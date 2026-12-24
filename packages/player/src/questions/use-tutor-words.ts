@@ -3,13 +3,11 @@ import { useExtracted } from "next-intl";
 
 type TutorWords = {
   about: string;
-  /** What it offers once somebody missed the same idea twice. */
   another: string;
   ask: string;
   askAboutAnswer: string;
   askAboutQuestion: string;
   askAboutScreen: string;
-  /** On the button that opens it. */
   button: string;
   offer: string;
   questions: string;
@@ -60,7 +58,6 @@ function useBuddyWords(name: string): TutorWords {
   };
 }
 
-/** What the lesson's tutor says of itself, with the buddy's name or as plain help. */
 export function useTutorWords({ isHelp, name }: TutorIdentity): TutorWords {
   const help = useHelpWords();
   const buddy = useBuddyWords(name);

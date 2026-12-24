@@ -32,7 +32,6 @@ type PreviewProps = {
   exitHref: string;
   /** Where people learn for work, the helper is a plain button and never the buddy. */
   isHelp?: boolean;
-  /** Somebody trying it before an account, rather than whoever writes it. */
   isVisitor?: boolean;
   preview: LessonPreview;
   words: LessonTutorWords;

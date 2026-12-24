@@ -18,7 +18,6 @@ type InCompany = { company: string };
 
 const FACES = 5;
 
-/** Whoever starts within a week, so nobody arrives to nothing. */
 function NewPeople({
   company,
   day,
@@ -70,7 +69,6 @@ function NewPeople({
   );
 }
 
-/** What waits for them, or the box when nothing does, then how many people learned something. */
 export function Home({ company, ...home }: InCompany & SeenHome) {
   const { decisions, more, newPeople, today, weeks } = home;
   const hasLearned = weeks.some((people) => people > 0);

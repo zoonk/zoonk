@@ -6,8 +6,8 @@ import { NextResponse } from "next/server";
 import { start } from "workflow/api";
 
 /**
- * Only Vercel's scheduler can call this: its schedule trigger in `vercel.json` gives it no public URL. It runs
- * every hour, and starts the day of each company where it's before work now.
+ * Only Vercel's scheduler can call this: its schedule trigger in `vercel.json` gives it no public
+ * URL.
  */
 async function startTeamDays(request: Request) {
   if (!request.headers.get("ce-id")) {

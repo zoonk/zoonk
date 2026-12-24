@@ -1,7 +1,6 @@
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 
-/** How many have it today, drawn and counted. */
 export function Covered({ all, done }: { all: number; done: number }) {
   const t = useExtracted();
 
@@ -21,7 +20,6 @@ export function Covered({ all, done }: { all: number; done: number }) {
   );
 }
 
-/** The same over a page, as wide as it is. */
 export function CoveredBar({ all, done }: { all: number; done: number }) {
   return (
     <Meter>

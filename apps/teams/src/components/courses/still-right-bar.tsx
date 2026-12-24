@@ -16,7 +16,6 @@ import { type WritingCost } from "./writing-price";
 
 type OfTraining = { company: string; trainingId: string };
 
-/** For whoever keeps it and can't change it: what they write reaches somebody who can. */
 function TellFixer({
   company,
   fixer,
@@ -56,7 +55,6 @@ function TellFixer({
   );
 }
 
-/** Its two answers: it's right, or what it should say. */
 export function StillRightBar({
   company,
   cost,

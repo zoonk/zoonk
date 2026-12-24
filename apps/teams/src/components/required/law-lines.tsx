@@ -24,7 +24,6 @@ import { useExtracted } from "next-intl";
 type Ask = LawCard["asks"][number];
 
 type Line = {
-  /** Which companies or people it's only for. */
   detail?: string;
   href: string | null;
   key: string;
@@ -71,8 +70,8 @@ function useLawTitle(): (card: LawCard) => string {
 }
 
 /**
- * What the law asks, in the order of our lessons: each line wears the number of the first lesson that covers it and
- * opens it. A lesson no line is about stands there by its own name, so every one can be read, the last questions too.
+ * Each line wears the number of the first lesson that covers it. A lesson no line is about stands
+ * there by its own name, so every one can be read, the last questions too.
  */
 function useCourseLines({
   asks,
@@ -118,7 +117,6 @@ function useCourseLines({
   });
 }
 
-/** Each thing the law asks beside the lesson that covers it, so nobody has to believe us. */
 function CourseLines({
   action,
   asks,
@@ -160,7 +158,6 @@ function usePlainLine(): (ask: Ask) => Line {
   });
 }
 
-/** The same where the lessons aren't ours: the company's own copy, or a course given somewhere else. */
 function PlainLines({
   action,
   asks,
@@ -205,7 +202,6 @@ function PlainLines({
   );
 }
 
-/** What only somebody in the room may teach, with the way to say who was there. */
 function PersonLines({ asks, recordHref }: { asks: readonly Ask[]; recordHref?: string }) {
   const t = useExtracted();
   const toLine = usePlainLine();
@@ -243,7 +239,6 @@ function PersonLines({ asks, recordHref }: { asks: readonly Ask[]; recordHref?: 
   );
 }
 
-/** What a law asks people to learn: from our lessons, from a course of the company's own, or from somebody in a room. */
 export function LawLines({
   action,
   askIds,
@@ -254,17 +249,14 @@ export function LawLines({
   recordFor,
   untaughtIds,
 }: {
-  /** What whoever runs training does with the course. */
   action?: React.ReactNode;
-  /** Only what it asks of a company like this one. Left out, all of it. */
+  /** Left out, all of it. */
   askIds?: readonly string[];
   card: LawCard;
   company: string;
-  /** Our lessons teach these. Without them the lines say only what to cover. */
   isTaughtHere?: boolean;
-  /** Ours, as we wrote them. Null while we're writing them. */
+  /** Null while we're writing them. */
   lessons: readonly OurLesson[] | null;
-  /** The training somebody can record a class of. */
   recordFor?: string;
   /** The course is the company's own copy: these no lesson of it is known to teach. */
   untaughtIds?: readonly string[];

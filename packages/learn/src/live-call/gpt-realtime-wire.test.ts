@@ -44,7 +44,6 @@ const said = (id: string, transcript: string) => ({
   type: "conversation.item.input_audio_transcription.completed",
 });
 
-/** What a message to OpenAI does, in a word: the note it carries, or "answer". */
 function toSent(message: string): string {
   const parsed: unknown = JSON.parse(message);
   const item = isJsonObject(parsed) ? parsed.item : null;
@@ -52,7 +51,6 @@ function toSent(message: string): string {
   return getString(content, "text") ?? "answer";
 }
 
-/** Runs a call on the clock, ticking as the session does, and lists what came out and when. */
 function run(steps: Step[], until = 1000) {
   const wire = createLiveCallWire("gpt-realtime");
   const log: string[] = [];
@@ -85,7 +83,6 @@ function run(steps: Step[], until = 1000) {
   return log;
 }
 
-/** Our words come back `at` some point after the person went on, and before that's a line. */
 const speakOn = (does: "answer" | "say", at: number): Step[] => [
   { at: 0, event: speaks("a", 0) },
   { at: 100, event: pauses("a", 100) },

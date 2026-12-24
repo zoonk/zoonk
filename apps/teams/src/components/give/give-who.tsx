@@ -107,7 +107,6 @@ function Teams({
   );
 }
 
-/** Everybody, or teams. Whoever the sheet was opened for is already picked. */
 export function GiveWho({
   draft,
   from: { group, people },
@@ -117,7 +116,6 @@ export function GiveWho({
 }: {
   draft: Pick<Draft, "everyone" | "groupIds">;
   from: GiveFrom;
-  /** Over the teams, when it isn't about whoever is there. */
   label?: string;
   onChange: (change: Partial<Draft>) => void;
   targets: GiveChoices["targets"] | null;

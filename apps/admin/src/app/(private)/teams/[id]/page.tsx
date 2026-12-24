@@ -37,7 +37,6 @@ const TABS = [
   { label: "History", value: "history" as const },
 ];
 
-/** The contract our team can still end. */
 function findRunning({ contracts, currentId }: TeamsCustomerDetail) {
   const current = contracts.find(({ id }) => id === currentId);
 
@@ -87,7 +86,6 @@ function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
   );
 }
 
-/** Somebody who asked to talk before they had a company here. */
 function RequestPage({ request }: { request: ShownContract }) {
   const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
 

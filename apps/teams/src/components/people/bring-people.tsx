@@ -36,15 +36,7 @@ function LinkRow({ address, className }: { address: string; className: string })
   );
 }
 
-/** A spreadsheet, a payroll file or names pasted from anywhere. None of it is needed to start. */
-export function BringPeople({
-  company,
-  isNew,
-}: {
-  company: MyCompany;
-  /** Right after opening the company, so it can wait. */
-  isNew: boolean;
-}) {
+export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boolean }) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();

@@ -23,7 +23,6 @@ export async function getDayOne(company: string) {
   return readyOrMissing(await askTeams(seeDayOne, { company, input: {} }));
 }
 
-/** Whether something new goes to a group chat by link, or its own page asks who gets it. */
 export async function isForChat(company: string): Promise<boolean> {
   "use cache: private";
   const seen = await askTeams(seeChat, { company, input: {} });

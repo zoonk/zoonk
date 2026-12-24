@@ -28,7 +28,6 @@ type Given = SeenGroup["given"][number];
 
 const YEAR = 12;
 
-/** By when and how often: "7 days after they start, then every year". */
 function useWhen(today: Date): (given: Given) => string {
   const t = useExtracted();
   const words = useDayWords(today);
@@ -114,7 +113,6 @@ function GivenRow({
   );
 }
 
-/** What whoever joins gets, day by day. Its page is for whoever writes it. */
 function MonthRow({
   company,
   path,
@@ -142,7 +140,6 @@ function MonthRow({
   );
 }
 
-/** Who's in a team, what whoever joins it gets, and who leads it. */
 export function Group({
   company,
   faces,

@@ -24,7 +24,6 @@ async function Make({ params }: Props) {
   const { company } = await params;
   const { status } = await getSituations(company);
 
-  // Only whoever writes for the company gets an answer.
   if (status !== "ready") {
     notFound();
   }

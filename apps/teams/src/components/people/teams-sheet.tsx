@@ -12,7 +12,6 @@ import { SaveSheet } from "./save-sheet";
 
 export type Team = { id: string; name: string };
 
-/** The teams somebody is in, or several people at once: a tick puts everybody in, and none takes everybody out. */
 export function TeamsSheet({
   company,
   onClose,

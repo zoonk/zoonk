@@ -8,7 +8,6 @@ import { startPaying } from "./paying";
 
 test.use({ viewport: { height: 844, width: 390 } });
 
-/** From the company's address to its first day, which is how each of these starts. */
 async function openCompany(page: Page): Promise<{ address: string; name: string }> {
   const name = `Finch ${uniqueTag()}`;
 
@@ -68,7 +67,6 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
   await colleague.goto(`/c/${address}`);
 
   await expect(colleague.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-  // Whoever runs it is the only one who sees the list.
   await expect(colleague.getByRole("link", { name: "People" })).toHaveCount(0);
 });
 
@@ -125,12 +123,10 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
-  // The email is how many people come back.
   await ivy.goto(`/i/${token}`);
 
   await expect(ivy).toHaveURL(new RegExp(`/c/${address}$`, "u"));
 
-  // What they pick to read in is what every page here opens in, whatever an address says.
   await ivy.getByRole("button", { name: "Ivy Stone, account" }).click();
   await ivy.getByRole("menuitem", { name: "Language" }).click();
   await ivy.getByRole("button", { name: "Español" }).click();

@@ -10,7 +10,6 @@ import {
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CalendarIcon } from "lucide-react";
 
-/** What's on its way in a law with no day yet, so nobody is surprised by it. */
 export function Coming({ card: { coming } }: { card: LawCard }) {
   const locale = useAppLocale();
 

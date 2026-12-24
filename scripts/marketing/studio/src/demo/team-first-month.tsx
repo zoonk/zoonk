@@ -28,7 +28,6 @@ import { Row, TeamChildPage, TeamPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
 import { LEO, NINA, NOAH } from "./team-people";
 
-/** Monday to Friday, as `Date` counts them. */
 const WEEKDAYS = Array.from({ length: 5 }, (_, index) => index + 1);
 
 function Week() {
@@ -47,7 +46,6 @@ function Week() {
   );
 }
 
-/** Day one: a few things in order, a person to meet, and the way to the rest. */
 export function FirstDay() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
@@ -144,7 +142,6 @@ function getWeekState(week: number) {
   return week < WEEK ? "done" : "ahead";
 }
 
-/** One new person, seen by whoever leads them. */
 export function NewHire() {
   const t = useExtracted("teamDemo");
   const name = "Noah";

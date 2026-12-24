@@ -4,13 +4,7 @@ import { SiteQuestions } from "@zoonk/ui/components/site-questions";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 
-export type Question = {
-  answer: string;
-  /** What the answer shows under its words. */
-  more?: ReactNode;
-  open?: boolean;
-  question: string;
-};
+export type Question = { answer: string; more?: ReactNode; open?: boolean; question: string };
 
 export function Questions({
   help,

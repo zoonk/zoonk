@@ -12,7 +12,7 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/still-right">;
 
-/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readKept({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
   const kept = await getKeptCourse({ company, trainingId });
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: await getTitle({ params }) };
 }
 
-/** Whoever keeps a course right reads it again and says it still is, whatever else they do at the company. */
+/** Whoever keeps a course right may answer, whatever else they do at the company. */
 async function StillRight({ params }: Pick<Props, "params">) {
   const [t, title, { company, cost, kept, trainingId }] = await Promise.all([
     getExtracted(),

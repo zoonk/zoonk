@@ -30,7 +30,7 @@ import { useCourseRefusals } from "./use-refusals";
 
 type InCompany = { company: string; training: SeenTraining };
 
-/** What stands between it and somebody's yes, in the order it's settled: reading comes after what rewrites lessons. */
+/** In the order it's settled: reading comes after what rewrites lessons. */
 function findLeft({ editions, left, questions, situation, state }: SeenTraining) {
   const isDraft = state === "draft";
   const lessons = editions[0]?.lessons ?? [];
@@ -46,7 +46,6 @@ function findLeft({ editions, left, questions, situation, state }: SeenTraining)
   };
 }
 
-/** One thing left, which opens where it's done. A question is answered on the page under the sheet. */
 function LeftRow({
   children,
   href,
@@ -131,7 +130,6 @@ function LeftRows({ company, onClose, training }: InCompany & { onClose: () => v
   );
 }
 
-/** Asked once, at the press that would give it: each thing left, a press away. */
 function LeftSheet({
   busy,
   onLeaveOut,
@@ -174,8 +172,8 @@ function LeftSheet({
 }
 
 /**
- * Gives a course, or says it's ready for whoever leads nobody. Giving a draft is the yes to it, so nobody says it
- * twice. What's still left is asked here and nowhere else.
+ * Giving a draft is the yes to it, so nobody says it twice. What's still left is asked here and
+ * nowhere else.
  */
 export function FinishDraft({
   company,
@@ -186,7 +184,6 @@ export function FinishDraft({
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
-  /** What the press that found something left goes on to. */
   const [held, setHeld] = useState<{ goOn: () => void } | null>(null);
   const { id: trainingId, state, title, today } = training;
   const { isWriting, points, practice, questions, unread } = findLeft(training);

@@ -11,7 +11,6 @@ const SALES = [
   { discount: 0.1, paid: 180, price: 200 },
 ];
 
-/** A lesson of ours for the office: a formula somebody writes, checked by the player's own sheet. */
 async function getFormulaLesson(): Promise<DemoLessonStory> {
   const t = await getExtracted("teamDemo");
   const title = t("Excel for everyday work");

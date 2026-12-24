@@ -35,7 +35,6 @@ const THEIRS: ReadonlySet<Left["waitsFor"][number]> = new Set([
   "time",
 ]);
 
-/** The words the company wrote, whole, over the line to sign. */
 function Policy({ policy }: { policy: NonNullable<Left["policy"]> }) {
   const t = useExtracted();
 
@@ -79,7 +78,6 @@ function TimeLeft({ time }: { time: NonNullable<Left["time"]> }) {
   );
 }
 
-/** What somebody else does, so there's nothing for them to press. */
 function OthersPart({ waitsFor }: Pick<Left, "waitsFor">) {
   const t = useExtracted();
 
@@ -105,7 +103,6 @@ function OthersPart({ waitsFor }: Pick<Left, "waitsFor">) {
   return lines.map((line) => <p key={line}>{line}</p>);
 }
 
-/** What they go on with inside the course itself, over the button that leads there. */
 function NextPart({ waitsFor }: Pick<Left, "waitsFor">) {
   const t = useExtracted();
 
@@ -152,7 +149,6 @@ function Done({ code }: Pick<Left, "code">) {
   );
 }
 
-/** The one thing they can do now. What waits for somebody else has only the way out. */
 function FinishAction({ company, drawing, left, workId }: Shown & { drawing: string }) {
   const t = useExtracted();
   const router = useRouter();
@@ -220,7 +216,6 @@ function FinishAction({ company, drawing, left, workId }: Shown & { drawing: str
   );
 }
 
-/** What's left once the lessons are over: the time a law fixes, the policy to sign, the part somebody teaches. */
 export function FinishWork({ company, left, workId }: Shown) {
   const t = useExtracted();
   const [drawing, setDrawing] = useState("");

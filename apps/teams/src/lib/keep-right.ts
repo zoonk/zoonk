@@ -7,7 +7,6 @@ import {
 } from "@zoonk/core/teams/results/keep-right";
 import { readyOrMissing } from "./ready-or-missing";
 
-/** The courses that wait for this person to say if they're still right. */
 export async function getToKeepRight(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(listToKeepRight, { company, input: {} }));

@@ -40,7 +40,6 @@ function TextRows({ texts }: Pick<LawCard, "texts">) {
   );
 }
 
-/** The official pages behind a law's card as one row, with the day we read the last of them. It opens the list. */
 export function OfficialPages({ card: { texts } }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();

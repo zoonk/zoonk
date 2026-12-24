@@ -13,7 +13,7 @@ import { answerThemAction } from "./try-actions";
 
 type Practice = Extract<SeenTry, { kind: "practice" }>;
 
-/** A customer who's already writing, and what a good answer does. Nothing starts before the press. */
+/** Nothing starts before the press. */
 export function TriedPractice({
   page: { goals, opening, person, story },
   readyId,

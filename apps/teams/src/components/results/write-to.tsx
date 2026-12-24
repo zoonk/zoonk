@@ -23,7 +23,7 @@ type Thing = {
   title: string;
 };
 
-/** The message, written for them. A day that passed isn't said: it's theirs to do, and never late. */
+/** A day that passed isn't said: it's theirs to do, and never late. */
 export function useWritten(
   { dueOn, minutes, title }: Pick<Thing, "dueOn" | "minutes" | "title">,
   today: Date,
@@ -62,7 +62,6 @@ export function useWritten(
   return [hello, time, ask].filter(Boolean).join(" ");
 }
 
-/** Who it's about and their day. What it's about is on the page, and in the message. */
 function useToGo({ dueOn, people }: Thing, today: Date): string {
   const t = useExtracted();
   const words = useDayWords(today);
@@ -123,7 +122,7 @@ export function WriteTo(props: React.ComponentProps<typeof Message>) {
   );
 }
 
-/** Who still has it and one message for them, already written. It goes to each of them alone. */
+/** It goes to each of them alone. */
 function Message({ company, thing, today }: { company: string; thing: Thing; today: Date }) {
   const t = useExtracted();
   const written = useWritten(thing, today);

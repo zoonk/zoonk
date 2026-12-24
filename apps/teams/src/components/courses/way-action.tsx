@@ -12,7 +12,6 @@ import { useExtracted } from "next-intl";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
-/** The one press that makes it, with its price, or the page where that way is made. */
 export function WayAction({
   busy,
   company,
@@ -37,7 +36,6 @@ export function WayAction({
   const { change, pending } = useChange();
   const [first] = sorted.chapters;
 
-  /** What isn't a course is made somewhere else. */
   const links: Partial<Record<Sorted["way"], { label: string; path: string }>> = {
     conversation: { label: t("Make the conversation"), path: "/practice/make" },
     language: {
@@ -64,7 +62,6 @@ export function WayAction({
     );
   }
 
-  // Nothing to write: the other way is right above.
   if (way === "talk") {
     return null;
   }

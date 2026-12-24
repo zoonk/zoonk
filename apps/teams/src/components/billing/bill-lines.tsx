@@ -20,7 +20,6 @@ import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
 
-/** The running month's two lines. Each opens what it's made of. */
 export function MonthLines({ company, month }: { company: string; month: BillMonth }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
@@ -113,7 +112,6 @@ export function PastBills({
   pages,
 }: {
   bills: Bill["bills"];
-  /** Stripe's own page of each, by our month. */
   pages: ReadonlyMap<string, string>;
 }) {
   return (

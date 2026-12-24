@@ -18,7 +18,6 @@ export async function givePlanAction(formData: FormData): Promise<StaffWriteOutc
     sent: parseJsonOrNull(parseFormField(formData, "contract") ?? ""),
   });
 
-  // What only Teams asks of a contract is said in its own words.
   const outcome =
     result.status === "invalid"
       ? { approval: null, error: result.message }

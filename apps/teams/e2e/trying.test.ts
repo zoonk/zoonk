@@ -12,7 +12,7 @@ const OURS = "teams-zoonk";
 
 test.use({ viewport: PHONE });
 
-/** Our own company, whose day pays for what a visitor tries. Its courses come from a daily run of the API's. */
+/** Its courses come from a daily run of the API's. */
 async function keepOurCompany(): Promise<string> {
   const { id } = await prisma.organization.upsert({
     create: { kind: "teams", name: "Zoonk", slug: OURS },
@@ -114,7 +114,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   await expect(page.getByRole("log")).toContainText("a sofa with a ripped corner");
 
   await page.goBack();
-  // Signing in happens at our other app, with nothing to press on the way there, and brings them back.
   const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/auth/login");
   await page.getByRole("link", { name: "Give it to my team" }).click();
   const login = await asked;
@@ -135,7 +134,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   await dialog.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
-  // What they tried is there, and the price comes before anything is sent.
   await expect(
     page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
   ).toBeVisible();
@@ -178,14 +176,12 @@ test("an owner answers a customer first, then has it in their group chat and see
     where: { organizationId },
   });
 
-  // Whoever sent it counts the others, never themselves.
   expect(given.map(({ person }) => person.name).toSorted()).toStrictEqual([
     "Beto Lima",
     "Lia Torres",
   ]);
 });
 
-/** Two teams, whoever runs it and one person in each, where two accounts already work. */
 async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {
   const address = `finch-${uniqueTag()}`;
   const joined = new Date("2026-03-02");
@@ -266,7 +262,6 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   await expect(page).toHaveURL(new RegExp(`/c/${address}/practice/situation/`, "u"));
   await expect(page.getByRole("button", { name: "Give it" })).toBeVisible();
 
-  // Taking it gives nobody anything.
   await expect(prisma.teamsAssignment.count({ where: { organizationId } })).resolves.toBe(0);
 
   // The page for a group chat leads there too, from an old tab or an address somebody kept.

@@ -8,7 +8,6 @@ import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
 import { writeAskedLessons } from "./write-lessons";
 
-/** One run for each job, or one after another for those where every ask counts. */
 export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
   "use workflow";
 

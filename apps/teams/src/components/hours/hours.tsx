@@ -15,14 +15,12 @@ import { changeHoursAction } from "./hours-actions";
 
 type Group = { hours: WorkingHours | null; id: string; name: string };
 
-/** Monday to Sunday, as they're kept. */
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 const SUNDAY = 7;
 
 /** The browser's own filled clock is left out: an hour is typed, and a phone opens its picker by itself. */
 const TIME_CLASS = "flex-1 sm:w-24 sm:flex-none [&::-webkit-calendar-picker-indicator]:hidden";
 
-/** One set of hours: its days, and from when to when. Each press saves, and goes back if it couldn't. */
 function HoursRow({
   company,
   groupId,
@@ -133,7 +131,6 @@ function HoursRow({
   );
 }
 
-/** When messages may leave: one row for everybody, and one for each team with hours of its own. */
 export function Hours({
   company,
   groups,

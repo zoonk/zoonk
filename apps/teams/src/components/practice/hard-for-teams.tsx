@@ -19,7 +19,6 @@ import { getExtracted } from "next-intl/server";
 type Team = Extract<Awaited<ReturnType<typeof getTeamPractice>>, { status: "ready" }>["data"];
 type Topic = Team["hard"][number]["topics"][number];
 
-/** The course that has this conversation says it better. Without one, a new course opens with it typed. */
 async function TeachIt({
   company,
   topic: { goal, title, trainingId },
@@ -62,7 +61,7 @@ async function TeachIt({
   );
 }
 
-/** What each team of five or more finds hard in practice: an order, no numbers and never who. */
+/** Only teams of five or more: an order, no numbers and never who. */
 export async function HardForTeams({ company, mayWrite }: { company: string; mayWrite: boolean }) {
   const [t, found] = await Promise.all([getExtracted(), getTeamPractice(company)]);
 

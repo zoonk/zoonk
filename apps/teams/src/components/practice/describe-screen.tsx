@@ -10,7 +10,6 @@ import { useStopText } from "./use-stop-text";
 
 const MAX_CHARACTERS = 1000;
 
-/** A conversation to practice, in somebody's own words. What stops one from being made is said under them. */
 export function DescribeScreen({
   action,
   children,
@@ -19,7 +18,6 @@ export function DescribeScreen({
   placeholder,
   title,
 }: {
-  /** What the button says. */
   action: string;
   children?: React.ReactNode;
   company: string;

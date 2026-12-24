@@ -12,7 +12,7 @@ type Lost = Extract<
   { status: "ready" }
 >["data"]["lost"];
 
-/** What they did before and don't now, to end “no longer”: “leads Support or writes courses”. Null when nothing is missing. */
+/** Ends “no longer”: “leads Support or writes courses”. Null when nothing is missing. */
 function useLostWords() {
   const t = useExtracted();
   const format = useFormatter();
@@ -41,7 +41,6 @@ function useLostWords() {
   };
 }
 
-/** Puts somebody who was taken out back where they were, right after or days later. */
 export function useBringBack(company: string) {
   const t = useExtracted();
   const router = useRouter();

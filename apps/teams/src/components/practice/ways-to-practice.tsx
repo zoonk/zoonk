@@ -11,7 +11,7 @@ import {
 import { MessageCircleIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-/** What's always there to practice: with a colleague, which costs nothing, and one's own for whoever has the company's box. */
+/** Practicing with a colleague costs nothing, so it's always there. */
 export async function WaysToPractice({ company, hasOwn }: { company: string; hasOwn: boolean }) {
   const t = await getExtracted();
 

@@ -9,7 +9,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 
-/** For what fills the screen, such as a lesson, a practice or a way in. A page in the frame has its own. */
 export default function PageError({
   error,
   retry,

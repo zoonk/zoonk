@@ -7,7 +7,6 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { useExtracted } from "next-intl";
 import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
-/** Some of zoonk.com's courses among the company's own, and the way to any other. */
 export function CourseShelf({ company }: { company: string }) {
   const t = useExtracted();
   const courses = useFirstShelf();

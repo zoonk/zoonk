@@ -36,7 +36,6 @@ type Kind =
   | "writeToPeople"
   | "writeWhatFailed";
 
-/** What it teaches, and who gets it. */
 export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const [t, format] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),
@@ -46,7 +45,6 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
   const languages = new Intl.DisplayNames(locale, { type: "language" });
   const toLanguage = (code: unknown) => (toText(code) ? (languages.of(toText(code)) ?? "") : "");
 
-  /** By when: a day, or so many days after each one starts. */
   const toDay = (by: unknown) => {
     if (typeof by === "number") {
       return t("{days, plural, one {# day after they start} other {# days after they start}}", {

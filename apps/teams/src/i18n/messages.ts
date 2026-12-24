@@ -33,7 +33,6 @@ export async function getAllMessages(locale: string) {
   return mergeMessages(player, learn, learnerWeb, prices, editor, english, team);
 }
 
-/** The only words the public pages need in the browser. */
 export async function getPublicMessages(locale: string) {
   const { companyPrices, teamMonth } = await getAllMessages(locale);
   return { companyPrices, teamMonth };

@@ -27,7 +27,6 @@ function RootBar({ account, identity }: { account: React.ReactNode; identity: Re
   );
 }
 
-/** One of the pages the sidebar lists. Its own action ends its title's row. */
 export function PlaceRootPage({
   account,
   action,
@@ -57,7 +56,6 @@ export function PlaceRootPage({
   );
 }
 
-/** A page opened from another one, which its way back names. Its actions end the bar. */
 export function PlaceChildPage({
   actions,
   back,
@@ -69,7 +67,6 @@ export function PlaceChildPage({
 }: PageProps & {
   actions?: React.ReactNode;
   back: { href: string; label: string };
-  /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
   subtitle?: React.ReactNode;
   title: React.ReactNode;
@@ -91,22 +88,16 @@ export function PlaceChildPage({
   );
 }
 
-/** The room of a title that names a record still being read. */
 export function PendingTitle() {
   return <Skeleton as="span" className="block h-7 w-56 max-w-full rounded-md" />;
 }
 
-/** A `PlaceChildPage` still being read, with the words of it that are known, so nothing moves when it comes. */
 export function PlaceChildPageSkeleton({
   back,
   children,
   title,
   ...page
-}: Partial<PageProps> & {
-  /** The name of the page it goes back to. */
-  back?: string;
-  title?: React.ReactNode;
-}) {
+}: Partial<PageProps> & { back?: string; title?: React.ReactNode }) {
   return (
     <>
       <PageTopBar

@@ -9,7 +9,7 @@ export type Input<Capability extends { input: z.ZodObject }> = z.input<Capabilit
 
 export const NOT_FOUND = { status: "notFound" } as const;
 
-/** One change from an action. What's sent is anything: the capability reads it, and its runner who may. */
+/** What's sent is anything: the capability reads it, and its runner who may. */
 export async function changeFor<In extends z.ZodObject, Out extends z.ZodType>(
   capability: TeamsChange<In, Out>,
   company: Unchecked<string>,

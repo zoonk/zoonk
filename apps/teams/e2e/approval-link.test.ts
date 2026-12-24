@@ -14,7 +14,6 @@ const ASK_BY_TOOL = fileURLToPath(new URL("_test-utils/ask-by-tool.mts", import.
 const CORE_IMPORTS = new URL("../../../scripts/dev/register-core-imports.mts", import.meta.url)
   .href;
 
-/** The link `ask_for_team` answers an AI that asks to give a course to a team. */
 async function askToGive({
   baseURL,
   group,
@@ -56,7 +55,6 @@ async function askToGive({
   return getString(answer, "approveAt") ?? "";
 }
 
-/** A browser whose device holds a passkey this person already has, as a phone's screen lock does. */
 async function holdPasskey(page: Page, userId: string): Promise<void> {
   const [client, key] = await Promise.all([
     page.context().newCDPSession(page),

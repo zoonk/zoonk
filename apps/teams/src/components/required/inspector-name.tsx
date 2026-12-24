@@ -12,7 +12,7 @@ import { useState, useTransition } from "react";
 
 const MAX_NAME = 120;
 
-/** Whose records these are, and who's asking. The company reads the name, and the screen says so. */
+/** The company reads the name, and the screen says so. */
 export function InspectorName({ company, token }: { company: string; token: string }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();

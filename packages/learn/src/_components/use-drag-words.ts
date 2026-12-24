@@ -1,7 +1,6 @@
 import { type ScreenReaderInstructions } from "@dnd-kit/core";
 import { useExtracted } from "next-intl";
 
-/** What a screen reader says about any row moved by keyboard, wherever it lands. */
 export function useDragWords(): {
   cancelled: (item: string) => string;
   instructions: ScreenReaderInstructions;

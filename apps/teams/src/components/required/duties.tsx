@@ -56,7 +56,7 @@ function useTick({ ask, company, done, trainingId }: InCompany & { ask: Ask; don
   return { pending, press };
 }
 
-/** The circle at the end of a line. What's kept here already is a check that nobody can take off. */
+/** What's kept here already is a check that nobody can take off. */
 function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -96,7 +96,6 @@ function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done 
   );
 }
 
-/** What's behind a check: people's records, kept here, or who ticked it and when. */
 function useDoneWords(): (done: NonNullable<Done>) => string {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -160,7 +159,6 @@ function SheetTick({
   );
 }
 
-/** The whole sentence of what the law asks, and where it says so. */
 function DutySheet({
   ask,
   card,
@@ -219,10 +217,7 @@ function DutySheet({
   );
 }
 
-/**
- * What a law asks the company to do itself, each as one short thing with a circle to tick. The whole sentence is a
- * press away. Before the training is on the company's list there's nothing to tick yet.
- */
+/** Before the training is on the company's list there's nothing to tick yet. */
 export function Duties({
   card,
   company,
@@ -232,9 +227,8 @@ export function Duties({
 }: {
   card: LawCard;
   company: string;
-  /** Which of them the law asks of this company, and what's done. Left out, all of them. */
+  /** Left out, all of them. */
   duties?: Requirement["duties"];
-  /** The day it is at the company, to say from when what isn't asked yet will be. */
   today?: string;
   trainingId?: string;
 }) {

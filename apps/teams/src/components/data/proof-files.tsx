@@ -16,7 +16,6 @@ import {
 import { DownloadIcon, ShieldIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Everybody's proof in one row, as pages to read or print or as a table. */
 export function ProofFiles({ pagesHref, tableHref }: { pagesHref: string; tableHref: string }) {
   const t = useExtracted();
 

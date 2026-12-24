@@ -34,7 +34,7 @@ async function getName(params: Props["params"]): Promise<string> {
   return readWords(card.name, locale);
 }
 
-/** What the page says of it here. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readLaw(params: Props["params"]) {
   const [locale, { address }, card] = await Promise.all([
     getAppLocale(),
@@ -59,7 +59,6 @@ async function Title({ params }: Pick<Props, "params">) {
   return getName(params);
 }
 
-/** A law's course before it's on the company's list. */
 async function ReadyLaw({ params }: Pick<Props, "params">) {
   const [t, { address, card, here, law, lessons, locale, taught }] = await Promise.all([
     getExtracted(),

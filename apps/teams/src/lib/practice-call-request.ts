@@ -16,7 +16,6 @@ export function answerCall(body: unknown, status?: number): Response {
   return Response.json(body, { headers: HEADERS, status });
 }
 
-/** The body of a request from our own page, or the answer to any other. */
 export async function readCallBody<Schema extends z.ZodType>(
   request: Request,
   schema: Schema,

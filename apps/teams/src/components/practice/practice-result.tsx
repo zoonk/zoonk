@@ -142,7 +142,6 @@ function WholeTalk({
   );
 }
 
-/** What anybody sees of how it went: what they did, what the other person hid and the moment that turned it. */
 export function PracticeResult({
   children,
   drop,
@@ -152,12 +151,10 @@ export function PracticeResult({
   onReview,
   practice: { channel, lines, person },
 }: {
-  /** What this place offers over the whole chat, such as showing it to somebody. */
   children?: React.ReactNode;
   drop?: DropLine;
   end: PracticeEnd;
   isReviewing: boolean;
-  /** Under the title. */
   note: string;
   onReview: () => void;
   practice: SeenPractice;

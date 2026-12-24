@@ -27,13 +27,13 @@ export function CompanyProvider({
   return <CompanyContext value={opening}>{children}</CompanyContext>;
 }
 
-/** Whether the company in the address opens for this person. It waits for the answer. Null outside a company. */
+/** It waits for the answer. Null outside a company. */
 export function useOpenedCompany(): OpenedCompany | null {
   const opening = use(CompanyContext);
   return opening && use(opening);
 }
 
-/** The company on screen and what this person is there. Null for whoever has no place at it. */
+/** Null for whoever has no place at it. */
 export function useCompany(): CurrentCompany | null {
   const opened = useOpenedCompany();
   return opened?.status === "open" ? opened.company : null;

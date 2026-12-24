@@ -37,7 +37,6 @@ export async function sendTeamMessagesStep(ids: string[]): Promise<number> {
   return sent.reduce((total, one) => total + one, 0);
 }
 
-/** Whoever's first day came gets in, and whoever still has no way in is owed one. */
 export async function letPeopleInStep(): Promise<number> {
   "use step";
 

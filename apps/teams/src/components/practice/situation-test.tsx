@@ -41,7 +41,6 @@ function useProblemText() {
     })[problem];
 }
 
-/** A page plays itself against somebody good, careless and rude before people get it. */
 export function SituationTest({
   company,
   isTested,

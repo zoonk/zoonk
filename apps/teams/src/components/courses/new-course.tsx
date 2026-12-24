@@ -33,7 +33,7 @@ function fromDocument({ title }: Pick<Picked, "title">): Found {
   return { sorted, words: name };
 }
 
-/** One sentence, and a file if there is one. What it would make is shown, with its price, before a word is written. */
+/** What it would make is shown, with its price, before a word is written. */
 export function NewCourse({
   company,
   cost,
@@ -43,9 +43,7 @@ export function NewCourse({
 }: {
   company: string;
   cost: WritingCost;
-  /** The company's own, to pick from. */
   documents: readonly Picked[];
-  /** The one of them it was opened from. */
   picked?: Picked | null;
   /** The course they saw for a sentence before they had a company, so nobody reads it twice. */
   planned?: { found: Found; need: string } | null;

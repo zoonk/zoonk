@@ -14,8 +14,7 @@ import { type NextRequest } from "next/server";
 const SEE_OTHER = 303;
 
 /**
- * Reads one sentence at a press of the box, and sends the browser to what it opens. Only a form of ours gets
- * here: an address that's opened, by a person or a crawler, never does.
+ * Only a form of ours gets here: an address that's opened, by a person or a crawler, never does.
  */
 export async function POST(request: NextRequest, { params }: RouteContext<"/[lang]/start/see">) {
   if (!isSameOriginRequest(request.headers)) {

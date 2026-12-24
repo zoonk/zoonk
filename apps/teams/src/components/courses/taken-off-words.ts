@@ -1,6 +1,5 @@
 import { useExtracted } from "next-intl";
 
-/** What taking a course off the company's list does, the same wherever somebody is asked. */
 export function useTakenOffWords(): string {
   const t = useExtracted();
 

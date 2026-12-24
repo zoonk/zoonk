@@ -26,7 +26,6 @@ import { seeAnswerAction } from "./today-actions";
 
 type Answer = { from: string | null; id: string; kind: "note" | "practice"; words: string };
 
-/** Somebody answered them. It stays in Today until they've read it. */
 export function AnswerRow({ answer, company }: { answer: Answer; company: string }) {
   const t = useExtracted();
   const { change, pending } = useChange();

@@ -3,8 +3,8 @@ import { rereadCourseWorkflow } from "./reread-course-workflow";
 import { openChangedCoursesStep } from "./steps/point-steps";
 
 /**
- * A changed document of a company that trains its people: each course written from it is read against it again, in
- * a run of its own that may wait for room on the bill. False for any other company.
+ * Each course is read in a run of its own, which may wait for room on the bill. False when the
+ * company doesn't train its people.
  */
 export async function rereadTeamCourses({
   workflowRunId,

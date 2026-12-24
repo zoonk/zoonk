@@ -28,7 +28,7 @@ function PhotoMark({ isSending, isSent }: { isSending: boolean; isSent: boolean 
   );
 }
 
-/** Takes or picks a photo and sends it ahead, so the press that records it has nothing to wait for. */
+/** Sent ahead, so the press that records it has nothing to wait for. */
 export function PhotoField({
   children,
   company,
@@ -37,12 +37,10 @@ export function PhotoField({
   size = "lg",
   whose,
 }: {
-  /** What it's a photo of. */
   children: string;
   company: string;
   onChange: (photo: Photo) => void;
   photo: Photo | null;
-  /** `sm` at the end of a row. */
   size?: "lg" | "sm";
   whose: "company" | "person";
 }) {

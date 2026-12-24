@@ -40,7 +40,6 @@ function CertificateRow({ certificate: { code, doneOn, title } }: { certificate:
   );
 }
 
-/** What goes with somebody, and what closes. */
 function LeavingPage({
   certificates,
   company,
@@ -48,7 +47,6 @@ function LeavingPage({
 }: {
   certificates: readonly Kept[];
   company: { color: string | null; logo: string | null; name: string };
-  /** Their last. */
   day: string;
 }) {
   const t = useExtracted();
@@ -142,8 +140,7 @@ function LeavingPage({
 }
 
 /**
- * For somebody whose last day is set. Printed, it's their certificates alone, one to a sheet, so one press makes one
- * file of them all.
+ * Printed, it's their certificates alone, one to a sheet, so one press makes one file of them all.
  */
 export function Leaving(props: React.ComponentProps<typeof LeavingPage>) {
   return (

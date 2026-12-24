@@ -10,7 +10,6 @@ import { LimitRow } from "./limit-row";
 import { NewLessonsRow, PracticeRows, UseRow } from "./practice-rows";
 import { useMoney } from "./use-money";
 
-/** Each use of AI: about what one costs, what they all cost this month, and its switch. */
 export function AiLines({ ai, company, isOwner }: { ai: Ai; company: string; isOwner: boolean }) {
   const t = useExtracted();
   const money = useMoney(ai.currency);

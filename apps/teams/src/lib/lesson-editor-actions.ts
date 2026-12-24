@@ -11,7 +11,6 @@ import {
   undoChangeAction,
 } from "./actions/lesson-actions";
 
-/** What the lesson editor asks of this app's server, for one company. */
 export function getLessonEditorActions(organizationId: string): LessonEditorActions {
   return {
     addPicture: addPictureAction.bind(null, organizationId),

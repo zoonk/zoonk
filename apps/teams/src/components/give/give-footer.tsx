@@ -5,7 +5,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 
-/** How many get it, on the button that gives it. */
 export function GiveFooter({
   canGive,
   onBack,

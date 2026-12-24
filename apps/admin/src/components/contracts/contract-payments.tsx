@@ -45,7 +45,7 @@ function PaymentState({
   return isNext ? <StateMark state="pending">Next</StateMark> : null;
 }
 
-/** What came in and what's owed. Saying it's paid writes the day and who said so, and opens nothing. */
+/** Saying it's paid writes the day and who said so, and opens nothing. */
 export function ContractPayments({
   currency,
   fileHref,
@@ -53,7 +53,6 @@ export function ContractPayments({
   today,
 }: {
   currency: string;
-  /** Where a payment's invoice is downloaded, by its id. */
   fileHref: (paymentId: string) => string;
   payments: readonly Payment[];
   today: string;

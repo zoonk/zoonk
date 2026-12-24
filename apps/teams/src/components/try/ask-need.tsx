@@ -20,7 +20,6 @@ import { TeamsHome } from "./teams-home";
 const FIELD_ID = "team-need";
 const FORM_ID = "team-need-form";
 
-/** The box alone, for whoever came with nothing typed, or with a sentence that somebody has to read first. */
 export async function AskNeed({ need }: { need: string }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 

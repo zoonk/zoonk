@@ -15,7 +15,6 @@ import { Row, TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
 import { LEO, NINA } from "./team-people";
 
-/** What a lead sees about one person: everything on the list, and nothing else. */
 export function PersonPage() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();

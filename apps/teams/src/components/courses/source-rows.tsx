@@ -36,7 +36,6 @@ function OfficialRow({ title, url }: NonNullable<Sources["official"]>[number]) {
   );
 }
 
-/** Its files by name, or the laws and guidelines we wrote it from when it had none. Nothing else was read for it. */
 export function SourceRows({ company, documents, official }: Sources & { company: string }) {
   const t = useExtracted();
 

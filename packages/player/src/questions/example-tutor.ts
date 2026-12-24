@@ -77,7 +77,7 @@ function toEvent(part: StreamPart): string {
   return `data: ${JSON.stringify(part)}\n\n`;
 }
 
-/** The words as they come, in the stream the chat reads. `onEnd` gets the whole answer. */
+/** `onEnd` gets the whole answer. */
 function streamAnswer(words: ReadableStream<string>, onEnd: (answer: string) => void): Response {
   let answer = "";
 
@@ -103,7 +103,6 @@ function streamAnswer(words: ReadableStream<string>, onEnd: (answer: string) => 
   });
 }
 
-/** An answer said before this one, so a follow-up is understood. */
 type EarlierAnswer = { answer: string; question: string };
 
 /**

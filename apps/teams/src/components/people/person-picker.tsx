@@ -56,7 +56,6 @@ function FoundPeople({
   );
 }
 
-/** A sheet to find one person of the company by name. */
 export function PersonPicker({
   busy,
   children,
@@ -67,7 +66,6 @@ export function PersonPicker({
   title,
 }: {
   busy: boolean;
-  /** Something to settle first, such as which team. */
   children?: React.ReactNode;
   company: string;
   /** Whoever only writes courses finds people by name alone. */

@@ -110,14 +110,8 @@ function LimitForm({
   );
 }
 
-/** Off by default, any amount. It says what still goes above it before anybody sets one. */
-export function LimitRow({
-  isFull = false,
-  ...limit
-}: Limit & {
-  /** Nothing new fits under it this month. */
-  isFull?: boolean;
-}) {
+/** It says what still goes above the limit before anybody sets one. */
+export function LimitRow({ isFull = false, ...limit }: Limit & { isFull?: boolean }) {
   const t = useExtracted();
   const money = useMoney(limit.currency);
   const [open, setOpen] = useState(false);

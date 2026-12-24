@@ -9,7 +9,7 @@ const sentSchema = z.object({ company: z.string(), input: z.unknown() });
 
 type Asked = { company: string; sent: unknown };
 
-/** What a lesson being played sends, with the company its page is at. `run` checks who is asking and what they sent. */
+/** `run` checks who is asking and what they sent. */
 export function lessonRoute(name: string, run: (asked: Asked) => Promise<TeamsAnswer<unknown>>) {
   return appPostRoute(name, async (request): Promise<TeamsAnswer<unknown>> => {
     const sent = sentSchema.safeParse(await readJsonBody(request));
@@ -20,7 +20,6 @@ export function lessonRoute(name: string, run: (asked: Asked) => Promise<TeamsAn
   });
 }
 
-/** One change of the person's own. */
 export function ownRoute(name: string, capability: OwnChange) {
   return lessonRoute(name, (asked) => runOwnCapability({ capability, ...asked }));
 }

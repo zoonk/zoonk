@@ -20,7 +20,6 @@ import { BRANDS_INSTRUCTIONS, TEAMS_INSTRUCTIONS } from "./instructions";
 
 const SERVER_VERSION = "1.0.0";
 
-/** Which tool says what became of it, and the id that tool takes. */
 const STATUS_TOOLS = { batchId: "get_changes", requestId: "get_request" } as const;
 
 type ProposedId = keyof typeof STATUS_TOOLS;

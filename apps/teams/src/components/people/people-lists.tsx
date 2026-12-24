@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 
 const LOOK_AGAIN_MS = 3000;
 
-/** How far a long list got, looked at again until it's done. It goes on whoever closes the page. */
+/** It goes on whoever closes the page. */
 export function MovingList({
   list: { added, done, state, total },
 }: {
@@ -45,7 +45,6 @@ export function MovingList({
   );
 }
 
-/** The last list somebody added, for the 30 days it can be taken back. */
 export function UndoList({
   company,
   list: { added, appliedAt, id, undoUntil },

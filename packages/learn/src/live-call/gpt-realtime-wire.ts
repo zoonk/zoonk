@@ -16,7 +16,6 @@ const NO_SOUND_MS = 6000;
 const NOTHING: WireStep = { events: [], replies: [] };
 const ANSWER = JSON.stringify({ type: "response.create" });
 
-/** One answer of the character's, until its sound ended. */
 type Answer = {
   id: string;
   /** When its sound started. Before that the person can go on, and nobody knows it was there. */
@@ -27,7 +26,7 @@ type Answer = {
   text: string;
 };
 
-/** What the person said in one go, and null while OpenAI is still writing it down. */
+/** Null while OpenAI is still writing it down. */
 type Stretch = { startMs: number; text: string | null };
 
 function toNote(text: string): string {
@@ -53,7 +52,6 @@ function readResponse(event: unknown): { id: string; isWhole: boolean } {
 function createOutbox() {
   let words: { isForLastLine: boolean; text: string } | null = null;
   let notes: string[] = [];
-  /** When it was asked to speak, until OpenAI starts on it. */
   let askedAt: number | null = null;
   let clock = 0;
   /**
@@ -63,14 +61,12 @@ function createOutbox() {
   let theirTurn: { stoppedAt: number | null } | null = null;
 
   return {
-    /** Asked, and nothing came of it. */
     isLost: (at: number): boolean => {
       clock = at;
       const isLost = askedAt !== null && at - askedAt >= NO_SOUND_MS;
       askedAt = isLost ? null : askedAt;
       return isLost;
     },
-    /** They stopped, and OpenAI made no answer to it. */
     isUnanswered: (at: number): boolean => {
       const stoppedAt = theirTurn?.stoppedAt ?? null;
       const isUnanswered = stoppedAt !== null && at - stoppedAt >= NO_SOUND_MS;
@@ -121,7 +117,6 @@ function createOutbox() {
   };
 }
 
-/** What the person says, until it's a line: whole once OpenAI wrote all of it down. */
 function createStretches() {
   const stretches = new Map<string, Stretch>();
   let goesOn = false;
@@ -129,7 +124,6 @@ function createStretches() {
   let answeredAt: number | null = null;
 
   return {
-    /** They said more since their last line, and it isn't a line yet. */
     hasMore: (): boolean => stretches.size > 0,
     /** `heardAt`: when the character they talk over was first heard. */
     start: (
@@ -193,7 +187,6 @@ export function createGptRealtimeWire(): LiveCallWire {
   const takeLine = (): LiveCallEvent[] =>
     answer && answer.heardAt !== null ? stretches.takeLine(answer.heardAt) : [];
 
-  /** Its words so far go up at once, and whatever the person said before it is a whole line. */
   const markHeard = (at: number): WireStep => {
     if (!answer || answer.heardAt !== null) {
       return NOTHING;

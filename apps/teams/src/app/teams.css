@@ -1,5 +1,3 @@
-/* What only the teams' site has: its first screen's room, its price card, its shelves of courses and who sees what. */
-
 .st-center-hero {
   & .st-choices {
     max-width: 560px;
@@ -22,7 +20,6 @@
   }
 }
 
-/* A first screen's own button, white on its color as the box is. */
 .teams-start {
   margin-top: 36px;
   height: 56px;
@@ -30,7 +27,6 @@
   color: #10121e;
 }
 
-/* It, with a quiet link beside it. */
 .teams-starts {
   display: flex;
   flex-wrap: wrap;
@@ -274,7 +270,6 @@
   }
 }
 
-/* A second button beside a filled one, on a color. */
 .teams-outline {
   background: transparent;
   color: var(--st-ink);
@@ -292,7 +287,6 @@
   }
 }
 
-/* What a law asks, each thing beside the lesson that covers it. */
 .teams-law-asks {
   max-width: 38rem;
   margin-top: 20px;
@@ -355,7 +349,6 @@
   flex-direction: column;
   margin-top: 10px;
 
-  /* The room around each line is its own, for a finger or a mouse. */
   & a {
     padding-block: 6px;
     text-decoration: underline;
@@ -368,7 +361,6 @@
   }
 }
 
-/* Every law, by place: its name, and how it's taught. */
 .teams-laws {
   display: flex;
   flex-direction: column;

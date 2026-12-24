@@ -157,7 +157,6 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
   );
 }
 
-/** What this person is showing, and what others chose to show them. */
 async function Shown({ company }: { company: string }) {
   const [t, mine, toMe] = await Promise.all([
     getExtracted(),

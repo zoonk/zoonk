@@ -35,7 +35,6 @@ const FILL: Record<WorkState, string> = {
   started: "bg-success/35",
 };
 
-/** Done, started, not yet. Each opens the names. */
 export function Progress({
   company,
   done,
@@ -124,7 +123,6 @@ export function Progress({
   );
 }
 
-/** What changed last, and how many know. Once everybody does, how long it took. Its names are one press away. */
 export function News({
   company,
   news,
@@ -168,7 +166,7 @@ export function News({
   );
 }
 
-/** The subjects most people get wrong at first: an order, no numbers, and never who. `action` is for the hardest. */
+/** An order, no numbers, and never who. `action` is for the hardest. */
 export function HardSubjects({
   action,
   hard,
@@ -209,7 +207,7 @@ export function HardSubjects({
   ) : null;
 }
 
-/** Whether it helped, for five people or more, in the step most of them said. */
+/** Only for five people or more, in the step most of them said. */
 export function Helped({ helped }: Pick<SeenProgress, "helped">) {
   const t = useExtracted();
 
@@ -252,7 +250,7 @@ function SaidRows({ said }: Pick<SeenProgress, "said">) {
   );
 }
 
-/** What people wrote when it ended, in no order and with no name or day. */
+/** In no order and with no name or day. */
 export function Said({ said }: Pick<SeenProgress, "said">) {
   const t = useExtracted();
 
@@ -286,7 +284,6 @@ function NameDay({ person, today }: { person: Names["people"][number]; today: Da
   return day ? words(day) : null;
 }
 
-/** Who is where in it, by name. */
 export function ProgressNames({
   company,
   people,

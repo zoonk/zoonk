@@ -20,7 +20,7 @@ import { type z } from "zod";
 type Page = z.output<typeof seeSituationPage.output>["page"];
 
 export type Field = {
-  /** The page with these words in place, or null when they don't fit it. */
+  /** Null when the words don't fit the page. */
   change: (words: string) => Page | null;
   label: string;
   /** What people still have there, while the change waits for its test. */
@@ -28,7 +28,6 @@ export type Field = {
   words: string;
 };
 
-/** What people still have there, while the change waits for its test. */
 export function StillHave({ words }: { words: string }) {
   const t = useExtracted();
 
@@ -44,7 +43,6 @@ export function StillHave({ words }: { words: string }) {
   );
 }
 
-/** Each part of the page over its words, with the pencil that changes it. */
 export function Fields({
   fields,
   onEdit,
@@ -85,7 +83,7 @@ export function Fields({
   );
 }
 
-/** One line of it until it opens. One that waits for its test is open, so nobody misses it. */
+/** One that waits for its test is open, so nobody misses it. */
 export function Secret({
   fields,
   onEdit,

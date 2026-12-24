@@ -30,7 +30,6 @@ import { useWhatsLeftWords } from "./whats-left";
 
 type Person = Requirement["missing"][number];
 
-/** More than these are for the course's own page of names. */
 const SHOWN = 12;
 const MAX_WHY = 200;
 
@@ -100,7 +99,6 @@ function ExcuseSheet({
   );
 }
 
-/** They're out, which stops everything of theirs, or excused from this one alone. */
 function PersonMenu({ company, person, today }: { company: string; person: Person; today: Date }) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -168,7 +166,6 @@ function PersonMenu({ company, person, today }: { company: string; person: Perso
   );
 }
 
-/** What keeps somebody from having it, or nothing for a thing they simply still have to do. */
 function PersonState({
   person: { excused, hasStarted, left },
   today,
@@ -234,7 +231,6 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
   );
 }
 
-/** Who doesn't have it yet, the soonest day first. */
 export function MissingPeople({
   company,
   people,

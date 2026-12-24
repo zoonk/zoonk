@@ -17,12 +17,10 @@ import { useBillCurrency } from "./team-local";
 type ResultProps = ComponentProps<typeof PracticeResult>;
 type Side = ResultProps["practice"]["lines"][number]["side"];
 
-/** The day somebody new calls about the same thing. */
 const COMES_BACK = "2027-01-11";
 
 const ignore = () => null;
 
-/** How it ended, the moment that turned it, and the way back into that moment. */
 function CallEnd({
   goals,
   how,
@@ -36,14 +34,11 @@ function CallEnd({
 }: {
   goals: readonly string[];
   how: "agreed" | "fedUp";
-  /** Who asked to be shown one. */
   lead: string;
   lesson: string;
   met: readonly boolean[];
-  /** Whoever called. */
   name: string;
   review: { note: string; title: string; tryThis: string };
-  /** What was said up to the line that turned it, which is the last one. */
   said: readonly { side: Side; words: string }[];
   title: string;
 }) {
@@ -148,7 +143,6 @@ export function SofaCallEnd() {
 /** What came off the hotel's price, in cents: with nobody asking, and in all. */
 const HOTEL_DEAL = { fell: 300_000, off: 700_000 } as const;
 
-/** A deal that closed, and the price that fell without anybody asking. */
 export function HotelCallEnd() {
   const t = useExtracted("teamDemo");
   const money = useMoney(useBillCurrency());

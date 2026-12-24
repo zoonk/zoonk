@@ -36,7 +36,6 @@ export async function getPracticeMetadata(): Promise<Metadata> {
   });
 }
 
-/** Practice, for whoever has to pick up the phone. */
 export function PracticePage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();

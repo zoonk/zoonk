@@ -12,7 +12,6 @@ import { useChangeSaveFailed } from "../_components/save-error";
 /** What one request to our servers can carry. */
 const MAX_BYTES = 4_000_000;
 
-/** A company's mark as everybody sees it, and a picture of its own for it. */
 export function LogoField({
   color,
   logo,

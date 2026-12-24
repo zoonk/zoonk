@@ -12,7 +12,7 @@ import { sayItHelped } from "./lesson-requests";
 
 const MAX_WORDS = 600;
 
-/** One tap, and a sentence for whoever keeps the course if they have one. Neither carries a name. */
+/** Neither the tap nor the sentence carries a name. */
 export function DidItHelp({ company, givenId }: { company: string; givenId: string }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();

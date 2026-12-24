@@ -25,7 +25,6 @@ import { useCompanyPlaces, usePlaceNames } from "./company-places";
 export type PaletteItem = {
   detail?: string | null;
   href: string;
-  /** Null for a person, whose initials are their mark. */
   icon: LucideIcon | null;
   id: string;
   label: string;
@@ -44,7 +43,6 @@ const NOTHING: CompanySearch = {
   required: [],
 };
 
-/** The sidebar's own pages, and once somebody types, the ones inside them too. */
 function usePages(company: MyCompany, words: string): PaletteItem[] {
   const t = useExtracted();
   const places = useCompanyPlaces();
@@ -170,7 +168,7 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   ];
 }
 
-/** What the palette lists. An answer to earlier letters keeps only what still matches, until the next one is in. */
+/** An answer to earlier letters keeps only what still matches, until the next one is in. */
 export function usePaletteGroups({
   company,
   found,

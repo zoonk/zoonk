@@ -8,7 +8,6 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
-/** Puts these laws on the company's list. One opens its own page, where what only the company can say goes. */
 export function SetUp({
   cardIds,
   company,
@@ -16,7 +15,6 @@ export function SetUp({
 }: {
   cardIds: readonly string[];
   company: string;
-  /** Something else is being saved. */
   isDisabled?: boolean;
 }) {
   const t = useExtracted();

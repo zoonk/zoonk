@@ -16,7 +16,6 @@ function SettingsRows({
   answers,
   company,
 }: {
-  /** What each says now, by its path. */
   answers: Record<string, string>;
   company: MyCompany;
 }) {
@@ -37,7 +36,6 @@ function SettingsRows({
   );
 }
 
-/** Each setting with its answer beside it. */
 export async function SettingsList({ company }: { company: MyCompany }) {
   const [t, roles] = await Promise.all([getExtracted(), getRoles(company.address)]);
   const count = (role: string) => roles.find((row) => row.role === role)?.people ?? 0;

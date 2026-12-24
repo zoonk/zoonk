@@ -8,7 +8,6 @@ import { type ComponentProps } from "react";
 /** Written by `pnpm --filter studio marketing:site-stills --site teams`. */
 const SCREENS: Readonly<Record<string, Partial<Record<string, Shots>>>> = manifest.screens;
 
-/** One of the site's screens (`pieces.ts`), in the reader's language when it has been captured in it. */
 export function Piece({
   name,
   ...props

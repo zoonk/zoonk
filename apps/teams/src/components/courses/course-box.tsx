@@ -3,7 +3,6 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { useExtracted } from "next-intl";
 
-/** Where whoever writes for a company says what its people need. */
 export function CourseBox({ company }: { company: string }) {
   const t = useExtracted();
 

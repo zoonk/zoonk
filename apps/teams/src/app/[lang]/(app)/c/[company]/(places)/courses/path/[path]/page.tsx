@@ -18,7 +18,6 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/path/[path]">;
 
-/** What a row can be: the courses people may take, and the practices that aren't drafts. */
 async function readChoices(company: string) {
   const [trainings, situations] = await Promise.all([
     getTrainings(company),
@@ -35,7 +34,7 @@ async function readChoices(company: string) {
   };
 }
 
-/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readPath({ params }: Pick<Props, "params">) {
   const { company, path: pathId } = await params;
 

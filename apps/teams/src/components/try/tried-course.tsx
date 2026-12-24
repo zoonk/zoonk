@@ -42,7 +42,7 @@ function LessonRow({ id, minutes, title }: TriedLesson) {
   );
 }
 
-/** What stands in for a lesson nobody wrote yet, in one line. Null when every one of them opens. */
+/** Null when every one of them opens. */
 function useUnwritten({ lessons, source }: Course): string | null {
   const t = useExtracted();
 
@@ -72,7 +72,6 @@ function useUnwritten({ lessons, source }: Course): string | null {
   });
 }
 
-/** The lessons behind a sentence. Each one that's written opens, whole, with no account. */
 export function TriedCourse(course: Course) {
   const unwritten = useUnwritten(course);
 

@@ -9,11 +9,9 @@ import { useTalkToUs } from "./use-talk-to-us";
 
 type Options<Data> = {
   onReady?: (data: Data) => void;
-  /** What to say for each reason the change gives. */
   refusals?: Readonly<Record<string, string>>;
 };
 
-/** Makes one change of a company and says what came of it. `pending` is for the button that made it. */
 export function useChange() {
   const failed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();

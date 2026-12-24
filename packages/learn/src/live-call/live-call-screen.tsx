@@ -29,7 +29,6 @@ const NO_BREAK_SPACE = "\u00A0";
 
 export type CallEnding = { onRetry: () => void; state: "failed" | "saving" };
 
-/** Whoever is on the other side. */
 export type CallCharacter = { detail: string; name: string; place?: string };
 
 function Transcript({ call, language, name }: { call: LiveCall; language: string; name: string }) {
@@ -148,10 +147,9 @@ function useCallProgress({ call, minutes }: { call: LiveCall; minutes: number | 
 }
 
 /**
- * The call while it's on and while it saves, for any product: who's calling, what was said, whose
- * turn it is and the controls. The product fills in what's about it: `aside` (its goals), `above`
- * (the same goals where the aside has no room), the help it opens and what the wait after the call
- * is for. `children` go beside the frame, such as a sheet.
+ * The product fills in what's about it: `aside` (its goals), `above` (the same goals where the
+ * aside has no room), the help it opens and what the wait after the call is for. `children` go
+ * beside the frame, such as a sheet.
  */
 export function LiveCallScreen({
   above,
@@ -179,7 +177,6 @@ export function LiveCallScreen({
   language: string;
   onEnd: () => void;
   saving: ReactNode;
-  /** The call's length, for a call that shows how much of it is left. */
   timedMinutes?: number | null;
   title: string;
 } & Pick<ComponentProps<typeof CallControls>, "helpPopup" | "onHelp"> &

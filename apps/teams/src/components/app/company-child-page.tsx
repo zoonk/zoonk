@@ -16,16 +16,10 @@ async function Opened({ back: { label, path }, params, ...page }: Props) {
 }
 
 /**
- * A page opened from another one whose title is known before anything is read. Everything in it waits together, its
- * actions included: a part that came first would hold back the rest, and one that came last would push it down.
+ * Everything in it waits together, its actions included: a part that came first would hold back the
+ * rest, and one that came last would push it down.
  */
-export function CompanyChildPage({
-  pending,
-  ...page
-}: Props & {
-  /** The room of what's inside. Rows, when it says nothing. */
-  pending?: React.ReactNode;
-}) {
+export function CompanyChildPage({ pending, ...page }: Props & { pending?: React.ReactNode }) {
   const { back, measure, title } = page;
 
   return (

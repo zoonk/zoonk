@@ -11,7 +11,6 @@ import { PEOPLE } from "../team-words";
 import { toFacts } from "./plan-draft";
 import { MonthMoney } from "./team-use";
 
-/** What they told us before we agreed on anything. */
 export function RequestSection({ request }: { request: ShownContract }) {
   return (
     <AdminSection title="What they asked">

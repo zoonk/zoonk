@@ -11,7 +11,6 @@ import { ChevronDownIcon } from "lucide-react";
 const TRIGGER_CLASS =
   "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-9 min-w-0 items-center gap-2.5 rounded-md px-1 text-sm font-semibold outline-none focus-visible:ring-[3px]";
 
-/** `PlaceIdentity` for somebody with more than one place: its menu (`children`) opens another. */
 export function PlaceSwitcher({
   children,
   className,
@@ -19,10 +18,8 @@ export function PlaceSwitcher({
   mark,
   name,
 }: {
-  /** The menu's items. */
   children: React.ReactNode;
   className?: string;
-  /** What the button does, after the name, for screen readers. */
   label: string;
   /** At `size-7`. */
   mark: React.ReactNode;

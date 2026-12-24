@@ -9,7 +9,6 @@ import { findRequirement } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 
-/** Where most readers of each language pay. */
 const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
   de: "eur",
   es: "mxn",
@@ -25,7 +24,6 @@ export function useBillCurrency(): BillCurrency {
 type Laws = {
   /** What the company did already of what the main law asks the company itself to do. */
   done: readonly string[];
-  /** The one training that's open in most pictures. */
   main: string;
   ordered: readonly string[];
   place: RequirementPlace;

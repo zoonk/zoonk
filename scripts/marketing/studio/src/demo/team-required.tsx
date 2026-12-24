@@ -37,7 +37,6 @@ function useRequiredTitle(): string {
   });
 }
 
-/** One of ours, with who takes it and how often, from its card. */
 function LawRow({ cardId }: { cardId: string }) {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
@@ -80,7 +79,6 @@ function LawRow({ cardId }: { cardId: string }) {
   );
 }
 
-/** Mandatory training, already written: what the law asks here first, then what most companies add. */
 export function RequiredLibrary() {
   const t = useExtracted("teamDemo");
   const { ordered, place, usual } = useLaws();
@@ -121,13 +119,10 @@ export function RequiredLibrary() {
 
 const TRAINED = { all: 148, done: 141 };
 
-/** The day whoever still has it has it by. */
 const DAY = "2027-01-15";
 
-/** Who still has it, the first of them. */
 const MISSING = ["Aisha Bello", "Carla Mendes", "Daniel Cho"];
 
-/** One requirement: how many took it, what's the company's to do, who still has it, and what the law asks people to learn. */
 export function RequiredCourse() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();

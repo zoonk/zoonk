@@ -3,7 +3,6 @@
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { useExtracted } from "next-intl";
 
-/** Two buttons of which at most one is picked. */
 export function YesNo({
   isYes,
   label,
@@ -14,7 +13,6 @@ export function YesNo({
   /** Null while nobody said. */
   isYes: boolean | null;
   label: string;
-  /** “No” when it isn't said, as “Yes” is for the other one. */
   no?: string;
   onChange: (isYes: boolean) => void;
   yes?: string;

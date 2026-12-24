@@ -64,7 +64,6 @@ export function FoundLanguage({
   );
 }
 
-/** The chapters zoonk.com has on it, and always the way to one of their own. */
 export function FoundChapters({
   chapters,
   company,

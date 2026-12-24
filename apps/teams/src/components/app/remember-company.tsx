@@ -6,7 +6,6 @@ import { useEffect } from "react";
 
 const YEAR_SECONDS = 31_536_000;
 
-/** The company somebody has on screen is the one `/` opens next time. */
 export function RememberCompany({ address }: { address: string }) {
   useEffect(() => {
     void setCookie(LAST_COMPANY_COOKIE, address, { maxAge: YEAR_SECONDS });

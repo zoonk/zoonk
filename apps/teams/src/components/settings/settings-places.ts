@@ -20,7 +20,7 @@ type SettingsPlace = { icon: LucideIcon; label: string; path: string };
 export const ROLES_PATH = "/settings/roles";
 export const COMPANY_FACTS_PATH = "/settings/company";
 
-/** Every page Settings leads to, for its own list and for the search. A page that adds one adds it here. */
+/** A page that adds a setting adds it here. */
 export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPlace[] {
   const t = useExtracted();
 

@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { recordPaymentAction } from "./_actions/record-payment";
 import { LabeledField } from "./labeled-field";
 
-/** The day the money came, today unless staff pick another. Taken back from the toast. */
 export function PaidButton({
   due,
   paymentId,

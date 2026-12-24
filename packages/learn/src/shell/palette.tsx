@@ -15,7 +15,6 @@ import { useExtracted } from "next-intl";
 
 type PaletteGroup<Item> = { items: readonly Item[]; label: string };
 
-/** The window ⌘K opens: one field over a list, with what `useCommandPaletteSearch` keeps. */
 export function PaletteDialog<Item>({
   children,
   description,
@@ -32,7 +31,6 @@ export function PaletteDialog<Item>({
   value,
 }: {
   children: React.ReactNode;
-  /** For screen readers, as the label. */
   description: string;
   finalFocus: React.ComponentProps<typeof CommandDialog>["finalFocus"];
   isOpen: boolean;
@@ -76,7 +74,7 @@ export function PaletteDialog<Item>({
   );
 }
 
-/** One kind of row under its name. The collection keeps the arrow keys in the order on screen. */
+/** The collection keeps the arrow keys in the order on screen. */
 export function PaletteGroupRows<Item>({
   children,
   items,

@@ -11,7 +11,7 @@ import { BoxSubmit } from "./box-submit";
 
 const NO_EXAMPLES: readonly string[] = [];
 
-/** The public pages' one action: a plain form, so it works before any script loads. It posts, so no crawler sends it. */
+/** A plain form, so it works before any script loads. It posts, so no crawler sends it. */
 export function TeamBox({
   currency,
   examples = NO_EXAMPLES,
@@ -19,7 +19,6 @@ export function TeamBox({
   placeholder,
 }: {
   currency: BillCurrency;
-  /** Pressing one writes it in the box. */
   examples?: readonly string[];
   id: string;
   placeholder: string;

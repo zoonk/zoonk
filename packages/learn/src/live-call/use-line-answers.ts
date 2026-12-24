@@ -5,7 +5,6 @@ import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-eve
 import { type LiveCallSession } from "./live-call-session";
 import { type LiveCallEvent } from "./live-call-wire";
 
-/** What our server found in one line, while the character was already answering it. */
 export type LineAnswer = {
   /** The call ends now, with nothing more said. */
   endsNow: boolean;

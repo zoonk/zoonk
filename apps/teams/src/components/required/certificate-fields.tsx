@@ -7,7 +7,7 @@ import { useId } from "react";
 
 const MAX_TEXT = 200;
 
-/** What a certificate from another school says, as somebody types or fixes it. Empty words are nothing said. */
+/** Empty words are nothing said. */
 export type Said = { doneOn: string; givenBy: string; title: string; validUntil: string };
 
 export function isComplete({ doneOn, title, validUntil }: Said, today: string): boolean {
@@ -16,7 +16,6 @@ export function isComplete({ doneOn, title, validUntil }: Said, today: string): 
   );
 }
 
-/** The same with nothing where nothing was said, which is how it's kept. */
 export function toKept({ doneOn, givenBy, title, validUntil }: Said) {
   return {
     doneOn,
@@ -26,7 +25,6 @@ export function toKept({ doneOn, givenBy, title, validUntil }: Said) {
   };
 }
 
-/** Beside the photo, so each one can be checked against it. */
 export function CertificateFields({
   onChange,
   said,

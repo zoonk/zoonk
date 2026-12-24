@@ -36,7 +36,6 @@ function BillSkeleton() {
   );
 }
 
-/** One person pays nothing, so the page says what a team would cost. */
 async function TeamPrice({ params }: Pick<Props, "params">) {
   const [{ company }, offer] = await Promise.all([params, getOffer(params)]);
 

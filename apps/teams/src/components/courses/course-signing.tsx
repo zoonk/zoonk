@@ -20,10 +20,9 @@ import { type SeenTraining } from "./course-draft";
 import { PickPartRow, TakeOutFooter } from "./course-part";
 import { useCourseRefusals } from "./use-refusals";
 
-/** The company's documents that were read whole, which is what somebody can sign. */
+/** Only documents that were read whole can be signed. */
 export type SignableDocument = { id: string; title: string };
 
-/** Which document people read and sign, its newer words, and the way to stop asking. */
 function SigningSheet({
   company,
   documents,
@@ -108,7 +107,6 @@ function SigningSheet({
   );
 }
 
-/** What a course asks people to read and sign, after everything else in it, or the way to add it. */
 export function CourseSigning({
   company,
   documents,
@@ -161,7 +159,6 @@ export function CourseSigning({
   );
 }
 
-/** A document people sign with no course around it: its words as they were put here, and its newer ones. */
 export function DocumentToSign({
   company,
   policy,

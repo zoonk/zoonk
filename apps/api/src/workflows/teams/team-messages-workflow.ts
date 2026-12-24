@@ -15,7 +15,6 @@ async function sendLine(batches: readonly string[][]): Promise<number> {
   );
 }
 
-/** What a company's people are owed every quarter of an hour: a way in, then their messages. */
 export async function teamMessagesWorkflow(): Promise<{ opened: number; sent: number }> {
   "use workflow";
 

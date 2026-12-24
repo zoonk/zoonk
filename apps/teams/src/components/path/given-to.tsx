@@ -2,7 +2,6 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { type SeenPath } from "./row-words";
 
-/** Who gets a first month from now on. Nothing while nobody does. */
 export function useGivenTo(): (givenTo: SeenPath["givenTo"]) => string | null {
   const t = useExtracted();
   const locale = useAppLocale();
