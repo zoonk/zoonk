@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:question"))
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

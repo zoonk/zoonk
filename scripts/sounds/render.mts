@@ -16,7 +16,7 @@ export const SOUND_FOLDERS = [
 export const SWIFT_FILE = "apps/apple/Zoonk/DesignSystem/Sounds/SoundCue.swift";
 
 export const KOTLIN_FILE =
-  "apps/android/core/data/src/main/kotlin/com/zoonk/android/feature/audio/SoundCue.kt";
+  "apps/android/core/runtime/src/main/kotlin/com/zoonk/android/feature/audio/SoundCue.kt";
 
 const NAMES = Object.keys(SOUNDS).filter((name): name is SoundName => name in SOUNDS);
 

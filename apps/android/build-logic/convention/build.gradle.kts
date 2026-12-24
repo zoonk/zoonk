@@ -6,6 +6,7 @@ dependencies {
     compileOnly(libs.android.gradle.api)
     compileOnly(libs.compose.gradle.plugin)
     compileOnly(libs.kotlin.gradle.plugin)
+    compileOnly(libs.openapi.generator.gradle.plugin)
 }
 
 gradlePlugin {
@@ -18,6 +19,10 @@ gradlePlugin {
             id = "zoonk.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidScreens") {
+            id = "zoonk.android.screens"
+            implementationClass = "AndroidScreensConventionPlugin"
+        }
         register("androidFeature") {
             id = "zoonk.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
@@ -25,6 +30,10 @@ gradlePlugin {
         register("androidTest") {
             id = "zoonk.android.test"
             implementationClass = "AndroidTestConventionPlugin"
+        }
+        register("apiClient") {
+            id = "zoonk.api.client"
+            implementationClass = "ApiClientConventionPlugin"
         }
         register("jvmLibrary") {
             id = "zoonk.jvm.library"

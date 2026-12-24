@@ -1,12 +1,4 @@
-import com.android.build.api.artifact.ScopedArtifact
-import com.android.build.api.variant.ScopedArtifacts
-import org.gradle.api.DefaultTask
-import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.TaskAction
-import java.util.Properties
+import com.zoonk.buildlogic.packageLocalApi
 
 plugins {
     id("zoonk.android.application")
@@ -14,31 +6,6 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.sentry.android)
 }
-
-abstract class WriteLocalApiBaseUrlTask : DefaultTask() {
-    @get:Input
-    abstract val apiBaseUrl: Property<String>
-
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
-
-    @TaskAction
-    fun write() {
-        val file = outputDirectory.file("zoonk-local-api.properties").get().asFile
-        file.parentFile.mkdirs()
-        file.writeText("apiBaseUrl=${apiBaseUrl.get()}\n")
-    }
-}
-
-// Written by `pnpm dev`; without it, `pnpm dev:direct`'s port.
-// Appended to debug APK Java resources only so per-worktree API URLs never invalidate
-// `:app:compileDebugKotlin` or `:app:testDebugUnitTest` build caches.
-val localApiBaseUrl =
-    providers
-        .fileContents(isolated.rootProject.projectDirectory.file("local-development.properties"))
-        .asText
-        .map { Properties().apply { load(it.reader()) }.getProperty("apiBaseUrl") }
-        .orElse("http://localhost:4000")
 
 // Firebase's config for study reminder pushes, from the project's console with com.zoonk and com.zoonk.debug
 // registered. Builds without it start no Firebase, and turning push on fails as offline would.
@@ -119,33 +86,7 @@ android {
     }
 }
 
-androidComponents {
-    onVariants { variant ->
-        val suffix = variant.name.replaceFirstChar { it.uppercase() }
-        val manifestMerge = tasks.named { it == "process${suffix}MainManifest" }
-
-        // AGP writes absolute source paths into the merge report and blame file (zoonk/zoonk#2318).
-        manifestMerge.configureEach {
-            inputs.property("manifestSourceRoot", layout.projectDirectory.asFile.absolutePath)
-        }
-
-        // AGP 9.5 tracks only the paths to the merged manifest and report. https://issuetracker.google.com/issues/582928429
-        tasks.named { it == "lintReport$suffix" || it == "lintVitalReport$suffix" }.configureEach {
-            inputs.files(manifestMerge).withPropertyName("manifestMergeOutputs")
-        }
-    }
-
-    onVariants(selector().withBuildType("debug")) { variant ->
-        val writeLocalApiBaseUrl =
-            tasks.register<WriteLocalApiBaseUrlTask>("write${variant.name.replaceFirstChar(Char::uppercase)}LocalApiBaseUrl") {
-                apiBaseUrl.set(localApiBaseUrl)
-            }
-        variant.artifacts
-            .forScope(ScopedArtifacts.Scope.PROJECT)
-            .use(writeLocalApiBaseUrl)
-            .toAppend(ScopedArtifact.JAVA_RES, WriteLocalApiBaseUrlTask::outputDirectory)
-    }
-}
+packageLocalApi()
 
 check(!file("src/main/resources").exists()) {
     "apps/android/app/src/main/resources is excluded from debug unit-test classpaths; move shared resources to res/ or assets/."
@@ -188,6 +129,8 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:lesson"))
+    implementation(project(":core:question"))
+    implementation(project(":core:runtime"))
     implementation(project(":core:tutor"))
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))

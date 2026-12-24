@@ -151,7 +151,7 @@ class PlanVisitTestActivity : ComponentActivity() {
         setContent {
             if (!PlanVisitTest.visible.value) return@setContent
             ZoonkTheme {
-                val snackbars = rememberWindowSnackbars(PlanVisitTest.app)
+                val snackbars = rememberWindowSnackbars(PlanVisitTest.app.snackbars)
                 val navigator = rememberAppNavigator()
 
                 CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {

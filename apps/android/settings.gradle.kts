@@ -18,7 +18,17 @@ dependencyResolutionManagement {
 rootProject.name = "ZoonkAndroid"
 
 include(":app", ":api", ":baselineprofile", ":lint-checks")
-include(":core:data", ":core:designsystem", ":core:lesson", ":core:navigation", ":core:resources", ":core:tutor", ":core:ui")
+include(
+    ":core:data",
+    ":core:designsystem",
+    ":core:lesson",
+    ":core:navigation",
+    ":core:question",
+    ":core:resources",
+    ":core:runtime",
+    ":core:tutor",
+    ":core:ui",
+)
 include(
     ":feature:account",
     ":feature:brands",
@@ -31,3 +41,6 @@ include(
     ":feature:player",
     ":feature:today",
 )
+
+// Zoonk School, the schools' own app.
+include(":schools:api", ":schools:app", ":schools:core", ":schools:enter", ":schools:resources", ":schools:today")

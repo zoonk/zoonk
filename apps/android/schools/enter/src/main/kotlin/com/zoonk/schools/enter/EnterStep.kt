@@ -1,0 +1,95 @@
+package com.zoonk.schools.enter
+
+import androidx.compose.runtime.saveable.Saver
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** Where somebody is on their way in. It survives a reclaimed process, and nothing they typed or tapped is in it. */
+@Serializable
+sealed interface EnterStep {
+    /** A grown-up's email, and the ways that aren't a grown-up's. */
+    @Serializable
+    data object Email : EnterStep
+
+    @Serializable
+    data class EmailCode(
+        val email: String,
+    ) : EnterStep
+
+    @Serializable
+    data object ClassCode : EnterStep
+
+    /** The class as numbers. */
+    @Serializable
+    data object Number : EnterStep
+
+    @Serializable
+    data class Pictures(
+        val number: Long,
+    ) : EnterStep
+
+    @Serializable
+    data class CardCode(
+        val number: Long,
+    ) : EnterStep
+
+    /** The camera, until a card is in front of it. */
+    @Serializable
+    data object Camera : EnterStep
+
+    /** A card's square was read, by this camera or the phone's own. */
+    @Serializable
+    data class Card(
+        val link: String,
+    ) : EnterStep
+
+    /** What was right on a device nobody said whose it is. */
+    @Serializable
+    data object Device : EnterStep
+
+    @Serializable
+    data class AskTeacher(
+        val schoolLeft: Boolean,
+    ) : EnterStep
+
+    /** A family's link, whose code goes to the phone or address the message went to. */
+    @Serializable
+    data class Family(
+        val link: String,
+        val sentTo: String? = null,
+    ) : EnterStep
+
+    companion object {
+        val Saver: Saver<EnterStep, String> =
+            Saver(save = { Json.encodeToString(serializer(), it) }, restore = { Json.decodeFromString(serializer(), it) })
+    }
+}
+
+/** What opened the app from outside: the part of the address after its `#`, which no server ever saw. */
+@Serializable
+sealed interface SchoolLink {
+    val link: String
+
+    @Serializable
+    data class Card(
+        override val link: String,
+    ) : SchoolLink
+
+    @Serializable
+    data class Family(
+        override val link: String,
+    ) : SchoolLink
+
+    companion object {
+        private val address = Regex("^https?://[^/?#]+(?:/[a-z]{2})?/(card|m)/?(?:\\?[^#]*)?#(.+)$")
+
+        /** Null for any other address, a card's square printed by somebody else included. */
+        fun parse(url: String): SchoolLink? {
+            val (page, link) = address.matchEntire(url)?.destructured ?: return null
+            return if (page == "card") Card(link) else Family(link)
+        }
+    }
+}
+
+/** Why someone isn't in yet, said where they are. */
+enum class EnterProblem { Wrong, Gone, TooMany, LinkGone, Failed, InvalidEmail, DisposableEmail, SlowDown }

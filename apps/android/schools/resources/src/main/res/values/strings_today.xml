@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_today_later">Later today</string>
+    <string name="school_today_to_check">To check</string>
+    <string name="school_today_tomorrow">Tomorrow</string>
+    <string name="school_today_clash">Same time as another class</string>
+    <string name="school_today_attendance">Attendance</string>
+    <!-- How many students are here, of how many in the class. -->
+    <string name="school_today_attendance_taken">%1$d of %2$d</string>
+    <!-- A class whose attendance nobody took yet. %1$s is the class. -->
+    <string name="school_today_attendance_missing">Attendance not taken, %1$s</string>
+    <!-- On a teacher's day: what students handed in and nobody read yet. -->
+    <string name="school_today_work_to_read">Students’ work to read</string>
+    <!-- A question of a test in a closed term has a wrong answer key, and somebody has to decide. %1$s is the test and %2$s the class. -->
+    <string name="school_today_key_waiting">A question in “%1$s” has a wrong answer key, %2$s</string>
+    <!-- A question of a test had a wrong answer key, and every student got its point. %1$s is the test and %2$s the class. -->
+    <string name="school_today_key_fixed">We corrected a question in “%1$s”, %2$s</string>
+    <!-- %1$s is a new student and %2$s the class. -->
+    <string name="school_today_joins">%1$s joins %2$s</string>
+    <string name="school_today_no_classes">No classes coming up</string>
+    <string name="school_today_away">While you were away</string>
+    <!-- On a student's Today when nothing is left to do. -->
+    <string name="school_today_all_done">All done</string>
+    <string name="school_today_to_do">To do</string>
+    <string name="school_today_from_teacher">From your teacher</string>
+    <string name="school_today_tests">Tests</string>
+    <string name="school_today_next_lessons">Next lessons</string>
+    <!-- Takes a test they already handed in once more. -->
+    <string name="school_today_try_again">Try again</string>
+    <!-- A test a student missed, which only their teacher can give them. -->
+    <string name="school_today_with_teacher">With your teacher</string>
+    <!-- How long a lesson takes. -->
+    <string name="school_today_minutes">%1$d min</string>
+    <!-- A family's page, when no school asks them anything. -->
+    <string name="school_today_family_nothing">Nothing to do today</string>
+    <string name="school_child_away">Not at school</string>
+    <string name="school_child_here">At school</string>
+    <string name="school_child_late">Came in late</string>
+    <string name="school_child_no_classes">No classes today</string>
+    <string name="school_child_unknown">Not known yet</string>
+</resources>

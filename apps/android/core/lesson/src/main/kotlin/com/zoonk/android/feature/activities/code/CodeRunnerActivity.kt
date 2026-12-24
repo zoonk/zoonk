@@ -79,7 +79,6 @@ import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.feature.activities.restoredWork
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
@@ -388,8 +387,8 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                 LimitNotice(
                     it,
                     LimitSubject.Runs,
-                    onCreateAccount = { props.navigator?.open(AppRoute.Login) },
-                    onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
+                    onCreateAccount = { props.navigator?.openSignIn() },
+                    onSubscribe = { props.navigator?.openSubscription() },
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     actionSize = ButtonSize.Large,
                 )

@@ -15,7 +15,7 @@ plugins {
 
 // Globs rooted at each module, never `**/`: a `**` glob walks every build folder, and reading one while a
 // compile task writes class files into it fails the check.
-val modules = listOf("app", "api", "baselineprofile", "lint-checks", "core/*", "feature/*", "build-logic/*")
+val modules = listOf("app", "api", "baselineprofile", "lint-checks", "core/*", "feature/*", "schools/*", "build-logic/*")
 
 spotless {
     kotlin {

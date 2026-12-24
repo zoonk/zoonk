@@ -163,7 +163,7 @@ class CatalogContinueActivity : ComponentActivity() {
                     }
                 }
                 Column {
-                    SnackbarHost(rememberWindowSnackbars(app))
+                    SnackbarHost(rememberWindowSnackbars(app.snackbars))
                     CourseScreen(AppRoute.CatalogCourse(COURSE), app, navigator, CatalogContinueWindow.catalog)
                 }
             }
