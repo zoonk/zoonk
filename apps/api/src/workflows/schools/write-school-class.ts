@@ -1,12 +1,16 @@
 import { type ClassInput } from "@zoonk/core/library/official-units/class-context";
 import { type DraftedClass, isPlanFinding } from "@zoonk/core/library/official-units/class-draft";
+import { listClassLooks } from "@zoonk/core/library/official-units/class-texts";
 import {
   type PlanFinding,
   type TaughtProof,
   type TeachingPlan,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { swapWords } from "@zoonk/core/library/official-units/swap-words";
+import { getWorkflowMetadata } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";
+import { drawLooks } from "../icons/draw-looks";
+import { readClassIconsStep, toLookNeedsStep } from "../icons/steps/look-icon-steps";
 import {
   checkClassStep,
   readClassAsStudentStep,
@@ -135,19 +139,29 @@ function isDone({ draft, findings, fixes, rewrites }: Round): boolean {
  * kept with its reasons and shown to no one.
  */
 export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan> {
+  const { workflowRunId } = getWorkflowMetadata();
+
   const { draft, findings, fixes, proofs } = await repeatUntil<Round>({
     done: isDone,
     run: (previous) => (previous ? fix({ input, previous }) : writeFirst(input)),
     times: MAX_ROUNDS,
   });
 
-  const { language, minutes, stage } = input.unit;
+  const { analytics, language, minutes, stage } = input.unit;
+  const looks = [...new Set(listClassLooks(draft.questions))];
+
+  await drawLooks({
+    analytics: { contentScope: "shared", traceId: workflowRunId, ...analytics },
+    needs: looks.length > 0 ? await toLookNeedsStep(looks) : [],
+    runId: workflowRunId,
+  });
 
   return {
     check: draft.questions.check,
     codes: [input.code],
     findings,
     fixes,
+    icons: looks.length > 0 ? await readClassIconsStep(looks) : [],
     language,
     minutes,
     models: draft.models,

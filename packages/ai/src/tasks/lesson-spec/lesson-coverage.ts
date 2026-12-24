@@ -58,3 +58,9 @@ export function findDroppedSkills({
   const kept = new Set(spec.skills.map(({ name }) => normalizeString(name)));
   return asked.filter((skill) => !kept.has(normalizeString(skill)));
 }
+
+/** Two things that look alike in the pictures can't be told apart, so a child mixes them up. */
+export function findSharedLooks({ curriculum }: LessonSpec): string[] {
+  const looks = (curriculum?.things ?? []).map(({ look }) => normalizeString(look));
+  return looks.filter((look, index) => looks.indexOf(look) !== index);
+}

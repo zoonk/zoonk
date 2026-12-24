@@ -72,6 +72,23 @@ export function findLongSentences({ language, stage, text }: Reading & { text: s
     .filter((sentence) => isLong({ language: base, sentence, stage }));
 }
 
+/** A choice or a card is compared with the others beside it, so it's shorter than a sentence. */
+const MAX_CHOICE_WORDS: Readonly<Record<ContentStage, number>> = { children: 12, youngTeens: 18 };
+const CHARACTERS_PER_WORD = 2.5;
+
+/** The most words a choice, a card or a label has at this age, when it has more. */
+export function findChoiceLimit({ language, stage, text }: Reading & { text: string }) {
+  if (!stage) {
+    return null;
+  }
+
+  const limit = MAX_CHOICE_WORDS[stage];
+  const isUnspaced = MAX_SENTENCE_CHARACTERS[baseLanguage(language)] !== undefined;
+  const words = isUnspaced ? countCharacters(text) / CHARACTERS_PER_WORD : countWords(text);
+
+  return words > limit ? limit : null;
+}
+
 export function practicePromptProblem(text: string, language: string): string | null {
   const prompt = text.trim();
 

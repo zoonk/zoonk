@@ -1,5 +1,6 @@
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { type LessonCurriculum, type PlannedCurriculum } from "../_utils/lesson-curriculum";
+import { toIconNeed } from "../icons/icon-need";
 import {
   type LessonScreen,
   type LessonScreenKind,
@@ -35,6 +36,7 @@ export type RawLessonSpec = {
   opensOn?: number;
   /** Parts and screens are numbered from 1. */
   coverage?: PlannedCurriculum["coverage"];
+  things?: PlannedCurriculum["things"];
 };
 
 function toIndexes(numbers: readonly number[]): number[] {
@@ -44,8 +46,8 @@ function toIndexes(numbers: readonly number[]): number[] {
 function toPlannedCurriculum({
   coverage = [],
   curriculum,
-}: {
-  coverage?: PlannedCurriculum["coverage"];
+  things = [],
+}: Partial<Pick<PlannedCurriculum, "coverage" | "things">> & {
   curriculum: LessonCurriculum;
 }): PlannedCurriculum {
   return {
@@ -55,6 +57,10 @@ function toPlannedCurriculum({
       practicedOn: toIndexes(practicedOn),
       taughtOn: toIndexes(taughtOn),
     })),
+    things: things.flatMap(({ look, name }) => {
+      const need = toIconNeed({ description: look, name: look, searchWords: look.split(" ") });
+      return need ? [{ look: need.name, name: toPlainLine(name) }] : [];
+    }),
   };
 }
 
@@ -308,7 +314,9 @@ export function normalizeLessonSpec({
 
   return {
     ...(practiceLosses.length > 0 && { practiceLosses }),
-    ...(curriculum && { curriculum: toPlannedCurriculum({ coverage: raw.coverage, curriculum }) }),
+    ...(curriculum && {
+      curriculum: toPlannedCurriculum({ coverage: raw.coverage, curriculum, things: raw.things }),
+    }),
     canDo: toPlainLine(raw.canDo),
     description: toPlainLine(raw.description),
     estimatedMinutes: estimateLessonMinutes(screens.map((screen) => screen.kind)),

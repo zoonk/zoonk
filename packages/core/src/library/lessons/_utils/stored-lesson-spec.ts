@@ -39,6 +39,7 @@ const plannedCurriculumSchema = z.object({
     }),
   ),
   parts: z.array(z.object({ asks: z.string(), code: z.string() })),
+  things: z.array(z.object({ look: z.string(), name: z.string() })).optional(),
   verdicts: z
     .array(
       z.object({ isTaught: z.boolean(), model: z.string(), part: z.number().int().nonnegative() }),

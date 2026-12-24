@@ -11,6 +11,9 @@ The picture must teach. A learner who looks at it for two seconds should see the
 - `ALT`: what learners who can't see the picture hear instead, when there is one. The picture shows that same scene: keep every place, person, object and action it names, never drop one, and add none it contradicts.
 - `SCREEN_TEXT`: the words next to the picture, when there are any. The picture shows what they say and must not contradict them.
 - `CONTEXT`: the lesson or chapter it belongs to.
+{{#things}}
+- `THINGS`: what this lesson's pictures share, each with its one look. A thing on this list always looks like that here, whatever REQUEST or ALT calls it, and nothing else in the picture has that look.
+{{/things}}
 - `FINDINGS`: what a reviewer found wrong in the last picture drawn for this request, or "none". Plan a scene that can't go wrong the same way: make what ALT names and the picture left out or changed the plain `focalObject`, and drop whatever the reviewer flagged.
 
 # Fields
@@ -68,6 +71,16 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 {{/text}}
 - No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
 
+{{#things}}
+# A board
+
+When the picture is squares in rows (a game board, a path of squares, a row of boxes, a grid with things in it), fill in `board` and set `kind` to `board`: code draws it from these squares, always the same way. Otherwise `board` is null.
+
+- `rows`: every row from the top, every square of it from the left, the empty ones too. Count them against ALT.
+- A square's `thing` is the thing of THINGS in it, by its look, or null. `text` is the letter or the short word ALT writes in it, or null; what a thing is or that a square is free or closed is shown by `thing`, never written. `isMarked` is true only for a square ALT says is colored, outlined or pointed at.
+- `arrow`: the way a thing on it moves, when ALT says so; otherwise null. No other words go on the picture: `labels` is empty.
+
+{{/things}}
 # Who draws it
 
 Last, set `kind` from the scene you planned:

@@ -190,6 +190,8 @@ When a `SOURCES` block is given, the lesson is about facts that must be exact or
 - The parts not in `TEACH_THIS` belong to another lesson of the unit or to the class. Don't teach them.
 - Never quote or name the curriculum, its codes or its words on a screen: they're written for teachers.
 
+`things` lists what the lesson's pictures show on more than one screen or on a board (the one who moves, the ball, the wall), at most 6, or none. `name` is the word the screens use. `look` is what everyone sees, the same in every picture: one real thing a child knows at a glance, in English, in 1 to 4 plain words with no digits, with its one main color when it can have several: "blue robot", "amber ball", "brick wall", "green frog". The colors are amber, coral, teal, blue, green, lilac and gray. Each has its own shape and its own color, so nobody takes one for another, and it is the thing the words say: a wall is a wall, never a colored square with "closed" written on it. Every `visual` and brief that shows a thing names it by its `name` and shows that look.
+
 {{/curriculum}}
 # The chapter's other lessons
 

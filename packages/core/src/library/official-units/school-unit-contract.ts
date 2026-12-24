@@ -83,6 +83,8 @@ export type TeachingPlan = {
   findings: PlanFinding[];
   /** Times it was fixed after its readers. */
   fixes: number;
+  /** The drawing of each thing its figures show, by its look. */
+  icons: { look: string; url: string }[];
   language: string;
   minutes: number;
   models: string[];

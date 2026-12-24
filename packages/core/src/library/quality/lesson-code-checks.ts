@@ -16,6 +16,7 @@ import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
+import { findLongChoices } from "./_utils/choice-length";
 import { getCopiedProblems } from "./_utils/copied-problems";
 import { withDrawnSources } from "./_utils/drawn-sources";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
@@ -48,6 +49,7 @@ type LessonCheckCode =
   | "optionPosition"
   | "placeholder"
   | "rawMath"
+  | "longChoice"
   | "longSentence"
   | "repeatedExample"
   | "repeatedQuestion"
@@ -161,7 +163,12 @@ function getTextProblems({
     ];
   });
 
-  return [...textProblems, ...findAnswerFlaws({ language, screen })];
+  const longChoices = findLongChoices({ language, screen, stage }).map((problem) => ({
+    code: "longChoice" as const,
+    problem,
+  }));
+
+  return [...textProblems, ...longChoices, ...findAnswerFlaws({ language, screen })];
 }
 
 /** @internal Its tests check one screen's text. */

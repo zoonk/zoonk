@@ -102,6 +102,8 @@ Without a template, apply the lesson's skills to a realistic situation the learn
 
 `OFFICIAL` is the official curriculum's text this lesson answers, and `TEACH_THIS` the parts of it the lesson owes, each with the screens the plan teaches and practices it on. Those screens still teach and practice that part after every change you make to a brief: change the case, the numbers and the words, never what the learner learns to do. When the official text rules a method out, no screen uses it. Never quote or name the curriculum, its codes or its words on a screen: they're written for teachers.
 
+`THINGS`, when there are any, are what the pictures share, each with its one look. Every `prompt` and `alt` that shows one says it by its name and that look, and a square holds the thing itself, never a word for it. When a picture is squares in rows, its `prompt` and `alt` go row by row from the top and give each square, the empty ones too.
+
 {{/curriculum}}
 # The chapter's other lessons
 

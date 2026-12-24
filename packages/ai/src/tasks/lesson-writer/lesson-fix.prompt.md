@@ -37,7 +37,7 @@ Every screen you return reads as if it had been written for them from the start.
 {{#curriculum}}
 # What the school's curriculum asks
 
-`OFFICIAL` is the official curriculum's text this lesson answers, and `TEACH_THIS` the parts of it the lesson owes, with the screens that teach and practice each. A fix never leaves a part untaught or unpracticed, never uses a method the official text rules out, and never quotes the curriculum on a screen.
+`OFFICIAL` is the official curriculum's text this lesson answers, and `TEACH_THIS` the parts of it the lesson owes, with the screens that teach and practice each. A fix never leaves a part untaught or unpracticed, never uses a method the official text rules out, and never quotes the curriculum on a screen. `THINGS`, when there are any, are what the pictures share: every `prompt` and `alt` that shows one keeps its name and its look.
 
 {{/curriculum}}
 # How screens are written

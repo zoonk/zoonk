@@ -45,7 +45,13 @@ export const schoolClassSchema = z.object({
 const strip = z.object({ label: z.string(), parts: whole, shaded: whole });
 const crossing = z.object({ column: z.number(), row: z.number() });
 const gridLine = z.object({ from: crossing, to: crossing, label: z.string().nullable() });
-const gridMark = z.object({ column: whole, row: whole, text: z.string() });
+
+const gridMark = z.object({
+  column: whole,
+  row: whole,
+  text: z.string().nullable(),
+  look: z.string().nullable(),
+});
 
 const figureSchema = z.union([
   z.object({ kind: z.literal("strips"), strips: z.array(strip) }),

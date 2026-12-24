@@ -10,15 +10,18 @@ import { findMissingItems, toTaughtParts } from "@zoonk/core/library/official-un
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
 import { joinRun } from "../_shared/run-token";
+import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
 import { fromGuideline, lookUpNamedSources } from "../research/named-sources";
 import {
+  hasUnpicturedQuestionStep,
   linkUnitSourcesStep,
   loadClassInputStep,
   loadLessonProofsStep,
   planUnitSkillsStep,
   planUnitStep,
+  reopenLessonPicturesStep,
   saveUnitStep,
 } from "./steps/school-unit-steps";
 import { writeSchoolClass } from "./write-school-class";
@@ -74,6 +77,24 @@ async function linkSources({
   }
 }
 
+/** The lesson draws its pictures on its own, so this waits for them, and tries once more for a lost one. */
+async function hasItsPictures({
+  analytics,
+  lessonId,
+}: {
+  analytics: SchoolUnitInput["analytics"];
+  lessonId: string;
+}): Promise<boolean> {
+  const draw = async () => joinRun(await start(lessonImagesWorkflow, [{ analytics, lessonId }]));
+  await draw();
+
+  if ((await reopenLessonPicturesStep(lessonId)) > 0) {
+    await draw();
+  }
+
+  return !(await hasUnpicturedQuestionStep(lessonId));
+}
+
 async function writeLesson({
   analytics,
   lesson,
@@ -89,7 +110,7 @@ async function writeLesson({
 
   const status = await readLessonStatusStep(lessonId);
 
-  return status === "ready"
+  return status === "ready" && (await hasItsPictures({ analytics, lessonId }))
     ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status }
     : { ...lesson, proofs: [], status: "stopped" };
 }

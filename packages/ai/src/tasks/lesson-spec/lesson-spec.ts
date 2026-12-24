@@ -24,7 +24,7 @@ import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
-import { findDroppedSkills, findUntaughtParts } from "./lesson-coverage";
+import { findDroppedSkills, findSharedLooks, findUntaughtParts } from "./lesson-coverage";
 import {
   LESSON_SCREEN_KINDS,
   type LessonSpec,
@@ -114,8 +114,11 @@ const partCoverageSchema = z.object({
   taughtOn: screenNumbers,
 });
 
-/** Where each part of the official text is taught comes last, once there are screens to point at. */
-const curriculumLessonSchema = lessonSchema.extend({ coverage: z.array(partCoverageSchema) });
+/** Both point at the planned screens, so they come once there are screens to point at. */
+const curriculumLessonSchema = lessonSchema.extend({
+  coverage: z.array(partCoverageSchema),
+  things: z.array(z.object({ look: z.string(), name: z.string() })),
+});
 
 const curriculumSchema = z.object({ lessons: z.array(curriculumLessonSchema).length(1) });
 
@@ -345,6 +348,7 @@ export async function generateLessonSpec(params: LessonSpecParams) {
         : data.lessons.flatMap((spec) => [
             ...getLessonSpecIssues(spec),
             ...findLost(spec),
+            ...findSharedLooks(spec),
             ...(secondTake
               ? getSecondTakeIssues({ language: params.language, secondTake, spec })
               : []),

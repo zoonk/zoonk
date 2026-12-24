@@ -21,8 +21,13 @@ type PartCoverage = { part: number; practicedOn: number[]; taughtOn: number[] };
 /** A reviewer's answer on whether someone who does the lesson or the class learns to do a part. */
 export type PartVerdict = { isTaught: boolean; model: string; part: number };
 
+/** Something the lesson's pictures show again and again, with the one look it has in all of them. */
+export type LessonThing = { look: string; name: string };
+
 export type PlannedCurriculum = LessonCurriculum & {
   coverage: PartCoverage[];
+  /** Missing on a plan saved before pictures shared their things. */
+  things?: LessonThing[];
   /** Set on a published lesson, by the review it passed. */
   verdicts?: PartVerdict[];
 };
@@ -39,6 +44,13 @@ function formatItem({ code, examples, explanation, text }: OfficialItem): string
 
 export function formatOfficialItems(items: readonly OfficialItem[]): string {
   return `OFFICIAL:\n${items.map((item) => formatItem(item)).join("\n")}`;
+}
+
+/** With its line break, so a lesson without things adds nothing to its prompt. */
+export function formatThings(things: readonly LessonThing[] = []): string {
+  return things.length > 0
+    ? `THINGS:\n${things.map(({ look, name }) => `- ${name}: ${look}`).join("\n")}\n`
+    : "";
 }
 
 function toScreenNumbers(screens: readonly number[]): string {
@@ -64,5 +76,6 @@ export function formatLessonCurriculum(
     return `${index + 1}. ${code}: "${asks}"${screens}`;
   });
 
-  return `${formatOfficialItems(curriculum.items)}\nTEACH_THIS:\n${parts.join("\n")}\n`;
+  const things = "things" in curriculum ? formatThings(curriculum.things) : "";
+  return `${formatOfficialItems(curriculum.items)}\nTEACH_THIS:\n${parts.join("\n")}\n${things}`;
 }

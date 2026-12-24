@@ -3,6 +3,10 @@ import {
   loadClassLessons,
   loadClassSources,
 } from "@zoonk/core/library/official-units/class-inputs";
+import {
+  hasUnpicturedQuestion,
+  reopenLessonPictures,
+} from "@zoonk/core/library/official-units/lesson-pictures";
 import { loadLessonProofs } from "@zoonk/core/library/official-units/lesson-proofs";
 import { planUnit } from "@zoonk/core/library/official-units/plan-unit";
 import {
@@ -69,6 +73,16 @@ export async function linkUnitSourcesStep({
       });
     }),
   );
+}
+
+export async function reopenLessonPicturesStep(lessonId: string): Promise<number> {
+  "use step";
+  return reopenLessonPictures(lessonId);
+}
+
+export async function hasUnpicturedQuestionStep(lessonId: string): Promise<boolean> {
+  "use step";
+  return hasUnpicturedQuestion(lessonId);
 }
 
 export async function loadLessonProofsStep(lessonId: string) {

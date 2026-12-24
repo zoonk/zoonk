@@ -43,7 +43,7 @@ One sheet of paper, {{#children}}one side when it fits, that a child does alone 
 - `strips`: bars of the same length cut into equal parts, some shaded: `strips` with `label`, `parts` and `shaded`. `label` can be empty when naming the fraction is the student's job.
 - `table`: `headers` and `rows`, all text, at most 5 columns. An empty cell is for the student to fill.
 - `bars`: a bar chart: `labels`, `values`, `unit`.
-- `grid`: squared paper `columns` by `rows`, at most 14 by 10, with `lines` between crossings (`from` and `to` as column and row counted from 0 at the top left, and a `label` or null) and `marks` inside squares (`column`, `row`, `text`: one short word or symbol). For shapes, lines, maps and paths.
+- `grid`: squared paper `columns` by `rows`, at most 14 by 10, with `lines` between crossings (`from` and `to` as column and row counted from 0 at the top left, and a `label` or null) and `marks` inside squares (`column`, `row`, and one of two: `look`, the thing drawn in it, in English, as one real thing with its own shape and color, in 1 to 4 plain words, "green frog", "gray stone", "brick wall"; or `text`, a letter, a number or a symbol; the other is null). A thing is always drawn, never written as a word, and looks the same every time. For shapes, lines, maps and paths.
 
 A figure in the quick check is one a teacher draws in chalk in under a minute, and `board` says only what isn't in it, or how to draw it in a few words: never its numbers again.
 

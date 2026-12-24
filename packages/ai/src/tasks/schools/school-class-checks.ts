@@ -107,6 +107,7 @@ function findFigureProblems(figure: ClassFigure | null): string[] {
         ...(lines.some(({ from, to }) => isOutside(from) || isOutside(to))
           ? ["A line leaves the grid."]
           : []),
+        ...(marks.some(({ look, text }) => !look && !text) ? ["A mark has nothing in it."] : []),
         ...(marks.some((mark) => isOutside(mark) || mark.column >= columns || mark.row >= rows)
           ? ["A mark is outside the grid's squares, which count from 0."]
           : []),

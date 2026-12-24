@@ -69,7 +69,10 @@ describe(writeSchoolClass, () => {
 
     vi.mocked(writeQuestions).mockImplementation(async ({ previous }) => ({
       model: "writer",
-      questions: { check: [], worksheet: { title: previous ? "Fixed" : "First" } } as never,
+      questions: {
+        check: [],
+        worksheet: { exercises: [], title: previous ? "Fixed" : "First" },
+      } as never,
     }));
   });
 

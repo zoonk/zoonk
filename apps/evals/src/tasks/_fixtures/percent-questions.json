@@ -1,7 +1,9 @@
 {
   "check": [
     {
-      "parts": [1],
+      "parts": [
+        1
+      ],
       "question": "The whole square on the board is worth $80. How much is 10% of it worth?",
       "board": "A large square with $80 written above it. Next to it: 10% = ?",
       "figure": null,
@@ -29,7 +31,9 @@
       ]
     },
     {
-      "parts": [1],
+      "parts": [
+        1
+      ],
       "question": "Noah has finished part of a game, as the board shows. How many levels has he finished?",
       "board": "50 levels in all. 40% finished.",
       "figure": null,
@@ -44,7 +48,11 @@
           "isCorrect": false,
           "shows": "Subtracts 40 from 50 and mixes levels with a percent."
         },
-        { "text": "5", "isCorrect": false, "shows": "Found 10% and forgot to take it 4 times." },
+        {
+          "text": "5",
+          "isCorrect": false,
+          "shows": "Found 10% and forgot to take it 4 times."
+        },
         {
           "text": "20",
           "isCorrect": true,
@@ -53,7 +61,9 @@
       ]
     },
     {
-      "parts": [1],
+      "parts": [
+        1
+      ],
       "question": "Emma and Diego each have a playlist with some rap songs. Whose playlist has more rap songs?",
       "board": "Emma: 200 songs, 20% rap. Diego: 60 songs, 50% rap.",
       "figure": null,
@@ -76,7 +86,9 @@
       ]
     },
     {
-      "parts": [2],
+      "parts": [
+        2
+      ],
       "question": "The board shows how many members of a chess club came today. How many members does the whole club have?",
       "board": "12 members came. That is 25% of the club.",
       "figure": null,
@@ -104,7 +116,9 @@
       ]
     },
     {
-      "parts": [2],
+      "parts": [
+        2
+      ],
       "question": "Priya spent part of her money at the mall. How much did she have before she spent any?",
       "board": "Spent: 40% of her money. Left: $30.",
       "figure": null,
@@ -119,7 +133,11 @@
           "isCorrect": true,
           "shows": "Sees that $30 is 60%, so 10% is $5 and the whole is $50."
         },
-        { "text": "$70", "isCorrect": false, "shows": "Adds 40 and 30 and treats 40% as $40." },
+        {
+          "text": "$70",
+          "isCorrect": false,
+          "shows": "Adds 40 and 30 and treats 40% as $40."
+        },
         {
           "text": "$42",
           "isCorrect": false,
@@ -132,22 +150,40 @@
     "title": "Parts, Wholes and Percents",
     "exercises": [
       {
-        "parts": [1],
+        "parts": [
+          1
+        ],
         "text": "This whole square has 100 small squares, and together they are worth $70. Percent means \"out of 100,\" so one small square is 1%. Use the square to fill in the blanks.",
         "items": [
-          { "text": "One full row is ____% of the square, so it is worth $____.", "options": [] },
+          {
+            "text": "One full row is ____% of the square, so it is worth $____.",
+            "options": []
+          },
           {
             "text": "The part above line A is ____% of the square, so it is worth $____.",
             "options": []
           },
-          { "text": "One small square is 1% of the square, so it is worth $____.", "options": [] }
+          {
+            "text": "One small square is 1% of the square, so it is worth $____.",
+            "options": []
+          }
         ],
         "figure": {
           "kind": "grid",
           "columns": 10,
           "rows": 10,
           "lines": [
-            { "from": { "column": 0, "row": 4 }, "to": { "column": 10, "row": 4 }, "label": "A" }
+            {
+              "from": {
+                "column": 0,
+                "row": 4
+              },
+              "to": {
+                "column": 10,
+                "row": 4
+              },
+              "label": "A"
+            }
           ],
           "marks": []
         },
@@ -156,29 +192,64 @@
         "watch": "Writing $40 for the part above line A means the percent was read as dollars."
       },
       {
-        "parts": [1],
+        "parts": [
+          1
+        ],
         "text": "The bar stands for a movie that lasts 90 minutes. Shade the part that shows 70% of the movie. In the box, work out how many minutes that part lasts.",
         "items": [],
         "figure": {
           "kind": "strips",
-          "strips": [{ "label": "90 minutes", "parts": 10, "shaded": 0 }]
+          "strips": [
+            {
+              "label": "90 minutes",
+              "parts": 10,
+              "shaded": 0
+            }
+          ]
         },
         "room": "box",
         "answer": "7 of the 10 parts are shaded. Each part is 10% of the movie, or 9 minutes. So 70% lasts 7 × 9 = 63 minutes.",
         "watch": "An answer of 70 minutes means the percent was read as a number of minutes."
       },
       {
-        "parts": [1],
+        "parts": [
+          1
+        ],
         "text": "Four friends collect trading cards, and some of their cards are shiny. Fill in the last column. Then write the names in order, from the fewest shiny cards to the most.",
         "items": [],
         "figure": {
           "kind": "table",
-          "headers": ["Name", "All cards", "Percent shiny", "Shiny cards"],
+          "headers": [
+            "Name",
+            "All cards",
+            "Percent shiny",
+            "Shiny cards"
+          ],
           "rows": [
-            ["Ava", "60", "15%", ""],
-            ["Jamal", "28", "50%", ""],
-            ["Priya", "240", "5%", ""],
-            ["Ethan", "20", "80%", ""]
+            [
+              "Ava",
+              "60",
+              "15%",
+              ""
+            ],
+            [
+              "Jamal",
+              "28",
+              "50%",
+              ""
+            ],
+            [
+              "Priya",
+              "240",
+              "5%",
+              ""
+            ],
+            [
+              "Ethan",
+              "20",
+              "80%",
+              ""
+            ]
           ]
         },
         "room": "lines",
@@ -186,7 +257,10 @@
         "watch": "The order Priya, Ava, Jamal, Ethan means only the percents were compared."
       },
       {
-        "parts": [1, 2],
+        "parts": [
+          1,
+          2
+        ],
         "text": "In each story, one number is missing. It is either the part or the whole. Write which one is missing, and then find it.",
         "items": [
           {
@@ -208,7 +282,9 @@
         "watch": "An answer of 22.5 pages means the 45 pages were taken as the whole book."
       },
       {
-        "parts": [2],
+        "parts": [
+          2
+        ],
         "text": "Olivia has saved $18, which is 60% of the price of a game. She says, \"10% of $18 is $1.80, so 60% is $10.80. The game costs $10.80.\" Explain how you can tell her price is wrong, and then find the right price.",
         "items": [],
         "figure": null,
@@ -217,7 +293,9 @@
         "watch": "Checking only her multiplication misses the point, because her mistake is using $18 as the whole."
       },
       {
-        "parts": [2],
+        "parts": [
+          2
+        ],
         "text": "On a school bus, 36 seats are taken. That is 75% of all the seats. Draw a bar that shows how to find the number of seats on the bus, and label its parts.",
         "items": [],
         "figure": null,
@@ -226,7 +304,9 @@
         "watch": "A whole bar labeled 36 means the part was taken as the whole, which leads to 27."
       },
       {
-        "parts": [2],
+        "parts": [
+          2
+        ],
         "text": "Make up a problem for a classmate about a game, a team or a trip. Give a part and its percent, and ask for the whole. The answer has to be 80, and the percent can't be 50% or 100%. Then show how to solve it.",
         "items": [],
         "figure": null,
