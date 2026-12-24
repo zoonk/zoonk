@@ -14,7 +14,7 @@ import { maySayStillRight } from "./say-still-right";
 
 const PAGE_SIZE = 50;
 
-export const HERE = { person: { leftOn: null } };
+const HERE = { person: { leftOn: null } };
 
 const GOING_MINUTES = 15;
 

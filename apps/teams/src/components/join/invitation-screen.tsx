@@ -4,6 +4,7 @@ import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
 import { WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -66,7 +67,7 @@ export function InvitationScreen({
       title={t({
         description: "{name} is the first name of somebody new at a company.",
         message: "Welcome, {name}",
-        values: { name: name.split(" ")[0] ?? name },
+        values: { name: getFirstName(name) },
       })}
     />
   );

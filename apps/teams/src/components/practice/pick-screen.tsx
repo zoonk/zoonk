@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
 import {
   ListGroup,
@@ -16,7 +17,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { QuietLine, getFirstName } from "./practice-parts";
+import { QuietLine } from "./practice-parts";
 
 type Picks = z.output<typeof seeWhatToShow.output>;
 
