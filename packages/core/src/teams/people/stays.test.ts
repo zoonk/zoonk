@@ -15,6 +15,7 @@ import { comeBack } from "./away";
 import { changeGroupPeople } from "./change-group-people";
 import { changeRole } from "./change-role";
 import { endLastDays } from "./end-last-days";
+import { listWhoLeft } from "./list-who-left";
 import { seeMyPlace } from "./see-my-place";
 import { endStay, openStay, openWaitingStays } from "./stays";
 import { bringBackPerson, takeOutPerson } from "./take-out";
@@ -242,6 +243,52 @@ describe("somebody who comes and goes", () => {
     ]);
 
     await expect(worksOf("noah")).resolves.toHaveLength(1);
+  });
+
+  it("is on nobody's list twice, and is back as they were when they were only waiting to start", async () => {
+    const { db, organizationId, people } = world;
+
+    const soon = await db.teamsPerson.create({
+      data: {
+        approvedAt: NOW,
+        email: "soon@finch.example",
+        firstDay: new Date("2099-01-04"),
+        inviteDigest: `soon-${organizationId}`,
+        inviteEndsAt: new Date("2099-01-04"),
+        name: "Hugo Silva",
+      },
+    });
+
+    const listLeft = async () => {
+      const left = await run(listWhoLeft, {});
+      return left.status === "ready" ? listWhoLeft.output.parse(left.data).people : [];
+    };
+
+    await run(takeOutPerson, { personId: soon.id });
+    await run(takeOutPerson, { personId: people.noah.id });
+
+    // Somebody who left long ago has nothing to come back to.
+    await db.teamsPerson.create({
+      data: { approvedAt: NOW, leftOn: new Date("2026-01-05"), name: "Ed Long" },
+    });
+
+    const left = await listLeft();
+
+    expect(left.map(({ name }) => name).toSorted()).toStrictEqual(["Hugo Silva", "Noah Fischer"]);
+
+    await expect(run(bringBackPerson, { personId: soon.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    // The invitation they had works again, and nobody writes to them.
+    await expect(db.teamsPerson.findFirst({ where: { id: soon.id } })).resolves.toMatchObject({
+      inviteDigest: soon.inviteDigest,
+      leftOn: null,
+    });
+
+    await expect(db.teamsStay.count({ where: { personId: soon.id } })).resolves.toBe(0);
+    await expect(db.teamsMessage.count({ where: { personId: soon.id } })).resolves.toBe(0);
+    await expect(listLeft()).resolves.toMatchObject([{ name: "Noah Fischer" }]);
   });
 
   it("counts until the day it's said, whatever last day somebody types, and the record says that one", async () => {

@@ -629,6 +629,7 @@
         "packages/core/src/teams/people/_utils/read-today.ts",
         "packages/core/src/teams/people/end-last-days.ts",
         "packages/core/src/teams/people/forget-who-left.ts",
+        "packages/core/src/teams/people/list-who-left.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/proof/_utils/outside-proof.ts",
         "packages/core/src/teams/proof/correct-proof.ts",

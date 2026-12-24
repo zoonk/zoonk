@@ -47,6 +47,7 @@ import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
 import { inviteAgain } from "./people/invite-again";
 import { listPeople } from "./people/list-people";
+import { listWhoLeft } from "./people/list-who-left";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
 import { correctProof } from "./proof/correct-proof";
@@ -157,6 +158,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listTargets,
   listToKeepRight,
   listWaitingPeople,
+  listWhoLeft,
   makeGroup,
   makeInspectorLink,
   makeJoinLink,

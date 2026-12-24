@@ -182,6 +182,46 @@ export async function openStay(
   return answers.get(personId) ?? "notFound";
 }
 
+/**
+ * Whoever was taken out is on the list again: in at once, or waiting as they were, when their first day is still
+ * ahead or there's no plan.
+ */
+export async function bringBack(
+  tx: TransactionClient,
+  { now, organizationId, personId }: OnePerson,
+): Promise<OpenedStay> {
+  const opened = await openStay(tx, { now, organizationId, personId });
+
+  if (opened !== "needsPlan" && opened !== "notYet") {
+    return opened;
+  }
+
+  const db = systemDb(tx, organizationId);
+
+  const person = await db.teamsPerson.findFirst({
+    include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
+    where: { approvedAt: { not: null }, id: personId, leftOn: { not: null } },
+  });
+
+  if (!person) {
+    return "notFound";
+  }
+
+  const taken = await findTaken(db, [person]);
+
+  if (taken.has(personId)) {
+    return "taken";
+  }
+
+  await db.teamsPerson.updateMany({
+    data: { leavesOn: null, leftOn: null },
+    where: { id: personId },
+  });
+
+  await giveMissing(tx, { now, organizationId, personIds: [personId] });
+  return opened;
+}
+
 /** How many people wait at most to be let in by one write. */
 const OPEN_LOT = 100;
 
@@ -256,7 +296,8 @@ async function closeStays(
   const byDay = Map.groupBy(later, ({ fromDay }) => fromDay.getTime());
 
   await db.teamsPerson.updateMany({
-    data: { inviteDigest: null, inviteEndsAt: null, leavesOn: null, leftOn, role: "learns" },
+    // An invitation opens nothing while they're out, and is theirs again if that was a mistake.
+    data: { leavesOn: null, leftOn, role: "learns" },
     where: { id: { in: [...personIds] } },
   });
 

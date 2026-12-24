@@ -1234,6 +1234,7 @@
     "./teams/people/invite-again": "./src/teams/people/invite-again.ts",
     "./teams/people/let-waiting-in": "./src/teams/people/let-waiting-in.ts",
     "./teams/people/list-people": "./src/teams/people/list-people.ts",
+    "./teams/people/list-who-left": "./src/teams/people/list-who-left.ts",
     "./teams/people/say-away": "./src/teams/people/say-away.ts",
     "./teams/people/take-out": "./src/teams/people/take-out.ts",
     "./teams/proof/certificate-reading": "./src/teams/proof/certificate-reading.ts",

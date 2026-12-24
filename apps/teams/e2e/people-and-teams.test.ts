@@ -142,6 +142,57 @@ test("a day changes for one person or for a team, and what's taken back leaves w
   await expect(page.getByText("Nothing yet")).toBeVisible();
 });
 
+test("somebody taken out by mistake is back in one press, with their course where they left it", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const shop = await openCompany({ baseURL, browser: { newContext: async () => phone }, context });
+  const { company, worker } = shop;
+  await giveCourse(page, shop);
+
+  const theirs = await phone.newPage();
+  await theirs.goto(`/c/${company}`);
+  await theirs.getByRole("link", { name: "Start" }).click();
+  await theirs.getByRole("button", { name: "Got it" }).click();
+  await theirs.getByRole("button", { name: "Continue" }).click();
+
+  await expect(theirs.getByText(HEAVY.question)).toBeVisible();
+
+  const takeOut = async () => {
+    await page.goto(`/c/${company}/people`);
+    await page.getByRole("link", { name: new RegExp(worker, "u") }).click();
+    await page.getByRole("button", { name: `More about ${worker}` }).click();
+    await page.getByRole("menuitem", { name: "Take out" }).click();
+    await page.getByRole("button", { name: "Take them out" }).click();
+
+    await expect(page.getByText(`${worker} is out`)).toBeVisible();
+  };
+
+  await takeOut();
+  await theirs.goto(`/c/${company}`);
+
+  await expect(theirs.getByRole("link", { name: "Continue" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(page.getByText(`${worker} is back`)).toBeVisible();
+
+  await theirs.goto(`/c/${company}`);
+  await theirs.getByRole("link", { name: "Continue" }).click();
+
+  await expect(theirs.getByText(HEAVY.question)).toBeVisible();
+
+  // Found out later, by whoever looks for the name.
+  await takeOut();
+  await page.goto(`/c/${company}/people?search=${encodeURIComponent(worker)}`);
+  await page.getByRole("button", { name: `Bring ${worker} back` }).click();
+
+  await expect(page.getByRole("link", { name: new RegExp(worker, "u") })).toBeVisible();
+});
+
 test("somebody invited lands on the first lesson of what their team already has", async ({
   baseURL,
   browser,
