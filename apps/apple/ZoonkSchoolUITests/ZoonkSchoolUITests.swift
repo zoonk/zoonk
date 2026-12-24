@@ -195,6 +195,39 @@ struct ZoonkSchoolUITests {
     look("5-end")
   }
 
+  @Test func aStudentsCardAsksBeforeItEndsAnAdultsSession() throws {
+    let student = try answers(of: "student").map { answer in
+      answer.merging(["token": "student"]) { $1 }
+    }
+    try start(
+      as: "teacher",
+      with: [
+        [
+          "operation": "signInWithScan",
+          "body": [
+            "data": [
+              "token": "student", "endsAt": "2099-01-01T00:00:00.000Z", "classCode": "K7M2QP",
+            ]
+          ],
+        ]
+      ] + student)
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+
+    app.open(try #require(URL(string: "https://schools.zoonk.com/card#held")))
+    let asks = app.staticTexts["Log Grace Lin out so a student can log in?"]
+    try #require(asks.waitForExistence(timeout: 10))
+    look("card-adult-here")
+    try press("Stay logged in")
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+
+    app.open(try #require(URL(string: "https://schools.zoonk.com/card#held")))
+    try #require(asks.waitForExistence(timeout: 10))
+    try press("Log out")
+    #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
+    #expect(!app.tabBars.buttons["Classes"].exists)
+  }
+
   /// What the API answers somebody from this folder.
   private func answers(of person: String) throws -> [[String: Any]] {
     try #require(try stored(person)["answers"] as? [[String: Any]])
@@ -264,8 +297,7 @@ struct ZoonkSchoolUITests {
     try press("Check")
   }
 
-  /// Asked of the two types a line can have: a search through every element makes the app walk its
-  /// whole tree, and the runner loses it on a slow Mac.
+  /// A verdict's words are a line of their own or a group's label.
   private func verdict(_ words: String) throws {
     let holds = NSPredicate(format: "label CONTAINS %@", words)
     let line = app.staticTexts.matching(holds).firstMatch

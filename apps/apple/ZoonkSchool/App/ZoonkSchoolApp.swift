@@ -35,7 +35,8 @@ private struct SchoolWindow: View {
   var body: some View {
     Group {
       if let flow {
-        EnterScreen(flow: flow, close: sessions.current == nil ? nil : { self.flow = nil })
+        EnterScreen(flow: flow, close: sessions.current == nil ? nil : { show(nil) })
+          .id(ObjectIdentifier(flow))
       } else if let person = sessions.current {
         // One person's screens are theirs alone: when a phone changes hands nothing of the first
         // one's is left to draw or to go back to.
@@ -48,9 +49,10 @@ private struct SchoolWindow: View {
     .environment(\.imageLoader, dependencies.images)
     .onChange(of: sessions.authenticatedSession, initial: true) { _, session in
       dependencies.cache.followSession()
-      flow = session == nil ? newFlow() : nil
+      // The way in that ended a session goes on with whoever comes next, such as a student's card.
+      if session != nil { show(nil) } else if flow == nil { show(newFlow()) }
     }
-    .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { flow = nil } }
+    .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { show(nil) } }
     .onChange(of: scenePhase, initial: true) {
       if scenePhase == .active { Task { await sessions.askAgain() } }
     }
@@ -64,8 +66,14 @@ private struct SchoolWindow: View {
   private func open(_ url: URL) {
     guard case .card(let held) = SchoolLink(url) else { return }
     let flow = newFlow()
+    show(flow)
     flow.open(.card(held))
-    self.flow = flow
+  }
+
+  /// One that's replaced drops what it asked, so a late answer signs nobody in.
+  private func show(_ next: EnterFlow?) {
+    if next !== flow { flow?.leave() }
+    flow = next
   }
 
   private func newFlow() -> EnterFlow {

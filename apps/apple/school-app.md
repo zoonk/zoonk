@@ -8,5 +8,5 @@ One app for a school's teachers, students and families: whoever signs in sees on
 - **The server decides who may.** Show what `whoAmI`'s `areas` and each read say, and never work out a permission. `sessions.here.school` is the school the screens are for.
 - **A page is a `SchoolPage`,** declared beside its screen. `router.open(_:)` is the only way to one: it goes over the place somebody is in, or covers the window when the page says `isTask`, and `show(sheet:)` slides it up. A place's own page is a `PlacePage`.
 - **Rules with no screen** (who is here, what waits, how a paper is read) live in `ZoonkCore/Sources/ZoonkSchoolCore`, whose tests run on a Mac in seconds (`make -C apps/apple test-core`).
-- **Tests start as somebody:** `ZoonkSchoolUITests` launches with one of its JSON files, a person of the seed and what the API answered them. The first answer whose `operation` and `sent` fit is given, and a `status` of 0 is no signal.
+- **Tests start as somebody:** `ZoonkSchoolUITests` launches with one of its JSON files, a person of the seed and what the API answered them. The first answer whose `operation` and `sent` fit is given, a `token` keeps an answer to one session, and a `status` of 0 is no signal.
 - **Words** are the web's own, in a String Catalog per part of the app (`Resources/Localization`), so they share its translations.
