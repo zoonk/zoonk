@@ -125,17 +125,25 @@ function createOutbox() {
 function createStretches() {
   const stretches = new Map<string, Stretch>();
   let goesOn = false;
+  /** When the answer to their last line was first heard. Others, such as a check-in, cut nothing in two. */
+  let answeredAt: number | null = null;
 
   return {
     /** They said more since their last line, and it isn't a line yet. */
     hasMore: (): boolean => stretches.size > 0,
-    /** `heardFor`: how long the character had been speaking when they talked over it. */
-    start: (id: string, { heardFor, startMs }: { heardFor: number | null; startMs: number }) => {
+    /** `heardAt`: when the character they talk over was first heard. */
+    start: (
+      id: string,
+      { at, heardAt, startMs }: { at: number; heardAt: number | null; startMs: number },
+    ) => {
+      const isBarelyAnswered =
+        heardAt !== null && heardAt === answeredAt && at - heardAt < BARELY_HEARD_MS;
+
       // Words still being written down are one line with these anyway.
-      goesOn ||= stretches.size === 0 && heardFor !== null && heardFor < BARELY_HEARD_MS;
+      goesOn ||= stretches.size === 0 && isBarelyAnswered;
       stretches.set(id, { startMs, text: null });
     },
-    takeLine: (): LiveCallEvent[] => {
+    takeLine: (heardAt: number): LiveCallEvent[] => {
       const said = [...stretches.values()];
 
       if (said.length === 0 || said.some(({ text }) => text === null)) {
@@ -144,6 +152,8 @@ function createStretches() {
 
       const text = said.flatMap((stretch) => stretch.text || []).join(" ");
       const line: LiveCallEvent = { goesOn, text, type: "lineOver" };
+      // A cough is no line, so what comes after it goes on only from what the cough did.
+      answeredAt = text || goesOn ? heardAt : null;
       stretches.clear();
       goesOn = false;
       return text ? [line] : [];
@@ -181,7 +191,7 @@ export function createGptRealtimeWire(): LiveCallWire {
     text ? [{ id, speaker: "character", startMs: answersAt, text, type: "words" }] : [];
 
   const takeLine = (): LiveCallEvent[] =>
-    answer && answer.heardAt !== null ? stretches.takeLine() : [];
+    answer && answer.heardAt !== null ? stretches.takeLine(answer.heardAt) : [];
 
   /** Its words so far go up at once, and whatever the person said before it is a whole line. */
   const markHeard = (at: number): WireStep => {
@@ -256,12 +266,12 @@ export function createGptRealtimeWire(): LiveCallWire {
 
   const hearStart = (event: unknown, at: number): WireStep => {
     const id = getString(event, "item_id");
-    const heardAt = answer?.heardAt ?? null;
     outbox.theyStart();
 
     if (id) {
       stretches.start(id, {
-        heardFor: heardAt === null ? null : at - heardAt,
+        at,
+        heardAt: answer?.heardAt ?? null,
         startMs: getNumber(event, "audio_start_ms") ?? answersAt,
       });
     }
