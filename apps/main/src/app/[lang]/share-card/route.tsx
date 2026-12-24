@@ -1,3 +1,4 @@
+import { BUILD_LOCALES } from "@/lib/build-locales";
 import { NARROW_EM, ShareCardField, TitleHalf } from "@/lib/metadata/catalog-opengraph-image";
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
@@ -7,7 +8,6 @@ import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
 import { SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
-import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -38,7 +38,7 @@ function getGoalSize({ action, example, lead }: { action: string; example: strin
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((language) => ({ lang: language }));
+  return BUILD_LOCALES.map((language) => ({ lang: language }));
 }
 
 function GoalField({ action, example, lead }: { action: string; example: string; lead: string }) {

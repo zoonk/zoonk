@@ -25,6 +25,8 @@ export type MarkdownGroup = {
  * file and `llms.txt` from the page's own HTML, and fails on a public page no list has.
  */
 export type MarkdownSite = {
+  /** The languages the build drew, when it left some for the server to draw. */
+  builtLocales?: readonly string[];
   /** `llms.txt` lists them in this order. */
   groups: readonly MarkdownGroup[];
   /** The default language first. A site in one language has no language in its addresses. */

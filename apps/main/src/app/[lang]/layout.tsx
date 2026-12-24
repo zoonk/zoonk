@@ -1,5 +1,6 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { BUILD_LOCALES } from "@/lib/build-locales";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
 import { InPageLinkHistory } from "@zoonk/learner-web/components/in-page-link-history";
@@ -8,7 +9,6 @@ import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learne
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
 import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
-import { routing } from "@zoonk/learner-web/i18n/routing";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import { RenamedEntries } from "@zoonk/learner-web/onboarding/renamed-entries";
 import {
@@ -200,5 +200,5 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((language) => ({ lang: language }));
+  return BUILD_LOCALES.map((language) => ({ lang: language }));
 }

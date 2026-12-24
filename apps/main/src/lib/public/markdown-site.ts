@@ -2,6 +2,7 @@ import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site"
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { BLOG_URL, BRANDS_URL, SITE_URL } from "@zoonk/utils/url";
+import { BUILD_LOCALES } from "../build-locales";
 import { FEATURE_SLUGS, SOLUTION_SLUGS, getFeatureHref, getSolutionHref } from "./marketing-pages";
 
 const OTHER_CURRENCIES = BILLING_CURRENCIES.filter((currency) => currency !== DEFAULT_CURRENCY);
@@ -32,6 +33,7 @@ const PRICING: MarkdownPage[] = [
  * @lintignore `next.config.ts` and the build script read it.
  */
 export const MARKDOWN_SITE: MarkdownSite = {
+  builtLocales: BUILD_LOCALES,
   groups: [
     { pages: [{ path: "/" }, ...PRICING], title: "Pages" },
     {

@@ -1,8 +1,8 @@
+import { BUILD_LOCALES } from "@/lib/build-locales";
 import {
   PAGE_SHARE_CARD_PATHS,
   createPageOpenGraphImage,
 } from "@/lib/metadata/page-opengraph-image";
-import { routing } from "@zoonk/learner-web/i18n/routing";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 
 /**
@@ -14,7 +14,7 @@ export const maxDuration = 10;
 
 /** These pages change only with a release, so each card is drawn once, at build. */
 export function generateStaticParams() {
-  return routing.locales.flatMap((lang) =>
+  return BUILD_LOCALES.flatMap((lang) =>
     PAGE_SHARE_CARD_PATHS.map((path) => ({ lang, page: path.split("/").filter(Boolean) })),
   );
 }
