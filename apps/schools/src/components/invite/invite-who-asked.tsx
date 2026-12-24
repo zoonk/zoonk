@@ -8,8 +8,9 @@ import { inviteWhoAskedAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { type WhoAsked } from "@zoonk/core/schools/invitations/get-join-asks";
 import { type inviteWhoAskedInput } from "@zoonk/core/schools/invitations/invite-who-asked";
+import { isUnwritten } from "@zoonk/core/schools/invitations/is-unwritten";
 import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Field, FieldError, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
@@ -17,6 +18,8 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
 import { EMAIL } from "./invite-staff";
+
+type Alike = WhoAsked["alike"][number];
 
 export type JobChoice = { name: string | null; reach: RoleReach; role: string };
 
@@ -55,9 +58,9 @@ function WhoField({
   sayJob,
   who,
 }: {
-  alike: WhoAsked["alike"];
+  alike: readonly Alike[];
   onPick: (who: string) => void;
-  sayJob: (one: WhoAsked["alike"][number]) => string;
+  sayJob: (one: Alike) => string;
   who: string | null;
 }) {
   const t = useExtracted();
@@ -77,7 +80,7 @@ function WhoField({
         </NativeSelectOption>
         {alike.map((one) => (
           <NativeSelectOption key={one.personId} value={one.personId}>
-            {[one.name, sayJob(one), one.email].filter(Boolean).join(", ")}
+            {[one.name, sayJob(one), one.emails[0]].filter(Boolean).join(", ")}
           </NativeSelectOption>
         ))}
         <NativeSelectOption value={NEW}>
@@ -91,12 +94,15 @@ function WhoField({
 /** A name proves nobody, so whoever the school lists by it is invited where the school knows them. */
 function KnownEmailField({
   email,
-  name,
+  listed: { emails, name },
   onEmail,
+  ownEmail,
 }: {
   email: string;
-  name: string;
+  listed: Alike;
   onEmail: (email: string) => void;
+  /** What whoever asked signs in with. */
+  ownEmail: string;
 }) {
   const t = useExtracted();
   const id = useId();
@@ -119,6 +125,16 @@ function KnownEmailField({
         type="email"
         value={email}
       />
+      {isUnwritten({ email, emails, ownEmail }) && (
+        <FieldError>
+          {t({
+            description:
+              "Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.",
+            message: "They asked from this address. If it’s {name}’s, add it on their page first.",
+            values: { name },
+          })}
+        </FieldError>
+      )}
     </Field>
   );
 }
@@ -157,7 +173,8 @@ function toInvited({
   classId,
   email,
   isForClass,
-  isKnown,
+  listed,
+  ownEmail,
   role,
   who,
 }: {
@@ -165,7 +182,9 @@ function toInvited({
   /** Where the school knows somebody on its list. */
   email: string;
   isForClass: boolean;
-  isKnown: boolean;
+  /** Whom the office says they are, when only the name is the same. */
+  listed: Alike | undefined;
+  ownEmail: string;
   role: string;
   who: string | null;
 }): z.input<typeof inviteWhoAskedInput>["as"] | null {
@@ -174,11 +193,13 @@ function toInvited({
     return isPicked ? { classId: isForClass ? classId : null, role } : null;
   }
 
-  if (who === null || (!isKnown && !EMAIL.test(email))) {
-    return null;
+  if (!listed) {
+    return who === null ? null : { email: null, personId: who };
   }
 
-  return { email: isKnown ? null : email, personId: who };
+  return EMAIL.test(email) && !isUnwritten({ email, emails: listed.emails, ownEmail })
+    ? { email, personId: listed.personId }
+    : null;
 }
 
 /** Who they are and where the invitation goes are the account's own, unless the school lists somebody by that name. */
@@ -214,17 +235,18 @@ export function InviteWhoAsked({
     classId,
     email: listedEmail,
     isForClass,
-    isKnown: known !== null,
+    listed,
+    ownEmail: email,
     role,
     who,
   });
 
-  const sayJob = ({ classNames, roles }: WhoAsked["alike"][number]) =>
+  const sayJob = ({ classNames, roles }: Alike) =>
     [...roles.map((job) => job.name ?? nameRole(job.role)), ...classNames].join(" · ");
 
   const pickWho = (next: string) => {
     setWho(next);
-    setTyped(alike.find(({ personId }) => personId === next)?.email ?? "");
+    setTyped(alike.find(({ personId }) => personId === next)?.emails[0] ?? "");
   };
 
   const send = (as: NonNullable<typeof invited>) =>
@@ -266,7 +288,9 @@ export function InviteWhoAsked({
       {!known && alike.length > 0 && (
         <WhoField alike={alike} onPick={pickWho} sayJob={sayJob} who={who} />
       )}
-      {listed && <KnownEmailField email={typed} name={listed.name} onEmail={setTyped} />}
+      {listed && (
+        <KnownEmailField email={typed} listed={listed} onEmail={setTyped} ownEmail={email} />
+      )}
       {who === NEW && <JobField jobs={jobs} onPick={setRole} role={role} />}
       {who === NEW && isForClass && (
         <ClassField classes={classes} classId={classId} onPick={setClassId} />

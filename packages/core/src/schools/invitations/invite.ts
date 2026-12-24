@@ -52,7 +52,8 @@ const roleNameSchema = z.object({ name: z.string().nullable(), role: z.string() 
 
 const staffSchema = z.object({
   classNames: z.array(z.string()),
-  email: z.string().nullable(),
+  /** Every address the school wrote on their page. */
+  emails: z.array(z.string()),
   name: z.string(),
   personId: z.string(),
   roles: z.array(roleNameSchema),
@@ -82,7 +83,7 @@ export const seeStaffToInvite = defineSchoolRead({
           ),
         ),
       ],
-      email: person.contacts[0]?.address ?? null,
+      emails: person.contacts.map(({ address }) => address),
       name: toFullName(person),
       personId: person.id,
       roles: [...new Set(person.roles.map(({ role }) => role))].map((role) => ({
