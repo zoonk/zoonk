@@ -4,6 +4,20 @@ import { type CapabilityCase, type OwnCase } from "./capability-case";
 import { SAID_ID } from "./practice-world";
 
 const WRITE = ["maya", "victor", "writer"] as const;
+
+const WORK = [
+  "carla",
+  "elena",
+  "leo",
+  "marcus",
+  "maya",
+  "nina",
+  "noah",
+  "priya",
+  "victor",
+  "writer",
+] as const;
+
 const LEAD = ["elena", "leo", "maya", "victor"] as const;
 
 export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
@@ -23,7 +37,7 @@ export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: () => ({ holdId: randomUUID(), language: "en", page: null }),
   },
-  listShownToMe: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listShownToMe: { can: WORK, elsewhere: () => ({}), input: () => ({}) },
   listSituations: { can: WRITE, input: () => ({}) },
   openSituation: {
     can: WRITE,

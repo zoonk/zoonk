@@ -13,9 +13,9 @@ import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
+import { HOLD_REFUSALS } from "./_utils/hold-refusals";
 
 const MAX_WORDS = 1000;
-const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
 
 export const companySituationInput = z.strictObject({
   description: z.string().trim().min(1).max(MAX_WORDS),
@@ -49,7 +49,7 @@ export const claimSituation = defineTeamsChange({
     const held = await holdForCompany(tx, { id: requestId, now, organizationId, what: "chat" });
 
     if (held.status !== "held") {
-      return refuse(REASONS[held.status]);
+      return refuse(HOLD_REFUSALS[held.status]);
     }
 
     return {

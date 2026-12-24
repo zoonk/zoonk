@@ -45,17 +45,21 @@ function useProblemText() {
 export function SituationTest({
   company,
   isTested,
+  onDrop,
   situationId,
   test,
 }: {
   company: string;
   isTested: boolean;
+  /** Only while people have the page from before: goes back to it. False when it couldn't. */
+  onDrop?: () => Promise<boolean>;
   situationId: string;
   test: Test | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const ask = usePracticeAction();
+  const drop = usePracticeAction();
   const describe = useProblemText();
   const [isAsked, setIsAsked] = useState(false);
   const isOver = isTested || test !== null;
@@ -81,7 +85,14 @@ export function SituationTest({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold">{t("Not given yet")}</h2>
+      <h2 className="text-sm font-semibold">
+        {onDrop ? t("People don’t have your changes yet") : t("Not given yet")}
+      </h2>
+      {onDrop && (
+        <p className="text-muted-foreground text-sm">
+          {t("They practice the page from before until this one passes its test.")}
+        </p>
+      )}
       {test ? (
         <ul className="flex flex-col gap-2 text-sm">
           {test.problems.map((problem) => (
@@ -113,6 +124,20 @@ export function SituationTest({
             })}
           </Button>
         </>
+      )}
+      {onDrop && (
+        <Button
+          busy={drop.isBusy}
+          className="self-start"
+          onClick={() => drop.run(async () => ((await onDrop()) ? null : { isFailed: true }))}
+          variant="outline"
+        >
+          {t({
+            description:
+              "[button] Undoes what somebody changed on a page, back to the one people have.",
+            message: "Undo the changes",
+          })}
+        </Button>
       )}
     </section>
   );

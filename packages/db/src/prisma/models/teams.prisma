@@ -882,9 +882,11 @@ model TeamsSituation {
   channels       PracticeChannel[]
   /// The page about the other person: who, what they want and hide, their limit, what makes it worse, what can
   /// be offered and what good looks like. Whoever practices is shown only what they may know before it starts.
+  /// Once it's ready, it's the one that passed its test, which people have.
   page           Json
-  /// How 20 tries against three made-up trainees went, and the page they were made with. Another page isn't
-  /// tested, and only a tested one can be given.
+  /// Somebody changed it since: the page as they're writing it, which takes the other's place once it passes.
+  editedPage     Json?                @map("edited_page")
+  /// How 20 tries against three made-up trainees went, and the page they were made with: the one being written.
   test           Json?
   testedHash     String?              @map("tested_hash")
   /// Which of Zoonk's ready ones it was copied from, so it isn't offered again.

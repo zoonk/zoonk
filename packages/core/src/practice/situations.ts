@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { DbNull } from "@zoonk/db";
+import { type TeamsRow } from "@zoonk/db/teams-models";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
+import { type SystemDb } from "../teams/access/system-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { READY_SITUATIONS, getReadyPage } from "./ready/ready-situations";
 import { practiceTestSchema } from "./self-test";
@@ -19,15 +22,36 @@ export function hashPage(page: PracticePage): string {
     .digest("hex");
 }
 
-export type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
+type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
+
+type Situation = TeamsRow<"TeamsSituation">;
+
+/** The page as somebody is writing it. Until it passes its test, people have the one before. */
+export function readWritten({ editedPage, page }: Pick<Situation, "editedPage" | "page">) {
+  return practicePageSchema.parse(editedPage ?? page);
+}
+
+/** What a page that passed changes: people have it from now on. */
+export function putInUse(page: PracticePage) {
+  return { editedPage: DbNull, page, state: "ready" as const, title: page.title };
+}
+
+/** Its row, held to the end of the write, so an edit and a test that ends never undo each other. */
+export async function lockSituation(
+  db: Pick<SystemDb, "teamsSituation">,
+  { id, now }: { id: string; now: Date },
+): Promise<Situation | null> {
+  await db.teamsSituation.updateMany({ data: { updatedAt: now }, where: { id } });
+  return db.teamsSituation.findFirst({ where: { id } });
+}
 
 /** How this very page's own test went. Null when it was another one. */
 export function readTest({ page, test, testedHash }: Tested & { page: PracticePage }) {
   return testedHash === hashPage(page) ? (practiceTestSchema.safeParse(test).data ?? null) : null;
 }
 
-/** Whether people may practice this page: it passed its own test, or it's one of ours as we wrote it. */
-export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }): boolean {
+/** Whether people may have this page: it passed its own test, or it's one of ours as we wrote it. */
+function hasPassed({ page, ...tested }: Tested & { page: PracticePage }): boolean {
   const ready = READY_SITUATIONS.find(({ id }) => id === tested.readyId);
 
   const ours = ready ? [ready.page, getReadyPage(ready, "pt").page] : [];
@@ -141,8 +165,10 @@ export const seeSituationPage = defineTeamsRead({
     channels: z.array(channelSchema),
     costs: costsSchema,
     id: uuidSchema(),
+    /** The one people practice meanwhile, when the page being written isn't it yet. */
+    inUse: practicePageSchema.nullable(),
     isOpen: z.boolean(),
-    /** Only a tested page can be given: another one has to play itself again. */
+    /** Whether people have this very page. Another one has to play itself first. */
     isTested: z.boolean(),
     language: z.string(),
     page: practicePageSchema,
@@ -157,16 +183,17 @@ export const seeSituationPage = defineTeamsRead({
       return notThere();
     }
 
-    const { channels, id, isOpen, language } = situation;
+    const { channels, editedPage, id, isOpen, language, state } = situation;
     const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
-    const page = practicePageSchema.parse(situation.page);
+    const page = readWritten(situation);
 
     return {
       channels: channels.filter((channel) => channel !== "colleague"),
       costs: await readCosts(db),
       id,
+      inUse: editedPage === null ? null : practicePageSchema.parse(situation.page),
       isOpen,
-      isTested: hasPassed({ ...situation, page }),
+      isTested: state === "ready" && editedPage === null,
       language,
       page,
       test: readTest({ ...situation, page }),
@@ -177,9 +204,23 @@ export const seeSituationPage = defineTeamsRead({
 });
 
 /**
- * Saves the page as somebody edited it. Nobody practices one that isn't tested: it's a draft again until it
- * passes, and then it's back wherever it was. Whoever is in a practice goes on with the page it started with.
+ * What somebody wrote, where it goes. A page nobody had yet is still that draft. Once people have one, theirs stays
+ * as it is until the new one passes, so fixing a word never takes a practice away from anybody.
  */
+function placePage({ page, situation }: { page: PracticePage; situation: Situation }) {
+  if (hasPassed({ ...situation, page })) {
+    return putInUse(page);
+  }
+
+  if (situation.state !== "ready") {
+    return { page, title: page.title };
+  }
+
+  const isAsBefore = hashPage(practicePageSchema.parse(situation.page)) === hashPage(page);
+  return { editedPage: isAsBefore ? DbNull : page };
+}
+
+/** Saves the page as somebody edited it. Whoever is in a practice goes on with the page it started with. */
 export const saveSituationPage = defineTeamsChange({
   input: z.strictObject({
     channels: z.array(channelSchema).min(1),
@@ -190,27 +231,22 @@ export const saveSituationPage = defineTeamsChange({
   needs: "writes",
   output: z.object({ situationId: uuidSchema() }),
   reach: "company",
-  run: async ({ db }, { channels, page, situationId }) => {
-    const before = await db.teamsSituation.findFirst({ where: { id: situationId } });
+  run: async ({ db, now }, { channels, page, situationId }) => {
+    const before = await lockSituation(db, { id: situationId, now });
 
     if (!before) {
       return notThere();
     }
 
     await db.teamsSituation.updateMany({
-      data: {
-        channels,
-        page,
-        state: hasPassed({ ...before, page }) ? "ready" : "draft",
-        title: page.title,
-      },
+      data: { channels, ...placePage({ page, situation: before }) },
       where: { id: situationId },
     });
 
     return {
       aboutId: situationId,
       after: { channels, title: page.title },
-      before: { channels: before.channels, title: before.title },
+      before: { channels: before.channels, title: readWritten(before).title },
       output: { situationId },
     };
   },
@@ -231,16 +267,11 @@ export const openSituation = defineTeamsChange({
       return notThere();
     }
 
-    const page = practicePageSchema.parse(situation.page);
-
-    if (isOpen && !hasPassed({ ...situation, page })) {
+    if (isOpen && situation.state !== "ready") {
       return refuse("notTested");
     }
 
-    await db.teamsSituation.updateMany({
-      data: { isOpen, ...(isOpen && { state: "ready" }) },
-      where: { id: situationId },
-    });
+    await db.teamsSituation.updateMany({ data: { isOpen }, where: { id: situationId } });
 
     return {
       aboutId: situationId,

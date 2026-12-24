@@ -14,6 +14,10 @@ Somebody at work practices a hard conversation with a made-up person, by chat, b
 - **With a colleague,** each person has a run of their own with no words in it, and [join-colleague.ts](join-colleague.ts) copies the first one's page to the second, on the other side. The code comes from the run's id and lives an hour, so nothing keeps it. Five wrong ones pause whoever types them for ten minutes ([code-tries.ts](_utils/code-tries.ts)). Each run holds the other's name only until it ends.
 - **A hint** ([practice-hint.ts](practice-hint.ts)) is the first of the three goals still to do, only when they ask. Our rules pick it, so it needs no model. Whoever starts hard gets none.
 
+**An edit never takes a practice away.** `page` is the one that passed its test, which people have. What somebody writes after that waits in `editedPage` until it passes too ([situations.ts](situations.ts)). So whoever reads a situation for people reads `page`, and whoever writes it reads `readWritten`. `ready` means a page passed: ask nothing else before giving one.
+
+**Leaving is an ending.** A run nobody touched for a day closes by itself, on the day of its last line, and four lines count ([close-left-practice.ts](close-left-practice.ts)).
+
 **Whatever calls a model in a run is claimed first,** in a write under `lockRun`, and only one request has it: marks, the answer (`answering`) and the review (`reviewClaimedAt`). The same line sent again waits for the first try and gets what it made, or takes it over once that one failed or is lost ([when-free.ts](_utils/when-free.ts)), so nobody whose connection blinked is told to try once more. The money is set aside once for a whole run, so nothing else stops a line sent a hundred times.
 
 ## By phone

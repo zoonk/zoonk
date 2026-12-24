@@ -4,7 +4,6 @@ import { copyReady } from "../../practice/situations";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { isTested } from "../giving/_utils/is-tested";
 import { finishWhoWaited } from "./finish-who-waited";
 import { lockTraining } from "./lock-training";
 
@@ -24,7 +23,7 @@ async function findSituation(db: CompanyDb, practice: z.output<typeof practiceSc
     return notThere();
   }
 
-  return situation.state === "ready" && isTested(situation) ? situation : refuse("notTested");
+  return situation.state === "ready" ? situation : refuse("notTested");
 }
 
 /**

@@ -9,13 +9,17 @@ import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/re
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
+import { ask, get } from "../teams/_test-utils/ask-teams";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
+import { seeToday } from "../teams/today/see-today";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
+import { closeLeftPractice } from "./close-left-practice";
 import { makeSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
@@ -28,7 +32,7 @@ import { startOwnSituation } from "./own-situation";
 import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
-import { saveSituationPage } from "./situations";
+import { openSituation, saveSituationPage, seeSituationPage } from "./situations";
 import { startPractice } from "./start-practice";
 import { writeTeamTopics } from "./team-topics";
 import { askSituationTest } from "./test-situation";
@@ -41,6 +45,8 @@ vi.mock("@zoonk/ai/tasks/practice/write-practice-situation", () => ({
 }));
 
 vi.mock("@zoonk/ai/tasks/practice/review-practice", () => ({ reviewPractice: vi.fn() }));
+
+type Left = { at: Date; said: number };
 
 const DAYS_AGO = 31;
 const RUDE = "Calm down, lady";
@@ -293,6 +299,46 @@ describe("a practice", () => {
     });
   });
 
+  it("keeps the day of each word somebody goes back over, and of a page of their own", async () => {
+    const writer = as("writer");
+    const said = new Date(Date.now() - 29 * MS_PER_DAY);
+    const runId = await writer.open();
+    await writer.talk(runId, "When do you need it?");
+    await writer.talk(runId, RUDE);
+    const ofRun = { where: { runId } };
+    await prisma.practiceLine.updateMany({ data: { createdAt: said }, ...ofRun });
+
+    const goBack = async () => {
+      const back = await writer.own(() =>
+        runOwn({
+          capability: goBackInPractice,
+          company: writer.company,
+          sent: { position: 3, runId },
+        }),
+      );
+
+      const copyId = back.status === "ready" ? back.data.runId : "";
+
+      return prisma.practiceRun.findUniqueOrThrow({
+        include: { lines: true },
+        where: { id: copyId },
+      });
+    };
+
+    const ofCompany = await goBack();
+
+    await prisma.practiceRun.update({
+      data: { createdAt: said, situationId: null },
+      where: { id: runId },
+    });
+
+    const ofTheirOwn = await goBack();
+
+    expect(ofCompany.lines.map(({ createdAt }) => createdAt)).toStrictEqual([said, said, said]);
+    expect(ofCompany.createdAt.getTime()).toBeGreaterThan(said.getTime());
+    expect(ofTheirOwn.createdAt).toStrictEqual(said);
+  });
+
   it("writes the end once, and again without a line they never said", async () => {
     const elena = as("elena");
     const runId = await elena.open();
@@ -319,6 +365,60 @@ describe("a practice", () => {
     );
 
     await expect(review()).resolves.toMatchObject({ data: { review: { moment: 1 } } });
+  });
+
+  it("closes what somebody left a day ago, and counts it on their day when they said enough", async () => {
+    const { db, people, practice } = world;
+    const leftAt = new Date(Date.now() - 2 * MS_PER_DAY);
+    const { situationId } = practice;
+
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { kind: "situation", situationId },
+    });
+
+    const leave = async (persona: "nina" | "noah" | "priya", { at, said }: Left) => {
+      const personId = people[persona].id;
+
+      const { id: workId } = await db.teamsWork.create({
+        data: { assignmentId, kind: "situation", personId, situationId },
+      });
+
+      const runId = await as(persona).open({ workId });
+
+      await Array.from({ length: said }).reduce<Promise<unknown>>(
+        async (earlier) => [await earlier, await as(persona).talk(runId, "When do you need it?")],
+        Promise.resolve(),
+      );
+
+      await prisma.practiceRun.update({
+        data: { createdAt: at, updatedAt: at },
+        where: { id: runId },
+      });
+
+      return async () => ({
+        run: await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } }),
+        work: await db.teamsWork.findFirstOrThrow({ where: { id: workId } }),
+      });
+    };
+
+    const [enough, tooShort, justNow] = [
+      await leave("nina", { at: leftAt, said: 4 }),
+      await leave("noah", { at: leftAt, said: 1 }),
+      await leave("priya", { at: new Date(), said: 4 }),
+    ];
+
+    await closeLeftPractice({ now: new Date() });
+    const [counted, dropped, open] = [await enough(), await tooShort(), await justNow()];
+
+    expect(counted.run).toMatchObject({ endedAt: leftAt, ending: "dropped" });
+
+    expect(counted.work.practicedOn).toStrictEqual(
+      getDateInTimeZone({ date: leftAt, timeZone: "America/New_York" }),
+    );
+
+    expect(dropped.run).toMatchObject({ endedAt: leftAt, ending: "dropped" });
+    expect(dropped.work.practicedOn).toBeNull();
+    expect(open.run.endedAt).toBeNull();
   });
 
   it("tells the work it was practiced, once, and nothing about how it went", async () => {
@@ -494,7 +594,7 @@ describe("a practice", () => {
       where: { id: situationId },
     });
 
-    const ask = () =>
+    const askTest = () =>
       tested.as("writer", () =>
         runTeamsCapability({
           capability: askSituationTest,
@@ -509,10 +609,10 @@ describe("a practice", () => {
         where: { organizationId: tested.organizationId },
       });
 
-    await Promise.all([ask(), ask()]);
+    await Promise.all([askTest(), askTest()]);
     const [first, ...others] = await holds();
     await prisma.$transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
-    await ask();
+    await askTest();
     const after = await holds();
 
     expect(others).toHaveLength(0);
@@ -555,38 +655,72 @@ describe("a practice", () => {
     await expect(topics()).resolves.toHaveLength(0);
   });
 
-  it("takes an edited situation away from people until it's tested", async () => {
+  it("leaves people the page they had while another is written, and gives them ours back at once", async () => {
     const edited = await makeTeamsWorld();
-    const { situationId } = edited.practice;
+    const { db, people, practice } = edited;
+    const { situationId } = practice;
     const { page } = sofaArrivedTorn;
 
-    const save = (offer: string) =>
-      edited.as("writer", () =>
-        runTeamsCapability({
-          capability: saveSituationPage,
-          company: edited.address,
-          sent: { channels: ["chat"], page: { ...page, offer }, situationId },
-        }),
-      );
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { kind: "situation", situationId },
+    });
 
-    const isFound = async () => {
-      const seen = await edited.as("nina", () =>
-        runOwn({
-          capability: seeSituation,
-          company: edited.address,
-          sent: { situationId, workId: null },
-        }),
-      );
+    const { id: workId } = await db.teamsWork.create({
+      data: { assignmentId, kind: "situation", personId: people.noah.id, situationId },
+    });
 
-      return seen.status === "ready";
-    };
+    const save = (changed: Partial<typeof page>) =>
+      get(edited, {
+        as: "writer",
+        capability: saveSituationPage,
+        sent: { channels: ["phone", "chat"], page: { ...page, ...changed }, situationId },
+      });
 
-    await save("Anything they ask for.");
-    const whileEdited = await isFound();
-    await save(page.offer);
+    const whatPeopleHave = () =>
+      get(edited, { as: "noah", capability: seeSituation, sent: { situationId, workId } });
 
-    expect(whileEdited).toBe(false);
-    await expect(isFound()).resolves.toBe(true);
+    const written = () =>
+      get(edited, { as: "writer", capability: seeSituationPage, sent: { situationId } });
+
+    const before = await whatPeopleHave();
+    await save({ offer: "Anything they ask for.", title: "A torn sofa" });
+    const [meanwhile, waiting] = [await whatPeopleHave(), await written()];
+    const { open } = await get(edited, { as: "noah", capability: seeToday });
+    await save({});
+    const after = await written();
+
+    expect(meanwhile).toStrictEqual(before);
+    expect(open.map(({ id }) => id)).toContain(workId);
+
+    expect(waiting).toMatchObject({
+      inUse: page,
+      isTested: false,
+      page: { offer: "Anything they ask for.", title: "A torn sofa" },
+    });
+
+    expect(after).toMatchObject({ inUse: null, isTested: true, page });
+  });
+
+  it("gives nobody a page that never passed, however it's edited", async () => {
+    const drafted = await makeTeamsWorld();
+    const { db } = drafted;
+    const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
+
+    const { id: situationId } = await db.teamsSituation.create({
+      data: { channels: ["chat"], language: "en", page, title: page.title },
+    });
+
+    const sent = { channels: ["chat"], page: { ...page, story: "Another." }, situationId };
+    await get(drafted, { as: "writer", capability: saveSituationPage, sent });
+    const open = { isOpen: true, situationId };
+
+    await expect(
+      ask(drafted, { as: "writer", capability: openSituation, sent: open }),
+    ).resolves.toStrictEqual({ reason: "notTested", status: "refused" });
+
+    await expect(
+      get(drafted, { as: "writer", capability: seeSituationPage, sent: { situationId } }),
+    ).resolves.toMatchObject({ inUse: null, isTested: false, page: { story: "Another." } });
   });
 
   it("makes one of their own once, with a first name only, and none about a layoff", async () => {

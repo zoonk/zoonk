@@ -45,10 +45,12 @@ async function Situation({ params, searchParams }: Props) {
     notFound();
   }
 
-  const { channels, costs, isTested, page, today } = found.data;
+  const { channels, costs, inUse, isTested, page, today } = found.data;
   const canCall = costs.callsOn && channels.includes("phone");
 
-  const canGive = isTested && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
+  // What people get, which isn't what's on the screen while a change waits for its test.
+  const given = isTested ? page : inUse;
+  const canGive = given && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
 
   return (
     <PlaceChildPage
@@ -72,7 +74,7 @@ async function Situation({ params, searchParams }: Props) {
               {canGive && (
                 <GiveSituation
                   company={company}
-                  situation={{ id: situationId, title: page.title }}
+                  situation={{ id: situationId, title: given.title }}
                   size="xl"
                   today={today}
                   variant="default"

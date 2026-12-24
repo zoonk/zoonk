@@ -43,11 +43,21 @@ function fakeModels({ lazyWins }: { lazyWins: boolean }) {
   >);
 }
 
-async function askTest() {
+const inUse = { ...page, title: "As people have it" };
+
+/** The page is new, or it's what somebody made of one that people already have. */
+async function askTest({ isEdit = false }: { isEdit?: boolean } = {}) {
   const { db, organizationId } = await payingTeam();
 
   const situation = await db.teamsSituation.create({
-    data: { channels: ["chat"], isOpen: true, language: "en", page, title: page.title },
+    data: {
+      channels: ["chat"],
+      isOpen: true,
+      language: "en",
+      page,
+      title: page.title,
+      ...(isEdit && { editedPage: page, page: inUse, state: "ready", title: inUse.title }),
+    },
   });
 
   const held = await prisma.$transaction((tx) =>
@@ -96,6 +106,23 @@ describe("a situation's own test", () => {
     );
 
     expect(new Set(paid)).toStrictEqual(new Set([hold.id]));
+  });
+
+  it("puts an edited page in the place of the one people have only once it passes", async () => {
+    fakeModels({ lazyWins: true });
+    const { after: failed } = await askTest({ isEdit: true });
+    fakeModels({ lazyWins: false });
+    const { after: passed } = await askTest({ isEdit: true });
+
+    expect(failed).toMatchObject({
+      editedPage: page,
+      page: inUse,
+      state: "ready",
+      test: { problems: ["tooEasy"] },
+      title: inUse.title,
+    });
+
+    expect(passed).toMatchObject({ editedPage: null, page, state: "ready", title: page.title });
   });
 
   it("keeps one that anybody wins as a draft, and says why", async () => {

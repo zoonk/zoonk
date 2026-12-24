@@ -184,7 +184,6 @@ CREATE TABLE "practice_runs" (
     "ending" "PracticeEnding",
     "result" JSONB,
     "copied_from_id" UUID,
-    "copied_from_line" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -610,6 +609,7 @@ CREATE TABLE "teams_situations" (
     "state" "TeamsContentState" NOT NULL DEFAULT 'draft',
     "channels" "PracticeChannel"[],
     "page" JSONB NOT NULL,
+    "edited_page" JSONB,
     "test" JSONB,
     "tested_hash" TEXT,
     "ready_id" TEXT,

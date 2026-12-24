@@ -995,6 +995,7 @@
     "./practice/call/connect-call": "./src/practice/call/connect-call.ts",
     "./practice/call/hear-call-line": "./src/practice/call/hear-call-line.ts",
     "./practice/claim-line": "./src/practice/claim-line.ts",
+    "./practice/close-left-practice": "./src/practice/close-left-practice.ts",
     "./practice/company-situation": "./src/practice/company-situation.ts",
     "./practice/delete-practice": "./src/practice/delete-practice.ts",
     "./practice/drop-line": "./src/practice/drop-line.ts",

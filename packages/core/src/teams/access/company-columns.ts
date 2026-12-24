@@ -168,6 +168,7 @@ export const COMPANY_COLUMNS = {
   TeamsSituation: {
     channels: "internal",
     createdAt: "internal",
+    editedPage: "internal",
     id: "internal",
     isOpen: "internal",
     language: "internal",

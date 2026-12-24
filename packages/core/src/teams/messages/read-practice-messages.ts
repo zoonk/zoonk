@@ -1,5 +1,4 @@
 import "server-only";
-import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type MessageGiven } from "./message-facts";
 
@@ -11,10 +10,11 @@ export async function readShown({
   db,
   message: { about },
   now,
-}: MessageGiven<PeopleDb>): Promise<ShownFacts | null> {
+  person,
+}: MessageGiven<SystemDb>): Promise<ShownFacts | null> {
   const shown = await db.teamsShownPractice.findFirst({
     include: { person: { select: { id: true, name: true } } },
-    where: { answeredAt: null, id: about, until: { gt: now } },
+    where: { answeredAt: null, id: about, toId: person.id, until: { gt: now } },
   });
 
   return shown && { from: shown.person.name, path: `/practice/to-me/${shown.id}` };
