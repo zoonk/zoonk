@@ -253,6 +253,9 @@ async function openCode(subject = classSubjectId()) {
 const show = (shown: ShowOnBoard["shown"], turn: number) =>
   changeSchool(showOnBoard, { answered: 2, classSubjectId: classSubjectId(), of: 3, shown, turn });
 
+const putLesson = (lessonId: string, turn: number) =>
+  show({ at: 1, kind: "screen", lessonId, version: 1 }, turn);
+
 describe("a class's board", () => {
   beforeEach(makeRoom);
 
@@ -301,19 +304,16 @@ describe("a class's board", () => {
       }),
     ]);
 
-    const put = (lessonId: string, turn: number) =>
-      show({ at: 1, kind: "screen", lessonId, version: 1 }, turn);
-
     const code = await openCode();
 
-    await expect(put(first.lesson.id, 30)).resolves.toMatchObject({ status: "ready" });
+    await expect(putLesson(first.lesson.id, 30)).resolves.toMatchObject({ status: "ready" });
 
     await expect(followBoard(code)).resolves.toMatchObject({
       board: { at: 1, length: 3, question: null, screen: { steps: [{ kind: "check" }] } },
     });
 
-    await expect(put(older.lesson.id, 31)).resolves.toMatchObject({ reason: "notThere" });
-    await expect(put(own.lesson.id, 32)).resolves.toMatchObject({ reason: "notThere" });
+    await expect(putLesson(older.lesson.id, 31)).resolves.toMatchObject({ reason: "notThere" });
+    await expect(putLesson(own.lesson.id, 32)).resolves.toMatchObject({ reason: "notThere" });
   });
 
   it("opens only its own class, for that day", async () => {

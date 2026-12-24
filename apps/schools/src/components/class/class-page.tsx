@@ -15,11 +15,14 @@ import { getExtracted } from "next-intl/server";
 
 /** The top of every page about one class. */
 export async function ClassPage({
+  askedSubjectId,
   children,
   seen: { id, may, name },
   subjectId,
   tab,
 }: {
+  /** The subject this person picked themselves, when they did. */
+  askedSubjectId?: string;
   children: React.ReactNode;
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
@@ -35,7 +38,7 @@ export async function ClassPage({
           {may.askRoom && (
             <LearnLink
               className={buttonVariants({ size: "bar", variant: "outline" })}
-              href={getAskPath({ classId: id, subjectId })}
+              href={getAskPath({ classId: id, subjectId: askedSubjectId })}
             >
               <HandIcon aria-hidden="true" data-icon="inline-start" />
               {t({
