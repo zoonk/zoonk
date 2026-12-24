@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { dateRuleSchema, weekdaySchema } from "./date-rules";
 import { placeWordsSchema } from "./place-words-schema";
+import { signingSchema } from "./signing-schema";
+import { sourceSchema } from "./source-schema";
 
 const key = z.string().min(1);
 
@@ -8,15 +10,6 @@ const key = z.string().min(1);
 export const localizedSchema = z.record(z.string().min(2), z.string().min(1));
 export type Localized = z.infer<typeof localizedSchema>;
 
-/**
- * Where a rule was read. A value with no source isn't law: it's a common starting point, and the
- * school decides.
- */
-const sourceSchema = z.strictObject({
-  at: z.string().optional(),
-  readOn: z.iso.date(),
-  url: z.url(),
-});
 export type Source = z.infer<typeof sourceSchema>;
 
 /** `for` lists stage or grade keys; without it a rule reaches every grade. The first match wins. */
@@ -343,6 +336,7 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .array(readingPaceSchema)
     .optional()
     .describe("How fast most students here read aloud. Only from a published, large sample"),
+  signing: signingSchema.optional(),
   timeZone: z.string().optional(),
   words: placeWordsSchema.optional(),
 });

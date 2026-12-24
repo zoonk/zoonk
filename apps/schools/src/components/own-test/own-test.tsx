@@ -17,6 +17,7 @@ import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { TalkMenu } from "../safety/talk-menu";
+import { SignQuestion } from "../signing/sign-question";
 import { TestQuestion } from "./test-question";
 import { SignInAgain, TestStop } from "./test-stops";
 import { type OpenTest, useTestRun } from "./use-test-run";
@@ -196,7 +197,16 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
       footerNote={
         run.isUnsent && <p>{t("No connection. Your answers are safe here until it’s back.")}</p>
       }
-      headerEnd={<TalkMenu />}
+      headerEnd={
+        <>
+          <SignQuestion
+            questionId={question?.questionId ?? null}
+            questions={questions}
+            signed={test.signed}
+          />
+          <TalkMenu />
+        </>
+      }
       headerTitle={<TestClock deadline={run.deadline} onTimeUp={run.timeUp} />}
       progress={
         isFirst

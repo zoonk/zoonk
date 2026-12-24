@@ -440,7 +440,7 @@
                 "properties": {
                   "classIds": {
                     "minItems": 1,
-                    "maxItems": 60,
+                    "maxItems": 8,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -61515,12 +61515,21 @@
                     "$ref": "#/components/schemas/GivenLessonRun"
                   }
                 ]
+              },
+              "signing": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Signing"
+                  }
+                ]
               }
             },
             "required": [
               "isAiOn",
               "lesson",
-              "run"
+              "run",
+              "signing"
             ],
             "additionalProperties": false
           },
@@ -63603,6 +63612,14 @@
               "$ref": "#/components/schemas/PracticeQuestion"
             }
           },
+          "signed": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedQuestions"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -63615,6 +63632,7 @@
         },
         "required": [
           "questions",
+          "signed",
           "title",
           "workId"
         ],
@@ -66212,6 +66230,14 @@
           "seesResults": {
             "type": "boolean"
           },
+          "signed": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedQuestions"
+              }
+            ]
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -66234,6 +66260,7 @@
           "open",
           "questions",
           "seesResults",
+          "signed",
           "state",
           "title"
         ],
@@ -68454,6 +68481,46 @@
       "SignOutEverywhereOutput": {
         "type": "object",
         "properties": {},
+        "additionalProperties": false
+      },
+      "SignedQuestions": {
+        "type": "object",
+        "properties": {
+          "questionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signing": {
+            "$ref": "#/components/schemas/Signing"
+          }
+        },
+        "required": [
+          "questionIds",
+          "signing"
+        ],
+        "additionalProperties": false
+      },
+      "Signing": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The sign language, as whoever signs it writes it"
+          },
+          "translator": {
+            "type": "string",
+            "enum": [
+              "vlibras"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "translator"
+        ],
         "additionalProperties": false
       },
       "SketchAnswer": {

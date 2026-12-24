@@ -252,6 +252,12 @@ export const BRAZIL: PlaceFile = {
     { for: EARLY_CHILDHOOD, key: "relatorio", kind: "comment", source: ldb("art. 31, I") },
     { better: "higher", key: "0-10", kind: "number", max: 10, min: 0, pass: 6, step: 0.1 },
   ],
+  signing: {
+    from: "pt",
+    name: "Libras",
+    source: { readOn: "2026-12-24", url: "https://vlibras.gov.br/app/index.html" },
+    translator: "vlibras",
+  },
   stages: [
     {
       grades: [

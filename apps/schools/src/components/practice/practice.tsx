@@ -23,6 +23,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { TalkMenu } from "../safety/talk-menu";
+import { SignQuestion } from "../signing/sign-question";
 import { AnswerMarks } from "../work/answer-marks";
 import { toPracticeBlock } from "./practice-block";
 
@@ -156,7 +157,16 @@ export function Practice({
       end={finished && <PracticeEnd finished={finished} title={practice.title} />}
       exitHref="/today"
       hasNoHelp
-      menu={<TalkMenu />}
+      renderMenu={(questionId) => (
+        <>
+          <SignQuestion
+            questionId={questionId}
+            questions={practice.questions}
+            signed={practice.signed}
+          />
+          <TalkMenu />
+        </>
+      )}
       title={practice.title}
     />
   );

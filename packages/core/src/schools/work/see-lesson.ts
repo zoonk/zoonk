@@ -5,6 +5,8 @@ import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { mayUseAi } from "../ai/may-use-ai";
+import { shownSigningSchema } from "../places/signing-schema";
+import { findSigning } from "../signing/find-signing";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
 import { isOldEnough } from "./old-enough";
@@ -65,6 +67,8 @@ export const seeGivenLesson = defineSchoolRead({
         lesson: shaped("PlayableLesson"),
         /** Null before they start. */
         run: shaped("GivenLessonRun").nullable(),
+        /** What signs its words. Null for a lesson from a teacher's own file, which may name somebody. */
+        signing: shownSigningSchema.nullable(),
       })
       .nullable(),
     learnerId: uuidSchema(),
@@ -94,6 +98,10 @@ export const seeGivenLesson = defineSchoolRead({
         isAiOn: await mayUseAi({ db, enrollmentId, now, school }),
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, screens, work })),
+        signing:
+          (await db.ownLesson.count({ where: { id: lessonId } })) === 0
+            ? findSigning({ language: lesson.language, school })
+            : null,
       },
       learnerId: personId,
     };
