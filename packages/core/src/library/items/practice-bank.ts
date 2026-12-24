@@ -1,6 +1,6 @@
 import "server-only";
 import { type Item, prisma } from "@zoonk/db";
-import { type ContentStage } from "@zoonk/db/enums";
+import { ContentStage } from "@zoonk/db/enums";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
 import { LIBRARY_BANK } from "./question-bank";
@@ -9,10 +9,18 @@ import { LIBRARY_BANK } from "./question-bank";
 const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
 const MOST_CANDIDATES = 80;
 
-/** Checked questions of Zoonk's own library, open to anyone and in use. */
-function askableWhere() {
+const EVERY_STAGE = [null, ...Object.values(ContentStage)];
+
+/**
+ * Checked questions of Zoonk's own library, open to anyone and in use, for readers of any age unless `stages`
+ * says which. Whoever picks from them keeps to what the class is old enough for.
+ */
+function askableWhere(stages: readonly (ContentStage | null)[] = EVERY_STAGE) {
   return {
-    AND: [getItemAudienceFilter({ bank: LIBRARY_BANK }), getPublicItemFilter()],
+    AND: [
+      { OR: stages.map((stage) => getItemAudienceFilter({ bank: { ...LIBRARY_BANK, stage } })) },
+      getPublicItemFilter(),
+    ],
     format: { in: [...FORMATS] },
   };
 }
@@ -67,8 +75,7 @@ export async function listSkillsToPractice({
     distinct: ["skillId"],
     select: { skillId: true },
     where: {
-      ...askableWhere(),
-      OR: stages.map((stage) => ({ stage })),
+      ...askableWhere(stages),
       format: { in: [...formats] },
       skillId: { in: [...skillIds] },
     },
