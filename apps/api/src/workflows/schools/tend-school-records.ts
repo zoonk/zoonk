@@ -3,7 +3,6 @@ import {
   deleteSchoolStep,
   findDeletableSchoolStep,
   forgetOldRecordsStep,
-  forgetOwedChildrenStep,
   listSchoolsToTendStep,
   sendCertificateStep,
 } from "./steps/school-record-steps";
@@ -26,8 +25,8 @@ async function tendSchoolRecords(schoolId: string): Promise<void> {
 export async function tendRecords(): Promise<void> {
   const schoolIds = await listSchoolsToTendStep();
 
-  await settle("schoolRecords", [
-    forgetOwedChildrenStep(),
-    ...schoolIds.map((schoolId) => tendSchoolRecords(schoolId)),
-  ]);
+  await settle(
+    "schoolRecords",
+    schoolIds.map((schoolId) => tendSchoolRecords(schoolId)),
+  );
 }

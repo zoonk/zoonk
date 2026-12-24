@@ -210,16 +210,18 @@ model SchoolSession {
 
 /// Work a change owes, written with it and deleted by the work. What a sweep reads.
 model SchoolDue {
-  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId  String   @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  school    School   @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String    @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   kind      String
-  rowId     String   @map("row_id") @db.Uuid
+  rowId     String    @map("row_id") @db.Uuid
   /// A sweep that takes it moves this forward, so work that dies is taken again.
-  dueAt     DateTime @map("due_at")
-  tries     Int      @default(0) @db.SmallInt
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  dueAt     DateTime  @map("due_at")
+  /// When a deletion passed its last check. From then on no hold is taken for what it deletes.
+  begunAt   DateTime? @map("begun_at")
+  tries     Int       @default(0) @db.SmallInt
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@unique([schoolId, kind, rowId], name: "schoolKindRow")
   @@index([dueAt])

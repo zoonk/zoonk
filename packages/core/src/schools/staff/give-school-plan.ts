@@ -5,7 +5,10 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { endContract } from "../../contracts/change-contract";
 import { giveContract } from "../../contracts/give-contract";
 
-/** A school's network and its schools, or the school alone: whoever two plans could meet on. */
+/**
+ * A school's network and its schools, or the school alone: whoever two plans could meet on. Null for one that's
+ * being deleted, which takes no plan.
+ */
 export async function findSigner(
   organizationId: string,
   db: Pick<TransactionClient, "school"> = prisma,
@@ -13,7 +16,10 @@ export async function findSigner(
   const school = isUuid(organizationId)
     ? await db.school.findUnique({
         select: { id: true, kind: true, parentId: true, timeZone: true },
-        where: { id: organizationId },
+        where: {
+          dues: { none: { begunAt: { not: null }, kind: "deleteSchool" } },
+          id: organizationId,
+        },
       })
     : null;
 

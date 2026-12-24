@@ -1,24 +1,25 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { workInSchool } from "../access/work-in-school";
+import { type Deleting, deleteBatch } from "./delete-batch";
 import { forgetWhatHistorySays } from "./forget-history";
 import { deleteSchoolFiles } from "./school-files";
 
 const BATCH = 200;
 
-export type WhoseWork = {
+type WhoseWork = Deleting & {
   /** Only from school years that ended before it. Null for all of theirs. */
   endedBefore: Date | null;
-  heldIds: readonly string[];
   /** Null for everyone. */
   personIds: readonly string[] | null;
-  schoolId: string;
 };
 
 type Found = { files: string[]; id: string };
 
 /** Work that still has anything a student wrote, said or sent, or that was said back. */
-function findWork(db: SchoolsDb, { endedBefore, heldIds, personIds, schoolId }: WhoseWork) {
+function findWork(
+  db: SchoolsDb,
+  { endedBefore, heldIds, personIds, schoolId }: WhoseWork & { heldIds: readonly string[] },
+) {
   return db.$queryRaw<Found[]>`
     SELECT works.id, works.file_urls AS files FROM works
     JOIN school_classes ON school_classes.id = works.class_id
@@ -30,6 +31,7 @@ function findWork(db: SchoolsDb, { endedBefore, heldIds, personIds, schoolId }: 
       AND (
         COALESCE(works.words, works.conversation, works.reply) IS NOT NULL
         OR COALESCE(works.first_read, works.place) IS NOT NULL OR cardinality(works.file_urls) > 0
+        OR jsonb_path_exists(works.decision, '$.points[*] ? (@.reason != "")')
         OR EXISTS (
           SELECT 1 FROM work_answers WHERE work_answers.work_id = works.id
             AND (work_answers.words IS NOT NULL OR COALESCE(work_answers.answer, work_answers.question) IS NOT NULL)
@@ -38,7 +40,7 @@ function findWork(db: SchoolsDb, { endedBefore, heldIds, personIds, schoolId }: 
     ORDER BY works.id LIMIT ${BATCH}`;
 }
 
-/** Whether each answer was right stays, since a grade is made of it. */
+/** Whether each answer was right and what level each point got stay, since they're how it went. */
 async function emptyWork(db: SchoolsDb, ids: readonly string[]): Promise<void> {
   await db.$executeRaw`
     UPDATE work_answers SET words = NULL, answer = NULL, question = NULL
@@ -46,8 +48,28 @@ async function emptyWork(db: SchoolsDb, ids: readonly string[]): Promise<void> {
 
   await db.$executeRaw`
     UPDATE works SET words = NULL, conversation = NULL, reply = NULL, first_read = NULL, place = NULL,
-      file_urls = '{}'
+      file_urls = '{}',
+      decision = CASE WHEN decision -> 'points' IS NULL THEN decision ELSE jsonb_set(decision, '{points}', (
+        SELECT COALESCE(jsonb_agg(point || '{"reason": "", "span": null}'), '[]')
+        FROM jsonb_array_elements(decision -> 'points') AS point
+      )) END
     WHERE id = ANY(${[...ids]}::uuid[])`;
+}
+
+async function forgetBatch({
+  db,
+  ...whose
+}: WhoseWork & { db: SchoolsDb; heldIds: readonly string[] }): Promise<number> {
+  const found = await findWork(db, whose);
+
+  await deleteSchoolFiles({ paths: found.flatMap(({ files }) => files), schoolId: whose.schoolId });
+
+  await emptyWork(
+    db,
+    found.map(({ id }) => id),
+  );
+
+  return found.length;
 }
 
 /**
@@ -55,28 +77,21 @@ async function emptyWork(db: SchoolsDb, ids: readonly string[]): Promise<void> {
  * them, so one that couldn't be deleted is found again. What was asked is the school's and stays.
  */
 export async function forgetWork(whose: WhoseWork): Promise<number> {
-  const { endedBefore, heldIds, personIds, schoolId } = whose;
+  const { endedBefore, personIds, ...deleting } = whose;
   let count = 0;
-  let found: Found[];
+  let found: number;
 
   do {
     // oxlint-disable-next-line no-await-in-loop -- Each batch is what the one before left.
-    found = (await workInSchool(schoolId, ({ db }) => findWork(db, whose))) ?? [];
-    const ids = found.map(({ id }) => id);
-
-    // oxlint-disable-next-line no-await-in-loop -- Its files first.
-    await deleteSchoolFiles({ paths: found.flatMap(({ files }) => files), schoolId });
-    // oxlint-disable-next-line no-await-in-loop -- Then the rows.
-    await workInSchool(schoolId, ({ db }) => emptyWork(db, ids));
-    count += ids.length;
-  } while (found.length === BATCH);
+    found = (await deleteBatch(deleting, (batch) => forgetBatch({ ...whose, ...batch }))) ?? 0;
+    count += found;
+  } while (found === BATCH);
 
   await forgetWhatHistorySays({
     areas: ["learning", "work"],
     before: endedBefore ?? undefined,
-    heldIds,
     personIds: personIds ?? undefined,
-    schoolId,
+    ...deleting,
   });
 
   return count;

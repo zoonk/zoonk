@@ -158,7 +158,8 @@ async function saveContract({
  * What was agreed by phone or on paper becomes a plan, open from its first day whether it's paid or not.
  *
  * `findSigner` reads, for one product, everyone whose plan days could meet these: a company alone, or a
- * network with its schools. It answers null for an organization that product doesn't know.
+ * network with its schools. It answers null for an organization that product doesn't know, and is asked again
+ * once no other plan can come in, in case that one is being deleted.
  */
 export async function giveContract({
   approval,
@@ -168,7 +169,7 @@ export async function giveContract({
   sent,
 }: {
   approval?: PasskeyAssertion;
-  findSigner: (organizationId: string) => Promise<Signer | null>;
+  findSigner: (organizationId: string, db?: TransactionClient) => Promise<Signer | null>;
   organizationId: string;
   product: ContractProduct;
   sent: unknown;
@@ -245,6 +246,11 @@ export async function giveContract({
 
   return prisma.$transaction(async (tx) => {
     const onDays = await claimPlanDays({ asked, family: signer, product, tx });
+
+    if (!(await findSigner(organizationId, tx))) {
+      return { status: "notFound" as const };
+    }
+
     const refused = checkPlans({ asked, family: signer, plans: onDays, stops });
 
     if (refused) {
