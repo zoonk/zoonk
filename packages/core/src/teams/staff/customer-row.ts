@@ -10,7 +10,13 @@ import {
 } from "../../contracts/contract-needs";
 
 /** `alone`: they made a course and nobody else is in, so it's worth a call. */
-export type TeamsNeed = ContractNeed | { kind: "alone" } | { days: number; kind: "cardFailed" };
+export type TeamsNeed =
+  | ContractNeed
+  | { kind: "aiNearCeiling" }
+  /** Its AI stopped until its first bill is paid, or until our team says so. */
+  | { kind: "aiPaused" }
+  | { kind: "alone" }
+  | { days: number; kind: "cardFailed" };
 
 export type TeamsCustomer = {
   color: string | null;
@@ -39,6 +45,8 @@ export type TeamsCard = Pick<
 >;
 
 export type StoredTeamsCompany = {
+  /** How close it is to our ceiling, for one that never paid a bill. */
+  ceiling: "near" | "reached" | null;
   color: string | null;
   country: string;
   id: string;
@@ -54,7 +62,9 @@ export type StoredTeamsCompany = {
 const NEED_ORDER: TeamsNeed["kind"][] = [
   "asked",
   "late",
+  "aiPaused",
   "cardFailed",
+  "aiNearCeiling",
   "ended",
   "trialEndsSoon",
   "endsSoon",
@@ -110,6 +120,11 @@ function daysSince(day: Date | null, now: Date): number {
   return day ? Math.floor((now.getTime() - day.getTime()) / MS_PER_DAY) : 0;
 }
 
+const CEILING_NEEDS = {
+  near: { kind: "aiNearCeiling" },
+  reached: { kind: "aiPaused" },
+} as const satisfies Record<string, TeamsNeed>;
+
 export function toTeamsCustomer({
   card,
   company,
@@ -121,12 +136,13 @@ export function toTeamsCustomer({
   contracts: readonly StoredTeamsContract[];
   now: Date;
 }): TeamsCustomer {
-  const { people, timeZone, trainings, ...shown } = company;
+  const { ceiling, people, timeZone, trainings, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
   const plan = toPlan({ card, contract: pickContract(contracts, today), today });
 
   const needs: TeamsNeed[] = [
     ...listContractNeeds({ contracts, people, today }),
+    ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
     ...(card?.status === "past_due"
       ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]
       : []),

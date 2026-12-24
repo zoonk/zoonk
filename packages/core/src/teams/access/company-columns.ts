@@ -27,6 +27,7 @@ export const COMPANY_COLUMNS = {
   },
   TeamsCompany: {
     address: "internal",
+    aiCeilingEndedAt: "internal",
     aiLimitMicros: "internal",
     aiProposes: "internal",
     aiSeesNames: "internal",

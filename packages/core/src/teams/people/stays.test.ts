@@ -10,9 +10,11 @@ import {
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
 import { changeGroupPeople } from "./change-group-people";
 import { changeRole } from "./change-role";
+import { endLastDays } from "./end-last-days";
 import { seeMyPlace } from "./see-my-place";
 import { endStay, openStay, openWaitingStays } from "./stays";
 import { bringBackPerson, takeOutPerson } from "./take-out";
@@ -240,6 +242,43 @@ describe("somebody who comes and goes", () => {
     ]);
 
     await expect(worksOf("noah")).resolves.toHaveLength(1);
+  });
+
+  it("counts until the day it's said, whatever last day somebody types, and the record says that one", async () => {
+    const { db, people } = world;
+    const { id: personId } = people.noah;
+    const { today } = await readToday(db, new Date());
+
+    await run(takeOutPerson, { day: "2026-03-05", personId });
+
+    await expect(db.teamsStay.findMany({ where: { personId } })).resolves.toMatchObject([
+      { toDay: today },
+    ]);
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: new Date("2026-03-05"),
+    });
+
+    await expect(
+      db.teamsHistory.findFirst({ where: { what: "takeOutPerson" } }),
+    ).resolves.toMatchObject({ after: { day: "2026-03-05", there: false } });
+  });
+
+  it("counts until a last day that was set while it was ahead", async () => {
+    const { db, organizationId, people } = world;
+    const { id: personId } = people.noah;
+    const lastDay = new Date("2026-05-01");
+    await db.teamsPerson.updateMany({ data: { leavesOn: lastDay }, where: { id: personId } });
+
+    await endLastDays({ now: NOW, organizationId });
+
+    await expect(db.teamsStay.findMany({ where: { personId } })).resolves.toMatchObject([
+      { toDay: lastDay },
+    ]);
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: lastDay,
+    });
   });
 
   it("can't come back to a number somebody else has by now", async () => {

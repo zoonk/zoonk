@@ -51,6 +51,7 @@ export const HISTORY_KINDS = [
   "inviteAgain",
   "keepSituation",
   "letAiPropose",
+  "liftAiCeiling",
   "makeGroup",
   "makeInspectorLink",
   "makeJoinLink",

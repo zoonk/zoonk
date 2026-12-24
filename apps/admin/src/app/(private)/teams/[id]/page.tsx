@@ -51,7 +51,7 @@ function findRequest({ contracts }: TeamsCustomerDetail) {
 }
 
 function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
-  const { company, learned, people, plans, today } = customer;
+  const { ceiling, company, learned, people, plans, today } = customer;
   const running = findRunning(customer);
 
   return (
@@ -74,6 +74,7 @@ function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
         <TeamMenu
           companyId={company.id}
           hasCard={plans.some(({ endsOn, isCard }) => isCard && endsOn === null)}
+          hasCeiling={ceiling !== null}
           name={company.name}
           requestId={findRequest(customer)}
           running={running}
@@ -108,6 +109,7 @@ function RequestPage({ request }: { request: ShownContract }) {
           <TeamMenu
             companyId={null}
             hasCard={false}
+            hasCeiling={false}
             name={name}
             requestId={request.id}
             running={null}

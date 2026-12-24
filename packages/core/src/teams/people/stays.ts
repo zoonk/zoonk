@@ -246,33 +246,27 @@ async function findWhoHolds(db: SystemDb, personIds: readonly string[]): Promise
   return holders.map(({ id }) => id);
 }
 
-/** Their last day can't come before their first, as when somebody's taken out the day they came. */
+/** Nobody leaves before their first day, as when somebody's taken out the day they came. */
 async function closeStays(
   db: SystemDb,
-  { lastDay, personIds }: { lastDay: Date; personIds: readonly string[] },
+  { leftOn, personIds, toDay }: { leftOn: Date; personIds: readonly string[]; toDay: Date },
 ): Promise<void> {
   const mine = { personId: { in: [...personIds] }, toDay: null };
-  const later = await db.teamsStay.findMany({ where: { ...mine, fromDay: { gt: lastDay } } });
+  const later = await db.teamsStay.findMany({ where: { ...mine, fromDay: { gt: leftOn } } });
   const byDay = Map.groupBy(later, ({ fromDay }) => fromDay.getTime());
 
   await db.teamsPerson.updateMany({
-    data: {
-      inviteDigest: null,
-      inviteEndsAt: null,
-      leavesOn: null,
-      leftOn: lastDay,
-      role: "learns",
-    },
+    data: { inviteDigest: null, inviteEndsAt: null, leavesOn: null, leftOn, role: "learns" },
     where: { id: { in: [...personIds] } },
   });
 
   await Promise.all(
     [...byDay.values()].map(async (stays) => {
-      const day = stays[0]?.fromDay ?? lastDay;
+      const day = stays[0]?.fromDay ?? leftOn;
       const ids = stays.map(({ personId }) => personId);
 
       await db.teamsStay.updateMany({
-        data: { toDay: day },
+        data: { toDay: day > toDay ? day : toDay },
         where: { ...mine, personId: { in: ids } },
       });
 
@@ -280,18 +274,31 @@ async function closeStays(
     }),
   );
 
-  await db.teamsStay.updateMany({ data: { toDay: lastDay }, where: mine });
+  await db.teamsStay.updateMany({ data: { toDay }, where: mine });
 }
 
 /**
  * The one function that ends stays, however people leave: by hand, by a list, by a list undone. Their next request
  * is refused. What they started and finished stays on the company's record, and what they never opened leaves it.
- * `day` is their last, today unless somebody said another that passed. Nobody leaves when no owner would be left.
- * It answers who left.
+ * Nobody leaves when no owner would be left. It answers who left.
+ *
+ * The bill counts the days of a stay, so it ends today, or on the last day somebody set while it was still ahead.
+ * A day that had passed when they said it is only for the record: with it, a month already used could be emptied.
  */
 export async function endStays(
   tx: TransactionClient,
-  { day, now, organizationId, personIds }: ManyPeople & { day?: Date },
+  {
+    now,
+    organizationId,
+    personIds,
+    saidLate,
+    setAhead,
+  }: ManyPeople & {
+    /** Their last day, said once it had passed. */
+    saidLate?: Date;
+    /** Their last day, set before it came. */
+    setAhead?: Date;
+  },
 ): Promise<"lastOwner" | string[]> {
   await lockCompany(tx, organizationId);
 
@@ -315,11 +322,12 @@ export async function endStays(
   }
 
   const { today } = await readToday(db, now);
-  const lastDay = day && day < today ? toUTCMidnight(day) : today;
+  const toDay = setAhead && setAhead < today ? toUTCMidnight(setAhead) : today;
+  const leftOn = saidLate && saidLate < toDay ? toUTCMidnight(saidLate) : toDay;
   const holders = await findWhoHolds(db, ids);
 
   // Closed first, so nothing is handed to somebody leaving in the same write.
-  await closeStays(db, { lastDay, personIds: ids });
+  await closeStays(db, { leftOn, personIds: ids, toDay });
 
   await holders.reduce<Promise<unknown>>(async (earlier, personId) => {
     await earlier;
@@ -335,7 +343,7 @@ export async function endStays(
 
 export async function endStay(
   tx: TransactionClient,
-  { personId, ...rest }: OnePerson & { day?: Date },
+  { personId, ...rest }: OnePerson & { saidLate?: Date },
 ): Promise<EndedStay> {
   const ended = await endStays(tx, { ...rest, personIds: [personId] });
 

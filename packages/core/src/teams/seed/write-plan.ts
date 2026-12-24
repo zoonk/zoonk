@@ -1,6 +1,7 @@
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { prisma } from "@zoonk/db";
 import { openPeriod } from "../../brands/billing/_utils/period";
+import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 
 const REAIS_PER_DOLLAR = 5.65;
@@ -91,11 +92,14 @@ export async function writePlan({
     await writeContract({ now, organizationId, people, subscriptionId: id });
   }
 
-  await prisma.$transaction((tx) =>
-    openPeriod(tx, {
+  await prisma.$transaction(async (tx) => {
+    // It paid bills before this month, or signed a contract.
+    await endAiCeiling(tx, { now, organizationId });
+
+    await openPeriod(tx, {
       now,
       organizationId,
       personCents: TEAM_PRICES[country === "BR" ? "brl" : "usd"].person,
-    }),
-  );
+    });
+  });
 }

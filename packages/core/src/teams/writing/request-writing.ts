@@ -4,7 +4,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
-import { type TeamsJob, type WritingPayer } from "../jobs";
+import { type TeamsJob, type WritingPayer, getCourseWritingKey } from "../jobs";
 import { changeBrief } from "../trainings/brief";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
@@ -170,6 +170,15 @@ async function isOwnCourse(
   return count > 0;
 }
 
+/** Asked already, whoever asked, and still going: its money is set aside, and the same work isn't paid for twice. */
+async function isBeingNamed(tx: TransactionClient, courseId: string): Promise<boolean> {
+  const owed = await tx.followUp.count({
+    where: { failedAt: null, key: getCourseWritingKey(courseId), kind: "teams" },
+  });
+
+  return owed > 0;
+}
+
 /**
  * Has a whole course written: its lessons named, then each one. Nobody can say yes to what isn't there, so a
  * course for Teams is never written one lesson ahead of whoever takes it. `notFound` is any but the payer's own.
@@ -180,6 +189,10 @@ export async function requestCourseWriting(
 ): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
   if (!(await isOwnCourse(tx, { courseId, isNamed: false, payer }))) {
     return { status: "notFound" };
+  }
+
+  if (await isBeingNamed(tx, courseId)) {
+    return { status: "owed" };
   }
 
   if (payer.kind === "free" && !(await claimFreeCourse(tx, { ...payer, courseId, userId }))) {

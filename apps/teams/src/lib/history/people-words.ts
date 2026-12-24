@@ -197,6 +197,9 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     getRoleNames(locale),
   ]);
 
+  const toDay = (day: unknown) =>
+    formatIsoDate({ isoDate: toText(day), locale, role: "sentence", today: toText(day) });
+
   const toWho = ({ people, who }: HistoryEntry["after"]) => {
     const names = toNames(who);
 
@@ -254,15 +257,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     },
     changeLastDay: ({ about, after }) =>
       after.day
-        ? t("said {name}’s last day is {day}", {
-            day: formatIsoDate({
-              isoDate: toText(after.day),
-              locale,
-              role: "sentence",
-              today: toText(after.day),
-            }),
-            name: about ?? "",
-          })
+        ? t("said {name}’s last day is {day}", { day: toDay(after.day), name: about ?? "" })
         : t("said {name} stays", { name: about ?? "" }),
     changeLogo: ({ after }) =>
       after.has === true ? t("changed the logo") : t("took the logo off"),
@@ -313,7 +308,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       t("sent what people are told to {count} people", { count: toText(after.people) }),
     stopJoinLink: () => t("stopped a link"),
     stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
-    takeOutPerson: ({ about }) => t("took {name} out", { name: about ?? "" }),
+    takeOutPerson: ({ about, after }) =>
+      after.day
+        ? t({
+            description: "In a company's history. {day} is a day that had already passed.",
+            message: "took {name} out, whose last day was {day}",
+            values: { day: toDay(after.day), name: about ?? "" },
+          })
+        : t("took {name} out", { name: about ?? "" }),
     undoPeopleList: () => t("undid a list"),
   };
 }

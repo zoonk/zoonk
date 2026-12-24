@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
+import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN } from "./_utils/company-plan";
@@ -81,6 +82,12 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
   }
 
   await billEndedPeriods(saved);
+  const customerId = getStripeId(saved.subscription.customer);
+
+  if (customerId) {
+    await endCeilingOncePaid({ customerId, organizationId: saved.organizationId });
+  }
+
   await letWaitingIn(saved.organizationId);
 
   if (lostAt) {

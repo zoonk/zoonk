@@ -8,6 +8,7 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
       address: true,
+      aiCeilingEndedAt: true,
       aiLimitMicros: true,
       callsOn: true,
       chatsOn: true,
@@ -46,16 +47,25 @@ export function listMonthStays(
   });
 }
 
-export async function listOwnerIds(
+async function listIdsByRole(
   tx: TransactionClient,
-  organizationId: string,
+  { organizationId, roles }: { organizationId: string; roles: ("owns" | "runs")[] },
 ): Promise<string[]> {
-  const owners = await systemDb(tx, organizationId).teamsPerson.findMany({
+  const people = await systemDb(tx, organizationId).teamsPerson.findMany({
     select: { id: true },
-    where: { leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+    where: { leftOn: null, role: { in: roles }, stays: { some: { toDay: null } } },
   });
 
-  return owners.map(({ id }) => id);
+  return people.map(({ id }) => id);
+}
+
+export function listOwnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
+  return listIdsByRole(tx, { organizationId, roles: ["owns"] });
+}
+
+/** Its owners too. */
+export function listRunnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
+  return listIdsByRole(tx, { organizationId, roles: ["owns", "runs"] });
 }
 
 /** How many work there now. */

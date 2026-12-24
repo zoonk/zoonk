@@ -7,6 +7,7 @@ import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
 import { type TeamMonth, readTeamMonth } from "./_utils/read-team-month";
 import { countPeople, listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
@@ -113,6 +114,8 @@ export const seeBill = defineTeamsRead({
   needs: "owns",
   output: z.object({
     bills: z.array(monthSchema),
+    /** Ours, until its first bill is paid. */
+    ceiling: ceilingSchema.nullable(),
     currency: z.string(),
     month: monthSchema.nullable(),
     /** What each person would cost, for a company that doesn't pay yet. */
@@ -122,11 +125,12 @@ export const seeBill = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
-    const [[company], months, plan, people] = await Promise.all([
+    const [[company], months, plan, people, ceiling] = await Promise.all([
       listTeamsBillSettings(prisma, [organizationId]),
       readMonths(organizationId, now),
       readPlan(organizationId, now),
       countPeople(prisma, organizationId),
+      readShownCeiling(prisma, { now, organizationId }),
     ]);
 
     if (!company) {
@@ -139,6 +143,7 @@ export const seeBill = defineTeamsRead({
 
     return {
       bills: months.filter(({ id }) => id !== month?.id),
+      ceiling: plan.kind === "card" ? ceiling : null,
       currency,
       month: plan.kind === "none" ? null : month,
       offerCents: TEAM_PRICES[priced].person,
@@ -156,6 +161,8 @@ export const seeAi = defineTeamsRead({
   needs: "runs",
   output: z.object({
     aiCents: cents,
+    /** Ours, until its first bill is paid. */
+    ceiling: ceilingSchema.nullable(),
     currency: z.string(),
     kinds: kindsSchema,
     limitCents: cents.nullable(),
@@ -164,11 +171,12 @@ export const seeAi = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
-    const [[company], period] = await Promise.all([
+    const [[company], period, ceiling] = await Promise.all([
       listTeamsBillSettings(prisma, [organizationId]),
       prisma.brandPeriod.findFirst({
         where: { closedAt: null, endsAt: { gt: now }, organizationId, startsAt: { lte: now } },
       }),
+      readShownCeiling(prisma, { now, organizationId }),
     ]);
 
     if (!company) {
@@ -179,6 +187,7 @@ export const seeAi = defineTeamsRead({
 
     return {
       aiCents: month?.ai.cents ?? 0,
+      ceiling,
       currency: company.currency ?? getBillCurrency(company.country),
       kinds: month?.ai.kinds ?? null,
       limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),

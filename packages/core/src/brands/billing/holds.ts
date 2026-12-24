@@ -5,7 +5,7 @@ import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_ut
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { getRoom, openPeriod } from "./_utils/period";
+import { getCeilingRoom, getLimitRoom, openPeriod } from "./_utils/period";
 
 export type HoldAsk = { id: string; micros: number; work: HoldWork };
 
@@ -55,7 +55,8 @@ export async function releaseStaleHolds(
   });
 }
 
-function fits({
+/** Which of the two has no room for it. Their own limit first, since that one they can raise. */
+function findStop({
   micros,
   period,
   terms,
@@ -63,9 +64,14 @@ function fits({
   micros: number;
   period: BrandPeriod;
   terms: BillTerms;
-}): boolean {
-  const room = getRoom({ period, terms });
-  return room === null || room >= BigInt(micros);
+}): "full" | "paused" | null {
+  const [limit, ceiling] = [getLimitRoom({ period, terms }), getCeilingRoom({ period, terms })];
+
+  if (limit !== null && limit < BigInt(micros)) {
+    return "full";
+  }
+
+  return ceiling !== null && ceiling < BigInt(micros) ? "paused" : null;
 }
 
 type HoldInput = {
@@ -84,12 +90,12 @@ type HoldInput = {
 };
 
 /**
- * `full`: the company's limit has no room. `personFull`: this person started all they can today on
+ * `full`: the company's limit has no room. `paused`: ours has none, until its first bill is paid. `personFull`: this person started all they can today on
  * its bill. `unpaid`: it has no open bill to put the work on.
  */
 export type PlacedHolds =
   | { ids: string[]; status: "held" }
-  | { status: "full" | "personFull" | "unpaid" };
+  | { status: "full" | "paused" | "personFull" | "unpaid" };
 
 /** Under the bill's lock, so starts at once can't pass it together. */
 async function isPersonFull(
@@ -173,21 +179,21 @@ export async function placeHolds(
 
   const needed = Math.max(micros, roomMicros);
 
-  const period = fits({ micros: needed, period: opened, terms })
-    ? opened
-    : await releaseStaleHolds(tx, { now, period: opened });
+  const period = findStop({ micros: needed, period: opened, terms })
+    ? await releaseStaleHolds(tx, { now, period: opened })
+    : opened;
 
-  const isFull = !fits({ micros: needed, period, terms });
+  const stop = findStop({ micros: needed, period, terms });
 
-  if (isFull && !started && !mustStart) {
+  if (stop && !started && !mustStart) {
     await noteBill(tx, { period, terms });
-    return { status: "full" };
+    return { status: stop };
   }
 
   const created = await tx.brandHold.createManyAndReturn({
     data: fresh.map((ask) => ({
       goalId,
-      heldMicros: isFull ? 0 : ask.micros,
+      heldMicros: stop ? 0 : ask.micros,
       lessonId,
       mustStart,
       organizationId,
@@ -198,7 +204,7 @@ export async function placeHolds(
   });
 
   const reserved = await tx.brandPeriod.update({
-    data: { reservedMicros: { increment: isFull ? 0 : micros } },
+    data: { reservedMicros: { increment: stop ? 0 : micros } },
     where: { id: period.id },
   });
 

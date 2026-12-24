@@ -1,5 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { type TeamsActor } from "../teams/access/teams-actor";
 import { refuse } from "../teams/access/teams-answer";
@@ -8,8 +7,10 @@ import { VISITOR_CLIENT } from "../teams/try/visitor";
 import { claimVisitorChat } from "../teams/try/visitor-budget";
 import { claimFreePractice } from "./_utils/claim-free-practice";
 import { type InPractice } from "./_utils/close-run";
-import { HOLD_REFUSALS } from "./_utils/hold-refusals";
+import { HOLD_REASONS } from "./_utils/hold-reasons";
 import { type PracticeRun } from "./practice-run";
+import { type TransactionClient } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
 /** So nobody's day, or a script, empties their company's month. It never touches a call that's on. */
 const TALK_MINUTES_A_DAY = 20;
@@ -59,7 +60,7 @@ export async function payForRun({
   // Whoever tries it has no company to pay: it's ours, by the day.
   if (clientId === VISITOR_CLIENT) {
     if (channel !== "chat" || !(await claimVisitorChat(tx, { now, organizationId, userId }))) {
-      refuse(HOLD_REFUSALS.full);
+      refuse(HOLD_REASONS.full);
     }
 
     return;
@@ -77,6 +78,7 @@ export async function payForRun({
     mustStart: Boolean(work?.dueOn && !work.practicedOn && !work.doneOn),
     now,
     organizationId,
+    userId,
     what: channel === "phone" ? "call" : "chat",
   });
 
@@ -91,6 +93,6 @@ export async function payForRun({
     (await claimFreePractice(tx, { organizationId, userId }));
 
   if (!isFree) {
-    refuse(HOLD_REFUSALS[held.status]);
+    refuse(HOLD_REASONS[held.status]);
   }
 }

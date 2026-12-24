@@ -27,6 +27,10 @@ function inDays(days: number): string {
 
 export function describeNeed(need: TeamsNeed): string {
   switch (need.kind) {
+    case "aiNearCeiling":
+      return "Close to our AI ceiling";
+    case "aiPaused":
+      return "AI paused at our ceiling";
     case "alone":
       return "Made a course, alone so far";
     case "asked":

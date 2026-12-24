@@ -37,7 +37,7 @@ function CardPlan({ plans }: Pick<TeamsCustomerDetail, "plans">) {
 }
 
 export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
-  const { company, contracts, currentId, months, people, plans, today } = customer;
+  const { ceiling, company, contracts, currentId, months, people, plans, today } = customer;
   const contract = contracts.find(({ id, state }) => id === currentId && state === "agreed");
   const request = contracts.find(({ state }) => state === "asked");
   const shown = contract ?? request;
@@ -48,7 +48,7 @@ export function TeamContract({ customer }: { customer: TeamsCustomerDetail }) {
       aside={
         <>
           {shown && <ContractContact contractId={shown.id} facts={toFacts(shown)} />}
-          {running && <MonthMoney month={running} />}
+          {running && <MonthMoney ceiling={ceiling} month={running} />}
         </>
       }
     >

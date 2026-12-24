@@ -1,0 +1,47 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { z } from "zod";
+import { toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
+import { readBillTerms } from "../../../brands/billing/_utils/bill-terms";
+import { getCeilingState } from "../../../brands/billing/_utils/note-bill";
+
+const cents = z.int().nonnegative();
+
+export const ceilingSchema = z.object({
+  ceilingCents: cents,
+  currency: z.string(),
+  /** Null while it's far. */
+  state: z.enum(["near", "reached"]).nullable(),
+  /** The day of its first bill. Null once that day passed and nothing was paid. */
+  until: z.date().nullable(),
+  usedCents: cents,
+});
+
+export type ShownCeiling = z.output<typeof ceilingSchema>;
+
+/** Our ceiling on a company that never paid a bill, in the currency of its month. Null for every other. */
+export async function readShownCeiling(
+  db: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<ShownCeiling | null> {
+  const [terms, months] = await Promise.all([
+    readBillTerms(db, organizationId),
+    db.brandPeriod.findMany({ orderBy: { startsAt: "desc" }, take: 2, where: { organizationId } }),
+  ]);
+
+  const [period, earlier] = months;
+  const { ceiling } = terms;
+
+  if (!ceiling || !period || period.closedAt) {
+    return null;
+  }
+
+  return {
+    ceilingCents: toMonthCents(ceiling.micros, period),
+    currency: period.currency ?? DEFAULT_CURRENCY,
+    state: getCeilingState({ period, terms }),
+    until: earlier || period.endsAt <= now ? null : period.endsAt,
+    usedCents: toMonthCents(ceiling.usedBefore + period.settledMicros, period),
+  };
+}

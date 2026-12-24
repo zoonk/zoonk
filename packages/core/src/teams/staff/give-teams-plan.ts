@@ -17,6 +17,7 @@ import { toDay, toMoments } from "../../contracts/shorten-contract";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
+import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { fixTeamsCurrency } from "../money/_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { letWaitingIn } from "../people/let-waiting-in";
@@ -90,6 +91,8 @@ export async function giveTeamsPlan({
       organizationId,
     });
 
+    // Our team knows who it is, so nothing of ours holds its AI anymore, before its first day too.
+    await endAiCeiling(tx, { now: new Date(), organizationId });
     await openPeriod(tx, { now: new Date(), organizationId });
 
     await writeZoonkHistory(tx, {

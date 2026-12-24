@@ -1,12 +1,8 @@
 "use client";
 
+
 import { useChange } from "@/components/use-change";
-import {
-  approveAction,
-  declineAction,
-  makeMediaAction,
-  resumeAction,
-} from "@/lib/actions/proposal-actions";
+import { approveAction, declineAction, makeMediaAction, resumeAction } from "@/lib/actions/proposal-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -57,6 +53,7 @@ function useNotices(): (reason: string) => string {
     notReady: t("Somebody has to say that course is ready first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
     openPoints: t("That course’s documents say something it doesn’t. Decide on that first."),
+    paused: t("AI is paused until your first bill is paid."),
     subscriptionNeeded: t("Your company needs a plan for this."),
     unread: t("Open everything first."),
     unwritten: t("Some of its lessons aren’t written."),

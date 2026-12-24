@@ -7,7 +7,7 @@ import { placeHolds } from "../../brands/billing/holds";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { hasLivePlan } from "../has-live-plan";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
-import { type CompanyUse, PERSON_DAY_HELP, USE_HOLDS } from "./_utils/teams-plan";
+import { type CompanyUse, DATED_TIMES, PERSON_DAY, USE_HOLDS } from "./_utils/teams-plan";
 
 type Settings = Awaited<ReturnType<typeof listTeamsBillSettings>>[number];
 
@@ -31,21 +31,37 @@ function toWorkId(use: CompanyUse, id: string): string {
   return WORK[use] === "practice" ? `${use}:${id}` : id;
 }
 
-/** Under the bill's lock, so questions sent at once can't pass it together. */
-async function hadTheirHelp(
+function hasDay(use: CompanyUse): use is keyof typeof PERSON_DAY {
+  return Object.hasOwn(PERSON_DAY, use);
+}
+
+/** Under the bill's lock, so many sent at once can't pass it together. */
+async function hadTheirDay(
   tx: TransactionClient,
-  { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
+  {
+    mustStart = false,
+    now,
+    organizationId,
+    use,
+    userId,
+  }: {
+    mustStart?: boolean;
+    now: Date;
+    organizationId: string;
+    use: keyof typeof PERSON_DAY;
+    userId: string;
+  },
 ): Promise<boolean> {
-  const asked = await tx.brandHold.count({
+  const had = await tx.brandHold.count({
     where: {
       createdAt: { gte: getUsagePeriodStarts(now).day },
       organizationId,
       userId,
-      workKey: { startsWith: toWorkKey(WORK.help, GIVEN_HELP) },
+      workKey: { startsWith: toWorkKey(WORK[use], toWorkId(use, "")) },
     },
   });
 
-  return asked >= PERSON_DAY_HELP;
+  return had >= PERSON_DAY[use] * (mustStart ? DATED_TIMES : 1);
 }
 
 function isUseOn({ callsOn, chatsOn, helpOn }: Settings, use: CompanyUse): boolean {
@@ -66,13 +82,13 @@ export async function isOn(
 }
 
 /**
- * `off`: the company turned it off. `full`: its limit has no room. `unpaid`: no live plan, or it closed.
- * `personFull`: this person had all the new lessons or all the help they can today. None of them ever falls back to
- * somebody's own plan.
+ * `off`: the company turned it off. `full`: its limit has no room. `paused`: ours has none, until its first bill is
+ * paid. `unpaid`: no live plan, or it closed. `personFull`: this person had all the new lessons, chats or help they
+ * can today. None of them ever falls back to somebody's own plan.
  */
 export type CompanyHold =
   | { holdId: string; status: "held" }
-  | { status: "full" | "off" | "personFull" | "unpaid" };
+  | { status: "full" | "off" | "paused" | "personFull" | "unpaid" };
 
 /**
  * Sets a company's money aside for AI about to start, in the write that starts it, or says why it can't. The hold
@@ -102,7 +118,7 @@ export async function holdForCompany(
     organizationId: string;
     /** It belongs to something already going on, which neither a switch nor the limit stops. */
     started?: boolean;
-    /** Whoever asked for help, or for a lesson alone. Leave it out for what the company itself had written. */
+    /** Whoever asked for help, a chat or a lesson alone. Leave it out for what the company itself had written. */
     userId?: string;
     what: CompanyUse;
   },
@@ -122,7 +138,11 @@ export async function holdForCompany(
     return { status: "unpaid" };
   }
 
-  if (what === "help" && userId && (await hadTheirHelp(tx, { now, organizationId, userId }))) {
+  if (
+    userId &&
+    hasDay(what) &&
+    (await hadTheirDay(tx, { mustStart, now, organizationId, use: what, userId }))
+  ) {
     return { status: "personFull" };
   }
 

@@ -6,6 +6,7 @@ import { type Said } from "./history-entry";
 type Kind =
   | "askOwnerToPay"
   | "givePlan"
+  | "liftAiCeiling"
   | "markClosed"
   | "openAgain"
   | "recordPlanChange"
@@ -25,6 +26,7 @@ export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>
   return {
     askOwnerToPay: () => t("asked the owner to add a card"),
     givePlan: () => t("started the plan"),
+    liftAiCeiling: () => t("let AI go on before the first bill is paid"),
     markClosed: () => t("closed the company"),
     openAgain: () => t("opened the company again"),
     recordPlanChange: ({ after }) =>

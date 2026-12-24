@@ -5,6 +5,7 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
+import { useTalkToUs } from "./use-talk-to-us";
 
 type Options<Data> = {
   onReady?: (data: Data) => void;
@@ -16,6 +17,7 @@ type Options<Data> = {
 export function useChange() {
   const failed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();
+  const talkToUs = useTalkToUs("teams-ai-ceiling");
 
   function change<Data>(
     act: () => Promise<TeamsAnswer<Data>>,
@@ -29,10 +31,12 @@ export function useChange() {
         return;
       }
 
-      const words = answer?.status === "refused" ? refusals[answer.reason] : undefined;
+      const reason = answer?.status === "refused" ? answer.reason : "";
+      const words = refusals[reason];
 
       if (words) {
-        showErrorToast(words);
+        // Only we can lift this one before its day, so the way to us is on it.
+        showErrorToast(words, reason === "paused" ? talkToUs : undefined);
       } else {
         failed();
       }

@@ -172,6 +172,9 @@ model TeamsCompany {
   helpOn            Boolean                 @default(true) @map("help_on")
   /// The most its AI may cost in a month, in millionths of `currency`. Null: no limit.
   aiLimitMicros     BigInt?                 @map("ai_limit_micros")
+  /// When our own ceiling on its AI ended: its first bill was paid, it signed a contract, or our team lifted it.
+  /// Null: a card that never paid can owe us only so much.
+  aiCeilingEndedAt  DateTime?               @map("ai_ceiling_ended_at")
   /// What it pays in, which its country decides and nobody picks. Fixed by its first plan, by card or by
   /// contract. Null until then.
   currency          String?                 @db.VarChar(3)

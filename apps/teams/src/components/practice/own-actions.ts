@@ -21,7 +21,7 @@ export async function startOwnAction(sent: Unchecked<z.infer<typeof ownSchema>>)
   const made = await startOwnSituation({ company, description, offer, reaction, runId });
 
   if (made.status !== "ready") {
-    return FAILED;
+    return { ...FAILED, reason: made.status === "refused" ? made.reason : undefined };
   }
 
   return { href: getCompanyPath(company, `/practice/run/${runId}`), stop: made.data.stop };
@@ -38,7 +38,7 @@ export async function makeSituationAction(sent: Unchecked<z.infer<typeof company
   const made = await makeSituation({ company, description, requestId });
 
   if (made.status !== "ready") {
-    return FAILED;
+    return { ...FAILED, reason: made.status === "refused" ? made.reason : undefined };
   }
 
   const { situationId, stop } = made.data;

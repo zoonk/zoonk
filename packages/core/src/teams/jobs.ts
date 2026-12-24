@@ -1,3 +1,4 @@
+
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -92,6 +93,11 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
   return job.job === "finishWaiting" || job.job === "movePeople" ? getTeamsJobKey(job) : null;
 }
 
+/** While it's owed, the course's lessons are being named. */
+export function getCourseWritingKey(courseId: string): string {
+  return `writeCourse:${courseId}`;
+}
+
 /** Asked again under the same key while it waits, it's the same work. */
 export function getTeamsJobKey(job: TeamsJob): string {
   switch (job.job) {
@@ -106,6 +112,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;
     case "writeCourse":
+      return getCourseWritingKey(job.courseId);
     case "writeLanguage":
       return `${job.job}:${job.courseId}`;
     case "writeLessons":
