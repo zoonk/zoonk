@@ -1,5 +1,6 @@
 import { type ChosenSchool, NewSchool } from "@/components/setup/new-school";
-import { StepPage, StepRowsSkeleton } from "@/components/setup/step-page";
+import { StepPage } from "@/components/setup/step-page";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -51,7 +52,7 @@ export default async function NewSchoolPage({ searchParams }: PageProps<"/[lang]
     <Suspense
       fallback={
         <StepPage title={t("What’s your school called?")}>
-          <StepRowsSkeleton rows={2} />
+          <ListSkeleton rows={2} />
         </StepPage>
       }
     >
