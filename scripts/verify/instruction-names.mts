@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const NAMING_FILES = [".agents/skills/zoonk-design"];
@@ -7,6 +7,8 @@ const NAMING_FILES = [".agents/skills/zoonk-design"];
 const SOURCE_FILES = ["ts", "tsx", "mts", "js", "css", "swift", "kt"].flatMap((extension) =>
   ["apps", "packages", "scripts"].map((folder) => `${folder}/*.${extension}`),
 );
+
+const WORD = /\w+/gu;
 
 const CODE_NAME =
   /`(?<name>[A-Z][A-Za-z\d]*[a-z][A-Za-z\d]*|[a-z][a-z\d]*[A-Z][A-Za-z\d]*|[A-Z][A-Z\d]*(?:_[A-Z\d]+)+)`/gu;
@@ -26,24 +28,35 @@ function markdownFiles(root: string): string[] {
   );
 }
 
-function namesInCode({ names, root }: { names: string[]; root: string }): Set<string> {
-  const patterns = names.flatMap((name) => ["-e", name]);
-
-  const found = spawnSync(
+function sourceFiles(root: string): string[] {
+  const listed = execFileSync(
     "git",
-    ["grep", "--untracked", "-I", "-h", "-o", "-w", "-F", ...patterns, "--", ...SOURCE_FILES],
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...SOURCE_FILES],
     { cwd: root, encoding: "utf8", maxBuffer: Infinity },
   );
 
-  if (found.error) {
-    throw found.error;
+  return listed
+    .split("\0")
+    .filter(Boolean)
+    .map((file) => join(root, file))
+    .filter((path) => existsSync(path));
+}
+
+/** One read of each file, until every name turned up: `git grep` searches the code once per name. */
+function namesMissingFromCode({ names, root }: { names: string[]; root: string }): Set<string> {
+  const missing = new Set(names);
+
+  for (const path of sourceFiles(root)) {
+    if (missing.size === 0) {
+      break;
+    }
+
+    for (const [word] of readFileSync(path, "utf8").matchAll(WORD)) {
+      missing.delete(word);
+    }
   }
 
-  if (found.status !== 0 && found.status !== 1) {
-    throw new Error(`Could not search the code for named pieces: ${found.stderr.trim()}`);
-  }
-
-  return new Set(found.stdout.split("\n"));
+  return missing;
 }
 
 /**
@@ -56,11 +69,11 @@ export function instructionNameProblems(root: string): string[] {
     names: codeNames(readFileSync(join(root, file), "utf8")),
   }));
 
-  const inCode = namesInCode({ names: [...new Set(named.flatMap(({ names }) => names))], root });
+  const missing = namesMissingFromCode({ names: named.flatMap(({ names }) => names), root });
 
   return named.flatMap(({ file, names }) =>
     names
-      .filter((name) => !inCode.has(name))
+      .filter((name) => missing.has(name))
       .map(
         (name) =>
           `${file}: \`${name}\` names nothing in the code (rename it to the piece's current name, or drop it)`,
