@@ -1,5 +1,6 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
+import { logWarning } from "@zoonk/utils/logger";
 import { Pool, defaults, types } from "pg";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
@@ -111,6 +112,12 @@ export function createDatabasePool(connectionString: string | undefined) {
     idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
     types: rawTypes,
+  });
+
+  // A connection the server dropped while idle. pg has already let go of it, and without a listener the
+  // error would end the process.
+  pool.on("error", (error) => {
+    logWarning("An idle database connection was dropped", error);
   });
 
   if (process.env.ZOONK_QUERY_LOG && !building) {

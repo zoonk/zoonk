@@ -109,7 +109,7 @@ function findCourseCards({
       categories: {
         columns: { category: true, createdAt: true },
         limit: 1,
-        orderBy: (row) => [asc(row.createdAt), asc(row.category)],
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       },
       organization: { columns: { id: true, logo: true, name: true, slug: true } },
     },

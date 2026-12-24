@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { db, foundRow } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { type PrivateTo, toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryImageRequest } from "./_utils/draw-library-image";
 
@@ -50,7 +50,7 @@ export async function loadItemImageScope(skillId: string): Promise<ItemImageScop
                     categories: {
                       columns: { category: true },
                       limit: 1,
-                      orderBy: { createdAt: "asc" },
+                      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
                     },
                   },
                 },

@@ -10,7 +10,7 @@ export async function mergeProfileAnswers({ guestUserId, transaction, userId }: 
 
   const accountQuestions = new Set(accountAnswers.map((answer) => answer.question));
 
-  // Prisma reads an empty `OR` here as matching every guest profile fact, not none.
+  // An empty `OR` throws.
   if (accountQuestions.size > 0) {
     await transaction
       .delete(tables.memoryFacts)

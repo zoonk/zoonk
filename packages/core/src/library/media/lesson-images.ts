@@ -20,7 +20,7 @@ export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 const categorySelect = {
   columns: { category: true },
   limit: 1,
-  orderBy: (row: typeof tables.courseCategories) => [asc(row.createdAt), asc(row.category)],
+  orderBy: (row: typeof tables.courseCategories) => [asc(row.createdAt), asc(row.id)],
 } as const;
 
 function findStepForImage(stepId: string) {

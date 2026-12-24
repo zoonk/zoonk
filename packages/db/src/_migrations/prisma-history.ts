@@ -46,20 +46,24 @@ function findProblems(migrations: Migration[], recorded: Map<string, Recorded>):
   ];
 }
 
+/** The migration and its record land together, so one that fails can run again. */
 async function apply(client: Client, { checksum, name, sql }: Migration): Promise<void> {
-  const id = randomUUID();
+  await client.query("BEGIN");
 
-  await client.query(
-    "INSERT INTO _prisma_migrations (id, checksum, migration_name) VALUES ($1, $2, $3)",
-    [id, checksum, name],
-  );
+  try {
+    await client.query(sql);
 
-  await client.query(sql);
+    await client.query(
+      `INSERT INTO _prisma_migrations (id, checksum, migration_name, finished_at, applied_steps_count)
+      VALUES ($1, $2, $3, now(), 1)`,
+      [randomUUID(), checksum, name],
+    );
 
-  await client.query(
-    "UPDATE _prisma_migrations SET finished_at = now(), applied_steps_count = 1 WHERE id = $1",
-    [id],
-  );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
 }
 
 /** Stops on a history it can't explain, since the database may then differ from what Drizzle expects. */

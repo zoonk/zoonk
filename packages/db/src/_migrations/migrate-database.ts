@@ -23,6 +23,16 @@ async function hasTable(client: Client, name: string): Promise<boolean> {
   return rows[0]?.found === true;
 }
 
+/** Drizzle's table exists for a moment before its first row does, so an interrupted move runs again. */
+async function hasMoved(client: Client): Promise<boolean> {
+  if (!(await hasTable(client, "drizzle.__drizzle_migrations"))) {
+    return false;
+  }
+
+  const { rowCount } = await client.query("SELECT FROM drizzle.__drizzle_migrations LIMIT 1");
+  return rowCount === 1;
+}
+
 /** Records Drizzle's first migration without running it: Prisma's migrations built the same schema. */
 async function recordFirstMigration(db: NodePgDatabase): Promise<void> {
   const [first] = readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER });
@@ -45,9 +55,7 @@ export async function migrateDatabase(url: string): Promise<void> {
     await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
     const db = drizzle({ client });
 
-    const isMoved = await hasTable(client, "drizzle.__drizzle_migrations");
-
-    if (!isMoved && (await hasTable(client, "public._prisma_migrations"))) {
+    if (!(await hasMoved(client)) && (await hasTable(client, "public._prisma_migrations"))) {
       await finishPrismaMigrations(client);
       await recordFirstMigration(db);
     }

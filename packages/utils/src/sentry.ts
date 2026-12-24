@@ -160,6 +160,12 @@ type FailureSender = {
 };
 
 const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
+/** pg's fixed words for a full pool and for a server that never answered. */
+const CONNECTION_TIMEOUTS = new Set([
+  "Connection terminated due to connection timeout",
+  "timeout exceeded when trying to connect",
+]);
+
 const SQL_STATE = /^[0-9A-Z]{5}$/u;
 
 /** Drizzle's error for a query the database refused. Its message quotes the query's values. */
@@ -191,7 +197,7 @@ function getDatabaseTimeout(error: unknown): "start" | "run" | undefined {
   }
 
   const source = isQueryError(error) && error.cause instanceof Error ? error.cause : error;
-  return source.message === "timeout exceeded when trying to connect" ? "start" : undefined;
+  return CONNECTION_TIMEOUTS.has(source.message) ? "start" : undefined;
 }
 
 /**
