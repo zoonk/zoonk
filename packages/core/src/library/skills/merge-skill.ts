@@ -247,6 +247,7 @@ async function mergeInto(pair: SkillPair) {
 
     await movePointers(tx, pair);
     const lessonIds = await moveLinks(tx, pair);
+    await tx.$executeRaw`SELECT move_school_skill(${pair.duplicate.id}::uuid, ${pair.survivor.id}::uuid)`;
 
     await tx.skill.updateMany({
       data: { mergedIntoId: pair.survivor.id },

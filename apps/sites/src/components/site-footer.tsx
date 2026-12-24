@@ -52,12 +52,6 @@ export async function SiteFooter({ site }: { site: LiveSite }) {
       <a className={LINK_CLASS} href={getMainPageUrl({ locale, path: "/terms" })}>
         {t("Terms")}
       </a>
-      <span className="text-compact px-2.5 font-medium">
-        {t({
-          description: "At the foot of a company's page: the page is only for adults.",
-          message: "Adults only",
-        })}
-      </span>
       {languages.length > 1 && <SiteLanguage languages={languages} />}
     </footer>
   );

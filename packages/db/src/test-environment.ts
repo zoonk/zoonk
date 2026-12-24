@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
+import { asAppRole } from "./app-role.ts";
 import { getLocalDatabaseUrl } from "./local-database.ts";
 
 function readEnvironment(path: string): Record<string, string> {
@@ -104,5 +105,16 @@ export function getTestRunEnvironment(): TestEnvironment {
     ...environment,
     DATABASE_URL: toRunDatabaseUrl(environment.DATABASE_URL),
     DATABASE_URL_UNPOOLED: toRunDatabaseUrl(environment.DATABASE_URL_UNPOOLED),
+  };
+}
+
+/** For the suites that touch a school's records, which a superuser would see from anywhere. */
+export function getAppRunEnvironment(): TestEnvironment {
+  const environment = getTestRunEnvironment();
+
+  return {
+    ...environment,
+    DATABASE_URL: asAppRole(environment.DATABASE_URL),
+    DATABASE_URL_UNPOOLED: asAppRole(environment.DATABASE_URL_UNPOOLED),
   };
 }

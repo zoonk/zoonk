@@ -41,6 +41,7 @@ export function toAiCallRow({
     latencyMs: provenance.latencyMs,
     model: provenance.model,
     outputTokens: toCount(usage.outputTokens),
+    payerOrganizationId: isUuid(context.schoolId) ? context.schoolId : null,
     promptVersion: provenance.promptVersion,
     provider: provenance.provider,
     reasoningTokens: toCount(usage.reasoningTokens),

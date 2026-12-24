@@ -1975,9 +1975,9 @@ msgid "What {brand} sees"
 msgstr "What {brand} sees"
 
 #: src/app/[lang]/continue/page.tsx
-msgctxt "AWJfgX"
-msgid "{brand} can email you. Adults only."
-msgstr "{brand} can email you. Adults only."
+msgctxt "ifn4gd"
+msgid "{brand} can email you."
+msgstr "{brand} can email you."
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/app/[lang]/continue/page.tsx
@@ -2415,18 +2415,6 @@ msgstr "Go back to Zoonk"
 msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
-
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "We couldn’t sign you in."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Try again"
 
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
@@ -7131,6 +7119,11 @@ msgstr "Make my map"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "The file this map came from isn’t in your library anymore. Add it again to make the map."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Try again"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

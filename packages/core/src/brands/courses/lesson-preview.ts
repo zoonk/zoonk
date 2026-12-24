@@ -85,10 +85,9 @@ export async function getLessonPreview({
       lesson: {
         ...lesson,
         steps: showLessonSteps({
-          finishedAt: null,
           lesson: { ...lesson, visibility: loaded.access.visibility },
+          seed: lessonSeed(actor.userId, lesson.id, null),
           steps: lesson.steps,
-          userId: actor.userId,
         }),
       },
       readyAnswers: await readReadyAnswers(lesson.steps.map((step) => step.id)),

@@ -37,6 +37,11 @@
       {
         "paths": [
           {
+            "name": "@zoonk/ai/ai-lock",
+            "importNames": ["runWithAiOpen"],
+            "message": "Only a school's gate opens AI: call askAboutStudent from packages/core/src/schools/ai, which asks what the school, the country and the family allow."
+          },
+          {
             "name": "next/font/google",
             "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
           },
@@ -320,6 +325,7 @@
         "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
         "packages/core/src/exams/mocks/prepare-mock-questions.ts",
+        "packages/core/src/schools/ai/ask-about-student.ts",
         "packages/learn/src/_utils/locale.ts",
         "packages/ui/src/fonts.ts"
       ],
@@ -365,10 +371,16 @@
       "files": [
         "apps/brands/src/components/home-*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
+        "apps/schools/src/app/*/(site)/**/*.tsx",
+        "apps/schools/src/components/site/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
       ],
       "rules": { "eslint/no-magic-numbers": "off" }
+    },
+    {
+      "files": ["packages/core/src/schools/places/files/**"],
+      "rules": { "eslint/max-lines": "off", "eslint/no-magic-numbers": "off" }
     },
     {
       "files": ["**/seed/**", "**/seed.ts", "**/seed-library.ts"],
@@ -512,7 +524,9 @@
         "packages/editor/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
-        "apps/brands/**/*.tsx"
+        "apps/brands/**/*.tsx",
+        "apps/schools/**/*.tsx",
+        "apps/sites/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
@@ -525,6 +539,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -540,6 +556,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -557,6 +575,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -566,6 +586,33 @@
     {
       "files": ["*.test.ts", "*.test.tsx", "**/_test-utils/**", "apps/main/src/data/sitemaps/**"],
       "rules": { "zoonk/no-app-database": "off" }
+    },
+    {
+      "files": ["apps/*/src/**", "packages/auth/src/**", "packages/core/src/**"],
+      "rules": { "zoonk/no-plain-school-tables": "error" }
+    },
+    {
+      "files": [
+        "packages/core/src/schools/access/in-schools.ts",
+        "packages/core/src/schools/access/pass-second-step.ts",
+        "packages/core/src/schools/access/school-facts.ts",
+        "packages/core/src/library/lessons/lesson-versions.ts",
+        "packages/core/src/schools/access/second-step.ts",
+        "packages/core/src/schools/access/shared-library.ts",
+        "packages/core/src/schools/access/who.ts",
+        "packages/core/src/schools/due/school-due.ts",
+        "packages/core/src/schools/official-schools/**",
+        "packages/core/src/schools/schools/ask-to-join.ts",
+        "packages/core/src/schools/schools/open-school.ts",
+        "packages/core/src/schools/schools/delete-school.ts",
+        "packages/core/src/schools/seed/**",
+        "packages/core/src/schools/sessions/end-school-session.ts",
+        "packages/core/src/schools/sessions/move-family-session.ts",
+        "packages/core/src/schools/sessions/read-school-session.ts",
+        "*.test.ts",
+        "**/_test-utils/**"
+      ],
+      "rules": { "zoonk/no-plain-school-tables": "off" }
     },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
@@ -583,6 +630,8 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/core/src/**",
@@ -597,6 +646,8 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/schools/**",
+        "apps/sites/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -619,6 +670,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",
@@ -670,6 +722,8 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/learn/src/**",
@@ -684,6 +738,8 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**",

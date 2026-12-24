@@ -31,13 +31,20 @@ function getStepOrder({ blockId, item }: ShownOrderItem): number[] {
   return getShownOrder({ count: item.content.steps.length, seed: `${blockId}:${item.id}` });
 }
 
-export function toOrderQuestion({ blockId, item }: ShownOrderItem) {
+export function toOrderQuestion(shown: ShownOrderItem) {
+  return toArrangedOrderQuestion({ item: shown.item, order: getStepOrder(shown) });
+}
+
+/** `order` is the steps as they're shown, each place naming the stored step it holds. */
+type ArrangedSteps = { item: OrderItem; order: readonly number[] };
+
+export function toArrangedOrderQuestion({ item, order }: ArrangedSteps) {
   return {
     context: null,
     format: item.format,
     image: null,
     itemId: item.id,
-    options: getStepOrder({ blockId, item }).map((index) => item.content.steps[index] ?? ""),
+    options: order.map((index) => item.content.steps[index] ?? ""),
     question: item.content.question,
     skillId: item.skillId,
     visual: null,
@@ -49,8 +56,15 @@ function describeSteps({ item, steps }: { item: OrderItem; steps: readonly numbe
 }
 
 /** Input order indexes refer to displayed steps; mismatched answer shapes count as wrong. */
-export function gradeOrder({ answer, blockId, item }: ShownOrderItem & { answer: QuestionAnswer }) {
-  const shown = getStepOrder({ blockId, item });
+export function gradeOrder({ answer, ...shown }: ShownOrderItem & { answer: QuestionAnswer }) {
+  return gradeArrangedOrder({ answer, item: shown.item, order: getStepOrder(shown) });
+}
+
+export function gradeArrangedOrder({
+  answer,
+  item,
+  order: shown,
+}: ArrangedSteps & { answer: QuestionAnswer }) {
   const steps = "order" in answer ? answer.order.map((index) => shown[index] ?? -1) : [];
 
   const isCorrect =

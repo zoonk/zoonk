@@ -1,0 +1,387 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { seedClassLesson } from "./seed-class-lesson";
+import {
+  type SeededAdult,
+  type SeededFamily,
+  type SeededSchool,
+  writeSchool,
+} from "./write-school";
+
+const SPRING_YEAR = 2026;
+const AUTUMN_YEAR = 2026;
+
+const at = (name: string) => `${name}@zoonk.test`;
+
+/** One person of every kind works here, so each role can be signed in to. */
+const RIVERBEND: SeededSchool = {
+  classes: [
+    {
+      grade: "6",
+      name: "6A",
+      students: [
+        ["Ava", "Moss"],
+        ["Ben", "Ito"],
+        ["Caleb", "Reid"],
+        ["Daisy", "Romero"],
+        ["Elena", "Voss"],
+        ["Farah", "Haddad"],
+        ["Gus", "Nolan"],
+        ["Hazel", "Quinn"],
+        ["Isaac", "Boone"],
+        ["Jonah", "Pike"],
+        ["Kira", "Lund"],
+        ["Leo", "Marsh"],
+        ["Mina", "Cho"],
+        ["Noah", "Reyes"],
+        ["Omar", "Saleh"],
+        ["Yusuf", "Demir"],
+        ["Amara", "Osei"],
+        ["Diego", "Fuentes"],
+        ["Freya", "Holm"],
+        ["Imani", "Brooks"],
+        ["Lucas", "Tran"],
+        ["Nora", "Feld"],
+        ["Priya", "Rao"],
+        ["Rafael", "Costa"],
+        ["Stella", "Wynn"],
+        ["Theo", "Marsh"],
+      ],
+      subjects: ["math", "english", "science"],
+    },
+    {
+      grade: "7",
+      name: "7B",
+      students: [
+        ["Pia", "Kowal"],
+        ["Quentin", "Shaw"],
+        ["Rosa", "Medina"],
+        ["Silas", "Greer"],
+        ["Tara", "Bloom"],
+      ],
+      subjects: ["math"],
+    },
+  ],
+  color: "#1d4ed8",
+  confirmed: true,
+  families: [
+    {
+      children: [{ maySee: true, name: ["Ava", "Moss"] }],
+      email: at("jill"),
+      name: ["Jill", "Moss"],
+      relation: "mother",
+    },
+    {
+      children: [{ maySee: false, name: ["Ava", "Moss"] }],
+      email: at("frank"),
+      name: ["Frank", "Moss"],
+      relation: "father",
+    },
+    {
+      children: [{ maySee: true, name: ["Omar", "Saleh"] }],
+      name: ["Tariq", "Saleh"],
+      phone: "+15035550143",
+      relation: "grandfather",
+    },
+  ],
+  key: "seed-riverbend",
+  life: [
+    {
+      alert: {
+        kind: "allergy",
+        name: ["Ben", "Ito"],
+        words: "Peanuts. His pen is in the office, top drawer.",
+      },
+      className: "6A",
+      subject: "math",
+    },
+  ],
+  name: "Riverbend School",
+  place: "US-OR",
+  staff: [
+    { email: at("dana"), name: ["Dana", "Cole"], role: "principal" },
+    { email: at("cora"), name: ["Cora", "Bell"], role: "coordinator" },
+    { email: at("rita"), name: ["Rita", "Alvarez"], role: "office" },
+    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor" },
+    { email: at("fay"), name: ["Fay", "Ortiz"], role: "finance" },
+    { email: at("grace"), name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" },
+    {
+      email: at("theo"),
+      name: ["Theo", "Park"],
+      place: { inClass: "7B", subject: "math" },
+      role: "teacher",
+    },
+    { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
+  ],
+  timeZone: "America/Los_Angeles",
+  year: AUTUMN_YEAR,
+};
+
+const JARDIM: SeededSchool = {
+  classes: [
+    {
+      grade: "6",
+      name: "6º A",
+      students: [
+        ["Alice", "Moura"],
+        ["Bento", "Falcão"],
+        ["Cauã", "Pires"],
+        ["Débora", "Sá"],
+        ["Enzo", "Varela"],
+        ["Flora", "Antunes"],
+        ["Heitor", "Lobo"],
+        ["Íris", "Camargo"],
+        ["Joana", "Teles"],
+        ["Lia", "Fontes"],
+        ["Manuela", "Prates"],
+        ["Nicolas", "Bueno"],
+        ["Olívia", "Serpa"],
+        ["Pedro", "Valadares"],
+        ["Quésia", "Lemos"],
+        ["Ravi", "Couto"],
+        ["Samuel", "Peçanha"],
+        ["Tainá", "Moreira"],
+        ["Ulisses", "Braga"],
+        ["Valentina", "Rios"],
+        ["Wesley", "Fagundes"],
+        ["Yara", "Nogueira"],
+        ["Zeca", "Paiva"],
+        ["Arthur", "Teixeira"],
+        ["Beatriz", "Muniz"],
+        ["Caio", "Sarmento"],
+        ["Davi", "Esteves"],
+        ["Esther", "Vidal"],
+        ["Gael", "Torquato"],
+        ["Helena", "Dantas"],
+        ["Igor", "Meireles"],
+        ["Júlia", "Carvalhal"],
+      ],
+      subjects: ["math", "portuguese"],
+    },
+  ],
+  color: "#0e7fb8",
+  confirmed: true,
+  families: [
+    {
+      children: [{ maySee: true, name: ["Lia", "Fontes"] }],
+      email: at("celia"),
+      name: ["Célia", "Fontes"],
+      relation: "mother",
+    },
+  ],
+  key: "seed-jardim",
+  life: [
+    {
+      alert: {
+        kind: "allergy",
+        name: ["Joana", "Teles"],
+        words: "Alergia a camarão. O remédio está na mochila dela.",
+      },
+      className: "6º A",
+      subject: "math",
+    },
+  ],
+  name: "Escola Jardim das Águas",
+  place: "BR",
+  staff: [
+    { email: at("sandra"), name: ["Sandra", "Prado"], role: "principal" },
+    { email: at("ivo"), name: ["Ivo", "Sampaio"], role: "counselor" },
+    {
+      email: at("marina"),
+      name: ["Marina", "Alves"],
+      place: { inClass: "6º A", subject: "math" },
+      role: "teacher",
+    },
+  ],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
+const TOWN: SeededSchool = {
+  classes: [],
+  confirmed: true,
+  key: "seed-serra-clara",
+  kind: "network",
+  name: "Serra Clara",
+  place: "BR",
+  staff: [
+    { email: at("nair"), name: ["Nair", "Bastos"], place: { network: true }, role: "townOffice" },
+  ],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
+const IPE: SeededSchool = {
+  classes: [
+    {
+      grade: "7",
+      name: "7º B",
+      students: [
+        ["Miguel", "Arantes"],
+        ["Nina", "Barros"],
+        ["Otávio", "Rezende"],
+        ["Rute", "Viana"],
+      ],
+      subjects: ["math"],
+    },
+  ],
+  confirmed: false,
+  key: "seed-ipe",
+  name: "Escola Ipê Amarelo",
+  parentKey: TOWN.key,
+  place: "BR",
+  staff: [
+    { email: at("beto"), name: ["Beto", "Lacerda"], role: "principal" },
+    {
+      email: at("marina"),
+      name: ["Marina", "Alves"],
+      place: { inClass: "7º B", subject: "math" },
+      role: "teacher",
+    },
+  ],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
+const RIO_MANSO: SeededSchool = {
+  classes: [
+    {
+      grade: "3",
+      name: "3º A",
+      students: [
+        ["Sofia", "Alves"],
+        ["Tomás", "Queiroz"],
+        ["Vitória", "Neri"],
+      ],
+      subjects: ["math", "portuguese"],
+    },
+  ],
+  confirmed: false,
+  families: [
+    {
+      children: [{ maySee: true, name: ["Sofia", "Alves"] }],
+      email: at("marina"),
+      name: ["Marina", "Alves"],
+      relation: "mother",
+    },
+  ],
+  key: "seed-rio-manso",
+  name: "Escola Rio Manso",
+  parentKey: TOWN.key,
+  place: "BR",
+  staff: [{ email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" }],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
+/** Nobody has read these places' privacy law, so they're practice spaces: first names, and no families. */
+const ACACIAS: SeededSchool = {
+  classes: [
+    {
+      grade: "6",
+      name: "6.º A",
+      students: [
+        ["Ximena", ""],
+        ["Yael", ""],
+        ["Emiliano", ""],
+      ],
+      subjects: ["math"],
+    },
+  ],
+  confirmed: true,
+  key: "seed-acacias",
+  name: "Colegio Las Acacias",
+  place: "MX",
+  staff: [
+    { email: at("lucia"), name: ["Lucía", "Ferrer"], role: "principal" },
+    {
+      email: at("ramiro"),
+      name: ["Ramiro", "Solís"],
+      place: { inClass: "6.º A" },
+      role: "teacher",
+    },
+  ],
+  timeZone: "America/Mexico_City",
+  year: AUTUMN_YEAR,
+};
+
+const OAKFIELD: SeededSchool = {
+  classes: [
+    {
+      grade: "5",
+      name: "5 Elm",
+      students: [
+        ["Imogen", ""],
+        ["Rafi", ""],
+        ["Wren", ""],
+      ],
+      subjects: ["math"],
+    },
+  ],
+  confirmed: true,
+  key: "seed-oakfield",
+  name: "Oakfield Primary",
+  place: "GB",
+  staff: [
+    { email: at("priya"), name: ["Priya", "Nair"], role: "principal" },
+    { email: at("alun"), name: ["Alun", "Rees"], place: { inClass: "5 Elm" }, role: "teacher" },
+  ],
+  timeZone: "Europe/London",
+  year: AUTUMN_YEAR,
+};
+
+/** A country nobody prepared, and a teacher alone in it. */
+const ORRIN: SeededSchool = {
+  classes: [
+    {
+      grade: "4",
+      name: "Fourth",
+      students: [
+        ["Tam", ""],
+        ["Ode", ""],
+        ["Bex", ""],
+      ],
+      subjects: ["math"],
+    },
+  ],
+  confirmed: false,
+  key: "seed-orrin",
+  kind: "solo",
+  name: "Teresa's class",
+  place: "ZZ",
+  staff: [{ email: at("teresa"), name: ["Teresa", "Orr"], role: "teacherAlone" }],
+  timeZone: "Atlantic/Azores",
+  year: AUTUMN_YEAR,
+};
+
+const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN];
+
+function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {
+  return [...staff, ...families];
+}
+
+/**
+ * Invented schools in five countries, one of them a town with two. Marina works in two of them and has a
+ * daughter in a third. The sign-ins are in the local app guide.
+ */
+export async function seedSchools(): Promise<void> {
+  const accounts = new Map(
+    SCHOOLS.flatMap((school) => listAdults(school)).flatMap(({ email, name }) =>
+      email ? [[email, name.join(" ")] as const] : [],
+    ),
+  );
+
+  await prisma.user.createMany({
+    data: [...accounts].map(([email, name]) => ({ email, emailVerified: true, name })),
+    skipDuplicates: true,
+  });
+
+  // The town comes before the schools that name it.
+  await writeSchool(TOWN);
+
+  await Promise.all(
+    SCHOOLS.filter((school) => school !== TOWN).map((school) => writeSchool(school)),
+  );
+
+  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lindqvist"] });
+}

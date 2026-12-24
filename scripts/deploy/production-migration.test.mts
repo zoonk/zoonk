@@ -12,6 +12,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SCHOOLS", "schools-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
@@ -37,22 +38,16 @@ function serve(domains: Record<string, Served>): Record<string, unknown> {
       return Promise.resolve(Response.json({}));
     }
 
-    if (target === "sites-project") {
-      return Promise.resolve(
-        Response.json({
-          targets: { production: domains["sites.zoonk.app"] ? { id: "sites" } : null },
-        }),
-      );
-    }
-
     const served = domains[target];
 
     return Promise.resolve(
-      Response.json({
-        createdAt: served?.createdAt,
-        id: `${target}-deployment`,
-        meta: { githubCommitSha: served?.sha },
-      }),
+      served
+        ? Response.json({
+            createdAt: served.createdAt,
+            id: `${target}-deployment`,
+            meta: { githubCommitSha: served.sha },
+          })
+        : new Response(null, { status: 404 }),
     );
   });
 
@@ -76,6 +71,19 @@ describe(prepareProductionMigration, () => {
       "main-project": { skewProtectionBoundaryAt: 1_795_463_143_346 },
       "sites-project": { skewProtectionBoundaryAt: 4 },
     });
+  });
+
+  it("asks nothing of a new app, whose domain serves nothing before its first release", async () => {
+    const boundaries = serve({
+      "admin.zoonk.com": { createdAt: 3, sha: RUNNING },
+      "api.zoonk.com": { createdAt: 2, sha: RUNNING },
+      "www.zoonk.com": { createdAt: 1, sha: RUNNING },
+    });
+
+    await prepareProductionMigration();
+
+    expect(boundaries).not.toHaveProperty("sites-project");
+    expect(boundaries).toHaveProperty("api-project");
   });
 
   it("refuses to migrate while a failed release left one app on an older release", async () => {

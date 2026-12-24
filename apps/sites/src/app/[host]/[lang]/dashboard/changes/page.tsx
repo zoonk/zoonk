@@ -1,10 +1,10 @@
 import { PastChanges, WaitingChanges } from "@/components/dashboard/changes/change-list";
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -46,7 +46,7 @@ export default async function ChangesPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/settings", label: t("Settings") }}
       className="gap-10"
       measure="column"
@@ -55,6 +55,6 @@ export default async function ChangesPage({ searchParams }: Props) {
       <Suspense fallback={<RowsSkeleton />}>
         <Changes searchParams={searchParams} />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

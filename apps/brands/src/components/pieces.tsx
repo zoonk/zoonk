@@ -6,7 +6,7 @@ import { Figure, type Placed, Shot, type Shots, placeStyle } from "@zoonk/ui/com
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { type ComponentProps } from "react";
 
-/** Written by `pnpm --filter studio marketing:brand-stills`. */
+/** Written by `pnpm --filter studio marketing:site-stills --site brands`. */
 const SCREENS: Readonly<Record<string, Partial<Record<string, Shots>>>> = manifest.screens;
 
 /** One of the site's screens (`pieces.ts`), in the visitor's language. */
@@ -18,7 +18,7 @@ export function Piece({
   const shots = SCREENS[name]?.[locale] ?? SCREENS[name]?.[DEFAULT_LOCALE];
 
   if (!shots) {
-    throw new Error(`No picture of ${name}: run marketing:brand-stills`);
+    throw new Error(`No picture of ${name}: run marketing:site-stills`);
   }
 
   return <Shot shots={shots} {...props} />;

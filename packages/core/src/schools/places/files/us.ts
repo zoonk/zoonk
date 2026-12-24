@@ -1,0 +1,230 @@
+import { type PlaceFile, type Source } from "../place-schema";
+import { numberedGrades } from "./numbered-grades";
+
+const READ_ON = "2026-12-23";
+
+const FEDERAL_HOLIDAYS: Source = {
+  at: "5 U.S.C. 6103(a)",
+  readOn: READ_ON,
+  url: "https://www.law.cornell.edu/uscode/text/5/6103",
+};
+
+const GRADE_NAME = { en: "Grade {n}", es: "{n}.º grado" };
+
+export const UNITED_STATES: PlaceFile = {
+  attendance: {
+    codes: [
+      { key: "unexcused", label: { en: "Absent", es: "Falta" }, meaning: "unexcused", short: "A" },
+      {
+        key: "excused",
+        label: { en: "Excused", es: "Falta justificada" },
+        meaning: "excused",
+        short: "E",
+      },
+      { key: "tardy", label: { en: "Tardy", es: "Llegó tarde" }, meaning: "late", short: "T" },
+      {
+        key: "not-expected",
+        label: { en: "Not expected", es: "No le tocaba venir" },
+        meaning: "not-expected",
+        short: "–",
+      },
+    ],
+    taken: [{ every: "day" }],
+    warnAt: { share: 0.5 },
+  },
+  code: "US",
+  help: [
+    {
+      allDay: true,
+      name: "988 Lifeline",
+      phone: "988",
+      source: { readOn: READ_ON, url: "https://www.nimh.nih.gov/health/find-help" },
+    },
+  ],
+  holidays: [
+    {
+      key: "new-year",
+      name: { en: "New Year’s Day", es: "Año Nuevo" },
+      on: { day: 1, month: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "martin-luther-king",
+      name: { en: "Martin Luther King Jr. Day", es: "Día de Martin Luther King Jr." },
+      on: { month: 1, nth: 3, weekday: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "washington",
+      name: { en: "Washington’s Birthday", es: "Natalicio de Washington" },
+      on: { month: 2, nth: 3, weekday: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "memorial",
+      name: { en: "Memorial Day", es: "Día de los Caídos" },
+      on: { month: 5, nth: -1, weekday: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "juneteenth",
+      name: { en: "Juneteenth" },
+      on: { day: 19, month: 6 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "independence",
+      name: { en: "Independence Day", es: "Día de la Independencia" },
+      on: { day: 4, month: 7 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "labor-day",
+      name: { en: "Labor Day", es: "Día del Trabajo" },
+      on: { month: 9, nth: 1, weekday: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "columbus",
+      name: { en: "Columbus Day", es: "Día de Colón" },
+      on: { month: 10, nth: 2, weekday: 1 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "veterans",
+      name: { en: "Veterans Day", es: "Día de los Veteranos" },
+      on: { day: 11, month: 11 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "thanksgiving",
+      name: { en: "Thanksgiving", es: "Día de Acción de Gracias" },
+      on: { month: 11, nth: 4, weekday: 4 },
+      source: FEDERAL_HOLIDAYS,
+    },
+    {
+      key: "christmas",
+      name: { en: "Christmas", es: "Navidad" },
+      on: { day: 25, month: 12 },
+      source: FEDERAL_HOLIDAYS,
+    },
+  ],
+  parent: "default",
+  passing: [
+    { for: ["high"], kind: "credits" },
+    { by: "subject", kind: "marks" },
+  ],
+  privacy: {
+    consentUnder: 13,
+    source: {
+      at: "16 CFR 312.2",
+      readOn: READ_ON,
+      url: "https://www.law.cornell.edu/cfr/text/16/312.2",
+    },
+  },
+  reportCard: { every: "term", shows: ["bands", "comment"] },
+  rollOrder: "last-name",
+  scales: [
+    {
+      bands: [
+        { from: 90, label: "A" },
+        { from: 80, label: "B" },
+        { from: 70, label: "C" },
+        { from: 60, label: "D" },
+        { from: 0, label: "F" },
+      ],
+      better: "higher",
+      key: "0-100",
+      kind: "number",
+      max: 100,
+      min: 0,
+      pass: 60,
+      step: 1,
+    },
+  ],
+  stages: [
+    {
+      grades: [
+        { age: 4, key: "PK", name: { en: "Prekindergarten", es: "Prekínder" }, short: "PK" },
+      ],
+      key: "pre-k",
+      name: { en: "Prekindergarten", es: "Prekínder" },
+    },
+    {
+      grades: [
+        { age: 5, key: "K", name: { en: "Kindergarten", es: "Kínder" }, short: "K" },
+        ...numberedGrades({ count: 5, firstAge: 6, name: GRADE_NAME }),
+      ],
+      key: "elementary",
+      name: { en: "Elementary school", es: "Escuela primaria" },
+    },
+    {
+      grades: numberedGrades({ count: 3, firstAge: 11, firstNumber: 6, name: GRADE_NAME }),
+      key: "middle",
+      name: { en: "Middle school", es: "Escuela intermedia" },
+    },
+    {
+      grades: numberedGrades({ count: 4, firstAge: 14, firstNumber: 9, name: GRADE_NAME }),
+      key: "high",
+      name: { en: "High school", es: "Escuela secundaria" },
+    },
+  ],
+  subjects: [
+    { key: "math", name: { en: "Mathematics", es: "Matemáticas" } },
+    { key: "english", name: { en: "English language arts", es: "Inglés" } },
+    { key: "science", name: { en: "Science", es: "Ciencias" } },
+    { key: "social-studies", name: { en: "Social studies", es: "Estudios sociales" } },
+    { key: "computing", name: { en: "Computer science", es: "Computación" } },
+    { key: "art", name: { en: "Art", es: "Arte" } },
+    { key: "music", name: { en: "Music", es: "Música" } },
+    { key: "physical-education", name: { en: "Physical education", es: "Educación física" } },
+  ],
+  terms: [
+    {
+      count: 2,
+      key: "semester",
+      name: { en: "Semester {n}", es: "Semestre {n}" },
+      words: {
+        en: {
+          closeTerm: "Close the semester",
+          term: "Semester",
+          terms: { one: "{count} semester", other: "{count} semesters" },
+          thisTerm: "This semester",
+        },
+        es: {
+          closeTerm: "Cerrar el semestre",
+          term: "Semestre",
+          terms: { one: "{count} semestre", other: "{count} semestres" },
+          thisTerm: "En este semestre",
+        },
+      },
+    },
+    {
+      count: 4,
+      key: "quarter",
+      name: { en: "Quarter {n}", es: "Trimestre {n}" },
+      words: {
+        en: {
+          closeTerm: "Close the quarter",
+          term: "Quarter",
+          terms: { one: "{count} quarter", other: "{count} quarters" },
+          thisTerm: "This quarter",
+        },
+      },
+    },
+    { count: 3, key: "trimester", name: { en: "Term {n}", es: "Periodo {n}" } },
+  ],
+  words: {
+    en: {
+      finalMark: "Final grade",
+      grade: "Grade level",
+      mark: "Grade",
+      marks: "Grades",
+      myMarks: "My grades",
+      passMark: "Passing grade",
+      reportCard: "Report card",
+    },
+    es: { reportCard: "Boleta de calificaciones" },
+  },
+  year: { ends: { month: 6, nth: 1, weekday: 5 }, starts: { month: 8, nth: 4, weekday: 1 } },
+};

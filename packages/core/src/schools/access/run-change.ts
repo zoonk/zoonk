@@ -1,0 +1,226 @@
+import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { writeSchoolHistory } from "../history/write-history";
+import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
+import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
+import { holdGrant } from "./hold-grant";
+import { holdIfLate } from "./hold-late-change";
+import { type OpenedSchools, openSchools } from "./in-schools";
+import { type SchoolReader } from "./reader";
+import { claimReceipt, fillReceipt } from "./receipts";
+import { NOT_FOUND, type Outcome } from "./school-answer";
+import { getSchoolDay } from "./school-day";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
+
+const PRACTICE_POLICY = 'row-level security policy "school_records';
+
+type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
+type SavedChange = { outcome: Outcome; tags: string[] };
+
+async function saveChange({
+  capability,
+  hasStep,
+  isPast,
+  key,
+  now,
+  opened,
+  prepared,
+  reader,
+  run,
+}: {
+  capability: ChangeCapability;
+  /** Read only where the school decides whether it's needed. */
+  hasStep: boolean;
+  isPast: boolean;
+  key: string | undefined;
+  now: Date;
+  opened: OpenedSchools;
+  prepared: Prepared;
+  reader: SchoolReader;
+  run: Awaited<ReturnType<Prepared["load"]>>;
+}): Promise<SavedChange> {
+  const { db, narrow } = opened;
+  const asked = toAsked(capability);
+  const found = await findAllowed({ asked, db, now, reader, target: prepared.target });
+  const [grant] = found?.grants ?? [];
+
+  if (!found || !grant) {
+    const { sent, target } = prepared;
+
+    return {
+      outcome: await holdIfLate({ capability, key, now, opened, reader, sent, target }),
+      tags: [],
+    };
+  }
+
+  if (!isPast || (!hasStep && capability.needsSecondStepIn?.(found.school))) {
+    return { outcome: { status: "secondStepNeeded" }, tags: [] };
+  }
+
+  const { school, target } = found;
+  const isOwn = grant.schoolId === school.id;
+  const name = await readActorName({ db, personId: grant.personId });
+  await narrow(school);
+
+  // A town's role is a row of the town's, which this school's change can't touch.
+  const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+  if (isOwn && !(await holdGrant({ day, db, grant, target }))) {
+    return { outcome: NOT_FOUND, tags: [] };
+  }
+
+  const receipt = key && isOwn ? { key, personId: grant.personId } : null;
+
+  const earlier = receipt
+    ? await claimReceipt({
+        db,
+        sent: { ...receipt, capability: capability.name, sent: prepared.sent, targetId: target.id },
+      })
+    : { status: "first" as const };
+
+  if (earlier.status === "done") {
+    return { outcome: { data: earlier.output, status: "ready" }, tags: [] };
+  }
+
+  if (earlier.status !== "first") {
+    return {
+      outcome:
+        earlier.status === "held"
+          ? { status: "held" }
+          : { reason: "alreadySent", status: "refused" },
+      tags: [],
+    };
+  }
+
+  const given = toGiven({ area: capability.area, db, found, grant, now });
+  const changed = await run(given);
+  const data = capability.output.parse(changed.output);
+
+  if (!capability.isOwnWork) {
+    await writeSchoolHistory({
+      db,
+      entry: {
+        ...asked,
+        actor: { ...given.actor, name },
+        after: changed.after,
+        before: changed.before,
+        capability: capability.name,
+        target,
+      },
+    });
+  }
+
+  if (receipt) {
+    await fillReceipt({ db, output: data, ...receipt });
+  }
+
+  return {
+    outcome: { data, status: "ready" },
+    tags: capability.isOwnWork
+      ? [getOwnWorkTag(grant.personId)]
+      : [capability.area, ...capability.alsoChanges].map((area) =>
+          getSchoolTag({ area, schoolId: school.id }),
+        ),
+  };
+}
+
+function toRefusal(error: unknown): Outcome {
+  if (error instanceof SchoolRefusalError) {
+    return { reason: error.reason, status: "refused" };
+  }
+
+  if (error instanceof Error && error.message.includes(PRACTICE_POLICY)) {
+    return { reason: "practiceSpace", status: "refused" };
+  }
+
+  throw error;
+}
+
+/**
+ * Whether this person may make this change now, with nothing made. For what has to happen before it and
+ * outside it, such as storing a file: the change itself checks again.
+ */
+export async function checkChange({
+  capability,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const needed = prepared.needsSecondStep;
+  const isPast = await isPastSecondStep({ capability, needed, reader });
+  const read = reader.schools.map(({ id }) => id);
+
+  const found = await openSchools({ read, writes: false }, ({ db }) =>
+    findAllowed({
+      asked: toAsked(capability),
+      db,
+      now: new Date(),
+      reader,
+      target: prepared.target,
+    }),
+  );
+
+  if (!found) {
+    return NOT_FOUND;
+  }
+
+  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
+}
+
+async function makeChange({
+  capability,
+  key,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  key?: string;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const isPast = await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader });
+
+  const hasStep = capability.needsSecondStepIn
+    ? await isPastSecondStep({ capability, needed: true, reader })
+    : isPast;
+
+  const run = await prepared.load();
+  const now = new Date();
+  const read = reader.schools.map(({ id }) => id);
+
+  const { outcome, tags } = await openSchools(
+    { read, timeout: capability.timeout, writes: true },
+    (opened) =>
+      saveChange({ capability, hasStep, isPast, key, now, opened, prepared, reader, run }),
+  ).catch(
+    // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
+    (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),
+  );
+
+  if (tags.length > 0) {
+    revalidateCacheTags(tags);
+  }
+
+  return outcome;
+}
+
+/** With every way to a model closed, unless the school's own gate opens it inside. */
+export function runChange(input: Parameters<typeof makeChange>[0]): Promise<Outcome> {
+  return runWithAiClosed(() => makeChange(input));
+}

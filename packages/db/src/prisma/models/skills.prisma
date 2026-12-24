@@ -112,6 +112,7 @@ model LessonSkill {
 /// general items. A question about a figure is stored only once its picture is drawn and checked.
 model Item {
   mockOnly              Boolean                @default(false) @map("mock_only")
+  stage                 ContentStage?
   id                    String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
   skillId               String                 @map("skill_id") @db.Uuid
   skill                 Skill                  @relation(fields: [skillId], references: [id], onDelete: Cascade)
@@ -134,9 +135,7 @@ model Item {
   set                   ItemSet?               @relation(fields: [setId], references: [id], onDelete: Cascade)
   /// From 0; a recording's questions follow what is heard.
   setPosition           Int?                   @map("set_position")
-  /// The company whose course it was written for: only its courses ask it. Null for Zoonk's library,
-  /// and for a company's row the previous release wrote, which core's `getContentOrganizationId`
-  /// reads from the lesson that asks it. Fill those and drop that fallback once released.
+  /// The company whose course it was written for: only its courses ask it. Null for Zoonk's library.
   organizationId        String?                @map("organization_id") @db.Uuid
   organization          Organization?          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Written for a course only the organization's members can open, so only they are asked it.

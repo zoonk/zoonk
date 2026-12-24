@@ -1,0 +1,50 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { type SchoolsDb } from "../access/in-schools";
+
+/** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
+type SchoolDueKind =
+  /** A list somebody brought, once it can no longer be undone. */
+  | "forgetList"
+  /** An absence nobody explained, to tell the adults who may know. */
+  | "tellAbsence";
+
+type Work = { kind: SchoolDueKind; rowId: string };
+
+export type TakenWork = Work & { schoolId: string; tries: number };
+
+/** Written in the transaction of the change that owes it, so neither is ever there without the other. */
+export async function oweSchoolWork(
+  db: SchoolsDb,
+  { dueAt, ...work }: Work & { dueAt: Date },
+): Promise<void> {
+  await db.schoolDue.createMany({ data: { ...work, dueAt }, skipDuplicates: true });
+}
+
+/** In the transaction that did the work, or that found there was nothing left to do. */
+export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<void> {
+  await db.schoolDue.deleteMany({ where: work });
+}
+
+/**
+ * The one way a sweep finds its kind of work, in every school at once. Whoever takes a piece has ten minutes for it,
+ * and more each time, before another sweep takes it again. Two sweeps never take the same.
+ */
+export function takeDueSchoolWork({
+  kind,
+  limit,
+  now,
+}: {
+  kind: SchoolDueKind;
+  limit: number;
+  now: Date;
+}): Promise<TakenWork[]> {
+  return prisma.$queryRaw<TakenWork[]>`
+    UPDATE school_dues SET tries = tries + 1, updated_at = ${now}::timestamp,
+      due_at = ${now}::timestamp + (tries + 1) * INTERVAL '10 minutes'
+    WHERE id IN (
+      SELECT id FROM school_dues WHERE kind = ${kind} AND due_at <= ${now}::timestamp ORDER BY due_at LIMIT ${limit}
+      FOR UPDATE SKIP LOCKED
+    )
+    RETURNING school_id AS "schoolId", kind, row_id AS "rowId", tries`;
+}

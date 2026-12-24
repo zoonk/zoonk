@@ -1,0 +1,30 @@
+import { getCurrentSchool } from "@/lib/current-school";
+import { getSignedInPerson } from "@/lib/signed-in-person";
+import {
+  PlaceBarAccountSkeleton,
+  PlaceSideAccountSkeleton,
+} from "@zoonk/learn/shell/place-account";
+import { Suspense } from "react";
+import { AccountMenu } from "./account-menu";
+
+async function Account({ at }: { at: "bar" | "side" }) {
+  const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
+  const hasSettings = at === "bar" && current?.areas.settings === "change";
+  return person && <AccountMenu at={at} hasSettings={hasSettings} person={person} />;
+}
+
+export function SchoolSideAccount() {
+  return (
+    <Suspense fallback={<PlaceSideAccountSkeleton />}>
+      <Account at="side" />
+    </Suspense>
+  );
+}
+
+export function SchoolBarAccount() {
+  return (
+    <Suspense fallback={<PlaceBarAccountSkeleton />}>
+      <Account at="bar" />
+    </Suspense>
+  );
+}

@@ -12,11 +12,13 @@ export async function request({
   token,
   method = "GET",
   body,
+  nullWhenMissing = method === "DELETE",
 }: {
   url: URL;
   token: string;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  nullWhenMissing?: boolean;
 }): Promise<unknown> {
   const response = await fetch(url, {
     headers: { "Content-Type": "application/json", authorization: `Bearer ${token}` },
@@ -25,7 +27,7 @@ export async function request({
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
 
-  if (method === "DELETE" && response.status === HTTP_NOT_FOUND) {
+  if (nullWhenMissing && response.status === HTTP_NOT_FOUND) {
     return null;
   }
 
@@ -44,16 +46,23 @@ export function vercel({
   path,
   method,
   body,
+  nullWhenMissing,
   query,
 }: {
   path: string;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  nullWhenMissing?: boolean;
   query?: Record<string, string>;
 }): Promise<unknown> {
   const url = new URL(path, "https://api.vercel.com");
   url.search = new URLSearchParams({ teamId: requiredEnv("VERCEL_ORG_ID"), ...query }).toString();
-  return request({ body, method, token: requiredEnv("VERCEL_TOKEN"), url });
+  return request({ body, method, nullWhenMissing, token: requiredEnv("VERCEL_TOKEN"), url });
+}
+
+/** Null for a domain that serves nothing, as a new app's does until its first release. */
+export function getServedDeployment(domain: string): Promise<unknown> {
+  return vercel({ nullWhenMissing: true, path: `/v13/deployments/${domain}` });
 }
 
 export async function getTeamSlug(): Promise<string> {

@@ -1,0 +1,59 @@
+/**
+ * What a role may see or change. A private one is never cached and every opening of it is in the history.
+ * One with a second step asks for a passkey or a code every twelve hours.
+ */
+type AreaRules = { isPrivate?: true; secondStep?: "always" | "change" };
+
+export const SCHOOL_AREAS = {
+  attendance: {},
+  /** A student who asked for someone, or who the team should talk about. */
+  care: { isPrivate: true },
+  classes: {},
+  /** Families, phones and addresses. */
+  contacts: {},
+  /** Which adult may see, pick up and hear about a child. */
+  custody: { isPrivate: true, secondStep: "always" },
+  exports: { secondStep: "always" },
+  health: { isPrivate: true, secondStep: "always" },
+  history: {},
+  /** What a student does in a lesson, and what they know. */
+  learning: {},
+  marks: {},
+  messages: {},
+  money: { secondStep: "change" },
+  notes: {},
+  people: {},
+  results: {},
+  roles: { secondStep: "change" },
+  settings: {},
+  support: { isPrivate: true },
+  /** Plans and the class diary. */
+  teaching: {},
+  /** Given work, tests and writing. */
+  work: {},
+} as const satisfies Record<string, AreaRules>;
+
+export type SchoolArea = keyof typeof SCHOOL_AREAS;
+
+export type PrivateArea = {
+  [Area in SchoolArea]: (typeof SCHOOL_AREAS)[Area] extends { isPrivate: true } ? Area : never;
+}[SchoolArea];
+
+export type SchoolAction = "change" | "see";
+
+const rules: Record<SchoolArea, AreaRules> = SCHOOL_AREAS;
+
+export function isPrivateArea(area: SchoolArea): boolean {
+  return rules[area].isPrivate ?? false;
+}
+
+export function asksSecondStep({
+  action,
+  area,
+}: {
+  action: SchoolAction;
+  area: SchoolArea;
+}): boolean {
+  const { secondStep } = rules[area];
+  return secondStep === "always" || (secondStep === "change" && action === "change");
+}

@@ -15,7 +15,7 @@ export function SiteFooter() {
 
   return (
     <div className="st-band">
-      <footer className="st-wrap brands-foot">
+      <footer className="st-wrap st-foot-line">
         <div className="st-legal">
           <p>{t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}</p>
           <nav aria-label={t("Footer")}>

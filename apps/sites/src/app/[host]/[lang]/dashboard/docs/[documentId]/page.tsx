@@ -1,4 +1,3 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { DocumentActions } from "@/components/dashboard/docs/document-actions";
 import { DocumentFacts } from "@/components/dashboard/docs/document-facts";
 import { DocumentPages } from "@/components/dashboard/docs/document-pages";
@@ -7,6 +6,7 @@ import { ListPages } from "@/components/dashboard/list-pages";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandDocument } from "@zoonk/core/brands/documents/list-brand-documents";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";
@@ -22,7 +22,7 @@ async function Document({ params, searchParams }: Props) {
   );
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={subscribed && <DocumentActions document={document} lessons={lessons} />}
       back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
@@ -44,7 +44,7 @@ async function Document({ params, searchParams }: Props) {
         toHref={(number) => `/dashboard/docs/${document.id}?page=${number}`}
       />
       {document.reading && <RefreshUntilReady again={t("Check again")} />}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -52,13 +52,13 @@ async function DocumentSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
       title={<PendingTitle />}
     >
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

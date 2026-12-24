@@ -3,7 +3,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
-import { COURSE_ORGANIZATION_SELECT, getContentOwner } from "../_utils/content-organization";
+import { getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -99,12 +99,11 @@ function readLessonForSpec(lessonId: string) {
         include: {
           homeCourse: {
             select: {
-              ...COURSE_ORGANIZATION_SELECT,
               ...COURSE_PRODUCT_SELECT,
               audience: true,
               country: true,
               id: true,
-              organization: { select: { name: true, slug: true } },
+              organization: { select: { name: true } },
               title: true,
             },
           },

@@ -1,0 +1,40 @@
+import "server-only";
+import { type SchoolAction, type SchoolArea } from "../access/areas";
+import { type SchoolFields } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type FoundTarget } from "../access/targets";
+
+type Entry = {
+  action: SchoolAction;
+  actor: { name: string; personId: string; role: string } | null;
+  after: SchoolFields | null;
+  area: SchoolArea;
+  before: SchoolFields | null;
+  capability: string;
+  target: FoundTarget;
+};
+
+/** Only the runner and a school's own rules write here, in the transaction of what they record. */
+export async function writeSchoolHistory({
+  db,
+  entry: { action, actor, after, area, before, capability, target },
+}: {
+  db: SchoolsDb;
+  entry: Entry;
+}): Promise<void> {
+  await db.schoolHistory.createMany({
+    data: {
+      action,
+      actorId: actor?.personId,
+      actorName: actor?.name ?? "",
+      actorRole: actor?.role ?? "",
+      after: after ?? undefined,
+      area,
+      before: before ?? undefined,
+      capability,
+      classId: target.classId,
+      personId: target.personId,
+      targetId: target.id,
+    },
+  });
+}

@@ -228,9 +228,9 @@ describe(gradeStepAnswer, () => {
       attempts: [
         { answer: corrected, answeredAt: new Date(), isCorrect: true, score: 0.8, stepId: step.id },
       ],
+      learner: { userId: "learner" },
       lesson: { language: "en", readingScript: null, steps: [step], targetLanguage: null },
       takes: [],
-      userId: "learner",
     });
 
     expect(resumed).toMatchObject([
@@ -264,9 +264,9 @@ describe(gradeStepAnswer, () => {
       attempts: [
         { answer, answeredAt: new Date(), isCorrect: false, score: null, stepId: step.id },
       ],
+      learner: { userId: "learner" },
       lesson: { language: "en", readingScript: null, steps: [step], targetLanguage: null },
       takes: [],
-      userId: "learner",
     });
 
     expect(saved).toMatchObject([

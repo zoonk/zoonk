@@ -1,0 +1,1444 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[lang]/(app)/settings/page.tsx
+#: src/app/[lang]/(app)/settings/school/page.tsx
+#: src/components/app/settings-link.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/school/page.tsx
+msgctxt "IEptVK"
+msgid "Your school"
+msgstr ""
+
+#: src/app/[lang]/(app)/today/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/lesson/lesson-stops.tsx
+#: src/components/site/site-header.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr ""
+
+#: src/app/[lang]/(app)/today/page.tsx
+msgctxt "oR2d_u"
+msgid "You’re not in a school yet"
+msgstr ""
+
+#. Starts setting up the person's own school.
+#: src/app/[lang]/(app)/today/page.tsx
+msgctxt "Tr1V9V"
+msgid "Add a school"
+msgstr ""
+
+#. The page for families in search results.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "RIkTFr"
+msgid "Families get messages, absences and reports from school with no app and no password, in the language they read, for all their children on one page."
+msgstr ""
+
+#. The title of the page for families, in search results and the browser tab.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "LqSocJ"
+msgid "School messages and reports for families"
+msgstr ""
+
+#. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "ky_3cl"
+msgid "Not at school? <em>Families know at once.</em>"
+msgstr ""
+
+#. Under “Not at school? Families know at once.”
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "2u5-BY"
+msgid "The message says which child, and one tap tells the teacher what happened."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "EurBaz"
+msgid "What happened, with three answers to tap."
+msgstr ""
+
+#. A child's school report can be read or listened to. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "AR8sxJ"
+msgid "A report <em>they can hear.</em>"
+msgstr ""
+
+#. Under “A report they can hear.”, about families
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "FVC4YR"
+msgid "In plain words, in the language they read, with one thing to try at home this week."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/families/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "jQBR1L"
+msgid "A child’s report in plain Spanish, with something to try at home."
+msgstr ""
+
+#. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "fifx9c"
+msgid "Pick a time. <em>Meet the teacher.</em>"
+msgstr ""
+
+#. Under “Pick a time. Meet the teacher.”
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "5y58gL"
+msgid "The teacher offers times, and each family chooses the one that fits their day."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "_Tw7uX"
+msgid "A family choosing a time to talk with a teacher."
+msgstr ""
+
+#. Under “All their children. One page.”, about families
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "nWvll2"
+msgid "A family opens it from a message, with no app and no password, even with children in different schools."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "ldn7GD"
+msgid "A parent’s page with two children in two schools."
+msgstr ""
+
+#. A parent's page has every child on it, even when they go to different schools. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/families/page.tsx
+msgctxt "VqZNF1"
+msgid "All their children. <em>One page.</em>"
+msgstr ""
+
+#. The schools' features page in search results.
+#: src/app/[lang]/(site)/features/page.tsx
+msgctxt "uaxh4Y"
+msgid "What teachers, students, families and principals each do in Zoonk for Schools: plan classes, take attendance, grade tests, read reports and follow results."
+msgstr ""
+
+#: src/app/[lang]/(site)/features/page.tsx
+#: src/components/site/site-header.tsx
+msgctxt "ZXp0z1"
+msgid "Features"
+msgstr ""
+
+#. Over the features of a school's app: each person opens on a screen made for their job. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/page.tsx
+msgctxt "wY7CqV"
+msgid "Same school. <em>Your own screen.</em>"
+msgstr ""
+
+#. The page for principals in search results.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "2FXPWq"
+msgid "See which families to call, which classes haven’t taken attendance and which grade needs help. Bring your student list from any file and keep your own rules."
+msgstr ""
+
+#. The title of the page for principals, in search results and the browser tab.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "B299NY"
+msgid "Attendance, results and reports for principals"
+msgstr ""
+
+#. A principal types a question about the school and gets the answer from its records. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "GskM1p"
+msgid "Ask in your words. <em>Get the number.</em>"
+msgstr ""
+
+#. Under “Ask in your words. Get the number.”
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "54TRUz"
+msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "JYXuI2"
+msgid "A question about grades, answered with a chart."
+msgstr ""
+
+#. A school gives us its list of students in any file. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "1u3IXK"
+msgid "Bring any list. <em>We’ll read it.</em>"
+msgstr ""
+
+#. Under “Bring any list. We’ll read it.”
+#: src/app/[lang]/(site)/features/principals/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "xrHXJx"
+msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+#: src/app/[lang]/(site)/towns/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "w1DWJs"
+msgid "A list that was read: 412 students, and two questions."
+msgstr ""
+
+#. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "f2mwE7"
+msgid "Your rules. <em>Already filled in.</em>"
+msgstr ""
+
+#. Under “Your rules. Already filled in.”
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "bzpA84"
+msgid "Grades, marks and terms start the way your country does them. Change any line that’s different at your school."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "IBXLu6"
+msgid "A school’s place, curriculum, grades, marks and terms, each open to change."
+msgstr ""
+
+#. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "9ZjW0_"
+msgid "You decide <em>what AI does.</em>"
+msgstr ""
+
+#. Under “You decide what AI does.”
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "Nq5_ix"
+msgid "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+#: src/app/[lang]/(site)/safety/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "EuYuD0"
+msgid "What AI may and may never do in the school."
+msgstr ""
+
+#. Under “See who needs you before the bell.”
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "er4gYU"
+msgid "Which child nobody has heard about, which classes haven’t taken attendance and which plans are waiting for you."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+#: src/components/site/home-school-ideas.tsx
+msgctxt "2fw-pq"
+msgid "A principal’s morning: a family to call, then what’s waiting."
+msgstr ""
+
+#. What a principal sees in the morning, before classes start. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/principals/page.tsx
+msgctxt "Rn8Dg-"
+msgid "See who needs you <em>before the bell.</em>"
+msgstr ""
+
+#. The page for students in search results.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "tD07Ej"
+msgid "Today’s lesson, homework and tests on one page. Students learn by trying things, get told why after each answer, and can ask an adult at school to talk."
+msgstr ""
+
+#. The title of the page for students, in search results and the browser tab.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "-LdMHd"
+msgid "Lessons and homework for students"
+msgstr ""
+
+#. Students learn by moving and working things out, not by reading first. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "pcgh3g"
+msgid "Try it. <em>Then it makes sense.</em>"
+msgstr ""
+
+#. Under “Try it. Then it makes sense.”
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "7Nvx5-"
+msgid "Lessons give them something to move, draw or work out, and say why after each answer."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "F7ENR6"
+msgid "A lesson where a student mixes paint until two greens match."
+msgstr ""
+
+#. Children sign in without an email address or a password to remember. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "A1nE2O"
+msgid "No email. <em>No password.</em>"
+msgstr ""
+
+#. Under “No email. No password.”
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "XUGIwF"
+msgid "They sign in with a class code, a printed card or three pictures only they know."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "vUNDA3"
+msgid "A child signing in by picking three pictures."
+msgstr ""
+
+#. A student can ask for an adult at school from any page. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "bYbjtN"
+msgid "Something wrong? <em>Someone listens.</em>"
+msgstr ""
+
+#. Under “Something wrong? Someone listens.”
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "0Tgdl7"
+msgid "From any page, a student can ask for an adult at school to come and find them, without saying why."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "KPJixq"
+msgid "A page where a student asks an adult at school to find them."
+msgstr ""
+
+#. Under “Open it. Know what’s next.”
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "E-SXEI"
+msgid "The class’s lesson comes first, then what’s due and when the tests are."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "5FXgah"
+msgid "A student’s day: a math lesson, homework and a test."
+msgstr ""
+
+#. A student opens the app and sees the class's lesson, then what's due. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "Z8HW-2"
+msgid "Open it. <em>Know what’s next.</em>"
+msgstr ""
+
+#. The page for teachers in search results.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "0v2nOy"
+msgid "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone."
+msgstr ""
+
+#. The title of the page for teachers, in search results and the browser tab.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "MnOkIB"
+msgid "Lesson plans, attendance and grading for teachers"
+msgstr ""
+
+#. The whole class answers a question by holding up printed cards. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "dbZ8WO"
+msgid "Everyone answers. <em>On paper.</em>"
+msgstr ""
+
+#. Under “Everyone answers. On paper.”
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "stC8Vu"
+msgid "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+#: src/app/[lang]/(site)/towns/page.tsx
+#: src/components/site/home-ideas.tsx
+msgctxt "7shJhE"
+msgid "A phone reading the paper cards a class holds up."
+msgstr ""
+
+#. Attendance starts with everyone as here, so a teacher taps only the ones who are missing. Keep the number. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "SmVk14"
+msgid "24 students. <em>Two taps.</em>"
+msgstr ""
+
+#. Under “24 students. Two taps.”
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "ALmQlO"
+msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+#: src/components/site/home-ideas.tsx
+msgctxt "56l5Q_"
+msgid "Taking attendance by tapping who is missing."
+msgstr ""
+
+#. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "gYKbHs"
+msgid "Point at the pile. <em>See what to teach again.</em>"
+msgstr ""
+
+#. Under “Point at the pile. See what to teach again.”
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "dH3u7c"
+msgid "Your phone reads each sheet and stops only when a mark isn’t clear. The question to teach again comes first."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+#: src/components/site/home-ideas.tsx
+msgctxt "1TvXPR"
+msgid "A phone reading a paper test."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+#: src/components/site/home-ideas.tsx
+msgctxt "B_fwLh"
+msgid "The test’s results, with the question to teach again first."
+msgstr ""
+
+#. The comments on a student's report are drafted from what that student did. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "E2TwDD"
+msgid "Report comments <em>from real work.</em>"
+msgstr ""
+
+#. Under “Report comments from real work.”
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "8VoszC"
+msgid "Each draft shows the tests and homework it came from. You read them one at a time, and nothing goes out until you say so."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+#: src/components/site/home-ideas.tsx
+msgctxt "eKX0m7"
+msgid "A report comment ready to read, with the work it came from."
+msgstr ""
+
+#. Under “Your plan is ready. So is the worksheet.”
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "hlr4Vr"
+msgid "Type a curriculum code or a topic. The class is ready to teach, and you can change any part of it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "tnTGlS"
+msgid "A class planned minute by minute, ready to print."
+msgstr ""
+
+#. A teacher's class comes with its plan and its worksheet already made. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "A8JYwI"
+msgid "Your plan is ready. <em>So is the worksheet.</em>"
+msgstr ""
+
+#. The schools' site in search results: what it is and what a school gets.
+#: src/app/[lang]/(site)/page.tsx
+msgctxt "ySEJLW"
+msgid "Lesson plans and worksheets for your official curriculum, attendance, tests, grades, report cards and messages to families, in one place."
+msgstr ""
+
+#. The schools' site's title in search results and the browser tab.
+#: src/app/[lang]/(site)/page.tsx
+msgctxt "M334Sm"
+msgid "Zoonk for Schools: lesson plans, attendance and grades"
+msgstr ""
+
+#. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/page.tsx
+msgctxt "jKnpKV"
+msgid "Teach every class. <em>Know every student.</em>"
+msgstr ""
+
+#. The schools' prices page in search results.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "tEjYMu"
+msgid "A teacher pays nothing. A school pays {school} a student a year, or {lessons} with lessons for every student. Pay by card, or by contract and invoice."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+#: src/components/site/site-header.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr ""
+
+#. Answers “Can we pay without a card?” on the schools' prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "ySRzMc"
+msgid "Yes. Most schools and towns sign a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card."
+msgstr ""
+
+#. A school that can't use a card asks how it buys.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "5Y7f55"
+msgid "Can we pay without a card?"
+msgstr ""
+
+#. Answers “Do we pay for teachers and families?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "TZ8jaM"
+msgid "No. You pay only for students. Teachers, staff and families have no price, however many they are."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "InoVW2"
+msgid "Do we pay for teachers and families?"
+msgstr ""
+
+#. Answers “What does setup cost?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "S-57Ex"
+msgid "Nothing. Bringing in your lists, setting your curriculum and grades, and teaching your team online are part of the price."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "n-nP5o"
+msgid "What does setup cost?"
+msgstr ""
+
+#. Answers “Can we try it first?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "hfohOB"
+msgid "Yes, for 60 days, with your whole school."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "gK0deF"
+msgid "Can we try it first?"
+msgstr ""
+
+#. Answers “What if new students arrive?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "9ZfM21"
+msgid "They cost nothing until the next year. We count students once a year, on a day we agree on."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "GyNv7o"
+msgid "What if new students arrive during the year?"
+msgstr ""
+
+#. Answers “We already have a records system. Can we keep it?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "PkiRd6"
+msgid "Yes. Turn off attendance and grades here, and use the lessons, worksheets and tests. The two systems don’t exchange data yet."
+msgstr ""
+
+#. A school that already uses other software for its students' records asks this.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "FQJrj2"
+msgid "We already have a records system. Can we keep it?"
+msgstr ""
+
+#. Answers “What happens to our data if we leave?” on the prices page.
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "bx4wXL"
+msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
+msgstr ""
+
+#: src/app/[lang]/(site)/pricing/page.tsx
+msgctxt "skVYPm"
+msgid "What happens to our data if we leave?"
+msgstr ""
+
+#. The page on student safety and data in search results.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "QFNf8s"
+msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
+msgstr ""
+
+#. The title of the page on how students and their data are protected, in search results and the browser tab.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "32qA1E"
+msgid "Student safety and data"
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "5_dI1Q"
+msgid "No ads. Nothing sold."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "tXFKoz"
+msgid "Not to students, not to families, not even without names."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "iW-0B0"
+msgid "Never used to train AI."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "g4IhZ2"
+msgid "What a student writes, says or gets wrong never teaches a model."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "07pSiJ"
+msgid "AI is off to start."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "LWSoOw"
+msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "rJEYQS"
+msgid "A person decides."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "0ivysu"
+msgid "No computer gives a final grade or puts a label on a child."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "kmXRlo"
+msgid "No faces. No tracking."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "aQUqe2"
+msgid "We don’t recognize faces, read emotions or follow where anyone is."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "fIQB2_"
+msgid "Everything on record."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "xeOLGM"
+msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
+msgstr ""
+
+#. Answers “Does a child need an email or a phone?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "kXYchI"
+msgid "No. Children sign in with a class code, a printed card or three pictures, and a whole class can work from one phone and paper."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "0NOKVS"
+msgid "Does a child need an email or a phone?"
+msgstr ""
+
+#. Answers “Who can see a student's records?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "rmrCGe"
+msgid "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "w7bqky"
+msgid "Who can see a student’s records?"
+msgstr ""
+
+#. Answers “What does the camera keep?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "HUIIDz"
+msgid "Nothing. Cards and answer sheets are read on the teacher’s phone, and no picture of the class is kept or sent."
+msgstr ""
+
+#. A parent asks about the phone camera that reads the printed cards a class holds up.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "WUATFR"
+msgid "What does the camera keep?"
+msgstr ""
+
+#. Answers “What if a student needs help?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "doROZp"
+msgid "They can ask for an adult at school from any page, without saying why, and your school chooses who answers. We don’t promise that a computer will notice a child in danger."
+msgstr ""
+
+#. A parent asks what happens when a student is in trouble or in danger.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "RPWash"
+msgid "What if a student needs help?"
+msgstr ""
+
+#. Answers “Can we take our data with us?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "xgtC4q"
+msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
+msgstr ""
+
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "WziYcB"
+msgid "Can we take our data with us?"
+msgstr ""
+
+#. Under “Built for children. Checked by adults.”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "xN4maz"
+msgid "Your school owns its data. We use it only for your classes, and give it back when you ask."
+msgstr ""
+
+#. The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "HVtZFT"
+msgid "Built for children. <em>Checked by adults.</em>"
+msgstr ""
+
+#. The page for towns, districts and school networks in search results.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "1XTvp2"
+msgid "One contract for every school in a town, a district or a network: lessons for your curriculum, attendance, tests, grades and messages to families. Pay by invoice."
+msgstr ""
+
+#. The title of the page for a town, a district or a network of schools, in search results and the browser tab.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "SiWBue"
+msgid "For towns and school networks"
+msgstr ""
+
+#. The button that starts a conversation between a town and Zoonk.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "aX9C8R"
+msgid "Talk to us"
+msgstr ""
+
+#. Answers “How do we start?” on the page for towns.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "6mB5vb"
+msgid "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice."
+msgstr ""
+
+#. A town asks how it buys the product for its schools.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "AbCe7t"
+msgid "How do we start?"
+msgstr ""
+
+#. Answers “Does it handle enrollment, meals and transport?” on the page for towns.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "GFdVPC"
+msgid "Not yet. Today it covers teaching, attendance, tests, grades and families. Keep the system you use for the rest."
+msgstr ""
+
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "AIsF1G"
+msgid "Does it handle enrollment, meals and transport?"
+msgstr ""
+
+#. Answers “Can the education office see every school at once?” on the page for towns.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "7yHOZ3"
+msgid "Not on one screen yet. Each principal sees their own school’s results, and can share them with you."
+msgstr ""
+
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "keDYg7"
+msgid "Can the education office see every school at once?"
+msgstr ""
+
+#. Answers “Our schools have few computers.” on the page for towns.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "Ers3Lv"
+msgid "One phone and a printer are enough for a class. Students answer with printed cards and paper tests, and the phone reads them."
+msgstr ""
+
+#. A worry a town brings, said as a statement.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "cymqWH"
+msgid "Our schools have few computers."
+msgstr ""
+
+#. The last line of the page for towns, over the button that writes to us. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "2oiEiv"
+msgid "How many schools <em>do you have?</em>"
+msgstr ""
+
+#. Under “One contract. Every school.” on the page for towns.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "pih812"
+msgid "Lessons for your curriculum, attendance, tests, grades and messages to families, in every school of your town, district or network."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "SNotXX"
+msgid "A town’s contract: 14 schools, one plan and its invoices."
+msgstr ""
+
+#. The headline of the page for towns: they sign once for all their schools. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "ubzdR7"
+msgid "One contract. <em>Every school.</em>"
+msgstr ""
+
+#. On the page for towns: what each teacher gets, whatever their school has. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "fmiBAN"
+msgid "The same good class <em>in every school.</em>"
+msgstr ""
+
+#. Under “The same good class in every school.”
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "0OJBBR"
+msgid "Every teacher starts from your official curriculum, with the lesson, the activity, the worksheet and the check ready."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "b4T4kX"
+msgid "A class ready to teach for a code of Brazil’s curriculum."
+msgstr ""
+
+#. On the page for towns: a class needs little equipment. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "6eLwgq"
+msgid "One phone <em>is enough.</em>"
+msgstr ""
+
+#. Under “One phone is enough.”
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "R9KmNf"
+msgid "Attendance, printed cards and paper tests need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
+msgstr ""
+
+#. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "zPsZow"
+msgid "Send your lists. <em>We’ll do the rest.</em>"
+msgstr ""
+
+#. Under “Send your lists. We’ll do the rest.”
+#: src/app/[lang]/(site)/towns/page.tsx
+msgctxt "LhOO-P"
+msgid "Bringing in students and classes, and teaching your teams online, is part of the price. From 2,000 students, lessons cost less."
+msgstr ""
+
+#. The product's name. Zoonk is the company's name and stays as it is.
+#: src/app/[lang]/layout.tsx
+#: src/components/app/school-identity.tsx
+msgctxt "K92tsq"
+msgid "Zoonk for Schools"
+msgstr ""
+
+#: src/app/[lang]/lesson/[assignmentId]/page.tsx
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
+
+#: src/app/global-not-found.tsx
+#: src/components/site/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr ""
+
+#. Names the app's main navigation for screen readers.
+#: src/components/app/school-navigation.tsx
+msgctxt "QCv9lw"
+msgid "Main menu"
+msgstr ""
+
+#: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr ""
+
+#: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
+#: src/components/site/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "2T_YHJ"
+msgid "{count, plural, one {# to see again} other {# to see again}}"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "66cCwR"
+msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
+msgstr ""
+
+#. [button] Leaves a finished lesson for the Today page.
+#: src/components/lesson/lesson-end.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr ""
+
+#: src/components/lesson/lesson-stops.tsx
+msgctxt "jLFDyL"
+msgid "This lesson isn’t here"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "VDk6BO"
+msgid "Light blue"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "5Tw3Ta"
+msgid "Yellow"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "D-ZFS_"
+msgid "Red"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "tihmF3"
+msgid "Purple"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "Yp7v0H"
+msgid "Gray"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "_dMpyu"
+msgid "Your color"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr ""
+
+#. Replaces a school's crest.
+#: src/components/settings/crest-field.tsx
+msgctxt "NWyXzo"
+msgid "Change crest"
+msgstr ""
+
+#. Puts a school's own crest in.
+#: src/components/settings/crest-field.tsx
+msgctxt "itER6E"
+msgid "Add crest"
+msgstr ""
+
+#. [company-content] Takes a school's crest off.
+#: src/components/settings/crest-field.tsx
+msgctxt "removeSchoolCrest"
+msgid "Remove"
+msgstr ""
+
+#: src/components/settings/look-form.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr ""
+
+#: src/components/settings/look-form.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#: src/components/settings/look-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr ""
+
+#. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "xVe9CG"
+msgid "Your country. <em>Your curriculum.</em>"
+msgstr ""
+
+#. Names a row of posters, one per country, for screen readers.
+#: src/components/site/home-countries.tsx
+msgctxt "hBfExS"
+msgid "Curricula"
+msgstr ""
+
+#. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "XYkfhi"
+msgid "United States <em>6.RP.A.3a</em>"
+msgstr ""
+
+#. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "BoohjA"
+msgid "Brazil <em>EF06MA07</em>"
+msgstr ""
+
+#. On a poster: a school in any other country uses its own curriculum. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "u2vNgk"
+msgid "Anywhere else <em>bring your own</em>"
+msgstr ""
+
+#. To a teacher: they type a code from their official curriculum and get everything for that class. <em> marks the part on its own line.
+#: src/components/site/home-ideas.tsx
+msgctxt "CuGoQl"
+msgid "Type the code. <em>Get the class.</em>"
+msgstr ""
+
+#. Under “Type the code. Get the class.”
+#: src/components/site/home-ideas.tsx
+msgctxt "oooL1b"
+msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/home-ideas.tsx
+msgctxt "j8gyx1"
+msgid "A curriculum code typed in the library, and what it finds."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/home-ideas.tsx
+msgctxt "5pDhEm"
+msgid "A lesson, an activity, a worksheet and a quick check for that code."
+msgstr ""
+
+#. A class can answer questions together without any device of its own. <em> marks the part on its own line.
+#: src/components/site/home-ideas.tsx
+msgctxt "UBKGeV"
+msgid "No tablets? <em>No problem.</em>"
+msgstr ""
+
+#. Under “No tablets? No problem.”
+#: src/components/site/home-ideas.tsx
+msgctxt "5b76NP"
+msgid "Every student holds up a paper card. One phone reads the whole class, so everyone answers, not only the loudest."
+msgstr ""
+
+#. Taking attendance: the teacher taps only the students who aren't there. <em> marks the part on its own line.
+#: src/components/site/home-ideas.tsx
+msgctxt "fozjAN"
+msgid "Tap who’s missing. <em>Done.</em>"
+msgstr ""
+
+#. Under “Tap who’s missing. Done.”
+#: src/components/site/home-ideas.tsx
+msgctxt "k-Z-bK"
+msgid "Everyone starts as here. The family of a student who isn’t gets a message, and answers with a tap."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/home-ideas.tsx
+msgctxt "I4-iMY"
+msgid "What the family sees: what happened, with three answers to tap."
+msgstr ""
+
+#. A teacher prints a test, students answer on paper, and a phone marks it. <em> marks the part on its own line.
+#: src/components/site/home-ideas.tsx
+msgctxt "B5qrmo"
+msgid "Test on paper. <em>Grade by phone.</em>"
+msgstr ""
+
+#. Under “Test on paper. Grade by phone.”
+#: src/components/site/home-ideas.tsx
+msgctxt "fNFuXI"
+msgid "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again."
+msgstr ""
+
+#. The comments a teacher writes on every student's report are drafted for them. <em> marks the part on its own line.
+#: src/components/site/home-ideas.tsx
+msgctxt "BoKCbR"
+msgid "Thirty reports. <em>Already drafted.</em>"
+msgstr ""
+
+#. Under “Thirty reports. Already drafted.”
+#: src/components/site/home-ideas.tsx
+msgctxt "aLVGEW"
+msgid "Each comment is drafted from the student’s own work. You read it, change what you want and sign it off."
+msgstr ""
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/components/site/home-link.tsx
+msgctxt "sLZgkv"
+msgid "for schools"
+msgstr ""
+
+#. Families hear from the school without installing anything. <em> marks the part on its own line.
+#: src/components/site/home-school-ideas.tsx
+msgctxt "1V7kRq"
+msgid "Families know. <em>No app needed.</em>"
+msgstr ""
+
+#. Under “Families know. No app needed.”
+#: src/components/site/home-school-ideas.tsx
+msgctxt "zSwT38"
+msgid "Reports arrive in plain words, in the language they speak. A grandmother can listen to hers."
+msgstr ""
+
+#. What a principal gets when they open the app in the morning. <em> marks the part on its own line.
+#: src/components/site/home-school-ideas.tsx
+msgctxt "e2A_UW"
+msgid "Open the day. <em>See who needs you.</em>"
+msgstr ""
+
+#. Under “Open the day. See who needs you.”
+#: src/components/site/home-school-ideas.tsx
+msgctxt "H-jN7v"
+msgid "The child nobody has heard about comes first, with the family’s number. Then what’s waiting, and nothing else."
+msgstr ""
+
+#. What a school's students write and do belongs to the school. <em> marks the part on its own line.
+#: src/components/site/home-school-ideas.tsx
+msgctxt "5gnzaH"
+msgid "Their data <em>stays theirs.</em>"
+msgstr ""
+
+#. Under “Their data stays theirs.”
+#: src/components/site/home-school-ideas.tsx
+msgctxt "r84pe0"
+msgid "No ads, nothing sold, and no AI trained on students’ work. You decide which grades can use AI, and a teacher has the last word."
+msgstr ""
+
+#. Leads to how students and their data are protected.
+#: src/components/site/home-school-ideas.tsx
+msgctxt "IP-eUa"
+msgid "How we protect students"
+msgstr ""
+
+#. Leads back to the site's first page.
+#: src/components/site/not-found-page.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr ""
+
+#. On a poster that opens the teachers' page. <em> marks the part on its own line.
+#: src/components/site/person-posters.tsx
+msgctxt "UQoi5M"
+msgid "Teachers <em>plan in minutes</em>"
+msgstr ""
+
+#. On a poster that opens the students' page. <em> marks the part on its own line.
+#: src/components/site/person-posters.tsx
+msgctxt "TnHr8l"
+msgid "Students <em>know what’s next</em>"
+msgstr ""
+
+#. On a poster that opens the families' page. <em> marks the part on its own line.
+#: src/components/site/person-posters.tsx
+msgctxt "U5BgSN"
+msgid "Families <em>hear what matters</em>"
+msgstr ""
+
+#. On a poster that opens the principals' page. <em> marks the part on its own line.
+#: src/components/site/person-posters.tsx
+msgctxt "ZlZCQ0"
+msgid "Principals <em>see who needs them</em>"
+msgstr ""
+
+#. On a price card, for a small school: the least a school pays.
+#: src/components/site/price-board.tsx
+msgctxt "prices.OU4F97"
+msgid "{bill} a year, the smallest bill"
+msgstr ""
+
+#. On a price card: a year for a large school, already with its discount.
+#: src/components/site/price-board.tsx
+msgctxt "prices.YCVCK8"
+msgid "{bill} a year, with a third off"
+msgstr ""
+
+#. On a price card: a year for the number of students chosen above.
+#: src/components/site/price-board.tsx
+msgctxt "prices.CxF2Ur"
+msgid "{bill} a year"
+msgstr ""
+
+#. The button that starts setting up a school.
+#: src/components/site/price-board.tsx
+msgctxt "prices.QJSqf1"
+msgid "Open my school"
+msgstr ""
+
+#. Beside a price: what it pays for, one student for one year.
+#: src/components/site/price-board.tsx
+msgctxt "prices.7XND07"
+msgid "a student, a year"
+msgstr ""
+
+#. Over a slider on the prices page: how many students a school has. {amount} is the same number, written the language's way.
+#: src/components/site/price-board.tsx
+msgctxt "prices.3GWiE4"
+msgid "{count, plural, one {{amount} student} other {{amount} students}}"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.ebCmYb"
+msgid "Students in your school"
+msgstr ""
+
+#. Under the prices: the least a school pays in a year.
+#: src/components/site/price-board.tsx
+msgctxt "prices.StbI8V"
+msgid "The smallest bill is {bill} a year."
+msgstr ""
+
+#. Under the prices: a plan costs less for large schools and networks.
+#: src/components/site/price-board.tsx
+msgctxt "prices.6-1aBt"
+msgid "From {count} students, School and lessons is a third off."
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.vONi-O"
+msgid "Country"
+msgstr ""
+
+#. [start-button] On the plan for one teacher alone: opens it.
+#: src/components/site/price-board.tsx
+msgctxt "prices.mOFG3K"
+msgid "Start"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.2tnKBy"
+msgid "Lessons and plans for your curriculum"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.qt3V_g"
+msgid "Worksheets, tests and paper cards"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.LF4vOS"
+msgid "Your own classes"
+msgstr ""
+
+#. The name of the plan for a teacher on their own.
+#: src/components/site/price-board.tsx
+msgctxt "prices.z7Gdsr"
+msgid "One teacher"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.tVmper"
+msgid "Nothing to pay"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.2VfP6L"
+msgid "Attendance, grades and report cards"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.kL4Izv"
+msgid "Messages to families, in their language"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.oDvJVo"
+msgid "Results for the whole school"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.1rHMy0"
+msgid "Everything a teacher alone has"
+msgstr ""
+
+#. The name of the plan that runs a school, without lessons for students.
+#: src/components/site/price-board.tsx
+msgctxt "prices.c9n6Sh"
+msgid "School"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.00sbfF"
+msgid "Everything in School"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.hpDbto"
+msgid "Lessons each student does on their own"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.74pI6f"
+msgid "Writing and reading aloud"
+msgstr ""
+
+#: src/components/site/price-board.tsx
+msgctxt "prices.0Oy5Za"
+msgid "Practice from each student’s own mistakes"
+msgstr ""
+
+#. The name of the plan that runs a school and teaches every student.
+#: src/components/site/price-board.tsx
+msgctxt "prices.QOVJWy"
+msgid "School and lessons"
+msgstr ""
+
+#: src/components/site/prices.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr ""
+
+#: src/components/site/prices.tsx
+msgctxt "gaeSOx"
+msgid "{country}, public schools"
+msgstr ""
+
+#: src/components/site/prices.tsx
+msgctxt "2h4hZ8"
+msgid "{country}, private schools"
+msgstr ""
+
+#. Over the schools' prices: each student has one price, and there is no other charge. <em> marks the part on its own line.
+#: src/components/site/prices.tsx
+msgctxt "Ry9frX"
+msgid "Pay per student. <em>Nothing else.</em>"
+msgstr ""
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/site/questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr ""
+
+#. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
+#: src/components/site/school-box.tsx
+msgctxt "Gkl7iU"
+msgid "Our school is"
+msgstr ""
+
+#. An example in an empty box: the name of a made-up school.
+#: src/components/site/school-box.tsx
+msgctxt "122RBY"
+msgid "Riverbend School"
+msgstr ""
+
+#. The button that starts setting up the school whose name was typed.
+#: src/components/site/school-box.tsx
+msgctxt "6zfkGJ"
+msgid "Open it"
+msgstr ""
+
+#. Under the box where a visitor types their school's name. {price} is the lowest price, such as $8.
+#: src/components/site/school-box.tsx
+msgctxt "JEvmAW"
+msgid "See it with your own curriculum. From {price} a student, a year."
+msgstr ""
+
+#. The last question on the schools' site, over the box where a visitor types their school's name. <em> marks the part on its own line.
+#: src/components/site/site-closing.tsx
+msgctxt "jBLrWo"
+msgid "So, which one is <em>your school?</em>"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "Vge-RX"
+msgid "Footer"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "2OvvJx"
+msgid "Write to us"
+msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr ""
+
+#. [language-label] Label for choosing the app language.
+#: src/components/site/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
+
+#. In the site's menu: leads to the page for a town, a district or a network that runs several schools.
+#: src/components/site/site-header.tsx
+msgctxt "w3RciS"
+msgid "For towns"
+msgstr ""
+
+#. In the site's menu: leads to how students and their data are protected.
+#: src/components/site/site-header.tsx
+msgctxt "wXVN4_"
+msgid "Safety"
+msgstr ""
+
+#: src/components/site/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr ""
+
+#: src/components/site/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr ""
+
+#. Describes the picture a shared link to the schools' site shows.
+#: src/lib/page-metadata.ts
+msgctxt "YaGNsm"
+msgid "Teach every class. Know every student."
+msgstr ""

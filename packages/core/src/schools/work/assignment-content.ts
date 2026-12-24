@@ -1,0 +1,133 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { storedItemSchema } from "../../library/items/item-content";
+import { itemImageSchema } from "../../library/items/item-image";
+import { itemSetViewSchema } from "../../library/items/item-set-view";
+import { askedQuestionSchema } from "./asked-question";
+import { countChoices } from "./question-choices";
+
+/**
+ * A question copied into what was given, so nothing written later moves it. What a student answers
+ * names a choice by its place in this copy, whatever order their version showed it in.
+ */
+const givenQuestionSchema = z
+  .object({
+    citation: z.string().nullable(),
+    /** Its key was wrong: everyone gets the points, sheets read later included. */
+    everyoneGetsPoints: z.literal(true).optional(),
+    id: uuidSchema(),
+    /** The bank's question it was copied from. Null for one the teacher wrote. */
+    itemId: uuidSchema().nullable(),
+    language: z.string(),
+    picture: itemImageSchema.nullable(),
+    points: z.number().positive(),
+    /** The passage, recording or case it shares with the questions beside it. */
+    set: itemSetViewSchema.nullable(),
+    skillId: uuidSchema().nullable(),
+  })
+  .and(storedItemSchema);
+
+export type GivenQuestion = z.infer<typeof givenQuestionSchema>;
+
+/** One version's questions in the order they're asked, each with the order of its choices. */
+const versionSchema = z
+  .array(z.strictObject({ choices: z.array(z.int().min(0)), questionId: uuidSchema() }))
+  .min(1);
+
+export type GivenVersion = z.infer<typeof versionSchema>;
+
+const versionLetterSchema = z.string().regex(/^[A-Z]$/u);
+
+function isEveryPlaceOnce(order: readonly number[], count: number) {
+  return order.length === count && new Set(order).size === count && Math.max(-1, ...order) < count;
+}
+
+const questionsSchema = z
+  .strictObject({
+    questions: z.array(givenQuestionSchema).min(1),
+    /** By letter. The first is A; a shorter one can be made for who needs it. */
+    versions: z
+      .record(versionLetterSchema, versionSchema)
+      .refine((versions) => "A" in versions, { error: "Version A is missing" }),
+  })
+  .superRefine(({ questions, versions }, context) => {
+    const byId = new Map(questions.map((question) => [question.id, question]));
+
+    if (byId.size !== questions.length) {
+      context.addIssue({ code: "custom", message: "Two questions have one id" });
+    }
+
+    for (const [letter, version] of Object.entries(versions)) {
+      const asked = new Set(version.map(({ questionId }) => questionId));
+
+      const fits = version.every(({ choices, questionId }) => {
+        const question = byId.get(questionId);
+        return question && isEveryPlaceOnce(choices, countChoices(question));
+      });
+
+      if (!fits || asked.size !== version.length) {
+        context.addIssue({
+          code: "custom",
+          message: `Version ${letter} doesn't fit its questions`,
+        });
+      }
+    }
+  });
+
+const rubricRowSchema = z.strictObject({
+  criterion: z.string(),
+  description: z.string(),
+  id: uuidSchema(),
+  points: z.number().positive().nullable(),
+});
+
+const writingSchema = z.strictObject({
+  language: z.string(),
+  prompt: z.string(),
+  /** Empty when the teacher reads without one. */
+  rubric: z.array(rubricRowSchema),
+});
+
+const readAloudSchema = z.strictObject({
+  /** Whoever wrote a text in the public domain. */
+  author: z.string().nullable(),
+  language: z.string(),
+  text: z.string(),
+  title: z.string(),
+});
+
+const fileSchema = z.strictObject({
+  accepts: z.array(z.enum(["file", "photo", "text", "voice"])).min(1),
+  prompt: z.string(),
+});
+
+/** Its id and version say what's played. This is what its questions said when it was given. */
+const lessonSchema = z.strictObject({ questions: z.array(askedQuestionSchema) });
+
+/** `Assignment.content` by kind. */
+export const assignmentContentSchemas = {
+  file: fileSchema,
+  lesson: lessonSchema,
+  practice: questionsSchema,
+  quickCheck: questionsSchema,
+  readAloud: readAloudSchema,
+  test: questionsSchema,
+  writing: writingSchema,
+};
+
+type AssignmentKind = keyof typeof assignmentContentSchemas;
+
+export type AssignmentContent<Kind extends AssignmentKind = AssignmentKind> = z.infer<
+  (typeof assignmentContentSchemas)[Kind]
+>;
+
+/** Throws on content that doesn't fit its kind: what was given is never half read. */
+export function readAssignmentContent<Kind extends AssignmentKind>(assignment: {
+  content: unknown;
+  kind: Kind;
+}): AssignmentContent<Kind> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The schema was picked by `kind`, so what it returns belongs to that kind.
+  return assignmentContentSchemas[assignment.kind].parse(
+    assignment.content,
+  ) as AssignmentContent<Kind>;
+}

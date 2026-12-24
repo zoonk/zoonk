@@ -1,7 +1,7 @@
 import "server-only";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -40,7 +40,8 @@ type OpenAnswerGrade = {
   step: PlayableLibraryStep;
   /** Disable once the daily per-screen model-grading cap is reached. */
   useModel: boolean;
-  userId: string;
+  /** Whom a model call is counted for. A school's student has no account to name. */
+  userId?: string;
 };
 
 function withContext(context: string | undefined, question: string): string {
@@ -262,7 +263,7 @@ async function judgeReply({
   lesson: LessonLanguage & { targetLanguage: string };
   sentReplies?: ReadonlyMap<string, string>;
   step: ReplyStep;
-  userId: string;
+  userId?: string;
 }): Promise<boolean | null> {
   const { exercise } = step;
   const { cue, partner, thread } = parseStepContent("reply", exercise.content);
@@ -289,7 +290,11 @@ async function judgeReply({
   );
 
   if (error) {
-    logWarning("Couldn't judge a conversation reply no listed answer matches.", error);
+    logWarning(
+      "Couldn't judge a conversation reply no listed answer matches.",
+      withoutPayload(error),
+    );
+
     return null;
   }
 

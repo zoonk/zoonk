@@ -9,11 +9,11 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { DashboardChildPage } from "../dashboard-page";
 import { AddPart, type PartPlace } from "./add-part";
 import { ChapterMapDrawer } from "./chapter-map";
 import { type CoursePart, EditPart } from "./edit-part";
@@ -233,7 +233,7 @@ export function CourseScreen({
   const { chapters, id, title } = course;
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={
         <CourseActions
           canEdit={canEdit}
@@ -281,6 +281,6 @@ export function CourseScreen({
       {editing && <OpenEditing editing={editing} edits={edits} onClose={() => setEditing(null)} />}
       {children}
       {canEdit && course.teamOnly && course.outline === "ready" && <StudyCourseBar courseId={id} />}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

@@ -6,6 +6,21 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Signing the learner in failed.
+#: src/api/auth-callback-route.ts
+msgctxt "XYaSLa"
+msgid "We couldn’t sign you in."
+msgstr ""
+
+#: src/api/auth-callback-route.ts
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-row.tsx
 #: src/brands/review-words.ts
@@ -20,9 +35,9 @@ msgstr "Vuoi seguire {brand}?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "4L1ktz"
-msgid "{brand} sees your name and email. Adults only."
-msgstr "{brand} vedrà il tuo nome e la tua email. Solo per adulti."
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand} vedrà il tuo nome e la tua email."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx
@@ -818,14 +833,6 @@ msgstr "Modifica"
 msgctxt "ejW4yn"
 msgid "Learn it on Zoonk"
 msgstr "Imparalo su Zoonk"
-
-#: src/company/request-actions.tsx
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Riprova"
 
 #. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
 #: src/company/request-client.tsx

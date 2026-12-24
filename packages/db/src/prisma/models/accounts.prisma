@@ -96,6 +96,7 @@ model User {
   brandPeople           BrandPerson[]
   brandClaims           BrandClaimDispute[]       @relation("brandClaims")
   settledBrandClaims    BrandClaimDispute[]       @relation("settledBrandClaims")
+  schoolLogins          SchoolLogin[]
   brandHandovers        BrandHandoverPerson[]
   brandAgreements       BrandHandoverAgreement[]
 
@@ -236,6 +237,7 @@ model Organization {
   brandDocuments   BrandDocument[]
   brandPeriods     BrandPeriod[]
   brandGuestSpend  BrandGuestSpendDay[]
+  school           School?
 
   @@unique([slug])
   @@unique([domain])
@@ -308,6 +310,7 @@ model Subscription {
   userId                 String?              @map("user_id") @db.Uuid
   user                   User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
   brandPeriods           BrandPeriod[]
+  schoolContract         SchoolContract?
 
   @@unique([provider, providerSubscriptionId])
   @@index([referenceId])

@@ -17,6 +17,7 @@ import { notLoggedIn, sendAuthorized } from "../session.ts";
 import { buildRequest } from "./build-request.ts";
 import { BRAND_COMMANDS, findBrandCommand, toFlag } from "./commands.ts";
 import { COMPANY_HELP, describeCommand } from "./help.ts";
+import { VERSION, update } from "./update.ts";
 
 const COMPANIES_PATH = "/v1/companies";
 const COMPANIES_REQUEST: ApiRequest = { method: "GET", path: COMPANIES_PATH };
@@ -57,16 +58,18 @@ function parseCommandLine(sent: string[]) {
         api: { type: "string" },
         brand: { type: "string" },
         help: { short: "h", type: "boolean" },
+        version: { short: "v", type: "boolean" },
       },
     });
 
-    const { api, brand, help, ...given } = values;
+    const { api, brand, help, version, ...given } = values;
 
     return {
       api: typeof api === "string" ? api : undefined,
       brand: typeof brand === "string" ? brand : undefined,
       given: { ...given, ...off } as Record<string, boolean | string | undefined>,
       help: help === true,
+      version: version === true,
       words: positionals,
     };
   } catch (error) {
@@ -167,6 +170,11 @@ async function run(argv: string[]) {
   const line = parseCommandLine(argv);
   const [first, ...rest] = line.words;
 
+  if (line.version) {
+    process.stdout.write(`${VERSION}\n`);
+    return;
+  }
+
   if (first === undefined || first === "help" || (line.help && first !== "brand")) {
     process.stdout.write(COMPANY_HELP);
     return;
@@ -188,8 +196,13 @@ async function run(argv: string[]) {
     return;
   }
 
-  if (rest.length > 0 || !["login", "logout"].includes(first)) {
+  if (rest.length > 0 || !["login", "logout", "update", "upgrade"].includes(first)) {
     throw wrongUsage(`Unknown command "${line.words.join(" ")}".`);
+  }
+
+  if (first === "update" || first === "upgrade") {
+    await update();
+    return;
   }
 
   if (first === "logout") {
