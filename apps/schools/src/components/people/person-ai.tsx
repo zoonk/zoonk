@@ -34,6 +34,10 @@ export function PersonAi({
   const [isAsking, setIsAsking] = useState(false);
   const [adultId, setAdultId] = useState(adults[0]?.id ?? "");
 
+  if (adults.length === 0 && noes.length === 0) {
+    return null;
+  }
+
   return (
     <PageSection>
       <PageSectionTitle>{t("Artificial intelligence")}</PageSectionTitle>
