@@ -18,7 +18,7 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { FaceStack } from "../class/face";
-import { HardWords, UsualPace } from "../reading/class-reading";
+import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
@@ -117,7 +117,12 @@ export function GivenWork({
       )}
       <div className="flex flex-col gap-3">
         <GivenStudents given={given} reading={reading} />
-        {reading?.range && reading.students.length > 0 && <UsualPace range={reading.range} />}
+        {reading && reading.students.length > 0 && (
+          <>
+            {reading.range && <UsualPace range={reading.range} />}
+            <BeingTested />
+          </>
+        )}
       </div>
       {reading && (
         <QuietDisclosure

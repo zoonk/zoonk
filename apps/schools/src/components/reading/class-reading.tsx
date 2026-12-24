@@ -70,6 +70,22 @@ export function UsualPace({ range }: { range: NonNullable<ClassReading["range"]>
   );
 }
 
+/** What a teacher should know of every number here, until it has been tried on children. */
+export function BeingTested() {
+  const t = useExtracted();
+
+  return (
+    <p className="text-muted-foreground text-sm">
+      {t({
+        description:
+          "Under how fast each child read aloud, for their teacher. It's true of our tests.",
+        message:
+          "We’re still testing this. It has only heard adults, so listen yourself before you rely on a number.",
+      })}
+    </p>
+  );
+}
+
 /** One student's reading in a row: how fast, and how much of it was read right. */
 export function PaceMark({ reading }: { reading: ClassReading["students"][number]["reading"] }) {
   const t = useExtracted();

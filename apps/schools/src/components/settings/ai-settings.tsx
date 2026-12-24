@@ -7,13 +7,7 @@ import {
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionFooter, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
@@ -30,18 +24,12 @@ import {
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import {
-  BanIcon,
-  EyeIcon,
-  FileTextIcon,
-  MessageSquareTextIcon,
-  MicIcon,
-  PenLineIcon,
-} from "lucide-react";
+import { EyeIcon, FileTextIcon, MessageSquareTextIcon, MicIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { groupGrades } from "./ai-grade-groups";
+import { AiNever } from "./ai-never";
 import { changeAiAction } from "./safety-actions";
 import { TellFamilies } from "./tell-families";
 
@@ -213,39 +201,6 @@ function applyChange(settings: Settings, change: Change): Settings {
   };
 }
 
-/** Each line is a rule in the code with a test of its own (`never.test.ts` in core). */
-function Never() {
-  const t = useExtracted();
-
-  const lines = [
-    t({ description: "Something AI never does in any school.", message: "Gives a final grade" }),
-    t({ description: "Something AI never does in any school.", message: "Labels a student" }),
-    t({
-      description: "Something AI never does in any school: no model is trained on it.",
-      message: "Learns from students’ work",
-    }),
-    t({ description: "Something AI never does in any school.", message: "Reads faces or moods" }),
-  ];
-
-  return (
-    <PageSection>
-      <PageSectionTitle>{t("Never, in any school")}</PageSectionTitle>
-      <ListGroup>
-        {lines.map((line) => (
-          <ListRow key={line}>
-            <ListRowIcon>
-              <BanIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{line}</ListRowTitle>
-            </ListRowContent>
-          </ListRow>
-        ))}
-      </ListGroup>
-    </PageSection>
-  );
-}
-
 /** What AI may do, by grade and by tool, and what it never does. */
 export function AiSettings({ schoolId, settings }: { schoolId: string; settings: Settings }) {
   const t = useExtracted();
@@ -264,12 +219,21 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
       }
     });
 
-  const tools: { icon: React.ReactNode; label: string; tool: Tool }[] = [
+  const tools: { description?: string; icon: React.ReactNode; label: string; tool: Tool }[] = [
     { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
     { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
     { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
     { icon: <EyeIcon />, label: t("Reads handwriting"), tool: "handwriting" },
-    { icon: <MicIcon />, label: t("Listens to students read aloud"), tool: "readAloud" },
+    {
+      description: t({
+        description:
+          "Under the switch that lets AI listen to students read. It's true of our tests.",
+        message: "Being tested. We’ve tried it on adults’ voices, not on children’s.",
+      }),
+      icon: <MicIcon />,
+      label: t("Listens to students read aloud"),
+      tool: "readAloud",
+    },
   ];
 
   return (
@@ -301,9 +265,10 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
       <PageSection>
         <PageSectionTitle>{t("For teachers")}</PageSectionTitle>
         <ListGroup>
-          {tools.map(({ icon, label, tool }) => (
+          {tools.map(({ description, icon, label, tool }) => (
             <SwitchSettingRow
               checked={shown.tools[tool]}
+              description={description}
               key={tool}
               label={label}
               leading={icon}
@@ -319,7 +284,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
           open={isTelling}
         />
       </PageSection>
-      <Never />
+      <AiNever />
     </>
   );
 }
