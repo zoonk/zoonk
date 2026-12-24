@@ -50,7 +50,13 @@ export function ConnectOwnAi() {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{t("ChatGPT, Grok, Muse and others")}</ListRowTitle>
-          <ListRowDescription className="font-mono wrap-anywhere">{MCP_URL}</ListRowDescription>
+          <ListRowDescription>
+            {t({
+              description:
+                "How to connect an AI: its settings for connections ask for an address, which the button beside this copies.",
+              message: "Add a connector with this address",
+            })}
+          </ListRowDescription>
         </ListRowContent>
         <Button
           aria-label={
