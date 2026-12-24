@@ -56,18 +56,18 @@ export function MakeScreen({ company }: { company: string }) {
         message: "Practice",
       })}
     >
-      <section className="flex flex-col gap-3">
-        <h1 className="text-title text-balance">
-          <label htmlFor={fieldId}>
-            {t({
-              description: "Over a field: the difficult conversation a team should practice.",
-              message: "What should your team be ready for?",
-            })}
-          </label>
-        </h1>
+      <h1 className="text-title text-balance">
+        <label htmlFor={fieldId}>
+          {t({
+            description: "Over a field: the difficult conversation a team should practice.",
+            message: "What should your team be ready for?",
+          })}
+        </label>
+      </h1>
+      <div className="flex flex-col gap-3">
         <Textarea
           autoFocus
-          className="min-h-32"
+          className="min-h-36"
           id={fieldId}
           maxLength={MAX_CHARACTERS}
           onChange={(event) => setDescription(event.target.value)}
@@ -79,7 +79,7 @@ export function MakeScreen({ company }: { company: string }) {
             {describeStop(stop)}
           </p>
         )}
-      </section>
+      </div>
     </TaskFrame>
   );
 }

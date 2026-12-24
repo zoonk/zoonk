@@ -17,6 +17,7 @@ import { latest } from "../work/_utils/days";
 import { finishWork } from "../work/finish-work";
 import { type Who, findPlaces } from "./_utils/find-who";
 import { addWorkingDays } from "./_utils/month-days";
+import { compareHours } from "./path-parts";
 
 const MOST_ROWS = 200;
 
@@ -40,6 +41,11 @@ type OpenRow = ForNewPerson & {
   /** What has to be over before somebody can say it: the practices and the talks before its day. */
   waits: boolean;
 };
+
+/** What has no hour goes after what does, as in the month itself. */
+function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
+  return Number(a.dueOn) - Number(b.dueOn) || compareHours(a.at, b.at);
+}
 
 /** What each new person's month leaves open for somebody else to do, whoever that is. */
 async function readOpenRows(
@@ -100,14 +106,17 @@ async function readOpenRows(
         })
       : [];
 
-  return rows.map((row) => ({
-    ...row,
-    waits:
-      row.kind === "say" &&
-      before.some(
-        ({ dueOn, personId }) => personId === row.personId && dueOn !== null && dueOn <= row.dueOn,
-      ),
-  }));
+  return rows
+    .toSorted(byDayThenHour)
+    .map((row) => ({
+      ...row,
+      waits:
+        row.kind === "say" &&
+        before.some(
+          ({ dueOn, personId }) =>
+            personId === row.personId && dueOn !== null && dueOn <= row.dueOn,
+        ),
+    }));
 }
 
 /** What's somebody's own part of new people's months, from the day it's for. */

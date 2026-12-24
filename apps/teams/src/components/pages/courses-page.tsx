@@ -107,7 +107,7 @@ function PriceIdea({ currency }: { currency: BillCurrency }) {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A month’s bill: the people, and the AI they used.",
+              message: "A month’s bill: the people, and the new lessons and practice.",
             })}
             at={[90, 60, 390, -4]}
             cut={605}

@@ -90,6 +90,16 @@ async function readWhoHasIt(company: string, seen: Seen) {
 
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
 
+type Named = { dueOn: Date | null; state: keyof typeof STATE_ORDER };
+
+/** Whoever still has it first, by the day it's for. */
+function byStateThenDay(a: Named, b: Named): number {
+  const toDay = ({ dueOn, state }: Named) =>
+    dueOn && state !== "done" ? dueOn.getTime() : Number.MAX_SAFE_INTEGER;
+
+  return STATE_ORDER[a.state] - STATE_ORDER[b.state] || toDay(a) - toDay(b);
+}
+
 /** Everybody's names, in a small team. */
 async function readSmallTeam(company: string, { people: count, trainingId }: Seen) {
   if (count === 0 || count > SMALL_TEAM) {
@@ -98,9 +108,7 @@ async function readSmallTeam(company: string, { people: count, trainingId }: See
 
   const names = await getProgressNames({ company, trainingId });
 
-  return names.status === "ready"
-    ? names.data.people.toSorted((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])
-    : null;
+  return names.status === "ready" ? names.data.people.toSorted(byStateThenDay) : null;
 }
 
 /** All of the page. The tab's name comes with it: whichever came first would hold back the other. */

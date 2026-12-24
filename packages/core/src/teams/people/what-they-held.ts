@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { getCompanyDay } from "../required/_utils/today";
+import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 
 const HANDED = ["answererId", "keeperId", "otherAnswererId"] as const;
 const ROLES = ["learns", "writes", "runs", "owns"] as const;
@@ -22,11 +22,22 @@ const heldSchema = z.object({
   courses: z.array(movedSchema.extend({ as: z.enum(HANDED) })),
   /** The teams they led, with whoever led them too. */
   leads: z.array(z.object({ groupId: idSchema, others: z.array(idSchema) })),
+  /** The last day somebody had set for them. */
+  leavesOn: z.iso.date().nullable(),
   links: z.array(idSchema),
   /** What waited for their answer. */
   notes: z.array(movedSchema),
   /** The instant their links stopped. */
   stoppedAt: z.iso.datetime(),
+  /** What they hadn't begun, which leaves their list: its day, and whether somebody excused them from it. */
+  works: z.array(
+    z.object({
+      assignmentId: idSchema,
+      dueOn: z.iso.date().nullable(),
+      excusedUntil: z.iso.date().nullable(),
+      excusedWhy: z.string().nullable(),
+    }),
+  ),
 });
 
 export type Held = z.output<typeof heldSchema>;
@@ -42,6 +53,10 @@ function toCourses(
   );
 }
 
+function toDay(date: Date | null | undefined): string | null {
+  return date ? toIsoDay(date) : null;
+}
+
 function idsOf(rows: readonly { id: string }[]) {
   return { id: { in: rows.map(({ id }) => id) } };
 }
@@ -53,7 +68,12 @@ export async function readHeld(
 ): Promise<{ finish: () => Promise<Held> }> {
   const db = systemDb(tx, organizationId);
 
-  const [trainings, assignments, notes, buddyOf, led, links] = await Promise.all([
+  const [person, works, trainings, assignments, notes, buddyOf, led, links] = await Promise.all([
+    db.teamsPerson.findFirst({ select: { leavesOn: true }, where: { id: personId } }),
+    db.teamsWork.findMany({
+      select: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
+      where: { doneOn: null, personId, startedOn: null },
+    }),
     db.teamsTraining.findMany({
       where: {
         OR: [{ answererId: personId }, { keeperId: personId }, { otherAnswererId: personId }],
@@ -86,10 +106,7 @@ export async function readHeld(
       ]);
 
       return {
-        buddyOf: buddyOf.map(({ buddyUntil, id }) => ({
-          id,
-          until: buddyUntil && buddyUntil.toISOString().slice(0, "YYYY-MM-DD".length),
-        })),
+        buddyOf: buddyOf.map(({ buddyUntil, id }) => ({ id, until: toDay(buddyUntil) })),
         checks: checked.map(({ checkerId, id }) => ({ id, to: checkerId })),
         courses: mine.map(({ as, id }) => ({
           as,
@@ -102,9 +119,15 @@ export async function readHeld(
             other.personId === personId ? [] : [other.personId],
           ),
         })),
+        leavesOn: toDay(person?.leavesOn),
         links: links.map(({ id }) => id),
         notes: told.map(({ id, toId }) => ({ id, to: toId })),
         stoppedAt: now.toISOString(),
+        works: works.map(({ dueOn, excusedUntil, ...work }) => ({
+          ...work,
+          dueOn: toDay(dueOn),
+          excusedUntil: toDay(excusedUntil),
+        })),
       };
     },
   };
@@ -182,9 +205,30 @@ export async function giveBack(
   { held, organizationId, personId }: { held: Held; organizationId: string; personId: string },
 ): Promise<string[]> {
   const db = systemDb(tx, organizationId);
-  const { buddyOf, checks, courses, links, notes, stoppedAt } = held;
+  const { buddyOf, checks, courses, leavesOn, links, notes, stoppedAt, works } = held;
 
   await Promise.all([
+    db.teamsPerson.updateMany({
+      data: { leavesOn: leavesOn && new Date(leavesOn) },
+      where: { id: personId },
+    }),
+    ...works.map(({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
+      db.teamsWork.updateMany({
+        data: {
+          dueOn: dueOn && new Date(dueOn),
+          excusedUntil: excusedUntil && new Date(excusedUntil),
+          excusedWhy,
+        },
+        // Given a new day while they were out, it keeps that one.
+        where: {
+          assignment: { updatedAt: { lte: new Date(stoppedAt) } },
+          assignmentId,
+          doneOn: null,
+          personId,
+          startedOn: null,
+        },
+      }),
+    ),
     ...checks.map(({ id, to }) =>
       db.teamsAssignment.updateMany({
         data: { checkerId: personId },

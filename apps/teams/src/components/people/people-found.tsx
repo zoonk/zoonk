@@ -29,8 +29,13 @@ import { ListedPeople } from "./listed-people";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
-function toWords({ name, team }: { name: string; team: string | null }): string {
-  return team ? `${name}, ${team}` : name;
+type Side = List["doubts"][number]["first"];
+
+/** What tells two people with one name apart: their emails when each has one, or else their teams. */
+function toWords({ email, name, team }: Side, other: Side): string {
+  const isByEmail = email !== null && other.email !== null && email !== other.email;
+  const detail = isByEmail ? email : team;
+  return detail ? `${name}, ${detail}` : name;
 }
 
 type Doubt = { first: string; id: string; second: string };
@@ -235,9 +240,9 @@ export function PeopleFound({
       <Doubts
         answers={answers}
         doubts={doubts.map(({ first, id, second }) => ({
-          first: toWords(first),
+          first: toWords(first, second),
           id,
-          second: toWords(second),
+          second: toWords(second, first),
         }))}
         onAnswer={answer}
         title={t(

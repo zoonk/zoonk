@@ -51,7 +51,8 @@ export function StepPage({
   return (
     <div
       className={cn(
-        "bg-background text-foreground flex min-h-dvh flex-col px-(--page-gutter)",
+        // The way out ends where its word does, so its box passes the screen by a pixel on a phone.
+        "bg-background text-foreground flex min-h-dvh flex-col overflow-x-clip px-(--page-gutter)",
         FRAME_GUTTER_CLASS,
       )}
     >
