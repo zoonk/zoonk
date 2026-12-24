@@ -6,11 +6,17 @@ import { type Credit } from "@zoonk/core/schools/library/library-contract";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
 import { useExtracted, useFormatter } from "next-intl";
+import { useState } from "react";
 import { ItemCode } from "../library/item-code";
 import { ListCredits } from "../library/official-text";
+
+/** A list this long is read whole. A longer one starts with its first few. */
+const FEW = 8;
+const SHOWN = 6;
 
 type Row = {
   code?: string | null;
@@ -50,15 +56,22 @@ function RowName({ row: { code, itemId, name } }: { row: Row }) {
   );
 }
 
+function getShare({ of, right }: Pick<Row, "of" | "right">): number {
+  return of > 0 ? right / of : 0;
+}
+
+/** What the class knows least first, and the rest a press away: an exam's list is as long as the exam. */
 function SkillRows({ rows }: { rows: readonly Row[] }) {
+  const t = useExtracted();
   const format = useFormatter();
+  const [showsAll, setShowsAll] = useState(false);
+  const inOrder = rows.toSorted((a, b) => getShare(a) - getShare(b));
+  const shown = showsAll || rows.length <= FEW ? inOrder : inOrder.slice(0, SHOWN);
 
   return (
-    <ul className="flex flex-col gap-4">
-      {rows.map((row) => {
-        const share = row.of > 0 ? row.right / row.of : 0;
-
-        return (
+    <div className="flex flex-col items-start gap-5">
+      <ul className="flex w-full flex-col gap-4">
+        {shown.map((row) => (
           <li
             className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]"
             key={row.id}
@@ -67,15 +80,20 @@ function SkillRows({ rows }: { rows: readonly Row[] }) {
               <RowName row={row} />
             </span>
             <Meter>
-              <MeterFill className="bg-success" share={share} />
+              <MeterFill className="bg-success" share={getShare(row)} />
             </Meter>
             <span className="text-muted-foreground text-end font-mono text-xs tabular-nums">
-              {format.number(share, { maximumFractionDigits: 0, style: "percent" })}
+              {format.number(getShare(row), { maximumFractionDigits: 0, style: "percent" })}
             </span>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      {shown.length < rows.length && (
+        <Button onClick={() => setShowsAll(true)} size="sm" variant="outline">
+          {t("Show all {count, number}", { count: rows.length })}
+        </Button>
+      )}
+    </div>
   );
 }
 
