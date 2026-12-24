@@ -1,0 +1,337 @@
+package com.zoonk.schools.classes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.centeredColumn
+import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeNotesOutput
+import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
+import com.zoonk.schools.api.models.SeePersonOutputStudent
+import com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State
+import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
+import com.zoonk.schools.api.models.SeeStudentLearningOutput
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.readName
+import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaLocalDate
+import com.zoonk.android.R as ZoonkR
+
+private val PAGE_WIDTH = 720.dp
+
+/** How one student is doing, each part only for whoever may see it. What everyone must know comes first, and the family last. */
+@Composable
+internal fun StudentScreen(
+    page: StudentPage,
+    app: SchoolsContainer,
+    notes: NoteViewModel,
+    navigator: SchoolNavigator,
+) {
+    val resource = remember(page.personId) { app.classes.person(page.personId) }
+    val state by resource.collectShown()
+    val scope = rememberCoroutineScope()
+
+    PageScaffold(onBack = { navigator.back() }, title = { Text(page.name) }, columnWidth = PAGE_WIDTH) { bars ->
+        Box(Modifier.padding(bars)) {
+            when (val shown = state) {
+                is LoadState.Loaded -> {
+                    Column(
+                        Modifier.verticalScroll(rememberBarScrollState()).centeredColumn(PAGE_WIDTH).padding(pagePadding()),
+                        Arrangement.spacedBy(32.dp),
+                    ) {
+                        Name(page.name, shown.value.student.name.initials)
+                        Parts(page, shown.value.student, app, notes)
+                    }
+                }
+
+                is LoadState.Failed -> {
+                    if (shown.error == ApiError.NotFound) {
+                        NotFoundMessage(onGoHome = { navigator.back() })
+                    } else {
+                        LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
+                    }
+                }
+
+                else -> {
+                    // Who it is needs no answer: the list they came from had it.
+                    Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) { Name(page.name, initialsOf(page.name)) }
+                    PageLoading()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Name(
+    name: String,
+    initials: String,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Face(initials, size = 48.dp * glyphScale())
+        Text(name, Modifier.weight(1f).pageTitle(), style = MaterialTheme.typography.headlineMedium)
+    }
+}
+
+@Composable
+private fun Parts(
+    page: StudentPage,
+    student: SeePersonOutputStudent,
+    app: SchoolsContainer,
+    notes: NoteViewModel,
+) {
+    val id = page.personId
+    val may = student.may
+    if (student.alerts.isNotEmpty()) {
+        Part(stringResource(R.string.school_student_good_to_know)) {
+            Rows(student.alerts) { alert ->
+                ListRow(
+                    headline = { Text(alert) },
+                    leading = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
+                )
+            }
+        }
+    }
+    if (may.seeLearning) Loaded(remember(id) { app.classes.knows(id) }) { if (it.subjects.isNotEmpty()) Knows(it) }
+    if (may.seeAttendance) {
+        Loaded(remember(id) { app.classes.days(id) }) { shown ->
+            if (shown.days.isEmpty()) return@Loaded
+            val count = { state: State -> shown.days.count { it.state == state } }
+            val missed =
+                listOf(R.plurals.school_student_days_away to State.AWAY, R.plurals.school_student_days_late to State.LATE)
+                    .map { (words, state) -> pluralStringResource(words, count(state), count(state)) }
+                    .joinToString()
+            val here = pluralStringResource(R.plurals.school_student_days_here, count(State.HERE), count(State.HERE))
+            Part(stringResource(R.string.school_student_days), trailing = { Detail(missed, "$missed, $here") }) { DayCells(shown.days) }
+        }
+    }
+    if (may.seeNotes) Loaded(remember(id) { app.classes.notes(id) }) { Notes(it, page, may.writeNotes, app, notes) }
+    if (may.seeFamily) Loaded(remember(id) { app.classes.family(id) }) { if (it.isNotEmpty()) Family(it) }
+}
+
+/** One part of the page, there once it's read. One that couldn't be read says so by itself, and the rest stays. */
+@Composable
+private fun <T : Any> Loaded(
+    resource: Resource<T>,
+    content: @Composable (T) -> Unit,
+) {
+    val state by resource.collectShown()
+    (state as? LoadState.Loaded)?.let { content(it.value) }
+}
+
+@Composable
+private fun Part(
+    title: String,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (trailing == null) {
+            SectionHeader(title)
+        } else {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                SectionHeader(title)
+                trailing()
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun <T> Rows(
+    items: List<T>,
+    row: @Composable (T) -> Unit,
+) {
+    Column(Modifier.bleed(16.dp).dividedRows()) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) ListDivider()
+            row(item)
+        }
+    }
+}
+
+@Composable
+private fun Detail(
+    words: String,
+    said: String = words,
+) = Text(
+    words,
+    Modifier.semantics { contentDescription = said },
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    style = MaterialTheme.zoonkType.data,
+)
+
+/** How much of what they met in each subject they know now. */
+@Composable
+private fun Knows(learning: SeeStudentLearningOutput) {
+    val locale = currentLocale()
+    Part(stringResource(R.string.school_student_knows)) {
+        Column(Modifier.padding(top = 4.dp), Arrangement.spacedBy(16.dp)) {
+            learning.subjects.forEach { subject ->
+                val share = subject.known.toFloat() / subject.met.coerceAtLeast(1)
+                Row(
+                    Modifier.semantics(mergeDescendants = true) {},
+                    Arrangement.spacedBy(16.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    Text(
+                        subject.name.readName(locale.language, learning.languages),
+                        Modifier.width(112.dp * glyphScale()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Meter(share, Modifier.weight(1f))
+                    Box(Modifier.widthIn(min = 40.dp * glyphScale()), Alignment.CenterEnd) {
+                        Detail(formatPercent(share.toDouble(), locale))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What happened and what was said, newest first. */
+@Composable
+private fun Notes(
+    read: SeeNotesOutput,
+    page: StudentPage,
+    canWrite: Boolean,
+    app: SchoolsContainer,
+    model: NoteViewModel,
+) {
+    if (!canWrite && read.notes.isEmpty()) return
+    var isWriting by rememberSaveable { mutableStateOf(false) }
+    SaysNotes(model, app.snackbars, onSaved = { isWriting = false })
+    Part(
+        stringResource(R.string.school_student_notes),
+        trailing =
+            if (canWrite) {
+                {
+                    TextButton(onClick = { isWriting = true }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) {
+                        Text(stringResource(R.string.school_student_add_note))
+                    }
+                }
+            } else {
+                null
+            },
+    ) {
+        if (read.notes.isNotEmpty()) Rows(read.notes) { NoteRow(it, read) }
+    }
+    if (isWriting) {
+        QuickNote(page.personId, page.name, read.kinds, model, onClose = {
+            isWriting = false
+            model.open()
+        })
+    }
+}
+
+@Composable
+private fun NoteRow(
+    note: SeeNotesOutputNotesInner,
+    read: SeeNotesOutput,
+) {
+    val kind = note.kind.shownName()
+    ListRow(
+        headline = { Text(note.words ?: kind) },
+        supporting =
+            factsLine(kind.takeIf { note.words != null }, note.writtenBy).takeIf(String::isNotEmpty)?.let { { Text(it) } },
+        trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (note.familySees) {
+                    val said = stringResource(R.string.school_note_family_reads)
+                    MarkIcon(
+                        ZoonkR.drawable.ic_group,
+                        Modifier.semantics { contentDescription = said },
+                        size = 16.dp,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Detail(formatDate(note.day.toJavaLocalDate(), currentLocale(), DateStyle.Day, read.today.toJavaLocalDate()))
+            }
+        },
+    )
+}
+
+/** Who takes care of them, and who may pick them up. */
+@Composable
+private fun Family(family: List<SeeStudentFamilyOutputInner>) {
+    val pickUp = stringResource(R.string.school_student_can_pick_up)
+    Part(stringResource(R.string.school_student_family)) {
+        Rows(family) { one ->
+            ListRow(
+                headline = { Text(one.name.full) },
+                leading = { Face(one.name.initials) },
+                leadingIsGlyph = false,
+                supporting = { Text(listOfNotNull(relationName(one.relation), pickUp.takeIf { one.mayPickUp }).joinToString()) },
+            )
+        }
+    }
+}
+
+/** The school's own word where we have none. */
+@Composable
+private fun relationName(relation: String): String =
+    when (relation) {
+        "aunt" -> stringResource(R.string.school_relation_aunt)
+        "father" -> stringResource(R.string.school_relation_father)
+        "grandfather" -> stringResource(R.string.school_relation_grandfather)
+        "grandmother" -> stringResource(R.string.school_relation_grandmother)
+        "guardian" -> stringResource(R.string.school_relation_guardian)
+        "mother" -> stringResource(R.string.school_relation_mother)
+        "uncle" -> stringResource(R.string.school_relation_uncle)
+        else -> relation
+    }

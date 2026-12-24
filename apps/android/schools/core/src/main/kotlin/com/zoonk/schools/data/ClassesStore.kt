@@ -1,0 +1,117 @@
+package com.zoonk.schools.data
+
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Resource
+import com.zoonk.schools.api.SchoolsServices
+import com.zoonk.schools.api.models.ListClassesInput
+import com.zoonk.schools.api.models.ListClassesOutput
+import com.zoonk.schools.api.models.RemoveNoteInput
+import com.zoonk.schools.api.models.SaveNoteInput
+import com.zoonk.schools.api.models.SeeClassInput
+import com.zoonk.schools.api.models.SeeClassLearningInput
+import com.zoonk.schools.api.models.SeeClassLearningOutput
+import com.zoonk.schools.api.models.SeeClassOutput
+import com.zoonk.schools.api.models.SeeNotesInput
+import com.zoonk.schools.api.models.SeeNotesOutput
+import com.zoonk.schools.api.models.SeePersonInput
+import com.zoonk.schools.api.models.SeePersonOutput
+import com.zoonk.schools.api.models.SeeStudentDaysInput
+import com.zoonk.schools.api.models.SeeStudentDaysOutput
+import com.zoonk.schools.api.models.SeeStudentFamilyInput
+import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
+import com.zoonk.schools.api.models.SeeStudentLearningInput
+import com.zoonk.schools.api.models.SeeStudentLearningOutput
+import retrofit2.Response
+import java.util.UUID
+
+/** What a teacher opens of a class and of one student. Each part is a read of its own, which its place answers when it's theirs to see. */
+class ClassesStore(
+    private val api: SchoolsClients,
+    private val cache: AppCache,
+) {
+    private val lists =
+        cache.keyed<String, ListClassesOutput>(Audience.SignedIn, setOf(SchoolDomain.Classes)) { session, schoolId ->
+            read(session) { classes.listClasses(ListClassesInput(schoolId.id())) }.data
+        }
+    private val classes =
+        cache.keyed<String, SeeClassOutput>(Audience.SignedIn, setOf(SchoolDomain.Classes)) { session, classId ->
+            read(session) { classes.seeClass(SeeClassInput(classId.id())) }.data
+        }
+    private val learning =
+        cache.keyed<String, SeeClassLearningOutput>(Audience.SignedIn, setOf(SchoolDomain.Classes)) { session, subjectId ->
+            read(session) { learning.seeClassLearning(SeeClassLearningInput(subjectId.id())) }.data
+        }
+    private val people =
+        cache.keyed<String, SeePersonOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
+            read(session) { people.seePerson(SeePersonInput(personId.id())) }.data
+        }
+    private val knows =
+        cache.keyed<String, SeeStudentLearningOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
+            read(session) { learning.seeStudentLearning(SeeStudentLearningInput(personId.id())) }.data
+        }
+    private val days =
+        cache.keyed<String, SeeStudentDaysOutput>(Audience.SignedIn, setOf(SchoolDomain.Attendance)) { session, personId ->
+            read(session) { attendance.seeStudentDays(SeeStudentDaysInput(personId.id())) }.data
+        }
+    private val notes =
+        cache.keyed<String, SeeNotesOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
+            read(session) { notes.seeNotes(SeeNotesInput(personId.id())) }.data
+        }
+    private val families =
+        cache.keyed<String, List<SeeStudentFamilyOutputInner>>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
+            read(session) { contacts.seeStudentFamily(SeeStudentFamilyInput(personId.id())) }.data
+        }
+
+    fun list(schoolId: String): Resource<ListClassesOutput> = lists[schoolId]
+
+    fun seen(classId: String): Resource<SeeClassOutput> = classes[classId]
+
+    /** How a class is doing in one of its subjects. */
+    fun learning(classSubjectId: String): Resource<SeeClassLearningOutput> = learning[classSubjectId]
+
+    fun person(personId: String): Resource<SeePersonOutput> = people[personId]
+
+    fun knows(personId: String): Resource<SeeStudentLearningOutput> = knows[personId]
+
+    fun days(personId: String): Resource<SeeStudentDaysOutput> = days[personId]
+
+    fun notes(personId: String): Resource<SeeNotesOutput> = notes[personId]
+
+    fun family(personId: String): Resource<List<SeeStudentFamilyOutputInner>> = families[personId]
+
+    /** Its id, to take it back with. The same [key] is the same note, however often it's sent. */
+    suspend fun saveNote(
+        note: NewNote,
+        key: String,
+    ): MutationResult<String> =
+        cache.mutate(setOf(SchoolDomain.Students)) { session ->
+            val sent = SaveNoteInput(familySees = note.familySees, kind = note.kind, personId = note.personId.id(), words = note.words)
+            read(session) { notes.saveNote(sent, key.id()) }.data.id
+        }
+
+    suspend fun removeNote(
+        personId: String,
+        noteId: String,
+    ): MutationResult<*> =
+        cache.mutate(setOf(SchoolDomain.Students)) { session ->
+            read(session) { notes.removeNote(RemoveNoteInput(noteId = noteId.id(), personId = personId.id())) }
+        }
+
+    private suspend fun <T> read(
+        session: AuthenticatedSession?,
+        operation: suspend SchoolsServices.() -> Response<T>,
+    ): T = api.ask(session, operation)
+
+    private fun String.id(): UUID = UUID.fromString(this)
+}
+
+/** Something that just happened with a student, for whoever teaches them and, if [familySees], for their family. */
+data class NewNote(
+    val personId: String,
+    val kind: String,
+    val words: String,
+    val familySees: Boolean,
+)

@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.TabRootBar
+import com.zoonk.schools.attendance.WhichIsRight
 import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.enter.EnterScreen
 import com.zoonk.schools.enter.EnterViewModel
@@ -108,11 +109,12 @@ private fun PersonApp(
     signedIn: SchoolSessionState.SignedIn,
 ) {
     val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
+    val leaving = rememberLeaving(app, signedIn.person.session)
     val bar =
-        remember(app, signedIn) {
+        remember(app, signedIn, leaving) {
             TabRootBar(
                 title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                actions = { AccountMenu(signedIn.person, onLogOut = app.sessions::signOut) },
+                actions = { AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) },
             )
         }
     OnlyFor(signedIn.person.session.localId) {
@@ -120,7 +122,10 @@ private fun PersonApp(
         val entries = remember(app, navigator) { schoolEntries(app, navigator) }
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
             SchoolShell(navigator, placesOf(signedIn.here), entries)
+            WhichIsRight(app.attendance)
         }
     }
+    SaysWhatWasRefused(app.waiting)
+    if (leaving.unsent.isNotEmpty()) NotSentYet(leaving.unsent, onStay = leaving::stay, onLogOut = leaving::leave)
     if (asksSecondStep) OnlyFor("second-step") { SecondStepSheet(app.waysIn, app.secondStep, signedIn.person.session) }
 }
