@@ -110,6 +110,7 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Staff read plain です・ます. Families read one step more respectful, as a school writes to them: “お子さま”, “ご記入ください”, “お迎えに来られる方”. A student reads what a teacher says to a nine-year-old: short です・ます with “〜してね” and “〜しましょう”, and easy kanji. What several of them see stays neutral.
 - “Zoonk for Schools”: “学校向けZoonk”; beside the logo, “for schools”: “学校向け”
 - “class”: the group (“6A”): “クラス”; the hour a teacher teaches: “授業”; our own “lesson” stays “レッスン”
 - “lesson plan”: “授業計画”
@@ -121,6 +122,10 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “report card”: “通知表”; a teacher's “comment” in it: “所見”; “teachers' council”: “成績会議”; “second exam”: “追試”
 - “principal”: “校長”; “office”: “事務室”; “coordinator”: “主任”; “counselor”: “スクールカウンセラー”; “substitute”: “代わりの先生”; “guardian”, and “families” when the school speaks to them: “保護者”
 - “board”: “黒板”; “big screen”: “大きな画面”; “network” (of schools): “学校グループ”; “town”: “市区町村”
+- “People” (the menu: students, families and staff together) and a list of people: “名簿”; “meeting” with a family: “面談”; a “table” of students in a race: “班”; a rubric's “point”: “観点”
+- “quick check” and a class's “check”: “確認問題”; “practice” (exercises given): “練習問題”; “class record”: “クラスの記録”; “crest”: “校章”
+- A student: “生徒” in every school year, never “児童・生徒”; “first names only”: “名前（姓なし）”; “who”: “だれ”
+- A class's name already says it's a class (“6年1組”): never add “クラス” after its placeholder.
 - To a child, short sentences and easy kanji: “きょう”, “せんせい” where the English speaks to a first reader
 
 ## Buddy names

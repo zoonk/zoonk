@@ -189,6 +189,11 @@ msgid "I’m a student"
 msgstr "Je suis élève"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "Je suis parent ou responsable légal"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
 msgstr "J’ai une invitation"

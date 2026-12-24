@@ -105,16 +105,19 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Staff and students are “ty”; families, on their pages and in what a school sends them, are “Państwo” (“Państwa dziecko”, “Proszę wybrać inny termin”).
 - “Zoonk for Schools”: “Zoonk dla szkół”; beside the logo, “for schools”: “dla szkół”
 - “class”: the group (“6A”): “klasa”; the hour a teacher teaches: “zajęcia”, so our own “lesson” stays “lekcja”
 - “lesson plan”: “scenariusz lekcji”, never “plan lekcji”, which is the “timetable”
 - “grade”: a year of school: “poziom”; a result: “ocena”
 - “term”: “okres”; “close” a term or a year: “zamknąć”
 - “take attendance”: “sprawdzić obecność”; “attendance”: “frekwencja”; “absence”: “nieobecność”; “late”: “spóźnienie”
-- “work” a teacher gives: “zadanie”; “homework”: “praca domowa”; “give”: “zadać”; “hand in”: “oddać”; “check” (a student's work): “sprawdzić”
+- “work” a teacher gives: “zadanie”; “homework”: “praca domowa”; “give”: “zadać”, but “Daj zadanie”; “hand in”: “oddać”; “check” (a student's work): “sprawdzić”
 - “test”: “sprawdzian”, never “egzamin”; “answer sheet”: “arkusz odpowiedzi”; “answer key”: “klucz odpowiedzi”; “answer cards”: “kartoniki z odpowiedziami”
-- “report card”: “świadectwo”; a teacher's “comment” in it: “opinia”; “teachers' council”: “rada pedagogiczna”; “second exam”: “egzamin poprawkowy”
+- “report card”: “świadectwo”; the “report” a family reads or hears: “podsumowanie”; “certificate”: “certyfikat”; a teacher's “comment” in it: “opinia”; “teachers' council”: “rada pedagogiczna”; “second exam”: “egzamin poprawkowy”
 - People by their place, without a gender: “principal”: “dyrekcja”; “office”: “sekretariat”; “coordinator”: “koordynacja”; “counselor”: “pedagog szkolny”; “substitute”: “zastępstwo”; “guardian”: “rodzic lub opiekun”; “families”: “rodziny”
+- “curriculum”: “podstawa programowa”; a school's own: “własny program”; “skill”: “umiejętność”; “worksheet”: “karta pracy”; “quick check”: “szybkie pytania”; “class record”: “dziennik lekcyjny”
+- An absence is a noun, since “był” and “była” name a gender: “{name}: nieobecność”, never “{name} nie był”; an action in a log is impersonal: “Dodano ucznia”.
 - “board”: “tablica”; “big screen”: “duży ekran”; “network” (of schools): “sieć szkół”; “town”: “gmina”
 
 ## Buddy names

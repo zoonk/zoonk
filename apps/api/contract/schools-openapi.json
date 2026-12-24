@@ -576,6 +576,9 @@
       "post": {
         "security": [
           {
+            "messageLink": []
+          },
+          {
             "bearerAuth": []
           },
           {
@@ -1580,6 +1583,9 @@
       "post": {
         "operationId": "answerMessage",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -3153,6 +3159,9 @@
       "post": {
         "operationId": "bookMeeting",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -6678,6 +6687,9 @@
         "operationId": "hearMyAnswer",
         "security": [
           {
+            "messageLink": []
+          },
+          {
             "bearerAuth": []
           },
           {
@@ -9915,6 +9927,9 @@
       "post": {
         "operationId": "openMessage",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -15861,6 +15876,9 @@
         "operationId": "seeMeetingTimes",
         "security": [
           {
+            "messageLink": []
+          },
+          {
             "bearerAuth": []
           },
           {
@@ -15932,6 +15950,9 @@
       "post": {
         "operationId": "seeMessage",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -18564,6 +18585,9 @@
         "operationId": "sendAnswerFile",
         "security": [
           {
+            "messageLink": []
+          },
+          {
             "bearerAuth": []
           },
           {
@@ -20579,6 +20603,9 @@
       "post": {
         "operationId": "stopMessages",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -80584,6 +80611,12 @@
         "description": "An adult's Zoonk session, in the Authorization header",
         "scheme": "bearer",
         "type": "http"
+      },
+      "messageLink": {
+        "description": "What a message's address holds after its #. It opens that message alone, whatever else is sent, and the message is the link's: a `deliveryId` beside it is ignored",
+        "in": "header",
+        "name": "x-zoonk-message-link",
+        "type": "apiKey"
       },
       "schoolSession": {
         "description": "What a child or a family got when they signed in",
