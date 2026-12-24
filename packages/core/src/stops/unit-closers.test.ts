@@ -86,6 +86,7 @@ async function finishCall({
   await settleConversation({
     checkpointKind: "weekly",
     feedback: null,
+    mistakes: [],
     objectivesMet: [],
     reviewRunId,
     row,

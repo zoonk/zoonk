@@ -22,8 +22,14 @@ const MISTAKE_SKILLS: Partial<Record<string, LanguageMistakeSkill>> = {
 /** Assign every remaining format to Words so the filters partition the unit's full mistake count. */
 const DEFAULT_MISTAKE_SKILL: LanguageMistakeSkill = "words";
 
-function getMistakeSkill(format: string | undefined): LanguageMistakeSkill {
-  return (format && MISTAKE_SKILLS[format]) || DEFAULT_MISTAKE_SKILL;
+function getMistakeSkill({
+  format,
+  inCall,
+}: {
+  format: string | undefined;
+  inCall: boolean;
+}): LanguageMistakeSkill {
+  return inCall ? "speaking" : (format && MISTAKE_SKILLS[format]) || DEFAULT_MISTAKE_SKILL;
 }
 
 /** Returns grammar tips in lesson order. */
@@ -65,11 +71,13 @@ export async function loadUnitWords(lessonIds: string[]): Promise<LanguageUnitVi
   return { count: words.length, sample: words.slice(0, WORD_SAMPLE_SIZE) };
 }
 
-/** Includes open mistakes across all contexts on the unit's screens or taught skills. */
+/** Includes open mistakes across all contexts on the unit's screens or taught skills, or in its calls. */
 export async function loadUnitMistakes({
+  chapterId,
   goal,
   lessonIds,
 }: {
+  chapterId: string;
   /** The learner's goal in the language, or the learner alone without one. */
   goal: { organizationId?: string | null; userId: string };
   lessonIds: string[];
@@ -82,7 +90,7 @@ export async function loadUnitMistakes({
 
   const mistakes = await prisma.mistake.findMany({
     orderBy: { createdAt: "desc" },
-    select: { id: true, snapshot: true },
+    select: { conversationId: true, id: true, snapshot: true },
     where: {
       AND: [
         openVisibleMistakeWhere,
@@ -90,6 +98,7 @@ export async function loadUnitMistakes({
           OR: [
             { step: { lessonId: { in: lessonIds } } },
             { skillId: { in: skills.map((skill) => skill.skillId) } },
+            { conversation: { chapterId } },
           ],
         },
         mistakesOf(goal),
@@ -106,7 +115,7 @@ export async function loadUnitMistakes({
       explanation: snapshot.explanation ?? null,
       id: mistake.id,
       question: snapshot.question,
-      skill: getMistakeSkill(snapshot.format),
+      skill: getMistakeSkill({ format: snapshot.format, inCall: mistake.conversationId !== null }),
     };
   });
 }

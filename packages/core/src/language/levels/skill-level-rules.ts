@@ -25,6 +25,11 @@ export const BAND_LEVELS: Readonly<Record<CourseLevel, readonly [CefrLevel, Cefr
   overview: ["A1", "A2"],
 };
 
+export function getLevelBand(level: CefrLevel): CourseLevel {
+  const bands = ["beginner", "intermediate", "advanced"] as const;
+  return bands.find((band) => BAND_LEVELS[band].includes(level)) ?? "beginner";
+}
+
 /** One level when they all match ("B1"), the span they cover ("A2–B1"), or the band without any. */
 export function formatLevels({
   band,

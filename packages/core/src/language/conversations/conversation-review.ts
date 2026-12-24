@@ -4,7 +4,7 @@ import { z } from "zod";
 import { type AnalyticsEvent, CONVERSATION_EVENT_KINDS } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getUserProgressCacheTag } from "../../cache/tags";
+import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type OnboardingMissionKey } from "../../onboarding-missions/catalog";
@@ -23,6 +23,7 @@ import {
   type SavedScenario,
   readSavedScenario,
 } from "./_utils/conversation-view";
+import { listSentenceMistakes } from "./_utils/sentence-mistakes";
 import { settleConversation } from "./_utils/settle-conversation";
 import { getSpeakingEvidence } from "./_utils/speaking-evidence";
 import { type ReviewClaim } from "./claim-conversation-review";
@@ -255,10 +256,21 @@ export async function settleConversationReview({
       userId,
     }));
 
+  const mistakes =
+    feedback?.feedback.kind === "call"
+      ? listSentenceMistakes({
+          ...feedback.feedback,
+          language: owned.row.targetLanguage,
+          openingLine: scenario.openingLine,
+          turns,
+        })
+      : [];
+
   const { finished: onboardingFinished, result: progress } = await trackFinishedMissions(() =>
     settleConversation({
       checkpointKind: owned.checkpointKind,
       feedback,
+      mistakes,
       objectivesMet,
       reviewRunId: runId,
       row: owned.row,
@@ -285,7 +297,10 @@ export async function settleConversationReview({
     won,
   });
 
-  revalidateCacheTags([getUserProgressCacheTag(userId)]);
+  revalidateCacheTags([
+    getUserProgressCacheTag(userId),
+    ...(mistakes.length > 0 ? [getLearnerModelCacheTag(userId)] : []),
+  ]);
 
   return { onboardingFinished, progress, status: "completed", won };
 }

@@ -17,10 +17,10 @@ import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { QUESTION_CAP } from "../sessions/question-cap";
-import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
+import { getScopeSkillIds, readMistakeStructure, scopedMistakes } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { openPracticeRound, roundSteps } from "./_utils/practice-round";
-import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
 import { getPracticeTimeZone, loadMistakePracticeAvailability } from "./mistake-availability";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
@@ -58,9 +58,7 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(
-  where: ReturnType<typeof mistakesOf> & { skillId?: { in: string[] } },
-) {
+async function countMistakes(where: ReturnType<typeof scopedMistakes>) {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
     by: ["cause", "status"],
@@ -119,10 +117,7 @@ export async function listCurrentUserMistakes(
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const scope = {
-    ...mistakesOf(goal ?? learner),
-    ...(skillIds ? { skillId: { in: skillIds } } : {}),
-  };
+  const scope = scopedMistakes({ goal, learner, skillId: input.skillId, skillIds });
 
   const filter = filterMistakes(input.status, readyIds);
 

@@ -6,6 +6,7 @@ import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { type MistakeListInput } from "../contract";
+import { type MistakeGoal, mistakesOf, notebookOf } from "./visible-mistake";
 
 /** A skill outside the goal's scope narrows to nothing. Null means no skill filter. */
 export function narrowToSkill({
@@ -32,6 +33,24 @@ export async function getScopeSkillIds({
     scopeSkillIds: goalId ? await readNotebookSkillIds(userId, goalId) : null,
     skillId,
   });
+}
+
+export function scopedMistakes({
+  goal,
+  learner,
+  skillId,
+  skillIds,
+}: {
+  goal: MistakeGoal | null;
+  learner: Parameters<typeof mistakesOf>[0];
+  skillId?: string;
+  skillIds: readonly string[] | null;
+}) {
+  if (goal && skillIds && !skillId) {
+    return notebookOf(goal, skillIds);
+  }
+
+  return { ...mistakesOf(goal ?? learner), ...(skillIds && { skillId: { in: [...skillIds] } }) };
 }
 
 export async function readMistakeStructure(goal: Goal | null) {

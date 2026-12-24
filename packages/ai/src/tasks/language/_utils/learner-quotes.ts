@@ -49,7 +49,7 @@ function joinsWord(outside: string | undefined, inside: string | undefined): boo
 }
 
 /** Where `needle` sits in `line` on word edges (any edge in a script without spaces), or -1. */
-function findOnWordEdges(line: string, needle: string, from = 0): number {
+export function findOnWordEdges(line: string, needle: string, from = 0): number {
   const index = line.indexOf(needle, from);
 
   if (index === -1) {

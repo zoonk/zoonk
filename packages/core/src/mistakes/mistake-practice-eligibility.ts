@@ -1,11 +1,11 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { MINUTES_PER_REVIEW } from "../learner/review-load";
 import {
   PRACTICE_MINUTES_PER_QUESTION,
   WRITTEN_OR_SPOKEN_MINUTES,
 } from "../sessions/block-minutes";
-import { mistakesOf, openVisibleMistakeWhere } from "./_utils/visible-mistake";
+import { type MistakeGoal, notebookOf, openVisibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeReplay, loadMistakeReplays } from "./mistake-replay";
 
 export type PracticeMistake = {
@@ -60,12 +60,12 @@ export async function loadPracticeMistakes({
   goal,
   skillIds,
 }: {
-  goal: Pick<Goal, "organizationId" | "userId">;
+  goal: MistakeGoal;
   skillIds: readonly string[];
 }): Promise<TimedPracticeMistake[]> {
   const mistakes = await prisma.mistake.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: [...skillIds] } },
+    where: { ...openVisibleMistakeWhere, ...notebookOf(goal, skillIds) },
   });
 
   return filterMistakesWithPracticeMaterial({ mistakes });

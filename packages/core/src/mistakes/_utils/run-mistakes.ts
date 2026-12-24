@@ -86,11 +86,13 @@ export async function loadRunMistakes({
   }
 
   const entries = await loadPracticeEntries({
+    goal: scope.goal,
     includeAllFormats: input.includeAllFormats,
     mistakeIds: pending,
     mockId,
-    owner,
+    skillId,
     skillIds,
+    userId,
   });
 
   const rules = await loadMistakeRules({
