@@ -49,6 +49,14 @@ describe("codes sent to one person", () => {
     await expect(tryCode(theirs, code)).resolves.toBe("right");
   });
 
+  it("open nothing for another phone the same link goes to by now", async () => {
+    const asked = forWay(randomUUID());
+    const code = (await send(asked)) ?? "";
+
+    await expect(tryCode({ ...asked, owner: randomUUID() }, code)).resolves.toBe("gone");
+    await expect(tryCode(asked, code)).resolves.toBe("right");
+  });
+
   it("are only so many in a day, however many links ask", async () => {
     const owner = randomUUID();
 

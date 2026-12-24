@@ -24,7 +24,8 @@ export type CodeFor = {
   what: "family-code" | "new-contact" | "school-second-step";
 };
 
-const codeOf = ({ opens, what }: CodeFor) => `${what}-code:${opens}`;
+/** One a link asked for opens it only while it's still that phone or address the link goes to. */
+const codeOf = ({ opens, owner, what }: CodeFor) => `${what}-code:${opens}:${owner}`;
 
 /** The code's digest and how many wrong ones came, in one row that a try holds until it's counted. */
 function toValue({ digest, wrong }: { digest: string; wrong: number }): string {
@@ -36,8 +37,8 @@ function readValue(value: string): { digest: string; wrong: number } {
   return { digest, wrong: Number(wrong) };
 }
 
-function digestCode({ opens, what }: CodeFor, code: string): string {
-  return digestSecret(`${what}:${opens}:${code}`);
+function digestCode(asked: CodeFor, code: string): string {
+  return digestSecret(`${codeOf(asked)}:${code}`);
 }
 
 /** False once today's are used up. A way in that has had its own takes nothing from its owner's. */

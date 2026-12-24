@@ -26,6 +26,12 @@ enum ErrorReporting {
       options.experimental.metrickit.enabledDiagnosticReports = [
         .crash, .memoryException, .cpuException, .diskWriteException, .appLaunch,
       ]
+      // App Review's phones run Apple's internal iOS, where the app's first launch takes seconds.
+      // Their crashes, their errors and a hang that ends the app are still real.
+      if isAppleInternalSystem() {
+        options.beforeSend = { event in isRecoveredHang(event) ? nil : event }
+        options.experimental.metrickit.enabledDiagnosticReports.remove(.appLaunch)
+      }
       // The API reports its own failures, and the app reports a refusal it shows (`ShownFailures`).
       // File paths can name a learner's attachment.
       options.enableCaptureFailedRequests = false
@@ -68,6 +74,20 @@ enum ErrorReporting {
         request.reason.map { scope.setExtra(value: $0, key: "failure.reason") }
       }
     }
+  }
+
+  private static func isRecoveredHang(_ event: Event) -> Bool {
+    event.level != .fatal && event.exceptions?.first?.mechanism?.type == "AppHang"
+  }
+
+  /// The kernel's version ends like "/DEVELOPMENT_ARM64_T8140" on Apple's internal iOS, and like
+  /// "/RELEASE_ARM64_T8140" on the one everyone gets.
+  private static func isAppleInternalSystem() -> Bool {
+    var size = 0
+    sysctlbyname("kern.version", nil, &size, nil, 0)
+    var version = [UInt8](repeating: 0, count: size)
+    sysctlbyname("kern.version", &version, &size, nil, 0)
+    return String(decoding: version, as: UTF8.self).contains("/DEVELOPMENT_")
   }
 
   private static func apiRequests() -> NSRegularExpression {
