@@ -12,6 +12,7 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { takesClass } from "../required/_utils/takes-class";
 import { daysBetween } from "../work/_utils/days";
 import { signatureSchema } from "../work/work-facts";
 import { readTopics } from "./_utils/read-topics";
@@ -180,11 +181,10 @@ export const seeProgress = defineTeamsRead({
 
     return {
       ...countStates(works),
-      // Nobody teaches a document people only sign.
       canTeach:
         training.state === "ready" &&
         training.cardId === null &&
-        (training.editions.length > 0 || training.policyHash === null),
+        takesClass({ law: null, training }),
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,

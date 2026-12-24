@@ -1,5 +1,6 @@
 import { type RequirementFacts, holdsFor } from "./applies-to";
 import { type LawCard, type ProofField } from "./requirement-contract";
+import { requirements } from "./requirements";
 
 /** What a certificate prints under the name, in this order. The rest of a record isn't on it. */
 const PRINTED = [
@@ -17,6 +18,13 @@ export type PrintedField = (typeof PRINTED)[number];
 
 /** Whoever asks a company for a proof looks for these first, so they're there even when no law names them. */
 const ALWAYS: ReadonlySet<ProofField> = new Set(["date", "primaryLanguage"]);
+
+const PAPER_SIGNATURE: ProofField = "technicalLeadSignature";
+
+/** The laws that want it of somebody, wherever they are. */
+export const PAPER_CARD_IDS: readonly string[] = requirements
+  .filter(({ proof }) => proof.shows.some(({ fields }) => fields.includes(PAPER_SIGNATURE)))
+  .map(({ id }) => id);
 
 function listProofFields({ proof }: LawCard, facts: RequirementFacts): ReadonlySet<ProofField> {
   return new Set(
@@ -41,5 +49,5 @@ export function getCertificateFields(
  * (1.6.2). So we print the sheet, and the record keeps the photo of the signed one (1.6.3).
  */
 export function isSignedOnPaper(card: LawCard | null, facts: RequirementFacts): boolean {
-  return card !== null && listProofFields(card, facts).has("technicalLeadSignature");
+  return card !== null && listProofFields(card, facts).has(PAPER_SIGNATURE);
 }

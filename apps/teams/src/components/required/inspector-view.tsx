@@ -6,6 +6,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -24,10 +25,39 @@ import { InspectorLinks, ShareProof } from "./inspector-links";
 import { LawIcon } from "./law-icon";
 import { useWhatRecordsShow } from "./proof-document";
 import { ProofFilters } from "./proof-filters";
+import { useMissingGroups } from "./whats-left";
 
 const FACES = 4;
 
 type Links = React.ComponentProps<typeof InspectorLinks>["links"];
+
+function MissingRow({
+  company,
+  training: { cardId, id, missing, title },
+}: {
+  company: string;
+  training: InspectorFile["trainings"][number];
+}) {
+  const { left, nothingYet } = useMissingGroups(missing);
+  const people = nothingYet.map(({ name }, index) => ({ id: `${index}-${name}`, name }));
+
+  return (
+    <ListRowLink href={getRequirementPath(company, id)}>
+      <ListRowIcon>
+        <LawIcon cardId={cardId} />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+        {left.map(({ label }) => (
+          <ListRowDescription key={label}>{label}</ListRowDescription>
+        ))}
+      </ListRowContent>
+      <ListRowTrailing className="shrink-0">
+        <Faces more={people.length - FACES} people={people.slice(0, FACES)} />
+      </ListRowTrailing>
+    </ListRowLink>
+  );
+}
 
 function MissingRows({
   company,
@@ -49,25 +79,9 @@ function MissingRows({
         })}
       </PageSectionTitle>
       <ListGroup>
-        {missing.map((training) => {
-          const people = training.missing
-            .filter(({ excused }) => !excused)
-            .map(({ name }, index) => ({ id: `${index}-${name}`, name }));
-
-          return (
-            <ListRowLink href={getRequirementPath(company, training.id)} key={training.id}>
-              <ListRowIcon>
-                <LawIcon cardId={training.cardId} />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{training.title}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing className="shrink-0">
-                <Faces more={people.length - FACES} people={people.slice(0, FACES)} />
-              </ListRowTrailing>
-            </ListRowLink>
-          );
-        })}
+        {missing.map((training) => (
+          <MissingRow company={company} key={training.id} training={training} />
+        ))}
       </ListGroup>
     </PageSection>
   );
