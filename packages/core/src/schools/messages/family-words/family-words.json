@@ -1,6 +1,7 @@
 {
   "ar": {
     "about": "بخصوص {child}",
+    "allChildren": "عرض كل أطفالكم",
     "answer": "الرد",
     "arrived": "{child} في المدرسة الآن.",
     "away": "لم نرَ {child} في المدرسة اليوم.",
@@ -25,6 +26,7 @@
   },
   "bn": {
     "about": "{child}-এর বিষয়ে",
+    "allChildren": "আপনার সব সন্তানকে দেখুন",
     "answer": "উত্তর দিন",
     "arrived": "{child} এখন স্কুলে আছে।",
     "away": "{child} আজ স্কুলে নেই।",
@@ -49,6 +51,7 @@
   },
   "de": {
     "about": "Es geht um {child}",
+    "allChildren": "Alle Ihre Kinder ansehen",
     "answer": "Antworten",
     "arrived": "{child} ist jetzt in der Schule.",
     "away": "{child} ist heute nicht in der Schule.",
@@ -73,6 +76,7 @@
   },
   "en": {
     "about": "About {child}",
+    "allChildren": "See all your children",
     "answer": "Answer",
     "arrived": "{child} is at school now.",
     "away": "{child} isn’t at school today.",
@@ -97,6 +101,7 @@
   },
   "es": {
     "about": "Sobre {child}",
+    "allChildren": "Ver a todos sus hijos",
     "answer": "Responder",
     "arrived": "{child} ya está en la escuela.",
     "away": "{child} no está en la escuela hoy.",
@@ -121,6 +126,7 @@
   },
   "fa": {
     "about": "دربارهٔ {child}",
+    "allChildren": "دیدن همهٔ فرزندانتان",
     "answer": "پاسخ دادن",
     "arrived": "{child} الان در مدرسه است.",
     "away": "{child} امروز در مدرسه نیست.",
@@ -145,6 +151,7 @@
   },
   "fr": {
     "about": "À propos de {child}",
+    "allChildren": "Voir tous vos enfants",
     "answer": "Répondre",
     "arrived": "{child} est maintenant à l’école.",
     "away": "{child} n’est pas à l’école aujourd’hui.",
@@ -169,6 +176,7 @@
   },
   "hi": {
     "about": "{child} के बारे में",
+    "allChildren": "अपने सभी बच्चों को देखें",
     "answer": "जवाब दें",
     "arrived": "{child} अब स्कूल में है।",
     "away": "{child} आज स्कूल में नहीं है।",
@@ -193,6 +201,7 @@
   },
   "ht": {
     "about": "Konsènan {child}",
+    "allChildren": "Wè tout pitit ou yo",
     "answer": "Reponn",
     "arrived": "{child} nan lekòl la kounye a.",
     "away": "{child} pa lekòl jodi a.",
@@ -217,6 +226,7 @@
   },
   "it": {
     "about": "A proposito di {child}",
+    "allChildren": "Vedere tutti i Suoi figli",
     "answer": "Rispondi",
     "arrived": "{child} ora è a scuola.",
     "away": "{child} oggi non è a scuola.",
@@ -241,6 +251,7 @@
   },
   "ja": {
     "about": "{child}さんのこと",
+    "allChildren": "お子さま全員を見る",
     "answer": "返事をする",
     "arrived": "{child}さんは今、学校にいます。",
     "away": "{child}さんは今日、学校に来ていません。",
@@ -265,6 +276,7 @@
   },
   "ko": {
     "about": "{child} 학생 이야기",
+    "allChildren": "자녀 모두 보기",
     "answer": "답하기",
     "arrived": "{child} 학생은 지금 학교에 있습니다.",
     "away": "{child} 학생이 오늘 학교에 오지 않았습니다.",
@@ -289,6 +301,7 @@
   },
   "pl": {
     "about": "Chodzi o: {child}",
+    "allChildren": "Zobacz wszystkie swoje dzieci",
     "answer": "Odpowiedz",
     "arrived": "{child} jest już w szkole.",
     "away": "{child} nie jest dziś w szkole.",
@@ -313,6 +326,7 @@
   },
   "pt": {
     "about": "Sobre {child}",
+    "allChildren": "Ver todos os seus filhos",
     "answer": "Responder",
     "arrived": "{child} já está na escola.",
     "away": "{child} não está na escola hoje.",
@@ -337,6 +351,7 @@
   },
   "ro": {
     "about": "Despre {child}",
+    "allChildren": "Vedeți toți copiii dumneavoastră",
     "answer": "Răspunde",
     "arrived": "{child} este acum la școală.",
     "away": "{child} nu este astăzi la școală.",
@@ -361,6 +376,7 @@
   },
   "ru": {
     "about": "Это о ребёнке: {child}",
+    "allChildren": "Все ваши дети",
     "answer": "Ответить",
     "arrived": "{child} сейчас в школе.",
     "away": "{child} сегодня не в школе.",
@@ -385,6 +401,7 @@
   },
   "tl": {
     "about": "Tungkol kay {child}",
+    "allChildren": "Tingnan ang lahat ng inyong anak",
     "answer": "Sumagot",
     "arrived": "Nasa paaralan na si {child}.",
     "away": "Wala sa paaralan si {child} ngayon.",
@@ -409,6 +426,7 @@
   },
   "tr": {
     "about": "{child} hakkında",
+    "allChildren": "Tüm çocuklarınızı görün",
     "answer": "Yanıtla",
     "arrived": "{child} şu anda okulda.",
     "away": "{child} bugün okulda değil.",
@@ -433,6 +451,7 @@
   },
   "uk": {
     "about": "Це про дитину: {child}",
+    "allChildren": "Усі ваші діти",
     "answer": "Відповісти",
     "arrived": "{child} зараз у школі.",
     "away": "{child} сьогодні не в школі.",
@@ -457,6 +476,7 @@
   },
   "ur": {
     "about": "{child} کے بارے میں",
+    "allChildren": "اپنے تمام بچوں کو دیکھیں",
     "answer": "جواب دیں",
     "arrived": "{child} اب سکول میں ہے۔",
     "away": "{child} آج سکول میں نہیں ہے۔",
@@ -481,6 +501,7 @@
   },
   "vi": {
     "about": "Về {child}",
+    "allChildren": "Xem tất cả các con",
     "answer": "Trả lời",
     "arrived": "{child} đang có mặt ở trường.",
     "away": "Hôm nay {child} không có mặt ở trường.",
@@ -505,6 +526,7 @@
   },
   "zh": {
     "about": "关于{child}",
+    "allChildren": "查看您的所有孩子",
     "answer": "回复",
     "arrived": "{child}现在在学校了。",
     "away": "{child}今天没有到校。",

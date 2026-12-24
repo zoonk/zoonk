@@ -136,10 +136,9 @@ function OpenedLink({ link }: { link: string }) {
           <MessageView address={{ link }} message={message} onAnswered={read} />
           <div className="flex flex-col items-start gap-1 border-t pt-5">
             <Button edge="start" onClick={() => setIsGoingOn(true)} size="lg" variant="ghost">
-              {t({
-                description: "[button] Opens the page with all of a family's children.",
-                message: "See all your children",
-              })}
+              <span dir={getTextDirection(message.language)} lang={message.language}>
+                {message.ours.allChildren}
+              </span>
             </Button>
             <StopHere link={link} message={message} />
           </div>

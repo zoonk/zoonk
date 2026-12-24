@@ -10,6 +10,8 @@ import words from "./family-words.json";
 const familyWordsSchema = z.object({
   /** Above a message about one child, or a few. */
   about: z.string().includes("{child}"),
+  /** The button to everything else a family has, past the code. */
+  allChildren: z.string(),
   answer: z.string(),
   arrived: z.string().includes("{child}"),
   away: z.string().includes("{child}"),

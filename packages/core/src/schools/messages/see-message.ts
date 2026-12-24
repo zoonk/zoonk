@@ -38,6 +38,7 @@ const seenMessageSchema = z.object({
   original: z.object({ language: z.string(), words: z.string() }).nullable(),
   /** Our own words around it, in their language, which may be one the app doesn't speak. */
   ours: z.object({
+    allChildren: z.string(),
     calling: z.string(),
     stop: z.string(),
     thanks: z.string(),
@@ -131,7 +132,7 @@ export const seeMessage = defineSchoolRead({
     const isAlarm = absence?.state === "alarm";
     const team = isAlarm ? await listAlarmTeam({ db, now, school }) : null;
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
-    const { calling, stop, thanks, write, yourChild } = getFamilyWords(language);
+    const { allChildren, calling, stop, thanks, write, yourChild } = getFamilyWords(language);
     const isTranslated = composed.language !== message.language && message.absenceId === null;
 
     return {
@@ -151,7 +152,7 @@ export const seeMessage = defineSchoolRead({
       })),
       original:
         isTranslated && message.words ? { language: message.language, words: message.words } : null,
-      ours: { calling, stop, thanks, write, yourChild },
+      ours: { allChildren, calling, stop, thanks, write, yourChild },
       reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
       schoolId: school.id,
