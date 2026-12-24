@@ -26,8 +26,11 @@ const endSchema = z.object({
    * first words are gone, since only all of them say which were done.
    */
   goals: z.array(z.object({ goal: z.string(), isDone: z.boolean(), line: z.int().nullable() })),
-  /** What they were hiding, once it went well. It's another next time. */
-  hid: z.string().nullable(),
+  /**
+   * What they were hiding, once it went well: it's another next time. None when they said all of it, or when the
+   * words that would tell are gone.
+   */
+  hid: z.object({ isPartSaid: z.boolean(), words: z.string() }).nullable(),
   how: z.enum(["agreed", "fedUp", "outOfTime", "personLeft", "danger", "dropped"]),
   /** Null until it's written, and for one with nothing to review. */
   review: runResultSchema.shape.review.unwrap(),
@@ -43,11 +46,12 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
   const counted = countedLines(lines);
   const state = lastState(playRun({ lines, page }));
   const how = run.ending === "theyLeft" ? (result.leaves ?? "fedUp") : run.ending;
+  const isWhole = lines[0]?.position === 0;
 
   return {
     counts: result.counts,
     danger: result.danger,
-    goals: (lines[0]?.position === 0 ? page.scene.goals : []).map((goal, index) => {
+    goals: (isWhole ? page.scene.goals : []).map((goal, index) => {
       const { brokenAt = null, metAt = null } = state.goals[index] ?? {};
       const at = brokenAt ?? metAt;
 
@@ -57,7 +61,10 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
         line: at === null ? null : (counted[at]?.position ?? null),
       };
     }),
-    hid: how === "agreed" ? page.scene.hides : null,
+    hid:
+      how === "agreed" && isWhole && state.reveal !== "all"
+        ? { isPartSaid: state.reveal === "part", words: page.scene.hides }
+        : null,
     how,
     review: result.review,
   };

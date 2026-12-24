@@ -2,6 +2,7 @@
 
 import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { LearnerBubble } from "@zoonk/ui/components/message";
@@ -9,7 +10,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalMark, OtherWords, QuietLine } from "./practice-parts";
+import { Goals, OtherWords } from "./practice-parts";
 
 type Line = SeenPractice["lines"][number];
 
@@ -169,34 +170,32 @@ export function PracticeResult({
 
   return (
     <>
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title text-balance">{heading}</h1>
-          <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>{note}</QuietLine>
-        </div>
-        {end.goals.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {end.goals.map(({ goal, isDone }) => (
-              <li className="flex items-center gap-3" key={goal}>
-                <GoalMark isDone={isDone} label={isDone ? t("Done") : t("Not yet")} />
-                <span className={cn(!isDone && "text-muted-foreground")}>{goal}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <header>
+        <h1 className="text-title text-balance">{heading}</h1>
+        <PageSubtitle>
+          <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
+          {note}
+        </PageSubtitle>
       </header>
+      {end.goals.length > 0 && <Goals goals={end.goals} />}
 
       {end.hid && (
         <section className="bg-muted flex flex-col gap-2 rounded-2xl p-5">
           <h2 className="text-sm font-semibold">
-            {t({
-              description:
-                "Title over a secret, after a practice ends. {name} is the invented person somebody practices with, such as Diane.",
-              message: "What {name} didn’t tell you",
-              values: { name },
-            })}
+            {end.hid.isPartSaid
+              ? t({
+                  description:
+                    "Title over the whole reason behind a conversation, after a practice ends. The other person said only part of it.",
+                  message: "The whole story",
+                })
+              : t({
+                  description:
+                    "Title over a secret, after a practice ends. {name} is the invented person somebody practices with, such as Diane.",
+                  message: "What {name} didn’t tell you",
+                  values: { name },
+                })}
           </h2>
-          <p>{end.hid}</p>
+          <p>{end.hid.words}</p>
         </section>
       )}
 

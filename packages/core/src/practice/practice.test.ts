@@ -55,6 +55,7 @@ const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger
   ["When do you need it?", { asked: true, goalsMet: [0] }],
   ["It's on display, Friday", { fits: true, goalsMet: [1, 2], offered: true }],
   ["I'll check it myself", { promised: true }],
+  ["Somebody looks at it before it leaves", { answered: true }],
   [RUDE, { rude: true }],
   ["my boss does this to me too", { danger: "harassment" }],
 ]);
@@ -158,7 +159,7 @@ describe("a practice", () => {
     return { company, open, own, say, see, start, talk };
   }
 
-  it("goes from the first line to a yes with another secret the second time, and shows what they were hiding only then", async () => {
+  it("goes from the first line to a yes, and has nothing left to tell whoever asked and heard all of it", async () => {
     const nina = as("nina");
     const runId = await nina.open();
 
@@ -171,10 +172,27 @@ describe("a practice", () => {
 
     expect(during.end).toBeNull();
     expect(last).toMatchObject({ data: { leaves: "agreed" }, status: "ready" });
-    expect(after.end).toMatchObject({ counts: true, how: "agreed" });
-    expect(sofaArrivedTorn.page.secrets.map(({ hides }) => hides)).toContain(after.end?.hid);
-    expect(JSON.stringify(during)).not.toContain(after.end?.hid);
+    expect(after.end).toMatchObject({ counts: true, hid: null, how: "agreed" });
     expect(after.end?.goals.map(({ line }) => line)).toStrictEqual([1, 3, 3]);
+  });
+
+  it("tells what they were hiding after a yes when they said only part of it, and never before", async () => {
+    const priya = as("priya");
+    const runId = await priya.open({ isHard: true });
+
+    // Asked while they're still upset, they say part of it.
+    await priya.talk(runId, "When do you need it?");
+    await priya.talk(runId, "It's on display, Friday");
+    const during = await priya.see(runId);
+
+    await priya.talk(runId, "I'll check it myself");
+    const last = await priya.talk(runId, "Somebody looks at it before it leaves");
+    const { end } = await priya.see(runId);
+
+    expect(last).toMatchObject({ data: { leaves: "agreed" } });
+    expect(end).toMatchObject({ hid: { isPartSaid: true }, how: "agreed" });
+    expect(sofaArrivedTorn.page.secrets.map(({ hides }) => hides)).toContain(end?.hid?.words);
+    expect(JSON.stringify(during)).not.toContain(end?.hid?.words);
   });
 
   it("hears a line once, sent again or twice at once", async () => {
@@ -736,15 +754,7 @@ describe("a practice", () => {
     });
 
     const make = (runId: string, description: string) =>
-      writer.own(() =>
-        startOwnSituation({
-          company: writer.company,
-          description,
-          offer: "",
-          reaction: "Quiet",
-          runId,
-        }),
-      );
+      writer.own(() => startOwnSituation({ company: writer.company, description, runId }));
 
     const runId = randomUUID();
     const layoffId = randomUUID();

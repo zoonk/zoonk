@@ -1,12 +1,15 @@
 import {
+  ListGroup,
   ListRow,
   ListRowContent,
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 
 /** What's in a talk's bar on the same edges as the talk, which has a column of its own from a laptop up. */
 export const TALK_BAR_CLASS = "lg:max-w-column w-full lg:mx-auto lg:px-4";
@@ -18,29 +21,43 @@ export function GoalMark({ isDone, label }: { isDone: boolean; label?: string })
       aria-hidden={label ? undefined : true}
       aria-label={label}
       className={cn(
-        "flex size-5 shrink-0 items-center justify-center rounded-full",
+        "flex size-4 shrink-0 items-center justify-center rounded-full",
         isDone ? "bg-success text-white" : "ring-foreground/25 ring-[1.5px] ring-inset",
       )}
       role={label ? "img" : undefined}
     >
-      {isDone && <CheckIcon aria-hidden="true" className="size-3 stroke-3" />}
+      {isDone && <CheckIcon aria-hidden="true" className="size-2.5 stroke-3" />}
     </span>
   );
 }
 
-/** One thing a good answer does, before anybody tried. */
-export function GoalRow({ goal }: { goal: string }) {
+/** What a good answer does: one block before anybody tried and after, when each says whether it was done. */
+export function Goals({ goals }: { goals: readonly { goal: string; isDone?: boolean }[] }) {
+  const t = useExtracted();
+
+  const labelOf = (isDone: boolean) => (isDone ? t("Done") : t("Not yet"));
+
   return (
-    <li>
-      <ListRow>
-        <ListRowLeading>
-          <GoalMark isDone={false} />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{goal}</ListRowTitle>
-        </ListRowContent>
-      </ListRow>
-    </li>
+    <PageSection>
+      <PageSectionTitle>{t("What good looks like")}</PageSectionTitle>
+      <ListGroup as="ul">
+        {goals.map(({ goal, isDone }) => (
+          <li key={goal}>
+            <ListRow>
+              <ListRowLeading>
+                <GoalMark
+                  isDone={isDone ?? false}
+                  label={isDone === undefined ? undefined : labelOf(isDone)}
+                />
+              </ListRowLeading>
+              <ListRowContent>
+                <ListRowTitle>{goal}</ListRowTitle>
+              </ListRowContent>
+            </ListRow>
+          </li>
+        ))}
+      </ListGroup>
+    </PageSection>
   );
 }
 
@@ -78,7 +95,7 @@ export function QuietLine({
   icon: React.ReactNode;
 }) {
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0">
+    <p className="text-muted-foreground flex items-center gap-3 text-sm [&_svg]:size-4 [&_svg]:shrink-0">
       {icon}
       {children}
     </p>
