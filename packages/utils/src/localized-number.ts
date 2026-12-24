@@ -14,6 +14,17 @@ export function getNumberFormatter(
   locale: string,
   options: Intl.NumberFormatOptions,
 ): Intl.NumberFormat {
+  /* A number that reads as zero takes no sign, though -0 and -0.0001 at two decimals are negative. */
+  return getCachedNumberFormat(getFormattingLocale(locale), {
+    signDisplay: "negative",
+    ...options,
+  });
+}
+
+export function getCachedNumberFormat(
+  locale: string,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
   const key = `${locale}:${JSON.stringify(options)}`;
   const cached = formatters.get(key);
 
@@ -21,11 +32,7 @@ export function getNumberFormatter(
     return cached;
   }
 
-  /* A number that reads as zero takes no sign, though -0 and -0.0001 at two decimals are negative. */
-  const formatter = new Intl.NumberFormat(getFormattingLocale(locale), {
-    signDisplay: "negative",
-    ...options,
-  });
+  const formatter = new Intl.NumberFormat(locale, options);
 
   formatters.set(key, formatter);
   return formatter;
