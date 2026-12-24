@@ -159,7 +159,7 @@ msgstr "반"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
 msgid "Class record"
-msgstr "학급 기록"
+msgstr "수업 기록부"
 
 #. [option] Every subject a teacher teaches in a class.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
@@ -9152,7 +9152,7 @@ msgstr "의견 쓰기, 종합의견, 행동특성, 행발, 세특, 성적표 의
 #: src/components/search/use-class-words.ts
 msgctxt "0-3bjA"
 msgid "print class diary, class record, record book, print attendance, attendance sheet, print lessons taught, print grades, hand in"
-msgstr "학급일지, 교무수첩, 출석부, 출석부 인쇄, 수업 기록, 진도표, 성적 인쇄, 학급 기록, 제출 서류"
+msgstr "학급일지, 교무수첩, 출석부, 출석부 인쇄, 수업 기록, 진도표, 성적 인쇄, 수업 기록부, 학급 기록, 제출 서류"
 
 #. [search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -10960,7 +10960,7 @@ msgstr "낼 비용 없음"
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr "출석, 성적, 성적표, 학급 기록"
+msgstr "출석, 성적, 성적표, 수업 기록부"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
@@ -11138,13 +11138,13 @@ msgstr "서류 작업이요? <em>이미 채워 두었어요.</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "출석, 가르친 내용, 성적이 학교에 내는 학급 기록에 들어가요. 인쇄해서 서명만 하세요."
+msgstr "출석, 가르친 내용, 성적이 학교에 내는 수업 기록부에 들어가요. 인쇄해서 서명만 하세요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr "내용이 채워져 바로 인쇄할 수 있는 한 달 치 학급 기록."
+msgstr "내용이 채워져 바로 인쇄할 수 있는 한 달 치 수업 기록부."
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx

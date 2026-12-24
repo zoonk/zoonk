@@ -159,7 +159,7 @@ msgstr "Grupos"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
 msgid "Class record"
-msgstr "Registro del grupo"
+msgstr "Registro de clase"
 
 #. [option] Every subject a teacher teaches in a class.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
@@ -11138,7 +11138,7 @@ msgstr "¿El papeleo? <em>Ya está lleno.</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "La asistencia, lo que enseñaste y las calificaciones pasan al registro del grupo que archiva tu escuela. Imprímelo y firma."
+msgstr "La asistencia, lo que enseñaste y las calificaciones pasan al registro de clase que archiva tu escuela. Imprímelo y firma."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx

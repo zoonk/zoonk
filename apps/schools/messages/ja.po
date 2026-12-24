@@ -159,7 +159,7 @@ msgstr "クラス"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
 msgid "Class record"
-msgstr "クラスの記録"
+msgstr "授業記録"
 
 #. [option] Every subject a teacher teaches in a class.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
@@ -10960,7 +10960,7 @@ msgstr "無料"
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr "出席、成績、通知表、クラスの記録"
+msgstr "出席、成績、通知表、授業記録"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
@@ -11138,13 +11138,13 @@ msgstr "書類の記入？<em>もう済んでいます。</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "出席、教えた内容、成績が、学校に提出するクラスの記録に入ります。印刷して署名するだけです。"
+msgstr "出席、教えた内容、成績が、学校に提出する授業記録に入ります。印刷して署名するだけです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr "記入済みで、すぐに印刷できる1か月分のクラスの記録。"
+msgstr "記入済みで、すぐに印刷できる1か月分の授業記録。"
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
