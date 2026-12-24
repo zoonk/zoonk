@@ -21013,6 +21013,90 @@
         }
       }
     },
+    "/schools/takeBackAbsence": {
+      "post": {
+        "operationId": "takeBackAbsence",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Take back absence",
+        "tags": [
+          "attendance"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakeBackAbsenceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TakeBackAbsenceOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/takeBackHandIn": {
       "post": {
         "operationId": "takeBackHandIn",
@@ -26553,9 +26637,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "string"
-                      },
                       "title": {
                         "type": "string"
                       },
@@ -26564,7 +26645,6 @@
                       }
                     },
                     "required": [
-                      "id",
                       "title",
                       "weight"
                     ],
@@ -26576,9 +26656,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26587,7 +26664,6 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "text"
                     ],
@@ -26618,9 +26694,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26641,7 +26714,6 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "number",
                       "cells",
@@ -26674,9 +26746,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26692,6 +26761,9 @@
                           "type": "string"
                         }
                       },
+                      "enrollmentId": {
+                        "type": "string"
+                      },
                       "missed": {
                         "type": "integer",
                         "minimum": -9007199254740991,
@@ -26699,10 +26771,10 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "number",
                       "cells",
+                      "enrollmentId",
                       "missed"
                     ],
                     "additionalProperties": false
@@ -26718,7 +26790,7 @@
                         "format": "date",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                       },
-                      "isTaken": {
+                      "isWhole": {
                         "type": "boolean"
                       },
                       "nth": {
@@ -26730,7 +26802,7 @@
                     },
                     "required": [
                       "day",
-                      "isTaken",
+                      "isWhole",
                       "nth"
                     ],
                     "additionalProperties": false
@@ -28553,11 +28625,15 @@
               "wrong"
             ],
             "additionalProperties": false
+          },
+          "hadEnded": {
+            "type": "boolean"
           }
         },
         "required": [
           "certificate",
-          "finished"
+          "finished",
+          "hadEnded"
         ],
         "additionalProperties": false
       },
@@ -36344,6 +36420,33 @@
             "name": {
               "type": "string"
             },
+            "saidAway": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "canTakeBack": {
+                    "type": "boolean"
+                  },
+                  "endsOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "startsOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "canTakeBack",
+                  "endsOn",
+                  "startsOn"
+                ],
+                "additionalProperties": false
+              }
+            },
             "schoolId": {
               "type": "string"
             },
@@ -36387,6 +36490,7 @@
             "initials",
             "languages",
             "name",
+            "saidAway",
             "schoolId",
             "today"
           ],
@@ -62377,6 +62481,9 @@
                   "answer"
                 ]
               },
+              "notBySubject": {
+                "type": "boolean"
+              },
               "parts": {
                 "type": "array",
                 "items": {
@@ -62457,6 +62564,7 @@
               "change",
               "comparedWith",
               "is",
+              "notBySubject",
               "parts",
               "period",
               "pointKey",
@@ -63084,6 +63192,10 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "classId": {
+                  "nullable": true,
+                  "type": "string"
+                },
                 "className": {
                   "nullable": true,
                   "type": "string"
@@ -63092,6 +63204,10 @@
                   "type": "string",
                   "format": "date",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "gradeKey": {
+                  "nullable": true,
+                  "type": "string"
                 },
                 "heard": {
                   "type": "array",
@@ -63222,8 +63338,10 @@
               "required": [
                 "absenceId",
                 "calling",
+                "classId",
                 "className",
                 "day",
+                "gradeKey",
                 "heard",
                 "initials",
                 "lastSeenAt",
@@ -65256,6 +65374,11 @@
       "SeeFamiliesWaitingOutput": {
         "type": "object",
         "properties": {
+          "families": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "today": {
             "type": "string",
             "format": "date",
@@ -65299,6 +65422,7 @@
           }
         },
         "required": [
+          "families",
           "today",
           "waiting"
         ],
@@ -65802,9 +65926,6 @@
           "hasRecovery": {
             "type": "boolean"
           },
-          "isBySkill": {
-            "type": "boolean"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -65846,6 +65967,12 @@
           },
           "shownTerm": {
             "type": "string"
+          },
+          "skillGrades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "students": {
             "type": "array",
@@ -66077,12 +66204,12 @@
           "hasComments",
           "hasHomework",
           "hasRecovery",
-          "isBySkill",
           "languages",
           "may",
           "needsAttendance",
           "scales",
           "shownTerm",
+          "skillGrades",
           "students",
           "subjectKey",
           "subjectName",
@@ -70121,6 +70248,9 @@
                 "nullable": true,
                 "type": "string"
               },
+              "gradeKey": {
+                "type": "string"
+              },
               "name": {
                 "type": "string"
               },
@@ -70133,6 +70263,7 @@
             "required": [
               "examBlueprintId",
               "framework",
+              "gradeKey",
               "name",
               "questions"
             ],
@@ -75087,6 +75218,37 @@
         "required": [
           "error"
         ],
+        "additionalProperties": false
+      },
+      "TakeBackAbsenceInput": {
+        "type": "object",
+        "properties": {
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "endsOn",
+          "personId",
+          "startsOn"
+        ],
+        "additionalProperties": false
+      },
+      "TakeBackAbsenceOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "TakeBackHandInInput": {

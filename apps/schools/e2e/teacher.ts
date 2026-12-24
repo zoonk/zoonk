@@ -14,7 +14,7 @@ function daysFromNow(days: number): string {
 }
 
 /** Every day has classes, so a weekend or a holiday never changes what a test finds. */
-function openEveryDay() {
+export async function openEveryDay(schoolId: string) {
   const opened = openYear({
     changes: { week: Array.from({ length: DAYS_PER_WEEK }, (_, day) => day) },
     code: "default",
@@ -26,7 +26,13 @@ function openEveryDay() {
     throw new Error(opened.issues.join(", "));
   }
 
-  return opened.rules;
+  const { rules } = opened;
+  const [endsOn, startsOn] = [new Date(rules.ends), new Date(rules.starts)];
+
+  await asSchool(schoolId, async (db) => {
+    await db.schoolYear.updateMany({ data: { endsOn, rules, startsOn } });
+    await db.enrollment.updateMany({ data: { startsOn } });
+  });
 }
 
 /** Signs in a new teacher of a new class, at a school whose plan has everything, whose students are called "Student 1" and so on. */
@@ -48,15 +54,9 @@ export async function signInTeacher({
   ]);
 
   const { classId, schoolId } = schoolClass;
-  const rules = openEveryDay();
+  await openEveryDay(schoolId);
 
   const personId = await asSchool(schoolId, async (db) => {
-    await db.schoolYear.updateMany({
-      data: { endsOn: new Date(rules.ends), rules, startsOn: new Date(rules.starts) },
-    });
-
-    await db.enrollment.updateMany({ data: { startsOn: new Date(rules.starts) } });
-
     const person = await db.schoolPerson.create({
       data: {
         givenName: "Grace",

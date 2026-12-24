@@ -2411,7 +2411,7 @@ msgstr "Convertir des unités"
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
-msgstr "Bibliothèque"
+msgstr "Ressources"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"
@@ -2513,7 +2513,7 @@ msgstr "18 élèves sur 24 vont à l’école à pied. Quel est le pourcentage 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.2KSXxU"
 msgid "Give work"
-msgstr "Donner du travail"
+msgstr "Donner"
 
 #. [button] Starts giving a class something to write.
 #: src/demo/school-writing.tsx

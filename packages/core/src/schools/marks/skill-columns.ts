@@ -5,7 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { subjectGradesSchema } from "../classes/class-shape";
 import { toItemName } from "../library/shared-items";
 import { findCurriculum } from "../places/curricula-for";
-import { ruleFor } from "../places/rule-for";
+import { isBySkill } from "../places/passing-rule";
 import { yearRulesSchema } from "../places/year-schema";
 import { findColumnScale } from "./book-cell";
 import { COUNTS_FOR_NOTHING } from "./cell";
@@ -25,13 +25,13 @@ const MOST_SKILLS = 60;
 const MOST_HABITS = 12;
 const MOST_NAME = 60;
 
-/** Whether some of a class's students have a level for each skill. */
-export function isBySkill({ rules, students }: Pick<MarkBook, "rules" | "students">): boolean {
-  const { reportCard, stages } = rules;
-
-  return students.some(
-    ({ gradeKey }) => ruleFor({ grade: gradeKey, rules: reportCard.bySkill, stages }) !== null,
-  );
+/** The grades of a class's students that have a level for each skill. */
+export function listSkillGrades({
+  rules,
+  students,
+}: Pick<MarkBook, "rules" | "students">): string[] {
+  const grades = new Set(students.map(({ gradeKey }) => gradeKey));
+  return [...grades].filter((grade) => isBySkill({ grade, rules }));
 }
 
 /** Whether some of a class's students get a level for each habit of work. */
@@ -62,15 +62,15 @@ export const addSkillColumns = defineSchoolChange({
       return refuse("termClosed");
     }
 
-    if (itemIds.length > 0 && !isBySkill(book)) {
+    const grades = listSkillGrades(book);
+
+    if (itemIds.length > 0 && grades.length === 0) {
       return refuse("notBySkill");
     }
 
     if (habits.length > 0 && !marksHabits(book)) {
       return refuse("noHabits");
     }
-
-    const grades = [...new Set(book.students.map(({ gradeKey }) => gradeKey))];
 
     const items = await db.curriculumItem.findMany({
       orderBy: { position: "asc" },
@@ -140,6 +140,10 @@ export const seeSkillsToGrade = defineSchoolRead({
     const own = subjectGradesSchema.parse(grades);
 
     const followed = schoolClass.gradeKeys.flatMap((gradeKey) => {
+      if (!isBySkill({ grade: gradeKey, rules })) {
+        return [];
+      }
+
       const curriculum =
         own.find((one) => one.grade === gradeKey)?.curriculum ??
         findCurriculum({ day: rules.starts, grade: gradeKey, place: rules, subject: subjectKey });

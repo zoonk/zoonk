@@ -3,7 +3,7 @@
 import { GiveTest } from "@/components/tests/give-test";
 import { TestResults as SchoolTestResults } from "@/components/tests/test-results";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { SchoolApp } from "./school-app";
 import {
   CLASS_ID,
@@ -17,10 +17,10 @@ import {
 
 /** How many answered each choice of the question the class missed most. */
 const TALLY = [
-  { count: 11, isRight: false, text: "18%" },
-  { count: 9, isRight: true, text: "75%" },
-  { count: 3, isRight: false, text: "42%" },
-  { count: 1, isRight: false, text: "24%" },
+  { count: 11, isRight: false, share: 0.18 },
+  { count: 9, isRight: true, share: 0.75 },
+  { count: 3, isRight: false, share: 0.42 },
+  { count: 1, isRight: false, share: 0.24 },
 ];
 
 const POINTS = 10;
@@ -29,6 +29,7 @@ const SCORES = [8, 9, 6, 8, 7, 9, 5, 8, 10, 7, 8, 6];
 /** What the class missed first, then every skill. */
 export function TestResults() {
   const t = useExtracted("schoolDemo");
+  const format = useFormatter();
   const { language } = useSchoolPlace();
   const { students } = useCast();
   const text = t("18 of 24 students walk to school. What percent is that?");
@@ -64,7 +65,10 @@ export function TestResults() {
           offersCards: false,
           questions: [
             {
-              choices: TALLY,
+              choices: TALLY.map(({ share, ...choice }) => ({
+                ...choice,
+                text: format.number(share, { style: "percent" }),
+              })),
               fitsCard: true,
               fixedAt: null,
               found: null,

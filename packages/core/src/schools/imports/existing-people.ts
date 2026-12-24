@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
+import { inClassFrom } from "../people/enroll";
 import { type GradeName } from "../places/read-grades";
 import { type Comparable } from "./compare-people";
 import { readClassName } from "./read-class-name";
@@ -50,7 +51,15 @@ function toComparable({
 }
 
 /** Everyone the school has, as a list's people are compared. A person joined to another isn't there twice. */
-export async function readExistingPeople({ db, grades }: { db: SchoolsDb; grades: GradeName[] }) {
+export async function readExistingPeople({
+  db,
+  grades,
+  today,
+}: {
+  db: SchoolsDb;
+  grades: GradeName[];
+  today: Date;
+}) {
   const students = await db.schoolPerson.findMany({
     orderBy: { createdAt: "asc" },
     select: {
@@ -58,7 +67,8 @@ export async function readExistingPeople({ db, grades }: { db: SchoolsDb; grades
       _count: { select: { adults: true } },
       enrollments: {
         select: { gradeKey: true, schoolClass: { select: { gradeKeys: true, name: true } } },
-        where: { endsOn: null },
+        // A list made before a move says one class, and one made after it the other.
+        where: { ...inClassFrom(db, today), schoolClass: { year: { state: "open" } } },
       },
     },
     where: { enrollments: { some: {} }, mergedIntoId: null },

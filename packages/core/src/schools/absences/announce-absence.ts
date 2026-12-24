@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
+import { readSeenDays } from "../attendance/read-seen";
 import { toDate, toDay } from "../day/day-date";
 import { listPersonIds, listWholePerson } from "../people/person-ids";
 import { buildCalendar } from "../places/calendar";
@@ -50,6 +51,11 @@ async function listSchoolDays({
     : [];
 }
 
+/** As a roll does, so what the class says and what the family says never cross. */
+async function holdPerson(db: SchoolsDb, personId: string): Promise<void> {
+  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
+}
+
 /** A family says ahead that their child won't come, so the class already knows and nobody asks them. */
 export const announceAbsence = defineSchoolChange({
   area: "attendance",
@@ -84,8 +90,7 @@ export const announceAbsence = defineSchoolChange({
       return refuse("noClasses");
     }
 
-    // As a roll does, so what the class says and what the family says never cross.
-    await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
+    await holdPerson(db, personId);
 
     const known = await db.absence.findMany({
       orderBy: { day: "asc" },
@@ -138,6 +143,39 @@ export const announceAbsence = defineSchoolChange({
           : null,
       output: {},
     };
+  },
+  target: ({ personId }) => ({ person: personId }),
+});
+
+/**
+ * The child comes after all. A class that has already counted them as away today keeps what the family said: taking
+ * that back would leave a child who isn't there with nobody looking for them.
+ */
+export const takeBackAbsence = defineSchoolChange({
+  area: "attendance",
+  audiences: ["family"],
+  input: z.strictObject({ endsOn: z.iso.date(), personId: uuidSchema(), startsOn: z.iso.date() }),
+  name: "takeBackAbsence",
+  output: z.object({}),
+  run: async ({ db, now, school }, { endsOn, personId: askedId, startsOn }) => {
+    const { timeZone } = school;
+    const today = getSchoolDay({ now, timeZone });
+    const [personId = askedId] = await listWholePerson(db, askedId);
+    await holdPerson(db, personId);
+
+    const seen = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
+    const isCounted = Boolean(seen.get(personId)?.isAway);
+
+    await db.absence.deleteMany({
+      where: {
+        AND: [{ day: isCounted ? { gt: today } : { gte: today } }],
+        day: { gte: toDate(startsOn), lte: toDate(endsOn) },
+        personId,
+        state: "announced",
+      },
+    });
+
+    return { after: { takenBack: true }, before: { endsOn, startsOn }, output: {} };
   },
   target: ({ personId }) => ({ person: personId }),
 });

@@ -62,14 +62,20 @@ export const takeCertificate = defineSchoolChange({
       },
     });
 
-    const done = new Set(works.map(({ assignment }) => assignment.lessonId));
+    const done = Map.groupBy(works, ({ assignment }) => assignment.lessonId);
 
     if (lessonIds.some((id) => !done.has(id))) {
       return refuse("notFinished");
     }
 
     const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
-    const ends = works.flatMap(({ finishedAt }) => finishedAt?.getTime() ?? []);
+
+    // The day the last lesson was first finished. Doing one again later moves nothing.
+    const ends = [...done.values()].flatMap((tries) => {
+      const finished = tries.flatMap(({ finishedAt }) => finishedAt?.getTime() ?? []);
+      return finished.length > 0 ? [Math.min(...finished)] : [];
+    });
+
     const lastEnd = ends.length > 0 ? new Date(Math.max(...ends)) : now;
 
     const { code, completedOn } = await giveSchoolCertificate(db, {

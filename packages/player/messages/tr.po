@@ -1659,7 +1659,7 @@ msgstr "Bu sayfa yüklenemedi"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Bağlantını kontrol edip tekrar dene."
+msgstr "Bağlantıyı kontrol edip tekrar denemek gerekiyor."
 
 #: src/activities/map-explorer/region-practice.tsx
 #: src/activities/short-writing/short-writing-activity.tsx

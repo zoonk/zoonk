@@ -23,5 +23,9 @@
   "plusTwiceIntro": "Hai appena attivato un abbonamento a Zoonk Plus, ma il tuo account aveva già Plus, quindi ora paghi due volte.",
   "plusTwiceSubject": "Stai pagando Zoonk Plus due volte",
   "plusWebEndedBesideApple": "Hai già Zoonk Plus tramite l’App Store, quindi abbiamo disdetto il Plus che hai acquistato sul nostro sito.",
-  "plusWebEndedBesideGoogle": "Hai già Zoonk Plus tramite Google Play, quindi abbiamo disdetto il Plus che hai acquistato sul nostro sito."
+  "plusWebEndedBesideGoogle": "Hai già Zoonk Plus tramite Google Play, quindi abbiamo disdetto il Plus che hai acquistato sul nostro sito.",
+  "schoolJoinAction": "Aggiungi",
+  "schoolJoinIgnore": "Non conosci questa persona? Non fare nulla e resterà fuori.",
+  "schoolJoinIntro": "Qualcuno dice di lavorare con voi e chiede di entrare in Zoonk per le scuole ({school}): {person} ({email}).",
+  "schoolJoinSubject": "Qualcuno chiede di entrare: {school}"
 }

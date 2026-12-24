@@ -168,9 +168,9 @@ msgid "All subjects"
 msgstr "Todas as matérias"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
-msgctxt "iCJbcZ"
-msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, =0 {# dias sem chamada} one {# dia sem chamada} other {# dias sem chamada}}"
+msgctxt "hXd9K-"
+msgid "{count, plural, one {# day of attendance to finish} other {# days of attendance to finish}}"
+msgstr "{count, plural, one {# dia com chamada a completar} other {# dias com chamada a completar}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -607,6 +607,7 @@ msgstr "Para acompanhar"
 #. Emails an invitation to one person.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-who-asked.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
@@ -2717,6 +2718,12 @@ msgctxt "xUdpkN"
 msgid "{share} came"
 msgstr "{share} de presença"
 
+#. Somebody asked who missed one subject, in a school that takes attendance once a day.
+#: src/components/ask/use-answer-words.ts
+msgctxt "wDpCvi"
+msgid "This is only counted for the whole day, not by subject"
+msgstr "Isso só é contado pelo dia inteiro, não por matéria"
+
 #: src/components/ask/use-answer-words.ts
 msgctxt "WguTJx"
 msgid "Nothing to show for that yet"
@@ -2875,9 +2882,7 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "Qual é o certo?"
 
-#. Beside the reader's own name.
 #: src/components/attendance/which-is-right.tsx
-#: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
 msgstr "Você"
@@ -3015,6 +3020,7 @@ msgstr "Removido da lista"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -3064,11 +3070,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}: faltou {away, number} dos últimos {of, number} dias"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject} de {from} a {to}"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject} caiu de {from} para {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3114,9 +3120,9 @@ msgstr "Escrever para as famílias"
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plano"
+msgctxt "99OdS3"
+msgid "Planning"
+msgstr "Planejamento"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -3223,17 +3229,17 @@ msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "O que tem na sala"
 
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share} do conteúdo já dado"
-
 #: src/components/classes/class-list.tsx
 #: src/components/classes/class-setup.tsx
 msgctxt "LdbbXy"
 msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
 msgstr "{count, plural, =0 {# aluno} one {# aluno} other {# alunos}}"
+
+#. For screen readers, on a class: how much of the year's curriculum was taught.
+#: src/components/classes/class-list.tsx
+msgctxt "ajUnbQ"
+msgid "{share} taught"
+msgstr "{share} do conteúdo já dado"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
@@ -3471,9 +3477,9 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "Escolha um currículo para as matérias deste ano, e os cursos vão aparecer aqui."
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
-msgstr "Seus dados para baixar"
+msgctxt "_g7YwY"
+msgid "Take your records"
+msgstr "Leve seus dados"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
@@ -3721,6 +3727,7 @@ msgid "We couldn’t log {name} out. Try again."
 msgstr "Não foi possível sair da conta de {name}. Tente de novo."
 
 #: src/components/enter/adult-here.tsx
+#: src/components/family/account-here.tsx
 msgctxt "Kvj7BS"
 msgid "Stay logged in"
 msgstr "Continuar na conta"
@@ -3976,6 +3983,21 @@ msgctxt "QYXWXe"
 msgid "Tap your pictures"
 msgstr "Toque nas suas imagens"
 
+#: src/components/family/account-here.tsx
+msgctxt "ODCVcF"
+msgid "Log out and open it"
+msgstr "Sair da conta e abrir"
+
+#: src/components/family/account-here.tsx
+msgctxt "7Pap06"
+msgid "You’re already here as {name}"
+msgstr "Você já está aqui como {name}"
+
+#: src/components/family/account-here.tsx
+msgctxt "SE3ahN"
+msgid "This code opens another page. If it’s yours too, ask the school to join both."
+msgstr "Este código abre outra página. Se ela também é sua, peça para a escola juntar as duas."
+
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
@@ -4208,6 +4230,11 @@ msgid "Who can pick them up"
 msgstr "Quem pode buscar a criança"
 
 #: src/components/family/family-details.tsx
+msgctxt "m0eWew"
+msgid "This is you"
+msgstr "É você"
+
+#: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
 msgid "Can’t pick them up"
 msgstr "Não pode buscar"
@@ -4393,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "Este celular não consegue ler em voz alta"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "A escola foi avisada"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4431,11 +4464,6 @@ msgstr "Não vai à escola"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "Avisar a escola"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "A escola foi avisada"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -4761,9 +4789,9 @@ msgid "To pass"
 msgstr "Para passar"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
-msgstr "Não decide"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
+msgstr "Não decide quem passa"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -5012,9 +5040,9 @@ msgid "It doesn’t say what they learn"
 msgstr "Não diz o que eles aprendem"
 
 #: src/components/grading/sheet-problems.tsx
-msgctxt "l_WGqx"
-msgid "“{value}” isn’t a grade here"
-msgstr "“{value}” não é uma nota válida aqui"
+msgctxt "AaL1Kc"
+msgid "“{value}” isn’t a grade level here"
+msgstr "“{value}” não é um ano desta escola"
 
 #. Which line of a spreadsheet.
 #: src/components/grading/sheet-problems.tsx
@@ -5222,6 +5250,11 @@ msgid "Family stopped messages"
 msgstr "Família parou de receber mensagens"
 
 #: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "Família desfez o aviso de falta"
+
+#: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
 msgid "Message taken back"
 msgstr "Mensagem retirada"
@@ -5415,6 +5448,7 @@ msgid "Joined the school"
 msgstr "Entrou na escola"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Saiu da escola"
@@ -5804,62 +5838,6 @@ msgctxt "P3xf8z"
 msgid "Add someone who works here"
 msgstr "Adicionar alguém da equipe"
 
-#: src/components/invite/asked-to-join.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "Qual turma?"
-
-#. Somebody asked to join a school with the same name as someone on its list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "i-5jPd"
-msgid "Is this someone on your list?"
-msgstr "Essa pessoa está na sua lista?"
-
-#. Nothing is picked yet in a list.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/student/seat-beside.tsx
-msgctxt "TuQ18m"
-msgid "Choose"
-msgstr "Escolher"
-
-#. Nobody on the school's list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "L6EbQf"
-msgid "No, someone new"
-msgstr "Não, é alguém novo"
-
-#: src/components/invite/asked-to-join.tsx
-msgctxt "4gXpPi"
-msgid "Invitation sent to {email}"
-msgstr "Convite enviado para {email}"
-
-#: src/components/invite/asked-to-join.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "Não foi possível enviar e-mail para {names}. Tente de novo."
-
-#. Another person already invited or turned down who asked to join.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "-q9mG6"
-msgid "Someone answered this already."
-msgstr "Outra pessoa já respondeu."
-
-#. Somebody who asked to join a school changed their name or email meanwhile.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "6SD8zX"
-msgid "Their name or email changed. Look again."
-msgstr "O nome ou o e-mail mudou. Confira de novo."
-
-#. Over someone's jobs at a school.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "Trabalha aqui como"
-
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
 msgctxt "hk0ctN"
@@ -5916,6 +5894,12 @@ msgid "Email of {name}"
 msgstr "E-mail de {name}"
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "Não foi possível enviar e-mail para {names}. Tente de novo."
+
+#: src/components/invite/invite-staff.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, one {# convite enviado} other {# convites enviados}}"
@@ -5929,6 +5913,68 @@ msgstr "{count, plural, =0 {Enviar e-mails} one {Enviar e-mail para # pessoa} ot
 msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "Seu código para entrar. Recorte nas linhas."
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "Qual turma?"
+
+#. Somebody asked to join a school with the same name as someone on its list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i-5jPd"
+msgid "Is this someone on your list?"
+msgstr "Essa pessoa está na sua lista?"
+
+#. Nothing is picked yet in a list.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/student/seat-beside.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "Escolher"
+
+#. Nobody on the school's list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "L6EbQf"
+msgid "No, someone new"
+msgstr "Não, é alguém novo"
+
+#. The office invites someone on its list, at the address it already knows is theirs.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "V75O_O"
+msgid "Which email do you have for {name}?"
+msgstr "Qual e-mail de {name} vocês têm?"
+
+#. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i3_EHA"
+msgid "They asked from this address. If it’s {name}’s, add it on their page first."
+msgstr "O pedido veio deste e-mail. Se ele for de {name}, adicione-o primeiro na página dessa pessoa."
+
+#. Over someone's jobs at a school.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/people/adult-parts.tsx
+msgctxt "d7YYDC"
+msgid "Works here as"
+msgstr "Trabalha aqui como"
+
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "4gXpPi"
+msgid "Invitation sent to {email}"
+msgstr "Convite enviado para {email}"
+
+#. Another person already invited or turned down who asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "-q9mG6"
+msgid "Someone answered this already."
+msgstr "Outra pessoa já respondeu."
+
+#. Somebody who asked to join a school changed their name or email meanwhile.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "6SD8zX"
+msgid "Their name or email changed. Look again."
+msgstr "O nome ou o e-mail mudou. Confira de novo."
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -6351,6 +6397,16 @@ msgctxt "ifXil_"
 msgid "Second exam"
 msgstr "Recuperação"
 
+#. New columns of grades, one for each official skill, where report cards go by skill.
+#. Reads a test's results by what each question asks.
+#: src/components/marks/column-sheets.tsx
+#: src/components/room/room-start.tsx
+#: src/components/tests/add-question.tsx
+#: src/components/tests/by-skill.tsx
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Habilidades"
+
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
 msgctxt "k02Ibf"
@@ -6545,13 +6601,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Entregue, falta corrigir"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Saiu"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "Saiu da turma"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -7880,12 +7933,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {# a mais}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "Adaptações"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "Para alguns alunos"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8156,7 +8208,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Removido"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8491,8 @@ msgid "It’s closed. Why change it?"
 msgstr "Já foi fechado. Por que mudar?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Contado por"
 
 #. Over a column of school terms.
@@ -8580,8 +8632,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "Remover esta função de {name}? A pessoa perde na hora o acesso que a função dá."
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "Voltar ao original"
 
 #: src/components/roles/role-screen.tsx
@@ -8721,9 +8773,9 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Um cartão com quatro opções. A letra no alto é a resposta: A, B, C ou D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
-msgstr "Ele precisa de internet. Suas perguntas, não."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
+msgstr "A tela grande precisa de internet. Suas perguntas, não."
 
 #: src/components/room/open-board.tsx
 msgctxt "mMp7hg"
@@ -8850,14 +8902,6 @@ msgstr "Concluir"
 msgctxt "WMgEi4"
 msgid "Read the cards"
 msgstr "Ler os cartões"
-
-#. Reads a test's results by what each question asks.
-#: src/components/room/room-start.tsx
-#: src/components/tests/add-question.tsx
-#: src/components/tests/by-skill.tsx
-msgctxt "EJSVsO"
-msgid "Skills"
-msgstr "Habilidades"
 
 #: src/components/room/room-start.tsx
 msgctxt "vETeHr"
@@ -9219,15 +9263,15 @@ msgstr "tarefa casa, lição casa, dever casa, entregue, entregou, corrigir tare
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
-msgstr "notas, avaliações, resultado prova, nota prova, média, boletim, como fui"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
+msgstr "notas, avaliações, resultado prova, nota prova, média, boletim, meus resultados"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "ajuda, conversar, alguém, professor, orientação, triste, medo, assustado, machucado, sozinho, bullying, bateu, xingou, chorando, problema, segredo, morrer, não sinto seguro"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "ajuda, me ajuda, socorro, conversar, falar, alguém, adulto, professor, professora, orientação, psicóloga, psicólogo, diretora, triste, medo, assustado, assustada, preocupado, preocupada, ansiedade, machucado, machucada, machucou, dói, sozinho, sozinha, ninguém, amigos, excluído, excluída, bullying, zoam, zoando, riem, rindo, riram, xingou, xingam, xingando, apelido, bateu, batem, apanhei, soco, chute, empurrou, briga, ameaçou, ameaçam, ameaça, tocou, encostou, abuso, odeio, chorar, chorando, chorei, problema, segredo, perigo, inseguro, insegura, fugir, morrer, morte, me matar, suicídio, me cortar"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9775,6 +9819,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "por um ano, até {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -11173,12 +11218,11 @@ msgid "With your teacher"
 msgstr "Com seu professor"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "Do seu professor"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Seu professor escreveu"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11254,11 @@ msgstr "Sua turma ainda não chegou aqui"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Concluído"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "Do seu professor"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -11622,17 +11671,17 @@ msgctxt "7xUNXz"
 msgid "{got, number}/{of, number}"
 msgstr "{got, number}/{of, number}"
 
-#. Students answer a test on paper.
 #: src/components/tests/test-ways.tsx
-msgctxt "lrdFIK"
-msgid "Paper"
-msgstr "Papel"
+#: src/components/work/check-work.tsx
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "No papel"
 
 #. Students answer a test on their screens.
 #: src/components/tests/test-ways.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "Telas"
+msgctxt "0PMm4L"
+msgid "On screens"
+msgstr "Na tela"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "I2PlUc"
@@ -12133,9 +12182,9 @@ msgstr "{taught, number} de {of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
-msgstr "Manter esta semana"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
+msgstr "Planejar esta semana"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "3fIk1e"
@@ -12166,11 +12215,6 @@ msgstr "{count, plural, one {# para ver de novo} other {# para ver de novo}}"
 msgctxt "66cCwR"
 msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
 msgstr "{count, plural, one {# para o professor} other {# para o professor}}"
-
-#: src/components/work/check-work.tsx
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "No papel"
 
 #. An answer the lesson would accept, for the teacher who compares.
 #: src/components/work/check-work.tsx
@@ -12533,11 +12577,10 @@ msgctxt "0QGq_h"
 msgid "Change these"
 msgstr "Editar critérios"
 
-#. One more thing to read a text for.
 #: src/components/writing/rubric-fields.tsx
-msgctxt "JVsiOv"
-msgid "Add a point"
-msgstr "Adicionar um ponto"
+msgctxt "xYKkQd"
+msgid "Add something to look for"
+msgstr "Adicionar um critério"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
@@ -12739,9 +12782,9 @@ msgid "{name}, new"
 msgstr "{name}, nova"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
-msgstr "Terminar aqui"
+msgctxt "lHYcOb"
+msgid "Finish school here"
+msgstr "Concluir a escola aqui"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

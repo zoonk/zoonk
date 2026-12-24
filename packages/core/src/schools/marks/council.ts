@@ -7,10 +7,10 @@ import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { getAttendanceShare } from "../places/attendance";
+import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
-import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
 import { toSchoolDay } from "../work/given-rows";
 import { type BookSubject } from "./book-rows";
@@ -75,9 +75,11 @@ const councilSchema = z.object({
 export type SeenCouncil = z.output<typeof councilSchema>;
 
 /** Whether people decide together here, for anyone the rules would hold back. */
-function hasCouncil({ grade, rules }: MarkBook): boolean {
-  const passing = ruleFor({ grade, rules: rules.passing, stages: rules.stages });
-  return passing?.kind === "marks" && passing.council;
+function hasCouncil({ rules, students }: MarkBook): boolean {
+  return students.some(({ gradeKey: grade }) => {
+    const passing = findPassing({ grade, rules });
+    return passing?.kind === "marks" && passing.council;
+  });
 }
 
 /** Who teaches in the class, by subject, and everyone who has the whole of it. */

@@ -88,12 +88,7 @@ export async function MadeToFit({
 
   return (
     <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "What to change in a class for some of its students.",
-          message: "Made to fit",
-        })}
-      </PageSectionTitle>
+      <PageSectionTitle>{t("For some students")}</PageSectionTitle>
       <ListGroup>
         <ListRow>
           {isForSome ? (

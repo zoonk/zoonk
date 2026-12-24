@@ -1,6 +1,6 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { toWords } from "./words";
+import { isWordSaid, toWords } from "./words";
 
 const MONTHS = 12;
 const LONGEST_MONTH = 31;
@@ -11,7 +11,7 @@ type Found = { day: string; used: number[] };
 
 function findPhrase(words: readonly string[], phrase: readonly string[]): number[] | null {
   const start = words.findIndex((_, at) =>
-    phrase.every((word, index) => words[at + index] === word),
+    phrase.every((word, index) => isWordSaid({ typed: words[at + index], word })),
   );
 
   return start === -1 || phrase.length === 0 ? null : phrase.map((_, index) => start + index);

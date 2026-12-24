@@ -209,8 +209,16 @@ export function useAnswerSentence(words: Words | null) {
   };
 
   return (answer: NumbersAnswer): string => {
-    const { change, parts, pointKey, query, unit } = answer;
+    const { change, notBySubject, parts, pointKey, query, unit } = answer;
     const found = parts.find(({ key }) => key === pointKey);
+
+    if (notBySubject) {
+      return t({
+        description:
+          "Somebody asked who missed one subject, in a school that takes attendance once a day.",
+        message: "This is only counted for the whole day, not by subject",
+      });
+    }
 
     if (parts.length === 0) {
       return t("Nothing to show for that yet");

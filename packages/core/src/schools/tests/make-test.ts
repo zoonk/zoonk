@@ -138,11 +138,12 @@ export async function makeTestDraft({
       return { reason: "noQuestions", status: "refused" };
     }
 
-    const { examBlueprintId, framework, itemIds, minutes, name, realQuestions: questions } = exam;
+    const { askOf, examBlueprintId, framework, gradeKey, itemIds, minutes, name } = exam;
+    const { realQuestions: questions } = exam;
 
     return changeSchool(draftTest, {
       classSubjectId,
-      exam: { examBlueprintId, framework, minutes, name, questions },
+      exam: { askOf, examBlueprintId, framework, gradeKey, minutes, name, questions },
       isFirst: false,
       itemIds,
       title,

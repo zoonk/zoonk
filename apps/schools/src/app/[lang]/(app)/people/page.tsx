@@ -113,7 +113,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1 basis-48 sm:max-w-sm">
+        <div className="min-w-0 flex-1 basis-full sm:max-w-sm sm:basis-48">
           <PeopleSearch key={kind} kind={kind} query={query} />
         </div>
         {canChange && <Add mayInvite={current.areas.roles === "change"} school={current.school} />}

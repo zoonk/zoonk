@@ -3248,7 +3248,7 @@ msgstr "Premi Registra e consenti l’accesso al microfono."
 #. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
 msgctxt "ttV3ZS"
 msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
-msgstr "{count, plural, one {Conosce {arg1} competenza su {arg2} e ne sta imparando {arg3}} other {Conosce {arg1} competenze su {arg2} e ne sta imparando {arg3}}}"
+msgstr "{count, plural, one {Competenze: {arg1} su {arg2} acquisita, {arg3} in corso} other {Competenze: {arg1} su {arg2} acquisite, {arg3} in corso}}"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.

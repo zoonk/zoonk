@@ -33,8 +33,11 @@ type ExamToGive = z.output<typeof examToGiveSchema>;
 
 /** An exam's questions for one class, picked by the exam's own numbers. */
 export type ExamDraft = ExamToGive & {
+  /** By question, the code of its own list it was picked for. Empty for one with no codes. */
+  askOf: Record<string, string>;
   examBlueprintId: string | null;
   framework: string | null;
+  gradeKey: string;
   itemIds: string[];
 };
 
@@ -56,7 +59,7 @@ function toDraft({
   part,
   questions,
   ...from
-}: Pick<ExamDraft, "examBlueprintId" | "framework" | "itemIds" | "part"> & {
+}: Pick<ExamDraft, "askOf" | "examBlueprintId" | "framework" | "gradeKey" | "itemIds" | "part"> & {
   exam: OfficialExam;
   minutes: number;
   questions: number;
@@ -76,7 +79,7 @@ function toDraft({
 /** One learners prepare for: its numbers, and the questions already written in its shape. */
 async function draftPrepared(
   exam: Extract<OfficialExam, { kind: "prepared" }>,
-  { age, room }: Wanted,
+  { age, gradeKey, room }: Wanted,
 ): Promise<ExamDraft | null> {
   const part = exam.parts[room.subjectKey];
   const shared = part ? await findExam({ exam, room }) : null;
@@ -101,9 +104,11 @@ async function draftPrepared(
   });
 
   return toDraft({
+    askOf: {},
     exam,
     examBlueprintId,
     framework: null,
+    gradeKey,
     itemIds: itemIds.slice(0, MOST_QUESTIONS),
     minutes: option.minutes,
     part: option.area ?? null,
@@ -165,7 +170,7 @@ async function draftListed(
     skillIds: [...new Set(asks.flatMap(({ skillIds }) => skillIds))],
   });
 
-  const itemIds = pickListed({
+  const picked = pickListed({
     askedItemIds: new Set(room.askedItemIds),
     asks,
     candidates: candidates.filter(
@@ -175,10 +180,12 @@ async function draftListed(
   });
 
   return toDraft({
+    askOf: Object.fromEntries(picked.map(({ askId, itemId }) => [itemId, askId])),
     exam,
     examBlueprintId: null,
     framework,
-    itemIds,
+    gradeKey,
+    itemIds: picked.map(({ itemId }) => itemId),
     minutes,
     part: null,
     questions,

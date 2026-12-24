@@ -40,10 +40,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The days whose attendance nobody took, the first one first. */
-function listMissingDays(documents: readonly DiaryDocument[]): string[] {
+/** The days whose attendance isn't whole, the first one first. */
+function listDaysToFinish(documents: readonly DiaryDocument[]): string[] {
   const days = documents.flatMap(({ months }) =>
-    months.flatMap(({ times }) => times.flatMap(({ day, isTaken }) => (isTaken ? [] : [day]))),
+    months.flatMap(({ times }) => times.flatMap(({ day, isWhole }) => (isWhole ? [] : [day]))),
   );
 
   return [...new Set(days)].toSorted();
@@ -84,8 +84,8 @@ async function Diary({ params, searchParams }: Props) {
     name: readName({ language, languages, name }),
   });
 
-  const missing = listMissingDays(documents);
-  const [firstMissing] = missing;
+  const toFinish = listDaysToFinish(documents);
+  const [firstToFinish] = toFinish;
 
   return (
     <PlaceChildPage
@@ -116,15 +116,15 @@ async function Diary({ params, searchParams }: Props) {
           { key: WHOLE_YEAR, name: words.year },
         ]}
       />
-      {firstMissing && diary.mayTakeAttendance && (
+      {firstToFinish && diary.mayTakeAttendance && (
         <ListGroup>
-          <ListRowLink href={getRollPath({ classId, day: firstMissing })}>
+          <ListRowLink href={getRollPath({ classId, day: firstToFinish })}>
             <ListRowBody>
               <ListRowContent>
                 <ListRowTitle>
                   {t(
-                    "{count, plural, one {# day without attendance} other {# days without attendance}}",
-                    { count: missing.length },
+                    "{count, plural, one {# day of attendance to finish} other {# days of attendance to finish}}",
+                    { count: toFinish.length },
                   )}
                 </ListRowTitle>
               </ListRowContent>

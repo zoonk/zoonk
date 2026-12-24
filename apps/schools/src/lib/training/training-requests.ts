@@ -31,9 +31,14 @@ function changeTraining<Name extends keyof Changes>(
 
 type FinishedTraining = z.output<typeof finishTraining.output>;
 
-export type TrainingLessonEnd = Omit<FinishedTraining, "finished"> & {
-  finished: NonNullable<FinishedTraining["finished"]>;
-};
+type Finished = NonNullable<FinishedTraining["finished"]>;
+export type TrainingLessonEnd = Pick<FinishedTraining, "certificate"> & { finished: Finished };
+
+/** Each question by the first answer to it, as the server counts them. */
+function countFirst(verdicts: ReadonlyMap<string, boolean>): Finished {
+  const right = [...verdicts.values()].filter(Boolean).length;
+  return { right, waiting: 0, wrong: verdicts.size - right };
+}
 
 /** Kept in the school's records without what they answered, and never in their own Zoonk account. */
 export function createTrainingAdapters({
@@ -52,6 +57,17 @@ export function createTrainingAdapters({
   version: number;
 }): LessonPlayerAdapters {
   const inCourse = { courseId, lessonId, schoolId, version };
+  // Once it ends the server has none of these, and the reply that said how it went may never arrive.
+  const verdicts = new Map<string, boolean>();
+
+  const keep = (
+    stepId: string,
+    { checked, isCorrect }: { checked: boolean; isCorrect: boolean },
+  ) => {
+    if (checked && !verdicts.has(stepId)) {
+      verdicts.set(stepId, isCorrect);
+    }
+  };
 
   return {
     checkStep: async ({ answer, attemptId, durationMs, retryRound, runId, stepId, usedHelp }) => {
@@ -72,7 +88,13 @@ export function createTrainingAdapters({
       }
 
       const { outcome } = sent.data;
-      return outcome.status === "checked" ? outcome : { status: "refused" };
+
+      if (outcome.status !== "checked") {
+        return { status: "refused" };
+      }
+
+      keep(stepId, outcome.result);
+      return outcome;
     },
     completeLesson: async ({ runId, skippedWritingStepIds }) => {
       const sent = await noteAppWrite(
@@ -83,7 +105,8 @@ export function createTrainingAdapters({
         return { status: "failed" };
       }
 
-      const { certificate, finished } = sent.data;
+      const { certificate, hadEnded } = sent.data;
+      const finished = hadEnded ? countFirst(verdicts) : sent.data.finished;
 
       if (!finished) {
         return { status: "incomplete" };
@@ -97,6 +120,12 @@ export function createTrainingAdapters({
 
       if (sent?.status !== "ready") {
         return { reason: sent && sent.status !== "signedOut" ? "notFound" : "failed" };
+      }
+
+      verdicts.clear();
+
+      for (const { counted, isCorrect, result, stepId } of sent.data.run.answers) {
+        keep(stepId, { checked: counted ?? result.checked, isCorrect });
       }
 
       return {

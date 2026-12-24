@@ -512,7 +512,7 @@ msgstr "Zu viele Versuche. Versuch es später noch einmal."
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Da ist etwas schiefgelaufen. Versuch es gleich noch einmal."
+msgstr "Da ist etwas schiefgelaufen. Bitte gleich noch einmal versuchen."
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"
@@ -557,7 +557,7 @@ msgstr "Schau in dein E-Mail-Postfach"
 #: src/components/claim-client.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
+msgstr "Bitte den Code eingeben, den wir an <address>{email}</address> geschickt haben."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"

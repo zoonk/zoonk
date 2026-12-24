@@ -122,7 +122,7 @@ export function useClassTasks({
       canIn: ({ areas }) => areas.teaching === "change",
       icon: CalendarDaysIcon,
       id: "plan",
-      label: t({ description: "What a class is going to be taught.", message: "Plan" }),
+      label: t({ description: "What a class is going to be taught.", message: "Planning" }),
       toPath: ({ id }) => getClassPlanPath(id),
       words: said.plan,
     },

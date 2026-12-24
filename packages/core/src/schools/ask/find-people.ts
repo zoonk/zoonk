@@ -81,7 +81,6 @@ export const findPeople = defineSchoolList({
             take: 1,
             where: { adult: inside(words) },
           },
-          children: { select: { child: { select: NAMES } } },
           enrollments: {
             orderBy: { kind: "asc" },
             select: { schoolClass: { select: { id: true, name: true } } },
@@ -151,14 +150,22 @@ export const findPeople = defineSchoolList({
             .filter((one) => one.named.length === most)
             .slice(0, MOST_FOUND);
 
+    // Only the children this person may open themselves: a teacher has some of an adult's, and not all.
+    const guardians = await reach.guardian.findMany({
+      select: { adultId: true, child: { select: NAMES } },
+      where: { adultId: { in: found.map(({ row }) => row.id) } },
+    });
+
     const people = found.map(({ named: own, row }): FoundPerson => {
-      const { adults, children, enrollments, roles } = row;
+      const { adults, enrollments, roles } = row;
       const isStudent = row._count.enrollments > 0;
       const isByFamily = !words.every((word) => row.searchName.includes(word));
       const [adult] = byName.length > 0 && isByFamily ? adults : [];
 
       return {
-        children: children.map(({ child }) => toShownName(child)),
+        children: guardians
+          .filter(({ adultId }) => adultId === row.id)
+          .map(({ child }) => toShownName(child)),
         classes: enrollments.map(({ schoolClass }) => schoolClass),
         family: adult ? toShownName(adult.adult) : null,
         hasLeft: isStudent && enrollments.length === 0,

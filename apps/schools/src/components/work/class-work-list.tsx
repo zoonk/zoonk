@@ -59,14 +59,20 @@ export function ClassWorkList({
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
-              {about.length > 0 && <ListRowDescription>{about.join(" · ")}</ListRowDescription>}
+              {(about.length > 0 || toCheck > 0) && (
+                <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {toCheck > 0 && (
+                    <Badge className="mt-1" variant="secondary">
+                      {t("{count, plural, one {# to check} other {# to check}}", {
+                        count: toCheck,
+                      })}
+                    </Badge>
+                  )}
+                  {about.join(" · ")}
+                </ListRowDescription>
+              )}
             </ListRowContent>
             <ListRowTrailing>
-              {toCheck > 0 && (
-                <Badge variant="secondary">
-                  {t("{count, plural, one {# to check} other {# to check}}", { count: toCheck })}
-                </Badge>
-              )}
               <span className="sr-only">
                 {t("{done, number} of {all, number} did it", { all: of, done })}
               </span>

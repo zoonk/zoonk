@@ -196,6 +196,10 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onOwnCopy,
     input: (place, world) => ({ ...copyOf(place, world), stops: false }),
   },
+  takeBackAbsence: {
+    ...onOwnChild,
+    input: ({ personId }) => ({ endsOn: "2001-01-01", personId, startsOn: "2001-01-01" }),
+  },
   takeBackMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },
   tellAboutReading: {
     can: SCHOOL_WIDE,

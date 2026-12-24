@@ -102,7 +102,7 @@ test("a student's answers outlive a lost connection, a closed page and a session
   const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
   const assignmentId = await writeTest(page, { classId });
 
-  await page.getByRole("radio", { name: "Screens" }).click();
+  await page.getByRole("radio", { name: "On screens" }).click();
   await page.getByRole("button", { exact: true, name: "Give it" }).click();
 
   await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();

@@ -70,6 +70,7 @@ describe("a day in a sentence", () => {
     ["pt", "chamada de segunda", "2026-12-21"],
     ["pt", "chamada do dia 5 de março", "2026-03-05"],
     ["ja", "昨日の出席", "2026-12-23"],
+    ["ko", "화요일에 결석한 학생", "2026-12-22"],
   ])("%s: %s", (locale, text, day) => {
     expect(find(text, locale)).toBe(day);
   });
@@ -120,6 +121,20 @@ describe("what somebody wants to do", () => {
     ["how stud", "How students log in"],
   ])("%s", (text, label) => {
     expect(find(text)[0]).toBe(label);
+  });
+
+  it("finds a whole Korean word in two syllables, with what's joined to it", () => {
+    const tasks = [
+      { label: "숙제", words: "숙제, 과제, 제출" },
+      { label: "상담 요청", words: "왕따, 괴롭힘, 무서워, 슬퍼" },
+      { label: "출석", words: "출석, 결석, 지각" },
+    ];
+
+    const findIn = (text: string) =>
+      findTasks({ tasks, typed: readTyped(text) }).map(({ task }) => task.label);
+
+    expect(findIn("숙제를 내고 싶어요")).toStrictEqual(["숙제"]);
+    expect(findIn("왕따 당했어요")).toStrictEqual(["상담 요청"]);
   });
 
   it("finds nothing in what nobody can do here", () => {

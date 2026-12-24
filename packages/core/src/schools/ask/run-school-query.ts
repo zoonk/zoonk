@@ -101,6 +101,7 @@ function toAnswer(context: QueryContext, found: Counted): NumbersAnswer {
     by = query.by,
     change = null,
     comparedWith,
+    notBySubject = false,
     parts,
     period = null,
     pointKey,
@@ -131,6 +132,7 @@ function toAnswer(context: QueryContext, found: Counted): NumbersAnswer {
         ? { period: comparedWith ?? null, term: last ? say(last.name) : null }
         : null,
     is: "answer",
+    notBySubject,
     parts,
     period,
     pointKey,

@@ -36,7 +36,7 @@ export const UNITED_STATES: PlaceFile = {
         key: "not-expected",
         label: { en: "Not expected", es: "No le tocaba venir" },
         meaning: "not-expected",
-        short: "–",
+        short: "N",
       },
     ],
     taken: [{ every: "day" }],
