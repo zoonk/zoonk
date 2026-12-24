@@ -3,6 +3,7 @@ import { combine, isDominantPhenotype, isFillable } from "../../templates/combin
 import { type GuideBlock, type GuideTurn } from "../guide-contract";
 import {
   type GuideBuilder,
+  askedCell,
   cell,
   finish,
   freeTool,
@@ -41,7 +42,7 @@ function grid(fields: Fields, asked: Square | null, filled: readonly Square[]): 
         cell(`row:${row}`, `**${name}**`),
         ...fields.columns.values.map((_, column) => {
           const id = `${row}:${column}`;
-          return cell(id, shown.get(id) ?? null, id === asked?.id ? "now" : "plain");
+          return askedCell({ id, isAsked: id === asked?.id, text: shown.get(id) ?? null });
         }),
       ]),
       fields.title,
@@ -92,7 +93,7 @@ export const combinationGridGuide: GuideBuilder<"combinationGrid"> = ({
               id,
               isCorrect: value === square.value,
               line: value === square.value ? explain(fields, square) : null,
-              scene: value === square.value ? grid(fields, null, [...before, square]) : null,
+              scene: value === square.value ? grid(fields, square, [...before, square]) : null,
               text: value,
             })),
           ),

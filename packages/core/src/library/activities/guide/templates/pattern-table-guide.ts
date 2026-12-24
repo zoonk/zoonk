@@ -1,7 +1,7 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { patternEnding } from "../../templates/_utils/language";
-import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, cell, finish, pick, table } from "../guide-turns";
+import { type GuideBlock, type GuideTurn } from "../guide-contract";
+import { type GuideBuilder, askedCell, cell, finish, pick, table } from "../guide-turns";
 
 type Fields = ActivityContentFor<"patternTable">["fields"];
 type Line = Fields["rows"][number];
@@ -22,14 +22,6 @@ function around(rows: readonly Line[], now: Line | null): readonly Line[] {
   return rows.slice(last - LINES_SHOWN, last);
 }
 
-function answerState({ isFilled, isNow }: { isFilled: boolean; isNow: boolean }): GuidePartState {
-  if (isFilled) {
-    return "done";
-  }
-
-  return isNow ? "now" : "plain";
-}
-
 /** `line` is the one the turn is about, which looks the same around it before and after it's filled. */
 function pattern(
   fields: Fields,
@@ -44,11 +36,11 @@ function pattern(
       around(rows, line).map((row) => [
         cell(`${row.label}:label`, gloss(row.label, row.labelMeaning)),
         cell(`${row.label}:model`, row.model),
-        cell(
-          `${row.label}:answer`,
-          row.blank && !filled.has(row) ? null : row.answer,
-          answerState({ isFilled: filled.has(row), isNow: row === line }),
-        ),
+        askedCell({
+          id: `${row.label}:answer`,
+          isAsked: row === line,
+          text: row.blank && !filled.has(row) ? null : row.answer,
+        }),
       ]),
     ),
   ];
