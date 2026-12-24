@@ -1,8 +1,11 @@
+import { prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { endStay, openStay } from "../people/stays";
+import { renew } from "../today/company-day";
 import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";
 import { answerLawQuestion, readLawList } from "./law-list";
@@ -291,6 +294,94 @@ describe("a year later", () => {
       vi.setSystemTime("2029-04-08T15:00:00.000Z");
 
       await expect(read()).resolves.toMatchObject({ all: 1, done: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("three years with a law", () => {
+  it("come around 30 days ahead, for somebody who left and came back too, on the course as it is by then", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      vi.setSystemTime("2026-04-07T15:00:00.000Z");
+      const world = await makeTeamsWorld();
+      const { db, organizationId } = world;
+      const { carla, elena } = world.people;
+      const { trainingId } = world.forklifts;
+      const personIds = [carla.id, elena.id];
+
+      const assignment = await db.teamsAssignment.create({
+        data: { everyMonths: 36, kind: "training", trainingId },
+      });
+
+      await db.teamsAssignmentTarget.createMany({
+        data: personIds.map((personId) => ({ assignmentId: assignment.id, personId })),
+      });
+
+      const teach = (day: string) =>
+        get(world, {
+          capability: recordTaught,
+          sent: { at: "Albany", by: "Sam Okafor", day, personIds, trainingId },
+        });
+
+      const renewOn = async (day: string) => {
+        vi.setSystemTime(`${day}T15:00:00.000Z`);
+        await renew({ now: new Date(), organizationId, personIds });
+
+        return db.teamsWork.findMany({
+          select: { dueOn: true, personId: true, round: true },
+          where: { doneOn: null, trainingId },
+        });
+      };
+
+      await teach("2026-04-07");
+
+      vi.setSystemTime("2026-06-01T15:00:00.000Z");
+
+      await prisma.$transaction((tx) =>
+        endStay(tx, { now: new Date(), organizationId, personId: carla.id }),
+      );
+
+      await db.teamsTraining.updateMany({ data: { version: 2 }, where: { id: trainingId } });
+
+      vi.setSystemTime("2026-08-03T15:00:00.000Z");
+
+      await prisma.$transaction((tx) =>
+        openStay(tx, { now: new Date(), organizationId, personId: carla.id }),
+      );
+
+      await expect(renewOn("2029-03-07")).resolves.toStrictEqual([]);
+
+      const again = await renewOn("2029-03-08");
+      const next = { dueOn: new Date("2029-04-07"), round: 2 };
+
+      expect(new Map(again.map(({ personId, ...work }) => [personId, work]))).toStrictEqual(
+        new Map([
+          [carla.id, next],
+          [elena.id, next],
+        ]),
+      );
+
+      // Run again, it gives nothing twice, and the old proofs still count until their day.
+      await expect(renewOn("2029-03-09")).resolves.toHaveLength(2);
+
+      const read = () => get(world, { capability: readRequired, sent: { trainingId } });
+
+      await expect(read()).resolves.toMatchObject({ all: 2, done: 2 });
+
+      await teach("2029-03-09");
+
+      const proofs = await db.teamsProof.findMany({
+        orderBy: { doneOn: "asc" },
+        where: { personId: carla.id, trainingId },
+      });
+
+      expect(proofs).toMatchObject([
+        { trainingVersion: 1, validUntil: new Date("2029-04-07") },
+        { trainingVersion: 2, validUntil: new Date("2032-03-09") },
+      ]);
     } finally {
       vi.useRealTimers();
     }

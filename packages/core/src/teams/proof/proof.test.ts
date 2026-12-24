@@ -77,6 +77,21 @@ describe("a proof", () => {
     await expect(readCertificate(code)).resolves.toMatchObject({ name: "Carla Mendes" });
   });
 
+  it("can’t be changed or deleted before its day, whatever asks the database", async () => {
+    const { proofOf, world } = await makeTrained("carla");
+    const { id, keepUntil } = await proofOf("carla");
+
+    expect(Number(keepUntil)).toBeGreaterThan(Date.now());
+
+    const [changed, deleted] = await Promise.allSettled([
+      prisma.teamsProof.update({ data: { personName: "Somebody else" }, where: { id } }),
+      prisma.teamsProof.delete({ where: { id } }),
+    ]);
+
+    expect([changed.status, deleted.status]).toStrictEqual(["rejected", "rejected"]);
+    await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
+  });
+
   it("is corrected by a new one that says why, once, and never the day we measured", async () => {
     const { proofOf, trainingId, world } = await makeTrained("carla");
     const proof = await proofOf("carla");
@@ -240,6 +255,32 @@ describe("an inspector's link", () => {
     ]);
 
     expect(answers).toStrictEqual([null, null, null, null]);
+  });
+
+  it("shows a record as it was corrected since, and says why", async () => {
+    const { proofOf, trainingId: heights, world: company } = await makeTrained("carla");
+
+    const link = await get(company, {
+      capability: makeInspectorLink,
+      sent: { days: 7, shown: { trainingIds: [heights] } },
+    });
+
+    const [[read], proof] = [await openAll([link]), await proofOf("carla")];
+
+    await get(company, {
+      capability: correctProof,
+      sent: {
+        changes: { personName: "Carla M. Mendes" },
+        proofId: proof.id,
+        why: "Her whole name",
+      },
+    });
+
+    const file = await read?.();
+
+    expect(file?.trainings.flatMap(({ records }) => records)).toMatchObject([
+      { corrected: "Her whole name", name: "Carla M. Mendes" },
+    ]);
   });
 
   it("closes when it’s stopped, when its day comes and when whoever made it stops running the company", async () => {
