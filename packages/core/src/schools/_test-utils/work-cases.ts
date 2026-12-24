@@ -88,12 +88,6 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({ classSubjectId, mayGoAhead: false }),
   },
-  listMe: {
-    can: ["student"],
-    canElsewhere: [],
-    input: () => ({}),
-    shows: ({ personId }) => personId,
-  },
   listMyWork: {
     can: ["student"],
     canElsewhere: [],

@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { askSchool, changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { seeAsks } from "../safety/see-asks";
+import { planHelpersToTell } from "../safety/tell-helpers";
 import { removeNote, saveNote, seeNotes } from "./person-notes";
 
 describe("a note about a student", () => {
@@ -46,9 +48,24 @@ describe("a note about a student", () => {
 
     const [concern] = (await listConcerns()) ?? [];
 
-    expect(concern).toMatchObject({
-      ownerId: world.staffId("counselor"),
-      seen: [{ noteId: first }, { noteId: second }],
+    expect(concern).toMatchObject({ seen: [{ noteId: first }, { noteId: second }] });
+
+    // The first the school named hears first, as when a student asks.
+    const told = await planHelpersToTell({
+      now: new Date(),
+      work: { rowId: concern?.id ?? "", schoolId: world.home.schoolId },
+    });
+
+    expect(told.map(({ personId }) => personId)).toStrictEqual([world.staffId("counselor")]);
+
+    await expect(
+      world.as("counselor", () => openSchoolRecord(seeAsks, { schoolId: world.home.schoolId })),
+    ).resolves.toMatchObject({
+      data: {
+        asks: [
+          { notes: [{ words: "Pushed Ben on the stairs" }, { words: null }], why: "hurtSomeone" },
+        ],
+      },
     });
 
     await world.as("homeroom", () =>

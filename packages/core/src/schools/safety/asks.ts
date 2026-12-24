@@ -1,62 +1,18 @@
 import "server-only";
-import { randomUUIDv7 } from "node:crypto";
-import { type Concern } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { changeSchool } from "../access/run-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
-import { getFullName, getInitials } from "../day/shown-name";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { findPlace } from "../places/find-place";
-import { openWords } from "../work/own-words";
 import { toJson } from "../work/to-json";
-import { ASKED, WROTE } from "./ask-reasons";
-import { type Helper, listHelpers } from "./helpers";
-import { type ToldStep, listWhoKnows, readTold } from "./plan-telling";
+import { ASKED, WHY } from "./ask-reasons";
+import { listHelpers } from "./helpers";
+import { findGoing, holdAsks, openAsk, whoKnows } from "./open-asks";
+import { readTold } from "./plan-telling";
 import { startTellingHelpers } from "./tell-helpers";
 
-const inSchool = z.strictObject({ schoolId: uuidSchema() });
 const aboutPerson = z.strictObject({ personId: uuidSchema() });
-
-/** `Concern.seen` of something a student wrote: the answers a model thought someone should read. */
-const seenAnswersSchema = z.array(z.object({ answerId: z.string() }));
-
-function openAsks(db: SchoolsDb, personId?: string) {
-  return db.concern.findMany({
-    orderBy: { createdAt: "asc" },
-    where: { closedAt: null, personId, why: { in: [ASKED, WROTE] } },
-  });
-}
-
-function whoKnows({
-  concern,
-  helpers,
-  now,
-  settings,
-}: {
-  concern: Pick<Concern, "createdAt" | "told">;
-  helpers: readonly Helper[];
-  now: Date;
-  settings: SchoolFacts["settings"];
-}): Helper[] {
-  const known = new Set(
-    listWhoKnows({
-      askedAt: concern.createdAt,
-      helperIds: helpers.map(({ personId }) => personId),
-      minutes: settings.helperMinutes,
-      now,
-      told: readTold(concern.told),
-    }),
-  );
-
-  return helpers.filter(({ personId }) => known.has(personId));
-}
-
-function findGoing(told: readonly ToldStep[]): string | null {
-  return told.findLast(({ step }) => step === "goes")?.personId ?? null;
-}
 
 const talkSchema = z.object({
   /** Their own ask, while nobody has written that they talked. */
@@ -110,40 +66,6 @@ export const seeTalk = defineSchoolRead({
   target: ({ personId }) => ({ person: personId }),
 });
 
-/** Opens it once however often they press, with the telling it owes. Null when it was already open. */
-async function openAsk({
-  answerId,
-  db,
-  now,
-  personId,
-}: {
-  /** What they wrote, when nobody pressed anything. */
-  answerId?: string;
-  db: SchoolsDb;
-  now: Date;
-  personId: string;
-}): Promise<string | null> {
-  const id = randomUUIDv7();
-  const why = answerId ? WROTE : ASKED;
-  const seen = answerId ? [{ answerId }] : [];
-
-  const { count } = await db.concern.createMany({
-    data: { createdAt: now, id, personId, seen: toJson(seen), told: [], why },
-    skipDuplicates: true,
-  });
-
-  if (count === 0) {
-    await db.$executeRaw`
-      UPDATE concerns SET seen = seen || ${JSON.stringify(seen)}::jsonb, updated_at = now()
-      WHERE person_id = ${personId}::uuid AND why = ${why} AND closed_at IS NULL`;
-
-    return null;
-  }
-
-  await oweSchoolWork(db, { dueAt: now, kind: "tellHelpers", rowId: id });
-  return id;
-}
-
 /**
  * A student asks for a person, with one tap and no reason. It's their own row, so nothing goes in the
  * history, which more people read than the ones the school named.
@@ -162,21 +84,11 @@ export const askForPerson = defineSchoolChange({
       return refuse("nobodyThere");
     }
 
-    await openAsk({ db, now, personId });
+    await openAsk({ db, now, personId, why: ASKED });
     return { after: {}, before: null, output: { asked: true as const } };
   },
   target: ({ personId }) => ({ person: personId }),
 });
-
-/** Something a student wrote that a person should read. Called by our own gate, never by a screen. */
-export async function reportWords(input: {
-  answerId: string;
-  db: SchoolsDb;
-  now: Date;
-  personId: string;
-}): Promise<void> {
-  await openAsk(input);
-}
 
 /** Asks, and starts telling at once. */
 export async function askForPersonNow({ personId }: { personId: string }) {
@@ -187,114 +99,6 @@ export async function askForPersonNow({ personId }: { personId: string }) {
   }
 
   return answer;
-}
-
-/** How many students wait for this person, for a card that names nobody. */
-export const countAsks = defineSchoolRead({
-  area: "asks",
-  input: inSchool,
-  name: "countAsks",
-  namesNobody: true,
-  output: z.object({ waiting: z.int() }),
-  run: async ({ actor, db, now, school }) => {
-    const helpers = await listHelpers({ db, now, school });
-    const { settings } = school;
-
-    const open = await openAsks(db);
-
-    const waiting = open.filter((concern) =>
-      whoKnows({ concern, helpers, now, settings }).some(
-        ({ personId }) => personId === actor.personId,
-      ),
-    );
-
-    return { waiting: waiting.length };
-  },
-  target: ({ schoolId }) => ({ school: schoolId }),
-});
-
-const askSchema = z.object({
-  askedAt: z.iso.datetime(),
-  className: z.string().nullable(),
-  /** Whoever said they're going. */
-  going: z.object({ isMe: z.boolean(), name: z.string() }).nullable(),
-  id: z.string(),
-  initials: z.string(),
-  name: z.string(),
-  personId: z.string(),
-  why: z.enum([ASKED, WROTE]),
-  /** What they wrote, when that's why. */
-  words: z.array(z.string()),
-});
-
-export type SeenAsk = z.output<typeof askSchema>;
-
-async function readWrittenWords(db: SchoolsDb, seen: unknown): Promise<string[]> {
-  const ids = seenAnswersSchema.parse(seen).map(({ answerId }) => answerId);
-
-  const answers =
-    ids.length === 0 ? [] : await db.workAnswer.findMany({ where: { id: { in: ids } } });
-
-  return answers.flatMap(({ words }) => (words ? openWords(words).filter(Boolean) : []));
-}
-
-/** Who asked. Opened with a press, and each opening is written down for the people the school named. */
-export const seeAsks = defineSchoolRead({
-  area: "asks",
-  input: inSchool,
-  name: "seeAsks",
-  output: z.object({ asks: z.array(askSchema) }),
-  run: async ({ actor, db, now, school }) => {
-    const helpers = await listHelpers({ db, now, school });
-    const concerns = await openAsks(db);
-
-    const people = await db.schoolPerson.findMany({
-      include: {
-        enrollments: {
-          include: { schoolClass: { select: { name: true } } },
-          where: { endsOn: null, kind: "main" },
-        },
-      },
-      where: { id: { in: concerns.map(({ personId }) => personId) } },
-    });
-
-    const asks: SeenAsk[] = [];
-
-    for (const { createdAt, id, personId, seen, told, why } of concerns) {
-      const person = people.find((one) => one.id === personId);
-      const going = findGoing(readTold(told));
-
-      if (person) {
-        asks.push({
-          askedAt: createdAt.toISOString(),
-          className: person.enrollments[0]?.schoolClass.name ?? null,
-          going: going
-            ? {
-                isMe: going === actor.personId,
-                name: helpers.find((one) => one.personId === going)?.shortName ?? "",
-              }
-            : null,
-          id,
-          initials: getInitials(person),
-          name: getFullName(person),
-          personId,
-          why: why === WROTE ? WROTE : ASKED,
-          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-          words: why === WROTE ? await readWrittenWords(db, seen) : [],
-        });
-      }
-    }
-
-    return { asks };
-  },
-  target: ({ schoolId }) => ({ school: schoolId }),
-});
-
-async function holdAsks(db: SchoolsDb, personId: string) {
-  await db.$queryRaw`
-    SELECT id FROM concerns WHERE person_id = ${personId}::uuid AND closed_at IS NULL FOR UPDATE`;
-
-  return openAsks(db, personId);
 }
 
 /** "I'm going": the others stop being told, and the student sees who's coming. */
@@ -333,7 +137,7 @@ export const sayWeTalked = defineSchoolChange({
     const isOpen = new Set(held.map(({ why }) => why));
 
     const sent = await db.concern.findMany({
-      where: { id: { in: askIds }, personId, why: { in: [ASKED, WROTE] } },
+      where: { id: { in: askIds }, personId, why: { in: [...WHY] } },
     });
 
     // One that's already as asked stays. A closed one doesn't open beside another they made since.

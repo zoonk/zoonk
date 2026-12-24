@@ -1,6 +1,4 @@
-import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
 import { signInTeacher } from "./teacher";
 
@@ -35,7 +33,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
 
   await page.reload();
   await page.getByRole("link", { name: "A plant in the dark" }).click();
-  await page.getByRole("link", { name: "Check 1" }).click();
+  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
   await expect(page.getByText("It went pale and fell over.")).toBeVisible();
 
@@ -63,16 +61,6 @@ test("a student who asks for someone sees they know, and that person sees who as
 }) => {
   const { enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
   const { personId = "" } = enrollments[0] ?? {};
-
-  // The teacher here is the one the school named.
-  await asSchool(schoolId, async (db) => {
-    const teacher = await db.schoolPerson.findFirstOrThrow({ where: { givenName: "Grace" } });
-
-    await prisma.school.update({
-      data: { settings: { helpers: [teacher.id] } },
-      where: { id: schoolId },
-    });
-  });
 
   const tablet = await browser.newContext({ baseURL });
   await signInStudent({ baseURL, context: tablet, personId, schoolId });

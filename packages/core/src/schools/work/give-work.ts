@@ -17,6 +17,7 @@ import { makeVersion } from "./make-version";
 import { isOldEnough } from "./old-enough";
 import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
+import { WHOLE_CLASS_RULES } from "./whole-class";
 
 const MAX_TITLE = 120;
 const MOST_QUESTIONS = 20;
@@ -77,7 +78,8 @@ async function loadWork(work: GivenWork) {
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
 
-function suits(loaded: Loaded, youngest: number | null): boolean {
+/** Whether someone this old may have it. What a teacher asks for in their own words is theirs to judge. */
+function suits(loaded: Loaded, age: number | null): boolean {
   if (loaded.kind === "file" || loaded.kind === "writing") {
     return true;
   }
@@ -85,7 +87,7 @@ function suits(loaded: Loaded, youngest: number | null): boolean {
   const stages =
     loaded.kind === "lesson" ? [loaded.stage] : loaded.copied.map(({ stage }) => stage);
 
-  return youngest !== null && stages.every((stage) => isOldEnough({ age: youngest, stage }));
+  return age !== null && stages.every((stage) => isOldEnough({ age, stage }));
 }
 
 /** What's saved: a copy of the questions, so nothing written later moves what was given. */
@@ -124,7 +126,7 @@ export const giveWork = defineSchoolChange({
     classSubjectId: uuidSchema(),
     /** Null for any day. */
     dueOn: z.iso.date().nullable(),
-    /** Empty for the whole class. */
+    /** Empty for the whole class, or all of it that's old enough. */
     enrollmentIds: z.array(uuidSchema()),
     work: givenWorkSchema,
   }),
@@ -153,9 +155,16 @@ export const giveWork = defineSchoolChange({
       return refuse("nobody");
     }
 
-    if (!suits(loaded, receivers.youngest)) {
+    const isForClass = enrollmentIds.length === 0;
+    const oldEnough = receivers.filter(({ age }) => suits(loaded, age));
+    const isForAll = oldEnough.length === receivers.length;
+
+    // In a class of several grades, what's for everyone leaves out only who's too young for it.
+    if (oldEnough.length === 0 || (!isForAll && !isForClass)) {
       return refuse("tooOldForThem");
     }
+
+    const ids = isForClass && isForAll ? [] : oldEnough.map(({ id: enrollmentId }) => enrollmentId);
 
     if (dueOn && dueOn < given.today) {
       return refuse("dayPassed");
@@ -172,10 +181,11 @@ export const giveWork = defineSchoolChange({
         classSubjectId,
         content: toJson(assignmentContentSchemas[loaded.kind].parse(toJson(content))),
         dueAt: dueOn && toInstant({ day: dueOn, time: LAST_MINUTE, timeZone: school.timeZone }),
-        enrollmentIds,
+        enrollmentIds: ids,
         givenById: actor.personId,
         id,
         kind: loaded.kind,
+        ...(isForClass && !isForAll && { rules: WHOLE_CLASS_RULES }),
       },
     });
 
@@ -185,7 +195,7 @@ export const giveWork = defineSchoolChange({
     }
 
     return {
-      after: { dueOn, kind: loaded.kind, title: saved.title, to: enrollmentIds.length },
+      after: { dueOn, kind: loaded.kind, title: saved.title, to: ids.length },
       before: null,
       output: { assignmentId: id },
     };

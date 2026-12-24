@@ -27,7 +27,7 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
   changeSignInSettings: {
     can: ["principal"],
     canElsewhere: ["principal"],
-    input: ({ schoolId }) => ({ helpers: [], picturesUpTo: "none", schoolId }),
+    input: ({ schoolId }) => ({ picturesUpTo: "none", schoolId }),
   },
   dropRole: {
     can: ["principal"],
