@@ -23,7 +23,7 @@ const endSchema = z.object({
   danger: z.enum(PRACTICE_DANGERS).nullable(),
   /**
    * The page's three goals, each with the position of the line that did it, or went against it. None once the
-   * words are gone, since only they say which were done.
+   * first words are gone, since only all of them say which were done.
    */
   goals: z.array(z.object({ goal: z.string(), isDone: z.boolean(), line: z.int().nullable() })),
   /** What they were hiding, once it went well. It's another next time. */
@@ -47,7 +47,7 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
   return {
     counts: result.counts,
     danger: result.danger,
-    goals: (lines.length > 0 ? page.scene.goals : []).map((goal, index) => {
+    goals: (lines[0]?.position === 0 ? page.scene.goals : []).map((goal, index) => {
       const { brokenAt = null, metAt = null } = state.goals[index] ?? {};
       const at = brokenAt ?? metAt;
 

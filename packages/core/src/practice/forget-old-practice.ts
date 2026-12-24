@@ -10,10 +10,13 @@ const DAYS_KEPT = 30;
 /** A review always has a title until it's forgotten. */
 const HAS_REVIEW = { result: { gt: "", path: ["review", "title"] } };
 
-/** A review quotes the talk. What it says about the lessons they need is the course's, and stays. */
+/**
+ * A review quotes the talk, so it goes with the first of its lines: a practice somebody went back into is newer
+ * than they are. What it says about the lessons they need is the course's, and stays.
+ */
 async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
   const runs = await db.practiceRun.findMany({
-    where: { ...HAS_REVIEW, createdAt: { lt: before } },
+    where: { ...HAS_REVIEW, lines: { some: { createdAt: { lt: before } } } },
   });
 
   await Promise.all(
@@ -55,7 +58,7 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
     everywhere.practiceRun.findMany({
       distinct: ["organizationId"],
       select: ofCompany,
-      where: { OR: [oldOwn, { ...old, ...HAS_REVIEW }] },
+      where: oldOwn,
     }),
     everywhere.teamsShownPractice.findMany({
       distinct: ["organizationId"],
@@ -73,6 +76,7 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
       const own = await db.practiceRun.findMany({ where: oldOwn });
       const erased = await eraseRuns(db, own);
 
+      // Before the lines, which say whose review it is.
       const reviewed = await forgetReviews(db, before);
 
       const gone = await Promise.all([

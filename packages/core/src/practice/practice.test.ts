@@ -774,15 +774,15 @@ describe("a practice", () => {
     const before = await carla.see(runId);
 
     // Only this one is made old, since the clean-up goes over every company at once.
+    // Its first line alone is what its review goes with.
     const createdAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
-    await prisma.practiceLine.updateMany({ data: { createdAt }, where: { runId } });
-    await prisma.practiceRun.update({ data: { createdAt }, where: { id: runId } });
+    await prisma.practiceLine.updateMany({ data: { createdAt }, where: { position: 0, runId } });
 
     await forgetOldPractice({ now: new Date() });
 
     expect(kept).toBeGreaterThan(0);
     expect(before.end?.review?.title).toBeTruthy();
-    await expect(lines()).resolves.toBe(0);
+    await expect(lines()).resolves.toBe(kept - 1);
 
     await expect(carla.see(runId)).resolves.toMatchObject({
       end: {
