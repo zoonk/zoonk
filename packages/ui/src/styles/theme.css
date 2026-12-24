@@ -556,7 +556,16 @@
  * line's end. A form that only wraps a button (`contents`) is looked through.
  */
 @utility bar-actions {
-  & :is(a, button):not(:where([data-size^="icon"], .soft-link)) {
+  /* A question's controls and the buddy's button (its face alone on a phone) keep their own sides. */
+  &:where(:not([data-slot="question-actions"]))
+    :is(a, button):not(
+      :where(
+        [data-size^="icon"],
+        .soft-link,
+        [data-slot^="question-"],
+        [data-slot="bottom-bar-ask"] *
+      )
+    ) {
     gap: var(--control-gap);
     min-height: var(--control-height);
     font-size: var(--control-text);
