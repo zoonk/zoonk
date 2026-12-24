@@ -10,9 +10,11 @@ import {
   beginPageStep,
   closePageStep,
   findPageProductsStep,
+  findProductsAgainStep,
   publishPageStep,
   publishTranslatedPageStep,
   searchPageStep,
+  swapProductsStep,
   translatePageStep,
 } from "./steps";
 
@@ -79,6 +81,17 @@ async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
   return translated !== null;
 }
 
+/** A page that's up keeps what it has until its products are found again. Whether they were. */
+async function remakePage({ language, organizationId, runId }: Run): Promise<boolean> {
+  const found = await findProductsAgainStep({ organizationId, runId });
+
+  if (found) {
+    await deliverCourseContent(swapProductsStep({ found, language, organizationId, runId }));
+  }
+
+  return found !== null;
+}
+
 export async function brandPageWorkflow(job: PageJob) {
   "use workflow";
   const { workflowRunId: runId } = getWorkflowMetadata();
@@ -92,9 +105,11 @@ export async function brandPageWorkflow(job: PageJob) {
   const run = { ...job, holdId, runId };
 
   try {
-    const isMade = await makePage(run);
+    const isReady = job.again
+      ? await remakePage(run)
+      : (await makePage(run)) || (await addLanguage(run));
 
-    if (isMade || (await addLanguage(run))) {
+    if (isReady) {
       await settleEach({
         academy: startAcademy(job.organizationId),
         logo: deliverCourseContent(saveBrandLogoStep(job.organizationId)),
