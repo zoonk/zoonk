@@ -1,0 +1,81 @@
+"use client";
+
+import { getCompanyPath } from "@/lib/company-paths";
+import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { ExternalLinkIcon, LockIcon, PhoneIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { QuietLine } from "./practice-parts";
+
+function toDial(call: string): string {
+  return `tel:${call.replaceAll(/[^\d*#+]/gu, "")}`;
+}
+
+/** The scene stopped because of something they said about themselves. Nobody is told it did. */
+export function PracticeHelp({
+  company,
+  help: { emergency, lines },
+}: {
+  company: string;
+  help: NonNullable<SeenPractice["help"]>;
+}) {
+  const t = useExtracted();
+
+  return (
+    <TaskFrame
+      exitHref={getCompanyPath(company, "/practice")}
+      footer={<TaskMainLink href={getCompanyPath(company, "/practice")}>{t("Done")}</TaskMainLink>}
+    >
+      <header className="flex flex-col gap-3">
+        <h1 className="text-title text-balance">{t("Are you safe right now?")}</h1>
+        <p className="text-reading leading-relaxed">
+          {emergency
+            ? t("If you’re in danger, call {number} now.", { number: emergency })
+            : t("If you’re in danger, call your emergency number now.")}
+        </p>
+      </header>
+
+      {emergency && (
+        <a className={buttonVariants({ className: "w-full", size: "xl" })} href={toDial(emergency)}>
+          <PhoneIcon aria-hidden="true" />
+          {t("Call {number}", { number: emergency })}
+        </a>
+      )}
+
+      <section className="flex flex-col gap-1">
+        <h2 className="font-semibold">{t("Somebody to talk to")}</h2>
+        <ListGroup as="ul">
+          {lines.map(({ call, name, url }) => (
+            <li className="flex min-h-14 items-center gap-3 py-2" key={url + name}>
+              <a
+                className="min-w-0 flex-1 text-sm font-medium wrap-break-word underline-offset-4 hover:underline"
+                href={url}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {name}
+              </a>
+              {call ? (
+                <a
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                  href={toDial(call)}
+                >
+                  <PhoneIcon aria-hidden="true" />
+                  {call}
+                </a>
+              ) : (
+                <ExternalLinkIcon aria-hidden="true" className="text-muted-foreground size-4" />
+              )}
+            </li>
+          ))}
+        </ListGroup>
+      </section>
+
+      <QuietLine icon={<LockIcon aria-hidden="true" />}>
+        {t("We didn’t keep what you said, and nobody is told")}
+      </QuietLine>
+    </TaskFrame>
+  );
+}

@@ -1,10 +1,8 @@
 import "server-only";
-import { type TeamsCompany, type TeamsPerson, type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { findRequirement } from "../../requirements/requirements";
+import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { listNeeds } from "./_utils/list-needs";
 import { lockPeople, lockWork } from "./_utils/lock-people";
+import { type OpenWork, getPersonDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";
 import { giveMissing } from "./give-missing";
 import { type WorkFacts, type WorkNeed, signatureSchema } from "./work-facts";
@@ -17,19 +15,6 @@ export type FinishedAnswer =
   | { status: "open"; waitsFor: WorkNeed[] };
 
 type Work = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
-
-/** The day it is where the person works, which is the one a certificate prints. */
-export function getPersonDay({
-  company,
-  now,
-  person,
-}: {
-  company: Pick<TeamsCompany, "timeZone">;
-  now: Date;
-  person: Pick<TeamsPerson, "timeZone">;
-}): Date {
-  return getDateInTimeZone({ date: now, timeZone: person.timeZone ?? company.timeZone });
-}
 
 /** What a part said, as the work keeps it. A test once passed stays passed. */
 function toColumns({ facts, today, work }: { facts: WorkFacts; today: Date; work: Work }) {
@@ -95,38 +80,15 @@ export async function startWork(
   return true;
 }
 
-async function readForFinish(tx: TransactionClient, { now, organizationId, workId }: InWork) {
-  const db = systemDb(tx, organizationId);
-
-  const [work, company, parts] = await Promise.all([
-    readFinished(db, workId),
-    db.teamsCompany.findFirstOrThrow(),
-    db.teamsOwnPart.findMany({ orderBy: { position: "asc" }, where: { workId } }),
-  ]);
-
-  return (
-    work && {
-      card: work.training?.cardId ? findRequirement(work.training.cardId) : null,
-      channels: work.training?.situation?.channels ?? null,
-      company,
-      parts,
-      today: getPersonDay({ company, now, person: work.person }),
-      work,
-    }
-  );
-}
-
-type Read = NonNullable<Awaited<ReturnType<typeof readForFinish>>>;
-
 /** Nothing is missing: the day, the version they took, the proof, and what changed since they started. */
 async function saveFinished(
   tx: TransactionClient,
   {
     now,
     organizationId,
-    read: { card, channels, parts, today, work },
+    read: { card, channels, facts, isFirstTime, parts, today, work },
     saved,
-  }: { now: Date; organizationId: string; read: Read; saved: ReturnType<typeof toColumns> },
+  }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
   const { assignment, id: workId, training } = work;
   const started = work.trainingVersion ?? assignment.newsVersion;
@@ -142,6 +104,8 @@ async function saveFinished(
     work.kind === "training"
       ? await writeProof(tx, {
           card,
+          facts,
+          isFirstTime,
           organizationId,
           parts,
           withoutPractice: channels !== null && !saved.practicedOn && !work.practicedOn,
@@ -187,14 +151,17 @@ export async function finishWork(
   { facts = {}, ...asked }: InWork & { facts?: WorkFacts },
 ): Promise<FinishedAnswer> {
   const { now, organizationId, workId } = asked;
-  const read = (await holdWork(tx, asked)) ? await readForFinish(tx, asked) : null;
+
+  const [read] = (await holdWork(tx, asked))
+    ? await readOpenWorks(systemDb(tx, organizationId), { now, workIds: [workId] })
+    : [];
 
   if (!read) {
     return { status: "notFound" };
   }
 
   const db = systemDb(tx, organizationId);
-  const { card, channels, company, parts, today, work } = read;
+  const { today, work } = read;
 
   if (work.doneOn) {
     const proof = await db.teamsProof.findFirst({ where: { correctsId: null, workId } });
@@ -202,18 +169,7 @@ export async function finishWork(
   }
 
   const saved = toColumns({ facts, today, work });
-
-  const waitsFor = listNeeds({
-    assignment: work.assignment,
-    card,
-    channels,
-    company,
-    hasEditions: Boolean(work.training?.editions.length),
-    isTicked: facts.ticked ?? false,
-    parts,
-    training: work.training,
-    work: { ...work, ...saved },
-  });
+  const waitsFor = listWorkNeeds(read, { isTicked: facts.ticked ?? false, saved });
 
   if (waitsFor.length === 0) {
     return {

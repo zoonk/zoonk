@@ -3,7 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
-import { GIVE_LOT, giveMissing } from "../work/give-missing";
+import { GIVE_LOT } from "../work/give-lot";
+import { giveMissing } from "../work/give-missing";
 
 const BY_NAME = [{ person: { name: "asc" as const } }, { personId: "asc" as const }];
 

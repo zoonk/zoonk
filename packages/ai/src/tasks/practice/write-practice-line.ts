@@ -26,7 +26,7 @@ const TASK = "write-practice-line";
 const EMPTY_LINE_MESSAGE = "AI provider returned an empty practice line";
 
 /** What the other person knows as they speak. Their limit isn't in it, so they can't let it slip. */
-export type PracticeSpeaker = Pick<PracticeScene, "hides" | "person" | "story" | "wants">;
+type PracticeSpeaker = Pick<PracticeScene, "hides" | "person" | "story" | "wants">;
 
 type PracticeLineInput = {
   analytics?: AiGenerationContext;

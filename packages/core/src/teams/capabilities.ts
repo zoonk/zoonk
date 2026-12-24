@@ -1,20 +1,53 @@
 import { savePracticeAnswer } from "../practice/answer-line";
 import { claimPracticeLine } from "../practice/claim-line";
+import { claimSituation, keepSituation } from "../practice/company-situation";
+import { deletePractice } from "../practice/delete-practice";
 import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
 import { goBackInPractice } from "../practice/go-back";
+import { listMyPractices, seeSituation } from "../practice/list-practices";
+import { claimOwnSituation, fillOwnSituation } from "../practice/own-situation";
+import { seeColleaguePart } from "../practice/play-colleague";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
 import { readPracticeForModel } from "../practice/see-run";
+import { seeTeamPractice } from "../practice/see-team";
 import { settlePracticeLine } from "../practice/settle-line";
+import {
+  listMyShown,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
+} from "../practice/show-practice";
+import { answerShownPractice, listShownToMe, seeShownPractice } from "../practice/shown-to-me";
+import {
+  addReadySituation,
+  listSituations,
+  openSituation,
+  saveSituationPage,
+  seeSituationPage,
+} from "../practice/situations";
 import { startPractice } from "../practice/start-practice";
+import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { give } from "./giving/give";
+import { listTargets, previewGiving } from "./giving/preview-giving";
+import { seeGroup } from "./giving/see-group";
+import { stopGiving } from "./giving/stop-giving";
 import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
 import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { countAlone } from "./lessons/count-alone";
+import { finishLesson } from "./lessons/finish-lesson";
+import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
+import { answerReturn, seeReturns } from "./lessons/returns";
+import { sayItHelped } from "./lessons/say-it-helped";
+import { seeCourse } from "./lessons/see-course";
+import { seeLesson } from "./lessons/see-lesson";
+import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
 import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
@@ -26,70 +59,155 @@ import { inviteAgain } from "./people/invite-again";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import { excusePerson } from "./required/excuse";
+import { answerLawQuestion, readLawList } from "./required/law-list";
+import { listRequired } from "./required/list-required";
+import { readRequired } from "./required/read-required";
+import { addSignedSheet, recordTaught } from "./required/record-taught";
+import { saveLawPart, setUpLaws } from "./required/set-up-laws";
+import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { seeHome } from "./results/see-home";
+import { seeMyTeam } from "./results/see-my-team";
+import { openPerson, seePerson } from "./results/see-person";
+import { listProgress, seeProgress } from "./results/see-progress";
+import { seeResults } from "./results/see-results";
+import { writeToPeople } from "./results/write-to-people";
 import { readHistory } from "./settings/history";
 import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
 import { markNoticeRead, seeNotice } from "./settings/own-notice";
 import { listRolePeople, listRoles } from "./settings/roles";
+import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
+import { seeMyCourses } from "./today/see-my-courses";
+import { seeToday } from "./today/see-today";
+import { TRAINING_CAPABILITIES } from "./trainings/training-capabilities";
 import { seeMyWork } from "./work/see-my-work";
-
 /**
  * Everything somebody can see or change for a company. Its AI, its files and the tests that catch a leak run over
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  addReadySituation,
+  listSituations,
+  openSituation,
+  saveSituationPage,
+  seeSituationPage,
+  answerShownPractice,
+  listShownToMe,
+  seeShownPractice,
+  addSignedSheet,
+  answerLawQuestion,
   applyPeopleList,
   approvePeople,
   askOwnerToPay,
   authorizePayer,
+  askSituationTest,
+  claimSituation,
+  keepSituation,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
   changeNoticeLine,
   changeRole,
+  changeWorkingHours,
   declinePeople,
   inviteAgain,
+  excusePerson,
+  give,
+  listEverythingGiven,
   listGroups,
   listJoinLinks,
+  listPaidMinutes,
   listPeople,
   listPeopleLists,
   listRolePeople,
   listRoles,
+  listProgress,
+  listRequired,
+  listTargets,
   listWaitingPeople,
   makeGroup,
   makeJoinLink,
+  openPerson,
+  previewGiving,
   readCompanySettings,
   readHistory,
   readNotice,
   readPeopleList,
   recordPlanChange,
+  readLawList,
+  readRequired,
+  recordTaught,
   renameGroup,
+  seeTeamPractice,
+  saveLawPart,
   seeAi,
   seeBill,
   seeOffer,
   sendNotice,
   setAiLimit,
+  seeGroup,
+  seeHome,
+  seeMyTeam,
+  seePerson,
+  seeProgress,
+  seeProofFolder,
+  seeResults,
+  seeWorkingHours,
+  setUpLaws,
+  switchUse,
   startPeopleList,
+  stopGiving,
   stopJoinLink,
   switchUse,
   takeOutPerson,
   undoPeopleList,
+  writeToPeople,
+  ...TRAINING_CAPABILITIES,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  claimOwnSituation,
+  deletePractice,
+  fillOwnSituation,
+  listMyShown,
+  seeColleaguePart,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
+  answerLesson,
+  answerReturn,
   claimPracticeLine,
   claimPracticeReview,
+  countAlone,
   dropPracticeLine,
   endPractice,
+  finishLesson,
   goBackInPractice,
   markNoticeRead,
+  listMyPractices,
+  keepClock,
+  keepPlace,
+  openLesson,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  sayItHelped,
+  seeAnswer,
+  seeCourse,
+  seeLesson,
+  seeMyCourses,
   seeMyPlace,
+  seeMyProofFolder,
   seeMyWork,
   seeNotice,
   seePractice,
+  seeSituation,
+  seeReturns,
+  seeToday,
   settlePracticeLine,
+  startLanguage,
   startPractice,
+  tickWork,
 ];

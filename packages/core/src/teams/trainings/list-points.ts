@@ -1,0 +1,86 @@
+import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { readBrief } from "./brief";
+
+const pointSchema = z.object({
+  document: z.string().nullable(),
+  /** What the page said before it changed. */
+  earlierWords: z.string().nullable(),
+  id: uuidSchema(),
+  /** It's about something else than the course, as far as our reading can tell. */
+  isAside: z.boolean(),
+  lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
+  page: z.int().nullable(),
+  /** Who left it out or said where it is. Null while only our reading placed it. */
+  settledBy: z.string().nullable(),
+  state: z.enum(["companyPart", "leftOut", "open", "practiced", "taught"]),
+  why: z.string().nullable(),
+  /** Exactly as the document says it. */
+  words: z.string(),
+});
+
+/** Every rule a course's documents hold and what became of each, the open ones first. */
+export const listPoints = defineTeamsRead({
+  input: z.strictObject({ trainingId: uuidSchema() }),
+  name: "listPoints",
+  needs: "writes",
+  output: z.object({ points: z.array(pointSchema), title: z.string(), trainingId: uuidSchema() }),
+  reach: "company",
+  run: async ({ db }, { trainingId }) => {
+    const [training, points] = await Promise.all([
+      db.teamsTraining.findFirst({ where: { id: trainingId } }),
+      db.teamsPoint.findMany({
+        include: { settledBy: { select: { id: true, name: true } } },
+        orderBy: [{ sourceId: "asc" }, { page: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        where: { trainingId },
+      }),
+    ]);
+
+    if (!training) {
+      return notThere();
+    }
+
+    const [sources, lessons] = await Promise.all([
+      prisma.source.findMany({
+        select: { id: true, title: true },
+        where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
+      }),
+      prisma.lesson.findMany({
+        select: { id: true, title: true },
+        where: { id: { in: points.flatMap(({ lessonId }) => lessonId ?? []) } },
+      }),
+    ]);
+
+    const titles = new Map(sources.map(({ id, title }) => [id, title]));
+    const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+    const aside = new Set(readBrief(training.brief).aside);
+
+    const shown = points.map(
+      ({ earlierWords, id, key, lessonId, page, settledBy, sourceId, state, why, words }) => ({
+        document: titles.get(sourceId ?? "") ?? null,
+        earlierWords,
+        id,
+        isAside: aside.has(key),
+        lesson: byId.get(lessonId ?? "") ?? null,
+        page,
+        settledBy: settledBy?.name ?? null,
+        state,
+        why,
+        words,
+      }),
+    );
+
+    return {
+      points: [
+        ...shown.filter(({ state }) => state === "open"),
+        ...shown.filter(({ state }) => state !== "open"),
+      ],
+      title: training.title,
+      trainingId,
+    };
+  },
+  tool: true,
+});

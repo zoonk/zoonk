@@ -541,7 +541,8 @@ model TeamsPoint {
   lessonId       String?         @map("lesson_id") @db.Uuid
   situationId    String?         @map("situation_id") @db.Uuid
   situation      TeamsSituation? @relation(fields: [organizationId, situationId], references: [organizationId, id], onDelete: NoAction)
-  /// Who left it out or said it's the company's, and why. Null while only our reading placed it.
+  /// Who left it out or said it's the company's, and why. With nobody, `why` is our reading's: the lesson's own
+  /// words that teach it, or what a lesson says instead of an open one.
   settledById    String?         @map("settled_by_id") @db.Uuid
   settledBy      TeamsPerson?    @relation(fields: [organizationId, settledById], references: [organizationId, id], onDelete: NoAction)
   why            String?

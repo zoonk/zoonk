@@ -1,0 +1,118 @@
+import { randomUUID } from "node:crypto";
+import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { type CapabilityCase, type OwnCase } from "./capability-case";
+import { SAID_ID } from "./practice-world";
+
+const WRITE = ["maya", "victor", "writer"] as const;
+const LEAD = ["elena", "leo", "maya", "victor"] as const;
+
+export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  addReadySituation: { can: WRITE, input: () => ({ readyId: "no-to-a-raise" }) },
+  answerShownPractice: {
+    can: ["leo"],
+    elsewhere: ({ shownBy }) => ({ answer: "Ask first.", line: 0, shownId: shownBy("carla") }),
+    input: ({ shownBy }) => ({ answer: "Say it's free first.", line: 0, shownId: shownBy("nina") }),
+  },
+  // Ours as we wrote it needs no test, which whoever may ask hears.
+  askSituationTest: {
+    can: WRITE,
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+  },
+  claimSituation: { can: WRITE, input: () => ({ requestId: randomUUID() }) },
+  keepSituation: {
+    can: WRITE,
+    input: () => ({ holdId: randomUUID(), language: "en", page: null }),
+  },
+  listShownToMe: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listSituations: { can: WRITE, input: () => ({}) },
+  openSituation: {
+    can: WRITE,
+    input: ({ practice }) => ({ isOpen: true, situationId: practice.situationId }),
+  },
+  saveSituationPage: {
+    can: WRITE,
+    input: ({ practice }) => ({
+      channels: ["phone", "chat"],
+      page: sofaArrivedTorn.page,
+      situationId: practice.situationId,
+    }),
+  },
+  seeShownPractice: {
+    can: ["leo"],
+    elsewhere: ({ shownBy }) => ({ shownId: shownBy("carla") }),
+    input: ({ shownBy }) => ({ shownId: shownBy("nina") }),
+  },
+  seeSituationPage: {
+    can: WRITE,
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+  },
+  seeTeamPractice: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+};
+
+/** Any of these about a run: a colleague's isn't there. */
+function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
+  return {
+    input: ({ practice }, persona) => ({ runId: practice.runOf(persona), ...more() }),
+    isAboutTheirs: true,
+  };
+}
+
+export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
+  claimOwnSituation: { input: () => ({ runId: randomUUID() }), isAboutTheirs: false },
+  claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
+  claimPracticeReview: aboutRun(),
+  deletePractice: {
+    input: ({ practice }, persona) => ({ runId: practice.deletedRunOf(persona) }),
+    isAboutTheirs: true,
+  },
+  dropPracticeLine: aboutRun(() => ({ position: 1 })),
+  endPractice: aboutRun(),
+  fillOwnSituation: {
+    input: ({ practice }, persona) => ({
+      language: "en",
+      page: sofaArrivedTorn.page,
+      runId: practice.unwrittenRunOf(persona),
+    }),
+    isAboutTheirs: true,
+  },
+  goBackInPractice: aboutRun(() => ({ position: 1 })),
+  listMyPractices: { input: () => ({}), isAboutTheirs: false },
+  listMyShown: { input: () => ({}), isAboutTheirs: false },
+  readPracticeForModel: aboutRun(),
+  savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
+  savePracticeReview: aboutRun(() => ({
+    positions: [],
+    review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
+  })),
+  seeColleaguePart: {
+    input: ({ practice }, persona) => ({ runId: practice.colleagueRunOf(persona) }),
+    isAboutTheirs: true,
+  },
+  seePractice: aboutRun(),
+  seeSituation: {
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+    isAboutTheirs: false,
+  },
+  seeWhoToShow: aboutRun(),
+  settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
+  showPractice: {
+    input: ({ people, practice }, persona) => ({
+      runId: practice.runOf(persona),
+      toId: people.maya.id,
+    }),
+    isAboutTheirs: true,
+  },
+  startPractice: {
+    input: ({ practice }) => ({
+      channel: "colleague",
+      isHard: false,
+      situationId: practice.situationId,
+      workId: null,
+    }),
+    isAboutTheirs: false,
+  },
+  takePracticeBack: {
+    input: ({ shownBy }, persona) => ({ shownId: shownBy(persona) }),
+    isAboutTheirs: true,
+  },
+};

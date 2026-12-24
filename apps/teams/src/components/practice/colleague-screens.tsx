@@ -1,0 +1,112 @@
+"use client";
+
+import { getCompanyPath } from "@/lib/company-paths";
+import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
+import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { Checklist } from "@zoonk/learn/_components/checklist";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
+import { useExtracted } from "next-intl";
+import { type z } from "zod";
+import { endColleagueAction } from "./practice-actions";
+import { getFirstName } from "./practice-parts";
+import { usePracticeAction } from "./use-practice-action";
+
+function DoneButton({ company, label, runId }: { company: string; label: string; runId: string }) {
+  const end = usePracticeAction();
+
+  return (
+    <TaskMainButton
+      busy={end.isBusy}
+      onClick={() => end.run(() => endColleagueAction({ company, runId }))}
+    >
+      {label}
+    </TaskMainButton>
+  );
+}
+
+/** For whoever is the other person: what they want, what they hide and what to say when. */
+export function ColleaguePlays({
+  company,
+  part: { cues, hides, limit, name, title, wants },
+  runId,
+}: {
+  company: string;
+  part: z.output<typeof seeColleaguePart.output>;
+  runId: string;
+}) {
+  const t = useExtracted();
+  const first = getFirstName(name);
+
+  return (
+    <TaskFrame
+      exitHref={getCompanyPath(company, "/practice")}
+      footer={<DoneButton company={company} label={t("Hang up")} runId={runId} />}
+      headerTitle={t("You’re {name}", { name: first })}
+    >
+      <header className="flex flex-col gap-3">
+        <p className="text-muted-foreground text-sm">{t("Don’t show this to your colleague")}</p>
+        <h1 className="text-title text-balance">{title}</h1>
+      </header>
+      <dl className="flex flex-col gap-4">
+        <div>
+          <dt className="text-muted-foreground text-sm">{t("You want")}</dt>
+          <dd>{wants}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground text-sm">{t("You say it only if they ask")}</dt>
+          <dd>{hides}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground text-sm">{t("You never say your limit")}</dt>
+          <dd>{limit}</dd>
+        </div>
+      </dl>
+      <ListGroup as="ul">
+        {cues.map(({ moment, reply }) => (
+          <li key={moment}>
+            <ListRow>
+              <ListRowContent>
+                <ListRowTitle>{moment}</ListRowTitle>
+                <ListRowDescription>{reply}</ListRowDescription>
+              </ListRowContent>
+            </ListRow>
+          </li>
+        ))}
+      </ListGroup>
+    </TaskFrame>
+  );
+}
+
+/** For whoever answers. What they tick together is kept nowhere. */
+export function ColleagueAnswers({
+  company,
+  practice: { goals, offer, person, story, title },
+  runId,
+}: {
+  company: string;
+  practice: SeenPractice;
+  runId: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <TaskFrame
+      exitHref={getCompanyPath(company, "/practice")}
+      footer={<DoneButton company={company} label={t("We’re done")} runId={runId} />}
+      headerTitle={t("Your colleague is {name}", { name: getFirstName(person.name) })}
+    >
+      <h1 className="text-title text-balance">{title}</h1>
+      <p className="text-reading leading-relaxed">
+        {story} {offer}
+      </p>
+      <Checklist items={goals} label={(goal) => goal} title={t("Tick these together")} />
+    </TaskFrame>
+  );
+}

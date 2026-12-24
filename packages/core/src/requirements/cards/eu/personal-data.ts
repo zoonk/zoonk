@@ -239,6 +239,7 @@ export const euPersonalData: Requirement = {
     },
     {
       id: "policy",
+      isOptional: true,
       words: {
         de: "Eure Datenschutzregeln, falls ihr welche habt",
         en: "Your rules on personal data, if you have them",

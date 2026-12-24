@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
-import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { writtenCourse } from "./course-of";
+import { makeDraft } from "./draft-training";
+import { makeOwnThings } from "./own-things";
+import { makePractices } from "./practice-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
 
-/** The request of the one line each of Support said in their chat. */
-export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
+/** What the last lesson of the course given to Support needs, in percent. */
+const MARK = 80;
 
 type Role = TeamsPerson["role"];
 type GroupName = "Support" | "Warehouse";
@@ -43,6 +44,9 @@ const SEATS = {
 } as const satisfies Record<string, Seat>;
 
 export type Persona = keyof typeof SEATS;
+
+/** Everybody who works in Support, whoever leads it included. */
+const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `SEATS`.
 export const PERSONAS = Object.keys(SEATS).toSorted() as Persona[];
@@ -111,7 +115,7 @@ async function seat(
 }
 
 /** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
-export async function makeTeamsWorld() {
+export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: boolean } = {}) {
   const company = await makeCompany();
   const { db } = company;
 
@@ -133,7 +137,15 @@ export async function makeTeamsWorld() {
 
   const groupId = (name: GroupName) => groupIds.get(name) ?? "";
 
-  const give = async ({ group, title, to }: { group: GroupName; title: string; to: Persona[] }) => {
+  const give = async ({
+    group,
+    title,
+    to,
+  }: {
+    group: GroupName;
+    title: string;
+    to: readonly Persona[];
+  }) => {
     const training = await db.teamsTraining.create({
       data: { keeperId: people.writer.id, state: "ready", title },
     });
@@ -169,13 +181,28 @@ export async function makeTeamsWorld() {
     };
   };
 
-  const refunds = await give({
-    group: "Support",
-    title: "Refunds after 30 days",
-    to: ["leo", "marcus", "nina", "noah", "priya", "writer"],
-  });
+  const [refunds, { courseId, lessons }] = await Promise.all([
+    give({ group: "Support", title: "Refunds after 30 days", to: SUPPORT }),
+    writtenCourse(company.organizationId),
+  ]);
+
+  const { trainingId } = refunds;
+
+  await Promise.all([
+    db.teamsTraining.updateMany({ data: { mark: MARK }, where: { id: trainingId } }),
+    db.teamsEdition.create({ data: { courseId, language: "en", readyAt: FIRST_DAY, trainingId } }),
+  ]);
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
+
+  const own = await makeOwnThings({
+    courseId,
+    db,
+    isEmpty: !hasOwnThings,
+    lessonId: lessons[0]?.id ?? "",
+    people,
+    personas: SUPPORT,
+  });
 
   const list = await db.teamsImport.create({
     data: {
@@ -187,62 +214,31 @@ export async function makeTeamsWorld() {
     },
   });
 
-  const situation = await db.teamsSituation.create({
-    data: {
-      channels: ["phone", "chat"],
-      isOpen: true,
-      language: "en",
-      page: sofaArrivedTorn.page,
-      state: "ready",
-      title: sofaArrivedTorn.page.title,
-    },
+  const practices = await makePractices({ db, people });
+
+  /** A law's training that only a person teaches, set up and given to nobody. */
+  const forklifts = await db.teamsTraining.create({
+    data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
   });
 
-  const practiced = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
-  const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
-
-  const runs = await db.practiceRun.createManyAndReturn({
-    data: practiced.map((persona) => ({
-      channel: "chat" as const,
-      mood: 3,
-      page: { isHard: false, language: "en", scene },
-      situationId: situation.id,
-      userId: people[persona].userId,
-    })),
-  });
-
-  await db.practiceLine.createMany({
-    data: runs.flatMap(({ id: runId, userId }) => [
-      { mood: 3, position: 0, runId, side: "other" as const, userId, words: scene.opening },
-      {
-        marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
-        mood: 4,
-        position: 1,
-        requestId: SAID_ID,
-        runId,
-        side: "person" as const,
-        userId,
-        words: "When do you need it by?",
-      },
-    ]),
-  });
+  const draft = await makeDraft(company);
 
   return {
     ...company,
+    /** A course nobody said yes to. */
+    draft,
+    ...own,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
+    forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
     people,
-    /** A situation open to everybody, and for each of Support a chat where they said one line. */
-    practice: {
-      runOf: (persona: Persona) =>
-        runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
-      situationId: situation.id,
-    },
-    refunds,
+    ...practices,
+    /** Given to Support, with three lessons. The last is a check. */
+    refunds: { ...refunds, courseId, lessons },
   };
 }
 

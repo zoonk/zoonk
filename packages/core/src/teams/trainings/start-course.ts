@@ -1,0 +1,194 @@
+import { type TransactionClient } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { createAnswerCourse } from "../../brands/problems/answer-course";
+import { type CompanyDb } from "../access/company-db";
+import { defineTeamsChange } from "../access/define-teams-capability";
+import { type TeamsActor } from "../access/teams-actor";
+import { refuse } from "../access/teams-answer";
+import { findPayer, requestCourseWriting } from "../writing/request-writing";
+import { changeBrief, toBrief } from "./brief";
+import { createTraining } from "./create-training";
+
+const MAX_TITLE = 80;
+const MAX_WORDS = 2000;
+/** What one course can be about. A folder of a hundred files is several courses. */
+export const MAX_COURSE_DOCUMENTS = 10;
+
+const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
+
+async function pickLanguage(db: CompanyDb, language?: string): Promise<string> {
+  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  return language ?? languages[0] ?? "en";
+}
+
+/** The company's own, still there. Anything else picked is somebody's forged id. */
+async function checkDocuments(
+  tx: TransactionClient,
+  { documentIds, organizationId }: { documentIds: readonly string[]; organizationId: string },
+): Promise<void> {
+  const found = await tx.brandDocument.count({
+    where: { archivedAt: null, id: { in: [...documentIds] }, organizationId },
+  });
+
+  if (found !== documentIds.length) {
+    refuse("documentGone");
+  }
+}
+
+type Started = { courseId: string; trainingId: string };
+
+async function makeCourse(
+  tx: TransactionClient,
+  {
+    actor: { organizationId, personId },
+    courseId,
+    documentIds = [],
+    language,
+    title,
+    words,
+  }: {
+    actor: TeamsActor;
+    courseId: string;
+    documentIds?: readonly string[];
+    language: string;
+    title: string;
+    words: string;
+  },
+): Promise<Started> {
+  await createAnswerCourse({
+    asked: {
+      language,
+      need: { summary: words, title },
+      organizationId,
+      ownerId: null,
+      products: [],
+      provenance: null,
+      teamId: organizationId,
+    },
+    target: { id: courseId, kind: "team" },
+    tx,
+  });
+
+  const made = await createTraining(tx, {
+    course: { id: courseId },
+    keeperId: personId,
+    organizationId,
+    title,
+  });
+
+  if (made.status !== "created") {
+    throw new Error("A course just made for a company couldn't be given there.");
+  }
+
+  await changeBrief(tx, {
+    change: () => toBrief({ documentIds: [...documentIds], words }),
+    organizationId,
+    trainingId: made.trainingId,
+  });
+
+  return { courseId, trainingId: made.trainingId };
+}
+
+/** What the same press made the first time, so a second one never writes, or pays for, another course. */
+async function findStarted(
+  {
+    actor: { organizationId },
+    db,
+    tx,
+  }: { actor: TeamsActor; db: CompanyDb; tx: TransactionClient },
+  courseId: string,
+): Promise<Started | null> {
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
+  const edition = await db.teamsEdition.findFirst({ where: { courseId } });
+  return edition && { courseId, trainingId: edition.trainingId };
+}
+
+/**
+ * Has a course written from a sentence, with the documents picked for it and no others. The press that calls it
+ * showed its price.
+ */
+export const startCourse = defineTeamsChange({
+  input: z.strictObject({
+    documentIds: z.array(uuidSchema()).max(MAX_COURSE_DOCUMENTS).default([]),
+    language: z.enum(SUPPORTED_LOCALES).optional(),
+    /** Made up by the page once for each press. */
+    requestId: uuidSchema(),
+    title: titleSchema,
+    words: z.string().trim().min(1).max(MAX_WORDS),
+  }),
+  name: "startCourse",
+  needs: "writes",
+  output: z.object({ trainingId: uuidSchema() }),
+  reach: "company",
+  run: async ({ actor, db, now, tx }, { language: asked, requestId, ...input }) => {
+    const { organizationId, userId } = actor;
+    const earlier = await findStarted({ actor, db, tx }, requestId);
+    const after = { title: input.title, words: input.words };
+
+    if (earlier) {
+      const { trainingId } = earlier;
+      return { aboutId: trainingId, after, before: null, output: { trainingId } };
+    }
+
+    const documentIds = [...new Set(input.documentIds)];
+    await checkDocuments(tx, { documentIds, organizationId });
+    const language = await pickLanguage(db, asked);
+
+    const { courseId, trainingId } = await makeCourse(tx, {
+      ...input,
+      actor,
+      courseId: requestId,
+      documentIds,
+      language,
+    });
+
+    const payer = await findPayer(tx, { now, organizationId, trainingId });
+    const written = await requestCourseWriting(tx, { courseId, now, payer, userId });
+
+    if (written.status !== "owed") {
+      return refuse(written.status);
+    }
+
+    return { aboutId: trainingId, after, before: null, output: { trainingId } };
+  },
+  tool: false,
+});
+
+/** A course with a name and nothing in it, for somebody who writes every lesson by hand. It costs nothing. */
+export const startBlankCourse = defineTeamsChange({
+  input: z.strictObject({
+    language: z.enum(SUPPORTED_LOCALES).optional(),
+    requestId: uuidSchema(),
+    title: titleSchema,
+  }),
+  name: "startBlankCourse",
+  needs: "writes",
+  output: z.object({ trainingId: uuidSchema() }),
+  reach: "company",
+  run: async ({ actor, db, tx }, { language: asked, requestId, title }) => {
+    const started =
+      (await findStarted({ actor, db, tx }, requestId)) ??
+      (await makeCourse(tx, {
+        actor,
+        courseId: requestId,
+        language: await pickLanguage(db, asked),
+        title,
+        words: "",
+      }));
+
+    const { courseId, trainingId } = started;
+
+    await tx.course.update({ data: { outlineStatus: "completed" }, where: { id: courseId } });
+
+    await tx.chapter.updateMany({
+      data: { outlineStatus: "completed" },
+      where: { homeCourseId: courseId },
+    });
+
+    return { aboutId: trainingId, after: { title }, before: null, output: { trainingId } };
+  },
+  tool: false,
+});

@@ -2,10 +2,8 @@ import {
   type TeamsMessageFacts,
   type TeamsMessageKind,
 } from "@zoonk/core/teams/messages/message-facts";
-import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
-import { formatPrice } from "@zoonk/utils/currency";
-import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { writeAskedToPay, writeBill } from "./bill-words";
 
 export type MessageWords = {
   action: { label: string; path: string };
@@ -17,7 +15,7 @@ export type MessageWords = {
   title?: string;
 };
 
-type Written<Kind extends TeamsMessageKind> = {
+export type WrittenMessage<Kind extends TeamsMessageKind> = {
   company: { address: string; name: string };
   facts: TeamsMessageFacts[Kind];
   locale: string;
@@ -25,7 +23,7 @@ type Written<Kind extends TeamsMessageKind> = {
 };
 
 type Writers = {
-  [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
+  [Kind in TeamsMessageKind]: (message: WrittenMessage<Kind>) => Promise<MessageWords>;
 };
 
 function present(lines: readonly (string | null | false)[]): string[] {
@@ -34,6 +32,22 @@ function present(lines: readonly (string | null | false)[]): string[] {
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
+}
+
+/** A day as the person reads it. Days are UTC midnights. */
+function writeDay(day: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    weekday: "long",
+  }).format(day);
+}
+
+async function writeOpen(locale: string): Promise<string> {
+  const t = await getExtracted({ locale });
+
+  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
 }
 
 /** One for each kind of message, in the language of whoever gets it. */
@@ -64,7 +78,6 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
-
   asked: async ({ company, facts: { names }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -85,114 +98,48 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
-
-  askedToPay: async ({ company, facts: { from }, locale }) => {
+  askedToPay: writeAskedToPay,
+  bill: writeBill,
+  dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });
 
     return {
-      action: {
-        label: t({
-          description: "Button in an email to a company's owner. Opens the page to add a card.",
-          message: "Add a card",
-        }),
-        path: getBillingPath(company.address),
-      },
-      lines: [
-        t({
-          description: "Email to a company's owner. {company} is a company's name.",
-          message: "Add a card to bring the team in at {company}.",
-          values: { company: company.name },
-        }),
-      ],
-      subject: from
-        ? t({
-            description: "Email subject. {name} runs training at the company of whoever gets it.",
-            message: "{name} wants to bring your team in",
-            values: { name: from },
-          })
-        : t("Bring your team in"),
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: titles,
+      subject: t({
+        description:
+          "Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
+        message: "For {day}",
+        values: { day: writeDay(dueOn, locale) },
+      }),
     };
   },
-
-  bill: async ({ company, facts, locale }) => {
+  given: async ({ company, facts, locale }) => {
     const t = await getExtracted({ locale });
-    const spent = formatPrice(facts.aiCents, facts.currency, locale);
-    const limit = formatPrice(facts.limitCents ?? 0, facts.currency, locale);
+    const { by, dueOn, language, path } = facts;
 
-    const day = new Intl.DateTimeFormat(getFormattingLocale(locale), {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    }).format(facts.until);
-
-    const said = {
-      limitNear: {
-        line: t({
-          description: "Email to a company's owner. Both are amounts of money, for AI this month.",
-          message: "Your team has used {spent} of the {limit} you set for this month.",
-          values: { limit, spent },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} is close to its limit on AI",
-          values: { company: company.name },
-        }),
-      },
-      limitReached: {
-        line: t({
-          description:
-            "Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.",
-          message:
-            "You set {limit} a month. New practice and new lessons wait for next month. What has a date still starts, and what people already started goes on.",
-          values: { limit },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} reached its limit on AI",
-          values: { company: company.name },
-        }),
-      },
-      paymentFailed: {
-        line: t({
-          description: "Email to a company's owner. {day} is a day, such as December 29.",
-          message:
-            "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have.",
-          values: { day },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company}’s payment didn’t go through",
-          values: { company: company.name },
-        }),
-      },
-      usageJump: {
-        line: t({
-          description:
-            "Email to a company's owner who set no limit. {spent} is an amount of money.",
-          message: "It’s at {spent} so far. You can set a limit whenever you want.",
-          values: { spent },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} is using much more AI than last month",
-          values: { company: company.name },
-        }),
-      },
-    }[facts.what];
+    const title =
+      facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
 
     return {
-      action: {
-        label: t({
-          description: "Button in an email to a company's owner. Opens the company's bill.",
-          message: "Open billing",
-        }),
-        path: getBillingPath(company.address),
-      },
-      lines: [said.line],
-      subject: said.subject,
+      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      lines: present([
+        by &&
+          t({
+            description: "Email. {name} is whoever gave somebody a course or something to do.",
+            message: "From {name}.",
+            values: { name: by },
+          }),
+        dueOn &&
+          t({
+            description: "Email. {day} is a date, such as Friday, January 15.",
+            message: "It’s for {day}.",
+            values: { day: writeDay(dueOn, locale) },
+          }),
+      ]),
+      subject: title ?? company.name,
     };
   },
-
   invite: async ({ company, facts, locale, personName }) => {
     const t = await getExtracted({ locale });
     const { buddy, first, from, lead, path } = facts;
@@ -249,7 +196,33 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+  leadWeek: async ({ company, facts: { waiting }, locale }) => {
+    const t = await getExtracted({ locale });
 
+    return {
+      action: {
+        label: t({
+          description: "Button in an email: opens the page of the team somebody leads.",
+          message: "See my team",
+        }),
+        path: `/c/${company.address}/team`,
+      },
+      lines: waiting.map(({ dueOn, people, title }) =>
+        dueOn
+          ? t({
+              description:
+                "A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.",
+              message: "{title}: {count, plural, one {# person} other {# people}} to go, for {day}",
+              values: { count: people, day: writeDay(dueOn, locale), title },
+            })
+          : title,
+      ),
+      subject: t({
+        description: "Subject of an email on a Monday to whoever leads a team.",
+        message: "Your team this week",
+      }),
+    };
+  },
   notice: async ({ company, facts: { hasReadBefore }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -279,6 +252,20 @@ export const MESSAGE_WRITERS: Writers = {
             message: "What {company} sees about you",
             values: { company: company.name },
           }),
+    };
+  },
+  nudge: async ({ company, facts: { from, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: [],
+      subject: t({
+        description:
+          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+        message: "{name}: {title}",
+        values: { name: from, title },
+      }),
     };
   },
 };

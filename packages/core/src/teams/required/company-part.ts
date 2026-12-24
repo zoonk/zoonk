@@ -1,0 +1,72 @@
+import { type TeamsTraining } from "@zoonk/db";
+import { z } from "zod";
+import { type LawCard, type LawNeed, NEEDS } from "../../requirements/requirement-contract";
+
+const MAX_WORDS = 4000;
+const MAX_NAME = 120;
+
+const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
+
+const technicalLeadSchema = z.strictObject({
+  name: z.string().trim().min(1).max(MAX_NAME),
+  /** What lets them answer for it, such as a safety engineer's register. */
+  qualification: z.string().trim().min(1).max(MAX_NAME),
+});
+
+/** Who answers questions is on the training, and the policy is a text to sign. The rest is what a company writes. */
+const ANSWERED_ELSEWHERE = ["contacts", "policy", "questionsContact", "technicalLead"] as const;
+type AnsweredElsewhere = (typeof ANSWERED_ELSEWHERE)[number];
+
+export type WrittenNeed = Exclude<LawNeed, AnsweredElsewhere>;
+
+const writtenNeeds = NEEDS.filter(
+  (need): need is WrittenNeed => !ANSWERED_ELSEWHERE.some((other) => other === need),
+);
+
+/** What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons. */
+export const companyPartSchema = z.object({
+  technicalLead: technicalLeadSchema.optional(),
+  words: z.partialRecord(z.enum(writtenNeeds), wordsSchema).default({}),
+});
+
+export type CompanyPart = z.output<typeof companyPartSchema>;
+
+export function readCompanyPart({
+  companyFacts,
+}: Pick<TeamsTraining, "companyFacts">): CompanyPart {
+  return companyPartSchema.parse(companyFacts ?? {});
+}
+
+type Given = Pick<TeamsTraining, "answererId" | "companyFacts" | "otherAnswererId" | "policyHash">;
+
+function isWritten(need: LawNeed): need is WrittenNeed {
+  return writtenNeeds.some((written) => written === need);
+}
+
+/**
+ * Whether the company said what a law's course needs from it. Two people answer about what may be about one of
+ * them.
+ */
+export function hasNeed(training: Given, need: LawNeed): boolean {
+  const part = readCompanyPart(training);
+
+  if (isWritten(need)) {
+    return part.words[need] !== undefined;
+  }
+
+  const others: Record<AnsweredElsewhere, boolean> = {
+    contacts: training.answererId !== null && training.otherAnswererId !== null,
+    policy: training.policyHash !== null,
+    questionsContact: training.answererId !== null,
+    technicalLead: part.technicalLead !== undefined,
+  };
+
+  return others[need];
+}
+
+/** What still keeps a law's course from being given. */
+export function listMissingNeeds(card: LawCard, training: Given): LawNeed[] {
+  return card.needs
+    .filter(({ id, isOptional }) => !isOptional && !hasNeed(training, id))
+    .map(({ id }) => id);
+}

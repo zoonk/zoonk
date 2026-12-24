@@ -7,6 +7,7 @@ import { getRun } from "workflow/api";
 import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
+import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
@@ -36,6 +37,11 @@ function everyRunEnds(status: "completed" | "failed"): void {
 async function askedCourse(kind: "company" | "free") {
   const { organizationId } = await payingTeam();
   const course = await makeCourse({ contentStatus: "pending", organizationId });
+
+  await prisma.$transaction((tx) =>
+    createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
+  );
+
   const requestId = randomUUID();
 
   const held =
