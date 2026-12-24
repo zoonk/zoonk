@@ -3145,9 +3145,9 @@ msgid "Write a note about {name}"
 msgstr "Escrever uma anotação sobre {name}"
 
 #: src/components/class/student-list.tsx
-msgctxt "MJNE_x"
-msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "Domina {known, number} de {all, number} habilidades e está aprendendo {learning, number}"
+msgctxt "Bo11MB"
+msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
+msgstr "{all, plural, one {Domina {known, number} de # habilidade e está aprendendo {learning, number}} other {Domina {known, number} de # habilidades e está aprendendo {learning, number}}}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -5014,7 +5014,7 @@ msgstr "Não diz o que eles aprendem"
 #: src/components/grading/sheet-problems.tsx
 msgctxt "l_WGqx"
 msgid "“{value}” isn’t a grade here"
-msgstr "“{value}” não é uma nota válida aqui"
+msgstr "“{value}” não é um ano desta escola"
 
 #. Which line of a spreadsheet.
 #: src/components/grading/sheet-problems.tsx
@@ -5415,6 +5415,7 @@ msgid "Joined the school"
 msgstr "Entrou na escola"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Saiu da escola"
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Entregue, falta corrigir"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Saiu"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "Saiu da turma"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8156,7 +8154,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Removido"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "Já foi fechado. Por que mudar?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Contado por"
 
 #. Over a column of school terms.
@@ -8721,9 +8719,9 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Um cartão com quatro opções. A letra no alto é a resposta: A, B, C ou D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
-msgstr "Ele precisa de internet. Suas perguntas, não."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
+msgstr "A tela grande precisa de internet. Suas perguntas, não."
 
 #: src/components/room/open-board.tsx
 msgctxt "mMp7hg"
@@ -9775,6 +9773,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "por um ano, até {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "Com seu professor"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "Do seu professor"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Seu professor escreveu"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "Sua turma ainda não chegou aqui"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Concluído"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "Do seu professor"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12739,9 +12742,9 @@ msgid "{name}, new"
 msgstr "{name}, nova"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
-msgstr "Terminar aqui"
+msgctxt "lHYcOb"
+msgid "Finish school here"
+msgstr "Concluir a escola aqui"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

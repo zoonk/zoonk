@@ -1040,7 +1040,7 @@ msgstr "{count, plural, other {# adımlık}} bir ritim; her {arg1} adımda bir v
 #. A student's days this term.
 msgctxt "HWOZo3"
 msgid "{count, plural, one {# away} other {# away}}"
-msgstr "{count, plural, one {# devamsızlık} other {# devamsızlık}}"
+msgstr "{count, plural, one {# gün gelmedi} other {# gün gelmedi}}"
 
 #. A triple bond
 msgctxt "HZjlOw"
@@ -1187,7 +1187,7 @@ msgstr "App Store’da yönet"
 
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
-msgstr "Kamera burada kapalı. Kamerayı aç ya da sınıfının kodunu kullan."
+msgstr "Kamera burada kapalı. Aç ya da sınıfının kodunu kullan."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -2010,7 +2010,7 @@ msgstr "Bu sana eksi olarak yazılmayacak."
 #. A student's days this term.
 msgctxt "X7lzVw"
 msgid "{count, plural, one {# late} other {# late}}"
-msgstr "{count, plural, one {# geç kalma} other {# geç kalma}}"
+msgstr "{count, plural, one {# gün geç geldi} other {# gün geç geldi}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -3244,6 +3244,11 @@ msgstr "Henüz ders haritası yok"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Kaydet’e bas ve mikrofon kullanımına izin ver."
+
+#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
+msgctxt "ttV3ZS"
+msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
+msgstr "{count, plural, one {{arg2} becerinin {arg1} tanesini biliyor, {arg3} tanesini öğreniyor} other {{arg2} becerinin {arg1} tanesini biliyor, {arg3} tanesini öğreniyor}}"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.

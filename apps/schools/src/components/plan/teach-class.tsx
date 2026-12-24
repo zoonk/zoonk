@@ -55,7 +55,7 @@ function TeachStep({ at, content, language, seen }: Props & { at: number }) {
           {ends && (
             <span className="text-xs">
               {t({
-                description: "The time a part of a class ends, such as until 9:05.",
+                description: "[hour] The time a part of a class ends, such as until 9:05.",
                 message: "until {time}",
                 values: { time: formatClockTime({ locale, time: ends }) },
               })}

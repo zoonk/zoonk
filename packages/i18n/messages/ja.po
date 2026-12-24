@@ -1187,7 +1187,7 @@ msgstr "App Storeで管理する"
 
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
-msgstr "カメラがオフになっています。オンにするか、クラスのコードを使ってください。"
+msgstr "カメラがオフです。オンにするか、クラスのコードを使ってね。"
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -3244,6 +3244,11 @@ msgstr "レッスンのマップはまだありません"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "「録音する」を押して、マイクを許可してください。"
+
+#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
+msgctxt "ttV3ZS"
+msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
+msgstr "{count, plural, other {全{arg2}スキル中、習得{arg1}、学習中{arg3}}}"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.

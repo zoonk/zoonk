@@ -37,7 +37,7 @@ function PersonText({ person }: { person: Extract<SearchRow, { kind: "person" }>
     ...classes.map((one) => one.name),
     ...new Set(roles.map((role) => nameRole(role))),
     ...children,
-    hasLeft && t({ description: "A student who isn't at the school anymore.", message: "Left" }),
+    hasLeft && t("Left the school"),
   ];
 
   return (

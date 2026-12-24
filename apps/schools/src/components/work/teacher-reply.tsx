@@ -20,7 +20,7 @@ export async function TeacherReply({
 
   return (
     <>
-      <TeacherWords label={t("From your teacher")}>{words}</TeacherWords>
+      <TeacherWords label={t("Your teacher wrote")}>{words}</TeacherWords>
       {answers.length > 0 && (
         <ListGroup>
           {answers.map(({ id, isRight, question, text }) => (

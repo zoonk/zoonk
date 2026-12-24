@@ -1187,7 +1187,7 @@ msgstr "App Store에서 관리하기"
 
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
-msgstr "카메라가 꺼져 있어요. 카메라를 켜거나 우리 반 코드를 써 보세요."
+msgstr "카메라가 꺼져 있어요. 켜거나 우리 반 코드를 쓰세요."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -3244,6 +3244,11 @@ msgstr "아직 레슨 마인드맵이 없어요"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "녹음을 누르고 마이크 사용을 허용해 주세요."
+
+#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
+msgctxt "ttV3ZS"
+msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
+msgstr "{count, plural, other {성취기준 {arg2}개 중 {arg1}개를 알고, {arg3}개를 배우는 중}}"
 
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.

@@ -3145,9 +3145,9 @@ msgid "Write a note about {name}"
 msgstr "{name} 학생에 대한 메모 쓰기"
 
 #: src/components/class/student-list.tsx
-msgctxt "MJNE_x"
-msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "성취기준 {all, number}개 중 {known, number}개를 알고, {learning, number}개를 배우는 중"
+msgctxt "Bo11MB"
+msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
+msgstr "{all, plural, other {성취기준 #개 중 {known, number}개를 알고, {learning, number}개를 배우는 중}}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -5415,9 +5415,10 @@ msgid "Joined the school"
 msgstr "학교에 들어옴"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "학교를 떠남"
+msgstr "학교에 없음"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "제출함, 채점 전"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "떠남"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "이 반에 없음"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8156,7 +8154,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "뺐어요"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "이미 마감했어요. 왜 바꾸나요?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "집계 기준"
 
 #. Over a column of school terms.
@@ -8721,8 +8719,8 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "카드를 네 방향으로 들 수 있어요. 맨 위에 온 글자가 답이에요: A, B, C, D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
 msgstr "큰 화면에는 인터넷이 필요해요. 질문은 인터넷 없이도 돼요."
 
 #: src/components/room/open-board.tsx
@@ -9775,6 +9773,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "1년, {day}까지"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "선생님과 함께"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "선생님이 보냈어요"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "선생님이 남긴 말"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "우리 반은 아직 여기까지 안 배웠어요"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "완료"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "선생님이 보냈어요"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12739,8 +12742,8 @@ msgid "{name}, new"
 msgstr "{name}(새 반)"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
+msgctxt "lHYcOb"
+msgid "Finish school here"
 msgstr "여기서 졸업"
 
 #: src/components/year/next-year.tsx

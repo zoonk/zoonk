@@ -8,19 +8,20 @@ export const liveCallScriptSchema = z
       .object({
         checkIn: z.string(),
         goodbye: z.string(),
+        lastReply: z.string(),
         opening: z.string(),
         typedReply: z.string(),
       })
       .meta({
         description:
-          "Text the app sends as the learner's input, which the character answers aloud. `opening` once the session starts. `goodbye` ends the call at its talk time, after a long silence or once every part of an exam is done, and once more when the learner spoke before the character said it. `checkIn` once in a silence episode. `typedReply` sends a typed reply as itself followed by the reply as a JSON string literal (`typedReply + JSON.stringify(reply)`)",
+          "Text the app sends as the learner's input, which the character answers aloud. `opening` once the session starts. `lastReply` makes the character's answer to the learner's next words its goodbye, so it isn't sent alone: it reaches the model while the learner answers, or with their typed reply. `goodbye` has the character say goodbye when the learner stays quiet. `checkIn` once in a silence episode. `typedReply` sends a typed reply as itself followed by the reply as a JSON string literal (`typedReply + JSON.stringify(reply)`)",
         id: "LiveCallCues",
       }),
     timing: z
       .object({
         answerWaitMs: millisecondsSchema.meta({
           description:
-            "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead",
+            "Once the talk time is over and the character stopped, how long to wait for the learner before sending `cues.goodbye`",
         }),
         characterQuietMs: millisecondsSchema.meta({
           description: "The character counts as talking until this long after its last transcript",
@@ -45,6 +46,20 @@ export const liveCallScriptSchema = z
         }),
       })
       .meta({ id: "LiveCallTiming" }),
+    wrapUp: z
+      .object({
+        goodbyeMs: millisecondsSchema.meta({
+          description:
+            "How long the character's goodbye takes, from the learner's last word to its own. Twice this long before the call's `seconds` run out, a goodbye still not said needs the learner's audio stopped, since the character answers once it hears them stop",
+        }),
+        roundMs: millisecondsSchema
+          .nullable()
+          .meta({
+            description:
+              "The least a round takes: the learner's answer and the character's next question. The call's own rounds, averaged, or the first one so far, count when they're longer. `cues.lastReply` is due once the talk time left can't hold one more round and `goodbyeMs`. Null when only the end of the talk time makes it due, as in an exam",
+          }),
+      })
+      .meta({ id: "LiveCallWrapUp" }),
   })
   .meta({
     description: "What the app tells the live session during the call, and when",
