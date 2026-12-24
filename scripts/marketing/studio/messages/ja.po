@@ -2326,7 +2326,7 @@ msgstr "数の百分率"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr "金曜日の博物館見学に、さくらさんは参加できますか？"
+msgstr "金曜日の博物館見学に、Saraさんは参加できますか？"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx

@@ -2326,7 +2326,7 @@ msgstr "어떤 수의 백분율"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr "서연 학생이 금요일에 박물관에 가도 될까요?"
+msgstr "Sara 학생이 금요일에 박물관에 가도 될까요?"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
