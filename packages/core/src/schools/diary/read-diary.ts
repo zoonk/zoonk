@@ -5,8 +5,9 @@ import { type SchoolFacts } from "../access/school-facts";
 import { getTaken } from "../attendance/roll-slots";
 import { toDate, toDay } from "../day/day-date";
 import { readClassDays } from "../day/read-class";
-import { getFullName } from "../day/shown-name";
+import { tellFullNamesApart } from "../day/shown-name";
 import { type MarkBook, readMarkBook } from "../marks/read-mark-book";
+import { hasClasses } from "../places/cycle";
 import { getWords } from "../places/place-words";
 import { type YearRules } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
@@ -14,36 +15,9 @@ import { type DiaryDocument, type DiaryFacts } from "./diary-schema";
 import { type DiaryRange, type DiaryStudent, readRolls, toMonths } from "./read-diary-attendance";
 import { toDiaryMarks } from "./read-diary-marks";
 import { readTaught, toTaughtLines } from "./read-diary-taught";
-
-/** Whoever gives classes, by the role a school gives them. */
-const TEACHES = ["substitute", "teacher", "teacherAlone"];
+import { findSigners, readDiaryRoles } from "./read-diary-teachers";
 
 type Term = YearRules["terms"][number];
-
-/** Who taught each subject in a term, or teaches it now when the school wrote nobody down for it then. */
-async function readTeachers({ classId, db }: { classId: string; db: SchoolsDb }) {
-  const roles = await db.schoolRole.findMany({
-    include: { person: true },
-    orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-    where: {
-      OR: [{ classId }, { classSubject: { classId } }, { reach: "school", role: "teacherAlone" }],
-      role: { in: TEACHES },
-    },
-  });
-
-  return ({ classSubjectId, term }: { classSubjectId: string; term: Term }) => {
-    const nextDay = toDate(addIsoDays({ day: term.ends, days: 1 }));
-
-    const inTerm = roles.filter(
-      ({ endsAt, startsAt }) => startsAt < nextDay && (!endsAt || endsAt >= toDate(term.starts)),
-    );
-
-    const held = inTerm.length > 0 ? inTerm : roles.filter(({ endsAt }) => endsAt === null);
-    const own = held.filter((role) => role.classSubjectId === classSubjectId);
-    const named = own.length > 0 ? own : held.filter((role) => role.classSubjectId === null);
-    return [...new Map(named.map(({ person }) => [person.id, getFullName(person)])).values()];
-  };
-}
 
 function listStudents({
   book,
@@ -56,10 +30,13 @@ function listStudents({
   stays: readonly (DiaryStudent["stays"][number] & { personId: string })[];
 }) {
   const staysOf = Map.groupBy(stays, ({ personId }) => personId);
+  const all = book.students.map(({ name, number }) => ({ full: name.full, number }));
+  const toldApart = tellFullNamesApart(all);
 
-  return book.students.map(({ enrollmentId, name, number, personId }) => ({
+  return book.students.map(({ enrollmentId, name: { full }, number, personId }) => ({
     enrollmentId,
-    name: name.full,
+    // Beside a number, the name is whole already.
+    name: hasNumbers && number !== null ? full : toldApart({ full, number }),
     number: hasNumbers ? number : null,
     personId,
     stays: (staysOf.get(personId) ?? []).map(({ endsOn, id, startsOn }) => ({
@@ -67,22 +44,23 @@ function listStudents({
       id,
       startsOn,
     })),
+    toldApart: toldApart({ full, number }),
   }));
 }
 
 /** Subjects with an attendance of their own are handed in one by one, and the rest by who teaches them. */
 function groupSubjects({
   isByLesson,
+  signersOf,
   subjectIds,
-  teachersOf,
 }: {
   isByLesson: boolean;
+  signersOf: (classSubjectId: string) => string[];
   subjectIds: readonly string[];
-  teachersOf: (classSubjectId: string) => string[];
 }): string[][] {
   return isByLesson
     ? subjectIds.map((id) => [id])
-    : [...Map.groupBy(subjectIds, (id) => teachersOf(id).join("\n")).values()];
+    : [...Map.groupBy(subjectIds, (id) => signersOf(id).join("\n")).values()];
 }
 
 /** A class's diary, in the documents its teachers hand in: every term asked for, from its first day until today. */
@@ -126,7 +104,7 @@ export async function readDiary({
   const subjectIds = onlySubjectId ? [onlySubjectId] : subjects.map(({ id }) => id);
   const rolls = await readRolls({ classId, classSubjectIds: subjectIds, db, range });
   const { credits, taught } = await readTaught({ classSubjectIds: subjectIds, db, range });
-  const teachersOf = await readTeachers({ classId, db });
+  const roles = await readDiaryRoles({ classId, db, timeZone: school.timeZone });
 
   const stays = await db.enrollment.findMany({
     orderBy: { startsOn: "asc" },
@@ -137,8 +115,35 @@ export async function readDiary({
   const students = listStudents({ book, hasNumbers: place.rollOrder === "number", stays });
   const isByLesson = getTaken(classDays).every === "lesson";
 
+  const toRange = (term: Term): DiaryRange => ({
+    from: term.starts,
+    until: term.ends < today ? term.ends : today,
+  });
+
+  const signersOf = ({ classSubjectId, term }: { classSubjectId: string; term: Term }) => {
+    const { from, until } = toRange(term);
+
+    const written = taught.filter(
+      (one) =>
+        one.classSubjectId === classSubjectId &&
+        !one.isSkipped &&
+        from <= one.day &&
+        one.day <= until,
+    );
+
+    // Where nobody writes what each lesson taught, every day with classes counts.
+    const days =
+      written.length > 0
+        ? written.map(({ day }) => day)
+        : classDays.calendar.flatMap((day) =>
+            hasClasses(day) && from <= day.date && day.date <= until ? [day.date] : [],
+          );
+
+    return findSigners({ classSubjectId, lessons: days, roles, rolls });
+  };
+
   const toDocument = (term: Term, ids: string[]): DiaryDocument => {
-    const inTerm = { from: term.starts, until: term.ends < today ? term.ends : today };
+    const inTerm = toRange(term);
 
     const here = students.filter(({ stays: own }) =>
       own.some(
@@ -158,7 +163,7 @@ export async function readDiary({
       ),
       months: toMonths({ ...asked, here: place.diary.here, rolls, students: here }),
       taught: toTaughtLines({ ...asked, taught }),
-      teachers: [...new Set(ids.flatMap((classSubjectId) => teachersOf({ classSubjectId, term })))],
+      teachers: [...new Set(ids.flatMap((classSubjectId) => signersOf({ classSubjectId, term })))],
       termKey: term.key,
     };
   };
@@ -166,8 +171,8 @@ export async function readDiary({
   const documents = terms.flatMap((term) =>
     groupSubjects({
       isByLesson,
+      signersOf: (classSubjectId) => signersOf({ classSubjectId, term }),
       subjectIds,
-      teachersOf: (classSubjectId) => teachersOf({ classSubjectId, term }),
     }).map((ids) => toDocument(term, ids)),
   );
 

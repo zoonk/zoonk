@@ -258,6 +258,13 @@ describe("a teacher's own training", () => {
     });
 
     expect(JSON.stringify(town)).not.toContain("Weiss");
+
+    // Asked about one of its schools, which is what that school's own page asks.
+    await expect(
+      world.as("townOffice", () => getTrainingHours({ schoolId })),
+    ).resolves.toMatchObject({
+      data: { finished: [], schools: [{ id: schoolId, minutes: expect.any(Number) }] },
+    });
   });
 
   it("offers a course once our team marks it and all of it is written", async () => {

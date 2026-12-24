@@ -115,7 +115,7 @@ export const seeTrainingLesson = defineSchoolRead({
       where: { personLesson: { lessonId, personId } },
     });
 
-    const { lesson, screens } = played;
+    const { lesson, rows } = played;
     const open = row?.version === version && row.place !== null ? row : null;
 
     return {
@@ -129,8 +129,8 @@ export const seeTrainingLesson = defineSchoolRead({
             lesson,
             readsNext: "nobody",
             replay: open.finishedAt !== null,
+            rows,
             runId: open.id,
-            screens,
             startedAt: open.startedAt,
           })),
       },
@@ -160,6 +160,8 @@ export const listTrainingHours = defineSchoolList({
   run: async ({ now, reach, schools }, { schoolId }) => {
     const asked = schools.find(({ id }) => id === schoolId);
     const isTown = asked?.kind === "network";
+    // A town's office reads its schools' hours, whichever of them it asks about.
+    const isFromTown = isTown || schools.some(({ id }) => id === asked?.parentId);
 
     // Only the schools whose results are this person's to see have anybody here.
     const reached = await reach.schoolPerson.findMany({
@@ -179,7 +181,7 @@ export const listTrainingHours = defineSchoolList({
 
     const bySchool = Map.groupBy(lessons, (lesson) => lesson.schoolId);
 
-    const given = isTown
+    const given = isFromTown
       ? []
       : await reach.certificate.findMany({
           orderBy: { completedOn: "desc" },
@@ -214,4 +216,22 @@ export const listTrainingHours = defineSchoolList({
         .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     };
   },
+});
+
+export const seeTrainingStart = defineSchoolRead({
+  area: "teaching",
+  forChangers: true,
+  input: z.strictObject({ runId: uuidSchema(), schoolId: uuidSchema() }),
+  name: "seeTrainingStart",
+  notOnPhone: "step",
+  output: z.date().nullable(),
+  run: async ({ actor, db }, { runId }) => {
+    const row = await db.trainingLesson.findUnique({
+      select: { startedAt: true },
+      where: { id: runId, personId: actor.personId },
+    });
+
+    return row?.startedAt ?? null;
+  },
+  target: ({ schoolId }) => ({ ownAt: schoolId }),
 });

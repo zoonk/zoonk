@@ -1,18 +1,20 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { isOpenOnDay } from "../access/school-day";
 import { listRollSlots } from "../attendance/roll-slots";
 import { toDate, toDay } from "../day/day-date";
 import { type ClassDays } from "../day/read-class";
-import { countAttendance } from "../places/attendance";
+import { NOT_IN_CLASS, countAttendance } from "../places/attendance";
 import { type DiaryDocument } from "./diary-schema";
 
-const NOT_IN_CLASS = "–";
 const MONTH = "YYYY-MM".length;
 
 export type DiaryStudent = {
   enrollmentId: string;
   name: string;
   number: number | null;
+  /** Their whole name, with their number in the class when somebody else has the very same one. */
+  toldApart: string;
   /** Every stay in this class, since somebody who left and came back has two. */
   stays: { endsOn: Date | null; id: string; startsOn: Date }[];
 };
@@ -38,6 +40,7 @@ export async function readRolls({
       expected: true,
       marks: { select: { code: true, enrollmentId: true } },
       slot: true,
+      takenById: true,
     },
     where: {
       OR: [{ classSubjectId: null }, { classSubjectId: { in: [...classSubjectIds] } }],
@@ -58,9 +61,12 @@ type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
 function wasInClass({ stays }: DiaryStudent, day: string): boolean {
   const date = toDate(day);
 
-  return stays.some(
-    ({ endsOn, startsOn }) => startsOn <= date && (endsOn === null || date <= endsOn),
-  );
+  return stays.some((stay) => isOpenOnDay(stay, date));
+}
+
+/** The stay an attendance was taken for. Null when it never asked about this student. */
+function findStay({ stays }: DiaryStudent, { expected }: DiaryRoll) {
+  return stays.find(({ id }) => expected.includes(id)) ?? null;
 }
 
 type Time = { day: string; roll: DiaryRoll | null; slot: number };
@@ -112,14 +118,11 @@ function readCell({
   student: DiaryStudent;
   time: Time;
 }): { code: string | null; text: string } {
-  if (!roll) {
-    return { code: null, text: wasInClass(student, day) ? "" : NOT_IN_CLASS };
-  }
+  const stay = roll && findStay(student, roll);
 
-  const stay = student.stays.find(({ id }) => roll.expected.includes(id));
-
+  // One in the class whom nobody asked about is left to fill in, and never said to be out of it.
   if (!stay) {
-    return { code: null, text: NOT_IN_CLASS };
+    return { code: null, text: wasInClass(student, day) ? "" : NOT_IN_CLASS };
   }
 
   const code = roll.codeOf.get(stay.id) ?? null;
@@ -152,10 +155,9 @@ export function toMonths({
 
   return [...Map.groupBy(placed, ({ time }) => time.day.slice(0, MONTH))].map(([month, own]) => ({
     month,
-    rows: students.map(({ stays, ...student }) => {
-      const cells = own.map(({ nth, time }) =>
-        readCell({ here, nth, rules, student: { ...student, stays }, time }),
-      );
+    rows: students.map((student) => {
+      const { enrollmentId, name, number } = student;
+      const cells = own.map(({ nth, time }) => readCell({ here, nth, rules, student, time }));
 
       const { excused, unexcused } = countAttendance({
         codes: cells.flatMap(({ code }) => code ?? []),
@@ -163,11 +165,19 @@ export function toMonths({
         taken: own.length,
       });
 
-      return { ...student, cells: cells.map(({ text }) => text), missed: excused + unexcused };
+      return {
+        cells: cells.map(({ text }) => text),
+        enrollmentId,
+        missed: excused + unexcused,
+        name,
+        number,
+      };
     }),
     times: own.map(({ isAlone, nth, time: { day, roll } }) => ({
       day,
-      isTaken: roll !== null,
+      isWhole:
+        roll !== null &&
+        students.every((student) => !wasInClass(student, day) || findStay(student, roll)),
       nth: isAlone ? null : nth,
     })),
   }));

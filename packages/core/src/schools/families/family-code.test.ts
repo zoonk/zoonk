@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -112,8 +113,8 @@ describe("the code that opens a family's page", () => {
   it("asks a signed-in adult whether that's them before any child goes to their account", async () => {
     await askFamilyCode(world.link);
     const code = codeSent();
-    const teacher = world.accounts.mathTeacher;
-    await signInToSchool(teacher);
+    const account = await userFixture({ name: "Maya M." });
+    await signInToSchool(account);
 
     // Whoever adds a phone to a principal who's also a mother doesn't become the principal with it.
     const { adultId, contactId } = await findMother();
@@ -136,12 +137,39 @@ describe("the code that opens a family's page", () => {
     const again = codeSent();
 
     await expect(pass(again)).resolves.toStrictEqual({
-      name: teacher.name,
+      name: account.name,
       status: "adultSignedIn",
     });
 
     await expect(seeChildren()).resolves.toStrictEqual([]);
     await expect(pass(again, true)).resolves.toStrictEqual({ status: "joined" });
     await expect(seeChildren()).resolves.toStrictEqual([world.home.personId]);
+  });
+
+  it("never gives another adult of the family the record of whom the message went to", async () => {
+    const { adultId } = await findMother();
+    await askFamilyCode(world.link);
+    const code = codeSent();
+    await signInToSchool(world.accounts.father);
+
+    await expect(pass(code, true)).resolves.toStrictEqual({
+      name: "Frank Moss",
+      status: "otherPerson",
+    });
+
+    await expect(seeChildren()).resolves.toStrictEqual([]);
+
+    const mother = await workInSchool(world.home.schoolId, ({ db }) =>
+      db.schoolPerson.findUnique({ include: { children: true }, where: { id: adultId } }),
+    );
+
+    expect(mother).toMatchObject({
+      children: [{ childId: world.home.personId }],
+      mergedIntoId: null,
+    });
+
+    signOutOfSchool();
+
+    await expect(pass(code)).resolves.toMatchObject({ status: "ready" });
   });
 });

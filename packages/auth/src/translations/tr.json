@@ -23,5 +23,9 @@
   "plusTwiceIntro": "Az önce Zoonk Plus’a abone oldun ama hesabında zaten Plus vardı, bu yüzden şu an iki kez ödüyorsun.",
   "plusTwiceSubject": "Zoonk Plus için iki kez ödüyorsun",
   "plusWebEndedBesideApple": "Zoonk Plus’ı zaten App Store üzerinden kullanıyorsun, bu yüzden web sitemizden aldığın Plus’ı iptal ettik.",
-  "plusWebEndedBesideGoogle": "Zoonk Plus’ı zaten Google Play üzerinden kullanıyorsun, bu yüzden web sitemizden aldığın Plus’ı iptal ettik."
+  "plusWebEndedBesideGoogle": "Zoonk Plus’ı zaten Google Play üzerinden kullanıyorsun, bu yüzden web sitemizden aldığın Plus’ı iptal ettik.",
+  "schoolJoinAction": "Ekle",
+  "schoolJoinIgnore": "Bu kişiyi tanımıyor musunuz? Hiçbir şey yapmanız gerekmez, erişim almaz.",
+  "schoolJoinIntro": "Okulunuzda çalıştığını söyleyen biri Okullar için Zoonk’a katılmak istiyor ({school}): {person} ({email}).",
+  "schoolJoinSubject": "Biri katılmak istiyor: {school}"
 }

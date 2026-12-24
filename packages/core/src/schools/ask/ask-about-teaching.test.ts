@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, makeMathTeacher } from "../_test-utils/math-teacher";
+import { makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
+import { changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
+import { writeToTeacher } from "../messages/write-to-teacher";
 import { answerSchoolQuery } from "./ask-school-question";
 import { type SchoolQuery } from "./school-query";
 
@@ -110,6 +114,33 @@ describe("a question about what's taught", () => {
     await expect(values({})).resolves.toBe(1);
     await expect(values({ gradeKeys: ["7"] })).resolves.toBe(0);
     await expect(values({ kind: "familiesWaiting" })).resolves.toBe(0);
+  });
+
+  it("counts a mother who wrote to two teachers as one family", async () => {
+    const world = await makeSchoolWorld();
+    const { personId, schoolId } = world.home;
+
+    for (const teacher of ["homeroom", "mathTeacher"] as const) {
+      const sent = { personId, teacherId: world.staffId(teacher), words: "Is the trip on Friday?" };
+
+      // oxlint-disable-next-line no-await-in-loop -- One message after the other.
+      await expect(
+        world.as("mother", () => changeSchool(writeToTeacher, sent)),
+      ).resolves.toMatchObject({ status: "ready" });
+    }
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.schoolMessage.updateMany({
+        data: { createdAt: toDate(LAST_FRIDAY) },
+        where: { fromFamily: true },
+      }),
+    );
+
+    const query = { ...ANY, kind: "familiesWaiting" } as const;
+
+    await expect(
+      world.as("principal", () => answerSchoolQuery({ language: "en", query, schoolId })),
+    ).resolves.toMatchObject({ data: { parts: [{ value: 1 }] } });
   });
 
   it("tells nobody of a class that isn't theirs", async () => {

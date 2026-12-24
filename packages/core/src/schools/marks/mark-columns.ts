@@ -11,6 +11,8 @@ export const HOMEWORK_KINDS = ["file", "lesson", "practice", "readAloud", "writi
 export type BookColumn = {
   assignmentId: string | null;
   classSubjectId: string;
+  /** The grades its official skill is of. Null for a column that isn't a skill's. */
+  gradeKeys: readonly string[] | null;
   id: string;
   isRecovery: boolean;
   kind: ColumnKind;
@@ -53,6 +55,12 @@ export function toLine({ key }: Pick<KeyedColumn, "key">): string | null {
   return found ? `${found.kind}:${found.what}` : null;
 }
 
+/** The official skill a column is for. Null for any other column. */
+export function toSkillItemId({ key }: Pick<KeyedColumn, "key">): string | null {
+  const found = LINE.exec(key)?.groups;
+  return found?.kind === "skill" ? (found.what ?? null) : null;
+}
+
 export function isHomework({ key }: Pick<KeyedColumn, "key">): boolean {
   return key.startsWith(HOMEWORK);
 }
@@ -85,6 +93,7 @@ export function toBookColumn(
   return {
     assignmentId: column.assignmentId,
     classSubjectId: column.classSubjectId,
+    gradeKeys: column.gradeKeys,
     id: column.id,
     isRecovery: column.isRecovery,
     kind: getKind(column),

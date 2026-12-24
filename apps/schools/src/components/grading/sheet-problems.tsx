@@ -35,7 +35,7 @@ export function SheetProblems({ problems }: { problems: readonly Problem[] }) {
                 <ListRowTitle>
                   {problem === "no-text"
                     ? t("It doesn’t say what they learn")
-                    : t("“{value}” isn’t a grade here", { value: value || "–" })}
+                    : t("“{value}” isn’t a grade level here", { value: value || "–" })}
                 </ListRowTitle>
               </ListRowContent>
               <ListRowTrailing>

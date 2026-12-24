@@ -4,6 +4,7 @@ import { toAppAnswer } from "@/lib/schools/app-answers";
 import { readSent } from "@/lib/schools/read-sent";
 import { toSchoolResponse } from "@/lib/schools/school-responses";
 import { type TaskAnswer, type TaskSent } from "@zoonk/core/schools/phone/define-school-task";
+import { fillNulls } from "@zoonk/core/schools/phone/fill-nulls";
 import { opensByPhoneLink, runPhoneLink } from "@zoonk/core/schools/phone/run-phone-link";
 import {
   findPhoneOperation,
@@ -58,7 +59,8 @@ async function runOperation(
     return errors.badRequest("This takes a form with `input` as JSON and its `file`");
   }
 
-  const { files, input } = sent;
+  const { files } = sent;
+  const input = fillNulls(operation.input, sent.input);
 
   const answer =
     link === null

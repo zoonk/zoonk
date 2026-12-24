@@ -153,37 +153,34 @@ function byMessage(scope: Scope): Where[] {
   const own = { in: scope.staffIds };
 
   // While its sender may still take it back, it's nobody else's.
-  const isOut = {
-    OR: [
-      { message: { undoUntil: null } },
-      { message: { undoUntil: { lte: scope.now } } },
-      { message: { senderId: own } },
-    ],
-  };
+  const isOut = { OR: [{ undoUntil: null }, { undoUntil: { lte: scope.now } }, { senderId: own }] };
 
   const isOwn = {
-    OR: [{ message: { senderId: null } }, { message: { senderId: own } }, { personId: own }],
+    OR: [{ message: { OR: [{ senderId: null }, { senderId: own }] } }, { personId: own }],
   };
 
-  const theirs = [
-    { AND: [bySchool, isOwn] },
-    ...rest.map((where) => ({ AND: [{ message: { about: where } }, isOwn] })),
-    { message: { aboutId: null, senderId: own } },
-    ...scope.recipients.map(({ childIds, onlyDeliveryId, personId, seenIds }) => ({
-      AND: [
-        { OR: [{ personId }, { message: { senderId: personId } }] },
-        {
-          OR: [
-            { childIds: { hasSome: seenIds } },
-            { childIds: { hasSome: childIds }, message: WITHOUT_MARKS },
-          ],
-        },
-      ],
-      ...(onlyDeliveryId && { id: onlyDeliveryId }),
-    })),
-  ];
+  const isAboutTheirs = {
+    OR: [bySchool, { about: { OR: rest } }, { aboutId: null, senderId: own }],
+  };
 
-  return [{ AND: [isOut, { OR: theirs }] }];
+  return [
+    { ...isOwn, message: { AND: [isOut, isAboutTheirs] } },
+    ...scope.recipients
+      .filter(({ childIds }) => childIds.length > 0)
+      .map(({ childIds, onlyDeliveryId, personId, seenIds }) => ({
+        AND: [
+          { OR: [{ personId }, { message: { senderId: personId } }] },
+          {
+            OR: [
+              { childIds: { hasSome: seenIds } },
+              { childIds: { hasSome: childIds }, message: WITHOUT_MARKS },
+            ],
+          },
+        ],
+        message: isOut,
+        ...(onlyDeliveryId && { id: onlyDeliveryId }),
+      })),
+  ];
 }
 
 const same = (where: Where) => where;

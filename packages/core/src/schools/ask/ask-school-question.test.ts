@@ -5,7 +5,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
+import { startCase } from "../absences/hold-absence";
+import { seeAbsences } from "../absences/list-absences";
+import { askSchoolNow, changeSchool } from "../access/run-school-capability";
+import { listClasses } from "../classes/list-classes";
 import { toDate } from "../day/day-date";
+import { moveStudent } from "../people/enrollments";
 import { type SeededName } from "../seed/seeded-ids";
 import { type QuestionAnswer, answerSchoolQuery, askSchoolQuestion } from "./ask-school-question";
 import { type NumbersAnswer } from "./query-answer";
@@ -26,6 +31,8 @@ const NINE = nameStudents("9A", 7);
 
 /** A Thursday, in the last of Brazil's four terms. */
 const NOW = new Date("2026-12-10T18:00:00Z");
+const TODAY = "2026-12-10";
+const TOMORROW = "2026-12-11";
 const YESTERDAY = "2026-12-09";
 
 const NOTHING_SAID: SchoolQuestionSchema = {
@@ -116,16 +123,20 @@ describe("a question about the school in somebody's own words", () => {
     className,
     slot = 1,
     students,
+    subject,
   }: {
     away: readonly SeededName[];
     className: string;
     slot?: number;
     students: readonly SeededName[];
+    /** Whose lesson it was, where attendance is taken in each. */
+    subject?: string;
   }) {
     return school.within((db) =>
       db.attendanceRoll.create({
         data: {
           classId: school.classId(className),
+          classSubjectId: subject ? school.subjectId(className, subject) : null,
           day: toDate(YESTERDAY),
           expected: students.map((name) => school.enrollmentId(name)),
           marks: {
@@ -514,5 +525,80 @@ describe("a question about the school in somebody's own words", () => {
     await expect(
       askSchoolQuestion({ language: "en", said: "How many came?", schoolId: school.schoolId }),
     ).resolves.toStrictEqual({ reason: "failed", status: "refused" });
+  });
+
+  async function missed(className: string, subjectKeys: string[]) {
+    const classIds = [school.classId(className)];
+    return read(await run({ classIds, kind: "away", subjectKeys }, CAME));
+  }
+
+  it("counts who missed a subject by its own lessons, and says when nobody can tell", async () => {
+    await takeRoll({ away: SIX_B.slice(0, 2), className: "6B", students: SIX_B, subject: "math" });
+    await takeRoll({ away: [], className: "6B", slot: 2, students: SIX_B, subject: "science" });
+
+    await expect(missed("6B", ["math"])).resolves.toMatchObject({ parts: [{ value: 2 }] });
+    await expect(missed("6B", ["science"])).resolves.toMatchObject({ parts: [{ value: 0 }] });
+    await expect(missed("6B", [])).resolves.toMatchObject({ parts: [{ value: 0 }] });
+    await expect(missed("7B", ["math"])).resolves.toMatchObject({ notBySubject: true, parts: [] });
+  });
+
+  it("keeps a child in today's class until the day they move", async () => {
+    const personId = school.personId(SIX_A[0]);
+    const { schoolId } = school;
+
+    const away = startCase([{ at: NOW, personId: null, step: "away" }]);
+
+    await school.within((db) =>
+      db.absence.create({ data: { day: toDate(TODAY), personId, ...away } }),
+    );
+
+    await expect(
+      changeSchool(moveStudent, { classId: school.classId("6B"), from: TOMORROW, personId }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const count = async (className: string) => {
+      const classIds = [school.classId(className)];
+      return read(await run({ classIds, kind: "unexplained", when: null }, CAME)).parts[0]?.value;
+    };
+
+    await expect(count("6A")).resolves.toBe(1);
+    await expect(count("6B")).resolves.toBe(0);
+
+    await expect(askSchoolNow(seeAbsences, { schoolId })).resolves.toMatchObject({
+      data: { absences: [{ className: "6A" }] },
+    });
+
+    await expect(askSchoolNow(listClasses, { schoolId })).resolves.toMatchObject({
+      data: {
+        classes: expect.arrayContaining([
+          expect.objectContaining({ name: "6A", students: 6 }),
+          expect.objectContaining({ name: "6B", students: 5 }),
+        ]),
+      },
+    });
+  });
+
+  it("tells a teacher's two classes of one grade apart", async () => {
+    await school.within((db) =>
+      db.schoolRole.create({
+        data: {
+          classSubjectId: school.subjectId("7A", "math"),
+          personId: school.personId(["Theo", "Park"]),
+          reach: "classSubject",
+          role: "teacher",
+          startsAt: toDate("2026-03-01"),
+        },
+      }),
+    );
+
+    await signInToSchool(teacher);
+    const answer = await run({ by: "whole", gradeKeys: ["7"] });
+
+    expect(read(answer).query.by).toBe("class");
+
+    expect(values(answer)).toStrictEqual([
+      ["7A", 0.7],
+      ["7B", 0.9],
+    ]);
   });
 });

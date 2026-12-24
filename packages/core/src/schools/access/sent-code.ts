@@ -104,6 +104,23 @@ export async function sendCode(
   return sending !== "tooMany";
 }
 
+/** A right one that opened nothing can be typed again, unless a new one is already on its way. */
+export async function returnCode(asked: CodeFor, code: string): Promise<void> {
+  const identifier = codeOf(asked);
+
+  await inTurn(asked, async (tx) => {
+    if ((await tx.verification.count({ where: { identifier } })) === 0) {
+      await tx.verification.create({
+        data: {
+          expiresAt: new Date(Date.now() + CODE_MS),
+          identifier,
+          value: toValue({ digest: digestCode(asked, code), wrong: 0 }),
+        },
+      });
+    }
+  });
+}
+
 /** A code as somebody types it. */
 export const sixDigitsSchema = z.string().regex(/^\d{6}$/u);
 

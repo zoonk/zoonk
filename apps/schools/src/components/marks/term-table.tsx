@@ -17,6 +17,8 @@ import {
   type GradeStudent,
   getCellScale,
   getTermScale,
+  isAllBySkill,
+  isBySkill,
   toResult,
   toSaved,
 } from "./sheet-view";
@@ -157,7 +159,7 @@ export function TermTable({
   const { may, scales } = grades;
   const mayChangeColumns = may.changeMarks && !term.hasClosed;
   // Where each skill has its own level, there's nothing for them to add up to.
-  const hasResult = !grades.isBySkill || columns.some(({ weight }) => weight > 0);
+  const hasResult = !isAllBySkill(grades) || columns.some(({ weight }) => weight > 0);
 
   /** Words take more room than a number, or than a habit's letter. */
   const isWide = ({ kind }: GradeColumn) =>
@@ -190,6 +192,27 @@ export function TermTable({
         column &&
         student &&
         focusMark(table.current, { columnId: column.id, enrollmentId: student.enrollmentId }),
+    );
+  };
+
+  const drawResult = (student: GradeStudent) => {
+    const scale = getTermScale({ scales, student, termKey: term.key });
+    const { value } = toResult({ columns, scale, student, termKey: term.key });
+
+    // In a class of several grades, one with levels alone has no result beside the others' numbers.
+    if (value === null && isBySkill(grades, student)) {
+      return null;
+    }
+
+    return (
+      <ResultCell
+        onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
+        scale={scale}
+        student={student}
+        termKey={term.key}
+        value={value}
+        words={words}
+      />
     );
   };
 
@@ -266,25 +289,7 @@ export function TermTable({
             </td>
           ))}
           {mayChangeColumns && <td />}
-          {hasResult && (
-            <td className="text-end whitespace-nowrap">
-              <ResultCell
-                onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
-                scale={getTermScale({ scales, student, termKey: term.key })}
-                student={student}
-                termKey={term.key}
-                value={
-                  toResult({
-                    columns,
-                    scale: getTermScale({ scales, student, termKey: term.key }),
-                    student,
-                    termKey: term.key,
-                  }).value
-                }
-                words={words}
-              />
-            </td>
-          )}
+          {hasResult && <td className="text-end whitespace-nowrap">{drawResult(student)}</td>}
         </>
       )}
     </MarksTable>

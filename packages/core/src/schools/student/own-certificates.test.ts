@@ -41,7 +41,7 @@ async function makeClassWithCourse() {
     }),
   );
 
-  const finish = (lessonId: string | undefined, name: typeof ANA) =>
+  const finish = (lessonId: string | undefined, name: typeof ANA, again: string | null = null) =>
     school.within(async (db) => {
       const given = { classId, classSubjectId, kind: "lesson" as const, lessonId };
 
@@ -54,9 +54,10 @@ async function makeClassWithCourse() {
           assignmentId,
           classId,
           enrollmentId: school.enrollmentId(name),
-          finishedAt: new Date("2026-09-15T15:00:00Z"),
+          finishedAt: new Date(`${again ?? "2026-09-15"}T15:00:00Z`),
           personId: school.personId(name),
           state: "finished",
+          try: again ? 2 : 1,
         },
       });
     });
@@ -109,6 +110,16 @@ describe("a student's certificate", () => {
     });
 
     expect(JSON.stringify(shown)).not.toMatch(/Ana|Sol/u);
+  });
+
+  it("is of the day the course was first finished, whatever was done again since", async () => {
+    const { finish, lessonIds, take } = await makeClassWithCourse();
+
+    await finish(lessonIds[0], ANA);
+    await finish(lessonIds[1], ANA);
+    await finish(lessonIds[0], ANA, "2026-09-22");
+
+    await expect(take()).resolves.toMatchObject({ data: { completedOn: "2026-09-15" } });
   });
 
   it("follows a corrected name by its initials, and names nobody once the school forgot them", async () => {

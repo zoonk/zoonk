@@ -2,6 +2,8 @@ import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
 import { SAEB } from "../curricula/sources/saeb";
+import { readExamAsks } from "../library/exam-lists";
+import { pickListed } from "../tests/pick-exam";
 import { type TestRules } from "../tests/test-rules";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
@@ -19,6 +21,8 @@ import {
 import { type SeededSchool } from "./write-school";
 
 const DAYS_AGO = 9;
+/** The one of the class it's written for, which sits it this year. */
+const GRADE = "9";
 const MOST = 26;
 const MINUTES = 50;
 /** Every student misses some, and some questions are missed by more of them. */
@@ -26,6 +30,43 @@ const SPREAD = 11;
 const STEP_BY_STUDENT = 7;
 const STEP_BY_QUESTION = 4;
 const MISSED = 3;
+
+/** The questions a teacher's own draft would pick, each on the code of the exam it's asked for. */
+async function writePaper() {
+  const [bank, asks] = [
+    await copyBankQuestions(await writeExamQuestions()),
+    await readExamAsks({ framework: SAEB, gradeKey: GRADE, subjectKey: "math" }),
+  ];
+
+  const picked = pickListed({
+    askedItemIds: new Set(),
+    asks,
+    candidates: bank.map(({ level, question: { itemId, skillId } }) => ({
+      difficulty: level,
+      id: itemId ?? "",
+      skillId: skillId ?? "",
+    })),
+    questions: MOST,
+  });
+
+  const questions = picked.flatMap(({ askId, itemId }) =>
+    bank.flatMap(({ question }) => (question.itemId === itemId ? [{ ...question, askId }] : [])),
+  );
+
+  return {
+    questions,
+    rules: {
+      exam: {
+        examBlueprintId: null,
+        framework: SAEB,
+        gradeKey: GRADE,
+        name: "Saeb",
+        questions: MOST,
+      },
+      minutes: MINUTES,
+    } satisfies Partial<TestRules>,
+  };
+}
 
 /** A test shaped like the exam this class sits this year, taken and read last week. */
 export async function seedExam({
@@ -37,8 +78,7 @@ export async function seedExam({
   school: SeededSchool;
   teacher: SeededName;
 }): Promise<void> {
-  const copied = await copyBankQuestions(await writeExamQuestions());
-  const questions = copied.map(({ question }) => question).slice(0, MOST);
+  const { questions, rules } = await writePaper();
   const assignmentId = seededId(key, "assignment", className, "exam");
   const classId = seededClassId(key, className);
   const teacherId = seededPersonId(key, teacher);
@@ -60,10 +100,7 @@ export async function seedExam({
         givenById: teacherId,
         id: assignmentId,
         kind: "test",
-        rules: toJson({
-          exam: { examBlueprintId: null, framework: SAEB, name: "Saeb", questions: MOST },
-          minutes: MINUTES,
-        } satisfies Partial<TestRules>),
+        rules: toJson(rules),
         title: "Saeb",
       },
       skipDuplicates: true,

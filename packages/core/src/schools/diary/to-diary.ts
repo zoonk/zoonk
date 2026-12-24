@@ -1,7 +1,6 @@
+import { NOT_IN_CLASS } from "../places/attendance";
 import { readName } from "../places/read-name";
 import { type DiaryDocument, type DiaryFacts } from "./diary-schema";
-
-const NOT_IN_CLASS = "–";
 
 /** One document of a class diary, in the shape `@zoonk/print` draws. */
 export type DiaryContent = {
@@ -106,7 +105,7 @@ function toLegend({
   const legend = [
     ...(here.length > 0 ? [{ code: here.join(" "), label: words.here }] : []),
     ...codes
-      .filter(({ short }) => cells.has(short) && short !== NOT_IN_CLASS)
+      .filter(({ short }) => cells.has(short))
       .map(({ label, short }) => ({
         code: short,
         label: readName({ language, languages, name: label }),
@@ -178,14 +177,9 @@ export function toDiary({
           title,
           weight: areEqual || weight === 0 ? null : `× ${weight.toLocaleString(language)}`,
         })),
-        comments: comments.map(({ name: student, text }) => ({ name: student, text })),
+        comments,
         legend,
-        rows: rows.map(({ cells, name: student, number, result }) => ({
-          cells,
-          name: student,
-          number,
-          result,
-        })),
+        rows,
         subject: nameSubject(classSubjectId),
       };
     }),

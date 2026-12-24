@@ -1,6 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, inClassOn } from "../access/school-day";
+import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 
 export const MOST_WRONG_TRIES = 5;
@@ -35,7 +35,7 @@ export function listKeyStudents({
   return db.enrollment.findMany({
     orderBy: [{ number: { nulls: "last", sort: "asc" } }, { person: { searchName: "asc" } }],
     select: { gradeKey: true, id: true, number: true, person: { select: PERSON } },
-    where: { ...inClassOn(day), classId },
+    where: { ...notLeftOn(day), classId },
   });
 }
 

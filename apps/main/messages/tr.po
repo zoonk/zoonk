@@ -448,7 +448,7 @@ msgstr "Adın"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Sertifikalarındaki ad"
+msgstr "Sertifikalardaki ad"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -1554,7 +1554,7 @@ msgstr "Kod gönderemedik. Tekrar dene."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Bir dakika bekle, sonra yeni bir kod iste."
+msgstr "Yeni bir kod istemek için bir dakika beklemek gerekiyor."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -6500,12 +6500,12 @@ msgstr "Kod gönderemedik. Tekrar dene."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Bir dakika bekle, sonra yeni bir kod iste."
+msgstr "Yeni bir kod istemek için bir dakika beklemek gerekiyor."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Sana tekrar e-posta gönderdik."
+msgstr "Yeni bir e-posta gönderildi."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6530,7 +6530,7 @@ msgstr "Çok fazla hatalı deneme yapıldı."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Bu kod geçerli değil. Tekrar dene."
+msgstr "Bu kod doğru değil. Tekrar denemek gerekiyor."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"

@@ -1,14 +1,13 @@
 import "server-only";
 import { readLessonStage } from "../../library/lessons/read-lesson-stage";
-import { loadGivenLesson, loadGivenScreens } from "./given-lesson";
+import { loadPlayedVersion } from "./given-lesson";
 
 /** Everything a given lesson is played from, read before the school's transaction opens. */
 export async function loadToPlay({ lessonId, version }: { lessonId: string; version: number }) {
-  const [lesson, stage] = await Promise.all([
-    loadGivenLesson({ lessonId, version }),
+  const [played, stage] = await Promise.all([
+    loadPlayedVersion({ lessonId, version }),
     readLessonStage(lessonId),
   ]);
 
-  const screens = lesson && (await loadGivenScreens({ lesson, version }));
-  return lesson && screens ? { lesson, screens, stage } : null;
+  return played && { lesson: played.lesson, rows: played.given.steps, stage };
 }

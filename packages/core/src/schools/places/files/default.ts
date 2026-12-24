@@ -85,7 +85,7 @@ export const DEFAULT_PLACE: PlaceFile = {
           tr: "Beklenmiyordu",
         },
         meaning: "not-expected",
-        short: "–",
+        short: "N",
       },
     ],
     taken: [{ every: "day" }],
