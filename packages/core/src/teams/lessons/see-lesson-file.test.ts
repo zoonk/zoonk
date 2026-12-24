@@ -32,7 +32,7 @@ async function addPicture({
   });
 
   await prisma.step.update({
-    data: { imageAssetId: assetId, staged: isStaged },
+    data: { mediaAssetId: assetId, staged: isStaged },
     where: { id: step.id },
   });
 
