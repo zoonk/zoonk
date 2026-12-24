@@ -116,9 +116,9 @@ export function WritingToRead({
     }
   };
 
-  const open = (id: string) => {
+  const open = (id: string, button?: HTMLButtonElement) => {
     setShownId(null);
-    toggle(id);
+    toggle(id, button);
   };
 
   const marks = points.flatMap(({ id, level, span }) => {
@@ -197,7 +197,7 @@ export function WritingToRead({
                     key={row.id}
                     onChange={(next) => change(row.id, next)}
                     onGrade={(level) => grade(row.id, level)}
-                    onToggle={() => open(row.id)}
+                    onToggle={(button) => open(row.id, button)}
                     passage={point.span ? text.slice(point.span.start, point.span.end) : ""}
                     point={point}
                     row={row}

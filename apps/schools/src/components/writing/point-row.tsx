@@ -25,7 +25,7 @@ export function PointRow({
   isOpen: boolean;
   onChange: (change: Partial<DecidedPoint>) => void;
   onGrade: (level: number | null) => void;
-  onToggle: () => void;
+  onToggle: (button: HTMLButtonElement) => void;
   /** The words it's about. */
   passage: string;
   point: DecidedPoint;
@@ -39,7 +39,7 @@ export function PointRow({
       <button
         aria-expanded={isOpen}
         className="focus-visible:ring-ring/50 hover:bg-muted/50 -mx-3 flex w-[calc(100%+(--spacing(6)))] flex-col gap-1.5 rounded-xl px-3 py-4 text-start outline-none focus-visible:ring-[3px]"
-        onClick={onToggle}
+        onClick={(event) => onToggle(event.currentTarget)}
         type="button"
       >
         <span className="flex w-full items-center justify-between gap-4">
@@ -53,13 +53,13 @@ export function PointRow({
               })}
             </span>
           ) : (
-            !isOpen && <LevelBars level={level} />
+            <LevelBars level={level} />
           )}
         </span>
-        {!isOpen && reason && (
-          <span className="text-muted-foreground text-sm leading-5 text-pretty">{reason}</span>
-        )}
       </button>
+      {!isOpen && reason && (
+        <p className="text-muted-foreground -mt-2 pb-4 text-sm leading-5 text-pretty">{reason}</p>
+      )}
       {isOpen && (
         <div className="flex flex-col gap-3 pb-5">
           {/* On a phone the text itself is off the screen by now. */}

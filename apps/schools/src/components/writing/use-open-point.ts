@@ -64,6 +64,18 @@ export function useOpenPoint({
     },
     isAsking: opened.isAsking,
     openId: opened.id,
-    toggle: (id: string) => open({ id: opened.id === id ? null : id }),
+    toggle: (id: string, button?: HTMLButtonElement) => {
+      const next = { id: opened.id === id ? null : id };
+
+      if (!button) {
+        open(next);
+        return;
+      }
+
+      // Closing a point above this one takes its whole editor out from under the teacher's finger.
+      const top = button.getBoundingClientRect().top;
+      flushSync(() => setLast({ ...opened, ...next }));
+      window.scrollBy({ behavior: "instant", top: button.getBoundingClientRect().top - top });
+    },
   };
 }
