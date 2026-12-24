@@ -2,12 +2,11 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { prisma } from "@zoonk/db";
-import { z } from "zod";
-import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
+import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 
-/** Cards, billing details and invoices only: canceling needs the owner's passkey, so it isn't offered here. */
+/** Cards, billing details and invoices only: canceling is on Billing, beside what it changes. */
 async function getConfigurationId(): Promise<string> {
   const { data } = await stripeClient.billingPortal.configurations.list({
     active: true,
@@ -47,27 +46,21 @@ async function findCustomer(organizationId: string): Promise<string | null> {
 }
 
 /** The card, the billing details and every invoice, on Stripe's own page. */
-export const openBillingPortal = defineBrandAction({
-  input: z.strictObject({}),
-  read: async ({ organizationId }) =>
-    (await findCustomer(organizationId))
-      ? { details: {}, status: "ready" }
-      : { problem: "gone", status: "refused" },
-  returnPath: DASHBOARD_PATHS.billing,
-  role: "owner",
-  async run({ organizationId, slug }) {
-    const customer = await findCustomer(organizationId);
+export async function openPortal({
+  organizationId,
+  slug,
+}: Pick<BillingPress, "organizationId" | "slug">): Promise<BillingPressAnswer> {
+  const customer = await findCustomer(organizationId);
 
-    if (!customer) {
-      return { problem: "gone", status: "refused" };
-    }
+  if (!customer) {
+    return { problem: "gone", status: "refused" };
+  }
 
-    const session = await stripeClient.billingPortal.sessions.create({
-      configuration: await getConfigurationId(),
-      customer,
-      return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
-    });
+  const session = await stripeClient.billingPortal.sessions.create({
+    configuration: await getConfigurationId(),
+    customer,
+    return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
+  });
 
-    return { opensOnce: true, returnTo: session.url, status: "done" };
-  },
-});
+  return { returnTo: session.url, status: "done" };
+}

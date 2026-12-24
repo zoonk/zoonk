@@ -1,6 +1,5 @@
 "use client";
 
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { MONTHLY_LIMIT_CENTS } from "@zoonk/core/brands/billing/limit-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
@@ -8,7 +7,7 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { useBrandAction } from "../use-brand-action";
 import { usePrice } from "./use-price";
 
 const CENTS = 100;
@@ -35,7 +34,7 @@ export function LimitSetting({
   const [on, setOn] = useState(limitCents !== null);
   const [amount, setAmount] = useState(saved);
   const [isRefused, setIsRefused] = useState(false);
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
 
   const cents = Math.round(Number(amount) * CENTS);
   const next = on ? cents : null;
@@ -51,9 +50,7 @@ export function LimitSetting({
         event.preventDefault();
 
         if (changed && !isTooLow) {
-          ask(() =>
-            requestProtectedAction({ input: { limitCents: next }, kind: "setMonthlyLimit" }),
-          );
+          run({ input: { limitCents: next }, kind: "setMonthlyLimit" });
         } else {
           setIsRefused(isTooLow);
           input.current?.select();

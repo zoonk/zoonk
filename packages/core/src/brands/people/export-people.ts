@@ -5,7 +5,7 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { defineBrandAction } from "../approvals/define-brand-action";
+import { defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
@@ -39,8 +39,9 @@ async function countPeople(organizationId: string): Promise<number> {
  * Lets the admin who approved it download everyone the company can name, for an hour. The file is
  * written when it's downloaded, so nobody who left since is in it.
  */
-export const exportPeople = defineBrandAction({
+export const exportPeople = defineApprovedAction({
   input: z.strictObject({}),
+  passkey: "always",
   async read({ organizationId }) {
     const people = await countPeople(organizationId);
     return people > 0 ? { details: { people }, status: "ready" } : gone;

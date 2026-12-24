@@ -1633,19 +1633,25 @@ msgid "Go to the home page"
 msgstr "ホームに戻る"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5HkIPP"
-msgid "Admins edit content, approve changes and download the list of people."
-msgstr "管理者はコンテンツを編集し、変更を承認して、利用者の一覧をダウンロードできます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OqDP9t"
-msgid "Members edit content and suggest changes."
-msgstr "メンバーはコンテンツを編集し、変更を提案できます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "オーナーはチーム、請求、ドメインの管理を含め、すべての操作ができます。"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OZL20I"
+msgid "Your bill can then grow with every new learner."
+msgstr "新しい学習者が増えるたびに、請求額も増えていきます。"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "レッスンには{price}を使えます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
+
+#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "aG_1vT"
+msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
+msgstr "この上限でまかなえるのはページの料金だけなので、新しいレッスンには各学習者のZoonkプランが使われます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1669,72 +1675,6 @@ msgid "Change your page’s address?"
 msgstr "ページのアドレスを変更しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "次に、このドメインの管理画面でレコードを追加します。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "このドメインをページに使いますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "このドメインへのリンクは使えなくなります。zoonk.appのアドレスは引き続き使えます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "このドメインの使用をやめますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OZL20I"
-msgid "Your bill can then grow with every new learner."
-msgstr "新しい学習者が増えるたびに、請求額も増えていきます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "v7Vi4R"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "レッスンには{price}を使えます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
-
-#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "aG_1vT"
-msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
-msgstr "この上限でまかなえるのはページの料金だけなので、新しいレッスンには各学習者のZoonkプランが使われます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "t9avXI"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "{date}までは利用できます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "KiHDv6"
-msgid "Keep subscription"
-msgstr "サブスクリプションを継続する"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gVhMNv"
-msgid "Cancel your subscription?"
-msgstr "サブスクリプションを解約しますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "HKRG5d"
-msgid "Make {name} an admin?"
-msgstr "{name}さんを管理者にしますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "ro6BIr"
-msgid "Make {name} a member?"
-msgstr "{name}さんをメンバーにしますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "_TFp_e"
-msgid "Make {name} an owner?"
-msgstr "{name}さんをオーナーにしますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
 msgstr "ファイルをダウンロードできるのは1時間以内です。"
@@ -1750,41 +1690,20 @@ msgid "Download names and emails?"
 msgstr "名前とメールアドレスをダウンロードしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "O371c_"
-msgid "Invite an admin?"
-msgstr "管理者を招待しますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "p9vHmz"
-msgid "Invite a member?"
-msgstr "メンバーを招待しますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "オーナーを招待しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "fDk6x6"
-msgid "Open your card and invoices?"
-msgstr "カード情報と請求書を開きますか？"
+msgctxt "_TFp_e"
+msgid "Make {name} an owner?"
+msgstr "{name}さんをオーナーにしますか？"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "D6GNlN"
 msgid "Pay for applicants’ lessons?"
 msgstr "応募者のレッスン費用を負担しますか？"
-
-#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8qaepB"
-msgid "They lose access to your dashboard right away."
-msgstr "この人は、すぐにダッシュボードにアクセスできなくなります。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "dmrInH"
-msgid "Remove {name} from the team?"
-msgstr "チームから{name}さんを削除しますか？"
 
 #. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1801,43 +1720,6 @@ msgstr "月間上限を解除しますか？"
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "請求額を月{price}に制限しますか？"
-
-#. Under “Let your AI tools see team-only courses and docs?”.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "avqzSA"
-msgid "Everything in those courses and docs can then reach the companies that make the tools."
-msgstr "その場合、これらのコースや資料の内容はすべて、ツールを開発する企業に届く可能性があります。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gYn2xN"
-msgid "Let your AI tools see team-only courses and docs?"
-msgstr "AIツールにチーム限定のコースや資料を見せますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "nLtY2J"
-msgid "It applies to every tool right away."
-msgstr "すべてのツールにすぐ適用されます。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xTLGjp"
-msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr "チーム限定のコースや資料をAIツールに見せないようにしますか？"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CLcjcZ"
-msgid "Keep your subscription?"
-msgstr "サブスクリプションを継続しますか？"
-
-#. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "sREtPZ"
-msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr "次のページでお支払いいただきます。登録すると、<terms>企業向け利用規約</terms>に同意したことになります。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "l4MXc5"
-msgid "Start your subscription?"
-msgstr "サブスクリプションを開始しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Qs8L-I"
@@ -2233,7 +2115,6 @@ msgid "Log in first. You’ll come back here to approve it."
 msgstr "まずログインしてください。その後、ここに戻って承認できます。"
 
 #: src/app/[lang]/error.tsx
-#: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "ホームに戻る"

@@ -5,6 +5,7 @@ import { beginWebsiteProof, finishWebsiteProof } from "@zoonk/core/brands/websit
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { showChange } from "./show-change";
 
 const MAX_FIELD = 320;
 
@@ -51,5 +52,10 @@ export async function finishWebsiteProofAction(input: unknown) {
   }
 
   const result = await finishWebsiteProof(parsed.data);
+
+  if (result.status === "proved") {
+    showChange();
+  }
+
   return isLeftOut(result) ? { status: "failed" as const } : result;
 }

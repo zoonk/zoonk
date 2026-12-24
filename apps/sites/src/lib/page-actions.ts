@@ -1,10 +1,6 @@
 "use server";
 
-import {
-  beginBrandClaim,
-  finishBrandClaim,
-  finishProvenClaim,
-} from "@zoonk/core/brands/pages/claim";
+import { beginBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
@@ -13,15 +9,13 @@ import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
-import { getActionLocale } from "@zoonk/learner-web/i18n/locale";
-import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { CLAIM_METHODS } from "./claim-methods";
+import { claimSchema } from "./claim-fields";
 
 const MAX_WORDS = 2000;
 const MAX_FILES = 5;
@@ -62,12 +56,6 @@ export async function resumePageAction() {
   }
 }
 
-const claimSchema = z.object({
-  email: z.string().max(MAX_FIELD).optional(),
-  method: z.enum(CLAIM_METHODS),
-  slug: z.string().trim().toLowerCase().max(MAX_FIELD),
-});
-
 /**
  * The company is always the one whose page this is, never one the browser names. Someone with no
  * account is mailed a code too, so a bot is turned away first.
@@ -92,74 +80,9 @@ export async function beginClaimAction(input: unknown) {
     : result;
 }
 
-type Finished = Awaited<ReturnType<typeof finishBrandClaim | typeof finishProvenClaim>>;
-type ClaimedSite = NonNullable<Awaited<ReturnType<typeof getRequestSite>>>;
-
-/** Where the person goes once the page is theirs, or what stopped it. */
-async function toClaimAnswer({ result, site }: { result: Finished; site: ClaimedSite }) {
-  // Already finished, such as in another tab.
-  if (result.status === "yours") {
-    return {
-      status: "claimed" as const,
-      url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }),
-    };
-  }
-
-  if (result.status !== "claimed") {
-    return { status: result.status };
-  }
-
-  // A page with nothing on it yet goes on being made where its owner already is.
-  const path = site.state === "ready" ? DASHBOARD_PATHS.home : "/";
-
-  // A sign-in belongs to one address, so a page that just moved to its short one passes through
-  // sign-in, which knows this browser and goes straight on.
-  const isMoved = result.slug !== site.slug;
-
-  return {
-    status: "claimed" as const,
-    url: siteUrl({
-      path: isMoved ? getLoginPath({ locale: await getActionLocale(), next: path }) : path,
-      slug: result.slug,
-    }),
-  };
-}
-
-const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
-
-export async function finishClaimAction(input: unknown) {
-  const parsed = proofSchema.safeParse(input);
-  const site = await getRequestSite();
-
-  if (!parsed.success || !site) {
-    await logRefusedInput("finishClaimAction", parsed.error);
-    return { status: "refused" as const };
-  }
-
-  const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
-  return toClaimAnswer({ result, site });
-}
-
-const slugSchema = claimSchema.shape.slug;
-
-/** Takes the page for someone whose sign-in proved they're from the company. */
-export async function finishProvenClaimAction(slug: Unchecked<string>) {
-  const parsed = slugSchema.safeParse(slug);
-  const site = await getRequestSite();
-
-  if (!parsed.success || !site) {
-    await logRefusedInput("finishProvenClaimAction", parsed.error);
-    return { status: "refused" as const };
-  }
-
-  const { organizationId } = site;
-  const result = await finishProvenClaim({ organizationId, slug: parsed.data });
-  return toClaimAnswer({ result, site });
-}
-
 /** Whether this page can have the address someone just typed, before they claim it or change it. */
 export async function checkAddressAction(slug: Unchecked<string>) {
-  const parsed = slugSchema.safeParse(slug);
+  const parsed = claimSchema.shape.slug.safeParse(slug);
 
   if (!parsed.success || (await isBotGuest())) {
     return "refused" as const;

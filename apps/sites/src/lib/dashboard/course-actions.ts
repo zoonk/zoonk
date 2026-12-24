@@ -6,16 +6,33 @@ import { type CourseAsk, requestCourse } from "@zoonk/core/brands/problems/reque
 import { answerTimeZoneSchema } from "@zoonk/core/learner/contract";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+import { showChange } from "./show-change";
 
 export async function requestCourseAction(ask: Unchecked<CourseAsk>) {
-  return requestCourse({ ask });
+  const answer = await requestCourse({ ask });
+
+  if (answer.status === "ready") {
+    showChange();
+  }
+
+  return answer;
 }
 
 /** Adds a lesson, a chapter or a course by hand, and says which lesson to open. */
 export async function addPartAction(input: Unchecked<{ part: NewCoursePart; requestKey: string }>) {
-  return addCoursePart({ input });
+  const answer = await addCoursePart({ input });
+
+  if (answer.status === "published") {
+    showChange();
+  }
+
+  return answer;
 }
+
+/** zoonk.com says once what the company sees of its learners, then sends them back here. */
+const CONSENT_THEN_TODAY = "/api/site-login?next=%2Ftoday";
 
 const startSchema = z.object({ courseId: uuidSchema(), timeZone: answerTimeZoneSchema });
 
@@ -25,12 +42,14 @@ export async function startTeamCourseAction(
   const parsed = startSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { status: "notFound" as const };
+    return { isReady: false, status: "notFound" as const };
   }
 
   const started = await startTeamCourse(parsed.data);
 
-  return "goal" in started
-    ? { needsConsent: started.needsConsent, status: started.status }
-    : { status: started.status };
+  if ("goal" in started && started.needsConsent) {
+    redirect(CONSENT_THEN_TODAY);
+  }
+
+  return { isReady: "goal" in started, status: started.status };
 }

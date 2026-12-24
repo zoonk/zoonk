@@ -1633,19 +1633,25 @@ msgid "Go to the home page"
 msgstr "Przejdź na stronę główną"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5HkIPP"
-msgid "Admins edit content, approve changes and download the list of people."
-msgstr "Administratorzy edytują treści, zatwierdzają zmiany i pobierają listę osób."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OqDP9t"
-msgid "Members edit content and suggest changes."
-msgstr "Członkowie edytują treści i proponują zmiany."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Właściciele mogą robić wszystko, w tym zarządzać zespołem, rozliczeniami i domeną."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OZL20I"
+msgid "Your bill can then grow with every new learner."
+msgstr "Rachunek może wtedy rosnąć z każdą nową osobą uczącą się."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "Na lekcje zostaje {price}. Potem nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
+
+#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "aG_1vT"
+msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
+msgstr "Limit obejmuje tylko twoją stronę, więc nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1669,72 +1675,6 @@ msgid "Change your page’s address?"
 msgstr "Zmienić adres strony?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "Następnie dodasz rekord w miejscu, w którym zarządzasz tą domeną."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "Użyć tej domeny dla swojej strony?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Linki do niej przestaną działać. Adres zoonk.app pozostanie bez zmian."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Przestać używać tej domeny?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OZL20I"
-msgid "Your bill can then grow with every new learner."
-msgstr "Rachunek może wtedy rosnąć z każdą nową osobą uczącą się."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "v7Vi4R"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "Na lekcje zostaje {price}. Potem nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
-
-#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "aG_1vT"
-msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
-msgstr "Limit obejmuje tylko twoją stronę, więc nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "t9avXI"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "Masz ją do {date}. Potem nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "KiHDv6"
-msgid "Keep subscription"
-msgstr "Zachowaj subskrypcję"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gVhMNv"
-msgid "Cancel your subscription?"
-msgstr "Anulować subskrypcję?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "HKRG5d"
-msgid "Make {name} an admin?"
-msgstr "Nadać {name} rolę administratora?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "ro6BIr"
-msgid "Make {name} a member?"
-msgstr "Nadać {name} rolę członka zespołu?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "_TFp_e"
-msgid "Make {name} an owner?"
-msgstr "Nadać {name} rolę właściciela?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
 msgstr "Plik będzie można pobrać przez godzinę."
@@ -1750,41 +1690,20 @@ msgid "Download names and emails?"
 msgstr "Pobrać imiona i adresy e-mail?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "O371c_"
-msgid "Invite an admin?"
-msgstr "Zaprosić administratora?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "p9vHmz"
-msgid "Invite a member?"
-msgstr "Zaprosić członka zespołu?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Zaprosić właściciela?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "fDk6x6"
-msgid "Open your card and invoices?"
-msgstr "Otworzyć kartę i faktury?"
+msgctxt "_TFp_e"
+msgid "Make {name} an owner?"
+msgstr "Nadać {name} rolę właściciela?"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "D6GNlN"
 msgid "Pay for applicants’ lessons?"
 msgstr "Opłacić lekcje kandydatów?"
-
-#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8qaepB"
-msgid "They lose access to your dashboard right away."
-msgstr "Ta osoba od razu straci dostęp do twojego panelu."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "dmrInH"
-msgid "Remove {name} from the team?"
-msgstr "Usunąć {name} z zespołu?"
 
 #. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1801,43 +1720,6 @@ msgstr "Usunąć miesięczny limit?"
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "Ustawić miesięczny limit rachunku na {price}?"
-
-#. Under “Let your AI tools see team-only courses and docs?”.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "avqzSA"
-msgid "Everything in those courses and docs can then reach the companies that make the tools."
-msgstr "Wszystko z tych kursów i dokumentów może wtedy trafić do firm tworzących te narzędzia."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gYn2xN"
-msgid "Let your AI tools see team-only courses and docs?"
-msgstr "Pozwolić narzędziom AI widzieć kursy i dokumenty tylko dla zespołu?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "nLtY2J"
-msgid "It applies to every tool right away."
-msgstr "Zmiana od razu obejmie każde narzędzie."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xTLGjp"
-msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr "Nie pokazywać narzędziom AI kursów i dokumentów tylko dla zespołu?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CLcjcZ"
-msgid "Keep your subscription?"
-msgstr "Zachować subskrypcję?"
-
-#. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "sREtPZ"
-msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr "Zapłacisz na następnej stronie. Kupując subskrypcję, akceptujesz nasz <terms>regulamin dla firm</terms>."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "l4MXc5"
-msgid "Start your subscription?"
-msgstr "Rozpocząć subskrypcję?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Qs8L-I"
@@ -2233,7 +2115,6 @@ msgid "Log in first. You’ll come back here to approve it."
 msgstr "Najpierw się zaloguj. Wrócisz tutaj, aby zatwierdzić tę operację."
 
 #: src/app/[lang]/error.tsx
-#: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Przejdź na stronę główną"
