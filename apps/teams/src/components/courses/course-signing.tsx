@@ -91,7 +91,7 @@ function SigningSheet({
               {others.map(({ id, title }) => (
                 <PickPartRow
                   busy={pending}
-                  icon={<FileTextIcon aria-hidden="true" />}
+                  icon={FileTextIcon}
                   key={id}
                   onPick={() => save(id)}
                   title={title}

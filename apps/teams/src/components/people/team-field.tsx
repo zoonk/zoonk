@@ -2,7 +2,6 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useId } from "react";
 
-/** Picks one of a company's teams. */
 export function TeamField({
   children,
   label,

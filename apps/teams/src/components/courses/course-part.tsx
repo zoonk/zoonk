@@ -9,7 +9,7 @@ import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { CircleAlertIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** Before a part's name: it's being written, it couldn't be, or somebody read it. Otherwise what it is. */
@@ -61,18 +61,20 @@ export function AddPartRow({ onClick, title }: { onClick: () => void; title: str
 /** In a part's sheet: one of the things it can be. */
 export function PickPartRow({
   busy,
-  icon,
+  icon: Icon,
   onPick,
   title,
 }: {
   busy: boolean;
-  icon: React.ReactNode;
+  icon: LucideIcon;
   onPick: () => void;
   title: string;
 }) {
   return (
     <ListRowButton chevron={false} disabled={busy} onClick={onPick}>
-      <ListRowIcon>{icon}</ListRowIcon>
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>

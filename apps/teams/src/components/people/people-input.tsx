@@ -1,7 +1,6 @@
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 
-/** Where somebody types the name of whoever they're after. */
 export function PeopleInput({
   onSearch,
   ...props

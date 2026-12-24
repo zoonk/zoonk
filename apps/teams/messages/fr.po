@@ -3819,9 +3819,9 @@ msgstr "Une phrase et un fichier, sur le point de devenir un cours."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "WfGaO9"
-msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgctxt "0tJ8Qz"
+msgid "A course, with two things from the file that aren’t in it."
+msgstr "Un cours, avec deux éléments du fichier qui n’y figurent pas."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx

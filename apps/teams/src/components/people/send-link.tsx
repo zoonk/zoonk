@@ -16,7 +16,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { MessageReady, type MadeLink } from "./message-ready";
+import { type MadeLink, MessageReady } from "./message-ready";
 import { TeamField } from "./team-field";
 
 const USUAL = "10";

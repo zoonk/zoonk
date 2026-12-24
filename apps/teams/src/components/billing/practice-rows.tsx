@@ -71,7 +71,6 @@ export function UseRow({
   );
 }
 
-/** A new lesson with about what it costs. */
 export function NewLessonsRow({ amount, currency }: { amount?: string; currency: BillCurrency }) {
   const t = useExtracted();
   const about = useEstimatedPrice(useAppLocale(), currency);

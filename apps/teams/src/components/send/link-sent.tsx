@@ -1,4 +1,4 @@
-import { MessageReady, type MadeLink } from "@/components/people/message-ready";
+import { type MadeLink, MessageReady } from "@/components/people/message-ready";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";

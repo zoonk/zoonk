@@ -85,7 +85,7 @@ function PracticeSheet({
                 {others.map(({ id: situationId, title }) => (
                   <PickPartRow
                     busy={pending}
-                    icon={<MessagesSquareIcon aria-hidden="true" />}
+                    icon={MessagesSquareIcon}
                     key={situationId}
                     onPick={() => save({ situationId })}
                     title={title}
@@ -101,7 +101,7 @@ function PracticeSheet({
                 {ready.map(({ id: readyId, title }) => (
                   <PickPartRow
                     busy={pending}
-                    icon={<MessagesSquareIcon aria-hidden="true" />}
+                    icon={MessagesSquareIcon}
                     key={readyId}
                     onPick={() => save({ readyId })}
                     title={title}

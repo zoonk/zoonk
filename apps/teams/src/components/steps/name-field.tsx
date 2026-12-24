@@ -5,14 +5,12 @@ import { useId } from "react";
 
 const MAX_NAME = 80;
 
-/** Whoever is on this screen says who they are. */
 export function NameField({
   children,
   maxLength = MAX_NAME,
   onChange,
   value,
 }: {
-  /** Under the field. */
   children?: React.ReactNode;
   maxLength?: number;
   onChange: (name: string) => void;

@@ -7,14 +7,12 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 
-/** Somebody in a list, whose row opens their page. */
 export function PersonLink({
   children,
   company,
   person,
   under,
 }: {
-  /** At the end of the row. */
   children?: React.ReactNode;
   company: string;
   person: { id: string; name: string };

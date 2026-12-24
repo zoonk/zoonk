@@ -40,6 +40,7 @@ export function VisitorPractice({
     askReview: () => reviewTryAction(runId),
     practice,
   });
+
   const back = usePracticeAction();
 
   if (practice.help) {

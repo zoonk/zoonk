@@ -3819,9 +3819,9 @@ msgstr "Ein Satz und eine Datei, aus denen gleich ein Kurs wird."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "WfGaO9"
-msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgctxt "0tJ8Qz"
+msgid "A course, with two things from the file that aren’t in it."
+msgstr "Ein Kurs und zwei Dinge aus der Datei, die nicht darin vorkommen."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx

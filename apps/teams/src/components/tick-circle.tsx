@@ -1,4 +1,3 @@
-/** The empty circle of a button that says something is done. */
 export function TickCircle() {
   return (
     <span

@@ -2,7 +2,6 @@
 
 import { MoreMenu } from "@/components/more-menu";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
 
@@ -13,7 +12,6 @@ export function LessonMenu(
     "company" | "cost" | "lessonId" | "trainingId"
   >,
 ) {
-  const t = useExtracted();
   const label = useAskLabel();
   const [isAsking, setIsAsking] = useState(false);
 
