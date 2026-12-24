@@ -73,6 +73,12 @@ export function findGrade({
 
 /** "6" and "6 - 8" as every grade between the two, or null when one of them isn't a grade here. */
 function readRange({ grades, part }: { grades: GradeName[]; part: string }): string[] | null {
+  const named = findNamed({ grades, typed: part });
+
+  if (named) {
+    return [named.key];
+  }
+
   const [first, ...others] = part.split(RANGE).map((end) => findGrade({ grades, typed: end }));
   const last = others.length > 0 ? others[0] : first;
 

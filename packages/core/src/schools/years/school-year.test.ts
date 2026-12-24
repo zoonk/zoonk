@@ -653,27 +653,38 @@ describe("a school's year", () => {
       place: "ZZ",
     });
 
+    const mixed = {
+      gradeKeys: ["4", "5"],
+      name: "Fourth and fifth",
+      schoolId: school.schoolId,
+      students: "Tam\nOde Varga\n12 Bex",
+    };
+
+    // Nobody said which grade Ode is in.
+    await expect(
+      changeSchool(makeClass, { ...mixed, grades: { 1: "4", 12: "4" } }),
+    ).resolves.toStrictEqual({ reason: "whichGrade", status: "refused" });
+
     const made = await ready(
-      changeSchool(makeClass, {
-        gradeKeys: ["4", "5"],
-        name: "Fourth and fifth",
-        schoolId: school.schoolId,
-        students: "Tam\nOde Varga\n12 Bex",
-      }),
+      changeSchool(makeClass, { ...mixed, grades: { 1: "4", 12: "4", 2: "5" } }),
     );
 
     const people = await school.within((db) =>
       db.enrollment.findMany({
         orderBy: { number: "asc" },
-        select: { number: true, person: { select: { familyName: true, givenName: true } } },
+        select: {
+          gradeKey: true,
+          number: true,
+          person: { select: { familyName: true, givenName: true } },
+        },
         where: { classId: made.classId },
       }),
     );
 
     expect(people).toStrictEqual([
-      { number: 1, person: { familyName: null, givenName: "Tam" } },
-      { number: 2, person: { familyName: null, givenName: "Ode V." } },
-      { number: 12, person: { familyName: null, givenName: "Bex" } },
+      { gradeKey: "4", number: 1, person: { familyName: null, givenName: "Tam" } },
+      { gradeKey: "5", number: 2, person: { familyName: null, givenName: "Ode V." } },
+      { gradeKey: "4", number: 12, person: { familyName: null, givenName: "Bex" } },
     ]);
 
     const { years } = await ready(askSchool(listSchoolYears, { schoolId: school.schoolId }));

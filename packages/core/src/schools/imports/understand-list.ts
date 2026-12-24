@@ -1,25 +1,27 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
+import { type ExistingClass, listGradeDoubts, makeClassBook } from "./class-book";
 import { type Comparable } from "./compare-people";
 import { findSamePeople, makeGroups } from "./find-same-people";
 import { type ListTable, findTables } from "./find-tables";
 import {
   type ClassDoubt,
+  type GradeDoubt,
   type ListAdult,
   type ListAnswers,
   type ListClass,
   type ListContact,
   type ListStaff,
   type ListStudent,
+  type PairDoubt,
   type RowDoubt,
   type SamePersonDoubt,
 } from "./list-contract";
-import { readClassName, readShift } from "./read-class-name";
 import { getUsualDayOrder } from "./read-dates";
 import { type ListColumn } from "./read-heading";
 import { type ListSheet } from "./read-list";
-import { type ReadRow, type SaidClass, readPeople } from "./read-people";
+import { type ReadRow, readPeople } from "./read-people";
 import { findFirstName } from "./read-person-name";
 import { settleColumns } from "./settle-columns";
 
@@ -28,8 +30,10 @@ export type UnderstoodList = {
   classes: ListClass[];
   doubts: {
     classes: ClassDoubt[];
+    grades: GradeDoubt[];
     /** Students with no class in the list. */
     noClass: number;
+    pair: PairDoubt | null;
     rows: RowDoubt[];
     samePerson: SamePersonDoubt[];
   };
@@ -45,7 +49,11 @@ export type UnderstoodList = {
 /** What someone, or the model, said a heading we don't know means. */
 export type ChosenColumns = Record<string, ListColumn>;
 
-type Existing = { staff: Comparable[]; students: Comparable[] };
+type Existing = {
+  classes?: ExistingClass[];
+  staff: Comparable[];
+  students: (Comparable & { grades?: Record<string, string> })[];
+};
 
 /** A country we haven't prepared still says which language its lists are in. */
 export function getListLanguage({ code, languages, prepared }: Place): string {
@@ -189,38 +197,6 @@ function joinAdults(rows: { adults: ReadRow["adults"]; studentId: string }[]) {
   return { adults, links: unique(links, ({ adultId, studentId }) => `${studentId} ${adultId}`) };
 }
 
-function makeClassBook({ answers, place }: { answers: ListAnswers; place: Place }) {
-  const grades = listGradeNames(place.stages);
-  const classes = new Map<string, ListClass>();
-
-  const add = ({ gradeText, shiftText, text }: SaidClass): string[] => {
-    const read = readClassName({ gradeText, grades, text });
-
-    if (!read) {
-      return [];
-    }
-
-    const known = classes.get(read.key);
-    const shift = known?.shift ?? read.shift ?? readShift(shiftText);
-
-    const gradeKeys =
-      read.gradeKeys.length > 0 ? read.gradeKeys : (answers.classes[read.key] ?? []);
-
-    classes.set(read.key, { ...read, gradeKeys, name: known?.name ?? read.name, shift });
-    return [read.key];
-  };
-
-  const { classForRest } = answers;
-
-  return {
-    add,
-    classes,
-    rest: classForRest
-      ? [{ gradeText: classForRest.gradeKey, shiftText: "", text: classForRest.name }]
-      : [],
-  };
-}
-
 /**
  * Who is in a school's list, and what only a person can tell. It decides the same way each time, so an
  * answer is the list read again with it, and nothing is saved here.
@@ -256,17 +232,24 @@ export function understandList({
   };
 
   const read = settled.map((table) => readPeople({ context, table }));
-  const book = makeClassBook({ answers, place });
+
+  const book = makeClassBook({
+    answers,
+    existing: existing.classes ?? [],
+    place,
+    said: read.flatMap((part) => part.rows.flatMap(({ classes }) => classes)),
+  });
 
   const rows = read
     .flatMap((part) => part.rows)
     .map((row) => {
       const said = row.student && row.classes.length === 0 ? book.rest : row.classes;
-      return { ...row, classKeys: [...new Set(said.flatMap((one) => book.add(one)))] };
+      const inClasses = said.flatMap((one) => book.add(one) ?? []);
+      return { ...row, classKeys: [...new Set(inClasses.map(({ key }) => key))], inClasses };
     });
 
-  const students = rows.flatMap(({ adults, classKeys, student }) =>
-    student ? [{ ...student, adultRows: adults, classKeys }] : [],
+  const students = rows.flatMap(({ adults, classKeys, inClasses, student }) =>
+    student ? [{ ...student, adultRows: adults, classKeys, inClasses }] : [],
   );
 
   const staff = rows.flatMap(({ classKeys, staff: person }) => {
@@ -302,13 +285,36 @@ export function understandList({
 
   const linksOf = Map.groupBy(links, ({ studentId }) => studentId);
 
+  const hereById = new Map(existing.students.map((student) => [student.id, student]));
+
   const allStudents = joined.map(([id, same]): ListStudent => {
-    const { adultRows: _, ...person } = joinPerson(id, same);
+    const { adultRows: _adults, inClasses: _classes, ...person } = joinPerson(id, same);
+    const classKeys = [...new Set(same.flatMap((one) => one.classKeys))];
+    const picked = same.flatMap(({ id: row }) => answers.rows[row]?.gradeKey ?? []);
+
+    /** The class's only one, what the list or somebody said of them, then the one they're in here. */
+    const findGrade = (key: string): string | null => {
+      const offered = book.classes.get(key)?.gradeKeys ?? [];
+      const said = same.flatMap(({ inClasses }) => inClasses).filter((one) => one.key === key);
+
+      const theirs = [
+        ...said.map(({ grade }) => grade),
+        ...picked,
+        hereById.get(id)?.grades?.[key],
+      ];
+
+      const [only, ...others] = offered;
+
+      return others.length === 0
+        ? (only ?? null)
+        : (theirs.find((grade) => grade && offered.includes(grade)) ?? null);
+    };
 
     return {
       ...person,
       adults: (linksOf.get(id) ?? []).map(({ adultId, relation }) => ({ adultId, relation })),
-      classKeys: [...new Set(same.flatMap(({ classKeys }) => classKeys))],
+      classKeys,
+      grades: Object.fromEntries(classKeys.map((key) => [key, findGrade(key)])),
       rollNumber: same.find(({ rollNumber }) => rollNumber)?.rollNumber ?? null,
     };
   });
@@ -333,7 +339,9 @@ export function understandList({
           name,
           students: allStudents.filter(({ classKeys }) => classKeys.includes(key)).length,
         })),
+      grades: listGradeDoubts({ classes, students: allStudents }),
       noClass: allStudents.filter(({ classKeys }) => classKeys.length === 0).length,
+      pair: book.pairDoubt,
       rows: read.flatMap(({ doubts }) => doubts),
       samePerson: [...sameStudents.doubts, ...sameStaff.doubts],
     },
