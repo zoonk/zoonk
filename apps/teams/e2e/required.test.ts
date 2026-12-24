@@ -80,6 +80,12 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Add them" }).click();
 
+  await expect(page.getByText("2 of 2")).toBeVisible();
+
+  // It's found again to be taken back.
+  await page.goto(`${required}/past`);
+  await page.getByRole("link", { name: "Pasted list" }).click();
+
   await expect(page.getByRole("button", { name: "Take this list back" })).toBeVisible();
 
   await page.goto(`${required}/inspector`);

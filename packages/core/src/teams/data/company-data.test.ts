@@ -109,7 +109,14 @@ describe("a company's data", () => {
     expect(course?.lessons.join("\n")).toContain("The day decides");
 
     await expect(take(listEveryProof)).resolves.toMatchObject({
-      data: { next: null, proofs: [{ name: "Noah Fischer" }, { corrected: "The whole name" }] },
+      data: {
+        next: null,
+        proofs: [
+          { name: "Noah Fischer" },
+          { corrected: "The whole name" },
+          { name: "Carla Mendes" },
+        ],
+      },
     });
   });
 
