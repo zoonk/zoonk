@@ -2,6 +2,7 @@
 
 import { type ClaimMethod } from "@/lib/claim-methods";
 import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
+import { forgetPrivatePage } from "@/lib/private-page-hint";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
@@ -18,8 +19,10 @@ import { ClaimForm } from "./claim-form";
 import { type Account, PageOwner } from "./claim-owner";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
+import { PageIsYours } from "./page-is-yours";
 
 type Step =
+  | { kind: "yours" }
   | { id: string; kind: "code" }
   | { kind: "disputed" }
   | { kind: "form" }
@@ -145,6 +148,8 @@ function useClaim({
       );
 
       if (data?.status === "claimed") {
+        setStep({ kind: "yours" });
+        await safeAsync(forgetPrivatePage);
         leave(data.url);
         return;
       }
@@ -245,6 +250,10 @@ export function ClaimClient({
       {label}
     </Button>
   );
+
+  if (step.kind === "yours") {
+    return <PageIsYours />;
+  }
 
   if (step.kind === "disputed") {
     return (

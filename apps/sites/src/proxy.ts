@@ -4,6 +4,7 @@ import {
   PREVIEW_COOKIE,
   PREVIEW_HEADER,
   SITE_COOKIE,
+  STAFF_VIEW_PARAM,
   siteHeaders,
 } from "@zoonk/core/brands/sites/request";
 import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
@@ -11,8 +12,10 @@ import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
+import { FIRST_OPEN_COOKIE, FIRST_OPEN_SECONDS } from "./lib/first-open/first-open-cookie";
 import { isLearnerOperation } from "./lib/learner-api";
 import { PATH_HEADER } from "./lib/path-header";
+import { PRIVATE_PAGE_COOKIE } from "./lib/private-page-hint";
 
 const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
 
@@ -31,6 +34,8 @@ const CRAWLER_ROUTES = new Map([
 ]);
 
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
+
+const PRIVATE_LINK = /^(?:\/[a-z]{2})?\/open\/(?<key>[\w-]{16,128})$/u;
 
 const PERMANENT = 308;
 
@@ -167,11 +172,52 @@ export default function proxy(request: NextRequest) {
     return response;
   }
 
+  const key = address.slug && PRIVATE_LINK.exec(pathname)?.groups?.key;
+
+  if (key) {
+    return openPrivatePage({ key, request });
+  }
+
   if (pathname.startsWith("/v1/")) {
     return proxyApi(request, address);
   }
 
   return routeSite({ authority, hostname: address.hostname, request });
+}
+
+/**
+ * A page's private link. Its key goes into a cookie and out of the address at once: every read of
+ * the page checks it, so nothing has to start here first.
+ */
+function openPrivatePage({ key, request }: { key: string; request: NextRequest }) {
+  const response = new NextResponse(null, {
+    headers: {
+      "cache-control": "no-store",
+      location: "/",
+      "referrer-policy": "no-referrer",
+      "x-robots-tag": "noindex",
+    },
+    status: 303,
+  });
+
+  const cookie = {
+    path: "/",
+    sameSite: "lax",
+    secure: request.nextUrl.protocol === "https:",
+  } as const;
+
+  response.cookies.set(PREVIEW_COOKIE, key, { ...cookie, httpOnly: true });
+  response.cookies.set(PRIVATE_PAGE_COOKIE, "1", cookie);
+
+  if (!request.nextUrl.searchParams.has(STAFF_VIEW_PARAM)) {
+    response.cookies.set(FIRST_OPEN_COOKIE, "1", {
+      ...cookie,
+      httpOnly: true,
+      maxAge: FIRST_OPEN_SECONDS,
+    });
+  }
+
+  return response;
 }
 
 function routeSite({

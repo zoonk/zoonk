@@ -62,14 +62,17 @@ test("someone who comes back from their page can try another website", async ({ 
   await make.click();
   await opening;
 
-  await expect(make).toHaveAttribute("aria-busy", "true");
+  const wait = page.getByRole("dialog", { name: "Making your page" });
+
+  await expect(wait).toBeVisible();
+  await expect(wait).toContainText("first.example");
 
   // What a browser says when Back restores a page as it was left. Tests run without that cache.
   await page.evaluate(() => {
     globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
   });
 
-  await expect(make).not.toHaveAttribute("aria-busy");
+  await expect(wait).toBeHidden();
 
   await website.fill("second.example");
   await make.click();

@@ -1,3 +1,4 @@
+import { PrivatePageScript } from "@/components/private-page-script";
 import { SiteMessages } from "@/i18n/site-messages/site-messages";
 import { toCompany } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
         <SidebarStateScript />
         <KeepTypingScript />
         <PendingLinkScript />
+        <PrivatePageScript />
         <HeldPressScript />
       </head>
       <body className="font-sans antialiased">

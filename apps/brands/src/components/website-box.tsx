@@ -9,6 +9,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef, useState } from "react";
+import { MakingPage } from "./making-page";
 
 type Answer = "failed" | "invalid" | null;
 
@@ -19,6 +20,7 @@ export function WebsiteBox({ id }: { id: string }) {
   const field = useRef<HTMLInputElement>(null);
   const noteId = `${id}-note`;
   const [website, setWebsite] = useState("");
+  const [asked, setAsked] = useState<string | null>(null);
   const { leave, leaving } = useLeavePage();
 
   const [problem, send, sending] = useActionState(
@@ -30,6 +32,7 @@ export function WebsiteBox({ id }: { id: string }) {
         return "invalid";
       }
 
+      setAsked(new URL(address).hostname.replace(/^www\./u, ""));
       const { data } = await safeAsync(() => makePageAction({ locale, website: address }));
 
       if (data?.status === "ready") {
@@ -37,7 +40,6 @@ export function WebsiteBox({ id }: { id: string }) {
         return null;
       }
 
-      field.current?.focus();
       return data?.status ?? "failed";
     },
     null,
@@ -100,6 +102,7 @@ export function WebsiteBox({ id }: { id: string }) {
           })
         )}
       </p>
+      {asked && (sending || leaving) && <MakingPage returnFocus={field} website={asked} />}
     </div>
   );
 }

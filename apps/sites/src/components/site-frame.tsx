@@ -1,14 +1,36 @@
+import { FIRST_OPEN_COOKIE } from "@/lib/first-open/first-open-cookie";
 import { getSiteLanguages, keepToSiteLanguages, readSitePage, toCompany } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
+import { findMovedPrivatePage } from "@zoonk/core/brands/pages/preview";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { STAFF_VIEW_PARAM } from "@zoonk/core/brands/sites/request";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { host } from "next/root-params";
 import { NoCompany } from "./no-company";
 import { SitePalette } from "./site-palette";
+
+/** A private link outlives its page's address: it leads to the page wherever that is now. */
+async function followPrivatePage(): Promise<void> {
+  const [moved, jar] = await Promise.all([findMovedPrivatePage(), cookies()]);
+
+  if (!moved) {
+    return;
+  }
+
+  const url = new URL(moved);
+
+  if (!jar.has(FIRST_OPEN_COOKIE)) {
+    url.searchParams.set(STAFF_VIEW_PARAM, "");
+  }
+
+  const rest = `${url.host}${url.pathname}${url.search}`;
+  redirect(url.protocol === "https:" ? `https://${rest}` : `http://${rest}`);
+}
 
 /** The company around its pages, once it's known whose address this is. */
 export async function SiteFrame({ children }: { children: React.ReactNode }) {
@@ -19,6 +41,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
   }
 
   if (!site) {
+    await followPrivatePage();
     return <NoCompany />;
   }
 
