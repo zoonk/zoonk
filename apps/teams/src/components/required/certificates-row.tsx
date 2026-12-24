@@ -9,7 +9,6 @@ import {
 import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The way to what somebody has a record of, and to adding one from another school. */
 export function CertificatesRow({ company }: { company: string }) {
   const t = useExtracted();
 

@@ -46,7 +46,6 @@ function TakenOff() {
   return <p>{useTakenOffWords()}</p>;
 }
 
-/** Everything a lesson or a change holds, as the page about it would say it. */
 function PartContent({
   change,
   part: { place },
@@ -77,7 +76,6 @@ function PartContent({
   );
 }
 
-/** The other person in a conversation, whole: who they are, what they want and what they hide. */
 async function SituationWords({ page }: { page: NonNullable<SeenProposal["situation"]>["page"] }) {
   const t = await getExtracted();
   const { goals, offer, opening, person, secrets, story, wants, worse } = page;
@@ -132,7 +130,6 @@ function ByWhen({ by, today }: { by: By; today: Date }) {
       });
 }
 
-/** Who gets it and by when, and what they're told. */
 async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">) {
   if (!give && !message) {
     return null;
@@ -202,7 +199,6 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
   );
 }
 
-/** What an AI made or asks for, whole: everything to open, then who gets it. */
 export async function Proposal({
   company,
   proposal,

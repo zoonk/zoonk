@@ -55,7 +55,6 @@ function AskList({ asks, course }: Pick<OfLaw, "course"> & { asks: readonly Ask[
   );
 }
 
-/** Each thing a law asks beside the lesson that covers it, then what the company does itself. */
 export function LawAsks({ card, course }: OfLaw) {
   const t = useExtracted();
   const company = card.asks.filter(({ by }) => by === "company");

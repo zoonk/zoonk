@@ -8,7 +8,6 @@ import { useExtracted } from "next-intl";
 import { useCallback, useState, useTransition } from "react";
 import { hintAction } from "./try-actions";
 
-/** One hint for somebody stuck, only when they ask. It goes with their next line. */
 export function useChatHint({
   company,
   name,

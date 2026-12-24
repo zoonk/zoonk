@@ -10,7 +10,6 @@ import { startLanguageAction, tickWorkAction } from "./today-actions";
 
 type Props = { company: string; size?: "lg" | "sm"; workId: string };
 
-/** For something they do, somebody they meet, or what changed in a course: they say it's done. */
 export function TickButton({ company, kind, size = "sm", workId }: Props & { kind: string }) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -33,7 +32,6 @@ export function TickButton({ company, kind, size = "sm", workId }: Props & { kin
   );
 }
 
-/** Marks it started here, and goes on in their own Zoonk, where the language is learned. */
 export function LanguageButton({ company, size = "sm", workId }: Props) {
   const t = useExtracted();
   const open = useCompany();

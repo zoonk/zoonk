@@ -3,7 +3,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What each state is called on every page of whoever leads. */
 export function useStateNames(): Record<WorkState, string> {
   const t = useExtracted();
 
@@ -27,7 +26,6 @@ export function useStateNames(): Record<WorkState, string> {
   };
 }
 
-/** A round mark: full when it's done, a dot when it began, empty when it didn't. */
 export function StateMark({ state }: { state: WorkState }) {
   const names = useStateNames();
 

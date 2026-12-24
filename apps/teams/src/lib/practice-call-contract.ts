@@ -16,7 +16,7 @@ export const connectedCallSchema = z.discriminatedUnion("status", [
 
 export type ConnectedCall = z.infer<typeof connectedCallSchema>;
 
-/** What a line said on a call came to. What our rules made of it stays on our server. */
+/** What our rules made of a line stays on our server. */
 export const heardLineSchema = z.object({
   goalsDone: z.array(z.boolean()),
   isDanger: z.boolean(),
@@ -27,7 +27,6 @@ export const heardLineSchema = z.object({
 
 export const openedDoorSchema = z.object({ note: z.string() });
 
-/** The address a call's sound is set up at, which also ends it. */
 export function getCallAddress({
   company,
   connectionId,

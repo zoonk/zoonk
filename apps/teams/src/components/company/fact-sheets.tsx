@@ -317,7 +317,6 @@ const SHEETS: Record<FactId, React.ComponentType<SheetProps>> = {
   work: WorkSheet,
 };
 
-/** The sheet that edits one fact. */
 export function EditFact({ fact, ...sheet }: SheetProps & { fact: FactId }) {
   const Sheet = SHEETS[fact];
   return <Sheet {...sheet} />;

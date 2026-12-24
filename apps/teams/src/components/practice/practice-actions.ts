@@ -36,12 +36,11 @@ const answerSchema = shownSchema.extend({ answer: z.string(), line: z.int() });
 type Failed = { isFailed: true; reason?: string };
 const FAILED: Failed = { isFailed: true };
 
-/** With the reason core gave, for the button that has words for it. */
 function toFailed(answer: TeamsAnswer<unknown>): Failed {
   return { isFailed: true, reason: answer.status === "refused" ? answer.reason : undefined };
 }
 
-/** Where the browser goes next. An action can't read the page's language, so it never redirects itself. */
+/** An action can't read the page's language, so it never redirects itself. */
 function goTo({ company, path }: { company: string; path: string }) {
   return { href: getCompanyPath(company, path) };
 }
@@ -76,7 +75,6 @@ export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema
   return start("chat", sent);
 }
 
-/** The practice itself, whose page then connects the call with the microphone the press opened. */
 export async function startCallAction(sent: Unchecked<z.infer<typeof startSchema>>) {
   return start("phone", sent);
 }
@@ -96,7 +94,7 @@ export async function goBackAction(sent: Unchecked<z.infer<typeof lineSchema>>) 
     : toFailed(opened);
 }
 
-/** Ends a chat, or shows the end of one they left. The moment it turned comes after, from `reviewAction`. */
+/** The moment it turned comes after, from `reviewAction`. */
 export async function endAction(sent: Unchecked<z.infer<typeof runSchema>>) {
   const parsed = runSchema.safeParse(sent);
 
@@ -110,7 +108,6 @@ export async function endAction(sent: Unchecked<z.infer<typeof runSchema>>) {
   return ended.status === "ready" ? null : FAILED;
 }
 
-/** Ends a call, whoever hung up, and keeps what the other person said last. */
 export async function endCallAction(sent: Unchecked<z.infer<typeof endedCallSchema>>) {
   const parsed = endedCallSchema.safeParse(sent);
 

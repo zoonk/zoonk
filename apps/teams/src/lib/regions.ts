@@ -1,4 +1,3 @@
-/** Places inside a country with laws of their own that a company there has to know. Names as people write them. */
 const US_STATES = {
   AK: "Alaska",
   AL: "Alabama",
@@ -60,7 +59,7 @@ const REGIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   US: US_STATES,
 };
 
-/** By name. Empty where the whole country has the same laws for what we teach. */
+/** Empty where the whole country has the same laws for what we teach. */
 export function listRegions(country: string): { code: string; name: string }[] {
   return Object.entries(REGIONS[country] ?? {})
     .map(([code, name]) => ({ code, name }))

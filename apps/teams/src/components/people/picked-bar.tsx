@@ -10,15 +10,7 @@ import { usePicking } from "./picking";
 import { type Team, TeamsSheet } from "./teams-sheet";
 import { WriteSheet } from "./write-sheet";
 
-/** What to do with whoever is picked, at the foot of their list. */
-export function PickedBar({
-  company,
-  teams,
-}: {
-  company: string;
-  /** For whoever may move people between them. */
-  teams?: readonly Team[];
-}) {
+export function PickedBar({ company, teams }: { company: string; teams?: readonly Team[] }) {
   const t = useExtracted();
   const today = useIsoToday();
   const { isPicking, picked, stop } = usePicking();

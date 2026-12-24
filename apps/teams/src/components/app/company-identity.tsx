@@ -103,7 +103,6 @@ function Identity({ className }: { className?: string }) {
   );
 }
 
-/** Whose space this is. Its menu has every company they're in, and their own Zoonk apart from all of them. */
 export function CompanyIdentity({ className }: { className?: string }) {
   return (
     <AfterPage fallback={<PlaceIdentitySkeleton />}>

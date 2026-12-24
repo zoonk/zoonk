@@ -1,10 +1,7 @@
 import { type KindOfWork } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
-/**
- * What people do at a company, which decides the laws and the examples it gets. Each starts a line of its own, or is
- * read inside one, after others.
- */
+/** Each starts a line of its own, or is read inside one, after others. */
 export function useWorkWords(place: "alone" | "inside" = "alone"): Record<KindOfWork, string> {
   const t = useExtracted();
 

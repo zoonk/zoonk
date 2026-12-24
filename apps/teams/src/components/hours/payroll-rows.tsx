@@ -14,14 +14,13 @@ import { useExtracted } from "next-intl";
 
 const MONTH_LENGTH = "2027-01".length;
 
-/** This month and the one before it, by their first day. */
 function getMonths(today: Date): string[] {
   const year = today.getUTCFullYear();
   const month = today.getUTCMonth();
   return [month, month - 1].map((index) => toIsoDay(new Date(Date.UTC(year, index, 1))));
 }
 
-/** Training with a date is work, so its planned minutes go to whoever pays people: a table for each month. */
+/** Training with a date is work, so its planned minutes go to whoever pays people. */
 export function PayrollRows({ company, today }: { company: string; today: Date }) {
   const t = useExtracted();
   const locale = useAppLocale();

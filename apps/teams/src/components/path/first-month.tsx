@@ -28,7 +28,6 @@ import { type Presses, RoundTick, SayButtons } from "./round-tick";
 
 type SeenMonth = z.output<typeof seeFirstMonth.output>;
 
-/** With more weeks than this, only the one they're in says its number. */
 const NAMED_WEEKS = 5;
 
 function Weeks({ week, weeks }: Pick<SeenMonth, "week" | "weeks">) {
@@ -69,7 +68,7 @@ function waitsForMore(item: ShownMonthItem, items: readonly ShownMonthItem[]): b
 
 type OfMonth = { company: string; month: SeenMonth };
 
-/** Its day and its hour. A day that went by isn't said. */
+/** A day that went by isn't said. */
 function PartWhen({ item: { at, dueOn }, today }: { item: ShownMonthItem; today: Date }) {
   const locale = useAppLocale();
   const dayOf = useDayWords(today);
@@ -81,7 +80,6 @@ function PartWhen({ item: { at, dueOn }, today }: { item: ShownMonthItem; today:
   ) : null;
 }
 
-/** Something of somebody else's part: when it is, and its press. */
 function PartRow({
   by,
   company,
@@ -162,17 +160,12 @@ function Shown({
   );
 }
 
-/** One new person, for whoever leads them: what they want to show, the lead's own part, then theirs. */
 export function FirstMonth({
   company,
   firstName,
   me,
   month,
-}: OfMonth & {
-  firstName: string;
-  /** Whoever is reading. */
-  me: string;
-}) {
+}: OfMonth & { firstName: string; me: string }) {
   const t = useExtracted();
   const { buddy, id: personId, items, shown, today, week, weeks } = month;
 

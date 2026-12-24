@@ -4,7 +4,6 @@ import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 
-/** Sends a message that's already written: a phone's own sheet picks the chat, and elsewhere it's copied. */
 export function useShare(words: string) {
   const t = useExtracted();
 

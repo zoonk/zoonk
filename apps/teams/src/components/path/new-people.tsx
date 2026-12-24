@@ -25,7 +25,6 @@ import { RoundTick, SayButtons } from "./round-tick";
 
 type Asked = Extract<Awaited<ReturnType<typeof getNewPeopleToMe>>, { status: "ready" }>["data"];
 
-/** Whoever leads somebody opens their month from their name. */
 function PersonLink({
   children,
   company,
@@ -54,7 +53,6 @@ function AskedRow({
   today,
 }: {
   company: string;
-  /** The title over the rows says who it's for. */
   isOnlyOne: boolean;
   row: Asked["rows"][number];
   today: Date;
@@ -150,7 +148,6 @@ function AskedRows({ company, rows, today }: Asked & { company: string }) {
   );
 }
 
-/** What new people need from whoever is reading, today. Gone once it's done. */
 export async function NewPeopleToMe({ params }: { params: Promise<{ company: string }> }) {
   const { company } = await params;
   const asked = await getNewPeopleToMe(company);
@@ -160,7 +157,6 @@ export async function NewPeopleToMe({ params }: { params: Promise<{ company: str
   ) : null;
 }
 
-/** Whoever is in their first month, of the people somebody leads. */
 export async function NewPeople({ params }: { params: Promise<{ company: string }> }) {
   const [t, { company }] = await Promise.all([getExtracted(), params]);
   const found = await getNewPeople(company);

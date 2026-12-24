@@ -2,7 +2,6 @@ import { useExtracted } from "next-intl";
 
 const MINUTES_PER_HOUR = 60;
 
-/** 70 minutes the way a certificate says them: "1 h 10 min". */
 export function useStudyTime(): (minutes: number) => string {
   const t = useExtracted();
 

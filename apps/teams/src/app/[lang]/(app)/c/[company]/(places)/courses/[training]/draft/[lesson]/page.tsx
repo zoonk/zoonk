@@ -17,7 +17,7 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft/[lesson]">;
 
-/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readLesson({ params }: Pick<Props, "params">) {
   const { company, lesson: lessonId, training: trainingId } = await params;
 

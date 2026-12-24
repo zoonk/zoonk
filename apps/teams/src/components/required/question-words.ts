@@ -1,7 +1,6 @@
 import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
-/** What a law's card can't know about a company, asked the way somebody there would answer it. */
 export function useFactQuestions(): Record<CompanyFact, { detail?: string; question: string }> {
   const t = useExtracted();
 

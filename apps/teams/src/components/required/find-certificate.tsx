@@ -9,7 +9,6 @@ import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 
-/** For a code we don't know: the code as they typed it, to put right against the paper and look again. */
 export function FindCertificate({ typed }: { typed: string }) {
   const t = useExtracted();
   const router = useRouter();

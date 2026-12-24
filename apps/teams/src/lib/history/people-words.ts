@@ -31,7 +31,6 @@ type Kind =
 
 type Names = Readonly<Record<string, string>>;
 
-/** What somebody is there, as a line names it. */
 async function getRoleNames(locale: SupportedLocale): Promise<Names> {
   const t = await getExtracted({ locale, namespace: "history" });
 
@@ -57,7 +56,6 @@ async function getRoleNames(locale: SupportedLocale): Promise<Names> {
   };
 }
 
-/** What a list did, and what somebody said about a new person. */
 async function getListAndAnswerWords(
   locale: SupportedLocale,
 ): Promise<Said<"answerForWhoTheyLead" | "applyPeopleList">> {
@@ -116,7 +114,6 @@ async function getListAndAnswerWords(
   };
 }
 
-/** A company's people and its teams. */
 export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const [t, format, listAndAnswers, roles] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),

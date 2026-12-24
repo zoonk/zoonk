@@ -71,7 +71,6 @@ export async function setLimitAction(sent: Unchecked<z.input<typeof limitSchema>
     : { status: "failed" };
 }
 
-/** Stripe's page to add a card, or null when there's none to open. */
 export async function openCheckoutAction(
   sent: Unchecked<z.input<typeof checkoutSchema>>,
 ): Promise<string | null> {

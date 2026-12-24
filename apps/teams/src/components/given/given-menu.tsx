@@ -6,7 +6,6 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { CalendarIcon, EllipsisIcon, UndoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What to do about one thing somebody was given, at the end of its row. */
 export function GivenMenu({
   busy,
   onDay,
@@ -14,7 +13,6 @@ export function GivenMenu({
   title,
 }: {
   busy: boolean;
-  /** Left out for what never has a day. */
   onDay?: () => void;
   onTakeBack: () => void;
   title: string;

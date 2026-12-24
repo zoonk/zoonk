@@ -36,7 +36,6 @@ function Way({
   );
 }
 
-/** Every way to bring documents to a course: from this device, by an address, or one that's here already. */
 export function BringDocuments({
   documents,
   material,
@@ -46,7 +45,6 @@ export function BringDocuments({
   documents: readonly Picked[];
   material: CourseMaterial;
   onClose: () => void;
-  /** An address is typed in a sheet of its own. */
   onLink: () => void;
 }) {
   const t = useExtracted();

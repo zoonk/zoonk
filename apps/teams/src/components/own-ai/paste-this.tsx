@@ -7,7 +7,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { useExtracted } from "next-intl";
 
-/** Words to paste into an AI that's connected, named as whoever connected it knows it. */
 export function PasteThis({ tool, words }: { tool: string; words: string }) {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();

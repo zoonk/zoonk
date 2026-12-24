@@ -86,7 +86,6 @@ function TakeBackTheirs({
   );
 }
 
-/** One thing somebody has to do: their own day for it, and taking it back from whoever it was given to. */
 export function TheirGivenMenu({
   company,
   hasDay,

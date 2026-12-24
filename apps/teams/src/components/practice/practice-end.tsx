@@ -20,7 +20,6 @@ import { trySituationAction } from "./try-actions";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
 
-/** How it ended, the moment that turned it, and the way back into that moment. */
 export function PracticeEndScreen({
   company,
   end,

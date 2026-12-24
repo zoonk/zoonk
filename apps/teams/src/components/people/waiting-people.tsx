@@ -48,7 +48,6 @@ function Decline({ company, person: { id, name } }: { company: string; person: P
   );
 }
 
-/** Lets people in, one or all of them, and says how it went. */
 function useLetIn(company: string) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -89,7 +88,6 @@ function LetIn({ company, person: { id, name } }: { company: string; person: Per
   );
 }
 
-/** A yes or a no for each, and one yes for everybody when there are several. */
 export function WaitingPeople({ company, people }: { company: string; people: Person[] }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();

@@ -5,7 +5,6 @@ export function getCountryName({ country, locale }: { country: string; locale: s
   return new Intl.DisplayNames(locale, { type: "region" }).of(country) ?? country;
 }
 
-/** "New York, United States": the nearest place first. */
 export function getPlaceName({
   facts: { city, country, region },
   locale,

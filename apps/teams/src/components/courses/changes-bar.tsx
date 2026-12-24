@@ -19,13 +19,11 @@ import { type WritingCost, useWritingPrice } from "./writing-price";
 type BarProps = {
   company: string;
   cost: WritingCost;
-  /** What whoever took it is told. */
   news: string;
   seen: Changes;
   trainingId: string;
 };
 
-/** Before a word is written: the lessons that say the old thing are written again on this press, at its price. */
 function WriteAgain({ company, cost, seen: { changes }, trainingId }: Omit<BarProps, "news">) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
@@ -58,7 +56,6 @@ function WriteAgain({ company, cost, seen: { changes }, trainingId }: Omit<BarPr
   );
 }
 
-/** What's left before a yes to the new versions: reading each, then settling what no lesson says. */
 function useNextLink({
   company,
   seen,

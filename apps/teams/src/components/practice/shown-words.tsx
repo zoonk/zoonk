@@ -8,7 +8,6 @@ import { OtherWords } from "./practice-parts";
 
 type Words = z.output<typeof shownWordsSchema>;
 
-/** What was said in one, with a line picked out and what its reader said beside it. */
 export function ShownWords({
   answer,
   answerLine,
@@ -17,7 +16,6 @@ export function ShownWords({
 }: Pick<Words, "lines"> & {
   answer?: React.ReactNode;
   answerLine: number | null;
-  /** Picks the person's line an answer goes beside. */
   onPick?: (line: number) => void;
 }) {
   return (

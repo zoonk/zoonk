@@ -1,6 +1,5 @@
 import { useExtracted } from "next-intl";
 
-/** How many things a course's files say, or its law asks, that it may not. */
 export function OpenPointsWords({ count, files }: { count: number; files: number }) {
   const t = useExtracted();
 

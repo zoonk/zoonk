@@ -14,7 +14,6 @@ import { MAX_TEAM_NAME } from "./new-team";
 
 type Group = { id: string; name: string };
 
-/** What whoever runs the company does about a team itself. */
 export function GroupMenu({ company, group }: { company: string; group: Group }) {
   const t = useExtracted();
   const [open, setOpen] = useState<"name" | "people" | null>(null);
@@ -71,7 +70,6 @@ export function GroupMenu({ company, group }: { company: string; group: Group })
   );
 }
 
-/** Where a team with nobody in it starts. */
 export function FirstPeople({ company, group }: { company: string; group: Group }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);

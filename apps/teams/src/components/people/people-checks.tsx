@@ -5,7 +5,6 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 
 type Checked = { description?: string; id: string; name: string };
 
-/** People with a tick each, wherever several are picked. */
 export function PeopleChecks({
   label,
   onChange,

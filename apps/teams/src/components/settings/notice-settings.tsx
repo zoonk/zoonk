@@ -13,7 +13,6 @@ import { useState } from "react";
 
 const MAX_LINE = 280;
 
-/** The page everybody reads once, how many did, and the one line the company may add to it. */
 export function NoticeSettings({
   children,
   company,
@@ -22,13 +21,11 @@ export function NoticeSettings({
   read,
   unread,
 }: {
-  /** The page itself, as people see it. */
   children: React.ReactNode;
   company: string;
   line: string | null;
   people: number;
   read: number;
-  /** How many get an email when it's sent. */
   unread: number;
 }) {
   const t = useExtracted();

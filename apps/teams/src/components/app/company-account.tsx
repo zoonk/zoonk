@@ -39,7 +39,6 @@ function WhatTheySeeItem() {
   );
 }
 
-/** A person of ours answers by email. The message goes with the page it was written on, which names the company. */
 function TalkToUsItem() {
   const t = useExtracted();
 

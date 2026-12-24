@@ -58,7 +58,6 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
   );
 }
 
-/** Who's done but for a signature on paper: print it, have it signed, and add its photo. */
 export function WaitingSheets({
   company,
   people,

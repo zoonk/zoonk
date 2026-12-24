@@ -14,7 +14,6 @@ function listYears(today: string): string[] {
   return Array.from({ length: YEARS }, (_, index) => String(year - index));
 }
 
-/** Which records go in the file. */
 export function ProofFilters({
   company,
   shown,

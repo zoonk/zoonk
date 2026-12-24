@@ -17,7 +17,6 @@ function getYear(away: number): "never" | undefined {
   return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : undefined;
 }
 
-/** A day the way somebody says it from `today`: Today, Fri, Jan 15, or with its year when that's another one. */
 export function useDayWords(today: Date) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -44,7 +43,6 @@ export function useDayWords(today: Date) {
   };
 }
 
-/** The whole of a day somebody picks: Fri, Jan 8. */
 export function useDateWords(today: Date) {
   const locale = useAppLocale();
 
@@ -63,7 +61,7 @@ export function Day({ day, today }: { day: Date; today: Date }) {
   return <time dateTime={toIsoDay(day)}>{words(day)}</time>;
 }
 
-/** "By Friday", over what somebody does first. Nothing once the day passed: it's still first, and never late. */
+/** Nothing once the day passed: it's still first, and never late. */
 export function ByDay({ day, today }: { day: Date | null; today: Date }) {
   const t = useExtracted();
   const words = useDayWords(today);

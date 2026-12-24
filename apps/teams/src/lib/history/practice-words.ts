@@ -10,7 +10,6 @@ type Kind =
   | "openSituation"
   | "saveSituationPage";
 
-/** The conversations its people practice. */
 export async function getPracticeWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const t = await getExtracted({ locale, namespace: "history" });
 

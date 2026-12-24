@@ -28,7 +28,6 @@ import { useLawOften } from "./use-rule-words";
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
 
-/** How a training is taught, or that it's on the company's list already. */
 function useWayTaught(): (law: Law) => string {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
@@ -119,7 +118,6 @@ function LawRows({ company, laws, title }: { company: string; laws: Law[]; title
   );
 }
 
-/** Where they are and what they do decide the list, and one question at a time makes it right. */
 export function LawCheck({
   company,
   list: { laws, place, question },

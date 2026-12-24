@@ -22,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Practice with a colleague") };
 }
 
-/** Everything somebody may practice, to pick one for two, and the way into one a colleague opened. */
 async function Together({ params }: Props) {
   const [t, { company }] = await Promise.all([getExtracted(), params]);
   const found = await getMyPractices(company);

@@ -176,7 +176,6 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
   );
 }
 
-/** The one answer that would change the list, in the words of whoever works there. */
 export function LawQuestion({ company, question }: { company: string; question: Question }) {
   const t = useExtracted();
   const { change, pending } = useChange();

@@ -33,7 +33,7 @@ function Note({ children, icon: Icon }: { children: React.ReactNode; icon: Lucid
   );
 }
 
-/** About how much AI their practice uses, in the company's own money. Lessons already written add nothing. */
+/** Lessons already written add nothing. */
 function PracticeNote({ currency, people, practice }: Preview) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -69,14 +69,12 @@ function PracticeNote({ currency, people, practice }: Preview) {
 
 type Asking = {
   company: string;
-  /** What writing costs, for whoever may have it done. */
   cost: WritingCost | null;
-  /** Reads again what giving it does, once a language is on its way. */
   onAsked: () => Promise<void>;
   thing: Thing;
 };
 
-/** Has it written in a language some of them read, at the price beside the button. They get it once it's there. */
+/** They get it once it's there. */
 function WriteLanguage({
   company,
   cost,
@@ -185,7 +183,6 @@ function MissingLanguage({
   );
 }
 
-/** What it does, said before anybody presses. */
 export function GiveNotes({
   hasDate,
   preview,

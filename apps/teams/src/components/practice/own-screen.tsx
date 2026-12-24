@@ -7,7 +7,6 @@ import { DescribeScreen } from "./describe-screen";
 import { startOwnAction } from "./own-actions";
 import { QuietLine } from "./practice-parts";
 
-/** Something real, coming up, in their own words. It's theirs alone. */
 export function OwnScreen({ company }: { company: string }) {
   const t = useExtracted();
   const leads = useCompany()?.current.leads ?? false;

@@ -42,7 +42,6 @@ function OneQuestion({ question }: { question: Question }) {
   );
 }
 
-/** The one to answer now, and the rest under it. */
 function AnswerNow({
   children,
   company,
@@ -71,7 +70,7 @@ function AnswerNow({
   );
 }
 
-/** What people asked, the ones waiting first and one of them to answer at a time. Only whoever was asked reads them. */
+/** Only whoever was asked reads them. */
 export function AnswerQuestions({
   company,
   questions,

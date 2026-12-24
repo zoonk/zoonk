@@ -102,7 +102,6 @@ function ApproveIdea() {
   );
 }
 
-/** For whoever already works inside an AI tool. */
 export function YourAiPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();

@@ -9,7 +9,7 @@ export function getStartHref({ locale, need }: { locale: SupportedLocale; need?:
   });
 }
 
-/** Where the box sends its sentence: a press, which may ask a small model, and never a link. */
+/** A press, which may ask a small model, and never a link. */
 export function getSeeAction(locale: SupportedLocale): string {
   return getPathname({ href: SEE_PATH, locale });
 }

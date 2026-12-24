@@ -30,7 +30,6 @@ function draw(path: string): string {
   return `<svg viewBox="0 0 360 120" role="img" aria-hidden="true"><path d="${escapeHtml(path)}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
 }
 
-/** Every word of it, in the language of whoever takes it. */
 export async function getProofPageWords(locale: SupportedLocale) {
   const t = await getExtracted({ locale });
   const names = new Intl.DisplayNames([getFormattingLocale(locale)], { type: "language" });
@@ -81,7 +80,6 @@ export async function getProofPageWords(locale: SupportedLocale) {
     }),
   };
 
-  /** What a record says, one fact to a line. What nobody wrote down isn't there. */
   const listFacts = (proof: Proof): [string, string | null][] => {
     const { confirmedBy, corrected, language, passed, signed, source, taught } = proof;
     const isRoom = source === "here" && Boolean(taught?.by);
@@ -175,7 +173,6 @@ export async function getProofPageWords(locale: SupportedLocale) {
 
 type Words = Awaited<ReturnType<typeof getProofPageWords>>;
 
-/** The file up to its first person. */
 export function startProofPages({
   locale,
   title,
@@ -197,7 +194,6 @@ function writeRecord(proof: Proof, { listFacts }: Words): string {
   return `<article><h2>${escapeHtml(proof.title)}</h2><dl>${facts}</dl>${proof.drawing ? draw(proof.drawing) : ""}</article>`;
 }
 
-/** One person, on a page of their own: who they are, whose record it is, and everything they did, oldest first. */
 export function writePersonPage(
   proofs: readonly Proof[],
   { madeOn, title, words }: { madeOn: string; title: string; words: Words },

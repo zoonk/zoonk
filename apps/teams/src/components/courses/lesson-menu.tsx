@@ -5,7 +5,6 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
 
-/** In a lesson somebody edits by hand: having it written again instead. */
 export function LessonMenu(
   asked: Pick<
     React.ComponentProps<typeof AskForChangeSheet>,

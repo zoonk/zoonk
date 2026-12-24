@@ -13,7 +13,6 @@ import { useExtracted } from "next-intl";
 import { LawAsks } from "./law-asks";
 import { useLawPlaceName } from "./law-words";
 
-/** The official texts, and the day we read them. */
 function LawSources({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -56,7 +55,6 @@ type OfLaw = {
   course: Requirement | null;
 };
 
-/** Why there's no course of ours to give, and what the company can still do here. */
 function useWithoutCourse(card: LawCard): string {
   const t = useExtracted();
 
@@ -147,7 +145,6 @@ function useCourseQuestions({ card, course }: OfLaw): Question[] {
   ];
 }
 
-/** How long our course is beside the hours a law sets, and where it isn't enough. */
 function CourseLength({ course }: { course: Requirement }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -179,7 +176,6 @@ function CourseLength({ course }: { course: Requirement }) {
   );
 }
 
-/** What a company asks about a law, answered from its card. */
 export function LawQuestions({ card, course }: OfLaw) {
   const t = useExtracted();
   const locale = useAppLocale();

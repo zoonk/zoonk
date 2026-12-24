@@ -8,7 +8,7 @@ function toMonth(people: number, cents: number): number {
   return people > 1 ? people * cents : 0;
 }
 
-/** What so many more people add to a month paid by card. Null for whoever pays nothing, or has a contract. */
+/** Null for whoever pays nothing, or has a contract. */
 export function useAddedPrice(offer: Offer | null, added: number): string | null {
   const money = useMoney(offer?.currency ?? "usd");
 

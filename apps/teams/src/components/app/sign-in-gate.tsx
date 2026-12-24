@@ -4,7 +4,6 @@ import { CurrentPageLoginAnchor } from "@zoonk/learner-web/components/current-pa
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 
-/** The whole page, in place of what only signed-in people see. Whoever signs in comes back to the page it's on. */
 export async function SignInGate({ mark, title }: { mark?: React.ReactNode; title?: string }) {
   const t = await getExtracted();
 

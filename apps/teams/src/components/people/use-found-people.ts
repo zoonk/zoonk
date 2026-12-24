@@ -4,8 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 const PAUSE_MS = 200;
 
 /**
- * Whoever a sheet finds by name, asked once somebody stops typing. An answer to words they already changed is
- * dropped. A search that didn't get through isn't one that found nobody, so it's told apart: `failures` in a row.
+ * An answer to words they already changed is dropped. A search that didn't get through isn't one
+ * that found nobody, so it's told apart: `failures` in a row.
  */
 export function useFoundPeople<Found>({
   find,

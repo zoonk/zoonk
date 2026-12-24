@@ -26,7 +26,6 @@ type SeenCourse = z.output<typeof seeCourse.output>;
 type Lesson = SeenCourse["lessons"][number];
 type InCompany = { company: string };
 
-/** Who gave it, by when and how long it is, or the day it was finished. */
 export function CourseFacts({
   doneOn,
   dueOn,
@@ -149,7 +148,6 @@ const ASKED = [
   "signedSheet",
 ] as const satisfies readonly WorkNeed[];
 
-/** What the course asks for besides its lessons. */
 function useAsked(): Record<(typeof ASKED)[number], { icon: LucideIcon; title: string }> {
   const t = useExtracted();
 
@@ -235,7 +233,6 @@ function isBegun(lessons: readonly Lesson[]): boolean {
   return lessons.some(({ isDone, isStarted }) => isDone || isStarted);
 }
 
-/** Its lessons in order, and what it asks for besides. */
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
   const { canCountAlone, givenId, lessons, practice, title, waitsFor } = course;
   const next = findNext(lessons);
@@ -262,7 +259,6 @@ export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
   );
 }
 
-/** Goes straight on where they left it. Nothing when there's nothing left to open. */
 export function CourseBar({
   company,
   givenId,

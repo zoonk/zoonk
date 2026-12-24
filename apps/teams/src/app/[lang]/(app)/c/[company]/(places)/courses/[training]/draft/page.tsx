@@ -21,7 +21,7 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft">;
 
-/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+/** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readDraft({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
 
@@ -94,7 +94,6 @@ async function Draft({ params }: Pick<Props, "params">) {
     .filter(({ state }) => state === "open")
     .map(({ id }) => id);
 
-  // Its own page is how it goes, which this one is opened from.
   const hasPage = training.state === "ready" && mine !== null && leadsPeople(mine);
 
   return (

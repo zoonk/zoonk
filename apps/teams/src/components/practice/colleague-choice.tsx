@@ -15,7 +15,6 @@ import { useExtracted } from "next-intl";
 import { startColleagueAction } from "./practice-actions";
 import { usePracticeAction } from "./use-practice-action";
 
-/** Two people, a phone each: one is the other person, and one answers. */
 export function PickSide({
   exitHref,
   isBusy = false,

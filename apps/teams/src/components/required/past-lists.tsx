@@ -14,7 +14,6 @@ import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
-/** Lists added not long ago, each one a press from being taken back. */
 export function PastLists({
   company,
   lists,

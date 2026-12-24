@@ -9,7 +9,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-/** Asks to join and goes where that leads: their first lesson, or to the page that says what they wait for. */
 export function useJoin() {
   const t = useExtracted();
   const router = useRouter();

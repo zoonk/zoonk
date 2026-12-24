@@ -60,7 +60,6 @@ function BlankCourse({ company, onClose }: { company: string; onClose: () => voi
   );
 }
 
-/** The other ways to a course: their documents, their own AI, or an empty one. */
 export function StartFrom({
   company,
   documents,

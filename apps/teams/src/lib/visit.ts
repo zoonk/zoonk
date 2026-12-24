@@ -6,7 +6,6 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { cookies } from "next/headers";
 import { VISIT_COOKIE } from "./visit-cookie";
 
-/** What this browser tried last. */
 export async function getVisit(): Promise<Visit | null> {
   const sent = await cookies();
   return readVisit(sent.get(VISIT_COOKIE)?.value);

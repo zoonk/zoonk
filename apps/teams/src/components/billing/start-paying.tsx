@@ -36,7 +36,6 @@ import { useMoney } from "./use-money";
 
 type Paying = { company: string; offer: Offer; people: number };
 
-/** What everybody would cost, what each use of AI adds, and the switches, before anybody agrees. */
 export function OfferLines({ company, offer, people }: Paying) {
   const t = useExtracted();
   const money = useMoney(offer.currency);
@@ -170,10 +169,7 @@ function AskOwner({
   );
 }
 
-/**
- * The one moment that asks for a card: the second person comes in. An owner adds it here, and whoever runs the
- * company sends an owner a message that's already written.
- */
+/** The one moment that asks for a card: the second person comes in. */
 export function StartPaying({
   company,
   offer,

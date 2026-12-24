@@ -9,10 +9,8 @@ import { CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useShare } from "./use-share";
 
-/** A link somebody made to bring people in, until its day. */
 export type MadeLink = { endsAt: Date; url: string };
 
-/** The message is written, with a link in it: they only pick the chat. */
 export function MessageReady({
   backTo,
   children,
@@ -25,7 +23,6 @@ export function MessageReady({
   backTo?: string;
   children: React.ReactNode;
   company: MyCompany;
-  /** What the button that sends it says. */
   send: string;
   title: string;
   words: string;

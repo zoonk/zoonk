@@ -8,12 +8,10 @@ export type PathRow = SeenPath["rows"][number];
 export type PathThing = PathRow["thing"];
 export type PathWho = Extract<PathThing, { kind: "meet" }>["who"];
 
-/** Whether a row gives something yet: a course or a practice somebody picked, or words. */
 export function isPicked({ picked, thing }: Pick<PathRow, "picked" | "thing">): boolean {
   return "words" in thing || picked !== null;
 }
 
-/** What a row is called. */
 export function useRowTitle(): (row: Pick<PathRow, "picked" | "thing">) => string {
   const t = useExtracted();
 
@@ -38,7 +36,6 @@ export function useRowTitle(): (row: Pick<PathRow, "picked" | "thing">) => strin
   };
 }
 
-/** Who a row names: somebody by name, or whoever that is for each new person. */
 export function useWhoName(): (row: { who: PathWho; whoName: string | null }) => string {
   const t = useExtracted();
 
@@ -60,7 +57,6 @@ export function useWhoName(): (row: { who: PathWho; whoName: string | null }) =>
   };
 }
 
-/** At the end of a row: how long a course is, who they meet or who checks. */
 export function useRowEnd(): (
   row: Pick<PathRow, "lessons" | "thing" | "whoName">,
 ) => string | null {
@@ -108,7 +104,6 @@ export function useRowEnd(): (
   };
 }
 
-/** Why a change to a first month can't be, by the reason core gives. */
 export function usePathRefusals(): Readonly<Record<string, string>> {
   const t = useExtracted();
 

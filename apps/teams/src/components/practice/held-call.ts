@@ -4,7 +4,6 @@ import {
   openCallAudio,
 } from "@zoonk/learn/live-call/use-call-microphone";
 
-/** No start takes this long. */
 const LONGEST_START_MS = 20_000;
 
 /** The microphone the press on "Start call" opened, until the call's own page takes it. */

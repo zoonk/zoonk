@@ -7,7 +7,6 @@ import { useExtracted } from "next-intl";
 
 export type WayTaught = "elsewhere" | "here" | "inPerson" | "soon";
 
-/** In a few words, why a training has no course of ours to open. */
 export function useNoCourseLabel(): (taught: "elsewhere" | "inPerson") => string {
   const t = useExtracted();
 
@@ -42,7 +41,6 @@ export function AddCity({ company }: { company: string }) {
   );
 }
 
-/** What a company does about a training whose law sets more hours than our course fills. */
 export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const locale = useAppLocale();

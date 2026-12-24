@@ -4,12 +4,10 @@ import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { type Sending } from "./sending";
 
-/** Where whoever sent it sees how many are done. */
 function getProgressPath({ what }: Sending): string {
   return what.kind === "training" ? `/courses/${what.trainingId}` : "/practice";
 }
 
-/** The message for the group, as whoever sends it would write it. */
 function useMessage({ lessons, title }: Sending, url: string): string {
   const t = useExtracted();
 
@@ -41,7 +39,6 @@ function useMessage({ lessons, title }: Sending, url: string): string {
   });
 }
 
-/** The message for the group chat, written, with the link in it. */
 export function LinkSent({
   company,
   made,

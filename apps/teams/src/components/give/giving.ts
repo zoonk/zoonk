@@ -6,17 +6,14 @@ import { type z } from "zod";
 export type Giving = z.input<typeof give.input>;
 export type Thing = Giving["what"];
 
-/** What's given, with the name the sheet shows. */
 export type NamedThing = { thing: Thing; title: string };
 
-/** The button, the row or the page the sheet was opened from decides one of the two. */
 export type GiveFrom = {
   /** What a law says of the thing given: for everybody, how often, and by when somebody new has it. */
   law?: { days: number | null; everyMonths: number | null; everyone: boolean };
   group?: { id: string; name: string };
   /** Makes what's given, such as a course of ours that isn't the company's yet, before the sheet opens on it. */
   take?: (onReady: (what: NamedThing) => void) => void;
-  /** Whoever was picked, one or many. */
   people?: readonly { id: string; name: string }[];
   what?: NamedThing;
 };
@@ -40,7 +37,7 @@ export type Draft = {
 const FRIDAY = 5;
 const WEEK = 7;
 
-/** The Friday of this week, and the one after. On a weekend this week has none left. */
+/** On a weekend this week has none left. */
 export function getFridays(today: Date): { next: string; this: string | null } {
   const until = (FRIDAY - today.getUTCDay() + WEEK) % WEEK;
   const isWeekend = until > FRIDAY - 1;

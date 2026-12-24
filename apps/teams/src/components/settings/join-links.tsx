@@ -58,8 +58,8 @@ async function makeUrl(company: string): Promise<string> {
 }
 
 /**
- * Makes a link and copies it, in one press. A link can't be copied again later, since only its mark is kept. The
- * copy starts with the press and waits for the link, or Safari takes it for one that nobody asked for.
+ * A link can't be copied again later, since only its mark is kept. The copy starts with the press
+ * and waits for the link, or Safari takes it for one that nobody asked for.
  */
 function CopyNewLink({ company }: { company: string }) {
   const t = useExtracted();
@@ -98,7 +98,6 @@ function CopyNewLink({ company }: { company: string }) {
   );
 }
 
-/** A link to send people, then the ones that still work, each with how many it brought. */
 export function JoinLinks({ company, links }: { company: string; links: JoinLink[] }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();

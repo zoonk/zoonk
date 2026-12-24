@@ -39,11 +39,9 @@ type EndPlace = {
   courseTitle: string;
   givenId: string;
   lessonTitle: string;
-  /** The conversation that opens the course, when it has one. */
   situationId: string | null;
 };
 
-/** Each question is one mark, so the row is as long as what they did. */
 function AnswerMarks({ right, wrong }: Pick<FinishedLesson, "right" | "wrong">) {
   const t = useExtracted();
 
@@ -86,7 +84,7 @@ function AnswerMarks({ right, wrong }: Pick<FinishedLesson, "right" | "wrong">) 
   );
 }
 
-/** After a check: what they missed, with the course's own answer. It never leaves this screen. */
+/** It never leaves this screen. */
 function Missed({ missed }: Pick<FinishedLesson, "missed">) {
   const t = useExtracted();
 
@@ -116,7 +114,6 @@ function Missed({ missed }: Pick<FinishedLesson, "missed">) {
 
 type Next = { href: string; label: string; title: string | null };
 
-/** The one thing after this lesson, in the order the course asks for it. */
 function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlace }): Next | null {
   const t = useExtracted();
   const { company, givenId, situationId } = place;
@@ -231,7 +228,6 @@ function useEndTitle({ finished, place }: { finished: FinishedLesson; place: End
     : place.lessonTitle;
 }
 
-/** A course of zoonk.com's goes on there, and says that it starts from nothing they did here. */
 function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepGoing"]> }) {
   const t = useExtracted();
   const open = useCompany();
@@ -257,7 +253,7 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
   ) : null;
 }
 
-/** What they did and what's next in this course. No score, no prize and nothing to come back for. */
+/** No score, no prize and nothing to come back for. */
 function LessonEnd({
   completion,
   finished,
@@ -303,7 +299,6 @@ function LessonEnd({
   );
 }
 
-/** For the player's own end slot, which takes a function. */
 export function renderLessonEnd({
   completion,
   finished,

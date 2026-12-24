@@ -34,7 +34,6 @@ function FactRow({
 }: {
   children: React.ReactNode;
   description?: string | null;
-  /** A question nobody answered yet, in place of a fact. */
   isMissing?: boolean;
   mark: React.ReactNode;
   onEdit: () => void;
@@ -60,13 +59,11 @@ function icon(Icon: LucideIcon) {
   return <Icon aria-hidden="true" />;
 }
 
-/** What a company says of itself, each one a press away from changing. */
 export function FactRows({
   description,
   facts,
   onEdit,
 }: {
-  /** One line its own website says of it. */
   description?: string | null;
   facts: CompanyFacts;
   onEdit: (fact: FactId) => void;

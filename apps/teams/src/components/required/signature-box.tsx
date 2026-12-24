@@ -25,13 +25,12 @@ function toPoint({ clientX, clientY, currentTarget }: React.PointerEvent<SVGSVGE
   };
 }
 
-/** A line to draw their name on with a finger. Whoever can't, signs with the button alone. */
+/** Whoever can't draw signs with the button alone. */
 export function SignatureBox({
   drawing,
   name,
   onChange,
 }: {
-  /** The path drawn so far, empty for none. */
   drawing: string;
   name: string;
   onChange: (drawing: string) => void;

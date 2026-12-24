@@ -93,7 +93,6 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
   );
 }
 
-/** Finds what somebody can already open at the company on screen. */
 export default function CompanyPalette() {
   const pathname = usePathname();
   const current = useCompany()?.current;

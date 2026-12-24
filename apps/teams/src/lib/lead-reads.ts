@@ -25,7 +25,6 @@ export async function getPerson({ company, personId }: { company: string; person
   return askTeams(seePerson, { company, input: { personId } });
 }
 
-/** For whoever runs the company, about somebody's place there. */
 export async function getPlace({ company, personId }: { company: string; personId: string }) {
   "use cache: private";
   return askTeams(seePlace, { company, input: { personId } });

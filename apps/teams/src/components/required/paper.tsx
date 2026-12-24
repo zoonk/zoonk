@@ -3,7 +3,6 @@ import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** A page made to be printed: the same on a screen and on paper, but for the way back and the bar. */
 export function Paper({
   back,
   bar,

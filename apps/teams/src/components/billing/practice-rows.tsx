@@ -21,7 +21,7 @@ import { useSave } from "./use-action-press";
 
 const CALL_MINUTES = 4;
 
-/** One use of AI with its price and its switch. `on` never waits for the server to move. */
+/** `on` never waits for the server to move. */
 export function UseRow({
   amount,
   canTurnOn,
@@ -96,7 +96,6 @@ export function NewLessonsRow({ amount, currency }: { amount?: string; currency:
   );
 }
 
-/** Practice by phone and by chat, each with about what it costs. */
 export function PracticeRows({
   amounts,
   currency,

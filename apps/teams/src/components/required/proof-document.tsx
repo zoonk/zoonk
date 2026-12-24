@@ -10,7 +10,7 @@ import { useMissingGroups } from "./whats-left";
 
 type Training = InspectorFile["trainings"][number];
 
-/** Somebody who isn't counted for now, and until when. Of somebody away nobody says why, since it's theirs. */
+/** Of somebody away nobody says why, since it's theirs. */
 function Excused({ person: { excused, name } }: { person: Training["missing"][number] }) {
   const t = useExtracted();
   const day = useRecordDay();
@@ -52,7 +52,7 @@ function Excused({ person: { excused, name } }: { person: Training["missing"][nu
   );
 }
 
-/** Who still has it, who has only a part of it left, and who's away or excused. Nobody is left out of the file by being quiet about them. */
+/** Nobody is left out of the file by being quiet about them. */
 function Missing({ missing }: Pick<Training, "missing">) {
   const t = useExtracted();
   const format = useFormatter();
@@ -102,7 +102,6 @@ function NoRecords() {
   );
 }
 
-/** What the law asks of the company itself, by whoever said it's done. */
 export function DoneDuties({ cardId, duties }: Pick<Training, "cardId" | "duties">) {
   const t = useExtracted();
   const day = useRecordDay();
@@ -164,7 +163,6 @@ function TrainingProof({
   );
 }
 
-/** What a record is worth, said once for all of them. */
 function useWhatRecordsShow(): string {
   const t = useExtracted();
 
@@ -175,10 +173,7 @@ function useWhatRecordsShow(): string {
   });
 }
 
-/**
- * Everything a company can show about its people's training, whole: who's missing, each record and each word taught.
- * Nothing is folded, since whoever gets it may print it.
- */
+/** Nothing is folded, since whoever gets it may print it. */
 export function ProofDocument({ file }: { file: InspectorFile }) {
   const t = useExtracted();
   const day = useRecordDay();

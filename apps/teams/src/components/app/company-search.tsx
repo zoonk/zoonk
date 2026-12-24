@@ -7,7 +7,6 @@ import { useExtracted } from "next-intl";
 
 const useCompanyPalette = createPaletteOnDemand(() => import("./company-palette"));
 
-/** The box under the company's name. It and ⌘K are on the pages with the sidebar, never over a task. */
 export function CompanySearch() {
   const t = useExtracted();
   const Palette = useCompanyPalette()?.default;

@@ -33,7 +33,6 @@ const givingSchema = z.object({
   need: z.string().nullable(),
 });
 
-/** Opens the chat, or the same conversation for two people when no more chats may start. */
 export async function answerThemAction(sent: Unchecked<z.input<typeof answerSchema>>) {
   const { data } = answerSchema.safeParse(sent);
 
@@ -74,7 +73,6 @@ export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {
   return checkTriedAnswer(input);
 }
 
-/** Where each thing goes next: a message for the group chat while nobody else is there, or the thing's own page. */
 function toPath(brought: Brought, getGivePath: typeof getThingPath): string {
   switch (brought.kind) {
     case "course":
@@ -92,7 +90,7 @@ function toPath(brought: Brought, getGivePath: typeof getThingPath): string {
   }
 }
 
-/** Puts what somebody tried in their company, and says where it is now. Null when they tried nothing. */
+/** Null when they tried nothing. */
 export async function giveToCompanyAction(sent: Unchecked<z.input<typeof givingSchema>>) {
   const { data } = givingSchema.safeParse(sent);
 

@@ -2,7 +2,6 @@ import { useExtracted } from "next-intl";
 
 const YEAR = 12;
 
-/** How often somebody does it, as the end of a line: "every year". */
 export function useEvery(): (everyMonths: number | null) => string {
   const t = useExtracted();
 
@@ -30,7 +29,7 @@ export function useEvery(): (everyMonths: number | null) => string {
 
 type Often = { everyMonths: number | null; isCompanysChoice: boolean };
 
-/** How often a law wants it, or nothing when its text doesn't say. Never "once", which would be ours. */
+/** Nothing when a law's text doesn't say how often. Never "once", which would be ours. */
 export function useLawOften(): (often: Often) => string | null {
   const t = useExtracted();
   const every = useEvery();

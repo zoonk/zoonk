@@ -114,7 +114,6 @@ function TakeOut({
   );
 }
 
-/** What whoever runs it does about one person's place at the company. It goes in that person's page. */
 export function PersonActions({
   company,
   person,
@@ -122,7 +121,6 @@ export function PersonActions({
 }: {
   company: string;
   person: Person;
-  /** Every one there is, to put them in. */
   teams: readonly Team[];
 }) {
   const t = useExtracted();

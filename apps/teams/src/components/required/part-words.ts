@@ -8,13 +8,13 @@ import { type z } from "zod";
 export type Requirement = z.output<typeof readRequired.output>;
 export type Part = Requirement["part"];
 
-/** What only the company can say, by who or what answers it. Two people come from one need, one row each. */
+/** Two people come from one need, one row each. */
 export type PartRow = {
   id: "answerer" | "otherAnswerer" | Exclude<LawNeed, "contacts" | "questionsContact">;
   isMissing: boolean;
   isOptional: boolean;
   label: string;
-  /** What it says today, or null while nobody said. */
+  /** Null while nobody said. */
   said: string | null;
 };
 
@@ -37,7 +37,6 @@ function readSaid(id: PartRow["id"], part: Part): string | null {
   return part.words[id] ?? null;
 }
 
-/** The rows a company fills before a law's course can be given. */
 export function usePartRows(card: LawCard, part: Part): PartRow[] {
   const t = useExtracted();
   const locale = useAppLocale();

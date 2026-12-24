@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useJoin } from "./use-join";
 
-/** The name whoever says yes will read, and nothing else. */
 export function JoinForm({
   company,
   personName,

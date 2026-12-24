@@ -12,7 +12,7 @@ import {
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 
-/** The way to what's only theirs, on another address. Nobody at the company sees what's there. */
+/** Nobody at the company sees what's there. */
 export function OwnZoonkRow() {
   const t = useExtracted();
   const open = useCompany();

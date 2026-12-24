@@ -118,7 +118,6 @@ function DeleteEverything({ company, name }: { company: string; name: string }) 
   );
 }
 
-/** The one step out of a closed account, where a page has nothing else to do. */
 export function OpenAgainButton({ company }: { company: string }) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -130,7 +129,6 @@ export function OpenAgainButton({ company }: { company: string }) {
   );
 }
 
-/** What's left to do with a company that closed. */
 export function ClosedCompany({ company, name }: { company: string; name: string }) {
   const t = useExtracted();
   const { change, pending } = useChange();

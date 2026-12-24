@@ -15,7 +15,6 @@ import { useExtracted } from "next-intl";
 import { GiveToCompany } from "./give-it";
 import { endTryAction, goBackTryAction, reviewTryAction } from "./try-actions";
 
-/** One chat somebody tries before an account: the same one a company's people have, and then the way to them. */
 export function VisitorPractice({
   company,
   need,
@@ -24,7 +23,7 @@ export function VisitorPractice({
   readyId,
   runId,
 }: {
-  /** Theirs already, which takes what they tried. Null: the account starts here. */
+  /** Null: the account starts here. */
   company: string | null;
   need: string;
   /** Names a visitor's practice to our server, in place of a company's address. */

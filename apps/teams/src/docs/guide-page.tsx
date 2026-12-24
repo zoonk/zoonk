@@ -26,7 +26,6 @@ export async function getGuideMetadata(slug: DocSlug): Promise<Metadata> {
   };
 }
 
-/** One page of the guides for a company's own AI. */
 export async function GuidePage({ slug }: { slug: DocSlug }) {
   const [markdown, index, locale] = await Promise.all([
     readDoc(slug),

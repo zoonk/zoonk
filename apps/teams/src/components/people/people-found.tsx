@@ -31,7 +31,6 @@ type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready"
 
 type Side = List["doubts"][number]["first"];
 
-/** What tells two people with one name apart: their emails when each has one, or else their teams. */
 function toWords({ email, name, team }: Side, other: Side): string {
   const isByEmail = email !== null && other.email !== null && email !== other.email;
   const detail = isByEmail ? email : team;
@@ -40,7 +39,6 @@ function toWords({ email, name, team }: Side, other: Side): string {
 
 type Doubt = { first: string; id: string; second: string };
 
-/** Two that look alike, each answered with one press. */
 function Doubts({
   answers,
   doubts,
@@ -143,7 +141,7 @@ function Missing({
   );
 }
 
-/** What a list would do, and only what we can't know from it. Nothing changes before the press. */
+/** Nothing changes before the press. */
 export function PeopleFound({
   company,
   list,
@@ -173,7 +171,6 @@ export function PeopleFound({
   const isSame = added.length + changed.length + missing.length + doubts.length === 0;
   const price = useAddedPrice(offer, coming.length);
 
-  /** The team they go into, once somebody said two are one. */
   const toTeam = (name: string | null) =>
     teamDoubts.find((doubt) => doubt.team === name && isYes(doubt))?.sameAs ?? name;
 

@@ -17,7 +17,6 @@ export const MAX_CHANGE_WORDS = 400;
 type Asked = {
   company: string;
   cost: WritingCost;
-  /** Already typed when it opens, and the course opens once it's asked. */
   draft?: string;
   /** The one to write again. Without it, the closest to what they say. */
   lessonId?: string;
@@ -43,7 +42,6 @@ export function useAskLabel(): string {
   });
 }
 
-/** Changes a course in somebody's own words: what they type is one more thing it has to say. */
 export function AskForChangeSheet({
   company,
   cost,
@@ -53,12 +51,7 @@ export function AskForChangeSheet({
   opensCourse = false,
   title,
   trainingId,
-}: Asked & {
-  onClose: () => void;
-  /** The course opens once it's asked, from a page that isn't its own. */
-  opensCourse?: boolean;
-  title: string;
-}) {
+}: Asked & { onClose: () => void; opensCourse?: boolean; title: string }) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
@@ -98,7 +91,6 @@ export function AskForChangeSheet({
   );
 }
 
-/** On a course's own page. */
 export function AskForChange(asked: Omit<Asked, "draft" | "lessonId">) {
   const label = useAskLabel();
   const [isOpen, setIsOpen] = useState(false);
@@ -113,7 +105,6 @@ export function AskForChange(asked: Omit<Asked, "draft" | "lessonId">) {
   );
 }
 
-/** Beside what's hard for the people who take a course: its sentence is already typed. */
 export function ExplainBetter({
   about,
   ...asked

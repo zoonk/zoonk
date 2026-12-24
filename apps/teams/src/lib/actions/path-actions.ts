@@ -62,7 +62,6 @@ export async function sayAwayAction(
 
 type Answering = { answer: "notYet" | "yes"; workId: string };
 
-/** Something of somebody new's month that was asked of whoever presses. */
 export async function answerForNewPersonAction(
   company: Unchecked<string>,
   input: Unchecked<Answering>,

@@ -14,7 +14,6 @@ import { MonthIcon } from "./month-icon";
 import { usePartNames } from "./part-names";
 import { useRowEnd, useRowTitle } from "./row-words";
 
-/** A first month an AI asks for, whole, before anybody says yes to it. */
 export function ProposedPath({
   path: { rows, title },
 }: {

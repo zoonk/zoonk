@@ -1,7 +1,6 @@
 import "server-only";
 import { getExtracted } from "next-intl/server";
 
-/** The place every page here goes back to. */
 export async function getRequiredTitle(): Promise<string> {
   const t = await getExtracted();
 
@@ -11,7 +10,6 @@ export async function getRequiredTitle(): Promise<string> {
   });
 }
 
-/** What a company hands over when somebody asks for proof. */
 export async function getInspectorTitle(): Promise<string> {
   const t = await getExtracted();
 
@@ -22,7 +20,6 @@ export async function getInspectorTitle(): Promise<string> {
   });
 }
 
-/** Every mandatory training a company can put on its list. */
 export async function getLibraryTitle(): Promise<string> {
   const t = await getExtracted();
 

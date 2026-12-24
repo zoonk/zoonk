@@ -18,7 +18,7 @@ type Refused = Exclude<ConnectedPracticeCall, { status: "ready" }>;
 const SAID_AS_IT_IS = new Set(["callInProgress", "callsPaused", "previousConnectionClosing"]);
 const OVER = new Set(["conversationEnded", "notFound"]);
 
-/** What the page can say about it. Nobody's own plan or allowance stops a practice call. */
+/** Nobody's own plan or allowance stops a practice call. */
 function toRefusal({ status }: Refused): ConnectedCall {
   if (OVER.has(status)) {
     return { status: "ended" };
@@ -27,7 +27,6 @@ function toRefusal({ status }: Refused): ConnectedCall {
   return connectedCallSchema.parse({ status: SAID_AS_IT_IS.has(status) ? status : "failed" });
 }
 
-/** Holds the time of one connection of a practice call, before the browser's sound is set up. */
 export async function POST(request: Request): Promise<Response> {
   const body = await readCallBody(request, bodySchema);
 

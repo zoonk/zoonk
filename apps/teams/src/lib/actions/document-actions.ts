@@ -13,7 +13,7 @@ import { sendDocumentFile } from "@zoonk/core/teams/documents/send-document-file
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type Input, NOT_FOUND, changeFor } from "./change-for";
 
-/** Where the browser sends one file, straight to our private storage. Null for whoever may not. */
+/** The browser sends the file straight to our private storage. Null for whoever may not. */
 export async function openUploadAction(company: Unchecked<string>, fileName: Unchecked<string>) {
   if (typeof company !== "string") {
     return null;

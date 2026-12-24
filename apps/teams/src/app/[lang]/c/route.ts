@@ -12,7 +12,6 @@ import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type NextRequest } from "next/server";
 
-/** Opens the company somebody had last, or their first one by name. */
 export async function GET(request: NextRequest, { params }: RouteContext<"/[lang]/c">) {
   const [{ lang }, mine] = await Promise.all([params, getMyCompanies()]);
   const locale = getSupportedLocaleFromLanguage(lang);

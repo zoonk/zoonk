@@ -38,7 +38,6 @@ function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"
   });
 }
 
-/** Help inside a lesson: a plain button, answers from the lesson and its rules, and a talk only the page has. */
 export function useLessonHelp({
   company,
   givenId,

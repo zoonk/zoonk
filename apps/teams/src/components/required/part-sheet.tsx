@@ -30,7 +30,6 @@ type SheetProps = {
   part: Part;
 };
 
-/** The policy people read and sign, word for word. */
 function PolicySheet({ busy, label, onClose, onSave, part: { policy } }: SheetProps) {
   const t = useExtracted();
   const id = useId();
@@ -182,7 +181,6 @@ function WordsSheet({ busy, id, label, onClose, onSave, part }: SheetProps & { i
   );
 }
 
-/** The sheet that says one thing only the company can. People see it beside the lessons. */
 export function PartSheet({
   company,
   onClose,

@@ -73,10 +73,6 @@ async function readSending({
     : null;
 }
 
-/**
- * For whoever runs a company nobody else works at yet: a course or a conversation, its price and the message for the
- * group. Anybody else gets the thing's own page.
- */
 async function Send({ params, searchParams }: Props) {
   const [company, query] = await Promise.all([getMyCompany(params), searchParams]);
 

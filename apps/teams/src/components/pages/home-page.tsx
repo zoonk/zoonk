@@ -66,7 +66,6 @@ function HeroPieces() {
   );
 }
 
-/** What teams ask for, each an end to “Our team needs …”. */
 function useNeeds(): string[] {
   const t = useExtracted();
 

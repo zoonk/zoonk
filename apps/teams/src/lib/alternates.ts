@@ -11,7 +11,6 @@ function getPageUrl({ href, locale }: { href: PublicPath; locale: SupportedLocal
   return new URL(getPathname({ href, locale }), TEAMS_URL).toString();
 }
 
-/** A page's own address, the same page in every language and its Markdown for AI agents. */
 export function getAlternates({
   href,
   locale,

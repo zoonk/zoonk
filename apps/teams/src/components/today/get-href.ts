@@ -2,7 +2,7 @@ import { getGivenPath, getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 
-/** Where something opens. A course goes straight on where they left it. Null: it's done here, with its button. */
+/** Null: it's done here, with its button. */
 export function getHref(company: string, item: TodayItem): string | null {
   const { id, isStarted, kind, nextLessonId, situationId, waitsFor } = item;
 

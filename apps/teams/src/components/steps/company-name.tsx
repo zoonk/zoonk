@@ -1,6 +1,5 @@
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 
-/** Whose page a full screen is, where there's no menu to say it. */
 export function CompanyName({
   color,
   logo,

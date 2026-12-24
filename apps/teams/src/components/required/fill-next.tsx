@@ -6,7 +6,6 @@ import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 
-/** Opens the first thing a law's course still needs from the company, and then the next. */
 export function FillNext({
   company,
   part,

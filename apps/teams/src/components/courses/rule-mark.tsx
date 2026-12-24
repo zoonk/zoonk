@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/** The words somebody came to read. A long page opens where they are. */
 export function RuleMark({ children }: { children: string }) {
   const mark = useRef<HTMLElement>(null);
 

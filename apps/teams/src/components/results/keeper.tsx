@@ -21,15 +21,11 @@ import { type z } from "zod";
 import { useLanguageName } from "../given/given-title";
 import { useChange } from "../use-change";
 
-type Props = {
-  /** What it was written from, for whoever writes the company's courses. */
-  children?: React.ReactNode;
-  company: string;
-  /** Where another language is added. */
-  languagesHref?: string;
-} & Pick<z.output<typeof seeProgress.output>, "keeper" | "languages" | "trainingId">;
+type Props = { children?: React.ReactNode; company: string; languagesHref?: string } & Pick<
+  z.output<typeof seeProgress.output>,
+  "keeper" | "languages" | "trainingId"
+>;
 
-/** One person keeps it right, and is asked again every six months whether it still is. */
 export function Keeper({ children, company, keeper, languages, languagesHref, trainingId }: Props) {
   const t = useExtracted();
   const format = useFormatter();

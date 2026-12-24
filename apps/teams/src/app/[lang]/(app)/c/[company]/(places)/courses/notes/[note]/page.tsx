@@ -29,7 +29,6 @@ async function Note({ params }: Pick<Props, "params">) {
   const [t, { company, note: noteId }] = await Promise.all([getExtracted(), params]);
   const note = readyOrMissing(await getNote({ company, noteId }));
   const { answer, from, hasPhoto, lesson, trainingId, words } = note;
-  // Whoever keeps a course right writes about all of it.
   const course = !lesson && trainingId ? await getTraining({ company, trainingId }) : null;
 
   return (
@@ -95,7 +94,6 @@ async function Note({ params }: Pick<Props, "params">) {
   );
 }
 
-/** The lesson it's about. */
 async function NoteTitle({ params }: Pick<Props, "params">) {
   const [t, { company, note: noteId }] = await Promise.all([getExtracted(), params]);
   const { lesson } = readyOrMissing(await getNote({ company, noteId }));

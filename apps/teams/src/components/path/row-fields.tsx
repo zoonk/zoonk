@@ -19,7 +19,6 @@ import { type PathThing, type PathWho, useRowTitle, useWhoName } from "./row-wor
 
 type Named = { id: string; title: string };
 
-/** What the company has ready, to put in a row. */
 export type Choices = { situations: readonly Named[]; trainings: readonly Named[] };
 
 export type Kind = PathThing["kind"];

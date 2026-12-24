@@ -3,7 +3,6 @@ import { useExtracted } from "next-intl";
 
 type Suggested = NonNullable<Extract<Decision, { kind: "proposals" }>["one"]>["kind"];
 
-/** Which AI wants something, and what: "Claude suggests a course". */
 export function useSuggestedWords() {
   const t = useExtracted();
 

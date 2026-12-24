@@ -2,7 +2,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 const ROWS = 6;
 
-/** The room of a list of people or settings while it's read. */
 export function ListRowsSkeleton({ face = true }: { face?: boolean }) {
   return (
     <div aria-hidden="true" className="divided-rows flex flex-col">

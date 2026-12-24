@@ -8,7 +8,6 @@ import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
-/** Every public page: the header in its first field's color, the page, the question again and the footer. */
 export function SitePage({
   children,
   currency,
@@ -18,7 +17,6 @@ export function SitePage({
 }: {
   children: ReactNode;
   currency: BillCurrency;
-  /** The languages it exists in, when it isn't all of them. */
   locales?: readonly SupportedLocale[];
   path: LawPath | SitePath;
   tone: Tone;

@@ -34,7 +34,6 @@ export async function getHistoryWords(locale: SupportedLocale) {
     ...sources,
   };
 
-  /** A person, an AI and whose, or us. */
   const toWho = ({ by, personName, toolName }: HistoryEntry): string => {
     if (by === "zoonk") {
       return "Zoonk";

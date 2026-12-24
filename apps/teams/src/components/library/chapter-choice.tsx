@@ -50,7 +50,6 @@ function Lessons({ lessons }: Pick<Chapter, "lessons">) {
   );
 }
 
-/** One chapter, or two that follow each other, and the press that gives them with what it costs. */
 export function ChapterChoice({
   company,
   cost,

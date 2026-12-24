@@ -153,7 +153,7 @@ function Included() {
   );
 }
 
-/** What a team costs, beside a month's bill to try. `first` is the prices page's own first screen. */
+/** `first` is the prices page's own first screen. */
 export function Prices({ currency, first = false }: { currency: BillCurrency; first?: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();

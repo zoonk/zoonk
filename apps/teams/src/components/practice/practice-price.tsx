@@ -6,7 +6,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 
-/** About what one costs, for whoever decides who practices. Whoever practices never sees it. */
+/** Whoever practices never sees it. */
 export function PracticePrice({
   callsOn,
   chatsOn,

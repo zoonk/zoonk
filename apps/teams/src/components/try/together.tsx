@@ -11,7 +11,7 @@ import { useExtracted } from "next-intl";
 
 type Roles = NonNullable<ReturnType<typeof getReadyRoles>>;
 
-/** The same conversation with somebody beside them. It costs nothing, so there's always one to try. */
+/** It costs nothing, so there's always one to try. */
 export function Together({
   readyId,
   roles: { answers, plays },

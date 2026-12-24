@@ -13,7 +13,6 @@ type Kind =
   | "ownerByDomain"
   | "sendNotice";
 
-/** The parts of a company's page, as a line names them. */
 async function getFieldNames(locale: SupportedLocale): Promise<Readonly<Record<string, string>>> {
   const t = await getExtracted({ locale, namespace: "history" });
 
@@ -76,7 +75,6 @@ async function getFieldNames(locale: SupportedLocale): Promise<Readonly<Record<s
   };
 }
 
-/** The company itself: its page, its hours, what it tells people and who owns it. */
 export async function getCompanyWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const [t, format, fields] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),

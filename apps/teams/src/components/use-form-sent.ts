@@ -2,7 +2,6 @@
 
 import { type RefObject, useEffect, useState } from "react";
 
-/** Whether the plain form around a button was sent and the browser still waits for the next page. */
 export function useFormSent(button: RefObject<HTMLButtonElement | null>): boolean {
   const [isSent, setIsSent] = useState(false);
 

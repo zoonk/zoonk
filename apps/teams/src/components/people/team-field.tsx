@@ -9,7 +9,6 @@ export function TeamField({
   teams,
   value,
 }: {
-  /** A first choice that's no team. */
   children?: React.ReactNode;
   label: string;
   onChange: (teamId: string) => void;

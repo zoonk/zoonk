@@ -8,7 +8,7 @@ import { type z } from "zod";
 
 export type WritingCost = z.output<typeof seeWritingCost.output>;
 
-/** About what a press that writes puts on the bill. `lessons` is how many, when somebody can count them. */
+/** `lessons` is how many, when somebody can count them. */
 export function useWritingPrice({ currency, kind, lessonCents }: WritingCost) {
   const t = useExtracted();
   const locale = useAppLocale();

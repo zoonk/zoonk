@@ -15,7 +15,6 @@ type Kind =
   | "skipUnreadPages"
   | "takeOutDocument";
 
-/** What its courses are written from, and what its own AI may do. */
 export async function getSourceWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const t = await getExtracted({ locale, namespace: "history" });
 

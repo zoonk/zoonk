@@ -22,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** For whoever runs it, and for whoever leads the team they'd be in. */
 async function Waiting({ params }: Pick<Props, "params">) {
   const [t, company] = await Promise.all([getExtracted(), getMyCompany(params)]);
 

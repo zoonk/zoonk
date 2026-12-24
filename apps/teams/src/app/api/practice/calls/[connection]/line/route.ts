@@ -3,7 +3,6 @@ import { answerCall, readCallBody, refuseCall } from "@/lib/practice-call-reques
 import { hearCallLine, heardCallLineInput } from "@zoonk/core/practice/call/hear-call-line";
 import { type z } from "zod";
 
-/** One line said on a call, heard by our rules while the other person already answers it. */
 export async function POST(
   request: Request,
   { params }: RouteContext<"/api/practice/calls/[connection]/line">,

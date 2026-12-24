@@ -5,7 +5,6 @@ import { useExtracted } from "next-intl";
 
 export type ShelfCourse = { art: { flag: string } | { prop: PropName }; name: string };
 
-/** Our courses by kind of work. The public page and the one inside a company show the same. */
 export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   const t = useExtracted();
 
@@ -49,7 +48,6 @@ export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   ];
 }
 
-/** One or two of each shelf, for a page that has other things on it. */
 export function useFirstShelf(): ShelfCourse[] {
   const [speaking, numbers, leading] = useShelves().map(({ courses }) => courses);
   const [english] = speaking ?? [];

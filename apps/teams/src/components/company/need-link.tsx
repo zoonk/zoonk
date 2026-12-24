@@ -4,7 +4,6 @@ import { carryNeed } from "@/components/library/carried-need";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { type Button, buttonVariants } from "@zoonk/ui/components/button";
 
-/** Leads to the page that makes a course, which opens with this sentence already typed. */
 export function NeedLink({
   children,
   href,

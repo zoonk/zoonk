@@ -35,7 +35,6 @@ const TYPES: Readonly<Record<string, string>> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
-/** Sends a picked or dropped file as it is, for us to read. */
 function useSendFile(onSend: OnSend): (file: File | undefined) => void {
   const t = useExtracted();
 
@@ -62,7 +61,6 @@ function takeFile({ target }: React.ChangeEvent<HTMLInputElement>): File | undef
   return file;
 }
 
-/** Any file with rows in it, dropped or picked, where there's a pointer to drop it with. */
 export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean }) {
   const t = useExtracted();
   const sendFile = useSendFile(onSend);
@@ -109,7 +107,6 @@ export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean
   );
 }
 
-/** The same file from a phone, where nothing is dropped: a row after the easier ways. */
 export function PickList({ onSend, reading }: { onSend: OnSend; reading: boolean }) {
   const t = useExtracted();
   const sendFile = useSendFile(onSend);
@@ -139,7 +136,6 @@ export function PickList({ onSend, reading }: { onSend: OnSend; reading: boolean
   );
 }
 
-/** The same rows typed or pasted, for a list that isn't a file. */
 export function PasteList({
   label,
   onSend,

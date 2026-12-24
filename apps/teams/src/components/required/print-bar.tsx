@@ -4,13 +4,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
-/** Any browser turns the page into a PDF or paper by itself. */
-export function PrintBar({
-  label,
-}: {
-  /** What it saves, when that isn't the page on the screen. */
-  label?: string;
-}) {
+export function PrintBar({ label }: { label?: string }) {
   const t = useExtracted();
 
   return (

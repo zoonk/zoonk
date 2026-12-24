@@ -18,7 +18,6 @@ import { useExtracted } from "next-intl";
 
 type Lesson = NonNullable<PracticeEnd["review"]>["lessons"][number];
 
-/** A lesson about something they missed, in the course this belongs to. */
 export function LessonRow({
   company,
   lesson: { givenId, lessonId, minutes, title },
@@ -52,7 +51,6 @@ export function LessonRow({
   );
 }
 
-/** Shows this one practice, and nothing else of theirs, to a colleague they pick. */
 export function ShowRow({
   company,
   runId,
@@ -85,7 +83,6 @@ export function ShowRow({
   );
 }
 
-/** What was practiced comes back by itself, so nobody has to remember to. */
 export function ComesBackRow({
   byPhone,
   day,

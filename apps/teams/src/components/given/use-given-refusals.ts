@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 
-/** Why something given can't be changed. */
 export function useGivenRefusals(): Record<string, string> {
   const t = useExtracted();
 

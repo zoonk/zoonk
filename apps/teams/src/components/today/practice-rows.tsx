@@ -30,7 +30,6 @@ function getShowPath(
     : getCompanyPath(company, `/practice/pick/${workId}`);
 }
 
-/** The practice somebody asked to see, and what comes back with somebody new. */
 export function PracticeRows({
   comingBack,
   company,

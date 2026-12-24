@@ -5,7 +5,7 @@ import { type PlaceId, getPlaces, hasSettings } from "./places";
 
 type CompanyParams = Promise<{ company: string }>;
 
-/** What this person is at the company in the address. Null where they have no place. */
+/** Null where they have no place. */
 export async function getMyCompany(params: CompanyParams) {
   const [{ company: address }, mine] = await Promise.all([params, getMyCompanies()]);
 

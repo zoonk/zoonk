@@ -3,7 +3,6 @@
 import { type RoleRow } from "@zoonk/core/teams/settings/roles";
 import { useExtracted } from "next-intl";
 
-/** Five words instead of a table of permissions, each with what it opens. */
 export function useRoleWords(): Record<RoleRow, { can: string; name: string }> {
   const t = useExtracted();
 

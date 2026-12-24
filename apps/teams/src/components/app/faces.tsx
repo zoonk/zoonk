@@ -2,13 +2,12 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useFormatter } from "next-intl";
 
-/** The people something is for, one over the next. Their names are read out, since nothing beside them says who. */
+/** Their names are read out, since nothing beside them says who. */
 export function Faces({
   more = 0,
   people,
   size,
 }: {
-  /** How many aren't drawn. */
   more?: number;
   people: readonly { id: string; name: string }[];
   size?: "default" | "lg" | "sm";

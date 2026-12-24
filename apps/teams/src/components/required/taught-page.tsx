@@ -16,7 +16,6 @@ export async function getTaughtTitle(): Promise<string> {
   });
 }
 
-/** Who was in the room, for any training a class counts for. It goes back where it was opened from. */
 export async function TaughtPage({
   back,
   company,

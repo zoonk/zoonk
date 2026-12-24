@@ -18,7 +18,7 @@ import { CertificateFields, type Said, isComplete, toKept } from "./certificate-
 type Sent = z.output<typeof listSentCertificates.output>[number];
 type Training = { id: string; title: string };
 
-/** The photo, which opens whole. What has no picture to show, a PDF or one that didn't load, is its name and the way in. */
+/** What has no picture to show, a PDF or one that didn't load, is its name and the way in. */
 function SentPhoto({ photo, title }: { photo: string; title: string }) {
   const t = useExtracted();
 
@@ -167,7 +167,7 @@ function SentCertificate({
   );
 }
 
-/** The certificates people sent, one at a time beside its photo. None counts before somebody here says so. */
+/** None counts before somebody here says so. */
 export function CheckCertificates({
   company,
   sent,

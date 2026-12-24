@@ -26,12 +26,10 @@ const certificateSchema = sentTo(sendCertificate);
 const answerSchema = sentTo(answerCertificate);
 const teamSchema = z.object({ company: z.string(), groupId: z.string() });
 
-/** As many as one room holds. */
 const MOST_IN_ROOM = 200;
 
 type NamedPeople = TeamsAnswer<{ id: string; name: string }[]>;
 
-/** Everybody in a team this person reaches, to mark who was in the room. */
 async function readTeam(
   asked: z.output<typeof teamSchema>,
   { after, before = [] }: { after?: string; before?: { id: string; name: string }[] } = {},
@@ -102,7 +100,6 @@ export async function sendCertificateAction(sent: Unchecked<z.input<typeof certi
     : NOT_FOUND;
 }
 
-/** Fills in what the photo they just sent says, for them to check. */
 export async function readCertificatePhotoAction(
   company: Unchecked<string>,
   url: Unchecked<string>,

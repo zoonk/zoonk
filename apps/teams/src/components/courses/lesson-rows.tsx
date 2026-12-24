@@ -23,7 +23,6 @@ function Row({
   lesson: { href, minutes, title },
   place,
 }: {
-  /** Others in the list open. */
   hasLinks: boolean;
   lesson: LessonRow;
   place: number;
@@ -54,7 +53,6 @@ function Row({
   );
 }
 
-/** A course's lessons in order, to open and read as its people get them. */
 export function LessonRows({ lessons }: { lessons: readonly LessonRow[] }) {
   const t = useExtracted();
 

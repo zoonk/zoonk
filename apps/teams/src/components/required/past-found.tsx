@@ -31,7 +31,6 @@ type Kind = List["kinds"][number];
 const ITS_OWN_NAME = "own";
 const LEFT_OUT = "out";
 
-/** Where one kind of training on the list goes, until somebody says otherwise. */
 function getFirstPlace({ suggestedId }: Kind): string {
   return suggestedId ?? ITS_OWN_NAME;
 }
@@ -110,7 +109,6 @@ function KindRow({
   );
 }
 
-/** More than these are counted. */
 const NAMED = 12;
 
 function LeftOutRow({ children, names }: { children: string; names: readonly string[] }) {
@@ -211,7 +209,6 @@ function AddedBar({ company, list }: { company: string; list: List }) {
   );
 }
 
-/** A company never starts at zero. Where each training goes, and only the doubts about who's who. */
 export function PastFound({ company, list }: { company: string; list: List }) {
   const t = useExtracted();
   const router = useRouter();

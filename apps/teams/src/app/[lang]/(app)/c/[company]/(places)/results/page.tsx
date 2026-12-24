@@ -25,7 +25,6 @@ async function readSeen(params: Props["params"]) {
   return { address, seen: seen.status === "ready" ? seen.data : notFound() };
 }
 
-/** With nothing to show yet there's only what fills it. */
 async function SeenResults({ params }: Pick<Props, "params">) {
   const [t, { address, seen }] = await Promise.all([getExtracted(), readSeen(params)]);
 

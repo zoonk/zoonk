@@ -29,7 +29,6 @@ function useChanges({ cardId, changes }: Pick<Change, "cardId" | "changes">) {
   );
 }
 
-/** The day and what changes, in the law's own page's words. Its training's name when nothing does. */
 export function useChangeTitle({
   title,
   ...change
@@ -39,7 +38,6 @@ export function useChangeTitle({
   return first ? readWords(first.words, locale) : title;
 }
 
-/** What it means for the company's people, in one sentence. */
 export function ChangeMeans(change: Pick<Change, "cardId" | "changes">) {
   const locale = useAppLocale();
   const [first] = useChanges(change);
@@ -48,7 +46,6 @@ export function ChangeMeans(change: Pick<Change, "cardId" | "changes">) {
 
 type Line = { day?: string; icon: LucideIcon; what: string };
 
-/** What happens with nobody doing a thing, or with the one press at the foot of the page. */
 function useOurLines(change: Change): Line[] {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -124,7 +121,6 @@ function OurLines({ change }: { change: Change }) {
   );
 }
 
-/** A law changed: what it means here, what we do and what's left for the company, with its texts one press away. */
 export function LawChanged({
   change,
   company,

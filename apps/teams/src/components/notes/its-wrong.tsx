@@ -39,7 +39,6 @@ async function sendPhoto(company: string, photo: File): Promise<string | null> {
   return stored.ok ? place.pathname : null;
 }
 
-/** How they do it, in words or with a photo, to whoever keeps the course. */
 export function ItsWrongSheet({
   company,
   givenId,
@@ -151,7 +150,7 @@ export function ItsWrongSheet({
   );
 }
 
-/** In a lesson's menu, about the screen in view. The sheet is the page's, since the menu closes. */
+/** The sheet is the page's, since the menu closes. */
 function ItsWrongItem({ onOpen }: { onOpen: () => void }) {
   const t = useExtracted();
 
@@ -166,7 +165,6 @@ function ItsWrongItem({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** The player's own slot for it, which is told the screen in view. */
 export function renderItsWrongItem(onOpen: (stepId: string) => void) {
   return function ItsWrongOnScreen({ contentId }: { contentId: string }) {
     return <ItsWrongItem onOpen={() => onOpen(contentId)} />;

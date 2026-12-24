@@ -4,7 +4,6 @@ import { useChange } from "@/components/use-change";
 import { changeCompanyAction } from "@/lib/actions/company-actions";
 import { EditFact } from "./fact-sheets";
 
-/** One fact of a company there already is, saved as it's changed. */
 export function ChangeFact({
   company,
   ...sheet

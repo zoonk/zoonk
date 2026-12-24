@@ -29,7 +29,6 @@ import { useTransition } from "react";
 
 type Ready = Extract<Invitation, { status: "ready" }>;
 
-/** What waits for them, and one press to be inside, signed in, with nothing to make up. */
 export function InvitationScreen({
   company,
   loginHref,
@@ -44,7 +43,6 @@ export function InvitationScreen({
   /** For an email that has an account already, which comes back here signed in. */
   loginHref: string;
   name: string;
-  /** This page, for whoever signs out to use the invitation's own email. */
   pageHref: string;
   /** The account a press would use, when it isn't the one it was sent to. */
   signedInAs: string | null;

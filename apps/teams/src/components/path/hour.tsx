@@ -6,7 +6,6 @@ import { formatTimeOfDay } from "@zoonk/utils/date-format";
 /** No hour is written wider than this one. */
 const WIDEST = "10:00";
 
-/** The hour of something for today, in a column as wide as every other row's, whatever the language. */
 export function Hour({ at }: { at: string | null }) {
   const locale = useAppLocale();
 

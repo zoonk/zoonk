@@ -11,7 +11,6 @@ import {
 import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** For somebody whose last day is set: the way to what goes with them. */
 export function LastDayRow({
   company,
   day,

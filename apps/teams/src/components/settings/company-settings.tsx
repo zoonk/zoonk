@@ -34,7 +34,6 @@ function toWords(text: string): string[] {
   ];
 }
 
-/** What the company says of itself and how it talks, each saved as it's changed. */
 export function CompanySettings({
   company,
   facts,

@@ -7,7 +7,6 @@ import { REQUIRED_PATH } from "./site-paths";
 export type LawPath = `${typeof REQUIRED_PATH}/${string}`;
 type Words = LawCard["name"];
 
-/** The places we have cards for, by the code a card names them with. */
 const LAW_PLACES = ["US", "BR", "EU", "ES", "DE", "GB"] as const;
 export type LawPlace = (typeof LAW_PLACES)[number];
 
@@ -34,7 +33,6 @@ export function getLawPlace({ id, places }: LawCard): LawPlace {
   return place;
 }
 
-/** A law's page has one price, in the money of the place it's about. */
 export function getLawCurrency(card: LawCard): BillCurrency {
   return PLACE_CURRENCIES[getLawPlace(card)];
 }
@@ -60,7 +58,6 @@ const READERS_PLACES: Partial<Record<SupportedLocale, readonly LawPlace[]>> = {
   pt: ["BR"],
 };
 
-/** The reader's own place first, then the others in order. */
 export function listLawsByPlace(locale: SupportedLocale): { laws: LawCard[]; place: LawPlace }[] {
   const places = new Set([...(READERS_PLACES[locale] ?? []), ...LAW_PLACES]);
 

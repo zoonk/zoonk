@@ -19,7 +19,7 @@ import { type Photo, PhotoField } from "./photo-field";
 
 const NOTHING_SAID: Said = { doneOn: "", givenBy: "", title: "", validUntil: "" };
 
-/** What they typed stays. Only what's still empty is filled in. */
+/** What they typed stays. */
 function fillIn(said: Said, read: CertificateReading["said"]): Said {
   return {
     doneOn: said.doneOn || (read.doneOn ?? ""),
@@ -39,7 +39,7 @@ function takeOut(said: Said, read: Said): Said {
   };
 }
 
-/** Reads the photo while they look at it. It never says a certificate is good: it copies, and asks about the name. */
+/** It never says a certificate is good: it copies, and asks about the name. */
 function useReading({
   company,
   onRead,
@@ -111,7 +111,6 @@ function useReading({
   return { note, read, reading };
 }
 
-/** A certificate from another school: its photo, and what it says beside it to type or fix. */
 export function AddCertificate({ company }: { company: string }) {
   const t = useExtracted();
   const router = useRouter();

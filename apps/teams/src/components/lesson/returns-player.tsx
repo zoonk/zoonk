@@ -19,7 +19,6 @@ import { TeamsPlayer } from "./teams-player";
 
 type ReturnsProps = z.output<typeof seeReturns.output> & { company: string };
 
-/** For the player's own end slot, which takes a function. */
 function renderReturnsEnd(company: string) {
   return <ReturnsEnd company={company} />;
 }
@@ -53,7 +52,6 @@ function ReturnsEnd({ company }: { company: string }) {
   );
 }
 
-/** Questions they missed on another day, from every course, one after the other. */
 export function ReturnsPlayer({ company, language, learnerId, questions }: ReturnsProps) {
   const t = useExtracted();
 

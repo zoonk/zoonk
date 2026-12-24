@@ -204,7 +204,6 @@ function PrivacyQuestions() {
   return <Questions items={items} />;
 }
 
-/** The page an employee opens first. */
 export function PrivacyPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 

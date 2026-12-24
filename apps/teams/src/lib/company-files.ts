@@ -35,7 +35,6 @@ async function* writeCourses(company: string, first: CourseWords) {
 type Proofs = z.output<typeof listEveryProof.output>;
 type Proof = Proofs["proofs"][number];
 
-/** In the order whoever checks one reads it. */
 const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefined][] = [
   ["code", ({ code }) => code],
   ["name", ({ name }) => name],
@@ -65,7 +64,7 @@ function toYes(is: boolean): string {
   return is ? "yes" : "no";
 }
 
-/** Every proof, a page at a time, so years of them never sit whole in memory. */
+/** A page at a time, so years of them never sit whole in memory. */
 async function* readProofs(company: string, first: Proofs) {
   for (let page: Proofs | null = first; page;) {
     yield page.proofs;
@@ -85,7 +84,7 @@ async function* writeProofs(company: string, first: Proofs) {
   }
 }
 
-/** One person after another. Whoever's records go on in the next page is written once they're all there. */
+/** Whoever's records go on in the next page is written once they're all there. */
 async function* readPeople(company: string, first: Proofs) {
   let person: Proof[] = [];
 
@@ -126,7 +125,6 @@ async function* writePeople({
   yield PROOF_PAGES_END;
 }
 
-/** The same proof as the spreadsheet, for somebody to read: a page for each person, in one file. */
 export async function readProofPages(
   company: string,
   locale: SupportedLocale,

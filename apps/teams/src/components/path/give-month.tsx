@@ -41,7 +41,6 @@ type Props = {
   company: string;
   onClose: () => void;
   path: { id: string; title: string };
-  /** One of the two, picked where the sheet was opened from. */
   group?: Named;
   person?: Named;
   today: Date;
@@ -77,7 +76,6 @@ function useGive({ company, onClose, path }: Pick<Props, "company" | "onClose" |
   };
 }
 
-/** One person, from a day. */
 function ForPerson({
   onBack,
   person,
@@ -137,7 +135,6 @@ function ForPerson({
   );
 }
 
-/** Whoever comes into the team the sheet was opened from. */
 function ForGroup({
   group,
   ...props
@@ -174,7 +171,6 @@ function ForGroup({
   );
 }
 
-/** Whoever comes in from now on, at the company or in some of its teams. */
 function ForWhoeverJoins({
   onPerson,
   targets,
@@ -239,7 +235,6 @@ function ForWhoeverJoins({
   );
 }
 
-/** Who gets a first month: whoever joins from now on, or one person from a day. */
 export function GiveMonthSheet({
   group,
   person,

@@ -14,7 +14,7 @@ import {
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useFormatter } from "next-intl";
 
-/** Each role, who has it, and what it opens. Everybody learns, so that one leads to everybody. */
+/** Everybody learns, so that one leads to everybody. */
 export function RoleRows({
   company,
   roles,

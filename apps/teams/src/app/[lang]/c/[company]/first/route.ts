@@ -9,7 +9,6 @@ import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type NextRequest } from "next/server";
 
-/** The first lesson of what's already theirs, or their Today when there's none to open. */
 async function findFirst(company: string): Promise<string> {
   const today = await readOwn(seeToday, { company, input: {} });
 
@@ -20,7 +19,6 @@ async function findFirst(company: string): Promise<string> {
   return (first && getHref(company, first)) ?? getCompanyPath(company);
 }
 
-/** Where somebody lands the moment they're in. */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/[lang]/c/[company]/first">,

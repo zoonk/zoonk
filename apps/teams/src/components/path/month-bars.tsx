@@ -11,7 +11,6 @@ type Bar = {
 
 const FILL = { ahead: undefined, done: "bg-success", under: "bg-success/35" };
 
-/** Days or weeks side by side, filled up to where somebody is. */
 export function MonthBars({ bars }: { bars: readonly Bar[] }) {
   return (
     <ol className="flex gap-1.5">

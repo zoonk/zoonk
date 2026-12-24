@@ -10,11 +10,9 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type When, getFridays } from "./giving";
 
-/** Days after each person starts there, for something whoever joins gets. */
 const DAYS_IN: readonly number[] = [1, 7, 14, 30, 60, 90];
 const FIRST_MONTH = 30;
 
-/** By when. A day for everybody, days after each one starts, or none. */
 export function GiveWhen({
   lawDays,
   onChange,
@@ -27,7 +25,6 @@ export function GiveWhen({
   onChange: (when: When) => void;
   today: Date;
   when: When;
-  /** Whoever joins later gets it too, so its day can follow each person's first. */
   withDaysIn: boolean;
 }) {
   const t = useExtracted();

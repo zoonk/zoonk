@@ -29,7 +29,6 @@ export type GiveChoices = {
   things: z.output<typeof listGiveable.output>;
 };
 
-/** What this person may give, and to whom, as the sheet opens. */
 export async function openGiveAction(
   sent: Unchecked<z.input<typeof companySchema>>,
 ): Promise<TeamsAnswer<GiveChoices>> {
@@ -77,7 +76,6 @@ export async function giveAction(
   return data ? changeTeams(give, data) : INVALID;
 }
 
-/** Gives it to a team, or to everybody, from now on, and answers with a link that brings people in. */
 export async function giveByLinkAction(
   sent: Unchecked<z.input<typeof givingSchema>>,
 ): Promise<TeamsAnswer<{ endsAt: Date; path: string }>> {

@@ -10,7 +10,6 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 
-/** Where a group of laws applies, over a list of them. */
 export function usePlaceNames(): Record<LawPlace, string> {
   const t = useExtracted();
 
@@ -24,7 +23,6 @@ export function usePlaceNames(): Record<LawPlace, string> {
   };
 }
 
-/** The regions and cities our law cards name. */
 function useRegionNames(): Record<string, string> {
   const t = useExtracted();
 
@@ -56,7 +54,6 @@ export function useLawPlaceName(): (place: RequirementPlace) => string {
   };
 }
 
-/** Who a law is for, beside a line that's only for them. */
 function useRoleNames(): Record<RequirementRole, string> {
   const t = useExtracted();
 
@@ -127,7 +124,6 @@ function useCompanyNames(): Record<CompanyFact, string> {
   };
 }
 
-/** Which companies and people a line is only for, in a few words. */
 export function useConditionWords(): (condition: RequirementCondition) => string {
   const t = useExtracted();
   const nameOf = useLawPlaceName();

@@ -33,7 +33,6 @@ function useLanguages({ offeredIn }: LawCard): string | null {
       );
 }
 
-/** A law in a few lines, with the day we read it and the text itself one tap away. */
 export function LawFacts({
   answerers,
   card,
@@ -41,7 +40,6 @@ export function LawFacts({
   isCompanysChoice = false,
   keepYears = null,
 }: {
-  /** Who answers questions about it, once the company said. */
   answerers?: readonly string[];
   card: LawCard;
   everyMonths: number | null;
@@ -150,7 +148,6 @@ export function LawFacts({
   );
 }
 
-/** What a page about one law shows, with the law itself beside it on a computer. */
 export function LawColumns({
   aside,
   children,

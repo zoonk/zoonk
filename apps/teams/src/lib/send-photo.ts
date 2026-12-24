@@ -32,7 +32,6 @@ async function toSmaller(file: File): Promise<Blob> {
   return smaller ?? file;
 }
 
-/** Sends a photo or a PDF ahead of the press that records it. */
 export async function sendPhoto({
   company,
   file,

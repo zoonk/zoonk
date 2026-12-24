@@ -7,7 +7,6 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { AnswerBox } from "./answer-box";
 
-/** What goes back to whoever said a lesson is wrong. */
 export function NoteAnswer({
   company,
   from,

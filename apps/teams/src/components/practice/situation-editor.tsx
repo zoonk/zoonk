@@ -119,7 +119,6 @@ function markChanged(fields: readonly Field[], inUse: readonly Field[]): Field[]
   });
 }
 
-/** The other person on one page. Every line is plain words that change how they behave. */
 export function SituationEditor({ company, situation }: { company: string; situation: Situation }) {
   const t = useExtracted();
   const [editing, setEditing] = useState<Field | null>(null);

@@ -20,7 +20,6 @@ import { useState } from "react";
 
 export type Person = { id: string; name: string };
 
-/** A team somebody may add whole, with how many are in it. */
 export type Room = Person & { people: number };
 
 function useWhoWasThere(): string {
@@ -32,7 +31,6 @@ function useWhoWasThere(): string {
   });
 }
 
-/** One person, or everybody in a team. */
 function AddPeople({
   company,
   groups,
@@ -85,8 +83,8 @@ function AddPeople({
 }
 
 /**
- * Whoever was in the room, one press each. Somebody added by name was there; a team added whole is only listed,
- * since a record nobody checked would say of somebody absent that they were taught.
+ * Somebody added by name was there; a team added whole is only listed, since a record nobody
+ * checked would say of somebody absent that they were taught.
  */
 export function WhoWasThere({
   company,

@@ -16,7 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Try it") };
 }
 
-/** A lesson as people take it, for whoever writes it. Nothing is saved. */
 async function Tried({ params }: Pick<Props, "params">) {
   const { company, lesson: lessonId, training: trainingId } = await params;
   const { answer, organizationId } = await getTriedLesson({ company, lessonId });

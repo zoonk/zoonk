@@ -36,7 +36,7 @@ type InCompany = { company: string };
 
 const READY_SHOWN = 2;
 
-/** Who's next and by which day. Never how much of a law is met: there may be more to it than what's here. */
+/** Never how much of a law is met: there may be more to it than what's here. */
 function NextPeople({
   next: { day, people },
   today,
@@ -67,7 +67,6 @@ function NextPeople({
   );
 }
 
-/** Whose rule a training is: a law's, the company's, or its own course. */
 function useWhoseRule() {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
@@ -105,7 +104,6 @@ function useWhoseRule() {
   };
 }
 
-/** Where a training comes from, and how often: "By law, every year". */
 function useOrigin(): (training: Seen["trainings"][number]) => string {
   const originOf = useWhoseRule();
   const every = useEvery();
@@ -172,7 +170,6 @@ function RequiredRow({
   );
 }
 
-/** What's written already and not on the list, a couple of them. */
 function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -248,7 +245,6 @@ function PlainRow({
   );
 }
 
-/** What there is to do with the records: check the ones people sent, hand them over, bring in the old ones. */
 export function RecordRows({ company, sent }: InCompany & { sent: number }) {
   const t = useExtracted();
 
@@ -280,7 +276,6 @@ export function RecordRows({ company, sent }: InCompany & { sent: number }) {
   );
 }
 
-/** Who is next, then each thing that must be done, and what's ready to add. */
 export function RequiredList({
   company,
   laws,

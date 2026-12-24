@@ -24,7 +24,6 @@ import { Goals, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
 
-/** Side by side: talking, writing, and doing it with somebody. The first that can be done here is the main one. */
 function StartBar({
   canCall,
   canChat,
@@ -73,7 +72,6 @@ function StartBar({
   );
 }
 
-/** Who it is, what happened and what can be offered: all a good answer needs. */
 export function SituationScreen({
   company,
   situation: { canCall, canChat, goals, offer, person, story, title, whoAsked },

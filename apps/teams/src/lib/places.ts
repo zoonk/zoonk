@@ -1,6 +1,5 @@
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 
-/** The pages a company's sidebar lists, by their address after `/c/<company>`. */
 export const PLACE_PATHS = {
   courses: "/courses",
   people: "/people",
@@ -26,8 +25,8 @@ const RUNS = [
 ] as const satisfies readonly PlaceId[];
 
 /**
- * Whose pages each person sees, in the sidebar's order. A page outside somebody's list answers them as one that
- * isn't there. What a page then shows is its own capability's to decide.
+ * A page outside somebody's list answers them as one that isn't there. What a page then shows is
+ * its own capability's to decide.
  */
 export function getPlaces({ leads, role }: Pick<MyCompany, "leads" | "role">): readonly PlaceId[] {
   if (role === "runs" || role === "owns") {
@@ -41,7 +40,6 @@ export function hasSettings({ role }: Pick<MyCompany, "role">): boolean {
   return role === "runs" || role === "owns";
 }
 
-/** Whether how people do is theirs to see and what they learn theirs to give: a team's lead, or whoever runs it. */
 export function leadsPeople({ leads, role }: Pick<MyCompany, "leads" | "role">): boolean {
   return leads || role === "runs" || role === "owns";
 }

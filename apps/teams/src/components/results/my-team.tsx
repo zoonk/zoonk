@@ -80,7 +80,7 @@ function PersonStates({
   );
 }
 
-/** One line for each person, one column for each thing: done, started or not yet, and never a score. */
+/** Never a score. */
 function TeamTable({ company, more, people, things }: InCompany & SeenTeam) {
   const t = useExtracted();
 
@@ -141,7 +141,6 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
   );
 }
 
-/** Read in thirty seconds: one line for each person, whoever is new, then one message to send. */
 export function MyTeam({
   children,
   company,

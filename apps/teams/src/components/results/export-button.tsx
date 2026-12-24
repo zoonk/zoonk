@@ -6,7 +6,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Who, what and when, in one plain table. */
 export function ExportButton() {
   const t = useExtracted();
   const open = useCompany();

@@ -56,7 +56,6 @@ async function Faces({ names, total }: Day["others"]) {
 
 type Now = { action: string; need?: string; path: string; title: string };
 
-/** The one thing that comes next: the course they started, what they came for, or their people. */
 async function readNow({
   company,
   day: { course, need, others, situation },
@@ -118,7 +117,6 @@ async function readNow({
 
 type Row = { end?: string; icon: LucideIcon; label: string; path: string };
 
-/** Everything else it can teach. Each one leaves once it's done or on the card. */
 async function readRows({ course, hasLaws, laws, need, others, situation }: Day) {
   const t = await getExtracted();
 
@@ -152,7 +150,6 @@ async function readRows({ course, hasLaws, laws, need, others, situation }: Day)
   return rows.filter((row) => row !== false);
 }
 
-/** Today, until somebody gets their first thing. */
 export async function DayOne({
   company,
   day,

@@ -14,7 +14,6 @@ export async function readMyEmailAction(): Promise<string | null> {
   return mine?.account.email ?? null;
 }
 
-/** A message to us from somebody signed in, with the page it's about, whose address names the company. */
 export async function writeToUsAction(sent: Unchecked<FeedbackMessageInput>): Promise<boolean> {
   const [mine, { data }] = [await getMyCompanies(), feedbackMessageInputSchema.safeParse(sent)];
 

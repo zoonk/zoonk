@@ -30,7 +30,7 @@ import { StateMark } from "./state-mark";
 type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
-/** The day it was finished or passed, or the day it's for. A day that went by isn't said. */
+/** A day that went by isn't said. */
 function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work: Work }) {
   const t = useExtracted();
   const words = useDayWords(today);
@@ -75,7 +75,7 @@ function WorkRow({
   work,
 }: {
   company: string;
-  /** What the row ends with. `space` keeps a menu's room, for a list where another row has one. */
+  /** `space` keeps a menu's room, for a list where another row has one. */
   end: "menu" | "space" | null;
   name: string;
   today: Date;
@@ -111,7 +111,6 @@ function WorkRow({
   );
 }
 
-/** Beside somebody's name, while they're out. */
 export function AwayUntil({ awayUntil, today }: Pick<SeenPerson, "awayUntil" | "today">) {
   const t = useExtracted();
   const words = useDayWords(today);
@@ -129,7 +128,6 @@ export function AwayUntil({ awayUntil, today }: Pick<SeenPerson, "awayUntil" | "
   );
 }
 
-/** The teams somebody is in, and whether they're away, under their name. */
 export function PersonFacts({
   awayUntil,
   company,
@@ -139,7 +137,6 @@ export function PersonFacts({
   today,
 }: Pick<SeenPerson, "awayUntil" | "groups" | "isAway" | "today"> & {
   company: string;
-  /** Once whoever runs the company set it. */
   lastDay: string | null;
 }) {
   const t = useExtracted();
@@ -170,7 +167,6 @@ export function PersonFacts({
   );
 }
 
-/** One of ours opens its page, and one from another school its photo. */
 function CertificateRow({
   certificate: { code, hasFile, id, title, validUntil },
   company,
@@ -179,7 +175,6 @@ function CertificateRow({
 }: {
   certificate: SeenPerson["certificates"][number];
   company: string;
-  /** Others in the list open. */
   hasLinks: boolean;
   today: Date;
 }) {
@@ -228,7 +223,7 @@ function CertificateRow({
   );
 }
 
-/** What was given and when it was done. Nothing about how. */
+/** Only what was given and when it was done, never how it went. */
 export function Person({
   certificates,
   company,

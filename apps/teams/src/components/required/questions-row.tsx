@@ -11,7 +11,7 @@ import {
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-/** Questions nobody else can see, on the page of whoever was asked. Gone once they're answered. */
+/** Only whoever was asked sees these questions. */
 export async function QuestionsRow({ params }: { params: Promise<{ company: string }> }) {
   const [t, { company }] = await Promise.all([getExtracted(), params]);
   const { questions } = await getQuestionsToMe(company);

@@ -7,7 +7,6 @@ import { stopGiving, takeBack } from "@zoonk/core/teams/giving/stop-giving";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type Input, NOT_FOUND, changeFor } from "./change-for";
 
-/** What stopping something would do, read as somebody asks to. */
 export async function seeGivingAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof seeGiving>>,

@@ -82,7 +82,6 @@ function toOutcome(sent: TeamsAnswer<Checked> | null): LessonCheckOutcome {
     : { status: "refused" };
 }
 
-/** The shared player, saving to what a company gave. */
 export function createLessonAdapters({
   at,
   lastStepId,
@@ -184,7 +183,6 @@ export function createLessonAdapters({
   };
 }
 
-/** Questions that came back, each answered in the lesson it's from. Their end is this page's own. */
 export function createReturnsAdapters({
   company,
   learnerId,
@@ -223,7 +221,6 @@ export function createReturnsAdapters({
   };
 }
 
-/** Whether it reached us. It's one tap, so nobody waits for it. */
 export async function sayItHelped({
   company,
   ...input

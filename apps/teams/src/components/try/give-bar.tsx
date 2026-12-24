@@ -12,15 +12,12 @@ import { formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { GiveToCompany } from "./give-it";
 
-/** Where the account starts, or what somebody takes to the company they have. */
 export async function GiveBar({
   company,
   isSecond = false,
   need,
 }: {
-  /** Theirs already. */
   company: string | null;
-  /** Something else on the page comes first, such as answering a customer. */
   isSecond?: boolean;
   need: string;
 }) {
@@ -58,7 +55,6 @@ export async function GiveBar({
   );
 }
 
-/** What it costs, at the end of what somebody tried and before they make an account. */
 export async function GivePrice() {
   const [t, locale, { country }] = await Promise.all([
     getExtracted(),

@@ -13,7 +13,6 @@ import { DoorOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** Whoever is on the list and can't come in before the company pays. Its press says what that costs. */
 export function PlanWaitsRow({ company, offer }: { company: string; offer: Offer }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);

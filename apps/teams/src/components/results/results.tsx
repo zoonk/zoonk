@@ -144,7 +144,6 @@ function TeamsKnow({
 
 type Counted = Pick<SeenResults, "learned" | "minutes" | "toGo">;
 
-/** Before anybody learned anything or has anything to do. */
 export function isEmpty({ learned, minutes, rows, toGo }: Omit<SeenResults, "teams">): boolean {
   return learned === 0 && minutes === 0 && toGo === 0 && rows.length === 0;
 }
@@ -160,7 +159,6 @@ function useMinutes(): (minutes: number) => string {
         });
 }
 
-/** The one number that asks for something: whoever still has required training. With nobody left, whoever learned. */
 function Lead({ company, learned, toGo }: { company: string } & Omit<Counted, "minutes">) {
   const t = useExtracted();
 
@@ -224,7 +222,6 @@ function CountRow({
   );
 }
 
-/** Who learned, and what of it is paid work: the minutes, and the table of each month for whoever pays people. */
 function Counts({
   company,
   learned,
@@ -260,7 +257,7 @@ function Counts({
   );
 }
 
-/** Who still has something to do, then who learned, then what each team knows. Never a person's name. */
+/** Never a person's name. */
 export function Results({ company, rows, teams, ...counted }: { company: string } & SeenResults) {
   return (
     <>

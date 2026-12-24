@@ -27,7 +27,7 @@ function toSaid({ doneOn, name, taught }: ProofRecord): Said {
   };
 }
 
-/** Only what was wrong. A field left empty says nothing, and what was there stays. */
+/** A field left empty says nothing, and what was there stays. */
 function listChanges(before: Said, after: Said): Partial<Said> {
   return Object.fromEntries(
     KEYS.map((key) => [key, after[key].trim()] as const).filter(
@@ -36,7 +36,7 @@ function listChanges(before: Said, after: Said): Partial<Said> {
   );
 }
 
-/** What a person told us, to fix. What Zoonk measured itself has no field here. */
+/** What Zoonk measured itself has no field here. */
 function CorrectSheet({
   company,
   onClose,

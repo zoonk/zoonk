@@ -3,7 +3,6 @@
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { useExtracted } from "next-intl";
 
-/** What somebody is at a company, in the words of the list of roles. */
 export function useRoleName(): (person: Pick<MyCompany, "leads" | "role">) => string {
   const t = useExtracted();
 

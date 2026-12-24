@@ -76,12 +76,10 @@ function GiveAgain({
   );
 }
 
-/** Whom the link brings people to: one team, or everybody. */
 function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
   return Boolean(from.group) || draft.everyone || draft.groupIds.length === 1;
 }
 
-/** Who gets it, whoever joins them later, and a link for whoever isn't there yet. */
 function GiveTo({
   draft,
   from,
@@ -130,7 +128,6 @@ function GiveTo({
   );
 }
 
-/** Taking it again, and asking to be shown one practice. */
 function GiveMore({
   draft,
   onChange,
@@ -188,7 +185,6 @@ function getFirstDraft(first: Pick<GiveFrom, "law"> & { thing: Thing; today: Dat
   };
 }
 
-/** Who, by when and every how long. */
 export function GiveForm({
   choices,
   company,

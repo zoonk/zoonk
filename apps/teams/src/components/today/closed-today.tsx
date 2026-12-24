@@ -12,7 +12,6 @@ import {
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Today at a company that closed its account: it says so, and whoever runs it finds the way back and its data. */
 export function ClosedToday({ company }: { company: MyCompany }) {
   const t = useExtracted();
   const { address, name, role } = company;

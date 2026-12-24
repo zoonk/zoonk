@@ -7,7 +7,6 @@ import { type z } from "zod";
 
 export type Point = z.output<typeof listPoints.output>["points"][number];
 
-/** Which page of which document says it. */
 export function usePlace(): (point: Pick<Point, "document" | "page">) => string | null {
   const t = useExtracted();
 
@@ -26,7 +25,6 @@ export function usePlace(): (point: Pick<Point, "document" | "page">) => string 
   };
 }
 
-/** Where a document says it, which opens that page with the words marked. */
 export function PlaceLink({
   children,
   className,

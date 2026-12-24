@@ -7,8 +7,8 @@ import { LawLines } from "./law-lines";
 import { NoCourseNote } from "./no-course";
 
 /**
- * A law's course as we wrote it, for whoever writes the company's courses: what the law asks, and our lessons to
- * read. Who has it, and what the company says of its own, are on its page in Required, for whoever runs it.
+ * Who has it, and what the company says of its own, are on its page in Required, for whoever runs
+ * it.
  */
 export async function OurCourse({
   company,

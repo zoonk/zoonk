@@ -9,7 +9,6 @@ import {
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** From somebody's page to their first month. */
 export function FirstMonthRow({ company, personId }: { company: string; personId: string }) {
   const t = useExtracted();
 

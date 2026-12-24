@@ -8,7 +8,6 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
-/** Ends the page they read once, and lets the course behind it open. */
 export function NoticeRead({ company, version }: { company: string; version: string }) {
   const t = useExtracted();
   const locale = useAppLocale();

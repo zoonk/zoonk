@@ -16,7 +16,6 @@ import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 
-/** What only the company can say about a law's course, each one a press away. */
 export function PartRows({
   company,
   part,

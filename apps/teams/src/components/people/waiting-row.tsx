@@ -9,7 +9,6 @@ import {
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 
-/** Leads to whoever asked to join and waits for a yes. */
 export function WaitingRow({
   company,
   people,

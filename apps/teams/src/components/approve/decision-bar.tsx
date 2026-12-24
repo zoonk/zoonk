@@ -24,7 +24,6 @@ const MAX_WHY = 1000;
 export type Decision = {
   batchId: string | null;
   company: string;
-  /** Whoever runs the company decides what reaches people. */
   mayApprove: boolean;
   /**
    * Its pictures and recordings, which it can't be approved without. `needed`: they wait for a press, at `price`.
@@ -32,16 +31,13 @@ export type Decision = {
    */
   media: "full" | "making" | "needed" | null;
   organizationId: string;
-  /** About what they add to the bill. */
   price: string | null;
-  /** Lessons or conversations nobody opened yet. */
   isUnread: boolean;
   proposalId: string;
   reviewed: string;
   state: "applied" | "approved" | "declined" | "waiting" | "withdrawn";
 };
 
-/** Why a yes, or what it was meant to do, didn't go through. */
 function useNotices(): (reason: string) => string {
   const t = useExtracted();
 
@@ -66,7 +62,6 @@ function useNotices(): (reason: string) => string {
   return (reason) => words[reason] ?? t("That didn’t work. Try again.");
 }
 
-/** One yes over everything on the page, by the person's own passkey, or a no with a reason. */
 export function DecisionBar({
   batchId,
   company,

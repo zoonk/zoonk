@@ -8,7 +8,6 @@ import {
 import { ClipboardCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The part somebody teaches in a room, or all of it. */
 export function RecordRow({ href, isElsewhere = false }: { href: string; isElsewhere?: boolean }) {
   const t = useExtracted();
 

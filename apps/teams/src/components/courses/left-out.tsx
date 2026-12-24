@@ -29,7 +29,6 @@ type OfTraining = { company: string; trainingId: string };
 
 const MAX_WHY = 400;
 
-/** Something the documents say that no lesson does: a person adds it or leaves it out, with their name on it. */
 function OpenPoint({
   company,
   isBusy,
@@ -129,7 +128,6 @@ function OpenPoint({
   );
 }
 
-/** Every rule the documents hold, backwards: what no lesson says first, then where each of the others is. */
 export function LeftOut({
   company,
   cost,

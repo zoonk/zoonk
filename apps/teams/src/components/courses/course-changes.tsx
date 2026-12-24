@@ -33,7 +33,6 @@ type OfTraining = { company: string; trainingId: string };
 
 const MAX_NEWS = 400;
 
-/** What the page said and what it says now, side by side in one line. */
 function WhatChanged({ changes }: Pick<Changes, "changes">) {
   const t = useExtracted();
 
@@ -56,7 +55,7 @@ function WhatChanged({ changes }: Pick<Changes, "changes">) {
   );
 }
 
-/** The new version of each lesson. Everybody who takes the course keeps the one they have until a yes. */
+/** Everybody who takes the course keeps the lessons they have until a yes. */
 function NewVersions({ company, trainingId, waiting }: OfTraining & Pick<Changes, "waiting">) {
   const t = useExtracted();
 
@@ -100,7 +99,6 @@ function NewVersions({ company, trainingId, waiting }: OfTraining & Pick<Changes
   );
 }
 
-/** Which lessons say the old thing, before any is written again. */
 function OldLessons({ changes, company, lessons, trainingId }: OfTraining & Changes) {
   const t = useExtracted();
   const ids = new Set(changes.flatMap(({ lessonId }) => lessonId ?? []));
@@ -139,10 +137,6 @@ function toNews(changes: Changes["changes"]): string {
     .slice(0, MAX_NEWS);
 }
 
-/**
- * A document changed: what it says now, the lessons that say the old thing, and after they're written again, one
- * yes that brings the course up to date and tells whoever took it.
- */
 export function CourseChanges({
   company,
   cost,

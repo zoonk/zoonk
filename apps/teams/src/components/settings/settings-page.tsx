@@ -39,14 +39,11 @@ async function Loaded({
   );
 }
 
-/** One of the settings, whose way back is the list of them. All of them are one column wide, so its end never jumps. */
+/** Every setting is one column wide, so its end never jumps. */
 export function SettingsPage({
   pendingTitle,
   ...props
-}: React.ComponentProps<typeof Loaded> & {
-  /** For a title that's read too. */
-  pendingTitle?: React.ReactNode;
-}) {
+}: React.ComponentProps<typeof Loaded> & { pendingTitle?: React.ReactNode }) {
   return (
     <Suspense
       fallback={

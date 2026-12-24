@@ -14,7 +14,6 @@ import { FileMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlaceLink, type Point } from "./place-link";
 
-/** A rule that's in the course, whose lesson the row opens, or that somebody left out, with why. */
 export function SettledPoint({
   company,
   point,

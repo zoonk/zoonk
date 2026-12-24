@@ -28,7 +28,6 @@ import { useLawOften } from "./use-rule-words";
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
 
-/** How long a course is, or why there's none to open yet. */
 function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
@@ -50,7 +49,6 @@ function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
   );
 }
 
-/** One of ours. What's on the company's list already opens there. */
 function LawRow({ card, company, law }: { card: LawCard; company: string; law?: Law }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -120,7 +118,6 @@ function LawGroup({
   );
 }
 
-/** What may reach them, under the one question whose answer says so. */
 function MaybeLaws({
   company,
   laws,
@@ -218,7 +215,6 @@ function AllLaws({ company, laws }: { company: string; laws: List["laws"] }) {
   ));
 }
 
-/** Mandatory training, already written: what the law asks here first, then what most companies add. */
 export function LawLibrary({
   company,
   laws,

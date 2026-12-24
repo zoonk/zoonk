@@ -26,7 +26,6 @@ export function ZoonkForTeams() {
   );
 }
 
-/** A full screen for one job: opening a company, joining one, bringing its people. */
 export function StepPage({
   bar,
   children,
@@ -36,16 +35,12 @@ export function StepPage({
   title,
   wide = false,
 }: {
-  /** The one action, in a `BottomBar`. */
   bar?: React.ReactNode;
   children?: React.ReactNode;
-  /** The way out, at the end of the row over the title. */
   end?: { href: string; label: string };
-  /** Whose job it is, in place of our own mark. */
   mark?: React.ReactNode;
   subtitle?: React.ReactNode;
   title: React.ReactNode;
-  /** Two columns of words side by side on a laptop. */
   wide?: boolean;
 }) {
   return (
@@ -82,7 +77,6 @@ export function StepPage({
   );
 }
 
-/** A step on its way: grey where its title and what it asks go, so a press never leads to an empty page. */
 export function StepSkeleton() {
   return (
     <StepPage title={<PendingTitle />}>

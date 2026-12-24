@@ -26,7 +26,6 @@ import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
 
-/** What's left of it. */
 function ItemLeft({ item: { lessons, minutes } }: Pick<OnToday, "item">) {
   const t = useExtracted();
   const left = lessons ? lessons.total - lessons.done : 0;
@@ -73,7 +72,6 @@ function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
   );
 }
 
-/** Who says it's done, when it isn't them. */
 function WhoChecks({ name }: { name: string }) {
   const t = useExtracted();
 
@@ -84,7 +82,6 @@ function WhoChecks({ name }: { name: string }) {
   });
 }
 
-/** The one thing to do now, who gave it and by when. */
 export function TodayNow({ company, item, today }: OnToday) {
   const titleOf = useGivenTitle();
 
@@ -152,7 +149,7 @@ function TodayRow({ company, item, today }: OnToday) {
   );
 }
 
-/** Questions they missed on another day. Nobody else sees that they're here. */
+/** Nobody else sees that they're here. */
 function ReturnsRow({ company, count }: { company: string; count: number }) {
   const t = useExtracted();
 

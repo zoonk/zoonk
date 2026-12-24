@@ -9,13 +9,11 @@ type Titled = {
   words?: string | null;
 };
 
-/** A language's name in the reader's own. */
 export function useLanguageName(): (language: string) => string {
   const locale = useAppLocale();
   return (language) => getLanguageName({ targetLanguage: language, userLanguage: locale });
 }
 
-/** What something given is called: a course's or a conversation's name, a language's, or what to do. */
 export function useGivenTitle(): (given: Titled) => string {
   const t = useExtracted();
   const nameOf = useLanguageName();

@@ -34,7 +34,7 @@ type Link = z.output<typeof listInspectorLinks.output>[number];
 
 const DAYS = 7;
 
-/** Makes a link that ends, and shows it once: only whoever has it can open it, and nobody can look it up later. */
+/** The link is shown once: only whoever has it can open it, and nobody can look it up later. */
 export function ShareProof({ company, shown }: { company: string; shown: ShownProof }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
@@ -159,7 +159,6 @@ function LinkRow({ company, link }: { company: string; link: Link }) {
   );
 }
 
-/** Each link made, until when it works and who opened it. */
 export function InspectorLinks({ company, links }: { company: string; links: readonly Link[] }) {
   const t = useExtracted();
 

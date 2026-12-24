@@ -10,7 +10,6 @@ import { GivenMenu } from "./given-menu";
 import { useGivenRefusals } from "./use-given-refusals";
 import { useStop } from "./use-stop";
 
-/** What was given to a team or to everybody: its day for all of them, and taking it back from all of them. */
 export function GroupGivenMenu({
   assignmentId,
   company,

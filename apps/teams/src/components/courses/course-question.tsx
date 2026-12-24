@@ -24,7 +24,6 @@ import { useCourseRefusals } from "./use-refusals";
 
 const MAX_ANSWER = 400;
 
-/** One thing the documents don't say and only somebody there knows, answered here or by whoever knows. */
 export function CourseQuestion({
   company,
   question: { asked, choices, id: questionId, question },

@@ -34,7 +34,7 @@ import {
 
 type Placed = { before: string | null; row: PathRow };
 
-/** The day and the place a row gets where it was dropped. Null when nothing changes. */
+/** Null when nothing changes. */
 function toPlace(rows: readonly PathRow[], { id, overId, part }: RowMove): Placed | null {
   const row = rows.find((one) => one.id === id);
   const over = rows.find((one) => one.id === overId);
@@ -88,7 +88,6 @@ function EditorRow({ onOpen, row }: { onOpen: () => void; row: PathRow }) {
   );
 }
 
-/** The first month on one page. A row opens what it is, and its handle moves it to another day. */
 export function PathEditor({
   choices,
   company,

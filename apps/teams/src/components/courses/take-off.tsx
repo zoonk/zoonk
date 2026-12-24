@@ -54,7 +54,6 @@ function InsteadRow({
   );
 }
 
-/** What a company does instead when it shouldn't be given, each one press away. */
 function AskedSheet({ company, onClose }: { company: string; onClose: () => void }) {
   const t = useExtracted();
   const title = useAskedTitle();
@@ -102,7 +101,7 @@ function AskedSheet({ company, onClose }: { company: string; onClose: () => void
   );
 }
 
-/** What a menu about a course says of taking it off the company's list, and does. `back` is where it was listed. */
+/** `back` is where it was listed. */
 export function useTakeOff({
   back,
   company,

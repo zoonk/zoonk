@@ -23,7 +23,6 @@ import { GivenIcon } from "./given-icon";
 
 type Props = z.output<typeof seeMyCourses.output> & { company: string; today: Date };
 
-/** Fewer than this are all on screen at once. */
 const WORTH_SEARCHING = 9;
 
 function CourseRow({
@@ -97,7 +96,6 @@ function CourseRows({
   ) : null;
 }
 
-/** What the company gave them, then what it leaves open to everybody. */
 export function MyCourses({ company, given, open, today }: Props) {
   const t = useExtracted();
   const [typed, setTyped] = useState("");

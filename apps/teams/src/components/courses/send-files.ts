@@ -17,7 +17,7 @@ type Added = TeamsAnswer<{ documentId: string }>;
 
 const FAILED = { status: "notFound" } as const;
 
-/** Sends a file to our private storage and has it read. `replaces` is the document it takes the place of. */
+/** `replaces` is the document it takes the place of. */
 export async function sendFile({
   company,
   file,
@@ -44,7 +44,6 @@ export function sendAddress({ company, url }: { company: string; url: string }):
   return addAddressAction(company, { url });
 }
 
-/** The files we can read, out of the ones somebody dropped or chose. Says so about the rest. */
 export function useReadableFiles() {
   const t = useExtracted();
 

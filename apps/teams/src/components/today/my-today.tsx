@@ -22,12 +22,10 @@ function useNothingWords(companyName: string): string {
 
 type Rows = Pick<Props, "answers" | "comingBack" | "returns" | "toShow">;
 
-/** Whether anything besides what they were given is on the page. */
 function hasRows({ answers, comingBack, returns, toShow }: Rows): boolean {
   return answers.length > 0 || comingBack.length > 0 || returns > 0 || toShow.length > 0;
 }
 
-/** One thing to do now, then what's next, then the way to what's theirs. */
 export function MyToday({ company, companyName, month, open, today, ...rest }: Props) {
   const nothing = useNothingWords(companyName);
   const [first, ...others] = open;
@@ -53,7 +51,6 @@ export function MyToday({ company, companyName, month, open, today, ...rest }: P
   );
 }
 
-/** The same things for whoever runs it, after what waits for them to decide: rows, and nothing when there are none. */
 export function MyTodayAfterHome({
   company,
   month,

@@ -17,7 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Try it") };
 }
 
-/** One lesson of ours whole, as people take it, for whoever decides on giving it. Nothing is saved. */
 async function Lesson({ params }: Pick<Props, "params">) {
   const [{ card, company, place }, locale] = await Promise.all([params, getAppLocale()]);
   const lessons = await listOurLessons({ cardId: card, locale });

@@ -19,7 +19,6 @@ function Line({ children, price }: { children: ReactNode; price: string }) {
   );
 }
 
-/** An example month: move the people, or turn the calls off, and the bill follows. */
 export function MonthCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted("teamMonth");
   const locale = useAppLocale();

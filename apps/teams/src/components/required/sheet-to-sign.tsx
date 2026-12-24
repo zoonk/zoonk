@@ -131,7 +131,6 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
   );
 }
 
-/** One page for each person, ready to sign. */
 export function SheetsToSign({ sheets, ...training }: Sheets) {
   return (
     <div className="flex flex-col gap-10">

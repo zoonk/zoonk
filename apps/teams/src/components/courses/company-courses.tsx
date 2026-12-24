@@ -51,7 +51,6 @@ type ToCheck = {
   title: string;
 };
 
-/** Only what waits for a person: what their AI asks, a draft, a change and what somebody says is wrong. */
 async function listToCheck(company: string, trainings: readonly Training[]): Promise<ToCheck[]> {
   const [t, proposals, notes] = await Promise.all([
     getExtracted(),
@@ -157,7 +156,6 @@ async function YourRow({
   );
 }
 
-/** Every course the company has, for whoever writes them: what waits for somebody first. */
 export async function CompanyCourses({
   canStart,
   company,

@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { openPersonAction } from "./lead-actions";
 
-/** Tells History somebody's page came on screen. The page itself is fetched before anybody taps. */
+/**
+ * The page itself is fetched before anybody taps, so History hears of it only once it's on screen.
+ */
 export function OpenedPerson({ company, personId }: { company: string; personId: string }) {
   const told = useRef(false);
 

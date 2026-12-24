@@ -23,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Whoever has no account makes one and comes back here: no page of ours stands in between. */
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
   const [query, start, place, locale, visit] = await Promise.all([
     searchParams,

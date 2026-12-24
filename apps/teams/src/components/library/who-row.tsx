@@ -55,7 +55,6 @@ function Row({
   );
 }
 
-/** Whoever only writes courses sees it, and whoever runs the company opens it. */
 export async function WhoRow({ company, mayChange }: { company: string; mayChange: boolean }) {
   const seen = await getWhoLearnsAlone(company);
 

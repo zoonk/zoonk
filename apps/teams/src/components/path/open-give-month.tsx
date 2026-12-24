@@ -8,7 +8,6 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { GiveMonthSheet } from "./give-month";
 
-/** Opens who gets a first month, from a button or a menu. */
 export function useGiveMonth(
   props: Pick<React.ComponentProps<typeof GiveMonthSheet>, "company" | "path" | "today">,
 ) {
@@ -41,7 +40,6 @@ export function useGiveMonth(
   };
 }
 
-/** The month's main action, on its own page, until new people get it by themselves. */
 export function GiveMonth(props: Parameters<typeof useGiveMonth>[0]) {
   const { label, open, sheet } = useGiveMonth(props);
 

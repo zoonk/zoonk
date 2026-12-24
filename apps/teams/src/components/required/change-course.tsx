@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** Opens the course to edit it. While it's ours, it becomes the company's own first, which it's told before. */
+/** While it's ours, it becomes the company's own first, which they're told before. */
 export function ChangeCourse({
   company,
   isOwnCourse,

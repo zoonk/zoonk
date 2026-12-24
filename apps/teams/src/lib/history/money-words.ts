@@ -13,7 +13,6 @@ type Kind =
   | "setAiLimit"
   | "switchUse";
 
-/** The plan, and what its AI may cost. */
 export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>> {
   const t = await getExtracted({ locale, namespace: "history" });
 

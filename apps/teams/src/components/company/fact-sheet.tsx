@@ -10,7 +10,6 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 
-/** A sheet for one of a company's facts. It closes once `onDone` runs. */
 export function FactSheet({
   busy = false,
   children,

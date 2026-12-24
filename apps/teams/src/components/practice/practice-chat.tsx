@@ -106,7 +106,6 @@ function Typing({ name }: { name: string }) {
   );
 }
 
-/** Somebody who wants something, by message. Our rules hear every line before they answer. */
 export function PracticeChat({
   company,
   exitHref,

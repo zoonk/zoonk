@@ -61,7 +61,6 @@ const ICONS: Record<LawCard["subject"], LucideIcon> = {
   workViolence: ShieldCheckIcon,
 };
 
-/** A law by its subject, and a rule of the company's own as something that comes around again. */
 export function LawIcon({ cardId }: { cardId: string | null }) {
   const card = cardId ? findLawCard(cardId) : null;
   const Icon = card ? ICONS[card.subject] : RefreshCwIcon;

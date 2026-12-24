@@ -33,7 +33,7 @@ import { usePathRefusals } from "./row-words";
 
 type Path = z.output<typeof listPaths.output>[number];
 
-/** One of ours to start from, by its id in core. */
+/** Their ids in core. */
 type ReadyId = "call-center" | "clinic" | "office" | "shop" | "warehouse";
 
 const ICONS: Record<ReadyId, LucideIcon> = {
@@ -65,7 +65,6 @@ function useReadyNames(): readonly { id: ReadyId; name: string }[] {
   ];
 }
 
-/** The first months a company has, then the ones to start from. */
 export function Paths({ company, paths }: { company: string; paths: readonly Path[] }) {
   const t = useExtracted();
   const router = useRouter();

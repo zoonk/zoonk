@@ -6,7 +6,6 @@ import { type PracticeAnswer, usePracticeAction } from "./use-practice-action";
 
 type Review = NonNullable<SeenPractice["end"]>["review"];
 
-/** How a practice ends. The press that ends it also asks for the moment it turned, which comes after. */
 export function usePracticeEnd({
   askEnd,
   askReview,

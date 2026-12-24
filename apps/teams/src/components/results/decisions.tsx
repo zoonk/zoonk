@@ -38,7 +38,6 @@ type Row = {
   title: string;
 };
 
-/** Every row arrives with the work done: a yes, an answer or a look is all that's left. */
 function useRow({ company, today }: OnHome): (decision: Decision) => Row {
   const t = useExtracted();
   const suggested = useSuggestedWords();

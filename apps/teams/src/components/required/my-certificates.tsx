@@ -24,7 +24,6 @@ function CertificateRow({
   hasLinks,
 }: {
   certificate: Certificate;
-  /** Others in the list open. */
   hasLinks: boolean;
 }) {
   const t = useExtracted();
@@ -68,7 +67,6 @@ function CertificateRow({
   );
 }
 
-/** Everything they have a record of, from here and elsewhere, the ones still being checked first. */
 export function MyCertificates({ certificates }: { certificates: readonly Certificate[] }) {
   const t = useExtracted();
 

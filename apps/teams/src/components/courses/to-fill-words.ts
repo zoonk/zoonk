@@ -1,6 +1,5 @@
 import { useExtracted } from "next-intl";
 
-/** What a law's course still waits for before it can be given, such as the company's policy and who to tell. */
 export function useToFillWords() {
   const t = useExtracted();
 
