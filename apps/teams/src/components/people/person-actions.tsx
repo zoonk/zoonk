@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import {
@@ -59,6 +59,7 @@ function TakeOut({
   const today = useIsoToday();
   const [day, setDay] = useState(lastDay ?? today);
   const isAhead = day > today;
+  const isLate = day !== "" && day < today;
 
   return (
     <ConfirmDialog
@@ -86,7 +87,22 @@ function TakeOut({
     >
       <Field>
         <FieldLabel htmlFor={id}>{t("Their last day")}</FieldLabel>
-        <Input id={id} onChange={(event) => setDay(event.target.value)} type="date" value={day} />
+        <Input
+          aria-describedby={isLate ? `${id}-late` : undefined}
+          id={id}
+          onChange={(event) => setDay(event.target.value)}
+          type="date"
+          value={day}
+        />
+        {isLate && (
+          <FieldDescription id={`${id}-late`}>
+            {t({
+              description:
+                "Under somebody's last day, when it already passed. The company pays for them by the day, until today.",
+              message: "They count until today",
+            })}
+          </FieldDescription>
+        )}
       </Field>
     </ConfirmDialog>
   );

@@ -33,10 +33,10 @@ export async function endLastDays({
 
     await prisma.$transaction((tx) =>
       endStays(tx, {
-        day: people[0]?.leavesOn ?? undefined,
         now,
         organizationId,
         personIds: people.map(({ id }) => id),
+        setAhead: people[0]?.leavesOn ?? undefined,
       }),
     );
   }, Promise.resolve());

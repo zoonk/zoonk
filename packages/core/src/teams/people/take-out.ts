@@ -2,13 +2,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { readToday } from "./_utils/read-today";
 import { endStay, openStay } from "./stays";
 
 /** Somebody leaves. Nothing of the company opens for them from their next tap. */
 export const takeOutPerson = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
-    /** Their last day, when it passed already. */
+    /** Their last day, when it passed already. The record says it, and they count until today. */
     day: z.iso.date().optional(),
     personId: uuidSchema(),
   }),
@@ -27,11 +28,14 @@ export const takeOutPerson = defineTeamsChange({
       return refuse("ownersOnly");
     }
 
+    const { today } = await readToday(db, now);
+    const saidLate = day && new Date(day) < today ? new Date(day) : undefined;
+
     const ended = await endStay(tx, {
-      day: day ? new Date(day) : undefined,
       now,
       organizationId: actor.organizationId,
       personId,
+      saidLate,
     });
 
     if (ended === "lastOwner") {
@@ -40,7 +44,7 @@ export const takeOutPerson = defineTeamsChange({
 
     return {
       aboutId: personId,
-      after: { there: false },
+      after: { ...(saidLate && { day: day ?? null }), there: false },
       before: { role: person.role, there: true },
       output: { personId },
     };
