@@ -12,7 +12,7 @@ on:
         description: Seeded email or school viewer (student:Ava-Moss, family:Jill-Moss); use none to measure signed out
         default: v2-exam@zoonk.test
       app:
-        description: App to measure, such as api, admin or schools; empty measures Main
+        description: App to measure, such as api, admin, sites or schools; empty measures Main
         default: ""
       base:
         description: Ref measured first on the same runner, to compare with; use none to skip it

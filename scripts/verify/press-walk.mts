@@ -26,19 +26,22 @@ import { screenshot } from "./screenshot.mts";
 import { type Action, type Comparison, snapshotLayout } from "./states-probe.mts";
 
 /**
- * With `--press`: what was pressed, and the controls only held (never clicked) with why: a link
- * would leave the page, a submit button would send its form, and another button may write or start
- * a model call. A press that sent a request anyway (`sent`) isn't judged: the walk aborted it, so
- * its screen is a failed save, not what a learner sees.
+ * With `--press`: what was pressed and judged, and what wasn't judged with why. A link would leave
+ * the page and a submit button would send its form, so they're only held, never clicked. Another
+ * button (`button`) is clicked to see what it opens, and one that opened nothing changed the screen
+ * as it's meant to. A press that sent a request (`sent`) shows a failed save, since the walk aborted
+ * it, not what a learner sees. A control was `missed` when an earlier press took it off the page.
  */
 export type PressCoverage = {
-  held: Record<"button" | "link" | "sent" | "submit", string[]>;
+  held: Record<"button" | "link" | "missed" | "sent" | "submit", string[]>;
   pressed: string[];
 };
 
 type Picture = { name: "after" | "before" | "overlap" } & ({ error: string } | { file: string });
 
 export type PressRecord = { control: string; faults: string[]; pictures: Picture[] };
+
+export type PressWalk = ReturnType<typeof pressWalk>;
 
 type Pending = { after: Picture | null; number: number; press: Press | null };
 
@@ -54,7 +57,7 @@ export function pressWalk(
   { folder, reload }: { folder: string; reload: () => Promise<void> },
 ) {
   const coverage: PressCoverage = {
-    held: { button: [], link: [], sent: [], submit: [] },
+    held: { button: [], link: [], missed: [], sent: [], submit: [] },
     pressed: [],
   };
 
@@ -63,6 +66,13 @@ export function pressWalk(
   const overlapsSeen = new Set<string>();
   const pending: Pending[] = [];
   let pictured = 0;
+
+  /** A press that led away, saved or opened nothing: its undo isn't judged either. */
+  function leaveUnjudged(action: Action, why: keyof PressCoverage["held"]) {
+    coverage.pressed.pop();
+    coverage.held[why].push(controlName(action));
+    pending.push({ after: null, number: 0, press: null });
+  }
 
   async function picture(
     number: number,
@@ -129,15 +139,12 @@ export function pressWalk(
     },
     coverage,
     findings,
-    hold(action: Action) {
-      if (action.effect) {
-        coverage.held[action.effect].push(controlName(action));
+    hold(action: Action, why: keyof PressCoverage["held"] | undefined = action.effect) {
+      if (why) {
+        coverage.held[why].push(controlName(action));
       }
     },
-    /** A press that left the page can't be judged; its undo is skipped too. */
-    navigated() {
-      pending.push({ after: null, number: 0, press: null });
-    },
+    leaveUnjudged,
     overlaps,
     async pressed(
       action: Action,
@@ -149,9 +156,7 @@ export function pressWalk(
       }: { before: Frame; comparison: Comparison; doing: string; sent: boolean },
     ) {
       if (sent) {
-        coverage.pressed.pop();
-        coverage.held.sent.push(controlName(action));
-        pending.push({ after: null, number: 0, press: null });
+        leaveUnjudged(action, "sent");
         return;
       }
 
