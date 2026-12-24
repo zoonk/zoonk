@@ -1,5 +1,8 @@
 "use client";
 
+import { CameraView } from "@/camera/camera-view";
+import { readFrames } from "@/camera/read-frames";
+import { useCamera } from "@/camera/use-camera";
 import { StepPage } from "@/components/setup/step-page";
 import { enterWithCardAction } from "@/lib/student-actions";
 import { Spinner } from "@zoonk/ui/components/spinner";
@@ -10,7 +13,6 @@ import { AdultHere, useAdultHere } from "./adult-here";
 import { AskTeacher } from "./ask-teacher";
 import { DeviceStep } from "./device-step";
 import { OtherWays } from "./enter-rows";
-import { useCardCamera } from "./use-card-camera";
 import { type EnterProblem, useEnter } from "./use-enter";
 
 function readAddress(): string | null {
@@ -28,31 +30,55 @@ function Opening() {
   );
 }
 
-function CardCamera({ isOn, onCard }: { isOn: boolean; onCard: (link: string) => void }) {
+function CardCamera({ onCard }: { onCard: (link: string) => void }) {
   const t = useExtracted();
-  const { ref, state } = useCardCamera({ isOn, onCard });
+  const { retry, state, videoRef } = useCamera({ isOn: true });
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (state !== "live" || !video) {
+      return;
+    }
+
+    const stopping = new AbortController();
+
+    const worker = new Worker(new URL("../../camera/sign-in.worker.ts", import.meta.url), {
+      type: "module",
+    });
+
+    void readFrames<string | null>({
+      onReading(link) {
+        if (link) {
+          stopping.abort();
+          onCard(link);
+        }
+      },
+      signal: stopping.signal,
+      video,
+      worker,
+    });
+
+    return () => {
+      stopping.abort();
+      worker.terminate();
+    };
+  }, [onCard, state, videoRef]);
 
   return (
     <StepPage title={t("Show me your card")}>
-      {state === "blocked" ? (
-        <p className="text-muted-foreground" role="status">
-          {t("The camera is off here. Turn it on in your browser, or use your class’s code.")}
-        </p>
-      ) : (
-        <div className="bg-muted relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-3xl">
-          <video
-            aria-label={t("What the camera sees")}
-            className="size-full object-cover"
-            muted
-            playsInline
-            ref={ref}
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/90 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]"
-          />
-        </div>
-      )}
+      <CameraView
+        className="mx-auto aspect-square w-full max-w-sm rounded-3xl"
+        label={t("What the camera sees")}
+        onRetry={retry}
+        state={state}
+        videoRef={videoRef}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/90 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]"
+        />
+      </CameraView>
       <OtherWays showsCamera={false} showsCode />
     </StepPage>
   );
@@ -115,7 +141,7 @@ function CardFlow({ adult: signedIn }: { adult: string | null }) {
     );
   }
 
-  return link ? <Opening /> : <CardCamera isOn onCard={setLink} />;
+  return link ? <Opening /> : <CardCamera onCard={setLink} />;
 }
 
 /** A card is all a child needs: read by this page's camera, or by the phone's own, which opens it. */
