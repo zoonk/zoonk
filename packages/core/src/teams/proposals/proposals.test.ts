@@ -201,6 +201,10 @@ describe("what a company's AI asks for", () => {
     expect(shown.parts.map(({ title }) => title)).toStrictEqual(LESSONS);
     expect(shown.give?.groups?.map(({ name }) => name)).toStrictEqual(["Support"]);
 
+    await prisma.teamsProposal.deleteMany({
+      where: { id: { not: proposalId }, organizationId: world.organizationId },
+    });
+
     const { decisions } = await get(world, { capability: seeHome });
 
     expect(decisions).toContainEqual(

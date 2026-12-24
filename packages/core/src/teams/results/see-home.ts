@@ -161,6 +161,15 @@ async function readDecisions(
     ...(waiting.length > 0
       ? [{ kind: "join" as const, names: waiting.map(({ name }) => name) }]
       : []),
+    // Somebody waits for an answer, so it never falls under courses.
+    ...notes
+      .filter(({ kind }) => kind !== "feedback")
+      .map(({ id, trainingId, words }) => ({
+        id,
+        kind: "note" as const,
+        title: titles.find((training) => training.id === trainingId)?.title ?? null,
+        words,
+      })),
     ...toProposalRow(proposals),
     ...due,
     ...trainings.map((training): Decision => {
@@ -176,14 +185,6 @@ async function readDecisions(
 
       return { id, keeper: keeper?.name ?? null, kind: "stillRight", title };
     }),
-    ...notes
-      .filter(({ kind }) => kind !== "feedback")
-      .map(({ id, trainingId, words }) => ({
-        id,
-        kind: "note" as const,
-        title: titles.find((training) => training.id === trainingId)?.title ?? null,
-        words,
-      })),
   ];
 }
 
