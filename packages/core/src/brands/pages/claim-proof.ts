@@ -143,7 +143,7 @@ export async function findClaimable({
 }
 
 /** What a code or token is for. One made for a page never proves a website, nor another person's. */
-function toProofIdentifier({
+export function toProofIdentifier({
   method,
   userId,
   what,
@@ -200,16 +200,19 @@ export async function mailClaimCode({
   code,
   domain,
   email,
+  proves = "page",
   signsIn,
 }: {
   code: string;
   domain: string;
   email: string;
+  proves?: "page" | "website";
   signsIn: boolean;
 }) {
   await sendBrandClaimCode({
     code,
     domain,
+    proves,
     replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
     signsIn,
     to: email,

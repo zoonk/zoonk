@@ -7,6 +7,7 @@ import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { claimWebsiteSearch } from "../websites/website-searches";
 import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
 import {
   getBrandDocument,
@@ -70,8 +71,15 @@ describe(addDocumentAddress, () => {
       addDocumentAddress({ input: { url, use }, organizationId });
 
     await expect(add("http://10.0.0.8/wiki")).resolves.toStrictEqual({ status: "invalid" });
-    await expect(add(ADDRESS)).resolves.toMatchObject({ status: "added" });
-    await expect(add(ADDRESS)).resolves.toStrictEqual({ status: "alreadyAdded", title: ADDRESS });
+
+    const added = await add(ADDRESS);
+
+    await expect(add(`www.${ADDRESS}/`)).resolves.toStrictEqual({
+      documentId: added.status === "added" ? added.documentId : "",
+      status: "alreadyAdded",
+      title: ADDRESS,
+    });
+
     await expect(add(ADDRESS, "team")).resolves.toMatchObject({ status: "added" });
   });
 });
@@ -79,6 +87,41 @@ describe(addDocumentAddress, () => {
 function toPathname(organizationId: string) {
   return getSourceUploadPathname({ fileName: "a.pdf", userId: organizationId });
 }
+
+describe("a company that doesn't pay yet", () => {
+  it("connects its other websites, a few a day, and nothing else", async () => {
+    const { organizationId } = await company({ isSubscribed: false });
+
+    const add = (url: string, use = "product") =>
+      addDocumentAddress({ input: { url, use }, organizationId });
+
+    const added = await add("shop.halden.example");
+    const documentId = added.status === "added" ? added.documentId : "";
+
+    expect(added).toMatchObject({ status: "added" });
+    await expect(add(ADDRESS, "team")).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+
+    await Promise.all([1, 2, 3, 4].map(() => claimWebsiteSearch(organizationId)));
+
+    await expect(add("store.halden.example")).resolves.toStrictEqual({ status: "limited" });
+
+    await prisma.brandDocument.update({ data: { state: "ready" }, where: { id: documentId } });
+
+    await expect(readDocumentAgain({ documentId, organizationId })).resolves.toStrictEqual({
+      status: "limited",
+    });
+  });
+
+  it("gets no more searches from asking for them at once", async () => {
+    const { organizationId } = await company({ isSubscribed: false });
+
+    const claimed = await Promise.all(
+      Array.from({ length: 6 }, () => claimWebsiteSearch(organizationId)),
+    );
+
+    expect(claimed.filter(Boolean)).toHaveLength(3);
+  });
+});
 
 describe(addDocumentFile, () => {
   beforeEach(() => {

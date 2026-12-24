@@ -127,18 +127,19 @@ async function startWebsite({ document, documentId, runId }: Reading): Promise<R
     return NOT_FOUND;
   }
 
-  const website = await readWebsitePagesStep({ documentId, runId, url: document.url });
+  const website = await readWebsitePagesStep({
+    documentId,
+    organizationId: document.organizationId,
+    runId,
+    url: document.url,
+  });
 
   if (website.status === "failed") {
     const problem = website.problem === "unavailable" ? "notFound" : website.problem;
     return { problem, status: "failed" };
   }
 
-  const products = await findWebsiteProductsStep({
-    documentId,
-    runId,
-    sourceIds: website.sourceIds,
-  });
+  const products = await findWebsiteProductsStep({ documentId, read: website.pages, runId });
 
   if (products) {
     await saveFindingsStep({ documentId, products, runId });

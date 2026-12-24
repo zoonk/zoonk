@@ -1,35 +1,75 @@
 import "server-only";
-import { type BrandDocument, prisma } from "@zoonk/db";
+import { type BrandDocument, type BrandDocumentInclude, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor, getBrandEditor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { type DocumentUse, toDocumentUse } from "./contract";
+import { readFindings } from "../websites/findings";
+import { isOwnWebsite } from "../websites/own-websites";
+import { hasWebsiteSearchLeft } from "../websites/website-searches";
+import { getMainLanguage } from "./_utils/main-language";
+import { type DocumentUse, isWebsite, toDocumentUse } from "./contract";
 
 export type DocumentSummary = Pick<
   BrandDocument,
   "id" | "origin" | "pagesFound" | "problem" | "title" | "unreadPages" | "url"
 > & {
+  /** Where someone shows it's theirs, such as acme.com. Null for a file. */
+  domain: string | null;
   /** Pages read so far, or a file's own. Null while there are none. */
   pages: number | null;
+  /** Its products on the company's page, by name. */
+  products: { id: string; name: string; slug: string }[];
   /** When it was last read whole, as an ISO instant. */
   readAt: string | null;
   reading: boolean;
   use: DocumentUse;
+  /** Null for a file, a folder or an address that isn't for customers. */
+  website: WebsiteSummary | null;
+};
+
+type WebsiteSummary = {
+  /** The company's page was made from it, so it stays. */
+  isMain: boolean;
+  /** Shown to be the company's own. Until then nothing on it reaches the page. */
+  isOwn: boolean;
+  /** Products waiting for the company to add them or leave them. */
+  found: number;
 };
 
 const DOCUMENT_INCLUDE = {
   _count: { select: { sources: true } },
+  organization: { select: { domain: true } },
+  products: {
+    orderBy: { id: "asc" },
+    select: { id: true, name: true, slug: true },
+    where: { archivedAt: null },
+  },
   sources: { select: { source: { select: { structure: true } } }, take: 1 },
-} as const;
+} as const satisfies BrandDocumentInclude;
 
 type DocumentRow = BrandDocument & {
   _count: { sources: number };
+  organization: { domain: string | null };
+  products: { id: string; name: string; slug: string }[];
   sources: { source: { structure: unknown } }[];
 };
+
+function toWebsite(row: DocumentRow): WebsiteSummary | null {
+  return isWebsite(row)
+    ? {
+        found: readFindings(row.findings)?.products.length ?? 0,
+        isMain: row.isMain,
+        isOwn: isOwnWebsite({ domain: row.organization.domain, website: row }),
+      }
+    : null;
+}
 
 function toSummary(row: DocumentRow): DocumentSummary {
   const file = row.origin === "upload" ? row.sources[0]?.source : null;
@@ -38,11 +78,13 @@ function toSummary(row: DocumentRow): DocumentSummary {
   const reading = row.state === "owed" || row.state === "reading";
 
   return {
+    domain: row.origin === "upload" || !row.url ? null : toRegistrableDomain(row.url),
     id: row.id,
     origin: row.origin,
     pages: filePages ?? (row._count.sources || null),
     pagesFound: row.pagesFound,
     problem: row.state === "failed" ? row.problem : null,
+    products: row.products,
     readAt: row.readAt?.toISOString() ?? null,
     reading,
     // One that couldn't be read whole leaves the document as it was.
@@ -50,6 +92,7 @@ function toSummary(row: DocumentRow): DocumentSummary {
     unreadPages: row.unreadPages,
     url: row.origin === "upload" ? null : row.url,
     use: toDocumentUse(row),
+    website: toWebsite(row),
   };
 }
 
@@ -75,13 +118,16 @@ export async function listBrandDocuments({
     return reader;
   }
 
+  cacheTag(siteTag(reader.organizationId));
+
   const page = toListPage(asked);
   const where = { archivedAt: null, organizationId: reader.organizationId };
 
   const [rows, total] = await Promise.all([
     prisma.brandDocument.findMany({
       include: DOCUMENT_INCLUDE,
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      // Websites come first, as the enum lists them.
+      orderBy: [{ isMain: "desc" }, { origin: "asc" }, { createdAt: "asc" }, { id: "asc" }],
       skip: getPageOffset(page),
       take: LIST_PAGE_SIZE,
       where,
@@ -113,6 +159,11 @@ export async function getBrandDocument({
   | BrandRefusal
   | {
       document: DocumentSummary;
+      /** What its website can add to the page now, in the page's main language. */
+      findings: {
+        products: { key: string; line: string; name: string }[];
+        revision: string;
+      } | null;
       lessons: number;
       page: number;
       pages: number;
@@ -129,6 +180,8 @@ export async function getBrandDocument({
     return reader;
   }
 
+  cacheTag(siteTag(reader.organizationId));
+
   const row = isUuid(documentId)
     ? await prisma.brandDocument.findFirst({
         include: DOCUMENT_INCLUDE,
@@ -140,6 +193,8 @@ export async function getBrandDocument({
     return { status: "notFound" };
   }
 
+  const findings = readFindings(row.findings);
+  const main = findings && (await getMainLanguage(reader.organizationId));
   const page = toListPage(asked);
   const ofDocument = { brandDocuments: { some: { documentId } } };
 
@@ -165,6 +220,14 @@ export async function getBrandDocument({
   return {
     // Counted with the rows, since more may have been read since the document was.
     document: toSummary({ ...row, _count: { sources: total } }),
+    findings: findings && {
+      products: findings.products.map(({ key, lines, name }) => ({
+        key,
+        line: lines[main ?? ""] ?? Object.values(lines)[0] ?? "",
+        name,
+      })),
+      revision: findings.revision,
+    },
     lessons,
     page,
     pages: countPages(total),
@@ -181,14 +244,32 @@ export async function readDocumentAgain({
 }: {
   documentId: string;
   organizationId?: string;
-}): Promise<BrandRefusal | { status: "subscriptionNeeded" } | { status: "started" }> {
-  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+}): Promise<
+  BrandRefusal | { status: "limited" } | { status: "subscriptionNeeded" } | { status: "started" }
+> {
+  const actor = await getBrandActor({ organizationId: asked, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
   const { organizationId, userId } = actor;
+
+  const stored = isUuid(documentId)
+    ? await prisma.brandDocument.findFirst({ where: { id: documentId, organizationId } })
+    : null;
+
+  if (stored && isWebsite(stored) && !(await hasWebsiteSearchLeft(organizationId))) {
+    return { status: "limited" };
+  }
+
+  if (!stored || !isWebsite(stored)) {
+    const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+
+    if (editor.status !== "ready") {
+      return editor;
+    }
+  }
 
   const started = isUuid(documentId)
     ? await prisma.$transaction(async (tx) => {

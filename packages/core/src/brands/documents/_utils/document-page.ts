@@ -40,7 +40,13 @@ export type PageProblem =
   | "unavailable";
 
 export type PageRead =
-  | { links: string[]; page: DocumentPage; status: "read" }
+  | {
+      /** What the page calls itself in a browser's tab and a search result, often by its product's name. */
+      heading: string;
+      links: string[];
+      page: DocumentPage;
+      status: "read";
+    }
   | { links: string[]; status: PageProblem };
 
 const REFUSED = new Set(["401", "403", "407", "429", "451", "503"]);
@@ -152,7 +158,12 @@ async function readHtml(document: FetchedDocument): Promise<PageRead> {
   const page = toTextPage({ mimeType: HTML, name, text: text ?? "", url: document.url });
 
   return page
-    ? { links, page: { ...page, title: name }, status: "read" }
+    ? {
+        heading: [heading.title, heading.description].filter(Boolean).join("\n"),
+        links,
+        page: { ...page, title: name },
+        status: "read",
+      }
     : { links, status: "empty" };
 }
 
@@ -170,7 +181,7 @@ async function readFile(document: FetchedDocument): Promise<PageRead> {
     url: document.url,
   });
 
-  return page ? { links: [], page, status: "read" } : { links: [], status: "empty" };
+  return page ? { heading: "", links: [], page, status: "read" } : { links: [], status: "empty" };
 }
 
 /** One page of the site or section at `base`, and where its links lead. */

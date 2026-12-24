@@ -1,4 +1,5 @@
 import "server-only";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
@@ -41,6 +42,7 @@ export async function readSite({
   known,
   language,
   now = Date.now,
+  ownDomain = null,
   savePages,
 }: {
   address: string;
@@ -48,10 +50,17 @@ export async function readSite({
   /** The company's own: a page's translations are left out. */
   language: string;
   now?: () => number;
+  /** Where the site has to stay, when it's the company's own. */
+  ownDomain?: string | null;
   savePages: (pages: DocumentPage[]) => Promise<unknown>;
 }): Promise<ReadingOutcome> {
   const endsAt = now() + READING_MS;
   const { base, rules, urls } = await listSitePages(address);
+
+  if (ownDomain !== null && toRegistrableDomain(base) !== ownDomain) {
+    return { problem: "notFound", status: "failed" };
+  }
+
   const seen = new Set<string>();
   const asked: string[] = [];
   let waiting: string[] = [];

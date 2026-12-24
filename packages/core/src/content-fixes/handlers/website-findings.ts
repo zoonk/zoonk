@@ -22,7 +22,8 @@ const takenSchema = z.object({
   id: idSchema,
   model: z.literal(MODEL),
   organizationId: idSchema,
-  products: z.array(z.object({ id: idSchema, key: z.string() })).min(1),
+  /** None when the company leaves it all out of its page. */
+  products: z.array(z.object({ id: idSchema, key: z.string() })),
 });
 
 type Taken = z.infer<typeof takenSchema>;
@@ -214,7 +215,7 @@ const takingSchema = z
   .strictObject({
     id: idSchema,
     model: z.literal(MODEL),
-    takeFindings: z.strictObject({ products: z.array(z.string()).min(1), revision: z.string() }),
+    takeFindings: z.strictObject({ products: z.array(z.string()), revision: z.string() }),
   })
   .transform(({ id, takeFindings: { products, revision } }) => ({
     id: idSchema.parse(id),
@@ -241,7 +242,7 @@ export const findingsTake = defineFixHandler({
   op: "takeFindings",
   proposal: {
     rules:
-      "takeFindings: { revision, products } adds what reading a connected site found to the company's page, by the keys list_sources gives in `found`. What's left out stops waiting. Reading the site again finds it again.",
+      "takeFindings: { revision, products } adds what reading a connected site found to the company's page, by the keys list_sources gives in `found`. What's left out stops waiting, and an empty list leaves out all of it. Reading the site again finds it again.",
     schema: takingSchema,
   },
   resolve: async (db, proposed) =>

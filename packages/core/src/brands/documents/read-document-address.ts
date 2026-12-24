@@ -38,7 +38,7 @@ async function readFolder({
 
 /** Internal workflow bridge: reads and saves every page of an address. Safe to run again. */
 export async function readDocumentAddress({
-  document: { known, organizationId, origin, url },
+  document: { known, organizationId, origin, ownDomain, url },
   documentId,
   runId,
 }: {
@@ -58,6 +58,7 @@ export async function readDocumentAddress({
         address: url,
         known,
         language,
+        ownDomain,
         savePages: (pages) => saveDocumentPages({ documentId, pages, runId }),
       });
 }
