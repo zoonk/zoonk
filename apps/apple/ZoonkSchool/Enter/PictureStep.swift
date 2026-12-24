@@ -68,12 +68,12 @@ struct PictureStep: View {
               if isLoud { say(picture) }
               flow.tap(picture: picture.rawValue)
             } label: {
-              Image("Key/\(picture.rawValue)")
-                .resizable()
-                .scaledToFit()
-                .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.18, 96) }
-                .frame(maxWidth: .infinity)
-                .aspectRatio(1, contentMode: .fill)
+              SquareTile {
+                Image("Key/\(picture.rawValue)")
+                  .resizable()
+                  .scaledToFit()
+                  .scaleEffect(0.62)
+              }
             }
             .buttonStyle(TileStyle(radius: 24))
             .accessibilityLabel(Text(picture.name))
@@ -92,7 +92,9 @@ struct PictureStep: View {
           } icon: {
             Image(systemName: isLoud ? "speaker.wave.2" : "speaker.slash")
           }
+          .labelStyle(.iconOnly)
         }
+        .toggleStyle(.button)
       }
     }
   }

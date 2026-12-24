@@ -150,7 +150,19 @@
     {
       "operation": "signInWithPictures",
       "sent": {
-        "isSharedDevice": null,
+        "given": "sun cat boat moon",
+        "isSharedDevice": true
+      },
+      "body": {
+        "data": {
+          "token": "stored",
+          "endsAt": "2099-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "operation": "signInWithPictures",
+      "sent": {
         "given": "sun cat boat moon"
       },
       "status": 409,
@@ -161,18 +173,6 @@
           "details": {
             "reason": "askDevice"
           }
-        }
-      }
-    },
-    {
-      "operation": "signInWithPictures",
-      "sent": {
-        "given": "sun cat boat moon"
-      },
-      "body": {
-        "data": {
-          "token": "stored",
-          "endsAt": "2099-01-01T00:00:00.000Z"
         }
       }
     },
