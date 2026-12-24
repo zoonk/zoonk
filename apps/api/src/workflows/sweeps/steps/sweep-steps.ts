@@ -20,6 +20,7 @@ import {
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import { forgetDueLists } from "@zoonk/core/schools/imports/forget-list";
 import { countSchoolsUse, listSchoolsToCount } from "@zoonk/core/schools/staff/count-school-use";
 import {
   countAbandonedSpokenTakes,
@@ -65,6 +66,13 @@ export async function deleteExpiredSpokenTakesStep(): Promise<{
   "use step";
 
   return deleteExpiredSpokenTakes();
+}
+
+/** One batch of the lists schools brought that can no longer be undone, and whether there are more. */
+export async function forgetSchoolListsStep(): Promise<boolean> {
+  "use step";
+
+  return forgetDueLists();
 }
 
 export async function purgeMemoryFactsStep(): Promise<number> {

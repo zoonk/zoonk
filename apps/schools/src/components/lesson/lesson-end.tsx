@@ -85,6 +85,7 @@ function EndActions({
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
   const [isOpening, startOpening] = useTransition();
+
   const done = t({
     description: "[button] Leaves a finished lesson for the Today page.",
     message: "Done",

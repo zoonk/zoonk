@@ -1,0 +1,270 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it } from "vitest";
+import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { inSchools } from "../access/in-schools";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { findOfficialSchools } from "../official-schools/find-official-schools";
+import { toSchoolSearch } from "../official-schools/official-school";
+import { AGREEMENT_VERSION } from "./agreement-version";
+import { openSchool } from "./open-school";
+import { acceptAgreement, seeAgreement } from "./school-agreement";
+import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./school-start";
+
+async function listSchool({
+  name = `Quill ${randomUUID().slice(0, 8)} School`,
+  place = "US-OR",
+  stages = ["K", "1", "2", "3"],
+} = {}) {
+  return prisma.officialSchool.create({
+    data: {
+      authority: "Test",
+      isPublic: true,
+      name,
+      number: randomUUID(),
+      place,
+      searchName: toSchoolSearch(name, "Alder, OR"),
+      stages,
+      town: "Alder, OR",
+    },
+  });
+}
+
+const time = { timeZone: "America/Los_Angeles" };
+
+function pick(officialSchoolId: string, { apart = false, key = randomUUID() } = {}) {
+  return openSchool({ ...time, apart, from: "list", key, officialSchoolId });
+}
+
+async function signInAsNew(name = "Dana Cole") {
+  const user = await userFixture({ name });
+  await signInToSchool(user);
+  return user;
+}
+
+async function read(schoolId: string) {
+  const start = await askSchool(seeSchoolStart, { schoolId });
+
+  if (start.status !== "ready") {
+    throw new Error(start.status);
+  }
+
+  return start.data;
+}
+
+describe("opening a school", () => {
+  beforeEach(async () => {
+    await signInAsNew();
+  });
+
+  it("finds it by its name and town, then fills in what its country's list says", async () => {
+    const listed = await listSchool({ name: "Zephyrine Hollow Elementary" });
+
+    await expect(findOfficialSchools("zephyrine alder")).resolves.toMatchObject([
+      { id: listed.id },
+    ]);
+
+    await expect(findOfficialSchools("zephirine holow")).resolves.toMatchObject([
+      { id: listed.id },
+    ]);
+
+    await expect(findOfficialSchools("ze")).resolves.toStrictEqual([]);
+
+    const opened = await pick(listed.id);
+
+    expect(opened).toMatchObject({ status: "opened" });
+
+    const start = await read(opened.status === "opened" ? opened.schoolId : "");
+
+    expect(start).toMatchObject({
+      isDone: false,
+      kind: "school",
+      name: "Zephyrine Hollow Elementary",
+      prepared: true,
+      town: "Alder, OR",
+    });
+
+    expect(start.grades.map(({ key }) => key)).toStrictEqual(["K", "1", "2", "3"]);
+  });
+
+  it("opens one for two taps, as a practice space with its first person", async () => {
+    const listed = await listSchool();
+    const key = randomUUID();
+    const [first, second] = await Promise.all([pick(listed.id, { key }), pick(listed.id, { key })]);
+
+    expect(first).toStrictEqual(second);
+
+    const schoolId = first.status === "opened" ? first.schoolId : "";
+    const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+
+    expect(school).toMatchObject({ confirmedAt: null, officialSchoolId: listed.id });
+
+    await expect(
+      inSchools({ read: [schoolId] }, (db) =>
+        db.schoolPerson.findMany({
+          select: {
+            familyName: true,
+            givenName: true,
+            roles: { select: { reach: true, role: true } },
+          },
+        }),
+      ),
+    ).resolves.toStrictEqual([
+      { familyName: "Cole", givenName: "Dana", roles: [{ reach: "school", role: "principal" }] },
+    ]);
+  });
+
+  it("offers the second person to ask the first, and their own only while nobody is confirmed", async () => {
+    const listed = await listSchool();
+    const first = await pick(listed.id);
+    const schoolId = first.status === "opened" ? first.schoolId : "";
+
+    await signInAsNew("Paul Reed");
+
+    await expect(pick(listed.id)).resolves.toStrictEqual({
+      canOpenApart: true,
+      name: listed.name,
+      schoolId,
+      status: "taken",
+    });
+
+    await expect(askSchool(seeSchoolStart, { schoolId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await prisma.school.update({ data: { confirmedAt: new Date() }, where: { id: schoolId } });
+
+    await expect(pick(listed.id, { apart: true })).resolves.toMatchObject({
+      canOpenApart: false,
+      status: "taken",
+    });
+  });
+
+  it("lets one of two opening it at the same moment know about the other", async () => {
+    const listed = await listSchool();
+    const first = await pick(listed.id);
+    await signInAsNew("Paul Reed");
+    const second = await pick(listed.id, { apart: true });
+
+    expect([first.status, second.status]).toStrictEqual(["opened", "opened"]);
+  });
+
+  it("works for any country, and for a teacher alone", async () => {
+    const typed = await openSchool({
+      ...time,
+      from: "typed",
+      key: randomUUID(),
+      name: "Tidewater School",
+      place: "FJ",
+      town: "Suva",
+    });
+
+    await expect(read(typed.status === "opened" ? typed.schoolId : "")).resolves.toMatchObject({
+      curricula: [],
+      place: "FJ",
+      prepared: false,
+      town: "Suva",
+    });
+
+    const alone = await openSchool({
+      ...time,
+      from: "alone",
+      key: randomUUID(),
+      name: "Teresa’s classes",
+      place: "PT",
+    });
+
+    await expect(read(alone.status === "opened" ? alone.schoolId : "")).resolves.toMatchObject({
+      kind: "solo",
+    });
+  });
+
+  it("refuses a made-up country or clock, and someone signed out", async () => {
+    const typed = { from: "typed", key: randomUUID(), name: "Tidewater", town: "Suva" } as const;
+
+    await expect(openSchool({ ...typed, ...time, place: "QQ" })).resolves.toStrictEqual({
+      status: "invalid",
+    });
+
+    await expect(
+      openSchool({ ...typed, place: "FJ", timeZone: "Mars/One" }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(pick(randomUUID())).resolves.toStrictEqual({ status: "notFound" });
+
+    signOutOfSchool();
+
+    await expect(openSchool({ ...typed, ...time, place: "FJ" })).resolves.toStrictEqual({
+      status: "signedOut",
+    });
+  });
+});
+
+describe("how a school works, before its first day", () => {
+  let schoolId: string;
+
+  beforeEach(async () => {
+    await signInAsNew();
+    const listed = await listSchool({ place: "BR", stages: ["anos-finais"] });
+    const opened = await pick(listed.id);
+    schoolId = opened.status === "opened" ? opened.schoolId : "";
+  });
+
+  it("changes what only the school knows, and opens its year with it once", async () => {
+    await expect(
+      changeSchool(changeSchoolStart, {
+        dates: { ends: "2027-12-18", starts: "2027-02-08" },
+        grades: { first: "1", last: "9" },
+        schoolId,
+        terms: 3,
+        town: "Serra Clara, BA",
+      }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const taps = await Promise.all([
+      changeSchool(openFirstYear, { schoolId }),
+      changeSchool(openFirstYear, { schoolId }),
+    ]);
+
+    expect(taps.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+
+    const start = await read(schoolId);
+
+    expect(start).toMatchObject({ isDone: true, terms: 3, town: "Serra Clara, BA" });
+    expect(start.starts.slice(5)).toBe("02-08");
+    expect(start.grades).toHaveLength(9);
+
+    await expect(changeSchool(changeSchoolStart, { schoolId, terms: 2 })).resolves.toStrictEqual({
+      reason: "yearIsOpen",
+      status: "refused",
+    });
+  });
+
+  it("refuses grades upside down", async () => {
+    await expect(
+      changeSchool(changeSchoolStart, { grades: { first: "9", last: "1" }, schoolId }),
+    ).resolves.toStrictEqual({ reason: "grades", status: "refused" });
+  });
+
+  it("takes someone's yes to the agreement, which confirms nothing by itself", async () => {
+    const yes = {
+      acceptedAs: "Principal",
+      name: "Dana Cole",
+      schoolId,
+      version: AGREEMENT_VERSION,
+    } as const;
+
+    await changeSchool(acceptAgreement, yes);
+    await changeSchool(acceptAgreement, { ...yes, name: "Someone Else" });
+
+    await expect(askSchool(seeAgreement, { schoolId })).resolves.toStrictEqual({
+      data: { acceptedAs: "Principal", acceptedBy: "Dana Cole", state: "checking" },
+      status: "ready",
+    });
+
+    const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+
+    expect(school.confirmedAt).toBeNull();
+  });
+});

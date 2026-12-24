@@ -44,7 +44,7 @@ import {
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
-import { countSchools } from "./school-sweep";
+import { sweepSchools } from "./school-sweep";
 import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
@@ -298,7 +298,7 @@ async function sweep(): Promise<SweepCounts> {
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
-    schools: countSchools(),
+    schools: sweepSchools(),
     sentenceOrders: writeOwedSentenceOrders(),
     silentAudio: voiceSilentAudio(),
     skillLevels: tagOwedSkillLevels(),

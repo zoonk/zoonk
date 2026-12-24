@@ -1,0 +1,71 @@
+import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
+import { unseal } from "../access/seal";
+import { type GradeName } from "../places/read-grades";
+import { type Comparable } from "./find-same-people";
+import { readClassName } from "./read-class-name";
+
+export type OfficialNumber = { label: string; value: string };
+
+/** A class's name as a list would say it, so "6A" here and "6º A" there are one. */
+export function toClassKey(grades: GradeName[], name: string): string {
+  return readClassName({ gradeText: "", grades, text: name })?.key ?? name;
+}
+
+const PERSON = {
+  birthDate: true,
+  contacts: { select: { address: true } },
+  familyName: true,
+  givenName: true,
+  id: true,
+  officialNumbers: true,
+} as const;
+
+function toComparable({
+  birthDate,
+  officialNumbers,
+  ...person
+}: {
+  birthDate: Date | null;
+  contacts: { address: string }[];
+  familyName: string | null;
+  givenName: string;
+  id: string;
+  officialNumbers: string | null;
+}): Omit<Comparable, "classKeys"> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `sealNumbers` is the one that writes it.
+  const numbers = officialNumbers ? (JSON.parse(unseal(officialNumbers)) as OfficialNumber[]) : [];
+  return { ...person, birthDate: birthDate?.toISOString().slice(0, 10) ?? null, numbers };
+}
+
+/** Everyone the school has, as a list's people are compared. A person joined to another isn't there twice. */
+export async function readExistingPeople({
+  db,
+  grades,
+}: {
+  db: SchoolsDb;
+  grades: GradeName[];
+}): Promise<{ staff: Comparable[]; students: Comparable[] }> {
+  const students = await db.schoolPerson.findMany({
+    orderBy: { createdAt: "asc" },
+    select: {
+      ...PERSON,
+      enrollments: { select: { schoolClass: { select: { name: true } } }, where: { endsOn: null } },
+    },
+    where: { enrollments: { some: {} }, mergedIntoId: null },
+  });
+
+  const staff = await db.schoolPerson.findMany({
+    orderBy: { createdAt: "asc" },
+    select: PERSON,
+    where: { mergedIntoId: null, roles: { some: { endsAt: null } } },
+  });
+
+  return {
+    staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
+    students: students.map(({ enrollments, ...person }) => ({
+      ...toComparable(person),
+      classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass.name)),
+    })),
+  };
+}

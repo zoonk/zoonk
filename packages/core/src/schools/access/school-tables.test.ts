@@ -125,6 +125,7 @@ describe("a school's tables", () => {
       WHERE permissive = 'RESTRICTIVE' AND with_check LIKE '%app.keeps_records%' GROUP BY 1 ORDER BY 1`;
 
     expect(guarded).toStrictEqual([
+      { commands: ["INSERT", "UPDATE"], table: "contacts" },
       { commands: ["INSERT"], table: "guardians" },
       { commands: ["INSERT", "UPDATE"], table: "person_notes" },
       { commands: ["INSERT"], table: "school_consents" },

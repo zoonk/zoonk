@@ -69,6 +69,7 @@ async function runSee({
         db,
         entry: {
           ...asked,
+          action: "see",
           actor: { ...given.actor, name },
           after: null,
           before: null,
@@ -178,7 +179,7 @@ async function runList({
         db,
         entry: {
           ...asked,
-          actor: { ...toActor(grant), name },
+          actor: { ...toActor(grant, reader.schools), name },
           after: null,
           before: null,
           capability: capability.name,

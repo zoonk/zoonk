@@ -127,6 +127,9 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
+/** Node and browsers disagree on the space around a range's dash, and React won't hydrate over it. */
+const THIN_SPACES = /[\u2009\u202F]/gu;
+
 export function formatIsoDateRange({
   locale,
   ...range
@@ -137,10 +140,9 @@ export function formatIsoDateRange({
   today: string;
   year?: "always";
 }): string {
-  return getDateFormatter(locale, getIsoRangeOptions(range)).formatRange(
-    isoDateToUtc(range.start),
-    isoDateToUtc(range.end),
-  );
+  return getDateFormatter(locale, getIsoRangeOptions(range))
+    .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
+    .replaceAll(THIN_SPACES, " ");
 }
 
 /** The same date in its parts, for a screen that sets one of them apart (a big month, a small year). */
