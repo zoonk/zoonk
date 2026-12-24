@@ -1,3 +1,4 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { sourceSchema } from "./source-schema";
 
@@ -9,9 +10,14 @@ export const signingSchema = z.strictObject({
   translator: z.enum(["vlibras"]),
 });
 
-/** What signs the words on a page. */
+/** What signs the words on a student's page. */
 export const shownSigningSchema = signingSchema
   .pick({ name: true, translator: true })
+  .extend({
+    /** This student turned it on, once, for every lesson and on any device. */
+    isOn: z.boolean(),
+    personId: uuidSchema(),
+  })
   .meta({ id: "Signing" });
 export type Signing = z.infer<typeof shownSigningSchema>;
 

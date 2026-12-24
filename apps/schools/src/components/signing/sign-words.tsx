@@ -1,11 +1,11 @@
 "use client";
 
-import { type Signing } from "@zoonk/core/schools/places/signing-schema";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSigningChoice } from "./signing-choice";
 import { FRAME_NEWS, TRANSLATOR_PAGES } from "./translator-page";
 
 type News = (typeof FRAME_NEWS)[number];
@@ -17,23 +17,22 @@ function isNews(data: unknown): data is News {
   return FRAME_NEWS.some((news) => news === data);
 }
 
-/**
- * Signs the words of what's on screen, for a student who signs and reads the written language as their second.
- * The translator loads on the first press and never before, since it's heavy, and then stays for the visit:
- * a browser keeps none of its files for a frame that belongs to nobody. While it's open it follows the page.
- */
-export function SignWords({
-  signing: { name, translator },
+type Choice = NonNullable<ReturnType<typeof useSigningChoice>>;
+
+function Signer({
+  choice: {
+    isOpen,
+    setIsOpen,
+    signing: { name, translator },
+  },
   words,
 }: {
-  signing: Signing;
-  /** Only words of ours. Null while there's nothing to sign. */
+  choice: Choice;
   words: string | null;
 }) {
   const t = useExtracted();
   const frame = useRef<HTMLIFrameElement>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(isOpen);
   const [state, setState] = useState<"failed" | "loading" | "signing">("loading");
 
   const hear = useEffectEvent(({ data, source }: MessageEvent<unknown>) => {
@@ -137,4 +136,19 @@ export function SignWords({
         )}
     </>
   );
+}
+
+/**
+ * Signs the words of what's on screen, for a student who turned it on. The translator loads on the first press
+ * and never before, since it's heavy, and then stays for the visit: a browser keeps none of its files for a
+ * frame that belongs to nobody. While it's open it follows the page.
+ */
+export function SignWords({
+  words,
+}: {
+  /** Only words of ours. Null while there's nothing to sign. */
+  words: string | null;
+}) {
+  const choice = useSigningChoice();
+  return choice?.isOn && <Signer choice={choice} words={words} />;
 }

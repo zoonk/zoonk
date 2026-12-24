@@ -20288,6 +20288,87 @@
         }
       }
     },
+    "/schools/switchSigning": {
+      "post": {
+        "operationId": "switchSigning",
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Switch signing",
+        "tags": [
+          "learning"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchSigningInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SwitchSigningOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/takeAttendance": {
       "post": {
         "operationId": "takeAttendance",
@@ -71428,11 +71509,21 @@
             "enum": [
               "vlibras"
             ]
+          },
+          "isOn": {
+            "type": "boolean"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
           "name",
-          "translator"
+          "translator",
+          "isOn",
+          "personId"
         ],
         "additionalProperties": false
       },
@@ -72313,6 +72404,36 @@
       "SwapSheetsOutput": {
         "type": "object",
         "properties": {},
+        "additionalProperties": false
+      },
+      "SwitchSigningInput": {
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "isOn",
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "SwitchSigningOutput": {
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isOn"
+        ],
         "additionalProperties": false
       },
       "TableKey": {

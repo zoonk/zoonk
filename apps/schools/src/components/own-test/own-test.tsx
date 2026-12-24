@@ -16,6 +16,7 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { TalkMenu } from "../safety/talk-menu";
 import { SignQuestion } from "../signing/sign-question";
+import { SigningChoice } from "../signing/signing-choice";
 import { TestClock } from "./test-clock";
 import { TestQuestion } from "./test-question";
 import { SignInAgain, TestStop } from "./test-stops";
@@ -285,7 +286,9 @@ export function OwnTest({ assignmentId, test }: { assignmentId: string; test: Te
   }
 
   return open ? (
-    <RunningTest key={open.workId} open={open} test={test} />
+    <SigningChoice key={open.workId} signing={test.signed?.signing ?? null}>
+      <RunningTest open={open} test={test} />
+    </SigningChoice>
   ) : (
     <StartTest assignmentId={assignmentId} test={test} />
   );

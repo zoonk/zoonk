@@ -6,7 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { mayUseAi } from "../ai/may-use-ai";
 import { shownSigningSchema } from "../places/signing-schema";
-import { findSigning } from "../signing/find-signing";
+import { readSigning } from "../signing/read-signing";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
 import { isOldEnough } from "./old-enough";
@@ -100,7 +100,7 @@ export const seeGivenLesson = defineSchoolRead({
         run: work && (await toGivenRun({ answers, lesson, screens, work })),
         signing:
           (await db.ownLesson.count({ where: { id: lessonId } })) === 0
-            ? findSigning({ language: lesson.language, school })
+            ? await readSigning({ db, language: lesson.language, personId, school })
             : null,
       },
       learnerId: personId,

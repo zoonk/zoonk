@@ -1286,6 +1286,7 @@
     "./schools/settings/curricula": "./src/schools/settings/curricula.ts",
     "./schools/settings/get-settings": "./src/schools/settings/get-settings.ts",
     "./schools/settings/grading": "./src/schools/settings/grading.ts",
+    "./schools/signing/switch-signing": "./src/schools/signing/switch-signing.ts",
     "./schools/staff/confirm-school": "./src/schools/staff/confirm-school.ts",
     "./schools/staff/content-use": "./src/schools/staff/content-use.ts",
     "./schools/staff/count-school-use": "./src/schools/staff/count-school-use.ts",

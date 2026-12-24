@@ -104,7 +104,7 @@ import {
   setYearCurriculum,
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
-import { listMyWork } from "./student/list-my-work";
+import { STUDENT_CAPABILITIES } from "./student/student-capabilities";
 import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
@@ -266,7 +266,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   giveWork,
   goToStudent,
   letGoAhead,
-  listMyWork,
   sayWeTalked,
   seeAiSettings,
   seeAsks,
@@ -288,6 +287,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
+  ...STUDENT_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
   ...TEST_CAPABILITIES,
   ...TRAINING_CAPABILITIES,

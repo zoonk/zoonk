@@ -5,6 +5,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { HeartHandshakeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { SigningMenuItem } from "../signing/signing-choice";
 
 const TALK_PATH = "/talk";
 
@@ -33,6 +34,7 @@ export function renderTalkMenuItem() {
 export function TalkMenu() {
   return (
     <TaskHeaderMenu>
+      <SigningMenuItem />
       <TalkMenuItem />
     </TaskHeaderMenu>
   );

@@ -19,12 +19,13 @@ export function SchoolLessonVisit({
   learnerId,
   lesson,
   renderHeaderItem,
+  renderSettingItem,
   reportMenuItem,
   run,
 }: Pick<LessonPlayerProviderProps, "adapters"> &
   Pick<
     NonNullable<LessonPlayerProviderProps["slots"]>,
-    "completion" | "renderHeaderItem" | "reportMenuItem"
+    "completion" | "renderHeaderItem" | "renderSettingItem" | "reportMenuItem"
   > & {
     exit: LessonPlayerRoutes["exit"];
     learnerId: string;
@@ -49,9 +50,10 @@ export function SchoolLessonVisit({
       completionKeepsHeader: true,
       completionTitled: true,
       renderHeaderItem,
+      renderSettingItem,
       reportMenuItem,
     }),
-    [completion, renderHeaderItem, reportMenuItem],
+    [completion, renderHeaderItem, renderSettingItem, reportMenuItem],
   );
 
   return (

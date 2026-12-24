@@ -7,7 +7,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
 import { signedQuestionsSchema } from "../places/signing-schema";
-import { findSignedQuestions } from "../signing/find-signing";
+import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
@@ -89,7 +89,9 @@ export const seePractice = defineSchoolRead({
           answered: answer ? { isCorrect: answer.verdict === "right" } : null,
         };
       }),
-      signed: findSignedQuestions({
+      signed: await readSignedQuestions({
+        db,
+        personId: actor.personId,
         questions: practice.asked.map(({ question }) => question),
         school,
       }),

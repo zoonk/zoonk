@@ -16,15 +16,9 @@ export function SignQuestion({
   questions: readonly Question[];
   signed: SignedQuestions | null;
 }) {
-  if (!signed) {
-    return null;
-  }
-
   const question = questions.find(
-    (one) => one.questionId === questionId && signed.questionIds.includes(one.questionId),
+    (one) => one.questionId === questionId && signed?.questionIds.includes(one.questionId),
   );
 
-  return (
-    <SignWords signing={signed.signing} words={question ? readQuestionWords(question) : null} />
-  );
+  return <SignWords words={question ? readQuestionWords(question) : null} />;
 }

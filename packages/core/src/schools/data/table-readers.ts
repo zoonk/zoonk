@@ -42,7 +42,8 @@ export const TABLE_READERS: Record<
   school_consents: (db, page) => db.schoolConsent.findMany(page),
   school_history: (db, page) => db.schoolHistory.findMany(page),
   school_messages: (db, page) => db.schoolMessage.findMany(page),
-  school_people: (db, page) => db.schoolPerson.findMany(page),
+  // A student's choice to have lessons signed is shown to nobody else, the school included.
+  school_people: (db, page) => db.schoolPerson.findMany({ ...page, omit: { wantsSigning: true } }),
   school_roles: (db, page) => db.schoolRole.findMany(page),
   school_years: (db, page) => db.schoolYear.findMany(page),
   teaching_plans: (db, page) => db.teachingPlan.findMany(page),

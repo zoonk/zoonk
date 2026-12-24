@@ -1,7 +1,9 @@
 import { type SchoolFacts } from "../access/school-facts";
-import { type SignedQuestions, type Signing } from "../places/signing-schema";
+import { type Signing } from "../places/signing-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { type GivenQuestion } from "../work/assignment-content";
+
+type Translator = Pick<Signing, "name" | "translator">;
 
 /** What signs this language at a school. Null where nobody made one, and for a language it doesn't read. */
 export function findSigning({
@@ -10,7 +12,7 @@ export function findSigning({
 }: {
   language: string;
   school: Pick<SchoolFacts, "place" | "settings">;
-}): Signing | null {
+}): Translator | null {
   const { signing } = findSchoolPlace(school);
   const [written] = language.split("-");
 
@@ -29,7 +31,7 @@ export function findSignedQuestions({
 }: {
   questions: readonly Pick<GivenQuestion, "id" | "itemId" | "language">[];
   school: Pick<SchoolFacts, "place" | "settings">;
-}): SignedQuestions | null {
+}): { questionIds: string[]; signing: Translator } | null {
   const ours = questions.flatMap(({ id, itemId, language }) => {
     const signing = itemId === null ? null : findSigning({ language, school });
     return signing ? [{ id, signing }] : [];

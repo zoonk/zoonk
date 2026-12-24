@@ -244,6 +244,8 @@ model SchoolPerson {
   birthDate            DateTime?         @map("birth_date") @db.Date
   languages            String[]          @default([])
   photoUrl             String?           @map("photo_url")
+  /// A student's own choice to have lessons signed, which nobody else is shown.
+  wantsSigning         Boolean           @default(false) @map("wants_signing")
   /// Sealed.
   officialNumbers      String?           @map("official_numbers")
   /// Finds the same number again without opening any.

@@ -6,7 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { signedQuestionsSchema } from "../places/signing-schema";
-import { findSignedQuestions } from "../signing/find-signing";
+import { readSignedQuestions } from "../signing/read-signing";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
@@ -125,7 +125,12 @@ export const seeTestToTake = defineSchoolRead({
       },
       questions: rules.isFirst ? countFirst(listLevels(test)) : asked.length,
       seesResults: row.resultsAt !== null && row.resultsAt <= now,
-      signed: findSignedQuestions({ questions: test.content.questions, school }),
+      signed: await readSignedQuestions({
+        db,
+        personId: actor.personId,
+        questions: test.content.questions,
+        school,
+      }),
       state,
       title: row.title ?? "",
     };
