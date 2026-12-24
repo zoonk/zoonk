@@ -6,7 +6,7 @@ import { seeStaffToInvite } from "./invite";
 import { type JoinAsk, listJoinAsks } from "./join-asks";
 
 type Listed = z.output<typeof seeStaffToInvite.output>[number];
-type Alike = Pick<Listed, "classNames" | "email" | "name" | "personId" | "roles">;
+type Alike = Pick<Listed, "classNames" | "emails" | "name" | "personId" | "roles">;
 
 export type WhoAsked = JoinAsk & {
   /**
@@ -32,8 +32,10 @@ export async function getJoinAsks({ schoolId }: { schoolId: string }): Promise<W
   const listed = staff.status === "ready" ? staff.data : [];
 
   return answer.data.asks.map((ask) => {
-    const own = listed.filter(
-      ({ email }) => email && normalizeEmailAddress(email) === normalizeEmailAddress(ask.email),
+    const address = normalizeEmailAddress(ask.email);
+
+    const own = listed.filter(({ emails }) =>
+      emails.some((email) => normalizeEmailAddress(email) === address),
     );
 
     const [known] = own;

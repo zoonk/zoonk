@@ -97,8 +97,15 @@ describe("asking to join a school", () => {
 
     const { email } = await ask("Somebody Else");
 
+    // Beside another address of theirs that was there before.
     await school.within((db) =>
-      db.contact.create({ data: { address: email, channel: "email", personId: omarId } }),
+      db.contact.createMany({
+        data: ["omar@school.example", email].map((address) => ({
+          address,
+          channel: "email" as const,
+          personId: omarId,
+        })),
+      }),
     );
 
     const byAddress = await see();
@@ -155,6 +162,11 @@ describe("asking to join a school", () => {
     sendEmail.mockClear();
 
     await expect(invite(null)).resolves.toStrictEqual({ reason: "changed", status: "refused" });
+
+    await expect(invite(account.email.toUpperCase())).resolves.toStrictEqual({
+      reason: "changed",
+      status: "refused",
+    });
 
     expect(sendEmail).not.toHaveBeenCalled();
 

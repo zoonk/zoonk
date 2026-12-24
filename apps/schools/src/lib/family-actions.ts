@@ -1,6 +1,6 @@
 "use server";
 
-import { announceAbsence } from "@zoonk/core/schools/absences/announce-absence";
+import { announceAbsence, takeBackAbsence } from "@zoonk/core/schools/absences/announce-absence";
 import { recordAiChoice, sayAiChoice } from "@zoonk/core/schools/ai/family-no";
 import { askFamilyCode } from "@zoonk/core/schools/families/family-code";
 import { askAtFamilyDoor } from "@zoonk/core/schools/families/family-door";
@@ -67,6 +67,12 @@ export async function announceAbsenceAction(
   sent: Unchecked<z.input<typeof announceAbsence.input>>,
 ) {
   return runChange(announceAbsence, sent);
+}
+
+export async function takeBackAbsenceAction(
+  sent: Unchecked<z.input<typeof takeBackAbsence.input>>,
+) {
+  return runChange(takeBackAbsence, sent);
 }
 
 export async function bookTogetherAction(sent: Unchecked<z.input<typeof bookTogether.input>>) {
