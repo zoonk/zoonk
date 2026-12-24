@@ -12,7 +12,7 @@ type Lost = Extract<
   { status: "ready" }
 >["data"]["lost"];
 
-/** What they did before and don't now, as a list: “leads Support and writes courses”. Null when nothing is missing. */
+/** What they did before and don't now, to end “no longer”: “leads Support or writes courses”. Null when nothing is missing. */
 function useLostWords() {
   const t = useExtracted();
   const format = useFormatter();
@@ -30,13 +30,13 @@ function useLostWords() {
           ? t({
               description: "Ends “Ana is back, but no longer…”. {teams} is one team or several.",
               message: "leads {teams}",
-              values: { teams: format.list(leads) },
+              values: { teams: format.list(leads, { type: "disjunction" }) },
             })
           : null,
         role && roles[role],
       ].filter((part) => part !== null);
 
-      return parts.length > 0 ? format.list(parts) : null;
+      return parts.length > 0 ? format.list(parts, { type: "disjunction" }) : null;
     },
   };
 }
