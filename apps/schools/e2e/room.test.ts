@@ -8,8 +8,8 @@ import { libraryChapterFixture } from "../../../packages/testing/src/fixtures/li
 import {
   chapterLessonFixture,
   lessonSkillFixture,
-  libraryLessonFixture,
 } from "../../../packages/testing/src/fixtures/library-lessons";
+import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills";
 import { signInTeacher } from "./teacher";
 
@@ -17,11 +17,11 @@ const QUESTION = "Which one rolls?";
 
 /** A class outside the places without cards, at a course with one question a card can answer. */
 async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
-  const [schoolClass, course, chapter, lesson, skill] = await Promise.all([
+  const [schoolClass, course, chapter, { lesson }, skill] = await Promise.all([
     signInTeacher(input),
     courseFixture({ stage: "youngTeens" }),
     libraryChapterFixture(),
-    libraryLessonFixture({ stage: "youngTeens" }),
+    playableLessonFixture({ lesson: { stage: "youngTeens" }, steps: ["explanation"] }),
     skillFixture(),
   ]);
 

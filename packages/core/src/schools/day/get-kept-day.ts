@@ -26,7 +26,10 @@ function toKept(roll: Roll): Roll {
   };
 }
 
-/** Today's classes and their attendance. Null for anyone who takes none, whose phone then keeps nothing. */
+/**
+ * Today's classes, and their attendance where it's taken. Null for anyone who teaches none today, whose phone
+ * then keeps nothing.
+ */
 export async function getKeptDay(): Promise<KeptDay | null> {
   const [answer, reader] = await Promise.all([getToday(), getSchoolReader()]);
 
@@ -42,7 +45,7 @@ export async function getKeptDay(): Promise<KeptDay | null> {
     ),
   );
 
-  if (asked.size === 0) {
+  if (today.meetings.length === 0) {
     return null;
   }
 
