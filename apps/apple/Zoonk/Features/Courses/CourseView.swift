@@ -30,6 +30,8 @@ struct CourseView: View {
     }
     .loads(catalog.course(id: course.id))
     .toolbar {
+      CatalogShareItem(
+        title: course.title, url: catalog.course(id: course.id).value?.course.shareURL())
       CatalogOptionsMenu(
         label: LocalizedStringResource(
           "Course options", table: "Courses", comment: "The course page's menu of options"),
