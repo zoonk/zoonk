@@ -1,9 +1,8 @@
 import "server-only";
-import { type TeamsWork, type TransactionClient } from "@zoonk/db";
+import { type TeamsCompany, type TeamsWork, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
-import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
 import { pickWorkingHours } from "../messages/working-hours";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
@@ -13,9 +12,9 @@ import {
   type MovedWork,
   type PlannedAssignment,
   type PlannedPerson,
-  type WorkPlan,
   planWorks,
 } from "./_utils/plan-works";
+import { withoutWaiting } from "./_utils/without-waiting";
 
 /** Since when they were away and the day they were back, when this is about their coming back. */
 type Returned = { awayFrom: Date; on: Date };
@@ -76,7 +75,7 @@ async function listAssignments(
  */
 async function listPeople(
   db: SystemDb,
-  { personIds, today }: { personIds: string[]; today: Date },
+  { isArriving, personIds, today }: { isArriving: boolean; personIds: string[]; today: Date },
 ) {
   const people = await db.teamsPerson.findMany({
     include: {
@@ -88,7 +87,9 @@ async function listPeople(
       works: { include: { assignment: { select: { language: true, pathId: true } } } },
     },
     where: {
-      OR: [{ firstDay: { gt: today } }, { stays: { some: { toDay: null } } }],
+      ...(!isArriving && {
+        OR: [{ firstDay: { gt: today } }, { stays: { some: { toDay: null } } }],
+      }),
       approvedAt: { not: null },
       id: { in: personIds },
       leftOn: null,
@@ -118,44 +119,88 @@ async function mayGive(
   return there <= 1;
 }
 
-/**
- * Without the courses still being written in the language somebody reads. They get theirs once it's there, instead
- * of beginning it in another one.
- */
-async function withoutWaiting(
-  db: SystemDb,
-  {
-    missing,
-    now,
-    people,
-  }: {
-    missing: WorkPlan["create"];
-    now: Date;
-    people: readonly { id: string; language: string | null }[];
-  },
-): Promise<WorkPlan["create"]> {
-  const languages = await findLanguagesOnTheirWay(db, {
-    now,
-    trainingIds: [
-      ...new Set(
-        missing.flatMap(({ kind, trainingId }) =>
-          kind === "training" && trainingId ? [trainingId] : [],
-        ),
-      ),
-    ],
-  });
-
-  const waited = new Set(languages.map(({ language, trainingId }) => `${trainingId}:${language}`));
-  const reads = new Map(people.map(({ id, language }) => [id, language]));
-
-  return missing.filter(
-    ({ kind, personId, trainingId }) =>
-      kind !== "training" || !waited.has(`${trainingId}:${reads.get(personId)}`),
-  );
-}
-
 async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void> {
   await db.teamsWork.updateMany({ data, where: { doneOn: null, id } });
+}
+
+/** What the list of each of these people has to become. */
+async function planPeople(
+  db: SystemDb,
+  {
+    isArriving = false,
+    now,
+    personIds,
+    redatedId = null,
+    returned,
+    timeZone,
+    workingHours,
+  }: {
+    /** As if they came in this minute, to say what waits for somebody who isn't there yet. */
+    isArriving?: boolean;
+    now: Date;
+    personIds: string[];
+    redatedId?: string | null;
+    returned?: Returned;
+  } & Pick<TeamsCompany, "timeZone" | "workingHours">,
+) {
+  const today = getDateInTimeZone({ date: now, timeZone });
+  const people = await listPeople(db, { isArriving, personIds, today });
+
+  const assignments = await listAssignments(db, {
+    groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
+    personIds: people.map(({ id }) => id),
+    timeZone,
+  });
+
+  const rows = await readGivenRows(
+    db,
+    people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
+  );
+
+  const proofs = await db.teamsProof.findMany({
+    where: {
+      correctedBy: { none: {} },
+      personId: { in: people.map(({ id }) => id) },
+      trainingId: { not: null },
+      workId: null,
+    },
+  });
+
+  const plans = people.map((person) => {
+    const stay = isArriving
+      ? { createdAt: now, fromDay: latest(today, person.firstDay ?? today) }
+      : person.stays.find(({ toDay }) => toDay === null);
+
+    const planned: PlannedPerson = {
+      back: returned ?? null,
+      firstDay: person.firstDay,
+      groups: person.groups.map(({ createdAt, groupId, joinedOn }) => ({
+        addedAt: createdAt,
+        groupId,
+        joinedOn,
+      })),
+      id: person.id,
+      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
+        personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
+      ),
+      since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
+      stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
+      stays: person.stays,
+      workingDays: pickWorkingHours([
+        ...person.groups.map(({ group }) => group.workingHours),
+        workingHours,
+      ]).days,
+      works: person.works.map(({ assignment, ...work }) => ({
+        ...work,
+        language: assignment.language,
+        row: toHeldRow(rows.get(work.assignmentId)),
+      })),
+    };
+
+    return planWorks({ assignments, person: planned, redatedId, today });
+  });
+
+  return { people, plans };
 }
 
 /**
@@ -195,59 +240,13 @@ export async function giveMissing(
     select: { closedAt: true, languages: true, timeZone: true, workingHours: true },
   });
 
-  const today = getDateInTimeZone({ date: now, timeZone });
-  const people = await listPeople(db, { personIds: ids, today });
-
-  const assignments = await listAssignments(db, {
-    groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
-    personIds: people.map(({ id }) => id),
+  const { people, plans } = await planPeople(db, {
+    now,
+    personIds: ids,
+    redatedId,
+    returned,
     timeZone,
-  });
-
-  const rows = await readGivenRows(
-    db,
-    people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
-  );
-
-  const proofs = await db.teamsProof.findMany({
-    where: {
-      correctedBy: { none: {} },
-      personId: { in: people.map(({ id }) => id) },
-      trainingId: { not: null },
-      workId: null,
-    },
-  });
-
-  const plans = people.map((person) => {
-    const stay = person.stays.find(({ toDay }) => toDay === null);
-
-    const planned: PlannedPerson = {
-      back: returned ?? null,
-      firstDay: person.firstDay,
-      groups: person.groups.map(({ createdAt, groupId, joinedOn }) => ({
-        addedAt: createdAt,
-        groupId,
-        joinedOn,
-      })),
-      id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
-        personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
-      ),
-      since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
-      stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
-      stays: person.stays,
-      workingDays: pickWorkingHours([
-        ...person.groups.map(({ group }) => group.workingHours),
-        workingHours,
-      ]).days,
-      works: person.works.map(({ assignment, ...work }) => ({
-        ...work,
-        language: assignment.language,
-        row: toHeldRow(rows.get(work.assignmentId)),
-      })),
-    };
-
-    return planWorks({ assignments, person: planned, redatedId, today });
+    workingHours,
   });
 
   await db.teamsWork.deleteMany({
@@ -265,6 +264,37 @@ export async function giveMissing(
   return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))
     ? db.teamsWork.createManyAndReturn({ data: missing, skipDuplicates: true })
     : [];
+}
+
+/** What somebody invited will find once they come in, nearest day first. It gives nothing. */
+export async function findWhatWaits(
+  tx: TransactionClient,
+  { now, organizationId, personId }: { now: Date; organizationId: string; personId: string },
+): Promise<Pick<TeamsWork, "dueOn" | "kind" | "situationId" | "trainingId">[]> {
+  const db = systemDb(tx, organizationId);
+
+  const { closedAt, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
+    select: { closedAt: true, timeZone: true, workingHours: true },
+  });
+
+  if (!(await mayGive(tx, { closedAt, now, organizationId }))) {
+    return [];
+  }
+
+  const { people, plans } = await planPeople(db, {
+    isArriving: true,
+    now,
+    personIds: [personId],
+    timeZone,
+    workingHours,
+  });
+
+  // Somebody on the list before their first day may have something already.
+  const open = people.flatMap(({ works }) => works.filter(({ doneOn }) => !doneOn));
+
+  return [...open, ...plans.flatMap(({ create }) => create)].toSorted(
+    (a, b) => Number(a.dueOn ?? Infinity) - Number(b.dueOn ?? Infinity),
+  );
 }
 
 /** Everybody something given reaches today, to give it to them or to tidy their lists when it stops. */

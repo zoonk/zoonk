@@ -47,6 +47,11 @@ export async function joinWithLinkAction(token: Unchecked<string>, asked: Unchec
     : { status: "ended" as const };
 }
 
-export async function acceptInvitationAction(token: Unchecked<string>) {
-  return typeof token === "string" ? acceptInvitation(token) : { status: "ended" as const };
+export async function acceptInvitationAction(
+  token: Unchecked<string>,
+  locale: Unchecked<SupportedLocale>,
+) {
+  return typeof token === "string" && typeof locale === "string" && isValidLocale(locale)
+    ? acceptInvitation(token, locale)
+    : { status: "ended" as const };
 }

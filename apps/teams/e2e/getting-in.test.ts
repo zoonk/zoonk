@@ -126,7 +126,7 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy.getByRole("heading", { name: "Welcome, Ivy" })).toBeVisible();
 
-  await ivy.getByRole("button", { name: "Open it" }).click();
+  await ivy.getByRole("button", { name: "Start" }).click();
 
   await expect(ivy.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
@@ -134,4 +134,15 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   await ivy.goto(`/i/${token}`);
 
   await expect(ivy).toHaveURL(new RegExp(`/c/${address}$`, "u"));
+
+  // What they pick to read in is what every page here opens in, whatever an address says.
+  await ivy.getByRole("button", { name: "Ivy Stone, account" }).click();
+  await ivy.getByRole("menuitem", { name: "Language" }).click();
+  await ivy.getByRole("button", { name: "Español" }).click();
+
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}$`, "u"));
+
+  await ivy.goto(`/en/c/${address}/courses`);
+
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
 });

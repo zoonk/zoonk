@@ -235,6 +235,8 @@ describe("an invitation", () => {
       name: "Noah Fischer",
       signedInAs: null,
       status: "ready",
+      waits: [],
+      who: { by: "Maya Torres", team: null },
     });
 
     // On somebody else's phone, it says whose account a press would use.
@@ -245,7 +247,7 @@ describe("an invitation", () => {
       signedInAs: email,
     });
 
-    await expect(signedInAs(null, () => acceptInvitation(token))).resolves.toStrictEqual({
+    await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       address: world.address,
       status: "in",
     });
@@ -267,13 +269,46 @@ describe("an invitation", () => {
       status: "ended",
     });
 
-    await expect(signedInAs(forwarded.id, () => acceptInvitation(token))).resolves.toStrictEqual({
-      status: "ended",
-    });
+    await expect(
+      signedInAs(forwarded.id, () => acceptInvitation(token, "en")),
+    ).resolves.toStrictEqual({ status: "ended" });
 
     const user = await prisma.user.findFirst({ where: { email: person.email ?? "" } });
 
     expect(user).toMatchObject({ name: "Noah Fischer" });
+  });
+
+  it("shows the first courses that wait for them, and nothing a colleague typed", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+
+    const forWhoeverJoins = {
+      forEveryone: true,
+      givenById: world.people.maya.id,
+      whoeverJoins: true,
+    };
+
+    await world.db.teamsAssignment.createMany({
+      data: [
+        { ...forWhoeverJoins, dueInDays: 1, kind: "task", words: "Get your headset from Ruth" },
+        {
+          ...forWhoeverJoins,
+          dueInDays: 5,
+          kind: "training",
+          trainingId: world.refunds.trainingId,
+        },
+      ],
+    });
+
+    const { person, token } = await invite(world);
+    const opened = await signedInAs(null, () => readInvitation(token));
+
+    expect(opened).toMatchObject({
+      waits: [{ kind: "training", minutes: expect.any(Number), title: "Refunds after 30 days" }],
+      who: null,
+    });
+
+    await expect(world.db.teamsWork.count({ where: { personId: person.id } })).resolves.toBe(0);
   });
 
   it("never opens an account its email already has, only its own sign-in does", async () => {
@@ -282,11 +317,11 @@ describe("an invitation", () => {
     const { person, token } = await invite(world);
     const noah = await provenUser({ email: person.email ?? "" });
 
-    await expect(signedInAs(null, () => acceptInvitation(token))).resolves.toStrictEqual({
+    await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       status: "signIn",
     });
 
-    await expect(signedInAs(noah.id, () => acceptInvitation(token))).resolves.toStrictEqual({
+    await expect(signedInAs(noah.id, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       address: world.address,
       status: "in",
     });
@@ -299,7 +334,9 @@ describe("an invitation", () => {
     const gone = await invite(world, { leftOn: new Date("2026-01-01") });
 
     const answers = await signedInAs(null, () =>
-      Promise.all([late.token, gone.token, newToken()].map((token) => acceptInvitation(token))),
+      Promise.all(
+        [late.token, gone.token, newToken()].map((token) => acceptInvitation(token, "en")),
+      ),
     );
 
     expect(answers).toStrictEqual([{ status: "ended" }, { status: "ended" }, { status: "ended" }]);
@@ -311,7 +348,7 @@ describe("an invitation", () => {
     const { token } = await invite(world, { firstDay: new Date("2099-01-04") });
     const noah = await userFixture();
 
-    await expect(signedInAs(noah.id, () => acceptInvitation(token))).resolves.toStrictEqual({
+    await expect(signedInAs(noah.id, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       status: "waits",
     });
 

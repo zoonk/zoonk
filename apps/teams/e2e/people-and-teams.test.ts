@@ -216,7 +216,7 @@ test("somebody invited lands on the first lesson of what their team already has"
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const theirs = await phone.newPage();
   await theirs.goto(`/i/${token}`);
-  await theirs.getByRole("button", { name: "Open it" }).click();
+  await theirs.getByRole("button", { name: "Start" }).click();
   await theirs.getByRole("button", { name: "Got it" }).click();
 
   await expect(theirs.getByText(HEAVY.title).first()).toBeVisible();
