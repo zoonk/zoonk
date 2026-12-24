@@ -18,6 +18,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { FileTextIcon, FileUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
+import { ListCredits } from "./official-text";
 import { OwnLessonRow } from "./own-lesson-row";
 
 function NextRow({ item, track }: NextForClass) {
@@ -112,6 +113,7 @@ export function LibraryHome({
           </ListGroup>
         </PageSection>
       )}
+      <ListCredits items={next.map(({ item }) => item)} />
     </div>
   );
 }

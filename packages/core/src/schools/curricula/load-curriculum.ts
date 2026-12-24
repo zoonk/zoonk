@@ -2,12 +2,15 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { chunk } from "@zoonk/utils/chunk";
+import { normalizeString } from "@zoonk/utils/string";
 import { changeSharedLibrary, readSharedLibrary } from "../access/shared-library";
 import { type Curriculum, type CurriculumItem } from "./curriculum";
 import { toFrameworkRow, toItemRow } from "./curriculum-rows";
 
 /** One insert a transaction, so the largest framework never holds one open for long. */
 const ITEMS_A_WRITE = 1000;
+/** Between a publisher's id and our own, on a requirement that isn't asked anymore. */
+const RETIRED = "~";
 
 export type LoadedCurriculum = {
   added: number;
@@ -54,6 +57,14 @@ function isSame(saved: SavedItem, next: SavedItem): boolean {
   return JSON.stringify(before, keys) === JSON.stringify(after, keys);
 }
 
+const toWords = (text: string) => normalizeString(text).match(/[\p{L}\p{M}\p{N}\p{Sm}%°]+/gu) ?? [];
+
+/** Other words ask for something else, however small. A comma, a capital or a space more asks for the same. */
+function asksAnother(saved: SavedItem, next: Pick<CurriculumItem, "teachable" | "text">): boolean {
+  const isAsked = saved.isTeachable || next.teachable;
+  return isAsked && toWords(saved.text).join(" ") !== toWords(next.text).join(" ");
+}
+
 /** What takes the place of an item a new release dropped: the one with its code, for one of its grades. */
 function findReplacement({
   items,
@@ -72,12 +83,12 @@ function findReplacement({
 function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
   return db.$queryRaw`
     UPDATE curriculum_items AS item SET
-      code = next.code, other_codes = next."otherCodes", text = next.text,
+      publisher_id = next."publisherId", code = next.code, other_codes = next."otherCodes", text = next.text,
       short_title = next."shortTitle", kind = next.kind, parent_id = next."parentId",
       position = next.position, grade_keys = next."gradeKeys", subject_keys = next."subjectKeys",
       is_teachable = next."isTeachable", replaced_by = next."replacedBy", updated_at = now()
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS next(
-      id uuid, code text, "otherCodes" text[], text text, "shortTitle" text, kind text,
+      id uuid, "publisherId" text, code text, "otherCodes" text[], text text, "shortTitle" text, kind text,
       "parentId" uuid, position int, "gradeKeys" text[], "subjectKeys" text[],
       "isTeachable" boolean, "replacedBy" text)
     WHERE item.id = next.id
@@ -97,14 +108,26 @@ async function inBatches(
 
 /**
  * Writes one official curriculum into the shared library. Running it again with the same file changes
- * nothing. A new release updates its texts in place, so a class's plans keep pointing at the same items, and
- * one that's gone names what replaced it or stops being offered.
+ * nothing. A requirement whose words changed in a new release is another one, with nothing written for it yet.
+ * The old one, like one that's gone, stops being offered, names what replaced it and stays as it was for every
+ * plan, test and grade that has it.
  */
 export async function loadCurriculum(curriculum: Curriculum): Promise<LoadedCurriculum> {
   const { framework, items } = curriculum;
   const frameworkId = await saveFramework(curriculum);
   const saved = await listSaved(frameworkId);
-  const byPublisherId = new Map(saved.map((item) => [item.publisherId, item]));
+  const inFile = new Map(items.map((item) => [item.id, item]));
+
+  const reworded = saved.filter((item) => {
+    const now = inFile.get(item.publisherId);
+    return now && asksAnother(item, now);
+  });
+
+  const isReworded = new Set(reworded.map(({ id }) => id));
+
+  const byPublisherId = new Map(
+    saved.flatMap((item) => (isReworded.has(item.id) ? [] : [[item.publisherId, item] as const])),
+  );
 
   const ids = new Map(
     items.map(({ id }) => [id, byPublisherId.get(id)?.id ?? randomUUIDv7()] as const),
@@ -130,6 +153,17 @@ export async function loadCurriculum(curriculum: Curriculum): Promise<LoadedCurr
       replacedBy: findReplacement({ items, saved: item }),
     }));
 
+  // Each leaves its publisher's id to the one that took its place.
+  await inBatches(
+    reworded.map((item) => ({
+      ...item,
+      isTeachable: false,
+      publisherId: `${item.publisherId}${RETIRED}${item.id}`,
+      replacedBy: item.publisherId,
+    })),
+    updateItems,
+  );
+
   // Items name their parents, which come before them in a curriculum's own order.
   await inBatches(added, (db, batch) =>
     db.curriculumItem.createMany({ data: batch, skipDuplicates: true }),
@@ -142,7 +176,7 @@ export async function loadCurriculum(curriculum: Curriculum): Promise<LoadedCurr
     changed: changed.length,
     name: framework.name,
     place: framework.place,
-    replaced: replaced.length,
+    replaced: replaced.length + reworded.length,
     same: next.length - added.length - changed.length,
   };
 }

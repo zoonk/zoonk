@@ -134,6 +134,7 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
 
 function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   return (
+    item.isOffered &&
     track.curriculum === item.curriculum &&
     item.gradeKeys.includes(track.gradeKey) &&
     item.subjectKeys.includes(track.subjectKey)

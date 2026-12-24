@@ -335,6 +335,22 @@ describe("a teacher's plans", () => {
     ).resolves.toMatchObject({ reason: "notThere" });
   });
 
+  it("still opens a class whose requirement the curriculum doesn't ask anymore, and plans it no more", async () => {
+    const { items, plan, planOne } = await makeMathTeacher();
+    const sessionId = await planOne();
+
+    await changeSharedLibrary((db) =>
+      db.curriculumItem.update({ data: { isTeachable: false }, where: { id: items.first } }),
+    );
+
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      item: { id: items.first, isOffered: false },
+      shared: { id: items.planId },
+    });
+
+    await expect(plan(FRIDAY)).resolves.toMatchObject({ reason: "notThere" });
+  });
+
   it("refuses a change asked about a plan another has replaced since", async () => {
     const { items, plan, planOne } = await makeMathTeacher();
     const sessionId = await planOne();

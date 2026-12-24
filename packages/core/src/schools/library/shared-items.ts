@@ -9,6 +9,7 @@ import { readSharedLibrary } from "../access/shared-library";
 import { showCurriculumItem } from "../curricula/curriculum";
 import { STAGES, isOldEnough } from "../work/old-enough";
 import {
+  type Credit,
   type LibraryItem,
   type ListedItem,
   type NamedItem,
@@ -17,6 +18,8 @@ import {
 import { READY_PLAN, planChecksSchema, planContentSchema } from "./plan-content";
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
+
+const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
 
 const ITEM_SELECT = {
   code: true,
@@ -34,6 +37,7 @@ const ITEM_SELECT = {
   },
   gradeKeys: true,
   id: true,
+  isTeachable: true,
   parent: { select: { shortTitle: true, text: true } },
   shortTitle: true,
   subjectKeys: true,
@@ -54,6 +58,7 @@ type ItemRow = {
   };
   gradeKeys: string[];
   id: string;
+  isTeachable: boolean;
   parent: { shortTitle: string | null; text: string } | null;
   shortTitle: string | null;
   subjectKeys: string[];
@@ -77,17 +82,22 @@ function toShown({
   return { ...shown, title: shown.title ?? shown.text ?? code ?? "" };
 }
 
+function toCredit({ credit, license }: Pick<ItemRow["framework"], "credit" | "license">) {
+  return credit ? { license, words: credit } : null;
+}
+
 export function toLibraryItem(row: ItemRow): LibraryItem {
-  const { framework, gradeKeys, id, parent, subjectKeys } = row;
+  const { framework, gradeKeys, id, isTeachable, parent, subjectKeys } = row;
 
   return {
     ...toShown(row),
-    credit: framework.credit ? { license: framework.license, words: framework.credit } : null,
+    credit: toCredit(framework),
     curriculum: framework.publisherId,
     framework: framework.name,
     gradeKeys,
     heading: parent && (toShown({ ...parent, code: null, framework }).title || null),
     id,
+    isOffered: isTeachable,
     isShared: framework.schoolId === SHARED_LIBRARY,
     language: framework.language,
     subjectKeys,
@@ -98,10 +108,18 @@ export function findLibraryItem(
   db: { curriculumItem: Pick<SchoolsDb["curriculumItem"], "findFirst"> },
   itemId: string,
 ) {
-  return db.curriculumItem.findFirst({
-    select: ITEM_SELECT,
-    where: { id: itemId, isTeachable: true },
-  });
+  // One that's not asked anymore too: a class planned on it still reads what it was.
+  return db.curriculumItem.findFirst({ select: ITEM_SELECT, where: { id: itemId } });
+}
+
+/** The credit a line that names an item owes: only when it's the publisher's words, and not our title or a code. */
+export function getTitleCredit(
+  row: Pick<ItemRow, "code" | "shortTitle" | "text"> & {
+    framework: Pick<ItemRow["framework"], keyof typeof NAMED_BY>;
+  },
+): Credit | null {
+  const { text, title } = toShown(row);
+  return text !== null && title === text ? toCredit(row.framework) : null;
 }
 
 /** One of everyone's items. Null for a school's own, which only its people may read. */
@@ -125,7 +143,7 @@ function findGradeItems(
     orderBy: { position: "asc" },
     select: {
       code: true,
-      framework: { select: { source: true, textUse: true } },
+      framework: { select: NAMED_BY },
       id: true,
       parentId: true,
       shortTitle: true,
@@ -155,6 +173,7 @@ function toListedItems({
     .filter(({ id }) => !split.has(id))
     .map(({ skills, ...row }) => ({
       code: row.code,
+      credit: getTitleCredit(row),
       id: row.id,
       isWritten: writtenIds.has(row.id),
       skillIds: skills.map(({ skillId }) => skillId),
