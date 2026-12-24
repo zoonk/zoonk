@@ -8,7 +8,6 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
 import { isAppAnswer } from "../dev/ready.mts";
-import { inlineRscPayload } from "../verify/requests.mts";
 import { analyzeDevelopmentDatabase } from "../worktree/databases.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
 import { compareSides } from "./compare.mts";
@@ -22,32 +21,10 @@ const POLL_MS = 3 * MS_PER_SECOND;
 const REQUEST_MS = 10 * MS_PER_SECOND;
 const STOP_WAIT_MS = 60 * MS_PER_SECOND;
 
-function buildField(row: string): unknown {
-  try {
-    const root: unknown = JSON.parse(row.slice("0:".length));
-    return typeof root === "object" && root !== null ? Reflect.get(root, "b") : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
- * Next.js writes the build id into the root row (`0:`) of the payload each page inlines, as `"b"`,
- * when no deployment id is set, as on a local `next start`.
+ * The server answers with the build `pnpm start` just wrote, not an earlier one: Next.js serves a
+ * build's own files under its id, at any address of the app.
  */
-function servedBuildId(html: string): string | undefined {
-  const ids = new Set(
-    inlineRscPayload(html)
-      .split("\n")
-      .filter((row) => row.startsWith("0:"))
-      .map((row) => buildField(row)),
-  );
-
-  const [id] = ids;
-  return ids.size === 1 && typeof id === "string" ? id : undefined;
-}
-
-/** The server answers with the build `pnpm start` just wrote, not an earlier one. */
 async function servesCurrentBuild({
   app,
   checkout,
@@ -61,11 +38,15 @@ async function servesCurrentBuild({
     () => "",
   );
 
-  const html = await fetch(url, { signal: AbortSignal.timeout(REQUEST_MS) })
-    .then(async (response) => response.text())
-    .catch(() => "");
-
-  return built.trim() !== "" && servedBuildId(html) === built.trim();
+  return (
+    built.trim() !== "" &&
+    (await fetch(new URL(`/_next/static/${built.trim()}/_buildManifest.js`, url), {
+      signal: AbortSignal.timeout(REQUEST_MS),
+    }).then(
+      (response) => response.ok,
+      () => false,
+    ))
+  );
 }
 
 async function stop(child: ChildProcess | undefined): Promise<void> {
@@ -99,6 +80,12 @@ async function serve({
   environment: NodeJS.ProcessEnv;
   log: string;
 }): Promise<ChildProcess> {
+  const services = [...new Set([app, "api"])].map((name) => ({
+    app: name,
+    checkout,
+    url: getServiceUrl({ currentDirectory: checkout, serviceName: name }),
+  }));
+
   const url = getServiceUrl({ currentDirectory: checkout, serviceName: app });
 
   const answers = await fetch(url, { signal: AbortSignal.timeout(REQUEST_MS) }).then(
@@ -118,7 +105,7 @@ async function serve({
 
   const child = spawn(
     process.execPath,
-    ["scripts/dev/start.mts", "--production", ...new Set([app, "api"])],
+    ["scripts/dev/start.mts", "--production", ...services.map((service) => service.app)],
     {
       cwd: checkout,
       env: { ...environment, ZOONK_NO_AI_SPEND: "1" },
@@ -136,7 +123,9 @@ async function serve({
       }
 
       // oxlint-disable-next-line no-await-in-loop -- polls until the build serves
-      if (await servesCurrentBuild({ app, checkout, url })) {
+      const ready = await Promise.all(services.map(async (item) => servesCurrentBuild(item)));
+
+      if (ready.every(Boolean)) {
         return child;
       }
 
