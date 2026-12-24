@@ -231,7 +231,6 @@ private fun Conversation(
             onContinue = exits::close,
             onClose = exits::close,
             nextTask =
-                // A mock's task goes back to its mock.
                 examTask
                     ?.takeIf { it.sectionId == null }
                     ?.nextTask
