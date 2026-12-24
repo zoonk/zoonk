@@ -27,7 +27,10 @@ struct AppTabView: View {
           from: previous, to: current, guestID: guestID, isSigningIn: session.isWorking)
         learner.rememberBuddyTab()
       }
-      .onChange(of: learner.summary.value, initial: true) { _, summary in
+      .onChange(of: learner.summary.value, initial: true) { previous, summary in
+        if let previous, let summary, previous.activeGoalID != summary.activeGoalID {
+          router.activeGoalChanged()
+        }
         if let identity = summary?.identity {
           guestID = identity.isAnonymous ? identity.userID : nil
         }
