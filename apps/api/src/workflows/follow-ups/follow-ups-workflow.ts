@@ -263,18 +263,14 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return;
     }
     case "answerResearchUpload":
-      await startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
-      return;
+      return startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
     case "checkSpeechClip":
-      await startSpeechClipChecks({
+      return startSpeechClipChecks({
         analytics: { distinctId: userId },
         assetIds: [followUp.input.assetId],
       });
-
-      return;
     case "readUpload":
-      await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
-      return;
+      return waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
     case "checkUploadVisibility": {
       const { sourceId } = followUp.input;
       await start(sourceVisibilityWorkflow, [{ ownerId: userId, sourceId }]);
