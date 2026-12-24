@@ -124,6 +124,24 @@ describe("how long a proof is kept", () => {
     await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));
   });
 
+  it("lasts while a law may start at more people than we counted, until the company says how many it has", async () => {
+    const { teamsCompany } = world.db;
+
+    await teamsCompany.updateMany({
+      data: { city: "Brooklyn", region: "NY", size: null },
+      where: {},
+    });
+
+    // The city keeps it 3 years, from 15 people.
+    const york = await prove("former", { cardId: "us-harassment-new-york", doneOn: daysAgo(400) });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([york]));
+
+    await teamsCompany.updateMany({ data: { size: 1 }, where: {} });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set());
+  });
+
   it("waits 30 days from when they were taken out, however long ago their last day is said to be", async () => {
     const { db, organizationId, people } = world;
     const { id: personId, userId } = people.nina;

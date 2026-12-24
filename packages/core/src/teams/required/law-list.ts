@@ -174,13 +174,7 @@ export const answerLawQuestion = defineTeamsChange({
     return {
       after: { answer: z.json().parse(answer) },
       before: null,
-      output: {
-        question: getQuestion({
-          ...company,
-          ...changed,
-          headcount: changed.size ?? company.headcount,
-        }),
-      },
+      output: { question: getQuestion({ ...company, ...changed }) },
     };
   },
   tool: false,
