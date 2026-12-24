@@ -5,19 +5,19 @@ import { askApiForFile } from "../../follow-ups/ask-api";
 import { askSchoolNow } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { nameCourses } from "../classes/name-courses";
-import { MOST_CLASSES } from "../marks/papers-to-print";
 import { readCrest } from "../schools/read-crest";
+import { CLASSES_A_FILE } from "./classes-a-file";
 import { type DiaryFacts } from "./diary-schema";
 import { readDiary } from "./read-diary";
 import { seeDiaryToPrint } from "./see-diary";
 import { type DiaryContent, toDiary } from "./to-diary";
 
-/** A whole school's diaries are many times its report cards. */
-const LIMIT_MS = 280_000;
+/** Eight classes take about half a minute, and a school's connection may be slow. */
+const LIMIT_MS = 240_000;
 
 /** What crosses to the API: ids, never a child's day. It reads the records again. */
 export const diariesToPrintSchema = z.strictObject({
-  classIds: z.array(uuidSchema()).min(1).max(MOST_CLASSES),
+  classIds: z.array(uuidSchema()).min(1).max(CLASSES_A_FILE),
   schoolId: uuidSchema(),
   /** With 2, each diary starts on a sheet of its own. */
   sides: z.union([z.literal(1), z.literal(2)]),

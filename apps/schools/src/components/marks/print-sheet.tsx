@@ -32,15 +32,24 @@ async function savePdf({ name, url }: { name: string; url: string }): Promise<st
   return decodeURIComponent(response.headers.get(MISSING_HEADER) ?? "");
 }
 
+function splitClasses(classIds: readonly string[], most = classIds.length): string[][] {
+  return Array.from({ length: Math.ceil(classIds.length / most) }, (_, index) =>
+    classIds.slice(index * most, (index + 1) * most),
+  );
+}
+
 /** What's on the page in the browser's own window, or a class or the whole school as one file for the printer. */
 export function PrintSheet({
   choices,
+  classesAFile,
   firstChoice = 0,
   onClose,
   path,
   termKey,
 }: {
   choices: readonly PrintChoice[];
+  /** More than these come as several files, one after another. All in one when it's left out. */
+  classesAFile?: number;
   /** Its place among them. */
   firstChoice?: number;
   onClose: () => void;
@@ -65,14 +74,25 @@ export function PrintSheet({
 
     setIsMaking(true);
 
-    const query = new URLSearchParams([
-      ...choice.classIds.map((id): [string, string] => ["class", id]),
-      ["sides", sides],
-      ...(termKey ? [["term", termKey] as [string, string]] : []),
-    ]);
+    const files = splitClasses(choice.classIds, classesAFile);
 
     const { data: missing } = await safeAsync(() =>
-      savePdf({ name: `${choice.label}.pdf`, url: `${path}?${query.toString()}` }),
+      files.reduce<Promise<string[]>>(async (earlier, classIds, index) => {
+        const before = await earlier;
+
+        const query = new URLSearchParams([
+          ...classIds.map((id): [string, string] => ["class", id]),
+          ["sides", sides],
+          ...(termKey ? [["term", termKey] as [string, string]] : []),
+        ]);
+
+        const left = await savePdf({
+          name: `${choice.label}${files.length > 1 ? ` ${index + 1}` : ""}.pdf`,
+          url: `${path}?${query.toString()}`,
+        });
+
+        return left ? [...before, left] : before;
+      }, Promise.resolve([])),
     );
 
     setIsMaking(false);
@@ -84,12 +104,12 @@ export function PrintSheet({
 
     onClose();
 
-    if (missing) {
+    if (missing.length > 0) {
       showErrorToast(
         t({
           description: "Names of students whose report card couldn't be drawn, out of a class.",
           message: "Not in the file: {names}. Print them one by one.",
-          values: { names: missing },
+          values: { names: missing.join(", ") },
         }),
       );
     }

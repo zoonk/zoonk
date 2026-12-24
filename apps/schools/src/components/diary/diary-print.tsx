@@ -1,6 +1,7 @@
 "use client";
 
 import { PrintSheet } from "@/components/marks/print-sheet";
+import { CLASSES_A_FILE } from "@zoonk/core/schools/diary/classes-a-file";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -38,6 +39,7 @@ export function DiaryPrint({
             { classIds: null, label: className },
             { classIds: allClassIds, label: t("Whole school") },
           ]}
+          classesAFile={CLASSES_A_FILE}
           onClose={() => setIsPicking(false)}
           path="/api/diaries"
           termKey={termKey}

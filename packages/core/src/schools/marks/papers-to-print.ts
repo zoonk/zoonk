@@ -11,7 +11,7 @@ import { seePapers } from "./papers";
 import { readClassPapers } from "./read-class-papers";
 import { type ReportCardContent, toReportCard } from "./report-card";
 
-export const MOST_CLASSES = 60;
+const MOST_CLASSES = 60;
 /** Four hundred cards take under half a minute, and a school's connection may be slow. */
 const LIMIT_MS = 240_000;
 

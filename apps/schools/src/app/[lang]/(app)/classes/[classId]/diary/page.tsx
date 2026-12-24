@@ -99,25 +99,23 @@ async function Diary({ params, searchParams }: Props) {
         )
       }
       back={{ href: getClassPlanPath(classId), label: className }}
-      readout={
-        <DiaryChoices
-          allSubjects={t({
-            description: "[option] Every subject a teacher teaches in a class.",
-            message: "All subjects",
-          })}
-          classId={classId}
-          shown={{ subjectId: shownSubjectId, termKey: shownTerm }}
-          subjectLabel={words.subject}
-          subjects={subjects.map(({ id, name }) => toChoice({ key: id, name }))}
-          termLabel={words.term}
-          terms={[
-            ...diary.terms.map((term) => toChoice(term)),
-            { key: WHOLE_YEAR, name: words.year },
-          ]}
-        />
-      }
       title={words.diary}
     >
+      <DiaryChoices
+        allSubjects={t({
+          description: "[option] Every subject a teacher teaches in a class.",
+          message: "All subjects",
+        })}
+        classId={classId}
+        shown={{ subjectId: shownSubjectId, termKey: shownTerm }}
+        subjectLabel={words.subject}
+        subjects={subjects.map(({ id, name }) => toChoice({ key: id, name }))}
+        termLabel={words.term}
+        terms={[
+          ...diary.terms.map((term) => toChoice(term)),
+          { key: WHOLE_YEAR, name: words.year },
+        ]}
+      />
       {firstMissing && diary.mayTakeAttendance && (
         <ListGroup>
           <ListRowLink href={getRollPath({ classId, day: firstMissing })}>

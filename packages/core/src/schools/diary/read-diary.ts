@@ -45,16 +45,22 @@ async function readTeachers({ classId, db }: { classId: string; db: SchoolsDb })
   };
 }
 
-function listStudents(
-  book: MarkBook,
-  stays: readonly (DiaryStudent["stays"][number] & { personId: string })[],
-) {
+function listStudents({
+  book,
+  hasNumbers,
+  stays,
+}: {
+  book: MarkBook;
+  /** The school keeps its lists by number. By name, one beside each only looks out of order. */
+  hasNumbers: boolean;
+  stays: readonly (DiaryStudent["stays"][number] & { personId: string })[];
+}) {
   const staysOf = Map.groupBy(stays, ({ personId }) => personId);
 
   return book.students.map(({ enrollmentId, name, number, personId }) => ({
     enrollmentId,
     name: name.full,
-    number,
+    number: hasNumbers ? number : null,
     personId,
     stays: (staysOf.get(personId) ?? []).map(({ endsOn, id, startsOn }) => ({
       endsOn,
@@ -128,7 +134,7 @@ export async function readDiary({
     where: { classId },
   });
 
-  const students = listStudents(book, stays);
+  const students = listStudents({ book, hasNumbers: place.rollOrder === "number", stays });
   const isByLesson = getTaken(classDays).every === "lesson";
 
   const toDocument = (term: Term, ids: string[]): DiaryDocument => {
