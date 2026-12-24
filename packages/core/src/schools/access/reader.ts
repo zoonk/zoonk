@@ -1,13 +1,13 @@
 import "server-only";
 import { cacheTag } from "next/cache";
+import { hasLeft } from "./grants";
 import { type SchoolFacts, readSchoolsAndTheirs } from "./school-facts";
 import { getSchoolTag } from "./school-tags";
 import { type SchoolCaller, getSchoolCaller } from "./who";
 
 export type SchoolReader = { caller: SchoolCaller; schools: SchoolFacts[] };
 
-/** Who is asking and the schools they can reach, read now. What a change starts from. */
-export async function readSchoolReader(): Promise<SchoolReader | null> {
+async function readCaller(): Promise<SchoolReader | null> {
   const caller = await getSchoolCaller();
 
   return (
@@ -16,6 +16,27 @@ export async function readSchoolReader(): Promise<SchoolReader | null> {
       schools: await readSchoolsAndTheirs(caller.places.map(({ schoolId }) => schoolId)),
     }
   );
+}
+
+function isOfSchoolThatLeft({ caller, schools }: SchoolReader): boolean {
+  return caller.kind === "student" && schools.some((school) => hasLeft(school));
+}
+
+/**
+ * Who is asking and the schools they can reach, read now. What a change starts from. A student whose school
+ * left is nobody here anymore, whatever their session says.
+ */
+export async function readSchoolReader(): Promise<SchoolReader | null> {
+  const reader = await readCaller();
+  return reader && !isOfSchoolThatLeft(reader) ? reader : null;
+}
+
+/** Whether that's why nobody is here, so the screen can say it. */
+export async function isStudentsSchoolGone(): Promise<boolean> {
+  "use cache: private";
+
+  const reader = await readCaller();
+  return reader !== null && isOfSchoolThatLeft(reader);
 }
 
 /** The same, once for all the reads of a page. */

@@ -1,4 +1,6 @@
+import { HandUp } from "@/components/enter/hand-up";
 import { hasDeviceClasses } from "@/lib/device-classes";
+import { isStudentsSchoolGone } from "@zoonk/core/schools/access/reader";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type AppHref, getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
@@ -16,11 +18,16 @@ import { getExtracted } from "next-intl/server";
 
 /** In place of what only signed-in people see; it comes back to `next`. */
 export async function SignInGate({ next }: { next: AppHref }) {
-  const [t, locale, isShared] = await Promise.all([
+  const [t, locale, isShared, isGone] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     hasDeviceClasses(),
+    isStudentsSchoolGone(),
   ]);
+
+  if (isGone) {
+    return <HandUp>{t("Your school isn’t using Zoonk right now. Ask your teacher.")}</HandUp>;
+  }
 
   return (
     <Empty>

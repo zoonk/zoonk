@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Ways() {
-  const [account, classes] = await Promise.all([getAccount(), getDeviceClasses()]);
-  return <StudentSignIn adult={account?.name ?? null} classes={classes} />;
+  const [account, known] = await Promise.all([getAccount(), getDeviceClasses()]);
+  return <StudentSignIn adult={account?.name ?? null} {...known} />;
 }
 
 export default function StudentPage() {
