@@ -1,6 +1,8 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useFamilyHistoryWords } from "./use-family-history-words";
+import { useMarksHistoryWords } from "./use-marks-history-words";
 
 /**
  * What each change or read is called in the history, as few words as say it. One that isn't here shows the
@@ -8,6 +10,8 @@ import { useExtracted } from "next-intl";
  */
 export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
+  const families = useFamilyHistoryWords();
+  const marks = useMarksHistoryWords();
 
   const calendar = t("School calendar");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
@@ -18,55 +22,31 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     message: "Curriculum and grading",
   });
 
-  const column = t({ description: "[history] A column of marks.", message: "Column of grades" });
-
   return {
+    ...families,
+    ...marks,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,
     addContact: t("Phone or email added"),
     addGuardian: t("Adult added"),
-    addMarkColumn: column,
-    addOwnContact: t("Family added a phone or email"),
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
-    announceAbsence: t("Family said they’ll be away"),
-    answerFamilyRequest: t("Answered a family’s request"),
-    answerMessage: t("Family answered"),
-    askForAdult: t("Family asked to change who picks up"),
-    askForMissing: t("Missing work asked for"),
     askToCorrectAlert: t("Family asked to correct an alert"),
-    bookMeeting: t("Meeting booked"),
-    bookTogether: t("Meetings booked"),
     bringCurriculum: grading,
-    callFamily: t("Called the family"),
-    cancelMeeting: t("Meeting time taken out"),
+    changeAiSettings: t("Artificial intelligence"),
     changeCalmTime: grading,
     changeClass: setup,
-    changeClosedMark: t({
-      description: "[history] A mark changed after its term was closed.",
-      message: "Closed mark changed",
-    }),
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
-    changeMarkColumn: column,
+    changeHelpers: t("Who students can ask for"),
     changePerson: t("Details"),
-    changeQuietHours: t("Messages to families"),
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
     changeSignInSettings: t("How students sign in"),
-    chooseLanguage: t("Family’s language"),
-    closeClassYear: t({
-      description: "[history] Who passed the year in one class was written down.",
-      message: "Class’s year closed",
-    }),
+    checkAnswer: t("Student’s answer checked"),
+    checkWork: t("Student’s work checked"),
     closeSchoolYear: t("School year closed"),
-    closeTerm: t("Term closed"),
-    decideYear: t({
-      description: "[history] Teachers decided together about a student's year.",
-      message: "Teachers’ decision",
-    }),
-    draftComments: t("Comments drafted with AI"),
     dropDraftYear: t("Next year’s plan deleted"),
     dropRole: t("Role put back or deleted"),
     endRole: t("Role taken away"),
@@ -74,16 +54,28 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),
     giveRole: t("Role given"),
+    giveWork: t("Work given"),
+    goToStudent: t({
+      description:
+        "After a student's name: an adult said they're going to them, since they asked to talk.",
+      message: "Someone went to find them",
+    }),
+    handInFor: t("Work handed in for a student"),
     inviteFamilies: t("Families invited"),
+    inviteSchoolLeaders: t("Invited by Zoonk"),
     inviteStaff: t("Staff invited"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),
     leaveSchool: t("Left the school"),
+    letGoAhead: t("Students can go ahead"),
     makeClass: t("Class added"),
     makeClassCards: t("Cards printed"),
     makeNextYear: t("Next year planned"),
     moveStudent: t("Class changed"),
-    offerMeetings: t("Times offered to families"),
+    openBoard: t({
+      description: "The class's screen at the front of the room.",
+      message: "Board opened",
+    }),
     openClassCode: t("Code for the board"),
     openClassPictures: t("Everyone’s pictures shown"),
     openFirstYear: t("School year opened"),
@@ -93,29 +85,25 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     removeClass: t("Class removed"),
     removeClassSubject: setup,
     removeGuardian: t("Adult removed"),
-    removeMarkColumn: t({
-      description: "[history] A column of marks was taken out.",
-      message: "Column removed",
-    }),
-    removeOwnContact: t("Family removed a phone or email"),
+    removeNote: t("Note taken back"),
     removeOwnCurriculum: grading,
     removeSchoolDays: calendar,
-    saveBroughtResult: t({
-      description: "[history] A result a student brought from another school.",
-      message: "Result from their last school",
-    }),
-    saveComment: t({
-      description: "[history] What a teacher wrote for a student's report.",
-      message: "Report comment",
-    }),
     saveHealthNote: t("Health note"),
     saveImport: t("List of people brought in"),
-    saveMarks: t({ description: "[history] A student's mark.", message: "Grade" }),
+    saveNote: t("Note"),
     saveRole: t("What a role sees"),
-    sayWhereTheyAre: t("Wrote where a student is"),
+    saveRoom: t({
+      description: "What a class did in one lesson, saved from the teacher's phone.",
+      message: "Lesson’s answers saved",
+    }),
+    sayHowItWent: t("How a lesson went"),
+    sayWeTalked: t({
+      description:
+        "After a student's name: an adult wrote that they talked, since the student asked to.",
+      message: "Someone talked with them",
+    }),
+    seatNewcomer: t("New student placed"),
     seeCustody: t("What an adult may do"),
-    sendMessage: t("Message sent"),
-    sendToSchool: t("Message to the whole school"),
     setClassCurriculum: setup,
     setClassTeacher: teacher,
     setDayLength: calendar,
@@ -125,30 +113,24 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     setSubjectTeacher: teacher,
     setYearCurriculum: grading,
     setYearDates: calendar,
-    shareTerm: t({
-      description: "[history] A class's results were shared with students and families.",
-      message: "Results shared",
+    showOnBoard: t({
+      description: "The class's screen at the front of the room.",
+      message: "Shown on the board",
     }),
     splitPeople: t("Records taken apart"),
     splitYear: calendar,
     stopClassCode: t("Class code stopped: too many wrong tries"),
     stopContact: t("Phone or email stopped"),
-    stopMessages: t("Family stopped messages"),
     stopStudentKey: t("Sign-in stopped: too many wrong tries"),
     switchSchoolTool: t({
       description: "A school's settings: which parts of the app it uses.",
       message: "What your school uses",
     }),
-    takeBackMessage: t("Message taken back"),
-    takeBackTerm: t({
-      description: "[history] Results stopped from coming out before anyone saw them.",
-      message: "Sharing stopped",
-    }),
+    takeAttendance: t("Attendance"),
+    takeBackWork: t("Work taken back"),
     takeCourseFromClass: t("Course taken back"),
     takeCourseFromGrade: t("Course taken back"),
     undoEnrollmentChange: t("Class change undone"),
     undoImport: t("List of people taken back"),
-    writeInTalk: t("Message sent"),
-    writeToTeacher: t("Family wrote to a teacher"),
   };
 }

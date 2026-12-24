@@ -97,7 +97,7 @@ export function YearTable({
                 </td>
               ))}
               {recovery && <td className="min-w-20 px-1 text-end">{drawRecovery(student)}</td>}
-              <td className="ps-2 text-end whitespace-nowrap">
+              <td className="px-2 text-end whitespace-nowrap">
                 {outcome && <span className="text-muted-foreground me-3 text-xs">{outcome}</span>}
                 <ResultText scale={scale} value={student.year?.value ?? null} />
               </td>

@@ -45,12 +45,20 @@ function useWentWords(): Record<Question["went"], string> {
   return {
     blank: t({ description: "[answer-status] A question left with no answer.", message: "Blank" }),
     partly: t({ description: "[answer-status] Some of the points.", message: "Partly right" }),
-    right: t({ description: "[answer-status] A question answered right.", message: "Right" }),
+    right: t({
+      description: "[answer-status] A question answered right.",
+      id: "ownTestRight",
+      message: "Right",
+    }),
     waiting: t({
       description: "[answer-status] The teacher hasn't read this answer yet.",
       message: "Your teacher is still reading it",
     }),
-    wrong: t({ description: "[answer-status] A question answered wrong.", message: "Wrong" }),
+    wrong: t({
+      description: "[answer-status] A question answered wrong.",
+      id: "ownTestWrong",
+      message: "Wrong",
+    }),
   };
 }
 

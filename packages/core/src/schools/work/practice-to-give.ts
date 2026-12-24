@@ -1,4 +1,5 @@
 import "server-only";
+import { type ContentStage } from "@zoonk/db/enums";
 import { type PracticeCandidate, readPracticeSkill } from "../../library/items/practice-bank";
 import { listQuestionTexts } from "./given-rows";
 import { STAGES, isOldEnough } from "./old-enough";
@@ -29,6 +30,8 @@ export type PracticeToGive = {
   /** The bank's questions, in the order they'll be asked. */
   questions: { itemId: string; text: string }[];
   skillId: string;
+  /** Whom the questions were written for. */
+  stage: ContentStage | null;
   title: string;
 };
 
@@ -65,6 +68,7 @@ export async function getPracticeToGive({
           text: texts.get(id) ?? "",
         })),
         skillId,
+        stage: candidates[0]?.stage ?? null,
         title: skill.name,
       }
     : null;

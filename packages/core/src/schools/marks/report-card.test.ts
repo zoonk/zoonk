@@ -268,14 +268,14 @@ describe("a year's report card", { timeout: A_WHOLE_YEAR_MS }, () => {
         student: "Pia Kowal",
       },
       {
-        // 12 of 20 days: under the 75% that even a plan needs.
-        facts: { Result: "Stays in the grade" },
+        // 12 of 20 days: under the 75% that even a plan needs. Texas prints no attendance, but this decided it.
+        facts: { Attendance: "60%", Result: "Stays in the grade" },
         rows: { "English language arts": "95 A", Mathematics: "95 A" },
         student: "Rosa Medina",
       },
       {
         // 65 in mathematics, under 70.
-        facts: { Result: "Stays in the grade" },
+        facts: { Attendance: "100%", Result: "Stays in the grade" },
         rows: { "English language arts": "80 B", Mathematics: "65 F" },
         student: "Quentin Shaw",
       },

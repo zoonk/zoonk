@@ -19,7 +19,7 @@ const decidedSchema = z.object({ outcome: z.enum(DECISIONS) });
 const OUTCOMES = ["credits", "failed", "passed", "plan", "recovery", "waiting"] as const;
 const calculatedSchema = z.object({ outcome: z.enum(OUTCOMES) });
 
-export type YearDecision = z.infer<typeof decidedSchema>["outcome"];
+type YearDecision = z.infer<typeof decidedSchema>["outcome"];
 
 export type SavedYear = {
   /** What the rules said when the year was closed. Null before that. */

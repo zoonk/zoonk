@@ -5,6 +5,7 @@ import { decideYearAction } from "@/lib/marks-actions";
 import { getPapersPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SeenCouncil } from "@zoonk/core/schools/marks/council";
+import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -24,6 +25,10 @@ const MAX_WHY = 600;
 type Student = SeenCouncil["students"][number];
 type Decision = NonNullable<Student["decision"]>["is"];
 
+function nameDecisions(words: Words): Record<Decision, string> {
+  return { failed: words.stays, passed: words.passedByCouncil, recovery: words.recovery };
+}
+
 /** A reason, then either answer. Neither is ready to press before there is one. */
 function DecisionBar({
   canDecide,
@@ -31,6 +36,7 @@ function DecisionBar({
   onWhy,
   other,
   otherLabel,
+  passLabel,
   reasonLabel,
   why,
 }: {
@@ -39,6 +45,7 @@ function DecisionBar({
   onWhy: (why: string) => void;
   other: Student["other"];
   otherLabel: string;
+  passLabel: string;
   reasonLabel: string;
   why: string;
 }) {
@@ -54,7 +61,7 @@ function DecisionBar({
             maxLength={MAX_WHY}
             onChange={(event) => onWhy(event.target.value)}
             placeholder={t({
-              description: "[label] The reason for a decision or a change.",
+              description: "The reason for a decision or a change.",
               message: "Why?",
             })}
             value={why}
@@ -63,7 +70,7 @@ function DecisionBar({
         stackSecondary
       >
         <Button
-          className="flex-1 lg:flex-none"
+          className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide(other)}
           size="xl"
@@ -72,16 +79,13 @@ function DecisionBar({
           {otherLabel}
         </Button>
         <Button
-          className="flex-1 lg:flex-none"
+          className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide("passed")}
           size="xl"
           variant="outline"
         >
-          {t({
-            description: "[button] Teachers decide that a student passes the year.",
-            message: "Pass",
-          })}
+          {passLabel}
         </Button>
       </BottomBarActions>
     </BottomBar>
@@ -121,9 +125,16 @@ function StudentHead({
  * The teachers' council, one student at a time with everything in sight. Neither answer is ready to press:
  * passing a child or not always takes a reason, which is kept with who was there.
  */
-export function CouncilScreen({ council }: { council: SeenCouncil }) {
+export function CouncilScreen({
+  council,
+  words,
+}: {
+  council: SeenCouncil;
+  /** In the reader's language, while the minutes stay in the school's. */
+  words: Words;
+}) {
   const t = useExtracted();
-  const { classId, className, languages, mayDecide, people, students, words } = council;
+  const { classId, className, languages, mayDecide, people, students } = council;
   const { change, pending } = useChange({ termClosed: t("This year was already closed.") });
 
   const [currentId, setCurrentId] = useState(
@@ -140,11 +151,7 @@ export function CouncilScreen({ council }: { council: SeenCouncil }) {
   const student = students.find(({ enrollmentId }) => enrollmentId === currentId);
   const back = { href: getPapersPath(classId), label: className };
 
-  const outcomeWords: Record<Decision, string> = {
-    failed: words.stays,
-    passed: words.passedByCouncil,
-    recovery: words.recovery,
-  };
+  const outcomeWords = nameDecisions(words);
 
   if (!student) {
     return (
@@ -191,7 +198,7 @@ export function CouncilScreen({ council }: { council: SeenCouncil }) {
           {students.some((one) => one.decision) && (
             <Button
               aria-label={t({
-                description: "[button] Prints what a council of teachers decided, to sign.",
+                description: "Prints what a council of teachers decided, to sign.",
                 message: "Print the minutes",
               })}
               icon={<PrinterIcon aria-hidden="true" />}
@@ -211,6 +218,7 @@ export function CouncilScreen({ council }: { council: SeenCouncil }) {
             onWhy={(value) => setWhyOf((now) => ({ ...now, [enrollmentId]: value }))}
             other={other}
             otherLabel={outcomeWords[other]}
+            passLabel={words.passed}
             reasonLabel={words.reason}
             why={why}
           />
@@ -245,7 +253,11 @@ export function CouncilScreen({ council }: { council: SeenCouncil }) {
               size="lg"
               variant="outline"
             >
-              {t({ description: "[button] Goes to the next student.", message: "Next" })}
+              {t({
+                description: "[navigation-action] Goes to the next student.",
+                id: "nextStudent",
+                message: "Next",
+              })}
             </Button>
           </div>
         )}
@@ -263,7 +275,7 @@ export function CouncilScreen({ council }: { council: SeenCouncil }) {
         <CouncilMinutes
           council={council}
           onDone={() => setIsPrinting(false)}
-          outcomeWords={outcomeWords}
+          outcomeWords={nameDecisions(council.words)}
         />
       )}
     </PlaceChildPage>

@@ -143,6 +143,11 @@ function listFacts(sheet: Sheet): ReportCardContent["facts"] {
 
   const percent = new Intl.NumberFormat(language, { maximumFractionDigits: 1, style: "percent" });
 
+  const isYearOver = isUpToTheEnd(sheet);
+
+  // Straight As that end in "Stays in the grade" say nothing to a family without the days missed.
+  const showsAttendance = shows.has("attendance") || (isYearOver && outcome === "failed");
+
   const outcomes = {
     credits: null,
     failed: words.stays,
@@ -157,11 +162,10 @@ function listFacts(sheet: Sheet): ReportCardContent["facts"] {
       shows.has("absences") && !hasOwnAbsences(sheet) && absences !== null
         ? String(absences)
         : null,
-    [words.attendance]:
-      shows.has("attendance") && attendance !== null ? percent.format(attendance) : null,
+    [words.attendance]: showsAttendance && attendance !== null ? percent.format(attendance) : null,
     [words.passMark]:
       shows.has("pass-mark") && isMarked(scale) ? sayValue(sheet, getPassMark(scale)).whole : null,
-    [words.result]: isUpToTheEnd(sheet) && outcome ? outcomes[outcome] : null,
+    [words.result]: isYearOver && outcome ? outcomes[outcome] : null,
   };
 
   return [words.attendance, words.absences, words.passMark, words.result].flatMap((label) => {

@@ -55,7 +55,7 @@ function useHelpNames(): Record<Help, string> {
   const t = useExtracted();
 
   return {
-    off: t({ description: "AI helps no student of these grades.", message: "Off" }),
+    off: t({ description: "[setting] AI helps no student of these grades.", message: "Off" }),
     on: t({
       description: "[setting] AI helps students of these grades at any time.",
       message: "On",
@@ -274,7 +274,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
     <>
       <PageSection>
         <PageSectionTitle>{t("Students can ask for help in a lesson")}</PageSectionTitle>
-        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(--spacing(36),1fr))]">
           {groupGrades(shown).map((grades) => (
             <GradeCard
               grades={grades}

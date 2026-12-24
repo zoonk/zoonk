@@ -87,7 +87,7 @@ export async function readPapersToPrint({
 
   const crest = await readCrest(classes[0]?.crestUrl ?? null);
 
-  return classes.flatMap((facts) =>
+  const papers = classes.flatMap((facts) =>
     facts.students.map((student) => ({
       card: toReportCard({ facts, student, termKey }),
       id: student.enrollmentId,
@@ -96,6 +96,9 @@ export async function readPapersToPrint({
       school: { crest, name: facts.schoolName },
     })),
   );
+
+  // A class of the school that closed nothing yet would add a sheet for each student with only their name.
+  return papers.filter(({ card }) => card.rows.length > 0 || card.comments.length > 0);
 }
 
 /**

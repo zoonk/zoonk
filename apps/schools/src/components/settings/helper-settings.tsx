@@ -1,16 +1,15 @@
 "use client";
 
+import { useChange } from "@/lib/use-change";
 import { type HelperSettings as Settings } from "@zoonk/core/schools/safety/helper-settings";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
 import { ArrowUpIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { changeHelpersAction } from "./safety-actions";
 
 const FEWEST = 2;
@@ -86,8 +85,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
   const [addId, minutesId] = [useId(), useId()];
   const [helpers, setHelpers] = useState(settings.helpers);
   const [minutes, setMinutes] = useState(settings.minutes);
-  const [hasFailed, setHasFailed] = useState(false);
-  const [isSaving, startSaving] = useTransition();
+  const { change, pending } = useChange();
   const nameOf = new Map(settings.staff.map(({ name, personId }) => [personId, name]));
 
   const others = settings.staff.filter(
@@ -97,13 +95,8 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
   const choices = [...new Set<number>([...MINUTES, minutes])].toSorted((a, b) => a - b);
 
   const save = () =>
-    startSaving(async () => {
-      const { data } = await safeAsync(() => changeHelpersAction({ helpers, minutes, schoolId }));
-      setHasFailed(!data?.isSaved);
-
-      if (data?.isSaved) {
-        showSuccessToast(t("Saved"));
-      }
+    change(() => changeHelpersAction({ helpers, minutes, schoolId }), {
+      onDone: () => showSuccessToast(t("Saved")),
     });
 
   const moveUp = (index: number) =>
@@ -178,7 +171,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
       </div>
       <div className="flex flex-col items-start gap-2">
         <EnterButton
-          busy={isSaving}
+          busy={pending}
           disabled={helpers.length < FEWEST}
           enter="off"
           onClick={save}
@@ -191,7 +184,6 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
             {t("Name two people. Until then no student can sign in.")}
           </p>
         )}
-        {hasFailed && <ChangeSaveError />}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { getMe } from "@zoonk/core/schools/student/me";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
@@ -17,10 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Marks({ back }: { back: { href: string; label: string } }) {
-  const [language, me] = await Promise.all([getAppLocale(), getMe()]);
+  const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
 
-  if (!me) {
-    return <SignInGate next="/my-marks" />;
+  if (!me?.isStudent) {
+    return <SignInGate isStudents next="/my-marks" />;
   }
 
   const [answer, words] = await Promise.all([

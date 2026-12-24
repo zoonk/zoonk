@@ -19,6 +19,7 @@
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/player": "workspace:*",
+    "@zoonk/print": "workspace:*",
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",

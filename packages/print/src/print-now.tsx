@@ -1,7 +1,7 @@
 "use client";
 
-import { PrintArea } from "@zoonk/print/print-area";
 import { useEffect, useRef } from "react";
+import { PrintArea } from "./print-area";
 
 /** Opens the print window on what's inside once its pictures are here, and says when it closed. Drawn once for each time. */
 export function PrintNow({ children, onDone }: { children: React.ReactNode; onDone: () => void }) {

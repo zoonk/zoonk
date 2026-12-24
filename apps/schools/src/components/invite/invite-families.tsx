@@ -1,6 +1,5 @@
 "use client";
 
-import { type CardSchool, type CardToPrint, PrintCards } from "@/components/keys/print-cards";
 import { useRelationName } from "@/components/people/role-name";
 import { inviteFamiliesAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
@@ -15,7 +14,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { type CardSchool, type CardToPrint, PrintCards } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
@@ -67,6 +68,7 @@ export function InviteFamilies({
   school: CardSchool;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const router = useRouter();
   const { change, pending } = useChange();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
@@ -141,6 +143,7 @@ export function InviteFamilies({
       </BottomBar>
       {printing && (
         <PrintCards
+          language={locale}
           cards={printing}
           onDone={() => setPrinting(null)}
           school={school}

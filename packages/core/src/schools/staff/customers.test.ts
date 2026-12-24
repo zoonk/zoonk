@@ -14,7 +14,9 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
+import { joinSchool } from "../invitations/join-school";
 import { askToJoin } from "../schools/ask-to-join";
+import { getMySchools } from "../schools/my-schools";
 import { openSchool } from "../schools/open-school";
 import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids";
 import { writeSchool } from "../seed/write-school";
@@ -22,6 +24,7 @@ import { settleSchoolAgreement } from "./confirm-school";
 import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
 import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-customer";
 import { giveSchoolPlan } from "./give-school-plan";
+import { inviteSchoolLeaders } from "./invite-leaders";
 import { listSchoolCustomers } from "./list-customers";
 import { openSchoolCustomer } from "./open-customer";
 import { refuseJoin } from "./refuse-join";
@@ -254,6 +257,119 @@ describe("a school our team sells to", () => {
     });
 
     await expect(find(town)).resolves.toMatchObject([{ needs: [] }]);
+  });
+
+  it("invites a town's office and its principals at once, again as the same people, and never over one who's in", async () => {
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+
+    const town = `Monte ${randomUUID().slice(0, 8)}`;
+    const officialSchoolIds = await addOfficialSchools(town, 2);
+    const network = await open({ name: town, officialSchoolIds });
+    const networkId = "schoolId" in network ? network.schoolId : "";
+
+    const schools = await prisma.school.findMany({
+      orderBy: { name: "asc" },
+      where: { parentId: networkId },
+    });
+
+    const [first = "", second = ""] = schools.map(({ id }) => id);
+
+    await prisma.school.update({
+      data: { joinAskedAt: new Date(), joinAskedById: randomUUID() },
+      where: { id: first },
+    });
+
+    const email = `${randomUUID()}@example.test`;
+
+    const people = [
+      { email, name: "Nair Bastos", schoolId: networkId },
+      { email: `${randomUUID()}@example.test`, name: "Rosa Lira", schoolId: first },
+      { email: null, name: "Davi Prado", schoolId: second },
+    ];
+
+    const invite = () =>
+      withApproval(key, (approval) => inviteSchoolLeaders({ approval, sent: people }));
+
+    await expect(inviteSchoolLeaders({ sent: people })).resolves.toMatchObject({
+      status: "approvalNeeded",
+    });
+
+    const sent = await invite();
+    const codes = sent.status === "invited" ? sent.invited.map(({ code }) => code) : [];
+
+    expect(sent).toMatchObject({
+      invited: [{ sent: "emailed" }, { sent: "emailed" }, { sent: "toPrint" }],
+      skipped: [],
+    });
+
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: email }));
+
+    await expect(getSchoolCustomer(networkId)).resolves.toMatchObject({
+      joins: [],
+      leaders: [
+        { email, isIn: false, name: "Nair Bastos", schoolId: networkId },
+        { isIn: false, name: "Rosa Lira", schoolId: first },
+        { email: null, isIn: false, name: "Davi Prado", schoolId: second },
+      ],
+    });
+
+    await expect(invite()).resolves.toMatchObject({ invited: codes.map((code) => ({ code })) });
+
+    // Another address, the old one again, paper and another person each get their own code.
+    const other = `${randomUUID()}@example.test`;
+
+    const changes = [
+      { email: other },
+      { email: people[1]?.email },
+      { email: `${randomUUID()}@example.test` },
+      { email: null },
+      { name: "Ivo Sampaio" },
+    ];
+
+    const dead = [codes[1]];
+
+    for (const change of changes) {
+      // oxlint-disable-next-line no-await-in-loop -- Each follows the last.
+      const answer = await withApproval(key, (approval) =>
+        inviteSchoolLeaders({ approval, sent: [{ ...people[1], ...change }] }),
+      );
+
+      dead.push("invited" in answer ? answer.invited[0]?.code : "");
+    }
+
+    const now = dead.pop();
+
+    expect(new Set([...dead, now]).size).toBe(changes.length + 1);
+
+    await signInToSchool(await userFixture());
+
+    for (const code of dead) {
+      // oxlint-disable-next-line no-await-in-loop -- One account, one try at a time.
+      await expect(joinSchool({ code: code ?? "" })).resolves.toStrictEqual({ status: "ended" });
+    }
+
+    const office = await userFixture({ name: "Nair Bastos" });
+    await signInToSchool(office);
+    const [code = ""] = codes;
+
+    await expect(joinSchool({ code })).resolves.toStrictEqual({
+      schoolId: networkId,
+      status: "ready",
+    });
+
+    // She reaches the town's schools, and is in none of their rolls.
+    await expect(getMySchools()).resolves.toMatchObject({
+      schools: [{ id: networkId, roles: [{ role: "townOffice" }] }],
+    });
+
+    ({ key } = await signInStaffWithPasskey());
+
+    await expect(invite()).resolves.toMatchObject({
+      invited: [{ name: "Rosa Lira" }, { name: "Davi Prado" }],
+      skipped: [networkId],
+    });
   });
 
   it("confirms who answers for a school once, and only one school of each official one", async () => {

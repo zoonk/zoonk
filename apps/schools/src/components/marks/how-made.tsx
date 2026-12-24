@@ -69,10 +69,7 @@ export function HowMade({
             )}
             {cell.state === "excused" ? (
               <span className="font-sans">
-                {t({
-                  description: "[state] A mark this student doesn't owe.",
-                  message: "Doesn’t count",
-                })}
+                {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
               </span>
             ) : (
               <span className="text-foreground">{toText(scale, cell.value) || "–"}</span>
@@ -87,7 +84,7 @@ export function HowMade({
           </ListRowTitle>
         </ListRowContent>
         <ListRowTrailing className="text-foreground text-base">
-          <ResultText scale={scale} value={value} />
+          <ResultText isInColumn={false} scale={scale} value={value} />
         </ListRowTrailing>
       </ListRow>
     </ListGroup>

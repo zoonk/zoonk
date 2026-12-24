@@ -55,11 +55,39 @@ function ColumnHead({
           <span className="truncate">{column.title}</span>
         </Button>
       ) : (
-        <span className="text-muted-foreground block max-w-36 truncate px-2 text-xs">
+        <span className="text-muted-foreground ms-auto block max-w-36 truncate px-2 text-xs">
           {column.title}
         </span>
       )}
     </MarksHead>
+  );
+}
+
+/** The first column says what it is, and the ones after it have a column beside them that does. */
+function AddColumn({ isFirst, onOpen }: { isFirst: boolean; onOpen: () => void }) {
+  const t = useExtracted();
+  const label = t({ description: "Adds a column to a class's marks.", message: "Add a column" });
+
+  return isFirst ? (
+    <Button
+      aria-haspopup="dialog"
+      className="whitespace-nowrap"
+      onClick={onOpen}
+      size="sm"
+      variant="outline"
+    >
+      <PlusIcon aria-hidden="true" data-icon="inline-start" />
+      {label}
+    </Button>
+  ) : (
+    <Button
+      aria-haspopup="dialog"
+      aria-label={label}
+      icon={<PlusIcon aria-hidden="true" />}
+      onClick={onOpen}
+      size="icon-sm"
+      variant="ghost"
+    />
   );
 }
 
@@ -118,7 +146,6 @@ export function TermTable({
   term: Term;
   words: Words;
 }) {
-  const t = useExtracted();
   const { may, scales } = grades;
   const isClosed = term.closedOn !== null;
   const mayType = may.changeMarks && !isClosed;
@@ -196,18 +223,8 @@ export function TermTable({
             />
           ))}
           {mayType && (
-            <MarksHead className="w-11 ps-1">
-              <Button
-                aria-haspopup="dialog"
-                aria-label={t({
-                  description: "Adds a column to a class's marks.",
-                  message: "Add a column",
-                })}
-                icon={<PlusIcon aria-hidden="true" />}
-                onClick={() => onOpen({ is: "add" })}
-                size="icon-sm"
-                variant="ghost"
-              />
+            <MarksHead className="w-11 ps-1 text-end font-medium">
+              <AddColumn isFirst={columns.length === 0} onOpen={() => onOpen({ is: "add" })} />
             </MarksHead>
           )}
           <MarksHead>{words.term}</MarksHead>

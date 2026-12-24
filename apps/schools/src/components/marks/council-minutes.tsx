@@ -5,8 +5,8 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getPassShare, isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
 import { Minutes } from "@zoonk/print/documents/minutes";
 import { getPaper } from "@zoonk/print/paper";
+import { PrintNow } from "@zoonk/print/print-now";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { PrintNow } from "../print/print-now";
 import { useMarkText } from "./mark-text";
 
 type Student = SeenCouncil["students"][number];
@@ -22,8 +22,8 @@ export function CouncilMinutes({
   onDone: () => void;
   outcomeWords: Record<Decision, string>;
 }) {
-  const toText = useMarkText();
   const [language = "en"] = languages;
+  const toText = useMarkText(language);
 
   /** The subjects under the line, which are what the decision is about. */
   const sayUnder = ({ scale, subjects }: Student): string => {

@@ -4,7 +4,9 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCouncilPath } from "@/lib/school-paths";
 import { getCouncil } from "@zoonk/core/schools/marks/get-marks";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -24,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Council({ params }: Props) {
-  const { classId } = await params;
+  const [language, { classId }] = await Promise.all([getAppLocale(), params]);
   const answer = await getCouncil({ classId });
 
   if (answer.status === "signedOut") {
@@ -33,7 +35,8 @@ async function Council({ params }: Props) {
 
   // Where nobody decides together there's no such page.
   const council = readyOrMissing(answer) ?? notFound();
-  return <CouncilScreen council={council} />;
+  const words = await getSchoolWords({ language, schoolId: council.schoolId });
+  return <CouncilScreen council={council} words={words ?? notFound()} />;
 }
 
 export default async function CouncilPage(props: Props) {

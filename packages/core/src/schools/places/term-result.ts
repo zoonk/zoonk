@@ -1,7 +1,5 @@
 import { type Scale } from "./place-schema";
-import { ruleFor } from "./rule-for";
 import { type MarkValue, isMarked, roundResult, toNumber } from "./scale-values";
-import { type YearRules } from "./year-schema";
 
 type TermMark = {
   /** The student doesn't owe this one, so it's neither missing nor counted. */
@@ -49,20 +47,4 @@ export function addUpMarks({
     missing: owed.length - given.length,
     value: average === null ? null : roundResult({ scale, value: average }),
   };
-}
-
-/** A subject's result in one term from the marks given so far, on the scale of its grade. */
-export function getTermResult({
-  grade,
-  marks,
-  rules,
-}: {
-  grade: string;
-  marks: TermMark[];
-  rules: Pick<YearRules, "scales" | "stages">;
-}): TermResult {
-  return addUpMarks({
-    marks,
-    scale: ruleFor({ grade, rules: rules.scales, stages: rules.stages }),
-  });
 }

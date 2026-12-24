@@ -37,7 +37,7 @@ export function KeysMissing({ missing }: { missing: keyof typeof ICONS }) {
       </EmptyHeader>
       {missing === "helpers" && (
         <EmptyContent>
-          <LearnLink className={buttonVariants()} href="/settings/students">
+          <LearnLink className={buttonVariants()} href="/settings/talk">
             {t("Pick them")}
           </LearnLink>
         </EmptyContent>

@@ -33,7 +33,13 @@ function useSchoolPlaces({
   const places: (FramePlace | undefined)[] = [
     { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
     isStudent
-      ? { href: "/subjects", icon: BookOpenIcon, label: t("Subjects"), tab: true }
+      ? {
+          covers: ["/my-marks"],
+          href: "/subjects",
+          icon: BookOpenIcon,
+          label: t("Subjects"),
+          tab: true,
+        }
       : undefined,
     areas.classes && {
       href: "/classes",

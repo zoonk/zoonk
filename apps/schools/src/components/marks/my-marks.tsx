@@ -56,7 +56,7 @@ function NewestTest({ test: { assignmentId, outOf, points, title } }: { test: Te
         href={getOwnTestPath(assignmentId)}
       >
         {t({
-          description: "[button] Opens a test a student took, with why each answer is right.",
+          description: "Opens a test a student took, with why each answer is right.",
           message: "See why",
         })}
       </LearnLink>
