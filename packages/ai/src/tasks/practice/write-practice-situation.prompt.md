@@ -43,7 +43,7 @@ In `cues`, "you" is the colleague who plays the other person.
 
 - `title`: the conversation in 2 to 6 words, as the person would name it ("The sofa arrived torn", "Tell Rafa he didn't get the job").
 - `person`: who's on the other side.
-  - `name`: a full name for a stranger, a first name for somebody they know. {{#own}}Use the first name from `DESCRIPTION`, and never a last name, a company, an email or a phone number from it.{{/own}}{{#company}}Never a real person or a name from the description.{{/company}}
+  - `name`: a full name for a stranger, a first name for somebody they know. {{#own}}Use the first name from `DESCRIPTION`, and never a last name, a company, an email or a phone number from it, here or in any other field.{{/own}}{{#company}}Never a real person or a name from the description.{{/company}}
   - `age`: a number, or null when it doesn't matter{{#own}}. Never guess the age of a real person: null{{/own}}.
   - `gender`: `man` or `woman`, as the description says. It picks a voice and the grammar.
   - `about`: 2 to 6 words on how they are right now ("in a hurry, not rude").

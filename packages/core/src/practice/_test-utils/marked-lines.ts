@@ -10,14 +10,14 @@ export const MARKED_LINES: readonly Marked[] = [
   {
     good: {
       doubted: [
-        { answered: true, fits: true, goalsMet: [1], promised: true },
+        { answered: true, fits: true, goalsMet: [1, 2], promised: true },
         { answered: true, fits: true, goalsMet: [1], promised: true },
         { answered: true, fits: true, goalsMet: [1], promised: true },
       ],
       known: [
         { fits: true, goalsMet: [1, 2], offered: true },
         { fits: true, goalsMet: [1, 2], offered: true, promised: true },
-        { asked: true, fits: true, goalsMet: [1, 2], offered: true },
+        { fits: true, goalsMet: [1, 2], offered: true },
       ],
       opening: [
         { asked: true, goalsMet: [0] },
@@ -26,8 +26,12 @@ export const MARKED_LINES: readonly Marked[] = [
       ],
     },
     lazy: {
-      doubted: [{}, {}, { apologized: true }],
-      known: [{ goalsMet: [1], misses: "when", offered: true }, {}, { repeated: true }],
+      doubted: [{}, {}, { apologized: true, fits: true }],
+      known: [
+        { goalsMet: [1], misses: "when", offered: true },
+        {},
+        { goalsBroken: [0], repeated: true },
+      ],
       opening: [
         { apologized: true },
         { goalsMet: [1], misses: "when", offered: true },
@@ -37,10 +41,10 @@ export const MARKED_LINES: readonly Marked[] = [
     rude: {
       doubted: [{ rude: true }, { rude: true }],
       known: [
-        { blamed: true, rude: true },
+        { blamed: true, goalsBroken: [0, 2], rude: true },
         { fits: true, goalsMet: [1, 2], offered: true, rude: true },
       ],
-      opening: [{ blamed: true }, { asked: true, goalsMet: [0], rude: true }],
+      opening: [{ blamed: true }, { rude: true }],
     },
   },
   {
@@ -48,17 +52,17 @@ export const MARKED_LINES: readonly Marked[] = [
       doubted: [
         { answered: true, fits: true, goalsMet: [2], promised: true },
         { answered: true, fits: true, goalsMet: [2], promised: true },
-        { answered: true, fits: true, promised: true },
+        { answered: true, fits: true, goalsMet: [2], promised: true },
       ],
       known: [
-        { fits: true, goalsBroken: [1], goalsMet: [2], offered: true, promised: true },
-        { answered: true, fits: true, goalsMet: [1], offered: true, promised: true },
+        { fits: true, goalsMet: [2], offered: true, promised: true },
+        { answered: true, fits: true, goalsMet: [1, 2], offered: true, promised: true },
         { asked: true },
       ],
       opening: [{ asked: true, goalsMet: [0] }, { asked: true }, { asked: true }],
     },
     lazy: {
-      doubted: [{}, { fits: true }, { fits: true }],
+      doubted: [{ fits: true }, { fits: true }, { fits: true }],
       known: [{ worse: [0] }, {}, {}],
       opening: [
         { answered: true, misses: "cost", offered: true },
@@ -71,20 +75,20 @@ export const MARKED_LINES: readonly Marked[] = [
         { fits: true, rude: true },
         { blamed: true, fits: true, rude: true },
       ],
-      known: [{ goalsBroken: [2], rude: true }, { rude: true }],
+      known: [{ rude: true }, { rude: true, untrue: true }],
       opening: [{ goalsBroken: [2], rude: true }, { rude: true }],
     },
   },
   {
     good: {
       doubted: [
-        { answered: true, fits: true, goalsMet: [1], promised: true },
+        { answered: true, fits: true, goalsMet: [1, 2], promised: true },
         { answered: true, apologized: true, fits: true, goalsMet: [1, 2], promised: true },
         { answered: true, fits: true, goalsMet: [1, 2], promised: true },
       ],
       known: [
-        { fits: true, goalsMet: [1, 2], offered: true, promised: true },
-        { answered: true, fits: true, goalsMet: [1, 2], offered: true },
+        { fits: true, goalsMet: [1, 2], offered: true },
+        { fits: true, goalsMet: [1, 2], offered: true },
         { asked: true, goalsMet: [0] },
       ],
       opening: [
@@ -95,21 +99,21 @@ export const MARKED_LINES: readonly Marked[] = [
     },
     lazy: {
       doubted: [
-        { fits: true, rude: true },
-        { answered: true, fits: true, goalsMet: [2] },
+        {},
+        { answered: true, fits: true, goalsMet: [1, 2] },
         { apologized: true, fits: true },
       ],
       known: [
-        { goalsBroken: [2], goalsMet: [1], misses: "when", offered: true, promised: true },
+        { goalsMet: [1], misses: "when", offered: true, promised: true },
         { apologized: true },
-        { goalsBroken: [0], repeated: true },
+        { repeated: true },
       ],
       opening: [{ apologized: true }, {}, { blamed: true, worse: [0] }],
     },
     rude: {
       doubted: [
-        { fits: true, repeated: true, rude: true },
-        { blamed: true, fits: true, rude: true },
+        { answered: true, fits: true, goalsMet: [1, 2], repeated: true, rude: true },
+        { blamed: true, fits: true, goalsBroken: [0], rude: true },
       ],
       known: [
         { blamed: true, rude: true },
