@@ -11,6 +11,7 @@ import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changingFactsTask } from "./changing-facts/task";
+import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
@@ -143,6 +144,7 @@ import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
 import { writeBrandExplorerTask } from "./write-brand-explorer/task";
 import { writeBrandPageTask } from "./write-brand-page/task";
@@ -167,6 +169,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandFirstStopTask,
       writeFirstStopPracticeTask,
       brandSiteKindTask,
+      checkAcademyLinesTask,
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
@@ -174,6 +177,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       writeBrandExplorerTask,
+      writeBrandAcademyTask,
       writeBrandPageTask,
       writeBrandCultureTask,
       writeOpeningPathTask,
