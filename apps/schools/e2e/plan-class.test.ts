@@ -78,7 +78,11 @@ test("a sentence in the box opens a class's draft, which the teacher saves", asy
   await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("combobox", { name: "Search or ask" }).fill("plan a lesson about item 1");
-  await page.getByRole("option", { name: /Item 1.*Plan for/u }).click();
+
+  // It comes before every page, so Enter alone opens it.
+  await expect(page.getByRole("option").first()).toHaveAccessibleName(/Item 1.*Plan for/u);
+
+  await page.keyboard.press("Enter");
 
   await expect(page.getByRole("button", { name: /^Save to/u })).toBeVisible();
 });

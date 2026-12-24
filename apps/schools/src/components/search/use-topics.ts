@@ -5,6 +5,8 @@ import { lookForTopics } from "./search-requests";
 const PAUSE_MS = 250;
 const SHORTEST = 3;
 
+const NONE: FoundTopics["items"] = [];
+
 type Found = { items: FoundTopics["items"]; typed: string };
 
 /**
@@ -20,7 +22,7 @@ export function useTopics({
   schoolId: string;
   typed: string;
 }): { isLooking: boolean; items: FoundTopics["items"] } {
-  const [found, setFound] = useState<Found>({ items: [], typed: "" });
+  const [found, setFound] = useState<Found>({ items: NONE, typed: "" });
   const looks = enabled && typed.length >= SHORTEST;
 
   useEffect(() => {
@@ -45,5 +47,5 @@ export function useTopics({
   }, [looks, schoolId, typed]);
 
   const isFound = looks && found.typed === typed;
-  return { isLooking: looks && !isFound, items: isFound ? found.items : [] };
+  return { isLooking: looks && !isFound, items: isFound ? found.items : NONE };
 }

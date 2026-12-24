@@ -162,7 +162,7 @@ function InviteSheet({
 
   return (
     <FormSheet
-      action={t({ description: "[button] Emails an invitation to one person.", message: "Invite" })}
+      action={t({ description: "Emails an invitation to one person.", message: "Invite" })}
       busy={pending}
       canSave={who !== null && (who !== NEW || (role !== "" && (!isForClass || classId !== "")))}
       onClose={onClose}
@@ -268,10 +268,7 @@ export function AskedToJoin({
                 type="button"
                 variant="outline"
               >
-                {t({
-                  description: "[button] Emails an invitation to one person.",
-                  message: "Invite",
-                })}
+                {t({ description: "Emails an invitation to one person.", message: "Invite" })}
               </Button>
             </span>
           </ListRow>

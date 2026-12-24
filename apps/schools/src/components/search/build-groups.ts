@@ -311,7 +311,7 @@ export function buildGroups({
     },
   ];
 
-  // The library answers after the rest, so its rows go under what may be pressed already.
+  const others = groups.toSorted((a, b) => b.said - a.said).map(({ id, rows }) => ({ id, rows }));
   const planRows = plan ? listPlanRows({ items, plan }) : [];
 
   const itemRows = items.map((item): SearchRow => ({
@@ -321,10 +321,12 @@ export function buildGroups({
     kind: "item",
   }));
 
-  const topics: SearchGroup = { id: "items", rows: planRows.length > 0 ? planRows : itemRows };
+  // Its draft is what the sentence is for. Any other topic goes under what may be pressed already, since the
+  // library answers after the rest.
+  const found: SearchGroup[] =
+    planRows.length > 0
+      ? [{ id: "items", rows: planRows }, ...others]
+      : [...others, { id: "items", rows: itemRows }];
 
-  return [
-    ...groups.toSorted((a, b) => b.said - a.said).map(({ id, rows }) => ({ id, rows })),
-    topics,
-  ].filter(({ rows }) => rows.length > 0);
+  return found.filter(({ rows }) => rows.length > 0);
 }

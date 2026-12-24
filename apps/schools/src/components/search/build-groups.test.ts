@@ -195,7 +195,7 @@ describe("what the box makes of some words", () => {
       const said = readPlanSaid({ ...known, smallWords: "a, the, for, on, about, lesson" });
       const items = said?.topic === "fractions" ? [FRACTIONS] : [];
       const groups = buildGroups({ ...known, items, pageTasks: [PAGE], people: [], plan: said });
-      return groups.find(({ id }) => id === "items")?.rows.map((row) => say(row));
+      return groups[0]?.id === "items" ? groups[0].rows.map((row) => say(row)) : [];
     }
 
     it("opens the draft of that class on that day, which is still ahead", () => {
@@ -212,11 +212,11 @@ describe("what the box makes of some words", () => {
     });
 
     it("plans nothing for a class that doesn't follow it", () => {
-      expect(plan("plan fractions for 7B")).toStrictEqual(["/library/fractions"]);
+      expect(plan("plan fractions for 7B")).toStrictEqual([]);
     });
 
     it("plans nothing when the sentence is about something else", () => {
-      expect(plan("attendance 6A fractions")).toBeUndefined();
+      expect(plan("attendance 6A fractions")).toStrictEqual([]);
     });
   });
 });

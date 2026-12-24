@@ -26,16 +26,14 @@ import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
 import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
-import { readPlanSaid } from "./read-plan-said";
 import { type SearchSchool } from "./school-search";
 import { lookForPeople } from "./search-requests";
 import { SearchOption } from "./search-row";
 import { type ClassTask, useClassTasks } from "./use-class-tasks";
-import { useClassWords } from "./use-class-words";
+import { type LibrarySaid, useLibrarySaid } from "./use-library-said";
 import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
-import { useTopics } from "./use-topics";
 import { WordsOption, type WordsRow } from "./words-option";
 
 const SHORTEST = 2;
@@ -106,12 +104,14 @@ function addWordsRows({
 
 function useSearchGroups({
   known: { own, staff },
+  library: { isLooking, items, plan },
   menu,
   picked,
   results,
   school,
   text,
 }: Pick<Props, "known" | "menu" | "school"> & {
+  library: LibrarySaid;
   picked: ClassTask | null;
   results: Results;
   text: string;
@@ -125,15 +125,6 @@ function useSearchGroups({
   const pageTasks = usePageTasks({ menu, school });
   const ownPages = useOwnPages(own?.words ?? null);
 
-  const { small } = useClassWords(words);
-  const plan = readPlanSaid({ classTasks, classes, locale, smallWords: small, text, today });
-
-  const topics = useTopics({
-    enabled: menu.areas?.teaching === "change" && !picked,
-    schoolId: school.id,
-    typed: plan?.topic ?? text,
-  });
-
   if (menu.isStudent) {
     return buildOwnGroups({ own, pageTasks: ownPages, text });
   }
@@ -145,7 +136,7 @@ function useSearchGroups({
   const groups: Group[] = buildGroups({
     classTasks,
     classes,
-    items: topics.items,
+    items,
     locale,
     pageTasks,
     people: results.typed === text ? results.people : NOBODY,
@@ -156,27 +147,34 @@ function useSearchGroups({
 
   return addWordsRows({
     groups,
-    isAsking: staff?.asks === true && canAsk(menu.areas ?? {}),
-    isUnknown: groups.length === 0 && !topics.isLooking,
+    // What it wants is a plan, and nothing about it is a question.
+    isAsking: staff?.asks === true && canAsk(menu.areas ?? {}) && !(plan && items.length > 0),
+    isUnknown: groups.length === 0 && !isLooking,
     text,
   });
 }
+
+type Shown = { library: LibrarySaid; results: Results; typed: string };
 
 /**
  * What's shown is always for the words it was found for. While the next ones are looked up the rows stay
  * as they were, so none moves under a finger, and Enter waits for them.
  */
-function useSettledText({ results, typed }: { results: Results; typed: string }) {
+function useSettledText({ library, results, typed }: Shown) {
   const isSettled = typed.length < SHORTEST || results.typed === typed;
   const isLong = useTakingLong({ active: !isSettled, afterMs: LONG_MS });
-  const isShown = isSettled || isLong;
-  const [last, setLast] = useState({ results, typed });
+  // A plan goes over every page, so they wait for each other.
+  const isShown = (isSettled || isLong) && !(library.plan && library.isLooking);
+  const [last, setLast] = useState<Shown>({ library, results, typed });
 
-  if (isShown && (last.typed !== typed || last.results !== results)) {
-    setLast({ results, typed });
+  const isNew =
+    last.typed !== typed || last.results !== results || last.library.items !== library.items;
+
+  if (isShown && isNew) {
+    setLast({ library, results, typed });
   }
 
-  return { isShown, ...(isShown ? { results, typed } : last) };
+  return { isShown, ...(isShown ? { library, results, typed } : last) };
 }
 
 function Palette({ known, menu, onOpen: onOpened, school }: Props) {
@@ -205,11 +203,21 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
       onSearch: search,
     });
 
-  const settled = useSettledText({ results, typed: query.trim() });
+  const typed = query.trim();
+  const library = useLibrarySaid({ menu, school, staff: known.staff, typed });
+  const settled = useSettledText({ library, results, typed });
   const isReady = settled.isShown || picked !== null || isStudent;
-  const text = isReady ? query.trim() : settled.typed;
+  const text = isReady ? typed : settled.typed;
 
-  const groups = useSearchGroups({ known, menu, picked, results: settled.results, school, text });
+  const groups = useSearchGroups({
+    known,
+    library: settled.library,
+    menu,
+    picked,
+    results: settled.results,
+    school,
+    text,
+  });
 
   const close = () => {
     closePalette();

@@ -32,10 +32,7 @@ export function useDrawJoinAsks() {
     return first
       ? [
           {
-            action: t({
-              description: "[button] Emails an invitation to one person.",
-              message: "Invite",
-            }),
+            action: t({ description: "Emails an invitation to one person.", message: "Invite" }),
             end: joinAsks.length > 1 ? String(joinAsks.length) : null,
             href: joinAsks.length > 1 ? "/people/invite" : `/people/invite?ask=${first.id}`,
             icon: UserPlusIcon,
