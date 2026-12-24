@@ -33,7 +33,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
 
   await page.reload();
   await page.getByRole("link", { name: "A plant in the dark" }).click();
-  await page.getByRole("link", { name: "Check 1" }).click();
+  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
   await expect(page.getByText("It went pale and fell over.")).toBeVisible();
 

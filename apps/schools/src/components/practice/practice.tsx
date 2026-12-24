@@ -155,6 +155,7 @@ export function Practice({
       detail={detail}
       end={finished && <PracticeEnd finished={finished} title={practice.title} />}
       exitHref="/today"
+      hasNoHelp
       menu={<TalkMenu />}
       title={practice.title}
     />
