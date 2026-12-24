@@ -5,6 +5,7 @@ import {
   TEAMS_OWN_MODELS,
   isTeamsCompanyModel,
 } from "@zoonk/db/teams-models";
+import { chunk } from "@zoonk/utils/chunk";
 import { describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
@@ -36,6 +37,9 @@ async function playCompany(nina: Nina): Promise<TeamsWorld> {
 
 type Answers = [string, unknown][];
 
+/** Each read is a transaction, and all of them at once wait on each other past its limit on a busy machine. */
+const READS_AT_ONCE = 6;
+
 async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>> {
   const ask = async (capability: (typeof TEAMS_CAPABILITIES)[number]): Promise<Answers> => {
     const sent = TEAMS_CASES[capability.name]?.input(world);
@@ -49,14 +53,21 @@ async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>
 
   const reads = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "read");
   const changes = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "change");
-  const seen = await Promise.all(reads.map((capability) => ask(capability)));
+
+  const seen = await chunk(reads, READS_AT_ONCE).reduce<Promise<Answers>>(
+    async (earlier, some) => [
+      ...(await earlier),
+      ...(await Promise.all(some.map((capability) => ask(capability)))).flat(),
+    ],
+    Promise.resolve([]),
+  );
 
   const changed = await changes.reduce<Promise<Answers>>(
     async (earlier, capability) => [...(await earlier), ...(await ask(capability))],
     Promise.resolve([]),
   );
 
-  return Object.fromEntries([...seen.flat(), ...changed]);
+  return Object.fromEntries([...seen, ...changed]);
 }
 
 describe("what a company can't learn about somebody", () => {
