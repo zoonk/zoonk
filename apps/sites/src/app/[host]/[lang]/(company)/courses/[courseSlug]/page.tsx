@@ -1,7 +1,7 @@
-import { CourseScreen } from "@/components/course-screen";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite } from "@/lib/site";
 import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";

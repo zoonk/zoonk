@@ -671,6 +671,34 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Bugün"
 
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/academy-parts.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr ""
+
+#. Names the links that jump to each group of courses on a company's page.
+#: src/company/academy-parts.tsx
+msgctxt "TM7OHi"
+msgid "On this page"
+msgstr ""
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/company/academy-parts.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr ""
+
+#. [start-button] Starts a course from its page.
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Başla"
+
 #. Over the place a job is in.
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
@@ -697,6 +725,7 @@ msgstr "Yapacakların"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "Planını başlatamadık. Yeniden dene."
@@ -1303,14 +1332,6 @@ msgstr "Bu ders henüz hazır değil"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "Dersin hazır"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-wait-note.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Başla"
 
 #: src/lesson/lesson-wait-note.tsx
 msgctxt "x0ieQd"

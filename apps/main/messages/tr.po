@@ -2457,11 +2457,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "{brand} değil, Zoonk hazırladı."
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "{brand} ile ne yapmak istiyorsun?"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr ""
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2552,7 +2552,6 @@ msgid "Add a file or link"
 msgstr "Dosya veya bağlantı ekle"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2561,7 +2560,6 @@ msgid "I want to"
 msgstr "Hedefim"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"

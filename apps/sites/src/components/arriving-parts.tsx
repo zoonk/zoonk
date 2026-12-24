@@ -8,18 +8,6 @@ const CHECK_MS = 5000;
 /** What isn't written by now isn't coming. */
 const ARRIVES_WITHIN_MS = 600_000;
 
-/** Keeps what someone opened the page with, however much more there is to say in its place since. */
-export function KeepFirst({
-  arriving,
-  children,
-}: {
-  arriving: boolean;
-  children: React.ReactNode;
-}) {
-  const first = useFirstValue(arriving ? { children } : null);
-  return first ? first.children : children;
-}
-
 type Part = { content: React.ReactNode; id: string };
 
 /**

@@ -1,5 +1,6 @@
 "use client";
 
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import {
   ListGroup,
   ListRow,
@@ -9,14 +10,14 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import { useStartAcademyCourse } from "@zoonk/learner-web/company/start-academy-course";
-import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { CompanyMain } from "./company-page";
+import { useSignUpHref } from "../components/learn/use-sign-up-href";
+import { CompanyMain } from "./company-main";
 import { CoursePicture } from "./course-card";
+import { useStartAcademyCourse } from "./start-academy-course";
 
 function Lessons({ lessons }: { lessons: string[] }) {
   return (
@@ -45,12 +46,17 @@ export function CourseScreen({
 }: {
   color: string | null;
   companySlug: string;
-  course: { id: string; imageUrl: string | null; lessons: string[]; line: string; title: string };
+  course: Pick<BrandCourse, "id" | "imageUrl" | "lessons" | "line" | "title">;
 }) {
   const t = useExtracted();
   const signUpHref = useSignUpHref();
   const { busy, error, start } = useStartAcademyCourse({ companySlug, courseId: id });
-  const words = t({ description: "Starts a course from its page.", message: "Start" });
+
+  const words = t({
+    description: "[start-button] Starts a course from its page.",
+    message: "Start",
+  });
+
   const problem = error && <GoalErrorMessage error={error} />;
 
   // Where a plan needs an account, creating one is the only way on, so it takes Start's place.

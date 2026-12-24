@@ -718,34 +718,10 @@ msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Adicionar uma tag à sua página inicial"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
-#: src/components/company-home.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr ""
-
-#. Names the links that jump to each group of courses on a company's page.
-#: src/components/company-home.tsx
-msgctxt "TM7OHi"
-msgid "On this page"
-msgstr ""
-
-#. Over the first courses for people who just got one of a company's products, one card for each.
-#: src/components/company-home.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr ""
-
 #. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/company-home.tsx
 msgctxt "L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
-
-#. Starts a course from its page.
-#: src/components/course-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
