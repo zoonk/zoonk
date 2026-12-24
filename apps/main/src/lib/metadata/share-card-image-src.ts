@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { optimizeImage } from "@zoonk/core/images/optimize-image";
+import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 
@@ -72,21 +72,9 @@ async function getFirstRenderableImageSrc(sources: CatalogImageSource[]): Promis
   return getFirstRenderableImageSrc(remainingSources);
 }
 
-/** `next/og` renders PNG data URLs reliably, but the catalog art is stored as WebP. */
-export async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
-  const { data, error } = await optimizeImage({ format: "png", image, quality: 92 });
-
-  if (error) {
-    logWarning("Share card image couldn't be converted; drawing the next source instead:", error);
-    return null;
-  }
-
-  return `data:image/png;base64,${data.toString("base64")}`;
-}
-
 async function readImageBytes(source: CatalogImageSource): Promise<Buffer | null> {
   if (source.kind === "remote") {
-    return fetchRemoteImage(source.url);
+    return fetchImage(source.url);
   }
 
   if (source.kind === "chapter") {
@@ -94,24 +82,6 @@ async function readImageBytes(source: CatalogImageSource): Promise<Buffer | null
   }
 
   return readLocalImage(join(process.cwd(), ROOT_OPEN_GRAPH_IMAGE_PATH));
-}
-
-async function fetchRemoteImage(url: string): Promise<Buffer | null> {
-  const { data, error } = await safeAsync(async () => {
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Image request failed with ${response.status}`);
-    }
-
-    return Buffer.from(await response.arrayBuffer());
-  });
-
-  if (error) {
-    logWarning("Share card image unavailable; drawing the next source instead:", error);
-  }
-
-  return data;
 }
 
 async function readLocalImage(path: string): Promise<Buffer | null> {

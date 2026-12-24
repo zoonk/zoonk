@@ -363,6 +363,7 @@
     "./goals/start-course-goal": "./src/goals/start-course-goal.ts",
     "./goals/update-path-goal": "./src/goals/update-path-goal.ts",
     "./guests/delete-inactive-guests": "./src/guests/delete-inactive-guests.ts",
+    "./images/drawable-image": "./src/images/drawable-image.ts",
     "./images/image-quality": "./src/images/image-quality.ts",
     "./images/optimize-image": "./src/images/optimize-image.ts",
     "./images/text-fonts": "./src/images/text-fonts.ts",

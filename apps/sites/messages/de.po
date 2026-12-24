@@ -2010,6 +2010,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, one {# Person hat in dieser Sprache geschrieben} other {# Personen haben in dieser Sprache geschrieben}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "Wird in einem neuen Tab geöffnet"
+
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "-vVZ_G"
@@ -2133,11 +2138,6 @@ msgstr "Füge unsere neue Rückgaberichtlinie zum Kurs hinzu."
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "Erledigt. Sie erscheint auf deiner Seite, sobald dein Team sie genehmigt."
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "Wird in einem neuen Tab geöffnet"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"

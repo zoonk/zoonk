@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { LOCALE_HEADER } from "../i18n/routing";
 import { completeLibraryLessonAction } from "./lesson-player-actions";
 
 const viewer = vi.hoisted(() => ({ user: { id: "" } }));
@@ -17,7 +18,10 @@ vi.mock("@zoonk/core/users/get-session", () => ({
   getSession: async () => viewer,
 }));
 
-vi.mock("../i18n/locale", () => ({ getAppLocale: async () => "pt" }));
+vi.mock("next/headers", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  headers: async () => new Headers({ [LOCALE_HEADER]: "pt" }),
+}));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<object>()),

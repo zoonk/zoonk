@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type BrowserContext, type Page } from "@playwright/test";
-import { getMailboxCaptureUrl, getServiceUrl } from "../../dev/config.mts";
+import { getServiceUrl } from "../../dev/config.mts";
 import { type Capture } from "../alignment-capture.mts";
 import { readAlignment, webCapture } from "../alignment-probe.mts";
 import { alignmentLines, summaryLine } from "../alignment-summary.mts";
@@ -39,10 +39,6 @@ const { positionals, values } = parseArgs({
 
 const baseUrl = getServiceUrl({ currentDirectory: repository, serviceName: "main" });
 const playgroundUrl = getServiceUrl({ currentDirectory: repository, serviceName: "playground" });
-
-const mailboxUrl = getMailboxCaptureUrl(
-  getServiceUrl({ currentDirectory: repository, serviceName: "mailbox" }),
-);
 
 const SETTLE_MS = 1200;
 
@@ -105,7 +101,7 @@ async function storageFor(prerequisites: Prerequisites) {
   const signedIn =
     prerequisites.persona === "visitor"
       ? null
-      : await signIn({ app: "main", baseUrl, email: email ?? "", mailboxUrl });
+      : await signIn({ app: "main", baseUrl, checkout: repository, email: email ?? "" });
 
   const local = Object.entries(prerequisites.storage ?? {}).map(([name, value]) => ({
     name,
