@@ -27,6 +27,7 @@ import { LockIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type z } from "zod";
+import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
 import { FormSheet } from "./form-sheet";
 import { useRelationName } from "./role-name";
@@ -208,17 +209,18 @@ export function PersonFamily({
   const t = useExtracted();
   const toRelation = useRelationName();
   const onFailed = useChangeSaveFailed();
+  const withSecondStep = useSecondStep();
   const [custody, setCustody] = useState<Custody[] | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isOpening, startOpening] = useTransition();
 
   function open() {
     startOpening(async () => {
-      const { data } = await safeAsync(() => openCustodyAction(personId));
+      const { data } = await safeAsync(() => withSecondStep(() => openCustodyAction(personId)));
 
       if (data?.status === "ready") {
         setCustody(data.data);
-      } else {
+      } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }
     });

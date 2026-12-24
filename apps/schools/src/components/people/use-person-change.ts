@@ -6,6 +6,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { useSecondStep } from "../second-step/second-step-provider";
 
 type Answer = { reason?: string; status: string };
 
@@ -26,11 +27,15 @@ function useReasons(): Partial<Record<string, string>> {
   };
 }
 
-/** Runs one change, says why when it's turned down, and reads the page again when it isn't. */
+/**
+ * Runs one change, says why when it's turned down, and reads the page again when it isn't. Someone who
+ * closes the question of whether it's them changed their mind, so nothing is said.
+ */
 export function usePersonChange() {
   const router = useRouter();
   const reasons = useReasons();
   const onFailed = useChangeSaveFailed();
+  const withSecondStep = useSecondStep();
   const [isChanging, startTransition] = useTransition();
 
   function change<Result extends Answer>(
@@ -38,7 +43,7 @@ export function usePersonChange() {
     onDone?: (result: Extract<Result, { status: "ready" }>) => void,
   ) {
     startTransition(async () => {
-      const { data } = await safeAsync(run);
+      const { data } = await safeAsync(() => withSecondStep(run));
       const reason = data?.reason && reasons[data.reason];
 
       if (data?.status === "ready") {
@@ -47,7 +52,7 @@ export function usePersonChange() {
         router.refresh();
       } else if (reason) {
         showErrorToast(reason);
-      } else {
+      } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }
     });
