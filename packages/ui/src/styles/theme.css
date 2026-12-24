@@ -401,12 +401,15 @@
 
 /* A picked `Toggle` or choice chip: a soft fill in its line's place, which more contrast brings back. */
 @utility picked-chip {
-  border-color: transparent;
-  background-color: var(--selected-tint);
-  color: var(--foreground);
+  /* Doubled, so it wins over the look of the chip it's on. */
+  && {
+    border-color: transparent;
+    background-color: var(--selected-tint);
+    color: var(--foreground);
 
-  @media (prefers-contrast: more) {
-    border-color: var(--input);
+    @media (prefers-contrast: more) {
+      border-color: var(--input);
+    }
   }
 }
 

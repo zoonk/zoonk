@@ -69,7 +69,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
       action={
         text && (
           <a
-            className="soft-link hit-area relative flex w-32 shrink-0 justify-end font-mono text-xs"
+            className="soft-link text-muted-foreground hit-area relative flex w-32 shrink-0 justify-end font-mono text-xs"
             href={text.url}
             rel="noreferrer"
             target="_blank"
@@ -90,7 +90,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
           {[readWords(card.who.people, locale), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing className="hidden w-36 shrink-0 font-sans text-sm sm:flex">
+      <ListRowTrailing className="hidden w-36 shrink-0 sm:flex">
         {wayTaught(law)}
       </ListRowTrailing>
     </ListRowLinkWithAction>
