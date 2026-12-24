@@ -2,6 +2,7 @@ import "server-only";
 import { toDate } from "../day/day-date";
 import { type Scale } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
+import { isSameScale } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { type Cell, toCell } from "./cell";
@@ -13,6 +14,14 @@ export function findScale(
   { gradeKey }: Pick<Place, "gradeKey">,
 ): Scale | null {
   return ruleFor({ grade: gradeKey, rules: scales, stages });
+}
+
+/** Whether two grades mark on the same scale, so what was earned in one can be added up in the other. */
+export function haveOneScale(
+  rules: Pick<YearRules, "scales" | "stages">,
+  [one, other]: readonly [Pick<Place, "gradeKey">, Pick<Place, "gradeKey">],
+): boolean {
+  return isSameScale(findScale(rules, one), findScale(rules, other));
 }
 
 function wasIn(day: Date, { endsOn, startsOn }: Pick<Place, "endsOn" | "startsOn">): boolean {

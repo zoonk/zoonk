@@ -6,7 +6,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { toDate, toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
-import { findScale } from "../marks/book-cell";
+import { findScale, haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
 import {
   type AttendanceCount,
@@ -133,15 +133,13 @@ function toSubjects({
   rows: Closed;
   rules: YearRules;
 }) {
-  const scale = findScale(rules, { gradeKey });
-
   return [...Map.groupBy(rows, ({ classSubject }) => classSubject?.subjectKey ?? "")].map(
     ([key, own]) => ({
       key,
       values: rules.terms.map((term) => {
         const row = own.find(({ termKey }) => termKey === term.key);
         const closed = closedTermSchema.nullable().parse(row?.calculated ?? null);
-        return closed && findScale(rules, closed) === scale ? closed.value : null;
+        return closed && haveOneScale(rules, [closed, { gradeKey }]) ? closed.value : null;
       }),
     }),
   );

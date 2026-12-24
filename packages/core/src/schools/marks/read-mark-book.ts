@@ -5,7 +5,7 @@ import { getMainGrade } from "../day/read-class";
 import { nameClassmates, sortClassmates } from "../day/shown-name";
 import { type Scale } from "../places/place-schema";
 import { findSchoolPlace } from "../schools/school-place";
-import { findScale, readContribution } from "./book-cell";
+import { findScale, haveOneScale, readContribution } from "./book-cell";
 import { type BookAsked, type BookRows, readBookRows } from "./book-rows";
 import { type BookTerm, type TermPlace, readRecovery, readTerm } from "./book-term";
 import { type Cell, NOT_OWED, type WorkSays } from "./cell";
@@ -64,31 +64,43 @@ export async function readMarkBook(asked: BookAsked) {
     return term;
   };
 
+  /** A student of this class and their term, by one of its columns. The year's own for a second exam's. */
   const findPlace = (enrollmentId: string, columnId: string) => {
-    const personId = places.find(({ id }) => id === enrollmentId)?.personId;
+    const place = places.find(({ id }) => id === enrollmentId);
     const column = columns.find((one) => one.id === columnId && one.classId === classId);
-    return personId && column ? { column, personId } : null;
+
+    if (!place || !column) {
+      return null;
+    }
+
+    const { classSubjectId, isRecovery, termKey } = column;
+    const subjectKey = rows.subjectKeyOf.get(classSubjectId) ?? "";
+    const term = isRecovery ? null : termOf(place.personId, { subjectKey, termKey });
+    const stays = (placesOf.get(place.personId) ?? []).filter((one) => one.classId === classId);
+    return { column, stays, term };
   };
 
-  /** What the work and whoever typed say now, whatever was closed. */
+  /**
+   * What the work and whoever typed say now, whatever was closed. A closed term is read in the grade it was
+   * earned in, and one that's open in the grade they're in.
+   */
   const livePartOf = (enrollmentId: string, columnId: string): Contribution | null => {
     const found = findPlace(enrollmentId, columnId);
 
-    const stays = (placesOf.get(found?.personId ?? "") ?? []).filter(
-      (one) => one.classId === classId,
-    );
+    if (!found) {
+      return null;
+    }
 
-    const last = stays.at(-1);
-    const scale = last && findScale(rules, last);
+    const { column, stays, term } = found;
+    const gradeKey = term?.gradeKey ?? stays.at(-1)?.gradeKey ?? "";
 
-    return (
-      found &&
-      readContribution({
-        column: found.column,
-        rows,
-        stays: stays.filter((one) => findScale(rules, one) === scale),
-      })
-    );
+    return readContribution({
+      column,
+      rows,
+      stays: term?.closedAt
+        ? stays.map((place) => ({ ...place, gradeKey }))
+        : stays.filter((place) => haveOneScale(rules, [place, { gradeKey }])),
+    });
   };
 
   return {
@@ -102,18 +114,10 @@ export async function readMarkBook(asked: BookAsked) {
     livePartOf,
     /** One student in one of this class's columns: what their closed term has, or else what's there now. */
     partOf: (enrollmentId: string, columnId: string): Contribution | null => {
-      const found = findPlace(enrollmentId, columnId);
+      const term = findPlace(enrollmentId, columnId)?.term;
       const live = livePartOf(enrollmentId, columnId);
 
-      if (!found || !live || found.column.isRecovery) {
-        return live;
-      }
-
-      const { classSubjectId, termKey } = found.column;
-      const subjectKey = rows.subjectKeyOf.get(classSubjectId) ?? "";
-      const term = termOf(found.personId, { subjectKey, termKey });
-
-      return term.closedAt
+      return live && term?.closedAt
         ? (term.parts.find((part) => part.columnId === columnId) ?? { ...live, cell: NOT_OWED })
         : live;
     },

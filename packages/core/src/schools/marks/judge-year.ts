@@ -7,7 +7,7 @@ import { type MarkValue, isMarked, toMarkValue } from "../places/scale-values";
 import { ELSEWHERE, MISSED } from "../places/subject-mark";
 import { type SubjectYear, type YearResult } from "../places/year-outcome";
 import { getYearResult } from "../places/year-result";
-import { findScale } from "./book-cell";
+import { haveOneScale } from "./book-cell";
 import { type BookSubject } from "./book-rows";
 import { type BookTerm } from "./book-term";
 import { type BookStudent, type MarkBook } from "./read-mark-book";
@@ -155,7 +155,7 @@ function toYearTerm({
   // one they earned in a grade with another scale: 3 of 4 isn't 3 of 10.
   if (
     where === "elsewhere" ||
-    (closedAt && (value === null || findScale(rules, term) !== findScale(rules, student)))
+    (closedAt && (value === null || !haveOneScale(rules, [term, student])))
   ) {
     return ELSEWHERE;
   }

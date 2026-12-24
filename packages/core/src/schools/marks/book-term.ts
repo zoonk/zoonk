@@ -1,9 +1,8 @@
 import "server-only";
 import { type TermResult } from "@zoonk/db";
 import { toDate } from "../day/day-date";
-import { type Scale } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
-import { findScale, readContribution } from "./book-cell";
+import { findScale, haveOneScale, readContribution } from "./book-cell";
 import { type BookRows, type Place } from "./book-rows";
 import { readBroughtMark } from "./brought-marks";
 import { type Cell, addUpCells } from "./cell";
@@ -49,22 +48,26 @@ function toSaved(row: TermResult | undefined) {
  * another scale stay in the grade they were given in, since the two can't be added up.
  */
 function listContributions({
+  here,
   isRecovery,
   personId,
   rows,
-  scale,
   subjectKey,
   termKey,
 }: {
+  /** The place it's for, whose scale it's on. */
+  here: Place | undefined;
   isRecovery: boolean;
   personId: string;
   rows: BookRows;
-  scale: Scale | null;
   subjectKey: string;
   termKey?: string;
 }): Contribution[] {
   const { columns, placesOf, rules, subjectKeyOf } = rows;
-  const places = (placesOf.get(personId) ?? []).filter((one) => findScale(rules, one) === scale);
+
+  const places = (placesOf.get(personId) ?? []).filter(
+    (one) => here && haveOneScale(rules, [one, here]),
+  );
 
   return [...Map.groupBy(places, ({ classId }) => classId)].flatMap(([classId, stays]) =>
     columns
@@ -155,7 +158,7 @@ export function readTerm({
   }
 
   const scale = here ? findScale(rules, here) : null;
-  const asked = { isRecovery: false, personId, rows, scale, subjectKey, termKey };
+  const asked = { here, isRecovery: false, personId, rows, subjectKey, termKey };
   const parts = listContributions(asked).filter(({ cell }) => cell.state !== "notOwed");
   const result = addUpCells({ cells: parts, scale });
   return { ...saved, ...result, parts, where: "here" };
@@ -171,11 +174,10 @@ export function readRecovery({
   rows: BookRows;
   subjectKey: string;
 }): Cell | null {
-  const last = rows.placesOf.get(personId)?.at(-1);
-  const scale = last ? findScale(rows.rules, last) : null;
+  const here = rows.placesOf.get(personId)?.at(-1);
 
   return (
-    listContributions({ isRecovery: true, personId, rows, scale, subjectKey })
+    listContributions({ here, isRecovery: true, personId, rows, subjectKey })
       .map(({ cell }) => cell)
       .find(({ state }) => state === "given" || state === "excused") ?? null
   );
