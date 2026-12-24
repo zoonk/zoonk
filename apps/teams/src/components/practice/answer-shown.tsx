@@ -22,7 +22,9 @@ export function AnswerShown({
 }) {
   const t = useExtracted();
   const send = usePracticeAction();
-  const [line, setLine] = useState(shown.answerLine);
+  const theirs = shown.words.lines.findIndex(({ side }) => side === "person");
+  // One is picked from the start, so it shows that lines can be.
+  const [line, setLine] = useState(shown.answerLine ?? (theirs === -1 ? null : theirs));
   const [text, setText] = useState(shown.answer ?? "");
   const isSaved = shown.answer === text.trim() && shown.answerLine === line;
 
