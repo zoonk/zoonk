@@ -141,6 +141,18 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       },
     });
 
+    await db.readingText.create({
+      data: {
+        key: "own",
+        language: "en",
+        level: 1,
+        measure: "fleschKincaid",
+        text: "The cat sat.",
+        title: "The cat",
+        words: 3,
+      },
+    });
+
     await db.schoolKey.create({ data: { digest: randomUUID(), enrollmentId, kind: "card" } });
 
     await oweSchoolWork(db, {

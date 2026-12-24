@@ -1,4 +1,6 @@
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
+import { type HeardPiece } from "@zoonk/core/schools/reading/hear-piece";
+import { type finishReading, type startReading } from "@zoonk/core/schools/reading/read-aloud";
 import {
   type answerTest,
   type beatTest,
@@ -27,11 +29,13 @@ type Changes = {
   answerTest: typeof answerTest;
   beatTest: typeof beatTest;
   finishPractice: typeof finishPractice;
+  finishReading: typeof finishReading;
   handIn: typeof handIn;
   handInTest: typeof handInTest;
   keepDraft: typeof keepDraft;
   removeWorkFile: typeof removeWorkFile;
   startPractice: typeof startPractice;
+  startReading: typeof startReading;
   startTest: typeof startTest;
   takeBackHandIn: typeof takeBackHandIn;
 };
@@ -71,4 +75,30 @@ export async function sendWorkFile({
   }
 
   return noteAppWrite(postToApp<Stored>({ body, path: "/api/work-files/new" }));
+}
+
+/** A few seconds of a voice. Null when it didn't get through, and it can be sent again. */
+export function sendPiece({
+  audio,
+  number,
+  workId,
+}: {
+  audio: Blob;
+  number: number;
+  workId: string;
+}): Promise<HeardPiece | null> {
+  const body = new FormData();
+  body.set("audio", audio);
+  body.set("number", String(number));
+  body.set("work", workId);
+  return postToApp<HeardPiece>({ body, path: "/api/student-voice" });
+}
+
+/** The words on a photo of their page. Null when it stays a photo, for the teacher to read. */
+export async function readPhotoText(photo: {
+  name: string;
+  workId: string;
+}): Promise<string | null> {
+  const answer = await postToApp<{ text: string | null }>({ body: photo, path: "/api/photo-text" });
+  return answer?.text ?? null;
 }

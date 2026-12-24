@@ -1,0 +1,434 @@
+import { randomUUID } from "node:crypto";
+import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
+import {
+  type StudentWritingSchema,
+  readStudentWriting,
+} from "@zoonk/ai/tasks/schools/read-student-writing";
+import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
+import { prisma } from "@zoonk/db";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { AI_CONSENT } from "../ai/may-use-ai";
+import { listMyWork } from "../student/list-my-work";
+import { checkWork, seeToCheck } from "../work/check-work";
+import { giveWork } from "../work/give-work";
+import { handIn, keepDraft, takeBackHandIn } from "../work/hand-in";
+import { seeHandIn } from "../work/see-hand-in";
+import { readOwedWriting } from "./read-writing";
+
+vi.mock("@zoonk/ai/tasks/schools/read-student-writing", { spy: true });
+vi.mock("@zoonk/ai/tasks/schools/student-danger", { spy: true });
+
+const TEXT =
+  "We put one plant in the light and one in a dark box for two weeks. Both plants got the same water, so the light was the only thing we changed. The plant in the light grew 6 cm. This proves plants eat light.";
+
+const RUBRIC = [
+  { code: null, criterion: "A fair test", description: "Says what changed and what didn’t." },
+  { code: null, criterion: "The why", description: "Explains what the result means." },
+];
+
+const NOTE =
+  "You kept the water the same, so a reader can trust the result. What does the plant make with light?";
+
+const exits: AiExit[] = [];
+let stop: () => void;
+let world: SchoolWorld;
+
+function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
+  return workInSchool(world.home.schoolId, run);
+}
+
+async function setTools(aiTools: object) {
+  const where = { id: world.home.schoolId };
+  const { settings } = await prisma.school.findUniqueOrThrow({ where });
+  await prisma.school.update({ data: { settings: { ...(settings as object), aiTools } }, where });
+}
+
+function ready<Data>(answer: { status: string }): Data {
+  if (answer.status !== "ready" || !("data" in answer)) {
+    throw new Error(`Expected it to be ready: ${JSON.stringify(answer)}`);
+  }
+
+  return answer.data as Data;
+}
+
+async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?: object[] } = {}) {
+  await inSchool(({ db }) =>
+    db.enrollment.update({ data: { gradeKey: grade }, where: { id: world.home.enrollmentId } }),
+  );
+
+  const given = await world.as("mathTeacher", () =>
+    changeSchool(giveWork, {
+      classSubjectId: world.home.classSubjectId,
+      dueOn: null,
+      enrollmentIds: [world.home.enrollmentId],
+      work: {
+        kind: "writing",
+        prompt: "What did your two plants show?",
+        rubric: rubric as typeof RUBRIC,
+        title: "Lab report",
+      },
+    }),
+  );
+
+  const { assignmentId } = ready<{ assignmentId: string }>(given);
+
+  const { content } = (await inSchool(({ db }) =>
+    db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+  )) ?? { content: null };
+
+  const ids = (content as { rubric: { id: string }[] }).rubric.map(({ id }) => id);
+  return { assignmentId, ids };
+}
+
+const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
+
+async function send(assignmentId: string, text = TEXT) {
+  const sent = await asStudent(() => changeSchool(handIn, { assignmentId, text }));
+  return ready<{ isToRead: boolean; workId: string }>(sent);
+}
+
+function answerWith(read: StudentWritingSchema) {
+  vi.mocked(readStudentWriting).mockResolvedValueOnce({ data: read } as Awaited<
+    ReturnType<typeof readStudentWriting>
+  >);
+}
+
+function goodRead([test = "", why = ""]: string[]): StudentWritingSchema {
+  return {
+    canRead: true,
+    note: NOTE,
+    points: [
+      {
+        id: test,
+        level: 4,
+        quote: "Both plants got the same water",
+        reason: "Same water for both",
+      },
+      { id: why, level: 2, quote: "This proves plants eat light.", reason: "Light isn’t food" },
+    ],
+  };
+}
+
+const readFirst = (workId: string, tries = 1) =>
+  readOwedWriting({ rowId: workId, schoolId: world.home.schoolId, tries });
+
+async function seeAsTeacher(assignmentId: string) {
+  const { items } = ready<{ items: { writing: object; workId: string }[] }>(
+    await world.as("mathTeacher", () => askSchool(seeToCheck, { assignmentId })),
+  );
+
+  return items[0];
+}
+
+async function seeWriting(assignmentId: string) {
+  const item = await seeAsTeacher(assignmentId);
+  return item?.writing;
+}
+
+async function seeAsStudent(assignmentId: string) {
+  return ready<{ reply: null | { points: object[]; words: string }; state: string }>(
+    await asStudent(() => askSchool(seeHandIn, { assignmentId })),
+  );
+}
+
+const countOwed = (rowId: string) =>
+  prisma.schoolDue.count({ where: { kind: "readWriting", rowId } });
+
+describe("a text a student hands in", () => {
+  beforeAll(async () => {
+    world = await makeSchoolWorld();
+  });
+
+  beforeEach(async () => {
+    exits.length = 0;
+    stop = watchAiExits((exit) => exits.push(exit));
+    vi.mocked(readStudentWriting).mockClear();
+
+    vi.mocked(checkStudentDanger).mockResolvedValue({
+      data: { needsPerson: false },
+    } as unknown as Awaited<ReturnType<typeof checkStudentDanger>>);
+
+    await setTools({ writing: true });
+  });
+
+  afterEach(() => stop());
+
+  it("is read first for the teacher, who has the last word, and reaches the student only when sent", async () => {
+    const { assignmentId, ids } = await give();
+    const { isToRead, workId } = await send(assignmentId);
+
+    expect(isToRead).toBe(true);
+
+    answerWith(goodRead(ids));
+    await readFirst(workId);
+
+    const asked = vi.mocked(readStudentWriting).mock.calls[0]?.[0];
+
+    expect(asked).toMatchObject({ age: 11, before: null, text: TEXT });
+    expect(JSON.stringify(asked)).not.toMatch(/Ava|Moss/u);
+
+    const seen = await seeAsTeacher(assignmentId);
+
+    expect(seen?.writing).toMatchObject({
+      firstRead: "ready",
+      note: NOTE,
+      points: [
+        { id: ids[0], level: 4, reason: "Same water for both" },
+        { id: ids[1], level: 2, span: { end: TEXT.length, start: TEXT.indexOf("This proves") } },
+      ],
+    });
+
+    await expect(seeAsStudent(assignmentId)).resolves.toMatchObject({
+      reply: null,
+      state: "handedIn",
+    });
+
+    const points = [
+      { id: ids[0] ?? "", level: 4, reason: "Same water for both", span: { end: 97, start: 67 } },
+      { id: ids[1] ?? "", level: 3, reason: "Say what the plant makes with light", span: null },
+    ];
+
+    ready(
+      await world.as("mathTeacher", () =>
+        changeSchool(checkWork, {
+          points,
+          result: "again",
+          words: "Tell me what the plant makes.",
+          workId,
+        }),
+      ),
+    );
+
+    // What was suggested stays beside what the teacher decided.
+    const work = await inSchool(({ db }) => db.work.findUniqueOrThrow({ where: { id: workId } }));
+
+    expect(work?.decision).toMatchObject({ again: true, points });
+    expect(work?.firstRead).toMatchObject({ points: [{ level: 4 }, { level: 2 }] });
+    expect(JSON.stringify(work?.firstRead)).not.toMatch(/water|light|food/u);
+
+    const answered = await seeAsStudent(assignmentId);
+
+    expect(answered.reply).toMatchObject({
+      again: true,
+      points: [
+        { criterion: "A fair test", level: 4 },
+        { criterion: "The why", level: 3, reason: "Say what the plant makes with light" },
+      ],
+      text: TEXT,
+      words: "Tell me what the plant makes.",
+    });
+
+    // The next version is read knowing what the teacher asked for.
+    const again = await send(assignmentId, `${TEXT} It makes sugar.`);
+    answerWith(goodRead(ids));
+    await readFirst(again.workId);
+
+    expect(vi.mocked(readStudentWriting).mock.lastCall?.[0].before).toStrictEqual({
+      teacherSaid: "Tell me what the plant makes.",
+      text: TEXT,
+    });
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({
+      earlier: [{ reply: "Tell me what the plant makes.", text: TEXT }],
+    });
+  });
+
+  it("gives a child two things and no levels", async () => {
+    const { assignmentId, ids } = await give({ grade: "3" });
+    const { workId } = await send(assignmentId);
+
+    ready(
+      await world.as("mathTeacher", () =>
+        changeSchool(checkWork, {
+          points: ids.map((id, index) => ({
+            id,
+            level: 4 - index,
+            reason: `Why ${index}`,
+            span: null,
+          })),
+          result: "done",
+          words: "",
+          workId,
+        }),
+      ),
+    );
+
+    const seen = await seeAsStudent(assignmentId);
+
+    expect(seen.reply?.points).toMatchObject([
+      { level: null, reason: "Why 0" },
+      { level: null, reason: "Why 1" },
+    ]);
+
+    // Sent with no note at all, it still shows on their day.
+    const mine = ready<{ work: { id: string; repliedAt: string | null }[] }>(
+      await asStudent(() => askSchool(listMyWork, {})),
+    );
+
+    expect(mine.work.find(({ id }) => id === assignmentId)?.repliedAt).not.toBeNull();
+  });
+
+  it("says to read it yourself when a passage isn't in the text, or the model can't tell", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+    const made = goodRead(ids);
+
+    answerWith({
+      ...made,
+      points: made.points.map((one) => ({ ...one, quote: "Plants need love" })),
+    });
+
+    await readFirst(workId);
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({
+      firstRead: "unsure",
+      note: "",
+      points: [{ level: null }, { level: null }],
+    });
+  });
+
+  it("spends nothing on a text too short to say anything about", async () => {
+    const { assignmentId } = await give();
+    const { workId } = await send(assignmentId, "The light one grew more.");
+    await readFirst(workId);
+
+    expect(readStudentWriting).not.toHaveBeenCalled();
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "unsure" });
+  });
+
+  it("asks no model with the tool off, or for a family that said no after it was handed in", async () => {
+    const { personId } = world.home;
+    await setTools({});
+    const off = await give();
+    const sent = await send(off.assignmentId);
+
+    expect(sent.isToRead).toBe(false);
+    await expect(countOwed(sent.workId)).resolves.toBe(0);
+    await expect(seeWriting(off.assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+
+    await setTools({ writing: true });
+    const { assignmentId } = await give();
+    const { workId } = await send(assignmentId);
+
+    await inSchool(({ db }) =>
+      db.schoolConsent.create({
+        data: {
+          answer: false,
+          answeredAt: new Date(),
+          answeredBy: "Her mother",
+          personId,
+          proof: "At the office",
+          purpose: AI_CONSENT,
+        },
+      }),
+    );
+
+    await readFirst(workId);
+    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+
+    expect(readStudentWriting).not.toHaveBeenCalled();
+    expect(checkStudentDanger).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+  });
+
+  it("keeps nothing about words that were taken back while they were read", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+
+    vi.mocked(readStudentWriting).mockImplementationOnce(async () => {
+      ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+      await send(assignmentId, `${TEXT} And one more thing.`);
+      return { data: goodRead(ids) } as Awaited<ReturnType<typeof readStudentWriting>>;
+    });
+
+    await readFirst(workId);
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+    await expect(countOwed(workId)).resolves.toBe(1);
+  });
+
+  it("throws nothing a student wrote, and lets the teacher read alone after a few tries", async () => {
+    const { assignmentId } = await give();
+    const { workId } = await send(assignmentId);
+
+    vi.mocked(readStudentWriting).mockRejectedValueOnce(
+      Object.assign(new Error("Bad gateway"), { requestBodyValues: { prompt: TEXT } }),
+    );
+
+    const failed = await readFirst(workId).catch((error: unknown) => error);
+
+    expect(failed).toBeInstanceOf(Error);
+    expect(JSON.stringify(failed, Object.getOwnPropertyNames(failed))).not.toContain("plant");
+    await expect(countOwed(workId)).resolves.toBe(1);
+
+    await readFirst(workId, 4);
+
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+  });
+
+  it("tells the people the school named when the words sound like someone who needs a person", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId, `${TEXT} Nobody would notice if I was gone.`);
+    answerWith(goodRead(ids));
+
+    vi.mocked(checkStudentDanger).mockResolvedValueOnce({
+      data: { needsPerson: true },
+    } as unknown as Awaited<ReturnType<typeof checkStudentDanger>>);
+
+    await readFirst(workId);
+
+    const concern = await inSchool(({ db }) =>
+      db.concern.findFirst({ where: { closedAt: null, personId: world.home.personId } }),
+    );
+
+    expect(concern).toMatchObject({ seen: [{ workId }], why: "wroteSomething" });
+    // Their teacher reads the text like any other, and nothing on it says so.
+    expect(JSON.stringify(await seeAsTeacher(assignmentId))).not.toMatch(
+      /needsPerson|wroteSomething/u,
+    );
+  });
+
+  it("shows when a long piece was pasted, and says no more", async () => {
+    const { assignmentId } = await give();
+
+    ready(
+      await asStudent(() => changeSchool(keepDraft, { assignmentId, pasted: true, text: TEXT })),
+    );
+
+    ready(
+      await asStudent(() =>
+        changeSchool(keepDraft, { assignmentId, pasted: true, text: `${TEXT} Ok.` }),
+      ),
+    );
+
+    await send(assignmentId);
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({
+      pastedAt: [expect.any(String)],
+    });
+  });
+
+  it("refuses points of another rubric, and a passage past the end", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+    const point = { id: ids[0] ?? "", level: 2, reason: "", span: null };
+
+    for (const wrong of [
+      { ...point, id: randomUUID() },
+      { ...point, span: { end: TEXT.length + 1, start: 0 } },
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, on the same work.
+      const answer = await world.as("mathTeacher", () =>
+        changeSchool(checkWork, { points: [wrong], result: "done", words: "", workId }),
+      );
+
+      expect(answer).toMatchObject({ reason: "notItsRubric", status: "refused" });
+    }
+  });
+});

@@ -1,10 +1,11 @@
 "use client";
 
 import { type ToCheck } from "@zoonk/core/schools/work/check-work";
+import { type DecidedPoint } from "@zoonk/core/schools/writing/writing-points";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -13,13 +14,20 @@ import { safeAsync } from "@zoonk/utils/error";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { WritingToRead } from "../writing/writing-to-read";
 import { checkAnswerAction, checkWorkAction } from "./work-actions";
 import { WorkFiles, WorkTiles } from "./work-files";
 
 const MAX_WORDS = 2000;
 
 type Item = ToCheck["items"][number];
-type Said = { again: boolean; words: string };
+type Said = { again: boolean; points: DecidedPoint[]; words: string };
+
+function getDraft(item: Item | undefined): Omit<Said, "again"> {
+  return item?.writing
+    ? { points: item.writing.points, words: item.writing.note }
+    : { points: [], words: item?.reply ?? "" };
+}
 
 function save({ answer, workId }: Item, said: Said | null) {
   if (answer) {
@@ -35,14 +43,27 @@ function save({ answer, workId }: Item, said: Said | null) {
 
   const result = said?.again ? "again" : "done";
 
-  return checkWorkAction({ result: said ? result : "unchecked", words: said?.words ?? "", workId });
+  return checkWorkAction({
+    ...(said && said.points.length > 0 && { points: said.points }),
+    result: said ? result : "unchecked",
+    words: said?.words ?? "",
+    workId,
+  });
 }
 
 function getKey({ answer, workId }: Item): string {
   return answer?.id ?? workId;
 }
 
-function ItemWords({ item, prompt }: { item: Item; prompt: string | null }) {
+function ItemWords({
+  item,
+  photos,
+  prompt,
+}: {
+  item: Item;
+  photos: React.ReactNode;
+  prompt: string | null;
+}) {
   const t = useExtracted();
   const asked = item.answer?.question ?? prompt;
 
@@ -58,11 +79,7 @@ function ItemWords({ item, prompt }: { item: Item; prompt: string | null }) {
           {item.text}
         </p>
       )}
-      {item.files.length > 0 && (
-        <WorkTiles>
-          <WorkFiles files={item.files} workId={item.workId} />
-        </WorkTiles>
-      )}
+      {photos}
       {!item.text && item.files.length === 0 && <p className="text-base">{t("On paper")}</p>}
       {item.answer?.expected && (
         <p className="text-muted-foreground max-w-column text-sm">
@@ -77,31 +94,58 @@ function ItemWords({ item, prompt }: { item: Item; prompt: string | null }) {
   );
 }
 
+type Back = { href: string; label: string };
+
+function AllChecked({ actions, back }: { actions: React.ReactNode; back: Back }) {
+  const t = useExtracted();
+
+  return (
+    <PlaceChildPage
+      actions={actions}
+      back={back}
+      bar={
+        <BottomBar>
+          <EnterLink href={back.href}>
+            {t({ description: "[button] Leaves a screen where nothing is left.", message: "Done" })}
+          </EnterLink>
+        </BottomBar>
+      }
+      title={
+        <span className="flex items-center gap-2.5">
+          <DoneMark className="size-6" />
+          {t("All checked")}
+        </span>
+      }
+    >
+      {null}
+    </PlaceChildPage>
+  );
+}
+
 /**
  * One at a time, all the answers to one question together. The next comes at once and each is saved behind
  * it, so reading thirty never waits. The last one can be taken back.
  */
 export function CheckWork({
   back,
-  items,
-  prompt,
+  toCheck: { items, prompt, rubric, timeZone },
 }: {
-  back: { href: string; label: string };
-  items: Item[];
-  prompt: string | null;
+  back: Back;
+  toCheck: ToCheck;
 }) {
   const t = useExtracted();
   // What there was to read when the page opened, whatever is saved since.
   const queue = useFirstValue(items);
   const [index, setIndex] = useState(0);
-  const [words, setWords] = useState(items[0]?.reply ?? "");
+  // What they already changed, so going back to one shows it as they left it.
+  const [drafts, setDrafts] = useState(new Map<string, Omit<Said, "again">>());
   const item = queue[index];
   const total = queue.length;
+  const draft = (item && drafts.get(getKey(item))) ?? getDraft(item);
+  const { points, words } = draft;
 
-  const goTo = (next: number) => {
-    setIndex(next);
-    setWords(queue[next]?.reply ?? "");
-  };
+  const change = (next: Partial<typeof draft>) =>
+    item && setDrafts(new Map(drafts).set(getKey(item), { ...draft, ...next }));
 
   const send = async (read: Item, said: Said | null, at: number) => {
     const { data: isSaved } = await safeAsync(() => save(read, said));
@@ -115,14 +159,15 @@ export function CheckWork({
         }),
       );
 
-      goTo(at);
+      setIndex(at);
     }
   };
 
   const say = (again: boolean) => {
     if (item) {
-      void send(item, { again, words: words.trim() }, index);
-      goTo(index + 1);
+      void send(item, { again, points, words: words.trim() }, index);
+      setIndex(index + 1);
+      globalThis.scrollTo({ top: 0 });
     }
   };
 
@@ -130,7 +175,7 @@ export function CheckWork({
     const before = queue[index - 1];
 
     if (before) {
-      goTo(index - 1);
+      setIndex(index - 1);
       void send(before, null, index - 1);
     }
   };
@@ -146,31 +191,35 @@ export function CheckWork({
   );
 
   if (!item) {
-    return (
-      <PlaceChildPage
-        actions={undoButton}
-        back={back}
-        bar={
-          <BottomBar>
-            <EnterLink href={back.href}>
-              {t({
-                description: "[button] Leaves a screen where nothing is left.",
-                message: "Done",
-              })}
-            </EnterLink>
-          </BottomBar>
-        }
-        title={
-          <span className="flex items-center gap-2.5">
-            <DoneMark className="size-6" />
-            {t("All checked")}
-          </span>
-        }
-      >
-        {null}
-      </PlaceChildPage>
-    );
+    return <AllChecked actions={undoButton} back={back} />;
   }
+
+  const { answer, files, name, text, workId, writing } = item;
+
+  const reply = (
+    <Textarea
+      aria-label={t("Words for {name}", { name: name.short })}
+      className="max-w-column min-h-20"
+      maxLength={MAX_WORDS}
+      onChange={(event) => change({ words: event.target.value })}
+      placeholder={t("Say something to {name}", { name: name.short })}
+      value={words}
+    />
+  );
+
+  const photos = files.length > 0 && (
+    <WorkTiles>
+      <WorkFiles files={files} workId={workId} />
+    </WorkTiles>
+  );
+
+  const done = writing
+    ? t({
+        description: "[button] Sends a teacher's words about a text to the student who wrote it.",
+        message: "Send to {name}",
+        values: { name: name.short },
+      })
+    : t({ description: "[button] A student's work is done.", message: "It’s done" });
 
   return (
     <PlaceChildPage
@@ -178,19 +227,21 @@ export function CheckWork({
       back={back}
       bar={
         <BottomBar>
-          <Button onClick={() => say(true)} size="xl" variant="outline">
-            {item.answer
-              ? t({
-                  description: "[button] A student's answer isn't right yet.",
-                  message: "Not yet",
-                })
-              : t("Another try")}
-          </Button>
-          <EnterButton onClick={() => say(false)}>
-            {item.answer
-              ? t({ description: "[button] A student's answer is right.", message: "Right" })
-              : t({ description: "[button] A student's work is done.", message: "It’s done" })}
-          </EnterButton>
+          <BottomBarActions>
+            <Button onClick={() => say(true)} size="xl" variant="outline">
+              {answer
+                ? t({
+                    description: "[button] A student's answer isn't right yet.",
+                    message: "Not yet",
+                  })
+                : t("Another try")}
+            </Button>
+            <EnterButton onClick={() => say(false)}>
+              {answer
+                ? t({ description: "[button] A student's answer is right.", message: "Right" })
+                : done}
+            </EnterButton>
+          </BottomBarActions>
         </BottomBar>
       }
       readout={
@@ -203,19 +254,27 @@ export function CheckWork({
           </span>
         )
       }
-      title={item.name.full}
+      title={name.full}
     >
-      <div className="flex flex-1 flex-col gap-7" key={getKey(item)}>
-        <ItemWords item={item} prompt={prompt} />
-        <Textarea
-          aria-label={t("Words for {name}", { name: item.name.short })}
-          className="max-w-column min-h-20"
-          maxLength={MAX_WORDS}
-          onChange={(event) => setWords(event.target.value)}
-          placeholder={t("Say something to {name}", { name: item.name.short })}
-          value={words}
-        />
-      </div>
+      {writing ? (
+        <WritingToRead
+          files={photos}
+          key={getKey(item)}
+          onChange={(next) => change({ points: next })}
+          points={points}
+          rubric={rubric}
+          text={text}
+          timeZone={timeZone}
+          writing={writing}
+        >
+          {reply}
+        </WritingToRead>
+      ) : (
+        <div className="flex flex-1 flex-col gap-7" key={getKey(item)}>
+          <ItemWords item={item} photos={photos} prompt={prompt} />
+          {reply}
+        </div>
+      )}
     </PlaceChildPage>
   );
 }

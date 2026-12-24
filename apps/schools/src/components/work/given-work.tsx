@@ -2,6 +2,7 @@
 
 import { showComingDay } from "@/lib/school-clock";
 import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
+import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -11,11 +12,13 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { FaceStack } from "../class/face";
+import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
@@ -55,7 +58,14 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
 }
 
 /** One thing a class was given: what waits for the teacher, where they got stuck, and who did it. */
-export function GivenWork({ given }: { given: NamedAssignment }) {
+export function GivenWork({
+  given,
+  reading,
+}: {
+  given: NamedAssignment;
+  /** How they read, when it's a text to read aloud. */
+  reading: ClassReading | null;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -96,13 +106,36 @@ export function GivenWork({ given }: { given: NamedAssignment }) {
         </p>
       )}
       {stuck.length > 0 && <Stuck given={given} />}
+      {reading && reading.hard.length > 0 && (
+        <HardWords hard={reading.hard} students={given.students} />
+      )}
       {given.asked.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("What everyone answered")}</PageSectionTitle>
           <RoomTally questions={given.asked} />
         </PageSection>
       )}
-      <GivenStudents given={given} />
+      <div className="flex flex-col gap-3">
+        <GivenStudents given={given} reading={reading} />
+        {reading && reading.students.length > 0 && (
+          <>
+            {reading.range && <UsualPace range={reading.range} />}
+            <BeingTested />
+          </>
+        )}
+      </div>
+      {reading && (
+        <QuietDisclosure
+          label={t({
+            description: "Opens the text a class was given to read aloud.",
+            message: "The text",
+          })}
+        >
+          <p className="max-w-column pt-3 text-base leading-7 whitespace-pre-line">
+            {reading.text}
+          </p>
+        </QuietDisclosure>
+      )}
     </PlaceChildPage>
   );
 }

@@ -176,11 +176,10 @@ describe("a teacher asks for drafts of a class's comments", { timeout: 60_000 },
 
     const sent = vi.mocked(writeReportComment).mock.calls.map(([params]) => params);
 
-    // The names go along only to be taken out before anything is sent. Drafts are written side by side, in any order.
-    expect(sent.map(({ names }) => names.at(-1) ?? "").toSorted()).toStrictEqual([
-      "Adeyemi",
-      "Moss",
-    ]);
+    // The names go along only to be taken out before anything is sent.
+    expect(new Set(sent.map(({ names }) => names.at(-1)))).toStrictEqual(
+      new Set(["Adeyemi", "Moss"]),
+    );
   });
 
   it("never writes over words the teacher kept while the draft was on its way, or before", async () => {

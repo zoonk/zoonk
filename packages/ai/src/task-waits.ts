@@ -128,9 +128,12 @@ export const TASK_WAITS = {
   // On flex, Gemini Flash held a class back for over 4 minutes to save a third of a cent.
   "read-as-student": "soon",
   "read-data-table": "soon",
+  "read-handwriting": "learner",
   /** Read when a company's jobs page changes, with nobody waiting. */
   "read-job-posting": "later",
   "read-product-pages": "learner",
+  /** The teacher may open it in the same class it was written in. */
+  "read-student-writing": "soon",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",
   "research-plan": "soon",

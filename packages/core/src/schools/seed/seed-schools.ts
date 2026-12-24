@@ -5,6 +5,7 @@ import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
+import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seedFamilies } from "./seed-families";
@@ -125,6 +126,7 @@ const RIVERBEND: SeededSchool = {
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
   ],
   timeZone: "America/Los_Angeles",
+  tools: ["handwriting", "readAloud", "writing"],
   year: AUTUMN_YEAR,
 };
 
@@ -516,6 +518,7 @@ export async function seedSchools(): Promise<void> {
 
   const practice = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
+  await seedClassWriting(math);
   await seedClassTest({ ...math, ...practice });
   await seedClassYear(YEAR_AT_JARDIM);
 

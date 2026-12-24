@@ -5,6 +5,7 @@ import {
   getLessonPath,
   getOwnWorkPath,
   getPracticePath,
+  getReadPath,
   getTestToTakePath,
 } from "@/lib/school-paths";
 import { type DayItem } from "@zoonk/core/schools/student/plan-day";
@@ -20,6 +21,10 @@ function getHref({ hasWords, kind, opens }: DayItem): string | null {
 
   if (hasWords || kind === "file" || kind === "writing") {
     return getOwnWorkPath(opens.assignmentId);
+  }
+
+  if (kind === "readAloud") {
+    return getReadPath(opens.assignmentId);
   }
 
   if (kind === "test") {

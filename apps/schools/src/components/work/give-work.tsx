@@ -2,6 +2,7 @@
 
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
+import { type Rubrics } from "@zoonk/core/schools/writing/see-rubrics";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -10,6 +11,8 @@ import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { TextPreview } from "../reading/text-preview";
+import { RubricFields } from "../writing/rubric-fields";
 import { DueChoices, type Receivers, WhoChoices } from "./give-choices";
 import { type OwnWork, OwnWorkFields } from "./own-work-fields";
 import { useGiveWork } from "./use-give-work";
@@ -18,6 +21,10 @@ type Work = z.input<typeof giveWork.input>["work"];
 
 /** Null while something is still missing. */
 function toWork({ own, what }: { own: OwnWork | null; what: ToGive["what"] }): Work | null {
+  if (what?.kind === "readAloud") {
+    return { kind: "readAloud", textId: what.id };
+  }
+
   if (what) {
     return what.kind === "lesson"
       ? { kind: "lesson", lessonId: what.lessonId }
@@ -32,10 +39,11 @@ function toWork({ own, what }: { own: OwnWork | null; what: ToGive["what"] }): W
     return null;
   }
 
-  const { accepts, make, prompt, title } = own;
+  const { accepts, make, prompt, rubric, title } = own;
 
   if (make === "writing") {
-    return { kind: "writing", prompt, title };
+    const points = rubric.filter(({ criterion }) => criterion.trim());
+    return { kind: "writing", prompt, rubric: points, title };
   }
 
   return accepts.length > 0 ? { accepts, kind: "file", prompt, title } : null;
@@ -72,6 +80,7 @@ export function GiveWork({
   forIds,
   given,
   make,
+  rubrics,
 }: {
   back: { href: string; label: string };
   classId: string;
@@ -80,6 +89,8 @@ export function GiveWork({
   forIds: readonly string[];
   given: ToGive;
   make: OwnWork["make"] | null;
+  /** What a text could be read for. Null for anything else. */
+  rubrics: Rubrics | null;
 }) {
   const t = useExtracted();
   const { give, isGiving, problem } = useGiveWork(classId);
@@ -97,7 +108,7 @@ export function GiveWork({
   const [dueOn, setDueOn] = useState<string | null>(dueDays[0] ?? null);
 
   const [own, setOwn] = useState<OwnWork | null>(
-    make && { accepts: ["photo", "text"], make, prompt: "", title: "" },
+    make && { accepts: ["photo", "text"], make, prompt: "", rubric: [], title: "" },
   );
 
   const work = toWork({ own, what });
@@ -136,7 +147,15 @@ export function GiveWork({
       title={what?.title ?? (own ? names[own.make] : "")}
     >
       {what?.kind === "practice" && <PracticeQuestions questions={what.questions} />}
+      {what?.kind === "readAloud" && <TextPreview text={what} />}
       {own && <OwnWorkFields onChange={(change) => setOwn({ ...own, ...change })} work={own} />}
+      {own && rubrics && (
+        <RubricFields
+          onChange={(rubric) => setOwn({ ...own, rubric })}
+          points={own.rubric}
+          rubrics={rubrics}
+        />
+      )}
       <WhoChoices given={given} onPick={setReceivers} receivers={receivers} these={these} />
       <DueChoices dueOn={dueOn} given={given} onPick={setDueOn} />
     </PlaceChildPage>

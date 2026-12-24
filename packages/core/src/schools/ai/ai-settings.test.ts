@@ -51,6 +51,7 @@ describe("a school's own say on AI", () => {
       messages: true,
       plansAndTests: true,
       readAloud: false,
+      writing: false,
     });
   });
 
