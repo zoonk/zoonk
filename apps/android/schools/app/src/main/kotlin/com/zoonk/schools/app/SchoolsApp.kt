@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.TabRootBar
+import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.attendance.WhichIsRight
 import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.enter.EnterScreen
@@ -32,6 +33,8 @@ import com.zoonk.schools.enter.EnterViewModel
 import com.zoonk.schools.enter.SchoolLink
 import com.zoonk.schools.enter.SecondStepSheet
 import com.zoonk.schools.navigation.rememberSchoolNavigator
+import com.zoonk.schools.student.buddy.BuddySheet
+import com.zoonk.schools.student.study.StudentMenuItems
 import com.zoonk.schools.ui.LocalPeopleHere
 
 /**
@@ -110,19 +113,26 @@ private fun PersonApp(
 ) {
     val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
     val leaving = rememberLeaving(app, signedIn.person.session)
-    val bar =
-        remember(app, signedIn, leaving) {
-            TabRootBar(
-                title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                actions = { AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) },
-            )
-        }
     OnlyFor(signedIn.person.session.localId) {
         val navigator = rememberSchoolNavigator()
+        var isPickingBuddy by rememberSaveable { mutableStateOf(false) }
+        val isStudent = signedIn.person.kind == WhoAmIOutput.Kind.STUDENT
+        val bar =
+            remember(app, signedIn, leaving, navigator) {
+                TabRootBar(
+                    title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
+                    actions = {
+                        AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                            if (isStudent) StudentMenuItems(navigator, close) { isPickingBuddy = true }
+                        }
+                    },
+                )
+            }
         val entries = remember(app, navigator) { schoolEntries(app, navigator) }
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
             SchoolShell(navigator, placesOf(signedIn.here), entries)
             WhichIsRight(app.attendance)
+            if (isPickingBuddy) BuddySheet(app, onClose = { isPickingBuddy = false })
         }
     }
     SaysWhatWasRefused(app.waiting)

@@ -46,9 +46,13 @@ import com.zoonk.schools.data.Waiting
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.ui.DayDetail
+import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.schoolSubject

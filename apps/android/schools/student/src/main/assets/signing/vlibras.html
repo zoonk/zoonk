@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; style-src 'unsafe-inline' https://vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; img-src data: blob: https://vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; font-src https://vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; connect-src blob: data: https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; frame-src https://vlibras.gov.br; worker-src blob:">
+<style>html, body { margin: 0; background: transparent; } #vlibras-access-wrapper { display: none; }</style>
+<body>
+<script>
+  const tell = (news) => parent.postMessage(news, "*");
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let words = "";
+  let isReady = false;
+  const sign = () => isReady && words && window.vlibras.translateAndPlay(words).catch(() => tell("failed"));
+
+  addEventListener("message", ({ data, source }) => {
+    if (source === parent && typeof data === "string") {
+      words = data;
+      window.vlibras?.setOpen(true);
+      sign();
+    }
+  });
+
+  const start = async () => {
+    new window.VLibras.Widget("https://vlibras.gov.br/app");
+    while (!window.VLibrasWidget.open) await wait(50);
+    window.VLibrasWidget.open();
+    while (!window.vlibras) await wait(50);
+
+    for (let tries = 0; tries < 60 && window.vlibras.status !== "playing"; tries += 1) await wait(50);
+
+    isReady = true;
+    tell("signing");
+    sign();
+
+    let wasOpen = true;
+    setInterval(() => {
+      const isOpen = window.vlibras.isOpen !== false;
+      if (wasOpen && !isOpen) tell("closed");
+      wasOpen = isOpen;
+    }, 200);
+  };
+
+  const script = document.createElement("script");
+  script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+  script.onload = start;
+  script.onerror = () => tell("failed");
+  document.head.append(script);
+</script>

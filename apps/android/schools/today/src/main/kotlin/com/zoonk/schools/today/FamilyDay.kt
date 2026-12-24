@@ -27,6 +27,9 @@ import com.zoonk.schools.api.models.ListChildrenOutputInnerComingInner
 import com.zoonk.schools.api.models.ListChildrenOutputInnerToday
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyDay
+import com.zoonk.schools.ui.AllDone
+import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool

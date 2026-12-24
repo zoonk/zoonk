@@ -1,11 +1,11 @@
-package com.zoonk.schools.enter
+package com.zoonk.schools.audio
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/** Says a picture's name with the device's own voice, so nothing about a child leaves it. */
-internal class PictureVoice(
+/** Says a few words with a voice that lives on the device, so nothing about a child leaves it. */
+class DeviceVoice(
     private val context: Context,
 ) {
     private var speech: TextToSpeech? = null
@@ -18,7 +18,14 @@ internal class PictureVoice(
         val say = {
             speech?.apply {
                 language = locale
-                speak(words, TextToSpeech.QUEUE_FLUSH, null, words)
+                // One that needs the network would send the words somewhere.
+                if (voice?.isNetworkConnectionRequired == true) {
+                    voices.orEmpty().firstOrNull { !it.isNetworkConnectionRequired && it.locale.language == locale.language }?.let {
+                        voice =
+                            it
+                    }
+                }
+                if (voice?.isNetworkConnectionRequired != true) speak(words, TextToSpeech.QUEUE_FLUSH, null, words)
             }
             Unit
         }

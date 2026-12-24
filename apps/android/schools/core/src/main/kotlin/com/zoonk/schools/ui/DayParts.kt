@@ -1,4 +1,4 @@
-package com.zoonk.schools.today
+package com.zoonk.schools.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +25,7 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /** The one thing Today puts first. */
 @Composable
-internal fun TopCard(content: @Composable ColumnScope.() -> Unit) {
+fun TopCard(content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp), content = content)
     }
@@ -33,7 +33,7 @@ internal fun TopCard(content: @Composable ColumnScope.() -> Unit) {
 
 /** A titled list, or nothing. */
 @Composable
-internal fun <T> DaySection(
+fun <T> DaySection(
     title: String,
     items: List<T>,
     row: @Composable (T) -> Unit,
@@ -46,7 +46,7 @@ internal fun <T> DaySection(
 }
 
 @Composable
-internal fun <T> DayRows(
+fun <T> DayRows(
     items: List<T>,
     row: @Composable (T) -> Unit,
 ) {
@@ -60,7 +60,7 @@ internal fun <T> DayRows(
 
 /** A line that says something and, until its page is in the app, opens nothing. */
 @Composable
-internal fun DayRow(
+fun DayRow(
     words: String,
     @DrawableRes icon: Int,
     detail: String? = null,
@@ -75,13 +75,13 @@ internal fun DayRow(
 }
 
 @Composable
-internal fun DayDetail(words: String) {
+fun DayDetail(words: String) {
     Text(words, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
 }
 
 /** Nothing left to do, said as the good thing it is. */
 @Composable
-internal fun AllDone(words: String) {
+fun AllDone(words: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         DoneMark()
         Text(words, style = MaterialTheme.typography.bodyLarge)

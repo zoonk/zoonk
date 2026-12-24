@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Where a student asks for a person at school to talk to, with no reason asked. -->
+    <string name="school_talk_title">Need to talk?</string>
+    <!-- The same words for a lesson that doesn't exist and one that isn't this student's. -->
+    <string name="school_study_lesson_gone">This lesson isn’t here</string>
+    <!-- Under a mark for each answer, at the end of a lesson or a practice. -->
+    <plurals name="school_study_right">
+        <item quantity="one">%1$d right answer</item>
+        <item quantity="other">%1$d right answers</item>
+    </plurals>
+    <!-- Answers a student got wrong, said as something to look at once more. -->
+    <plurals name="school_study_again">
+        <item quantity="one">%1$d to see again</item>
+        <item quantity="other">%1$d to see again</item>
+    </plurals>
+    <!-- Answers in a student's own words, which their teacher reads next. -->
+    <plurals name="school_study_for_teacher">
+        <item quantity="one">%1$d for your teacher</item>
+        <item quantity="other">%1$d for your teacher</item>
+    </plurals>
+    <string name="school_certificate_ready">Your certificate is ready</string>
+    <string name="school_certificate_open">Open certificate</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="school_certificate_kind">Certificate of completion</string>
+    <string name="school_certificate_yours">Your certificate</string>
+    <!-- Above a certificate's code, which proves it's real. -->
+    <string name="school_certificate_check">Verify this certificate</string>
+    <string name="school_certificates">Certificates</string>
+    <!-- Begins a lesson, a practice or a task. -->
+    <string name="school_study_start">Start</string>
+    <!-- Goes on with work already begun. -->
+    <string name="school_study_continue">Continue</string>
+    <string name="school_study_not_there_yet">Your class isn’t there yet</string>
+    <!-- A lesson or a test the student has finished. -->
+    <string name="school_study_finished">Finished</string>
+    <!-- The lesson a student does next. -->
+    <string name="school_study_next">Next</string>
+    <string name="school_nothing_yet">Nothing here yet</string>
+    <!-- A student who was away has done everything their class did. -->
+    <string name="school_today_back_with_class">You’re back with your class</string>
+    <string name="school_buddy_choose">Choose your buddy</string>
+    <!-- Above how far a school class is with what it does together this week. -->
+    <string name="school_goal_title">Our class this week</string>
+    <!-- A whole class got to what it was doing together this week. -->
+    <string name="school_goal_there">Our class did it!</string>
+    <!-- %1$s is a percentage, such as 45%. -->
+    <string name="school_goal_share">%1$s done</string>
+    <!-- A student asks an adult at school to come and talk. %1$s is the adult. -->
+    <string name="school_talk_ask">Ask %1$s to find me</string>
+    <!-- To a student who asked for a person. %1$s is an adult at school. -->
+    <string name="school_talk_coming">%1$s is coming to find you</string>
+    <!-- To a student who asked for a person. %1$s are the adults at school who know now, one or more. -->
+    <plurals name="school_talk_known">
+        <item quantity="one">%1$s knows</item>
+        <item quantity="other">%1$s know</item>
+    </plurals>
+    <!-- Under a country's free help line. %1$s is what it's called. -->
+    <string name="school_talk_line_any_time">%1$s, any time, free</string>
+    <!-- Under a country's free help line. %1$s is what it's called. -->
+    <string name="school_talk_line">%1$s, free</string>
+    <!-- How many questions a test has. -->
+    <plurals name="school_test_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <!-- Before a student hands a test in. -->
+    <plurals name="school_test_blank">
+        <item quantity="one">%1$d question has no answer yet</item>
+        <item quantity="other">%1$d questions have no answer yet</item>
+    </plurals>
+    <string name="school_test_all_answered">Every question has an answer</string>
+    <!-- For screen readers: a question of a test, by its number. -->
+    <string name="school_test_question_answered">Question %1$d, answered</string>
+    <!-- For screen readers: a question of a test, by its number. -->
+    <string name="school_test_question_blank">Question %1$d, no answer</string>
+    <string name="school_test_closed">This test has closed</string>
+    <string name="school_test_early">This test isn’t open yet</string>
+    <!-- Opens a student's own results in a test. -->
+    <string name="school_test_see_results">See how it went</string>
+    <!-- While a student takes a test. -->
+    <string name="school_test_offline">No connection. Your answers are safe here until it’s back.</string>
+    <!-- %1$s is the test's title. Its time had ended when the answer arrived. -->
+    <string name="school_test_not_saved">An answer in %1$s couldn’t be saved.</string>
+    <!-- Gives finished work to the teacher. -->
+    <string name="school_work_hand_in">Hand it in</string>
+    <!-- Takes back something already handed in, to change it. -->
+    <string name="school_work_change_it">Change it</string>
+    <!-- A student handed something in and their teacher has it now. -->
+    <string name="school_work_with_teacher">Your teacher has it</string>
+    <string name="school_work_write_here">Write here</string>
+    <string name="school_work_already_read">Your teacher has read it already</string>
+    <string name="school_work_too_big">That file is too big. The most is 4 MB.</string>
+    <string name="school_work_too_many">10 files is the most</string>
+    <string name="school_work_other_kind">That kind of file can’t be handed in</string>
+    <string name="school_work_file_not_sent">That file didn’t get through. Try again.</string>
+    <!-- A photo of a handwritten page is being turned into text. -->
+    <string name="school_work_reading_page">Reading your page…</string>
+    <!-- A student took a photo of their page, and no more photos are turned into text for them today. The photo itself is kept. -->
+    <string name="school_work_type_page">Type this page, or hand in your paper</string>
+    <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
+    <!-- A button: a student wrote on paper and takes a photo of the page. -->
+    <string name="school_work_photo_of_page">Photo of my page</string>
+    <string name="school_work_add_photo">Add a photo</string>
+    <string name="school_work_add_file">Add a file</string>
+    <string name="school_work_record">Record your voice</string>
+    <string name="school_work_stop">Stop recording</string>
+    <string name="school_microphone_off">The microphone is off for this app</string>
+    <!-- For screen readers: something handed in, by its number. -->
+    <string name="school_work_photo">Photo %1$d</string>
+    <!-- For screen readers: something handed in, by its number. -->
+    <string name="school_work_recording">Recording %1$d</string>
+    <!-- For screen readers: something handed in, by its number. -->
+    <string name="school_work_file">File %1$d</string>
+    <string name="school_work_remove">Remove %1$s</string>
+    <!-- No app on this phone opens that kind of file, or it couldn't be had. -->
+    <string name="school_file_not_opened">That file couldn’t be opened</string>
+    <string name="school_work_from_teacher">From your teacher</string>
+    <!-- An answer a student got wrong, said as something to look at once more. -->
+    <string name="school_work_see_again">To see again</string>
+    <!-- Texts a student reads before they write. -->
+    <string name="school_work_read_first">Read first</string>
+    <!-- Opens, for a student writing a text, what their teacher will look at in it. -->
+    <string name="school_work_read_for">What your teacher looks for</string>
+    <!-- For screen readers: how much of a point is there, drawn as bars. -->
+    <string name="school_work_level">%1$d of %2$d</string>
+    <!-- A student's page of marks before their teacher shared any. -->
+    <string name="school_marks_none">They show up here when your teacher shares them.</string>
+    <string name="school_marks_tests">Tests</string>
+    <!-- What a test came to: %1$s points of %2$s, such as 8 of 10. -->
+    <string name="school_marks_points">%1$s of %2$s</string>
+    <!-- Opens a test a student took, with why each answer is right. -->
+    <string name="school_marks_see_why">See why</string>
+    <!-- On a young student's page, in place of how their year ended, when they repeat the grade or have more to do. -->
+    <string name="school_marks_teacher_will_talk">Your teacher will talk to you</string>
+    <!-- How many times one mark counts in the average. %1$s is a number, such as ×2. -->
+    <string name="school_marks_times">×%1$s</string>
+    <!-- A mark this student doesn't owe. -->
+    <string name="school_marks_excused">Doesn’t count</string>
+    <!-- What a list of marks adds up to. -->
+    <string name="school_marks_average">Average</string>
+    <string name="school_result_after_last_try">You’ll see the right answers after your last try</string>
+    <!-- A question left with no answer. -->
+    <string name="school_result_blank">Blank</string>
+    <!-- Some of the points. -->
+    <string name="school_result_partly">Partly right</string>
+    <!-- A question that turned out to have no right answer. -->
+    <string name="school_result_dropped">This question had a mistake</string>
+    <!-- The teacher hasn't read this answer yet. -->
+    <string name="school_result_waiting">Your teacher is still reading it</string>
+    <string name="school_result_everyone">Everyone got the point</string>
+    <!-- For screen readers: how much of a text a child has read aloud so far. -->
+    <string name="school_read_so_far">Read so far</string>
+    <!-- A button: turns the microphone on for a child to read aloud. -->
+    <string name="school_read_aloud">Read aloud</string>
+    <!-- A button: a child is done reading aloud. -->
+    <string name="school_read_done">I’m done</string>
+    <!-- A child reads a text aloud to a person instead of the device. -->
+    <string name="school_read_to_teacher">Read this to your teacher</string>
+    <!-- A child has read the same text aloud many times today. -->
+    <string name="school_read_enough">That’s a lot of reading. Rest your voice.</string>
+    <string name="school_read_failed">That didn’t get through. Read it again.</string>
+    <!-- A button: reads the same text aloud once more. -->
+    <string name="school_read_again">Read it again</string>
+    <!-- A child finished reading a text aloud. -->
+    <string name="school_read_finished">You read it</string>
+    <!-- A child read aloud faster than they did in an earlier month. %1$s is the month, such as November. -->
+    <string name="school_read_faster">You read faster than in %1$s</string>
+    <!-- After a child read aloud and the sound wasn't clear enough. It isn't their fault. -->
+    <string name="school_read_not_heard">We couldn’t hear it well. Your teacher can listen instead.</string>
+    <!-- Under a number: how fast a child reads. -->
+    <string name="school_read_words_a_minute">words a minute</string>
+    <!-- Over a few words a child found hard while reading aloud. -->
+    <string name="school_read_say_again">Say these again</string>
+    <string name="school_read_hear">Hear %1$s</string>
+    <!-- Where a country's sign language translator would be. -->
+    <string name="school_signing_failed">It didn’t open. Check the connection and try again.</string>
+</resources>

@@ -155,6 +155,8 @@ private fun roleName(role: String): Int? =
 internal fun AccountMenu(
     person: PersonHere,
     onLogOut: () -> Unit,
+    /** A student's own lines, above the way out. Each closes the menu it's in. */
+    ownItems: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val name = person.who.name.orEmpty()
     val label = stringResource(ZoonkR.string.navigation_user_menu)
@@ -173,6 +175,7 @@ internal fun AccountMenu(
                 Text(name, style = MaterialTheme.typography.titleSmall)
             }
             HorizontalDivider()
+            ownItems { isOpen = false }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.school_log_out)) },
                 onClick = {

@@ -1,0 +1,174 @@
+package com.zoonk.schools.student.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.StandingBuddy
+import com.zoonk.android.ui.characters.label
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AssignmentKind
+import com.zoonk.schools.api.models.DayItem
+import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.navigation.CatchUpPage
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.student.buddy.PickBuddyCard
+import com.zoonk.schools.student.buddy.look
+import com.zoonk.schools.student.buddy.ownBuddy
+import com.zoonk.schools.student.buddy.shownName
+import com.zoonk.schools.student.work.ItemOpener
+import com.zoonk.schools.student.work.ItemRow
+import com.zoonk.schools.student.work.StartButton
+import com.zoonk.schools.student.work.rememberItemOpener
+import com.zoonk.schools.ui.AllDone
+import com.zoonk.schools.ui.DayDetail
+import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.TopCard
+import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.schoolSubject
+import com.zoonk.schools.ui.showComingDay
+import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
+import com.zoonk.android.R as ZoonkR
+
+/** A student's Today: one thing to do, what's due, and nothing about what they owe. */
+@Composable
+fun ColumnScope.StudentDay(
+    day: OpenMyDayOutput,
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+) {
+    val opener = rememberItemOpener(app, navigator)
+    val today = day.today.toJavaLocalDate()
+    val locale = currentLocale()
+    val catchUp = day.catchUp
+
+    // A day that passed isn't shown: something late is simply next.
+    val dueDay = { item: DayItem ->
+        item.dueOn
+            ?.let(LocalDate::parse)
+            ?.takeIf { it >= today }
+            ?.let { showComingDay(it, today, locale) }
+    }
+    val first = day.top ?: day.next.firstOrNull()
+    val others = if (day.top == null) day.next.drop(1) else day.next
+    // Someone who was away starts there, and the class's lesson waits its turn. A test that's open closes, so it comes first.
+    val isAwayFirst = catchUp != null && !day.isInClass && first?.kind != AssignmentKind.TEST
+
+    WithBuddy(hasCard = first != null || catchUp != null) {
+        if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener)
+        if (catchUp != null) {
+            val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
+            CatchUpCard(days, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
+        }
+        if (first == null && catchUp == null) AllDone(stringResource(R.string.school_today_all_done))
+        if (ownBuddy() == null) PickBuddyCard(app)
+    }
+
+    val due = if (isAwayFirst) listOfNotNull(first) + day.due else day.due
+    DaySection(stringResource(R.string.school_today_to_do), due) { ItemRow(it, opener, end = dueDay(it), hasLetter = it.hasWords) }
+    DaySection(stringResource(R.string.school_today_from_teacher), day.replies) {
+        ItemRow(it, opener, mark = { MarkIcon(ZoonkR.drawable.ic_mail, tint = MaterialTheme.colorScheme.onSurfaceVariant) })
+    }
+    DaySection(stringResource(R.string.school_today_tests), day.tests) {
+        val end =
+            when {
+                it.isAgain -> stringResource(R.string.school_today_try_again)
+                it.isMissed -> stringResource(R.string.school_today_with_teacher)
+                else -> dueDay(it)
+            }
+        ItemRow(it, opener, end)
+    }
+    DaySection(stringResource(R.string.school_today_next_lessons), others) { ItemRow(it, opener) }
+    day.goal?.let { ClassGoalLine(it.share.toFloat()) }
+}
+
+/** Their buddy stands on the first card's edge, in the title's own row, so it takes no room of its own; with nothing to do, it cheers. */
+@Composable
+private fun WithBuddy(
+    hasCard: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val buddy = ownBuddy()
+    Box(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (buddy != null && !hasCard) {
+                StandingBuddy(buddy.look, CHEER_HEIGHT, expression = BuddyExpression.Cheer, label = buddy.shownName())
+            }
+            content()
+        }
+        if (buddy != null && hasCard) {
+            StandingBuddy(
+                buddy.look,
+                STANDING_HEIGHT,
+                Modifier.align(Alignment.TopEnd).padding(end = 20.dp).above(),
+                label = buddy.shownName(),
+            )
+        }
+    }
+}
+
+/** Drawn on top of whatever it's aligned with, taking no room. */
+private fun Modifier.above() =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, 0) { placeable.place(0, -placeable.height) }
+    }
+
+private val STANDING_HEIGHT = 64.dp
+private val CHEER_HEIGHT = 112.dp
+
+/** The one thing to do now. */
+@Composable
+private fun ItemCard(
+    item: DayItem,
+    languages: List<String>,
+    opener: ItemOpener,
+) {
+    TopCard {
+        SubjectLabel(schoolSubject(item.subject.key), item.subject.name.readName(currentLocale().language, languages))
+        Text(item.title, style = MaterialTheme.typography.headlineSmall)
+        item.minutes?.let { DayDetail(stringResource(R.string.school_today_minutes, it.toInt())) }
+        StartButton(item, opener, Modifier.padding(top = 8.dp).fillMaxWidth())
+    }
+}
+
+/** For whoever was away: one door to all of it, in the order the class did it. */
+@Composable
+private fun CatchUpCard(
+    days: String,
+    isFirst: Boolean,
+    onOpen: () -> Unit,
+) {
+    TopCard {
+        Text(stringResource(R.string.school_today_away), style = MaterialTheme.typography.headlineSmall)
+        DayDetail(days)
+        val modifier = Modifier.padding(top = 8.dp).fillMaxWidth()
+        val label: @Composable () -> Unit = { Text(stringResource(R.string.school_study_start)) }
+        if (isFirst) {
+            Button(onClick = onOpen, modifier = modifier, size = ButtonSize.Large) { label() }
+        } else {
+            OutlinedButton(onClick = onOpen, modifier = modifier, size = ButtonSize.Large) { label() }
+        }
+    }
+}

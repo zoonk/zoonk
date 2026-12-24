@@ -38,7 +38,8 @@ class TodayStore(
     val teacher: Resource<ListTodayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.teacher(it!!) }
 
-    val student: Resource<OpenMyDayOutput> = cache.resource(Audience.SignedIn, maxAge = FRESH) { api.student(it!!) }
+    val student: Resource<OpenMyDayOutput> =
+        cache.resource(Audience.SignedIn, setOf(SchoolDomain.OwnWork), FRESH) { api.student(it!!) }
 
     val family: Resource<FamilyDay> =
         cache.resource(Audience.SignedIn, maxAge = FRESH) { session ->

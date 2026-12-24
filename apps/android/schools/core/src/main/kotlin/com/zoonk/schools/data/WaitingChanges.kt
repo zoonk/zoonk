@@ -117,6 +117,12 @@ class WaitingChanges(
     fun <T : Any> of(kind: WaitingKind<T>): Flow<List<Waiting<T>>> =
         waiting.map { list -> list.filter { it.kind == kind.name } as List<Waiting<T>> }.distinctUntilChanged()
 
+    /** The same, once what an earlier run of the app left has been read. */
+    suspend fun <T : Any> listOf(kind: WaitingKind<T>): List<Waiting<T>> {
+        loaded.await()
+        return of(kind).first()
+    }
+
     fun listOwn(): List<Waiting<*>> = sessions.current?.let { leftBy(it.accountId) }.orEmpty()
 
     fun leftBy(accountId: String): List<Waiting<*>> = all.value.filter { it.accountId == accountId }
@@ -306,7 +312,7 @@ class WaitingChanges(
 }
 
 /** What a refusal says of any kind of change. */
-private fun ApiException.asSent(): Sent<Nothing> =
+internal fun ApiException.asSent(): Sent<Nothing> =
     when {
         isHeld -> Sent.Saved
 
