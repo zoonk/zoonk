@@ -88,7 +88,18 @@ export async function findPlans<Id extends string>({
   );
 }
 
-/** What was agreed for a plan. Null for one paid by card. */
-export function findPlanContract(subscriptionId: string) {
-  return prisma.organizationContract.findUnique({ where: { subscriptionId } });
+/** How many people a plan is for: what its contract agreed, or what its card's bill counted. */
+export async function findPlanSize(
+  subscriptionId: string,
+): Promise<{ contentUsd: number | null; contractId: string | null; students: number }> {
+  const { contract, seats } = await prisma.subscription.findUniqueOrThrow({
+    select: { contract: { select: { contentUsd: true, id: true, people: true } }, seats: true },
+    where: { id: subscriptionId },
+  });
+
+  return {
+    contentUsd: contract?.contentUsd ?? null,
+    contractId: contract?.id ?? null,
+    students: contract?.people ?? seats ?? 0,
+  };
 }

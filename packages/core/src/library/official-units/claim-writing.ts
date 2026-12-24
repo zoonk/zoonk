@@ -11,19 +11,45 @@ import { sumOf } from "@zoonk/utils/number";
 /** Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. */
 const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65 };
 
-/** Who pays for what a school asks for, and the most it may come to. */
-export type ContentPayment = {
+/** The most that may be spent on some of what's written, and which. Dollars. */
+export type ContentLimit = {
   limitUsd: number;
-  organizationId: string;
-  /** Of a shared pot, the most that goes to one person, whichever of these schools they ask from. */
-  share?: { limitUsd: number; organizationIds: readonly string[] };
-  payer: Exclude<ContentPayer, "zoonk">;
+  /** When it has room again by itself. Null when that's not a day anybody can name. */
+  opensAt: Date | null;
+  /** Null counts everything since the first. */
+  since: Date | null;
+  where: { organizationIds?: readonly string[]; payer?: ContentPayer; subscriptionId?: string };
+};
+
+/** Who pays, and every limit a new piece has to fit in. */
+export type ContentPayment = {
+  limits: readonly ContentLimit[];
+  /** The school that asks. Null for our team. */
+  organizationId: string | null;
+  payer: ContentPayer;
   subscriptionId: string | null;
 };
 
-/** The first day of the month a pot belongs to, everywhere at once. */
-function getPotMonth(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+/** One amount a month for all of a payer's together, or for some of them. */
+export function getPot({
+  limitUsd,
+  now,
+  organizationIds,
+  payer,
+}: {
+  limitUsd: number;
+  now: Date;
+  organizationIds?: readonly string[];
+  payer: ContentPayer;
+}): ContentLimit {
+  const startOf = (month: number) => new Date(Date.UTC(now.getUTCFullYear(), month, 1));
+
+  return {
+    limitUsd,
+    opensAt: startOf(now.getUTCMonth() + 1),
+    since: startOf(now.getUTCMonth()),
+    where: { organizationIds, payer },
+  };
 }
 
 /** What tells one piece of writing from another: whoever asks for the same shares it. */
@@ -42,80 +68,66 @@ type Claim =
   /** Somebody else has all of it. */
   | { status: "taken" }
   /** What's left doesn't cover it. Nothing was claimed. */
-  | { status: "full" };
+  | { full: ContentLimit[]; status: "full" };
 
-type Payment = ContentPayment | { limitUsd: number; payer: "zoonk" };
-
-function getPayerWhere({ payment, now }: { now: Date; payment: Payment }) {
-  return payment.payer === "alone" || payment.payer === "zoonk"
-    ? { createdAt: { gte: getPotMonth(now) }, payer: payment.payer }
-    : { subscriptionId: payment.subscriptionId };
-}
-
-type SpentRow = { costUsd: number | null; forecastUsd: number; organizationId: string | null };
+type SpentRow = { costUsd: number | null; forecastUsd: number };
 
 /** What was spent, with what's set aside for whatever is still being written. */
 export function sumSpent(rows: readonly SpentRow[]): number {
   return sumOf(rows.map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd));
 }
 
-async function isFull({
-  db,
-  forecast,
-  now,
-  payment,
-}: {
-  db: Pick<TransactionClient, "contentWriting">;
-  forecast: number;
-  now: Date;
-  payment: Payment;
-}): Promise<boolean> {
-  const rows = await db.contentWriting.findMany({
-    select: { costUsd: true, forecastUsd: true, organizationId: true },
-    where: getPayerWhere({ now, payment }),
-  });
+type WritingDb = Pick<TransactionClient, "contentWriting">;
 
-  if (sumSpent(rows) + forecast > payment.limitUsd) {
-    return true;
-  }
-
-  if (payment.payer === "zoonk" || !payment.share) {
-    return false;
-  }
-
-  const { limitUsd, organizationIds } = payment.share;
-  const own = rows.filter(({ organizationId: id }) => id !== null && organizationIds.includes(id));
-  return sumSpent(own) + forecast > limitUsd;
-}
-
-/** What our own team had written this month. */
-export async function readZoonkSpent(now: Date): Promise<number> {
+export async function readSpent(
+  {
+    since,
+    where: { organizationIds, payer, subscriptionId },
+  }: Pick<ContentLimit, "since" | "where">,
+  db: WritingDb = prisma,
+): Promise<number> {
   return sumSpent(
-    await prisma.contentWriting.findMany({
-      where: getPayerWhere({ now, payment: { limitUsd: 0, payer: "zoonk" } }),
+    await db.contentWriting.findMany({
+      select: { costUsd: true, forecastUsd: true },
+      where: {
+        ...(since && { createdAt: { gte: since } }),
+        ...(organizationIds && { organizationId: { in: [...organizationIds] } }),
+        payer,
+        subscriptionId,
+      },
     }),
   );
+}
+
+async function findFullLimits({
+  db,
+  forecast,
+  limits,
+}: {
+  db: WritingDb;
+  forecast: number;
+  limits: readonly ContentLimit[];
+}): Promise<ContentLimit[]> {
+  const spent = await Promise.all(limits.map((limit) => readSpent(limit, db)));
+  return limits.filter(({ limitUsd }, index) => (spent[index] ?? 0) + forecast > limitUsd);
 }
 
 export function forecastItems(items: readonly Pick<WantedItem, "pieces">[]): number {
   return sumOf(items.flatMap(({ pieces }) => pieces.map((piece) => FORECAST_USD[piece])));
 }
 
-/** Whether these pieces are more than the payer has left. A claim asks again, under the payer's lock. */
-export function isPastLimit({
-  now,
-  payment,
+/** The limits these pieces don't fit in. A claim asks again, under the payer's lock. */
+export function listFullLimits({
+  payment: { limits },
   pieces,
 }: {
-  now: Date;
   payment: ContentPayment;
   pieces: readonly ContentPiece[];
-}): Promise<boolean> {
-  return isFull({
+}): Promise<ContentLimit[]> {
+  return findFullLimits({
     db: prisma,
     forecast: sumOf(pieces.map((piece) => FORECAST_USD[piece])),
-    now,
-    payment,
+    limits,
   });
 }
 
@@ -126,16 +138,14 @@ export function isPastLimit({
 export async function claimWriting({
   canWait,
   items,
-  now,
-  payment,
+  payment: { limits, organizationId, payer, subscriptionId },
 }: {
   canWait: boolean;
   items: readonly WantedItem[];
-  now: Date;
-  payment: Payment;
+  payment: ContentPayment;
 }): Promise<Claim> {
-  const lock =
-    payment.payer === "alone" || payment.payer === "zoonk" ? payment.payer : payment.subscriptionId;
+  // Everyone who spends from one pot takes its lock, so two never take the last of it.
+  const lock = payer === "contract" ? subscriptionId : payer;
 
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`content:${lock}`}, 0))::text`;
@@ -166,8 +176,10 @@ export async function claimWriting({
 
     const forecast = sumOf(free.map(({ piece }) => FORECAST_USD[piece]));
 
-    if (await isFull({ db: tx, forecast, now, payment })) {
-      return { status: "full" };
+    const full = await findFullLimits({ db: tx, forecast, limits });
+
+    if (full.length > 0) {
+      return { full, status: "full" };
     }
 
     // Another payer holds another lock, so two may still reach the same row. One of them gets it.
@@ -176,9 +188,9 @@ export async function claimWriting({
         ...row,
         canWait,
         forecastUsd: FORECAST_USD[row.piece],
-        organizationId: payment.payer === "zoonk" ? null : payment.organizationId,
-        payer: payment.payer,
-        subscriptionId: payment.payer === "zoonk" ? null : payment.subscriptionId,
+        organizationId,
+        payer,
+        subscriptionId,
       })),
       select: { itemId: true, language: true, stage: true },
       skipDuplicates: true,

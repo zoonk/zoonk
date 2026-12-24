@@ -42,6 +42,7 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
     periodEnd: toDate(end),
     periodStart: toDate(start),
     plan: plan.plan,
+    seats: plan.students,
     status: subscription.status,
     stripeCustomerId: getId(subscription.customer),
   };

@@ -97,8 +97,7 @@ async function claimItem(
         subjectKey: "math",
       },
     ],
-    now: new Date(),
-    payment: { limitUsd: 100, organizationId, payer: "contract", subscriptionId: randomUUID() },
+    payment: { limits: [], organizationId, payer: "contract", subscriptionId: randomUUID() },
   });
 
   const key = claim.status === "claimed" ? claim.runs[0] : undefined;
