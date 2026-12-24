@@ -245,10 +245,17 @@ export function findSamePeople({
     }
   }
 
-  const refused = new Set(doubts.filter(({ id }) => answers[id] === false).map(({ id }) => id));
+  const refused = doubts.filter(({ id }) => answers[id] === false).map(({ people: two }) => two);
+
+  const wasRefused = (known: string, found: string) =>
+    refused.some(
+      (two) =>
+        two.includes(known) &&
+        membersOf(found).some(({ person }) => person.id !== known && two.includes(person.id)),
+    );
 
   for (const [known, found] of findPractice({ groups, people })) {
-    if (!refused.has(toDoubtId([known, groups.topOf(found)])) && mayJoin(known, found)) {
+    if (!wasRefused(known, found) && mayJoin(known, found)) {
       join(known, found);
     }
   }

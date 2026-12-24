@@ -346,6 +346,26 @@ describe("people the school has already", () => {
     expect(list.doubts.samePerson).toStrictEqual([]);
   });
 
+  it("never joins by itself what somebody said is two children", () => {
+    const bare = {
+      ...known,
+      birthDate: null,
+      classKeys: ["6 a"],
+      familyName: null,
+      givenName: "Ana",
+    };
+
+    // Two lines of one Ana Green, and she isn't the Ana who's here.
+    const list = understand({
+      answers: { samePerson: { "0.3|0.4": true, "0.4|known": false } },
+      code: "US",
+      existing: { staff: [], students: [bare] },
+      read: readListText("Name,Class\nEve Fox,6A\nAna Green,6A\nAna Green,6A"),
+    });
+
+    expect(list.students.map(({ id }) => id)).toStrictEqual(["0.2", "0.3"]);
+  });
+
   it("asks whose line it is when it looks like two different children", () => {
     const list = understand({
       code: "US",
