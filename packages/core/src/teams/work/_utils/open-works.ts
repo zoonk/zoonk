@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsCompany, type TeamsPerson } from "@zoonk/db";
+import { type TeamsCompany, type TeamsPerson, type prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
@@ -22,21 +22,36 @@ export function getPersonDay({
   return getDateInTimeZone({ date: now, timeZone: person.timeZone ?? company.timeZone });
 }
 
+/** What the company keeps of a work that says if it's over. */
+export const WITH_ITS_RULES = {
+  assignment: true,
+  person: { include: { groups: { select: { leads: true } } } },
+  training: { include: { editions: true, policy: true, situation: true } },
+} as const;
+
+type WorkWithRules = Awaited<
+  ReturnType<typeof prisma.teamsWork.findMany<{ include: typeof WITH_ITS_RULES }>>
+>[number];
+
 /** Works with everything that decides if they're over. */
 export async function readOpenWorks(
   db: SystemDb,
   { now, workIds }: { now: Date; workIds: readonly string[] },
 ) {
   const works = await db.teamsWork.findMany({
-    include: {
-      assignment: true,
-      person: { include: { groups: { select: { leads: true } } } },
-      training: { include: { editions: true, policy: true, situation: true } },
-    },
+    include: WITH_ITS_RULES,
     orderBy: { id: "asc" },
     where: { id: { in: [...workIds] } },
   });
 
+  return addTheirs(db, { now, works });
+}
+
+/** The same, for works already read: how far each person is, which only our own code reads. */
+export async function addTheirs(
+  db: SystemDb,
+  { now, works }: { now: Date; works: readonly WorkWithRules[] },
+) {
   const [company, parts, proofs, places] = await Promise.all([
     db.teamsCompany.findFirstOrThrow(),
     db.teamsOwnPart.findMany({

@@ -9,8 +9,10 @@ import { notThere, refuse } from "../access/teams-answer";
 import { toProofFile } from "../proof/proof-files";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
+import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
+import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
 import { getLawDates } from "./law-dates";
 import { toRequirementFacts } from "./law-facts";
 
@@ -110,8 +112,8 @@ export const recordTaught = defineTeamsChange({
   output: z.object({
     /** Whose training is over with it. */
     done: z.int().nonnegative(),
-    /** Who still has something left, such as the lessons or the sheet. */
-    open: z.int().nonnegative(),
+    /** Who still has something, and what the company may hear of it. */
+    left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { at, by, day, personIds, sheet, trainingId }) => {
@@ -124,13 +126,22 @@ export const recordTaught = defineTeamsChange({
     const [company, here, training] = await Promise.all([
       db.teamsCompany.findFirstOrThrow(),
       db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
-      db.teamsTraining.findFirst({ where: { id: trainingId, state: "ready" } }),
+      db.teamsTraining.findFirst({
+        include: { editions: { select: { id: true } } },
+        where: { id: trainingId, state: "ready" },
+      }),
     ]);
 
     const file = sheet ? toProofFile(organizationId, sheet) : null;
 
     if (!training || here < ids.length || (sheet && !file)) {
       return notThere();
+    }
+
+    const card = training.cardId ? findLawCard(training.cardId) : null;
+
+    if (!takesClass({ law: card && { card, facts: toRequirementFacts(company) }, training })) {
+      return refuse("notInRoom");
     }
 
     if (taughtOn > getCompanyDay(company, now)) {
@@ -141,7 +152,7 @@ export const recordTaught = defineTeamsChange({
 
     const works = await db.teamsWork.findMany({
       orderBy: { personId: "asc" },
-      select: { id: true },
+      select: { id: true, personId: true },
       where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
     });
 
@@ -154,13 +165,22 @@ export const recordTaught = defineTeamsChange({
       workIds: works.map(({ id }) => id),
     });
 
-    const done = countDone(answers);
+    const left = works.flatMap(({ personId }, index) => {
+      const answer = answers[index];
+
+      const what =
+        answer?.status === "open"
+          ? toWhatsLeft(answer.waitsFor, { isLaw: card !== null, wasTaught: true })
+          : null;
+
+      return what ? [{ personId, what }] : [];
+    });
 
     return {
       aboutId: trainingId,
       after: { at, by, day, hasSheet: Boolean(file), people: ids.length },
       before: null,
-      output: { done, open: answers.length - done },
+      output: { done: countDone(answers), left },
     };
   },
   tool: false,
