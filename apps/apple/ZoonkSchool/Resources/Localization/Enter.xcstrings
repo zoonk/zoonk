@@ -91,7 +91,10 @@
     "You’re logged out tonight" : {},
     "Your class’s code" : {},
     "Your code" : {},
-    "Your school isn’t using Zoonk right now. Ask your teacher." : {}
+    "Your school isn’t using Zoonk right now. Ask your teacher." : {},
+    "Log out and open it" : {},
+    "This code opens another page. If it’s yours too, ask the school to join both." : {},
+    "You’re already here as %@" : {}
   },
   "version" : "1.0"
 }
