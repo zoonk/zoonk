@@ -220,7 +220,7 @@ describe("bringing people from a list", () => {
   });
 
   it("puts nobody in before there's a plan, and everybody at once when it comes", async () => {
-    const world = await makeTeamsWorld();
+    const world = await makeTeamsWorld({ isPaid: false });
     const company = world.address;
 
     await world.as("maya", async () => {

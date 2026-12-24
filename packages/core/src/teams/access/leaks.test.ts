@@ -10,6 +10,8 @@ import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type Nina, playNina, readCompany, withoutWhich } from "../_test-utils/two-ninas";
 import { TEAMS_CAPABILITIES } from "../capabilities";
+import { COMPANY_SEES } from "../what-company-sees";
+import { TEAMS_COLUMNS } from "./columns";
 import { companyDb } from "./company-db";
 import { runTeamsCapability } from "./run-teams-capability";
 
@@ -69,6 +71,12 @@ describe("what a company can't learn about somebody", () => {
 
     expect(TEAMS_COMPANY_MODELS.length).toBeGreaterThan(20);
     expect(leaks).toStrictEqual([]);
+  });
+
+  it("has a column for each line it was promised, and none that shows another", () => {
+    const lines = Object.values(TEAMS_COLUMNS).flatMap((columns) => Object.values(columns));
+
+    expect(new Set(lines)).toStrictEqual(new Set([...COMPANY_SEES, "internal"]));
   });
 
   it("gets the same, word for word, of somebody perfect and somebody awful", async () => {

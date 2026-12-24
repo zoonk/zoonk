@@ -74,7 +74,7 @@ describe(openTeamsCheckout, () => {
 
 describe(oweTeamsBillNotices, () => {
   it("tells the owners alone, once, and says nothing of a card that was paid since", async () => {
-    const { db, organizationId, people } = await makeTeamsWorld();
+    const { db, organizationId, people } = await makeTeamsWorld({ isPaid: false });
     const { id } = await startPaying({ db, organizationId });
 
     const period = await prisma.brandPeriod.findFirstOrThrow({ where: { organizationId } });

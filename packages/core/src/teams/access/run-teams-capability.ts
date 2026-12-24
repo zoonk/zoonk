@@ -6,7 +6,7 @@ import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { lockCompany } from "../people/_utils/lock-company";
+import { lockCompany, shareCompany } from "../people/_utils/lock-company";
 import { companyDb } from "./company-db";
 import { type TeamsCapability, type TeamsChange, type TeamsRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
@@ -102,10 +102,8 @@ async function saveChange(
   tx: TransactionClient,
   { caller, capability, sent }: { caller: CompanyCaller; capability: TeamsChange; sent: unknown },
 ): Promise<Outcome> {
-  if (capability.changesPeople) {
-    await lockCompany(tx, caller.organizationId);
-  }
-
+  const hold = capability.changesPeople ? lockCompany : shareCompany;
+  await hold(tx, caller.organizationId);
   const allowed = await findAllowed({ caller, capability, db: tx });
 
   if (allowed.refused) {

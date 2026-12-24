@@ -116,10 +116,33 @@ async function seat(
   return { id: person.id, userId: user.id };
 }
 
+function payFor(organizationId: string) {
+  return prisma.subscription.create({
+    data: {
+      periodStart: FIRST_DAY,
+      plan: "teams",
+      provider: "zoonk",
+      referenceId: organizationId,
+      status: "active",
+    },
+  });
+}
+
 /** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
-export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: boolean } = {}) {
+export async function makeTeamsWorld({
+  hasOwnThings = false,
+  isPaid = true,
+}: {
+  hasOwnThings?: boolean;
+  /** Nothing new is given without a plan. */
+  isPaid?: boolean;
+} = {}) {
   const company = await makeCompany();
   const { db } = company;
+
+  if (isPaid) {
+    await payFor(company.organizationId);
+  }
 
   const groups = await db.teamsGroup.createManyAndReturn({
     data: [{ name: "Support" }, { name: "Warehouse" }],

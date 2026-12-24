@@ -38,7 +38,7 @@ export type NeedsInput = {
 };
 
 /** With calls off, what was given by phone works by chat. With both off, a course counts without it. */
-export function canPractice({
+function canPractice({
   channels,
   company: { callsOn, chatsOn },
 }: Pick<NeedsInput, "channels" | "company">): boolean {

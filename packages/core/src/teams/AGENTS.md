@@ -31,7 +31,18 @@ Everything a page, a file, an email or the company's AI shows comes from one dec
 - **A change returns `before` and `after`,** and the runner writes the history. The company reads both, so nothing of somebody's own goes there. `refuse("reason")` and `notThere()` save nothing. `tx` is there for core's functions that need the same transaction, such as `placeHolds`.
 - **The person's own** (`defineOwnRead`, `defineOwnChange`) needs no role, is never a tool and writes no history.
 
+**Who may do what never changes under a change.** The runner holds the company before it reads who asks: with every other change for most, so they never wait for each other, and alone for one that declares `changesPeople: true`. Declare it when yours opens or ends a stay, or changes a role or who leads a team: roles, teams' people, taking out and bringing back, answers to who asked to join, a list and its undo. What the person changes of their own holds only their stay, so no lesson waits for the company. Outside the runner, `openStay` and `endStay` take the lock themselves, so call them before another lock. The order is the company, its people, the bill.
+
 In a page, export a function of your own with `"use cache: private"` and plain values that calls `askTeams` or `askOwn`; in an action, `changeTeams` or `changeOwn`. A lesson being played saves with `runOwnCapability`, which leaves the pages alone.
+
+## Giving and finishing
+
+Two functions decide what's on somebody's list, and nothing else writes a `TeamsWork`.
+
+- **`giveMissing(tx, { now, organizationId, personIds })`** makes a list what it should be today: what reaches them, less what they have. Call it after anything that changes who gets what (an assignment made, changed or stopped, somebody in or out of a team), with the people it touches, from `findReachedPeople` when it's an assignment. Read them **before** you stop one. Up to `GIVE_LOT` people a write; more go in lots, from a workflow. It returns the new works, for whoever writes to those people.
+- **`finishWork(tx, { facts, now, organizationId, workId })`** is the only writer of "done". Say what your part says in `facts` ([work-facts.ts](work/work-facts.ts)), or nothing when a lesson ended on its own `TeamsOwnPart`, and it answers `done` or what it still waits for. A new kind of part is a fact and a need in [list-needs.ts](work/_utils/list-needs.ts). `startWork` fixes the version and the language first.
+- **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
+- **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does.
 
 ## Tests every capability joins
 

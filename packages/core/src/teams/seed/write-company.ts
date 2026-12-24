@@ -5,7 +5,7 @@ import {
   type SeededTeamsCourse,
   writeSeedTeamsCourse,
 } from "@zoonk/db/prisma/seed";
-import { toUTCMidnight } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { openStay } from "../people/stays";
 import { addDays } from "../work/_utils/days";
@@ -44,8 +44,18 @@ export class CompanyWriter {
   readonly organizationId: string;
   readonly #now: Date;
   readonly #people = new Map<string, TeamsPerson>();
+  readonly #plan: { country: string; pays: SeededCompany["pays"] };
+  readonly #timeZone: string;
 
-  constructor({ now, organizationId }: { now: Date; organizationId: string }) {
+  constructor({
+    country,
+    now,
+    organizationId,
+    pays,
+    timeZone,
+  }: Pick<SeededCompany, "country" | "pays" | "timeZone"> & { now: Date; organizationId: string }) {
+    this.#plan = { country, pays };
+    this.#timeZone = timeZone;
     this.organizationId = organizationId;
     this.db = systemDb(prisma, organizationId);
     this.#now = now;
@@ -56,7 +66,7 @@ export class CompanyWriter {
   }
 
   day(ago: DaysAgo): Date {
-    return toUTCMidnight(this.at(ago));
+    return getDateInTimeZone({ date: this.at(ago), timeZone: this.#timeZone });
   }
 
   person(name: string): TeamsPerson {
@@ -301,6 +311,16 @@ export class CompanyWriter {
     );
   }
 
+  /** The month its plan is in now. Called last: nothing is given on a day before its plan started. */
+  async openMonth(): Promise<void> {
+    await writePlan({
+      ...this.#plan,
+      now: this.#now,
+      organizationId: this.organizationId,
+      people: this.#people.size,
+    });
+  }
+
   /** What the days since gave them, as every morning does: a next round, mostly. */
   async bringUpToDate(): Promise<void> {
     const personIds = [...this.#people.values()].map(({ id }) => id);
@@ -336,7 +356,7 @@ export class CompanyWriter {
   }
 }
 
-/** Opens a company with its people in it, or null when it was seeded before. */
+/** Opens a company with its people in it, on a plan older than all of them, or null when it was seeded before. */
 export async function writeCompany(
   { name, groups, pays, people, ...company }: SeededCompany,
   { now }: { now: Date },
@@ -351,7 +371,14 @@ export async function writeCompany(
     data: { kind: "teams", name, slug },
   });
 
-  const writer = new CompanyWriter({ now, organizationId });
+  const writer = new CompanyWriter({
+    country: company.country,
+    now,
+    organizationId,
+    pays,
+    timeZone: company.timeZone,
+  });
+
   await writer.db.teamsCompany.create({ data: company });
 
   // It started before the first of them, so everybody has a plan to come in on.
@@ -367,8 +394,6 @@ export async function writeCompany(
   });
 
   await writer.addPeople(people, groups);
-
-  await writePlan({ country: company.country, now, organizationId, pays, people: people.length });
 
   return writer;
 }

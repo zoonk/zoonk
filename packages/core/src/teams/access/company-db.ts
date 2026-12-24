@@ -18,7 +18,7 @@ const LOOK = { logo: true, name: true } as const;
 const NAMES = ["id", "name"] as const;
 
 /** A person as anybody at the company may be named: who keeps a course, who answers, who gave something. */
-export type TeamsNames = ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
+type TeamsNames = ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
 
 type NoteArgs = {
   orderBy?: { createdAt: "asc" | "desc" };
@@ -29,7 +29,7 @@ type NoteArgs = {
   >;
 };
 
-export type SignedNote = Omit<TeamsNote, "fromId" | "showsName"> & {
+type SignedNote = Omit<TeamsNote, "fromId" | "showsName"> & {
   /** Null when they left their name off. */
   fromId: string | null;
 };
