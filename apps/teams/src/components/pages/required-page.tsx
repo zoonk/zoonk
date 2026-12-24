@@ -13,6 +13,7 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -41,7 +42,7 @@ export async function getRequiredMetadata(): Promise<Metadata> {
   });
 }
 
-function LawRow({ card }: { card: LawCard }) {
+function LawRow({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const name = readWords(card.name, locale);
@@ -62,24 +63,27 @@ function LawRow({ card }: { card: LawCard }) {
             : name}
         </span>
         <small>
-          {course
-            ? t({
-                description: "Beside a course's name: how many lessons it has.",
-                message: "{count, plural, one {# lesson} other {# lessons}}",
-                values: { count: course.lessons.length },
-              })
-            : !hasLessons(card) &&
-              t({
-                description: "Beside a part of a training that a person teaches, never a screen.",
-                message: "In person",
-              })}
+          {course &&
+            isReady &&
+            t({
+              description: "Beside a course's name: how many lessons it has.",
+              message: "{count, plural, one {# lesson} other {# lessons}}",
+              values: { count: course.lessons.length },
+            })}
+          {!hasLessons(card) &&
+            t({
+              description: "Beside a part of a training that a person teaches, never a screen.",
+              message: "In person",
+            })}
         </small>
       </Link>
     </li>
   );
 }
 
-function LawsByPlace() {
+type Ready = Awaited<ReturnType<typeof listReadyLaws>>;
+
+function LawsByPlace({ ready }: { ready: Ready }) {
   const locale = useAppLocale();
   const names = usePlaceNames();
 
@@ -91,7 +95,11 @@ function LawsByPlace() {
             <Headline size="small">{names[place]}</Headline>
             <ul>
               {laws.map((card) => (
-                <LawRow card={card} key={card.id} />
+                <LawRow
+                  card={card}
+                  isReady={ready[card.id]?.includes(locale) ?? false}
+                  key={card.id}
+                />
               ))}
             </ul>
           </section>
@@ -99,6 +107,11 @@ function LawsByPlace() {
       </div>
     </Field>
   );
+}
+
+/** A law's row counts its lessons once they're all written, in the page's language. */
+async function Laws() {
+  return <LawsByPlace ready={await listReadyLaws()} />;
 }
 
 /** Every law we have a card for, by the place it applies in. */
@@ -138,7 +151,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
       >
         {null}
       </SplitHero>
-      <LawsByPlace />
+      <Laws />
     </SitePage>
   );
 }

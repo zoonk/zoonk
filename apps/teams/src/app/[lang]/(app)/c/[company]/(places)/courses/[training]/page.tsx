@@ -3,9 +3,10 @@ import { WrittenFrom } from "@/components/courses/course-draft";
 import { ChangeIt } from "@/components/courses/draft-bar";
 import { Give } from "@/components/give/give";
 import { Keeper } from "@/components/results/keeper";
-import { HardSubjects, Helped, Progress } from "@/components/results/progress";
+import { HardSubjects, Helped, Progress, ProgressNames } from "@/components/results/progress";
+import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getProgress } from "@/lib/lead-reads";
+import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -40,6 +41,47 @@ async function readMaking({ params }: Pick<Props, "params">) {
     : null;
 }
 
+/** Up to this many, everybody fits under the count, and one message reaches whoever still has it. */
+const SMALL_TEAM = 20;
+
+async function SmallTeam({ params }: Pick<Props, "params">) {
+  const { company, seen } = await readProgress({ params });
+
+  if (seen.status !== "ready" || seen.data.people === 0 || seen.data.people > SMALL_TEAM) {
+    return null;
+  }
+
+  const { dueOn, title, today, trainingId } = seen.data;
+  const names = await getProgressNames({ company, trainingId });
+
+  if (names.status !== "ready") {
+    return null;
+  }
+
+  const { people } = names.data;
+  const toGo = people.filter(({ state }) => state !== "done");
+
+  const thing = {
+    dueOn,
+    id: trainingId,
+    kind: "training",
+    minutes: null,
+    people: toGo,
+    title,
+  } as const;
+
+  return (
+    <>
+      {toGo.length > 0 && <WriteTo company={company} thing={thing} today={today} />}
+      <ProgressNames
+        company={company}
+        people={[...toGo, ...people.filter(({ state }) => state === "done")]}
+        today={today}
+      />
+    </>
+  );
+}
+
 async function Training({ params }: Pick<Props, "params">) {
   const [t, { company, seen }, making] = await Promise.all([
     getExtracted(),
@@ -69,6 +111,9 @@ async function Training({ params }: Pick<Props, "params">) {
       title={title}
     >
       <Progress company={company} {...seen.data} />
+      <Suspense fallback={null}>
+        <SmallTeam params={params} />
+      </Suspense>
       <HardSubjects
         action={
           making &&

@@ -60,7 +60,7 @@ export async function getLawMetadata(card: LawCard): Promise<Metadata> {
   });
 }
 
-function useLead(card: LawCard): string {
+function useLead(card: LawCard, isReady: boolean): string {
   const t = useExtracted();
 
   if (hasLessons(card) && !findLawCourse(card)) {
@@ -79,6 +79,21 @@ function useLead(card: LawCard): string {
       message:
         "What the law asks of your company, in plain words. A person has to teach it, and we keep who took it and when to do it again.",
     });
+  }
+
+  if (!isReady) {
+    return card.basis === "law"
+      ? t({
+          description: "Under the name of a law on training, while our course on it isn't written.",
+          message:
+            "What the law asks of your company, in plain words, with a link to the official text.",
+        })
+      : t({
+          description:
+            "Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.",
+          message:
+            "No law orders it for every company. Here’s what the official texts say, in plain words.",
+        });
   }
 
   return card.basis === "law"
@@ -139,7 +154,14 @@ function LawTitle({ card }: { card: LawCard }) {
 }
 
 /** One law on training, for whoever searches for it. Everything on it comes from its card. */
-export function LawPage({ card }: { card: LawCard }) {
+export function LawPage({
+  card,
+  isReady,
+}: {
+  card: LawCard;
+  /** Every lesson of its course is written, in the page's language. */
+  isReady: boolean;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -152,7 +174,7 @@ export function LawPage({ card }: { card: LawCard }) {
     >
       <SplitHero
         clip
-        lead={useLead(card)}
+        lead={useLead(card, isReady)}
         scene={
           <Scene height={760} phone={470}>
             <Piece
@@ -171,7 +193,7 @@ export function LawPage({ card }: { card: LawCard }) {
         tone="mint"
       >
         <div className="teams-law-actions">
-          {findLawCourse(card) && (
+          {isReady && (
             <a
               className="st-button"
               href={getStartHref({ locale, need: readWords(card.name, locale) })}

@@ -1,6 +1,8 @@
 import { type TeamsActor } from "../teams/access/teams-actor";
 import { refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
+import { VISITOR_CLIENT } from "../teams/try/visitor";
+import { claimVisitorChat } from "../teams/try/visitor-budget";
 import { claimFreePractice } from "./_utils/claim-free-practice";
 import { type InPractice } from "./_utils/close-run";
 import { type PracticeRun } from "./practice-run";
@@ -25,7 +27,17 @@ export async function payForRun({
     return;
   }
 
-  const { organizationId, role, userId } = actor;
+  const { clientId, organizationId, role, userId } = actor;
+
+  // Whoever tries it has no company to pay: it's ours, by the day.
+  if (clientId === VISITOR_CLIENT) {
+    if (channel !== "chat" || !(await claimVisitorChat(tx, { now, organizationId, userId }))) {
+      refuse(REASONS.full);
+    }
+
+    return;
+  }
+
   const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
 
   const held = await holdForCompany(tx, {

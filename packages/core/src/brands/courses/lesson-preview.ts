@@ -1,6 +1,6 @@
 import "server-only";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { prisma } from "@zoonk/db";
+import { type LessonWhereInput, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -52,6 +52,38 @@ async function readReadyAnswers(stepIds: readonly string[]): Promise<Record<stri
   );
 }
 
+type LoadedLesson = NonNullable<Awaited<ReturnType<typeof getLoadedPlayableLesson>>>;
+
+/**
+ * A lesson as its learners play it, for whoever may already read it: nothing is saved. Null when it isn't
+ * written. `reader` only fixes the order of its choices, and is the same one its answers are checked with.
+ */
+export async function toLessonPreview({
+  loaded,
+  reader,
+}: {
+  loaded: LoadedLesson;
+  reader: string;
+}): Promise<LessonPreview | null> {
+  if (loaded.result.status !== "ready") {
+    return null;
+  }
+
+  const { lesson } = loaded.result;
+
+  return {
+    lesson: {
+      ...lesson,
+      steps: showLessonSteps({
+        lesson: { ...lesson, visibility: loaded.access.visibility },
+        seed: lessonSeed(reader, lesson.id, null),
+        steps: lesson.steps,
+      }),
+    },
+    readyAnswers: await readReadyAnswers(lesson.steps.map((step) => step.id)),
+  };
+}
+
 /**
  * One of the company's lessons as its learners play it, for someone on its team to try. Nobody
  * becomes a learner by reading it: no plan, consent, run or allowance is involved.
@@ -72,29 +104,15 @@ export async function getLessonPreview({
   const loaded = isUuid(lessonId) ? await getLoadedPlayableLesson(lessonId.toLowerCase()) : null;
 
   if (
-    loaded?.result.status !== "ready" ||
+    !loaded ||
     loaded.access.organizationId !== actor.organizationId ||
     loaded.access.ownerId !== null
   ) {
     return { status: "notFound" };
   }
 
-  const { lesson } = loaded.result;
-
-  return {
-    preview: {
-      lesson: {
-        ...lesson,
-        steps: showLessonSteps({
-          lesson: { ...lesson, visibility: loaded.access.visibility },
-          seed: lessonSeed(actor.userId, lesson.id, null),
-          steps: lesson.steps,
-        }),
-      },
-      readyAnswers: await readReadyAnswers(lesson.steps.map((step) => step.id)),
-    },
-    status: "ready",
-  };
+  const preview = await toLessonPreview({ loaded, reader: actor.userId });
+  return preview ? { preview, status: "ready" } : { status: "notFound" };
 }
 
 const previewAnswerSchema = z.strictObject({
@@ -161,23 +179,19 @@ async function findWrittenExplanation({
 }
 
 /**
- * Grades an answer someone on the team gave while trying a lesson, by code alone, and saves nothing.
- * Words only a model could judge come back unchecked, unless they're a wrong answer the lesson
- * already explains or another number.
+ * Grades an answer by code alone, in one of the lessons whoever asks may read, and saves nothing. Words only a
+ * model could judge come back unchecked, unless they're a wrong answer the lesson already explains or another
+ * number.
  */
-export async function checkPreviewAnswer({
+export async function checkByCode({
   input,
-  organizationId,
+  lesson: readable,
+  reader,
 }: {
   input: unknown;
-  organizationId?: string;
+  lesson: LessonWhereInput;
+  reader: string;
 }): Promise<PreviewCheck> {
-  const actor = await getCompanyEditor({ organizationId, role: "member" });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
   const parsed = previewAnswerSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -185,16 +199,11 @@ export async function checkPreviewAnswer({
   }
 
   const { answer, stepId } = parsed.data;
-  const { userId } = actor;
 
   // Any version: the lesson may have been published again while they were in it.
   const row = await prisma.step.findFirst({
     include: { ...playableStepInclude, lesson: true },
-    where: {
-      id: stepId,
-      lesson: { organizationId: actor.organizationId, ownerId: null },
-      staged: false,
-    },
+    where: { id: stepId, lesson: readable, staged: false },
   });
 
   if (!row) {
@@ -210,11 +219,11 @@ export async function checkPreviewAnswer({
 
   const step = assignScene({
     language: lesson.language,
-    seed: `${lessonSeed(userId, lesson.id, null)}:${stepId}`,
+    seed: `${lessonSeed(reader, lesson.id, null)}:${stepId}`,
     step: loaded,
   });
 
-  const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+  const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false });
 
   if (!verdict) {
     return { status: "invalid" };
@@ -234,4 +243,25 @@ export async function checkPreviewAnswer({
     }),
     status: "checked",
   };
+}
+
+/** Grades an answer given while trying a lesson for somebody on its team, and saves nothing. */
+export async function checkPreviewAnswer({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<PreviewCheck> {
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  return checkByCode({
+    input,
+    lesson: { organizationId: actor.organizationId, ownerId: null },
+    reader: actor.userId,
+  });
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
@@ -96,12 +95,15 @@ function Typing({ name }: { name: string }) {
 /** Somebody who wants something, by message. Our rules hear every line before they answer. */
 export function PracticeChat({
   company,
+  exitHref,
   isEnding,
   onEnd,
   practice,
   runId,
 }: {
+  /** Its address, or where a visitor practices. */
   company: string;
+  exitHref: string;
   isEnding: boolean;
   onEnd: () => void;
   practice: SeenPractice;
@@ -121,7 +123,7 @@ export function PracticeChat({
 
   return (
     <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
+      exitHref={exitHref}
       footer={
         isOver ? (
           <TaskMainButton busy={isEnding} onClick={onEnd}>

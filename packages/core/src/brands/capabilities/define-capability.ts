@@ -10,7 +10,7 @@ export type CapabilityRefusal =
 type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
 
 type CapabilitySpec<Input extends z.ZodObject, Output> = {
-  /** Its command after `zoonk brand`. */
+  /** Its command after `zoonk brand` or `zoonk team`, the group of its product. */
   command: string;
   /** Says what it does and when to use it, for an AI choosing among them. */
   description: string;
@@ -36,6 +36,8 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   ) => Promise<CapabilityResult<z.input<z.ZodType<Output>>>>;
   /** For a person picking from a list; `description` is for an AI. */
   summary: string;
+  /** In place of `description` where a company trains its people, when that names what only a public page has. */
+  teamsDescription?: string;
   title: string;
 };
 

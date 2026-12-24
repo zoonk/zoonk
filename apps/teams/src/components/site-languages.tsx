@@ -1,7 +1,7 @@
 "use client";
 
 import { type LawPath } from "@/lib/laws";
-import { type SitePath } from "@/lib/site-paths";
+import { type OpenPath } from "@/lib/site-paths";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { rememberLocale } from "@zoonk/learner-web/i18n/remember-locale";
@@ -16,7 +16,7 @@ export function SiteLanguages({
 }: {
   label: string;
   locales?: readonly SupportedLocale[];
-  path: LawPath | SitePath;
+  path: LawPath | OpenPath;
 }) {
   return (
     <LanguageMenu

@@ -3,13 +3,7 @@
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -22,23 +16,8 @@ import { useState } from "react";
 import { type z } from "zod";
 import { startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
-import { GoalMark, OtherPerson, QuietLine } from "./practice-parts";
+import { GoalRow, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
-
-function Goal({ goal }: { goal: string }) {
-  return (
-    <li>
-      <ListRow>
-        <ListRowLeading>
-          <GoalMark isDone={false} />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{goal}</ListRowTitle>
-        </ListRowContent>
-      </ListRow>
-    </li>
-  );
-}
 
 function PracticeWithColleague({ href, isMain }: { href: string; isMain: boolean }) {
   const t = useExtracted();
@@ -108,7 +87,7 @@ export function SituationScreen({
           <PageSectionTitle>{t("What good looks like")}</PageSectionTitle>
           <ListGroup as="ul">
             {goals.map((goal) => (
-              <Goal goal={goal} key={goal} />
+              <GoalRow goal={goal} key={goal} />
             ))}
           </ListGroup>
         </section>

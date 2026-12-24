@@ -1,0 +1,258 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
+import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
+import { prisma } from "@zoonk/db";
+import { toUTCMidnight } from "@zoonk/utils/date";
+import { cookies } from "next/headers";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { hearLine } from "../../practice/hear-line";
+import { listMyPractices } from "../../practice/list-practices";
+import { writeOurTrainings } from "../_test-utils/our-trainings";
+import { signedInAs } from "../_test-utils/sign-in";
+import { makeTeamsWorld } from "../_test-utils/teams-world";
+import { runOwnCapability } from "../access/run-own-capability";
+import { bringVisit } from "./bring-visit";
+import { decideNeed } from "./decide-need";
+import { goBackAsVisitor, seeVisitorPractice, startVisitorPractice } from "./practice-with-visitor";
+import { seeTried } from "./see-tried";
+import { openTriedLesson } from "./try-lesson";
+import { VISITOR_PLACE, findVisitorPlace } from "./visitor";
+
+// The models: what one makes of a sentence, and what a line does. Everything else is real.
+vi.mock("@zoonk/ai/tasks/teams/sort-team-need", () => ({ sortTeamNeed: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+
+const DAY_MICROS = 10_000_000;
+const CHAT_MICROS = 50_000;
+const NEW_YORK = { country: "US", region: "NY" };
+
+const token = new AsyncLocalStorage<string>();
+
+async function makeVisitors(count: number) {
+  const users = await prisma.user.createManyAndReturn({
+    data: Array.from({ length: count }, () => {
+      const id = randomUUID();
+      return { email: `${id}@guest.test`, id, isAnonymous: true, name: "" };
+    }),
+  });
+
+  return prisma.session.createManyAndReturn({
+    data: users.map(({ id: userId }) => ({
+      expiresAt: new Date("2099-01-01"),
+      token: randomUUID(),
+      userId,
+    })),
+  });
+}
+
+async function makeVisitor() {
+  const [session] = await makeVisitors(1);
+
+  if (!session) {
+    throw new Error("No visitor was made");
+  }
+
+  return { as: <T>(run: () => Promise<T>) => token.run(session.token, run), id: session.userId };
+}
+
+async function ours(): Promise<string> {
+  const id = await findVisitorPlace();
+
+  if (!id) {
+    throw new Error("Our own company isn't there");
+  }
+
+  return id;
+}
+
+/** Leaves today this much for visitors. */
+async function leave(micros: number): Promise<void> {
+  const organizationId = await ours();
+  const day = toUTCMidnight(new Date());
+  const spentMicros = DAY_MICROS - micros;
+
+  await prisma.brandGuestSpendDay.upsert({
+    create: { day, organizationId, spentMicros },
+    update: { spentMicros },
+    where: { organizationDay: { day, organizationId } },
+  });
+}
+
+async function readSpent(): Promise<number> {
+  const { spentMicros } = await prisma.brandGuestSpendDay.findUniqueOrThrow({
+    where: { organizationDay: { day: toUTCMidnight(new Date()), organizationId: await ours() } },
+  });
+
+  return spentMicros;
+}
+
+const ask = (need: string) => decideNeed({ locale: "en", need, place: NEW_YORK });
+const answerDiane = () => startVisitorPractice({ locale: "en", readyId: "sofa-arrived-torn" });
+
+function mockSorted(sorted: Partial<SortedNeed>) {
+  const data = {
+    chapters: [],
+    conversation: null,
+    language: null,
+    law: null,
+    lessons: [],
+    title: "Use Excel better",
+    way: "own" as const,
+    ...sorted,
+  };
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only its data is read.
+  vi.mocked(sortTeamNeed).mockResolvedValue({ data } as Awaited<ReturnType<typeof sortTeamNeed>>);
+}
+
+describe("trying it before an account", () => {
+  beforeAll(async () => {
+    await writeOurTrainings("us-harassment-new-york");
+  });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+
+    vi.mocked(cookies).mockImplementation(
+      async () =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What reads a visitor is all this has.
+        ({ get: () => ({ value: token.getStore() }) }) as unknown as Awaited<
+          ReturnType<typeof cookies>
+        >,
+    );
+
+    vi.mocked(markPracticeLine).mockResolvedValue(
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only its data is read.
+      { data: { danger: null, marks: { ...NO_MARKS, asked: true } } } as Awaited<
+        ReturnType<typeof markPracticeLine>
+      >,
+    );
+
+    await leave(DAY_MICROS);
+  });
+
+  it("opens what the words already say with no model, and asks one only for the rest", async () => {
+    mockSorted({ lessons: ["Sum a column"] });
+
+    await expect(ask("stop harassment")).resolves.toMatchObject({ kind: "law" });
+    await expect(ask("  calm   angry customers ")).resolves.toMatchObject({ kind: "practice" });
+    await expect(ask("   ")).resolves.toBeNull();
+
+    expect(sortTeamNeed).not.toHaveBeenCalled();
+
+    await expect(readSpent()).resolves.toBe(0);
+
+    await expect(ask("use Excel better")).resolves.toStrictEqual({
+      kind: "plan",
+      lessons: ["Sum a column"],
+      title: "Use Excel better",
+    });
+
+    await expect(readSpent()).resolves.toBeGreaterThan(0);
+  });
+
+  it("still opens a course once the day is used up, and when the model fails", async () => {
+    const plan = { kind: "plan", lessons: [], title: "Fold napkins well" };
+
+    await leave(0);
+
+    await expect(ask("fold napkins well")).resolves.toStrictEqual(plan);
+
+    expect(sortTeamNeed).not.toHaveBeenCalled();
+
+    await leave(DAY_MICROS);
+    vi.mocked(sortTeamNeed).mockRejectedValue(new Error("The model didn't answer"));
+
+    await expect(ask("fold napkins well")).resolves.toStrictEqual(plan);
+  });
+
+  it("holds the day's budget with two hundred visitors at once, and fails nobody", async () => {
+    const visitors = await makeVisitors(200);
+    await leave(CHAT_MICROS * 20);
+
+    const started = await Promise.all(
+      visitors.map((visitor) => token.run(visitor.token, answerDiane)),
+    );
+
+    const runs = started.filter((run) => run !== null);
+
+    expect(started).toHaveLength(200);
+    expect(runs.length).toBeGreaterThan(0);
+    expect(runs.length).toBeLessThanOrEqual(20);
+    await expect(readSpent()).resolves.toBe(DAY_MICROS - CHAT_MICROS * (20 - runs.length));
+  });
+
+  it("gives one visitor five chats a day, the ones back into a moment included", async () => {
+    const visitor = await makeVisitor();
+
+    const opened = await visitor.as(async () => {
+      const first = await answerDiane();
+      const runId = first?.runId ?? "";
+      await hearLine({ company: VISITOR_PLACE, requestId: randomUUID(), runId, text: "When?" });
+      const back = await goBackAsVisitor({ position: 1, runId });
+      return [first, back, await answerDiane(), await answerDiane(), await answerDiane()];
+    });
+
+    expect(opened).not.toContain(null);
+    await expect(visitor.as(answerDiane)).resolves.toBeNull();
+  });
+
+  it("shows a visitor their own chat, never its secret, and nobody else's", async () => {
+    const [visitor, other] = await Promise.all([makeVisitor(), makeVisitor()]);
+    const run = await visitor.as(answerDiane);
+    const runId = run?.runId ?? "";
+    const see = () => seeVisitorPractice({ country: "US", runId });
+    const seen = await visitor.as(see);
+
+    expect(seen).toMatchObject({ end: null, title: "The sofa arrived torn" });
+    expect(JSON.stringify(seen)).not.toContain("eighty");
+    await expect(other.as(see)).resolves.toBeNull();
+  });
+
+  it("opens our own courses and nothing of a company's", async () => {
+    const [world, seen] = await Promise.all([
+      makeTeamsWorld(),
+      seeTried({ locale: "en", tried: { cardId: "us-harassment-new-york", kind: "law" } }),
+    ]);
+
+    const theirs = await prisma.lesson.findFirstOrThrow({
+      where: { organizationId: world.organizationId },
+    });
+
+    const lessons = seen?.kind === "course" ? seen.lessons : [];
+
+    expect(lessons.length).toBeGreaterThan(0);
+    expect(lessons.every(({ id }) => id !== null)).toBe(true);
+    await expect(openTriedLesson(theirs.id)).resolves.toBeNull();
+    await expect(openTriedLesson("not-an-id")).resolves.toBeNull();
+  });
+
+  it("brings the conversation and the chat they had to the company they open, once", async () => {
+    const [visitor, world] = await Promise.all([makeVisitor(), makeTeamsWorld()]);
+    const { db, organizationId, people } = world;
+    const { userId } = people.victor;
+    const readyId = "hard-feedback";
+    const run = await visitor.as(() => startVisitorPractice({ locale: "en", readyId }));
+    const visit = { need: "give hard feedback", tried: { kind: "practice" as const, readyId } };
+
+    const bring = () =>
+      signedInAs(userId, () => visitor.as(() => bringVisit({ company: organizationId, visit })));
+
+    const brought = await bring();
+    const again = await bring();
+    const moved = await db.practiceRun.findMany({ where: { userId } });
+    const lines = await db.practiceLine.count({ where: { runId: run?.runId } });
+
+    const mine = await signedInAs(userId, () =>
+      runOwnCapability({ capability: listMyPractices, company: organizationId, sent: {} }),
+    );
+
+    expect(brought).toMatchObject({ kind: "practice" });
+    expect(again).toStrictEqual(brought);
+    expect(moved.map(({ id }) => id)).toStrictEqual([run?.runId]);
+    expect(lines).toBe(1);
+    expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
+  });
+});

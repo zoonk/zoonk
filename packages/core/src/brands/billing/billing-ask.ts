@@ -21,6 +21,8 @@ export const billingAskSchema = z.discriminatedUnion("ask", [
     email: z.email(),
     locale: z.string(),
     organizationId: uuidSchema(),
+    /** The page of the company's that asked, to come back to. Its bill's when left out. */
+    page: z.string().optional(),
     words: z.string(),
   }),
 ]);

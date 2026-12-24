@@ -1,7 +1,8 @@
-import { NewCourse } from "@/components/courses/new-course";
+import { type Found, NewCourse } from "@/components/courses/new-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getDocuments, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getVisit } from "@/lib/visit";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -15,12 +16,32 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("New course") };
 }
 
+/** The course somebody saw for a sentence before they had a company, with the lessons it showed. */
+async function findPlanned(): Promise<{ found: Found; need: string } | null> {
+  const visit = await getVisit();
+
+  if (visit?.tried.kind !== "plan" || visit.tried.lessons.length === 0) {
+    return null;
+  }
+
+  const { need } = visit;
+  const { lessons, title } = visit.tried;
+
+  const found: Found = {
+    sorted: { chapters: [], language: null, law: null, title, way: "own" },
+    words: [need, ...lessons.map((lesson) => `- ${lesson}`)].join("\n"),
+  };
+
+  return { found, need };
+}
+
 async function Start({ params }: Pick<Props, "params">) {
   const { company } = await params;
 
-  const [cost, documents] = await Promise.all([
+  const [cost, documents, planned] = await Promise.all([
     getWritingCost(company).then(readyOrMissing),
     getDocuments(company).then(readyOrMissing),
+    findPlanned(),
   ]);
 
   return (
@@ -30,6 +51,7 @@ async function Start({ params }: Pick<Props, "params">) {
       documents={documents
         .filter(({ problem }) => problem === null)
         .map(({ id, title }) => ({ id, title }))}
+      planned={planned}
     />
   );
 }

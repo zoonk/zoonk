@@ -99,7 +99,14 @@ export function OfferLines({ company, offer, people }: Paying) {
   );
 }
 
-export function AddCardButton({ company, offer }: Pick<Paying, "company" | "offer">) {
+export function AddCardButton({
+  company,
+  offer,
+  page,
+}: Pick<Paying, "company" | "offer"> & {
+  /** Where they come back to, after the company's address. Its bill when left out. */
+  page?: string;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const money = useMoney(offer.currency);
@@ -112,7 +119,9 @@ export function AddCardButton({ company, offer }: Pick<Paying, "company" | "offe
     values: { price: money(offer.personCents) },
   });
 
-  const { pending, press } = useOpenPage(() => openCheckoutAction({ company, locale, words }));
+  const { pending, press } = useOpenPage(() =>
+    openCheckoutAction({ company, locale, page, words }),
+  );
 
   return (
     <EnterButton busy={pending} onClick={press}>
@@ -187,8 +196,9 @@ export function StartPaying({
   offer,
   onOpenChange,
   open,
+  page,
   people,
-}: Paying & { onOpenChange: (open: boolean) => void; open: boolean }) {
+}: Paying & { page?: string; onOpenChange: (open: boolean) => void; open: boolean }) {
   const t = useExtracted();
   const owner = offer.ownerName?.split(/\s+/u)[0] ?? t("the owner");
 
@@ -208,7 +218,7 @@ export function StartPaying({
               <OfferLines company={company} offer={offer} people={people} />
             </DrawerContent>
             <DrawerFooter>
-              <AddCardButton company={company} offer={offer} />
+              <AddCardButton company={company} offer={offer} page={page} />
             </DrawerFooter>
           </>
         ) : (

@@ -3,6 +3,7 @@ import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne } from "@/lib/reads";
+import { getSendPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
@@ -53,6 +54,21 @@ function Faces({ names, total }: Day["others"]) {
 
 type Now = { action: string; need?: string; path: string; title: string };
 
+/** Somebody alone sends a course that's ready to their group chat, and one that isn't is theirs to read first. */
+function getCoursePath({
+  course: { id, isReady },
+  isAlone,
+}: {
+  course: NonNullable<Day["course"]>;
+  isAlone: boolean;
+}): string {
+  if (!isReady) {
+    return `/courses/${id}/draft`;
+  }
+
+  return isAlone ? getSendPath({ kind: "training", trainingId: id }) : `/courses/${id}`;
+}
+
 /** The one thing that comes next: the course they started, what they came for, or their people. */
 async function readNow({ course, need, others }: Day): Promise<Now> {
   const t = await getExtracted();
@@ -60,7 +76,7 @@ async function readNow({ course, need, others }: Day): Promise<Now> {
   if (course) {
     return {
       action: course.isReady ? t("Give it to them") : t("Look it over"),
-      path: `/courses/${course.id}${course.isReady ? "" : "/draft"}`,
+      path: getCoursePath({ course, isAlone: others.total === 0 }),
       title: course.isReady
         ? t({
             description: "On a company's first day. {course} is the course they made.",

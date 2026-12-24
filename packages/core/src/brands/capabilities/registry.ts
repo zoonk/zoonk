@@ -64,5 +64,12 @@ export const BRAND_CAPABILITIES = [
 
 /** What one kind of company's AI can do. */
 export function listCapabilities(product: CompanyProduct): BrandCapability[] {
-  return BRAND_CAPABILITIES.filter(({ products }) => products.includes(product));
+  const capabilities: readonly BrandCapability[] = BRAND_CAPABILITIES;
+
+  return capabilities
+    .filter(({ products }) => products.includes(product))
+    .map((capability) => ({
+      ...capability,
+      description: (product === "teams" && capability.teamsDescription) || capability.description,
+    }));
 }

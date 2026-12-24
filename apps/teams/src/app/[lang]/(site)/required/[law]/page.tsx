@@ -1,11 +1,14 @@
 import { NotFoundScreen } from "@/components/not-found-screen";
 import { LawPage, getLawMetadata } from "@/components/pages/law-page";
 import { getLawLocales } from "@/lib/laws";
+import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { findLawCard, lawCards } from "@zoonk/core/requirements/requirements";
+import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
 import {
   NotFoundPage,
   getNotFoundMetadata,
 } from "@zoonk/learner-web/components/errors/not-found-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 
 type Props = PageProps<"/[lang]/required/[law]">;
@@ -32,11 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const { law } = await params;
+  const [{ law }, locale, ready] = await Promise.all([params, getAppLocale(), listReadyLaws()]);
   const card = findLawCard(law);
 
   return card ? (
-    <LawPage card={card} />
+    <LawPage
+      card={card}
+      isReady={findLawCourse(card) !== null && (ready[card.id]?.includes(locale) ?? false)}
+    />
   ) : (
     <NotFoundPage>
       <NotFoundScreen />

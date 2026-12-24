@@ -30,6 +30,8 @@ export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck
 type PreviewProps = {
   check: CheckPreviewAnswer;
   exitHref: string;
+  /** Somebody trying it before an account, rather than whoever writes it. */
+  isVisitor?: boolean;
   preview: LessonPreview;
   words: LessonTutorWords;
 };
@@ -89,14 +91,21 @@ function usePreviewAdapters({
 
 function usePreviewTutor({
   exitHref,
+  isVisitor = false,
   preview: { readyAnswers },
   words: { suggestions, walkThrough },
 }: PreviewProps): LessonTutorConfig {
   const t = useExtracted();
 
-  const notHere = t(
-    "Learners can ask anything about this screen. This preview only has the answers already written for it.",
-  );
+  const notHere = isVisitor
+    ? t({
+        description:
+          "In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.",
+        message: "With an account you can ask anything about this screen.",
+      })
+    : t(
+        "Learners can ask anything about this screen. This preview only has the answers already written for it.",
+      );
 
   return useMemo(
     () => ({
@@ -138,15 +147,20 @@ function PreviewVisit(props: PreviewProps) {
   const {
     check,
     exitHref,
+    isVisitor = false,
     preview: { lesson },
   } = props;
 
   const adapters = usePreviewAdapters({ check, lesson });
   const tutor = usePreviewTutor(props);
 
-  const uncheckedReason = t(
-    "Learners’ answers get checked. This preview can’t check what someone writes or says.",
-  );
+  const uncheckedReason = isVisitor
+    ? t({
+        description:
+          "Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.",
+        message: "Compare it with this one",
+      })
+    : t("Learners’ answers get checked. This preview can’t check what someone writes or says.");
 
   const slots = useMemo(
     () => ({ completionProviders: tellStory, uncheckedReason }),

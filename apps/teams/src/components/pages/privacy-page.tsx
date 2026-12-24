@@ -147,7 +147,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “Could someone in our IT open a person’s practice?”",
         message:
-          "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can add a lock of their own: their face, finger or phone.",
+          "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can join with an email of their own instead.",
       }),
       question: t({
         description:
