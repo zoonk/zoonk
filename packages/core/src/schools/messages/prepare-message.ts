@@ -11,6 +11,7 @@ import { toJson } from "../work/to-json";
 import { toDeliveryKind } from "./deliver-message";
 import { hideNames, showNames } from "./hide-names";
 import { type MessageText, listOptions, readAsks, readTranslations } from "./message-asks";
+import { listAboutIds } from "./message-audience";
 import { listNameWords } from "./names-of-school";
 import { pickLanguage } from "./read-message";
 
@@ -39,10 +40,12 @@ async function listMissing({
     return [];
   }
 
-  const { aboutId, deliveries, fromFamily, threadId } = message;
-  // Only what goes to many at once is about no child. Between a family and a teacher, it's about each of theirs.
-  const isToMany = !aboutId && !fromFamily && !threadId;
-  const childIds = isToMany ? [] : deliveries.flatMap((delivery) => delivery.childIds);
+  const { aboutId, audience, deliveries } = message;
+
+  const childIds = listAboutIds({
+    audience,
+    childIds: deliveries.flatMap((delivery) => delivery.childIds),
+  });
 
   if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
     return [];

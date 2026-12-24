@@ -15,6 +15,7 @@ import { openMessage, stopMessages } from "../messages/open-message";
 import { type SendingChannel } from "../messages/plan-delivery";
 import { seeMessage } from "../messages/see-message";
 import { stopByLink } from "../messages/stop-by-link";
+import { stopContact } from "../people/family";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { readStory } from "./absence-story";
 import { sayWhereTheyAre, seeAbsences } from "./list-absences";
@@ -490,6 +491,17 @@ describe("an absence nobody explained", () => {
       await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "asked" }] });
     });
 
+    it("tells whoever was asked when the child comes in after all", async () => {
+      await send();
+      await sayAway("excused");
+      wait(10 * MINUTE);
+      await sayAway("tardy");
+      await work();
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today.", "Ava is at school now."]);
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "closed" }] });
+    });
+
     it("asks nobody when it's changed before the question left", async () => {
       await sayAway("unexcused");
       wait(MINUTE);
@@ -526,7 +538,61 @@ describe("an absence nobody explained", () => {
     );
   });
 
-  it("stays open for a person to read when the family only wrote, and asks them nothing more", async () => {
+  it("tells the office once that somebody wrote, and goes on asking the child's other adults", async () => {
+    const other = "nora@example.com";
+
+    const adult = await atHome((db) =>
+      db.schoolPerson.create({
+        data: {
+          children: {
+            create: {
+              childId: world.home.personId,
+              getsMessages: true,
+              maySee: true,
+              relation: "grandmother",
+            },
+          },
+          contacts: {
+            create: [
+              { address: PHONE, channel: "text" },
+              { address: other, channel: "email" },
+            ],
+          },
+          givenName: "Nora",
+          searchName: "nora",
+        },
+      }),
+    );
+
+    open("email", "text");
+    await send();
+    const [toMother] = mail.to(mailbox());
+    await answer(toMother, null, "I don't know where she is");
+
+    // The first who answer for the school, as with an alarm, and nothing rings.
+    await expect(work()).resolves.toMatchObject({ alarmed: [], toRead: [world.staffId("office")] });
+
+    // More words, and time, say it to nobody again.
+    await answer(toMother, null, "Her phone is off");
+    wait(31 * MINUTE);
+
+    await expect(work()).resolves.toMatchObject({ toRead: [] });
+
+    // Her grandmother didn't open hers, so she's asked the next way.
+    expect([texts.to(PHONE).length, mail.to(other).length]).toStrictEqual([1, 1]);
+    expect(mail.to(mailbox())).toHaveLength(1);
+
+    // And what she knows still counts.
+    await expect(answer(mail.to(other)[0], "unknown")).resolves.toMatchObject({
+      data: { next: "calling" },
+    });
+
+    await expect(work()).resolves.toMatchObject({ alarmed: [world.staffId("office")] });
+
+    await atHome((db) => db.schoolPerson.delete({ where: { id: adult?.id ?? "" } }));
+  });
+
+  it("stays open for a person to read when the family only wrote, and asks whoever wrote nothing more", async () => {
     await addPhone();
     open("email", "text");
     await sayAway("unexcused");
@@ -536,7 +602,7 @@ describe("an absence nobody explained", () => {
     wait(31 * MINUTE);
     await work();
 
-    // The other phone isn't tried: somebody said something.
+    // Her other address isn't tried: she said something.
     expect(mail.sent).toStrictEqual([]);
 
     const see = () =>
@@ -607,6 +673,47 @@ describe("an absence nobody explained", () => {
       wait(11 * MINUTE);
 
       await expect(stop(false)).resolves.toStrictEqual(ended);
+    });
+
+    it("leaves a stop the school made alone, also one made over their own", async () => {
+      await send();
+      const link = mail.sent[0] ? linkOf(mail.sent[0]) : "";
+      const { deliveryId = "", way = 0 } = readDeliveryLink(link, new Date()) ?? {};
+      const stop = (stops: boolean) => changeByLink(link, stopMessages, { deliveryId, stops, way });
+
+      const contact = await atHome((db) =>
+        db.contact.findFirstOrThrow({ where: { personId: motherId } }),
+      );
+
+      const setBySchool = (isStopped: boolean) =>
+        world.as("office", () =>
+          changeSchool(stopContact, {
+            contactId: contact?.id ?? "",
+            isStopped,
+            personId: motherId,
+          }),
+        );
+
+      await expect(setBySchool(true)).resolves.toMatchObject({ status: "ready" });
+      await expect(stop(false)).resolves.toStrictEqual(ended);
+
+      await setBySchool(false);
+      await stop(true);
+      wait(MINUTE);
+      await setBySchool(true);
+
+      await expect(stop(false)).resolves.toStrictEqual(ended);
+
+      // Nor from her own page, past any link, by saying "stop" over it first.
+      const onHerPage = (stops: boolean) =>
+        world.as("mother", () => changeSchool(stopMessages, { deliveryId, stops }));
+
+      await onHerPage(true);
+
+      await expect(onHerPage(false)).resolves.toStrictEqual({
+        reason: "notYourStop",
+        status: "refused",
+      });
     });
 
     it("stops messages from a mail app's own button, whose address opens nothing", async () => {

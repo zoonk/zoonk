@@ -12,6 +12,7 @@ import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
 import { getSchoolFolder } from "../data/school-files";
 import { getFamilyWords } from "./family-words/family-words";
 import { hideNames, readNamesAs } from "./hide-names";
+import { listAboutIds } from "./message-audience";
 import { listNameWords } from "./names-of-school";
 import { type SeenMessage } from "./see-message";
 
@@ -56,12 +57,13 @@ export async function voiceMessage(
 
   const known = await workInSchool(schoolId, async ({ db, school }) => {
     const row = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: { select: { aboutId: true } } },
+      include: { message: { select: { aboutId: true, audience: true } } },
       where: { id: deliveryId },
     });
 
-    const { childIds, message: about } = row;
-    const asked = { aboutId: about.aboutId, childIds, db, school };
+    const { aboutId, audience } = row.message;
+    const childIds = listAboutIds({ audience, childIds: row.childIds });
+    const asked = { aboutId, childIds, db, school };
     return (await mayAiReadMessage(asked)) ? listNameWords(db) : null;
   });
 

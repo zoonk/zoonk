@@ -145,4 +145,20 @@ describe(schoolMessagesWorkflow, () => {
     expect(JSON.stringify(alarm)).not.toContain("Ava");
     expect(emailsTo(mother)).toHaveLength(1);
   });
+
+  it("emails the office once that a family wrote, without saying about whom", async () => {
+    const { ids, mother, office, schoolId } = await schoolWithAbsence();
+    await schoolMessagesWorkflow();
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.schoolDue.create({ data: { dueAt: new Date(), kind: "tellWords", rowId: ids.absence } }),
+    );
+
+    await Promise.all([schoolMessagesWorkflow(), schoolMessagesWorkflow()]);
+    await schoolMessagesWorkflow();
+
+    expect(emailsTo(office)).toMatchObject([{ subject: "A family wrote about an absence" }]);
+    expect(JSON.stringify(emailsTo(office))).not.toContain("Ava");
+    expect(emailsTo(mother)).toHaveLength(1);
+  });
 });

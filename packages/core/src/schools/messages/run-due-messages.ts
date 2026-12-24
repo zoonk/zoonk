@@ -3,7 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { askApi } from "../../follow-ups/ask-api";
-import { ALARM_WORK } from "../absences/settle-absence";
+import { ALARM_WORK, WORDS_WORK } from "../absences/settle-absence";
 import { TELL_WORK } from "../absences/tell-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { CONTACT_WORK } from "../families/own-contacts";
@@ -24,6 +24,7 @@ const KINDS = {
   messages: PREPARE_WORK,
   reports: REPORT_WORK,
   urgent: URGENT_WORK,
+  words: WORDS_WORK,
 } as const;
 
 export type DueMessages = keyof typeof KINDS;

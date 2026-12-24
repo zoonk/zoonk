@@ -9,7 +9,7 @@ import { type TakenWork, delaySchoolWork, finishSchoolWork } from "../due/school
 import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
 import { planAlarm } from "./plan-alarm";
-import { ALARM_WORK, holdAbsence } from "./settle-absence";
+import { ALARM_WORK, WORDS_WORK, holdAbsence } from "./settle-absence";
 
 export type AlarmTeam = {
   /** Those with no way in here yet, whom nothing of ours reaches. */
@@ -110,4 +110,37 @@ export async function planAlarmToTell({
   });
 
   return (told ?? []).map((personId) => ({ personId, schoolId }));
+}
+
+/**
+ * A family said something without a tap, which may be "she's ill" or "I don't know where she is". The first who
+ * answer for the school hear once that there's something to read, and nothing rings. Ids alone come out.
+ */
+export async function planWordsToTell({
+  rowId,
+  schoolId,
+}: Pick<TakenWork, "rowId" | "schoolId">): Promise<{ personId: string; schoolId: string }[]> {
+  const told = await workInSchool(schoolId, async ({ db, school }) => {
+    const now = new Date();
+    const absence = await holdAbsence(db, rowId);
+    const isOwed = await finishSchoolWork(db, { kind: WORDS_WORK, rowId });
+
+    // Settled meanwhile, or an alarm by now, which tells them itself.
+    if (!isOwed || !absence || absence.state === "alarm" || absence.state === "closed") {
+      return [];
+    }
+
+    const { first, others } = await listAlarmTeam({ db, now, school });
+    const tell = first.length > 0 ? first : others;
+    const steps = tell.map(({ id }) => ({ at: now, personId: id, step: "told" as const }));
+
+    await db.absence.update({
+      data: { story: toJson([...readStory(absence.story), ...steps]) },
+      where: { id: rowId },
+    });
+
+    return tell;
+  });
+
+  return (told ?? []).map(({ id }) => ({ personId: id, schoolId }));
 }

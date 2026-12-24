@@ -148,15 +148,21 @@ export async function askAgain({ day, db, now, personIds }: OfDay): Promise<void
   });
 }
 
-/** Absences the class seeing the child ends. One that's explained by an illness stays as it was told. */
+/**
+ * Absences the class seeing the child ends. One a mark explained has no reason of the family's, and they were asked:
+ * they hear that the child came. One that's explained by an illness stays as it was told.
+ */
 const ENDS_WHEN_SEEN = {
-  OR: [{ state: { in: ["alarm", "asked"] } }, { reason: "later", state: "explained" }],
+  OR: [
+    { state: { in: ["alarm", "asked"] } },
+    { OR: [{ reason: "later" }, { reason: null }], state: "explained" },
+  ],
 } satisfies AbsenceWhereInput;
 
 /**
- * A class has them in the room: someone marked away by mistake, or who came in later. Nobody hears about an absence that hasn't been
- * told yet, and whoever heard of one hears that the child is there. It stays while another roll of the day
- * still says they're away.
+ * A class has them in the room: someone marked away by mistake, or who came in later. Nobody hears about an absence
+ * that hasn't been told yet, and whoever heard of one hears that the child is there. It stays while another roll of
+ * the day still says they're away.
  */
 export async function endAbsences({
   by,

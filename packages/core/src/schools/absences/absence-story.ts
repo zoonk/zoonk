@@ -3,7 +3,7 @@ import { ABSENCE_ANSWERS } from "../messages/message-asks";
 
 /**
  * `Absence.story`, oldest first. `answered`: a family said something. `alarm`: they didn't know. `told`: someone
- * at school heard of the alarm. `calling`: they're on it. `found`: where the child was. `here`: the class saw them.
+ * at school heard of the alarm, or that the family wrote. `calling`: they're on it. `found`: where the child was. `here`: the class saw them.
  */
 const storySchema = z.array(
   z.object({

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { ABOUT_READING } from "../messages/tell-about-reading";
 import { limitAiHelp } from "../places/ai-help";
 import { findPlace } from "../places/find-place";
 import { AI_HELP, type Stage, localizedSchema } from "../places/place-schema";
@@ -65,7 +66,7 @@ export const seeAiSettings = defineSchoolRead({
     const told = await db.schoolMessage.findFirst({
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
-      where: { asks: { equals: "readingAloud", path: ["kind"] } },
+      where: ABOUT_READING,
     });
 
     const { ai } = school.settings;

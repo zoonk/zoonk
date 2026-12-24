@@ -32,6 +32,8 @@ type SchoolDueKind =
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */
   | "tellHelpers"
+  /** What a family wrote about an absence, to tell the office once that there's something to read. */
+  | "tellWords"
   /** A class's subject took a course nobody has written. */
   | "writeCourse"
   /** A class was planned on an official item nobody has written. */
@@ -40,7 +42,7 @@ type SchoolDueKind =
   | "writeOwnLesson";
 
 /** What a missing child waits on. A worker that dies gives it back sooner than the next minute's look. */
-const URGENT = new Set<SchoolDueKind>(["raiseAlarm", "sendUrgent", "tellAbsence"]);
+const URGENT = new Set<SchoolDueKind>(["raiseAlarm", "sendUrgent", "tellAbsence", "tellWords"]);
 
 type Work = { kind: SchoolDueKind; rowId: string };
 
