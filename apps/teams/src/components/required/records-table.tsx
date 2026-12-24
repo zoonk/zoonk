@@ -1,12 +1,5 @@
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
 import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import {
   Table,
   TableBody,
   TableCell,
@@ -14,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@zoonk/ui/components/table";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   useLanguageName,
@@ -94,86 +88,10 @@ function Corrected({ why }: { why: string }) {
   );
 }
 
-type Shown = {
-  columns: readonly Column[];
-  records: readonly ProofRecord[];
-  renderAction?: RenderAction;
-};
-
-/** On a phone each record is a row, its days under the name, so nothing an inspector came for is off the edge. */
-function RecordRows({ columns, records, renderAction }: Shown) {
-  const shows = useRecordShows();
-
-  return (
-    <ListGroup className="sm:hidden print:hidden">
-      {records.map((record) => (
-        <ListRow className="items-start" key={record.id}>
-          <ListRowContent className="gap-1.5 py-3">
-            <ListRowTitle>
-              <Who record={record} />
-            </ListRowTitle>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-              {columns.map(
-                ({ head, isDay, read }) =>
-                  read(record) && (
-                    <div key={head}>
-                      <dt className="text-muted-foreground">{head}</dt>
-                      <dd className={isDay ? "font-mono" : undefined}>{read(record)}</dd>
-                    </div>
-                  ),
-              )}
-            </dl>
-            <ListRowDescription>{shows(record)}</ListRowDescription>
-            {record.corrected && <Corrected why={record.corrected} />}
-          </ListRowContent>
-          {renderAction?.(record)}
-        </ListRow>
-      ))}
-    </ListGroup>
-  );
-}
-
-function RecordsGrid({ columns, name, records, renderAction }: Shown & { name: string }) {
-  const t = useExtracted();
-  const shows = useRecordShows();
-
-  return (
-    <div className="max-sm:hidden print:block">
-      <Table scrollLabel={name}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("Name")}</TableHead>
-            {columns.map(({ head }) => (
-              <TableHead key={head}>{head}</TableHead>
-            ))}
-            {renderAction && <TableHead aria-hidden="true" />}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {records.map((record) => (
-            <TableRow className="break-inside-avoid align-top" key={record.id}>
-              <TableCell className="min-w-44 whitespace-normal">
-                <Who record={record} />
-                <span className="text-muted-foreground block text-xs">{shows(record)}</span>
-                {record.corrected && <Corrected why={record.corrected} />}
-              </TableCell>
-              {columns.map(({ head, isDay, read }) => (
-                <TableCell className={isDay ? "font-mono text-xs" : "text-xs"} key={head}>
-                  {read(record)}
-                </TableCell>
-              ))}
-              {renderAction && (
-                <TableCell className="py-1 text-end">{renderAction(record)}</TableCell>
-              )}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-/** One line for each record, with what it shows and how that person signed in. A column nobody fills isn't there. */
+/**
+ * One line for each record, with what it shows and how that person signed in. A column nobody fills isn't there. On a
+ * phone each line stands on its own, its days under the name, so nothing an inspector came for is off the edge.
+ */
 export function RecordsTable({
   name,
   records,
@@ -184,13 +102,52 @@ export function RecordsTable({
   /** What whoever runs training can do with a record. Nobody else gets anything. */
   renderAction?: RenderAction;
 }) {
+  const t = useExtracted();
+  const shows = useRecordShows();
   const columns = useColumns().filter(({ read }) => records.some((record) => read(record) !== ""));
-  const shown = { columns, records, renderAction };
 
   return (
-    <>
-      <RecordRows {...shown} />
-      <RecordsGrid name={name} {...shown} />
-    </>
+    <Table className="max-sm:block" scrollLabel={name}>
+      <TableHeader className="max-sm:sr-only">
+        <TableRow>
+          <TableHead>{t("Name")}</TableHead>
+          {columns.map(({ head }) => (
+            <TableHead key={head}>{head}</TableHead>
+          ))}
+          {renderAction && <TableHead aria-hidden="true" />}
+        </TableRow>
+      </TableHeader>
+      <TableBody className="max-sm:block">
+        {records.map((record) => (
+          <TableRow
+            className="relative break-inside-avoid align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:py-3"
+            key={record.id}
+          >
+            <TableCell className="whitespace-normal max-sm:col-span-2 max-sm:p-0 max-sm:pe-10 sm:min-w-44">
+              <Who record={record} />
+              <span className="text-muted-foreground block text-xs">{shows(record)}</span>
+              {record.corrected && <Corrected why={record.corrected} />}
+            </TableCell>
+            {columns.map(({ head, isDay, read }) => (
+              <TableCell
+                className={cn(
+                  "max-sm:before:text-muted-foreground text-xs max-sm:p-0 max-sm:whitespace-normal max-sm:before:block max-sm:before:font-sans max-sm:before:content-[attr(data-head)] max-sm:empty:hidden",
+                  isDay && "font-mono",
+                )}
+                data-head={head}
+                key={head}
+              >
+                {read(record)}
+              </TableCell>
+            ))}
+            {renderAction && (
+              <TableCell className="py-1 text-end max-sm:absolute max-sm:inset-e-0 max-sm:top-1.5 max-sm:p-0">
+                {renderAction(record)}
+              </TableCell>
+            )}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
