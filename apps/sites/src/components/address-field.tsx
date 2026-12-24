@@ -78,20 +78,20 @@ export function AddressField({ action, address }: { action?: React.ReactNode; ad
             value={typed}
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupText>{ENDS_WITH}</InputGroupText>
             {status !== "kept" && (
               <span className="flex size-4 items-center" data-status={status}>
                 <AddressMark status={status} />
               </span>
             )}
+            <InputGroupText>{ENDS_WITH}</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
         {action}
       </div>
-      {/* It fills the room under the field, so a line that comes or goes moves nothing. */}
+      {/* One line fits in the room under the field, so it comes and goes without moving anything. */}
       <p
         aria-live="polite"
-        className="text-destructive-text -mt-1 -mb-5 min-h-5 text-sm"
+        className="text-destructive-text -mt-2 -mb-4 min-h-5 text-sm"
         id={`${id}-problem`}
       >
         {status === "available" && <span className="sr-only">{t("You can use this address")}</span>}

@@ -28,8 +28,14 @@ export function PageAddress({ slug }: { slug: string }) {
     >
       <AddressField
         action={
-          <Button busy={pending} disabled={!isFree} type="submit" variant="outline">
-            {t({ description: "Moves a company's page to the address typed.", message: "Change" })}
+          <Button
+            busy={pending}
+            className="min-w-24"
+            disabled={!isFree}
+            type="submit"
+            variant="outline"
+          >
+            {t("Save")}
           </Button>
         }
         address={address}
