@@ -1,6 +1,6 @@
 import { type ActivityAnswer } from "../activity-answer-schema";
 import { type GuideTurn, type PracticeGuide } from "./guide-contract";
-import { type TurnWork, isGraded, isRightAtOnce, readTurn } from "./turn-progress";
+import { type TurnWork, endsInGoal, isGraded, isRightAtOnce, readTurn } from "./turn-progress";
 
 type PlayedTurns = Extract<ActivityAnswer, { kind: "turns" }>;
 
@@ -26,7 +26,7 @@ const NOT_JUDGED = { isCorrect: false, isJudged: false, missed: [], onlyMiss: nu
  * its own tool's goal, which takes that tool's answer.
  */
 export function gradeTurns({ turns }: PracticeGuide, answer: PlayedTurns) {
-  if (turns.some(({ move }) => move.kind === "tool" && move.hasGoal)) {
+  if (endsInGoal({ turns })) {
     return null;
   }
 

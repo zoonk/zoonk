@@ -2,6 +2,7 @@ import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code/c
 import { highlightCode } from "@zoonk/learn/code/highlight-code";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BlockOf } from "./guide-block";
+import { Room } from "./room";
 
 type Code = BlockOf<"code">;
 type Line = Code["lines"][number];
@@ -10,38 +11,55 @@ function Tokens({ language, text }: { language: string; text: string }) {
   return <CodeTokens tokens={highlightCode(text, language)[0] ?? []} />;
 }
 
-/** The space the learner's part goes in, which grows with what's put there. */
+/** The space the learner's part goes in, as wide as the longest that can go there. */
 function Gap({
   isWrong,
   language,
+  later,
   text,
 }: {
   isWrong: boolean;
   language: string;
+  later: readonly string[];
   text: string | null;
 }) {
   return (
     <span
       className={cn(
-        "inline-block border-b-2 text-center indent-0",
+        "inline-block min-w-16 border-b-2 text-center indent-0",
         isWrong ? "border-destructive" : "border-viz-accent",
-        text === null ? "min-w-16" : "rounded-t-sm px-0.5",
+        text !== null && "rounded-t-sm",
         text !== null && (isWrong ? "bg-destructive/9" : "bg-viz-accent-soft"),
       )}
       data-slot="guide-gap"
     >
-      {text === null ? " " : <Tokens language={language} text={text} />}
+      <Room
+        className="px-0.5"
+        others={later.map((other) => (
+          <Tokens key={other} language={language} text={other} />
+        ))}
+      >
+        {text === null ? "\u00A0" : <Tokens language={language} text={text} />}
+      </Room>
     </span>
   );
 }
 
-function LineText({ language, line }: { language: string; line: Line }) {
+/** What each scene still to come puts in a line's gap. */
+type Later = readonly (string | null | undefined)[];
+
+function LineText({ language, later, line }: { language: string; later: Later; line: Line }) {
   const { gap, text } = line;
 
   return gap ? (
     <>
       <Tokens language={language} text={text.slice(0, gap.at)} />
-      <Gap isWrong={line.state === "wrong"} language={language} text={gap.text} />
+      <Gap
+        isWrong={line.state === "wrong"}
+        language={language}
+        later={later.filter((other) => typeof other === "string")}
+        text={gap.text}
+      />
       <Tokens language={language} text={text.slice(gap.at)} />
     </>
   ) : (
@@ -50,19 +68,24 @@ function LineText({ language, line }: { language: string; line: Line }) {
 }
 
 /** A pattern or a formula is one line with nothing to count, so it's set larger and has no number. */
-function OneLine({ language, line }: { language: string; line: Line }) {
+function OneLine({ language, later, line }: { language: string; later: Later; line: Line }) {
   return (
     <p
       className="font-mono text-lg wrap-anywhere whitespace-pre-wrap tab-4"
       dir="ltr"
       translate="no"
     >
-      <LineText language={language} line={line} />
+      <LineText language={language} later={later} line={line} />
     </p>
   );
 }
 
-function Program({ label, language, lines }: Pick<Code, "label" | "language" | "lines">) {
+function Program({
+  label,
+  language,
+  laterAt,
+  lines,
+}: Pick<Code, "label" | "language" | "lines"> & { laterAt: (index: number) => Later }) {
   return (
     <CodeFrame
       className="lg:text-reading text-sm leading-7"
@@ -78,7 +101,7 @@ function Program({ label, language, lines }: Pick<Code, "label" | "language" | "
           number={index + 1}
           tone={line.state === "now" ? "editable" : "plain"}
         >
-          <LineText language={language} line={line} />
+          <LineText language={language} later={laterAt(index)} line={line} />
         </CodeLine>
       ))}
     </CodeFrame>
@@ -105,9 +128,10 @@ function Values({ values }: Pick<Code, "values">) {
   );
 }
 
-export function CodeBlock({ block }: { block: Code }) {
+export function CodeBlock({ block, later }: { block: Code; later: readonly Code[] }) {
   const { label, language, lines, values } = block;
   const [first, ...others] = lines;
+  const laterAt = (index: number) => later.map((code) => code.lines[index]?.gap?.text);
 
   return (
     <div
@@ -116,9 +140,9 @@ export function CodeBlock({ block }: { block: Code }) {
     >
       {label && <p className="text-muted-foreground mb-1 text-xs font-medium">{label}</p>}
       {first && others.length === 0 ? (
-        <OneLine language={language} line={first} />
+        <OneLine language={language} later={laterAt(0)} line={first} />
       ) : (
-        <Program label={label} language={language} lines={lines} />
+        <Program label={label} language={language} laterAt={laterAt} lines={lines} />
       )}
       {values.length > 0 && <Values values={values} />}
     </div>

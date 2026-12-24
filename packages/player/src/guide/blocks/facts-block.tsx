@@ -1,12 +1,12 @@
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BlockOf } from "./guide-block";
+import { type BlockOf, HIGHLIGHT_CLASS } from "./guide-block";
 
 const FACT_CLASS = {
   dim: "opacity-50",
   done: "bg-viz-accent-soft",
-  now: "bg-viz-highlight-soft",
+  now: HIGHLIGHT_CLASS,
   plain: "",
   wrong: "bg-destructive/9",
 } as const;

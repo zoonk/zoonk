@@ -23,7 +23,6 @@ type ResultPresentation = {
 };
 
 export type ActivityPractice<TId extends ActivityTemplateId> = {
-  distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
   result?: (
     content: ActivityContentFor<TId>,
     readings?: ActivityReadings,
@@ -34,10 +33,9 @@ export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
   sandbox: boolean;
   restoreOnServer: boolean;
-  usePractice: (content: ActivityStepContent) => {
-    distance: (answer: Answer) => number | undefined;
-    result: (readings?: ActivityReadings) => ResultPresentation | undefined;
-  };
+  usePracticeResult: (
+    content: ActivityStepContent,
+  ) => (readings?: ActivityReadings) => ResultPresentation | undefined;
   loadPractice: () => void;
   numericQuestionAsTitle: (content: ActivityStepContent) => boolean;
   canvasAnswer: (
@@ -124,15 +122,11 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
 
   const practicePiece = practice ? createOnDemand(practice) : null;
 
-  function usePractice(content: ActivityStepContent) {
+  function usePracticeResult(content: ActivityStepContent) {
     const piece = practicePiece?.useRequiredModule();
 
-    return {
-      distance: (answer: Answer) =>
-        isTemplate(content, template) ? piece?.distance?.(content, answer) : undefined,
-      result: (readings?: ActivityReadings) =>
-        isTemplate(content, template) ? piece?.result?.(content, readings) : undefined,
-    };
+    return (readings?: ActivityReadings) =>
+      isTemplate(content, template) ? piece?.result?.(content, readings) : undefined;
   }
 
   const explainPiece = explain ? createOnDemand(explain.load) : null;
@@ -177,6 +171,6 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     restoreOnServer,
     sandbox,
     template,
-    usePractice,
+    usePracticeResult,
   };
 }

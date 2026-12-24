@@ -4,6 +4,7 @@ import {
   practiceDraftSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { openForGuide } from "../../guide/guide-work";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -207,7 +208,7 @@ export function rememberRetry(
     return { ...state, localPlace: { ...place, retry }, placeWaits: false };
   }
 
-  const { answer, shown, edit } = action;
+  const { answer, edit } = action;
   const previous = replayDraft(state, step.id);
   const selected = answer?.kind === "activity" ? answer.answer : null;
 
@@ -216,7 +217,7 @@ export function rememberRetry(
   const draft = practiceDraftSchema.safeParse({
     answer: retained ? retained.answer : selected,
     revision,
-    shown: retained ? retained.shown : shown,
+    shown: 0,
     work: edit ? { ...previous?.work, [edit.key]: edit.value } : (previous?.work ?? {}),
   });
 
@@ -245,13 +246,12 @@ function withDraft(state: LessonPlayerState, place: LessonPlace, edit?: Edit): L
     return place;
   }
 
-  const shown = state.revealed[place.stepId] ?? 0;
   const work = edit ? { ...prior?.work, [edit.key]: edit.value } : (prior?.work ?? {});
 
   const draft = practiceDraftSchema.safeParse({
     answer,
     revision: (prior?.revision ?? 0) + 1,
-    shown,
+    shown: prior?.shown ?? 0,
     work,
   });
 
@@ -270,13 +270,22 @@ export function restorePractice(state: LessonPlayerState) {
     return state;
   }
 
-  const draft = exerciseDraft(state, step.id);
+  const saved = exerciseDraft(state, step.id);
+  const place = state.localPlace ?? state.resumedPlace;
 
-  if (!draft) {
+  if (!saved || !place) {
     return state;
   }
 
-  const restored = draft.shown ? markHelped(state, step.id, draft.shown) : state;
+  const draft = openForGuide(step, saved);
+
+  const opened =
+    draft === saved
+      ? state
+      : { ...state, [state.localPlace ? "localPlace" : "resumedPlace"]: { ...place, draft } };
+
+  // An installed app can have shown a hint its practice still carries.
+  const restored = draft.shown > 0 ? markHelped(opened, step.id) : opened;
 
   return draft.answer
     ? {
@@ -323,14 +332,6 @@ export function rememberPlace(
     : { ...state, localPlace, placeWaits: edit?.waits };
 }
 
-export function markHelped(
-  state: LessonPlayerState,
-  stepId: string,
-  shown?: number,
-): LessonPlayerState {
-  const helped = state.helped.includes(stepId)
-    ? state
-    : { ...state, helped: [...state.helped, stepId] };
-
-  return shown ? { ...helped, revealed: { ...state.revealed, [stepId]: shown } } : helped;
+export function markHelped(state: LessonPlayerState, stepId: string): LessonPlayerState {
+  return state.helped.includes(stepId) ? state : { ...state, helped: [...state.helped, stepId] };
 }

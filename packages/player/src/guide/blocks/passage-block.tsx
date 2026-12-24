@@ -1,5 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BlockOf, type Tappable, shownState } from "./guide-block";
+import { type BlockOf, HIGHLIGHT_CLASS, type Tappable, shownState } from "./guide-block";
 
 type Passage = BlockOf<"passage">;
 type Mark = Passage["marks"][number];
@@ -7,7 +7,7 @@ type Mark = Passage["marks"][number];
 const MARK_CLASS = {
   dim: "opacity-50",
   done: "bg-viz-accent-soft text-viz-accent-text",
-  now: "bg-viz-highlight-soft",
+  now: HIGHLIGHT_CLASS,
   plain: "transition-colors",
   wrong: "bg-destructive/15 line-through decoration-destructive",
 } as const;

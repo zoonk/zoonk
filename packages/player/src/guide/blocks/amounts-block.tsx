@@ -1,7 +1,7 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BlockOf } from "./guide-block";
+import { type BlockOf, HIGHLIGHT_CLASS } from "./guide-block";
 
 /** Room over the tallest bar, so the line's own words never sit on it. */
 const HEADROOM = 1.12;
@@ -12,15 +12,20 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
   const { bars, limit, unit } = block;
   const top = Math.max(...bars.map((bar) => bar.value), limit?.value ?? 0, 0) * HEADROOM || 1;
   const share = (amount: number) => `${(Math.max(amount, 0) / top) * 100}%`;
+
+  /** A bar past the line is solid up to it, so what's too much stands apart. */
+  const solid = ({ state, value }: (typeof bars)[number]) =>
+    limit && state === "now" ? Math.min(value, limit.value) : value;
+
   const money = (value: number) => format(value, { unit: unit ?? undefined });
   const columns = { gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` };
 
   return (
     <figure className="w-full select-none" data-slot="guide-amounts">
-      <div className="relative h-[clamp(8.5rem,30dvh,15rem)]">
+      <div className="border-foreground/30 relative h-[clamp(8.5rem,30dvh,15rem)] border-b">
         <div
           className={cn(
-            "absolute inset-y-0 inset-s-0 grid gap-4 border-b",
+            "absolute inset-y-0 inset-s-0 grid gap-4",
             limit ? "inset-e-20" : "inset-e-0",
           )}
           style={columns}
@@ -28,12 +33,18 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
           {bars.map((bar) => (
             <div className="relative" data-state={bar.state} key={bar.label}>
               <div
-                className="bg-viz-accent absolute inset-x-0 bottom-0 mx-auto max-w-24 rounded-t-md"
-                style={{ height: share(bar.value) }}
+                className={cn(
+                  "bg-viz-accent absolute inset-x-0 bottom-0 mx-auto max-w-24",
+                  solid(bar) === bar.value && "rounded-t-md",
+                )}
+                style={{ height: share(solid(bar)) }}
               />
               {limit && bar.state === "now" && (
                 <div
-                  className="border-viz-highlight bg-viz-highlight-soft absolute inset-x-0 mx-auto max-w-24 rounded-t-md border-2 border-dashed"
+                  className={cn(
+                    HIGHLIGHT_CLASS,
+                    "border-viz-highlight absolute inset-x-0 mx-auto max-w-24 rounded-t-md border-2 border-dashed",
+                  )}
                   data-slot="guide-difference"
                   style={{
                     bottom: share(Math.min(bar.value, limit.value)),

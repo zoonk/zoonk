@@ -1,4 +1,9 @@
-import { type GuideBlock, type GuideMove, type GuideTurn } from "./guide-contract";
+import {
+  type GuideBlock,
+  type GuideMove,
+  type GuideTurn,
+  type PracticeGuide,
+} from "./guide-contract";
 
 /** What a learner did on one turn: every press in order, and whether the app did the turn for them. */
 export type TurnWork = { presses: readonly string[]; shown: boolean };
@@ -176,6 +181,11 @@ export function isGraded({ move }: GuideTurn): boolean {
 export function canFinish(turn: GuideTurn): boolean {
   const presses = finishTurn(turn, { presses: [], shown: true });
   return !isGraded(turn) || readTurn(turn, { presses, shown: true }).isDone;
+}
+
+/** The tool's own answer closes the practice then, instead of its turns. */
+export function endsInGoal({ turns }: Pick<PracticeGuide, "turns">): boolean {
+  return turns.some(({ move }) => move.kind === "tool" && move.hasGoal);
 }
 
 /** The fewest presses that finish a turn. */

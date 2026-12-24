@@ -1,6 +1,14 @@
 import { SCALE, type TableView, tableLayout } from "../../templates/table-layout";
 import { type GuideBlock, type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, cell, finish, numberNear, offer, pick, table } from "../guide-turns";
+import {
+  type GuideBuilder,
+  askedCell,
+  finish,
+  numberNear,
+  offer,
+  pick,
+  table,
+} from "../guide-turns";
 
 type Pairs = Record<string, string>;
 
@@ -22,7 +30,7 @@ function slip({ arrangement, facts }: TableView): GuideBlock[] {
 
 function sheet(
   { grid, title }: TableView,
-  { known, now }: { known: Pairs; now: string | null },
+  { asked, known }: { asked: string | null; known: Pairs },
 ): GuideBlock[] {
   const [heads = [], ...rows] = grid;
 
@@ -31,11 +39,11 @@ function sheet(
       heads.map((head) => (head.id ? (known[head.id] ?? "") : head.text)),
       rows.map((row, index) =>
         row.map((slot, column) =>
-          cell(
-            slot.id ?? `${index}:${column}`,
-            slot.id ? (known[slot.id] ?? null) : slot.text,
-            slot.id === now ? "now" : "plain",
-          ),
+          askedCell({
+            id: slot.id ?? `${index}:${column}`,
+            isAsked: slot.id !== null && slot.id === asked,
+            text: slot.id ? (known[slot.id] ?? null) : slot.text,
+          }),
         ),
       ),
       title || null,
@@ -77,8 +85,8 @@ export const fillTableGuide: GuideBuilder<"fillTable"> = ({
     Object.fromEntries(slots.slice(0, count).map((slot) => [slot.id, wordsFor(slot)]));
 
   const turns = slots.map((slot, index): GuideTurn => {
-    const scene = [...slip(view), ...sheet(view, { known: known(index), now: slot.id })];
-    const filled = [...slip(view), ...sheet(view, { known: known(index + 1), now: null })];
+    const scene = [...slip(view), ...sheet(view, { asked: slot.id, known: known(index) })];
+    const filled = [...slip(view), ...sheet(view, { asked: slot.id, known: known(index + 1) })];
     const right = pieces.find((piece) => piece.id === answers[slot.id]);
     const shared = { ask: words.goesHere, id: `cell:${slot.id}`, scene, tell: null };
 
@@ -123,7 +131,7 @@ export const fillTableGuide: GuideBuilder<"fillTable"> = ({
   });
 
   return {
-    opening: [...slip(view), ...sheet(view, { known: {}, now: null })],
-    turns: [...turns, finish(content, sheet(view, { known: known(slots.length), now: null }))],
+    opening: [...slip(view), ...sheet(view, { asked: null, known: {} })],
+    turns: [...turns, finish(content, sheet(view, { asked: null, known: known(slots.length) }))],
   };
 };

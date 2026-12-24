@@ -1,11 +1,11 @@
 "use client";
 
+import { countLessonAnswers } from "../_utils/lesson-answer-count";
 import {
   type LessonCompletionSlotProps,
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
-import { countLessonAnswers } from "../lesson-player-screen";
 
 export function useCompletionProps(): LessonCompletionSlotProps | null {
   const { actions, screen, state } = useLessonPlayer();

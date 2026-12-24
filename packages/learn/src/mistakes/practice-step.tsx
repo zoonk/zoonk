@@ -1,5 +1,6 @@
 "use client";
 
+import { endsInGoal } from "@zoonk/core/library/activities/guide/turn-progress";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
@@ -11,6 +12,7 @@ import {
   QuestionMainAction,
   QuestionSecondAction,
 } from "../_components/question-actions";
+import { AnswersSaveError } from "../_components/save-error";
 import { VerdictBarSave } from "../_components/verdict-bar";
 import {
   VerdictExplain,
@@ -38,6 +40,12 @@ import { getNotes } from "./practice-notes";
 import { type useMistakePractice } from "./use-mistake-practice";
 
 type Run = ReturnType<typeof useMistakePractice>;
+
+/** A practice played one question at a time judges each press and has its own bar. */
+export function isPlayedInTurns({ lesson }: Step): boolean {
+  const guide = lesson?.step.kind === "activity" ? lesson.step.guide : undefined;
+  return guide !== undefined && !endsInGoal(guide);
+}
 
 /** A board checked pair by pair sends itself with its last pair, so its action waits as Continue. */
 function sendsItself({ lesson, question }: Step): boolean {
@@ -84,7 +92,6 @@ export type LessonPracticeRenderer = (props: {
   onAnswer: (answer: PracticeAnswer | null) => void;
   draft?: Step["entry"]["draft"];
   savePlace?: Run["savePlace"];
-  onHintShown?: () => void;
   onDontKnow: () => void;
   onCheck: (answer: PracticeAnswer) => void;
   onContinue: () => void;
@@ -93,6 +100,8 @@ export type LessonPracticeRenderer = (props: {
   spoken: Extract<Run["state"]["phase"], { kind: "feedback" }>["spoken"];
   onRecord: Run["record"];
   recordIssue: Run["recordIssue"];
+  /** Says the answer didn't go through, for a screen that draws its own bar. */
+  saveError?: React.ReactNode;
   spokenTakes: SpokenTakeRequests | undefined;
   /** What ends the verdict's line when the notebook has a mark for it, such as "Fixed". */
   verdictEnd: React.ReactNode;
@@ -257,10 +266,12 @@ function ReplayQuestion({
     onContinue: run.next,
     onDispute: run.dispute,
     onDontKnow: run.notSure,
-    onHintShown: run.hintShown,
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
+    saveError: phase.kind === "answerFailed" && (
+      <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
+    ),
     savePlace: run.practiceRetry ? undefined : run.savePlace,
     spoken: graded?.spoken,
     spokenTakes: run.spokenTakes,
@@ -295,7 +306,7 @@ export function PracticeStepView({
 
   return (
     <>
-      {step.firstOfEntry && !isIdeaFirst(drill) && (
+      {step.firstOfEntry && !isIdeaFirst(drill) && !isPlayedInTurns(step) && (
         <DrillNote drill={drill} lessonHref={lessonHref} />
       )}
 

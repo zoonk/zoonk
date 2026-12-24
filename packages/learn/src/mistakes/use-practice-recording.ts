@@ -3,10 +3,12 @@
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { type Dispatch, useRef, useState } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";
+import { type SpokenTakeRequests, type useSpokenDisputes } from "../speech/spoken-dispute";
 import {
   type MistakePracticeFeedback,
   type PracticeAction,
   type PracticeStep,
+  type createPracticeState,
 } from "./mistake-practice-state";
 
 type RecordingInput = { audio: Blob; durationMs: number; micStartupMs?: number };
@@ -154,4 +156,29 @@ export function usePracticeRecording({
       return true;
     },
   };
+}
+
+/** "I said it right" on the wrong take in view. */
+export function disputeTake({
+  dispatch,
+  disputes,
+  request,
+  state: { index, phase },
+}: {
+  dispatch: Dispatch<PracticeAction>;
+  disputes: ReturnType<typeof useSpokenDisputes>;
+  request: SpokenTakeRequests["dispute"] | undefined;
+  state: ReturnType<typeof createPracticeState>;
+}) {
+  if (phase.kind !== "feedback" || !phase.dispute || !request) {
+    return;
+  }
+
+  const { takeId } = phase.dispute;
+
+  disputes.send({
+    dispute: phase.dispute,
+    request,
+    update: (changed) => dispatch({ dispute: changed, index, takeId, type: "disputeChanged" }),
+  });
 }

@@ -67,7 +67,6 @@ function PracticeContent({ session, content }: { session: Session; content: Spea
               loading={false}
               offer={false}
               onClick={() => setHint(hint + 1)}
-              practice
               solution={false}
             />
           )}

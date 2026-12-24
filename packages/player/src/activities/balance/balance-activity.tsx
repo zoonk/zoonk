@@ -6,7 +6,6 @@ import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BalanceControls } from "./balance-controls";
@@ -85,8 +84,6 @@ function BlockBalance({
     solution,
     steps: steps.map((step) => step.state),
   });
-
-  usePracticeProgress(reached, wrongMoves > 0);
 
   function update(next: BalanceState, previous: BalanceState[]) {
     setCurrent(next);

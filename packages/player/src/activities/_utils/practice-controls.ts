@@ -43,23 +43,6 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
   );
 }
 
-export function numericDistance(content: ActivityStepContent, answer: ActivityAnswer | null) {
-  if (content.check.kind === "numeric") {
-    const value = answer
-      ? numericSubmission(content, answer)
-      : getActivityTemplate(content.template)?.computeValue(content.fields, {
-          inputs: {},
-          output: content.check.output ?? null,
-        });
-
-    return value === null || value === undefined
-      ? Infinity
-      : Math.abs(value - content.check.answer);
-  }
-
-  return Infinity;
-}
-
 export function expectedInputs(content: ActivityStepProps["content"]) {
   if (!content.practice || content.check.kind !== "numeric") {
     return false;
