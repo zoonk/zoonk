@@ -10,10 +10,14 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Fay Ortiz" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Fay Ortiz" });
   const teacher = await browser.newContext({ baseURL });
 
-  const teacherEmail = await signInNewPerson({ baseURL, context: teacher, name: "Grace Lin" });
+  const { email: teacherEmail } = await signInNewPerson({
+    baseURL,
+    context: teacher,
+    name: "Grace Lin",
+  });
 
   await makeSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
@@ -55,7 +59,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   const teacherPage = await teacher.newPage();
   await teacherPage.goto("/settings/contract");
 
-  await expect(teacherPage.getByRole("heading", { name: "This page isn’t here" })).toBeVisible();
+  await expect(teacherPage.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(teacherPage.getByRole("link", { name: "Riverbend School" })).toBeVisible();
   await expect(teacherPage.getByText("$4,800")).toHaveCount(0);
 
