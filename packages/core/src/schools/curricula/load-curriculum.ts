@@ -72,12 +72,12 @@ function findReplacement({
 function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
   return db.$queryRaw`
     UPDATE curriculum_items AS item SET
-      code = next.code, other_codes = next."otherCodes", text = next.text,
+      code = next.code, other_codes = next."otherCodes", covers = next.covers, text = next.text,
       short_title = next."shortTitle", kind = next.kind, parent_id = next."parentId",
       position = next.position, grade_keys = next."gradeKeys", subject_keys = next."subjectKeys",
       is_teachable = next."isTeachable", replaced_by = next."replacedBy", updated_at = now()
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS next(
-      id uuid, code text, "otherCodes" text[], text text, "shortTitle" text, kind text,
+      id uuid, code text, "otherCodes" text[], covers text[], text text, "shortTitle" text, kind text,
       "parentId" uuid, position int, "gradeKeys" text[], "subjectKeys" text[],
       "isTeachable" boolean, "replacedBy" text)
     WHERE item.id = next.id
