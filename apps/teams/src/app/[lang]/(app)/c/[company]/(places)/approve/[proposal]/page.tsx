@@ -1,5 +1,5 @@
 import { DecisionBar } from "@/components/approve/decision-bar";
-import { Proposal } from "@/components/approve/proposal";
+import { Proposal, type SeenProposal } from "@/components/approve/proposal";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getProposal } from "@/lib/my-trainings";
@@ -8,6 +8,7 @@ import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-chang
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
+import { SparklesIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -18,6 +19,21 @@ type Props = PageProps<"/[lang]/c/[company]/approve/[proposal]">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("From your AI") };
+}
+
+/** What it's called: the course their AI wrote, or the thing it asks to give. */
+function findName({
+  proposal: { give, newCourse },
+  review,
+}: {
+  proposal: SeenProposal;
+  review: Awaited<ReturnType<typeof getBrandChangeReview>> | null;
+}): string | null {
+  if (!newCourse) {
+    return give?.thing ?? null;
+  }
+
+  return review?.status === "ready" ? (review.changes[0]?.title ?? null) : null;
 }
 
 async function Approve({ params }: Pick<Props, "params">) {
@@ -35,6 +51,8 @@ async function Approve({ params }: Pick<Props, "params">) {
   const { batchId, give, message, problem, state, via } = proposal;
   const review = batchId ? await getBrandChangeReview({ batchId }) : null;
   const runs = mine.role === "runs" || mine.role === "owns";
+  const name = findName({ proposal, review });
+
   const isOpen = state === "waiting" || state === "approved";
 
   const titles = {
@@ -70,8 +88,14 @@ async function Approve({ params }: Pick<Props, "params">) {
         )
       }
       className="gap-10"
-      title={titles[state]}
+      title={name ?? titles[state]}
     >
+      {name && (
+        <p className="text-muted-foreground flex items-center gap-2">
+          <SparklesIcon aria-hidden="true" className="size-4 shrink-0" />
+          {titles[state]}
+        </p>
+      )}
       <Proposal
         company={company}
         proposal={proposal}

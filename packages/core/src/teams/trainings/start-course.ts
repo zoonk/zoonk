@@ -10,6 +10,7 @@ import { type TeamsActor } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
 import { findPayer, requestCourseWriting } from "../writing/request-writing";
 import { changeBrief, toBrief } from "./brief";
+import { setCourseCountry } from "./course-country";
 import { createTraining } from "./create-training";
 
 const MAX_TITLE = 80;
@@ -41,7 +42,7 @@ async function checkDocuments(
 type Started = { courseId: string; trainingId: string };
 
 async function makeCourse(
-  tx: TransactionClient,
+  { db, tx }: { db: CompanyDb; tx: TransactionClient },
   {
     actor: { organizationId, personId },
     courseId,
@@ -71,6 +72,8 @@ async function makeCourse(
     target: { id: courseId, kind: "team" },
     tx,
   });
+
+  await setCourseCountry({ db, tx }, { courseId, language });
 
   const made = await createTraining(tx, {
     course: { id: courseId },
@@ -137,13 +140,10 @@ export const startCourse = defineTeamsChange({
     await checkDocuments(tx, { documentIds, organizationId });
     const language = await pickLanguage(db, asked);
 
-    const { courseId, trainingId } = await makeCourse(tx, {
-      ...input,
-      actor,
-      courseId: requestId,
-      documentIds,
-      language,
-    });
+    const { courseId, trainingId } = await makeCourse(
+      { db, tx },
+      { ...input, actor, courseId: requestId, documentIds, language },
+    );
 
     const payer = await findPayer(tx, { now, organizationId, trainingId });
     const written = await requestCourseWriting(tx, { courseId, now, payer, userId });
@@ -171,13 +171,10 @@ export const startBlankCourse = defineTeamsChange({
   run: async ({ actor, db, tx }, { language: asked, requestId, title }) => {
     const started =
       (await findStarted({ actor, db, tx }, requestId)) ??
-      (await makeCourse(tx, {
-        actor,
-        courseId: requestId,
-        language: await pickLanguage(db, asked),
-        title,
-        words: "",
-      }));
+      (await makeCourse(
+        { db, tx },
+        { actor, courseId: requestId, language: await pickLanguage(db, asked), title, words: "" },
+      ));
 
     const { courseId, trainingId } = started;
 

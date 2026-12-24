@@ -8,6 +8,7 @@ import { getAvailableCourseSlug } from "../../library/_utils/available-course-sl
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
+import { setCourseCountry } from "../trainings/course-country";
 import { addEdition } from "../trainings/create-training";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
@@ -56,7 +57,7 @@ export const addLanguage = defineTeamsChange({
   needs: "writes",
   output: z.object({ editionId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor, now, tx }, { language, requestId, trainingId }) => {
+  run: async ({ actor, db, now, tx }, { language, requestId, trainingId }) => {
     const { organizationId, userId } = actor;
     const training = await lockTraining(tx, { organizationId, trainingId });
     const [first] = training?.editions ?? [];
@@ -95,6 +96,7 @@ export const addLanguage = defineTeamsChange({
     }
 
     await makeEmptyCourse(tx, { from: first.courseId, id: requestId, language, organizationId });
+    await setCourseCountry({ db, tx }, { courseId: requestId, language });
     const added = await addEdition(tx, { course: { id: requestId }, organizationId, trainingId });
 
     if (added.status !== "created") {

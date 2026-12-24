@@ -1,8 +1,7 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
-import { findOnPage } from "@zoonk/ai/tasks/teams/quoted-words";
+import { findExactly } from "@zoonk/ai/tasks/teams/quoted-words";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
-import { collectJsonStrings } from "@zoonk/utils/json";
 import {
   type ContentAnalytics,
   toContentAnalytics,
@@ -11,6 +10,7 @@ import { systemDb } from "../../access/system-db";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
 import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readLessonTexts } from "./lesson-text";
+import { toPlainWords } from "./plain-words";
 import { type PointCourse } from "./read-points";
 
 /** Rules one call reads against a whole course. */
@@ -43,9 +43,7 @@ async function readPractice({ organizationId, trainingId }: PointCourse) {
 
   const situation = training?.situation;
 
-  return situation
-    ? { id: situation.id, text: collectJsonStrings(situation.page).join("\n") }
-    : null;
+  return situation ? { id: situation.id, text: toPlainWords(situation.page) } : null;
 }
 
 export type CourseText = {
@@ -169,7 +167,7 @@ export async function reopenUntaughtPoints(
 
   const untaught = taught.filter(({ lessonId, why }) => {
     const page = byId.get(lessonId ?? "") ?? "";
-    return findOnPage({ page, words: why ?? "" }) === null;
+    return findExactly({ page, words: why ?? "" }) === null;
   });
 
   await db.teamsPoint.updateMany({

@@ -26,6 +26,16 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | What changes would do, storing nothing | `check_changes` | `brand changes check` | `POST /change-checks` |
 | Changes waiting, or everything that happened | `list_changes` | `brand changes` | `GET /changes` |
 | Whether suggested changes were approved | `get_changes` | `brand changes status` | `GET /changes/{batchId}` |
+| Your company, its teams and how many people | `get_workplace` | `brand workplace` | `GET /workplace` |
+| The courses your team can take | `list_trainings` | `brand trainings` | `GET /trainings` |
+| One course, and how it goes | `get_training` | `brand training` | `GET /trainings/{trainingId}` |
+| What a course's documents say, and what it leaves out | `list_points` | `brand training points` | `GET /trainings/{trainingId}/points` |
+| The documents your courses come from | `list_work_documents` | `brand work-documents` | `GET /work-documents` |
+| The conversations your team practices | `list_situations` | `brand situations` | `GET /situations` |
+| What's required, and how much is done | `list_required` | `brand required` | `GET /required` |
+| What each team knows and what's hard | `get_results` | `brand results` | `GET /results` |
+| What you pay for your team | `get_team_bill` | `brand team-bill` | `GET /team-bill` |
+| Whether something you asked was approved | `get_request` | `brand request` | `GET /requests/{requestId}` |
 
 ## Suggest
 
@@ -39,5 +49,7 @@ Nothing here changes your page or your bill. A person [approves it first](/docs/
 | Prepare a monthly limit for your bill, for an owner to approve | `prepare_monthly_limit` | `brand limit` | `POST /monthly-limit` |
 | Prepare paying for people who prepare for your jobs, for an owner to approve | `prepare_pay_for_applicants` | `brand openings pay` | `POST /openings/pay` |
 | Prepare your page in one more language, for an admin to approve | `prepare_page_language` | `brand page language` | `POST /page/languages` |
+| Ask to give something to your teams, for a person to approve | `ask_for_team` | `brand ask` | `POST /requests` |
+| Take back a request nobody decided yet | `withdraw_request` | `brand request withdraw` | `POST /requests/{requestId}/withdraw` |
 
 What can change: your page's words, products, courses, chapters, lessons and their screens, practice questions, documents, job openings, and your company's name, color and languages. `describe_changes` says how.

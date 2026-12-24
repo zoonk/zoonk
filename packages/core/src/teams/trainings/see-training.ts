@@ -125,6 +125,8 @@ export const seeTraining = defineTeamsRead({
     }),
     /** The first thing between it and somebody's yes. Null once nothing is. */
     notYet: reasonSchema.nullable(),
+    /** The laws and guidelines we wrote it from. Null when it came from their files, their hands or their own AI. */
+    official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
     questions: z.array(questionSchema),
     situation: z.object({ id: uuidSchema(), isRead: z.boolean(), title: z.string() }).nullable(),
@@ -151,10 +153,10 @@ export const seeTraining = defineTeamsRead({
       return notThere();
     }
 
-    const { documentIds, questions, untold } = readBrief(training.brief);
+    const { documentIds, questions, untold, words } = readBrief(training.brief);
     const untoldKeys = Object.values(untold).flat();
 
-    const [editions, documents, asked, untoldPoints] = await Promise.all([
+    const [editions, documents, official, asked, untoldPoints] = await Promise.all([
       Promise.all(
         training.editions.map(async (edition) => ({
           ...(await readEdition(prisma, { ...edition, organizationId })),
@@ -166,6 +168,21 @@ export const seeTraining = defineTeamsRead({
         select: { id: true, title: true },
         where: { archivedAt: null, id: { in: documentIds }, organizationId },
       }),
+      prisma.source.findMany({
+        orderBy: { title: "asc" },
+        select: { title: true, url: true },
+        where: {
+          lessons: {
+            some: {
+              lesson: {
+                homeChapter: {
+                  homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
+                },
+              },
+            },
+          },
+        },
+      }),
       readAsked(prisma, {
         noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
         organizationId,
@@ -173,7 +190,7 @@ export const seeTraining = defineTeamsRead({
       db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
     ]);
 
-    const untoldWords = new Map(untoldPoints.map(({ key, words }) => [key, words]));
+    const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
     const counts = new Map(points.map(({ _count, state }) => [state, _count]));
     const { id, isOpen, keeper, situation, state, title, version } = training;
@@ -203,6 +220,7 @@ export const seeTraining = defineTeamsRead({
         unwritten: left.unwritten.length,
       },
       notYet: findNotYet(left),
+      official: words !== "" && documents.length === 0 ? official : null,
       points: {
         all: points.reduce((sum, { _count }) => sum + _count, 0),
         leftOut: counts.get("leftOut") ?? 0,

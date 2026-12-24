@@ -1,5 +1,6 @@
 import "server-only";
 import { type Lesson, type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
+import { getLanguageCountry } from "@zoonk/utils/countries";
 import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../brands/problems/company-pages";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
@@ -14,6 +15,8 @@ import { toLessonPromptContext } from "./_utils/lesson-prompt-context";
 
 export type LessonLawsPrompt = {
   chapterTitle: string;
+  /** Where a company's people work. Null for a lesson of the library. */
+  country?: string | null;
   courseTitle: string;
   isPrivate: boolean;
   language: string;
@@ -32,7 +35,9 @@ async function findLessonToCheck(lessonId: string) {
   return prisma.lesson.findUnique({
     include: {
       _count: { select: { sources: true } },
-      homeChapter: { include: { homeCourse: { select: { productId: true, title: true } } } },
+      homeChapter: {
+        include: { homeCourse: { select: { country: true, productId: true, title: true } } },
+      },
       skills: {
         include: { skill: { select: { name: true } } },
         orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
@@ -89,7 +94,14 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
 
   return {
     ownerId: lesson.ownerId,
-    prompt: { ...prompt, chapterTitle: prompt.chapterTitle ?? lesson.title },
+    prompt: {
+      ...prompt,
+      chapterTitle: prompt.chapterTitle ?? lesson.title,
+      country:
+        toPrivateTo(lesson).teamId === null
+          ? null
+          : (lesson.homeChapter?.homeCourse?.country ?? getLanguageCountry(lesson.language)),
+    },
     visibility: lesson.visibility,
   };
 }
