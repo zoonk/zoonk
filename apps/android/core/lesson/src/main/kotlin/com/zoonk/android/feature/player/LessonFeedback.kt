@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.assignmentReasons
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.sorting.mistakeReason
@@ -52,7 +53,7 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.components.placeCorrections
 import com.zoonk.android.ui.components.verdictReason
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMatchPairsValue as MatchPairsContent
@@ -255,14 +256,40 @@ internal fun StepResult.shownKeyPoints(): List<AnswerKeyPoint>? {
 internal fun ShownVerdict.canAskWhy(): Boolean =
     step.kind == StepKind.TypedAnswer && result.checked && !result.isCorrect && !result.answerText.isNullOrBlank()
 
-/** The right option's own reason, which a wrong pick's feedback doesn't give. */
+private data class PickedChoice(
+    val text: String,
+    val rightText: String?,
+    val rightReason: String?,
+)
+
+private fun ShownVerdict.pickedChoice(): PickedChoice? =
+    when (val content = step.content) {
+        is StepContent.Check -> {
+            val options = content.content.options
+            val right = options.firstOrNull { it.isCorrect }
+            val picked = options.firstOrNull { it.id == (answer as? LessonAnswer.Check)?.optionId }
+            picked?.let { PickedChoice(it.text, right?.text, right?.reason) }
+        }
+
+        is StepContent.Activity -> {
+            val options = (content.frame.check as? ChoiceCheckValue)?.value?.options.orEmpty()
+            val right = options.firstOrNull { it.isCorrect }
+            val picked = options.firstOrNull { it.id == (answer as? LessonAnswer.Activity)?.answer.choiceId }
+            picked?.let { PickedChoice(it.text, right?.text, right?.reason) }
+        }
+
+        else -> {
+            null
+        }
+    }
+
+internal fun ShownVerdict.pickedText(): String? = result.answerText ?: pickedChoice()?.text
+
+/** Main's `getRightReason`: a miss's feedback is about the learner's pick, so under the right answer it would read as false. */
 internal fun ShownVerdict.rightReason(): String? {
-    val content = step.content as? StepContent.Activity ?: return null
-    val check = content.frame.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue ?: return null
     if (result.isCorrect || !result.checked) return null
-    val picked = (answer as? LessonAnswer.Activity)?.answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue
-    val right = check.value.options.firstOrNull { it.isCorrect }
-    return right?.reason?.takeIf { picked && right.text == result.correctAnswer && it != result.feedback }
+    val choice = pickedChoice() ?: return null
+    return choice.rightReason?.takeIf { choice.rightText == result.correctAnswer && it != result.feedback }
 }
 
 private fun ShownVerdict.barReason(language: String): VerdictReasonText {

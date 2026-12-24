@@ -154,18 +154,36 @@ extension ShownVerdict {
     return points.count > 1 && right < points.count ? (right, points.count) : nil
   }
 
-  var pickedText: String? {
-    if let text = result?.answerText { return text }
-    guard case .activity(let content) = step.content, case .activity(let answer) = answer,
-      case .choice(_, let options, _, _) = content.check
-    else { return nil }
-    return options.first { $0.id == answer.optionId }?.text
+  private typealias Choice = (id: String, text: String, reason: String, isCorrect: Bool)
+
+  private var choices: [Choice] {
+    switch step.content {
+    case .check(let content):
+      return content.options.map { ($0.id, $0.text, $0.reason, $0.isCorrect) }
+    case .activity(let content):
+      guard case .choice(_, let options, _, _) = content.check else { return [] }
+      return options.map { ($0.id, $0.text, $0.reason, $0.isCorrect) }
+    default:
+      return []
+    }
   }
 
+  private var picked: Choice? {
+    let id: String? =
+      switch answer {
+      case .check(let optionId): optionId
+      case .activity(let answer): answer.optionId
+      default: nil
+      }
+    return choices.first { $0.id == id }
+  }
+
+  var pickedText: String? { result?.answerText ?? picked?.text }
+
+  /// A miss's feedback is about the learner's pick, so under the right answer it would read as false.
   var rightReason: String? {
-    guard let result, result.checked, !result.isCorrect, case .activity(let content) = step.content,
-      case .choice(_, let options, _, _) = content.check,
-      let right = options.first(where: \.isCorrect), right.text == result.correctAnswer,
+    guard let result, result.checked, !result.isCorrect, picked != nil,
+      let right = choices.first(where: \.isCorrect), right.text == result.correctAnswer,
       !right.reason.isEmpty, right.reason != result.feedback
     else { return nil }
 
@@ -464,20 +482,22 @@ struct LessonExplainView: View {
         LessonKeyPointsView(keyPoints: keyPoints)
       }
 
-      if let rightReason = shown.rightReason {
+      let rightReason = shown.rightReason
+      if let rightReason {
         LessonTextBlocks(rightReason)
           .typeStyle(.passage)
-        if let picked = shown.pickedText {
-          LabeledText(label: Text("Your answer", tableName: "Player"), text: picked)
-        }
       }
 
       if let result = shown.result, result.checked || result.isSampleAnswer,
         let feedback = result.feedback,
         !feedback.isEmpty
       {
-        LessonTextBlocks(feedback)
-          .typeStyle(.passage)
+        if rightReason != nil, let picked = shown.pickedText {
+          PickedAnswer(text: picked, reason: feedback)
+        } else {
+          LessonTextBlocks(feedback)
+            .typeStyle(.passage)
+        }
       }
 
       if case .language(let exercise, _) = shown.step.content, exercise.kind == .reply {
@@ -614,16 +634,18 @@ struct LessonExplainView: View {
   }
 }
 
-private struct LabeledText: View {
-  let label: Text
+private struct PickedAnswer: View {
   let text: String
+  let reason: String
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      label
+      Text("Your answer", tableName: "Player")
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
       LessonRichText(text)
+        .typeStyle(.passage)
+      LessonTextBlocks(reason)
         .typeStyle(.passage)
     }
   }

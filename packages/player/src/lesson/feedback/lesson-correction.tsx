@@ -12,36 +12,46 @@ import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
 
-export function getPickedText(shown: ShownVerdict) {
-  const { result, step } = shown;
+function getChoiceOptions(step: PlayableLibraryStep) {
+  if (step.kind === "check") {
+    return step.content.options;
+  }
 
-  const choice =
-    shown.answer?.kind === "activity" && shown.answer.answer.kind === "choice"
-      ? shown.answer.answer.optionId
-      : null;
+  return step.kind === "activity" && step.content.check.kind === "choice"
+    ? step.content.check.options
+    : [];
+}
+
+function getPickedId({ answer }: ShownVerdict): string | null {
+  if (answer?.kind === "check") {
+    return answer.optionId;
+  }
+
+  return answer?.kind === "activity" && answer.answer.kind === "choice"
+    ? answer.answer.optionId
+    : null;
+}
+
+export function getPickedText(shown: ShownVerdict) {
+  const picked = getPickedId(shown);
 
   return (
-    result.answerText ??
-    (step.kind === "activity" && step.content.check.kind === "choice"
-      ? step.content.check.options.find((option) => option.id === choice)?.text
-      : null)
+    shown.result.answerText ??
+    getChoiceOptions(shown.step).find((option) => option.id === picked)?.text
   );
 }
 
-export function getRightReason({ answer, result, step }: ShownVerdict): string | null {
-  if (
-    !result.checked ||
-    result.isCorrect ||
-    step.kind !== "activity" ||
-    step.content.check.kind !== "choice"
-  ) {
+/** A miss's feedback is about the learner's pick, so under the right answer it would read as false. */
+export function getRightReason(shown: ShownVerdict): string | null {
+  const { result, step } = shown;
+
+  if (!result.checked || result.isCorrect || !getPickedId(shown)) {
     return null;
   }
 
-  const picked = answer?.kind === "activity" && answer.answer.kind === "choice";
-  const right = step.content.check.options.find((option) => option.isCorrect);
+  const right = getChoiceOptions(step).find((option) => option.isCorrect);
 
-  return picked && right?.text === result.correctAnswer && right.reason !== result.feedback
+  return right?.text === result.correctAnswer && right.reason !== result.feedback
     ? right.reason
     : null;
 }
