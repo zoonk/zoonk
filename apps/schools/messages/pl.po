@@ -110,7 +110,7 @@ msgstr "Państwa dziecko"
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "Jak {name} radzi sobie w szkole"
+msgstr "Jak {name} radzi sobie w szkole"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -289,7 +289,7 @@ msgstr "Zrealizowane"
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "Wybierz podstawę programową dla przedmiotów tej klasy, a zobaczysz tu, co dalej."
+msgstr "Wybierz podstawę programową dla przedmiotów tej klasy, a zobaczysz tu, co dalej."
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -354,7 +354,7 @@ msgstr "Pomoc"
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 msgctxt "KLdAMi"
 msgid "New student"
-msgstr "Nowa osoba w klasie"
+msgstr "Nowa osoba w klasie"
 
 #. {name} is a new student and {className} the class.
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
@@ -436,7 +436,7 @@ msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
 msgid "A lesson from your own file"
-msgstr "Lekcja z własnego pliku"
+msgstr "Lekcja z własnego pliku"
 
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/components/room/room-start.tsx
@@ -481,7 +481,7 @@ msgstr "Nowa wiadomość"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "Witamy! Od teraz {name} jest w klasie {className}. W razie potrzeby proszę do mnie tutaj napisać."
+msgstr "Witamy! Od teraz {name} jest w klasie {className}. W razie potrzeby proszę do mnie tutaj napisać."
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -615,7 +615,7 @@ msgstr "Zaproś"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
 msgid "Nobody by that name or number"
-msgstr "Nie ma nikogo z takim nazwiskiem ani numerem"
+msgstr "Nie ma nikogo z takim nazwiskiem ani numerem"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
@@ -641,7 +641,7 @@ msgstr "Dalej"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Do omówienia w tym tygodniu"
+msgstr "Do omówienia w tym tygodniu"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -674,12 +674,12 @@ msgstr "Na razie nic do pokazania"
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
 msgid "Got half or more wrong"
-msgstr "Błędy w co najmniej połowie odpowiedzi"
+msgstr "Błędy w co najmniej połowie odpowiedzi"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "FPnzoA"
 msgid "Nobody got half or more wrong"
-msgstr "Nikt nie ma błędów w co najmniej połowie odpowiedzi"
+msgstr "Nikt nie ma błędów w co najmniej połowie odpowiedzi"
 
 #: src/app/[lang]/(app)/settings/ai/page.tsx
 #: src/components/family/ai-choice.tsx
@@ -709,13 +709,13 @@ msgstr "Ustawienia"
 #: src/components/settings/contract-row.tsx
 msgctxt "qvC6yP"
 msgid "Plan and billing"
-msgstr "Pakiet i rozliczenia"
+msgstr "Pakiet i rozliczenia"
 
 #. Opens a conversation with the company behind the product.
 #: src/app/[lang]/(app)/settings/contract/page.tsx
 msgctxt "OO6boY"
 msgid "Talk to Zoonk"
-msgstr "Porozmawiaj z Zoonkiem"
+msgstr "Porozmawiaj z Zoonkiem"
 
 #. The page on how a school's records are kept, and how to take them.
 #: src/app/[lang]/(app)/settings/data/page.tsx
@@ -737,7 +737,7 @@ msgstr "Dodaj własny program"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "MAbdL9"
 msgid "Curriculum and grading"
-msgstr "Podstawa programowa i ocenianie"
+msgstr "Podstawa programowa i ocenianie"
 
 #: src/app/[lang]/(app)/settings/grading/curriculum/page.tsx
 msgctxt "uNVpgV"
@@ -835,7 +835,7 @@ msgstr "Do kogo uczniowie mogą się zwrócić"
 #: src/app/[lang]/(app)/settings/tools/page.tsx
 msgctxt "LuYJtx"
 msgid "What does your school use?"
-msgstr "Z czego korzysta twoja szkoła?"
+msgstr "Z czego korzysta twoja szkoła?"
 
 #: src/app/[lang]/(app)/settings/year/next/page.tsx
 #: src/components/year/year-steps.tsx
@@ -983,7 +983,7 @@ msgstr "Wiadomość ze szkoły"
 #: src/components/app/sign-in-gate.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr "Uczę się w szkole"
+msgstr "Uczę się w szkole"
 
 #: src/app/[lang]/(setup)/new/page.tsx
 #: src/components/setup/search-step.tsx
@@ -1023,37 +1023,37 @@ msgstr "Lista odczytana"
 #: src/app/[lang]/(site)/codes/[place]/[code]/page.tsx
 msgctxt "tvw3ze"
 msgid "{code}: lesson plan, activity and worksheet"
-msgstr "{code}: scenariusz lekcji, aktywność i karta pracy"
+msgstr "{code}: scenariusz lekcji, aktywność i karta pracy"
 
 #. The page for families in search results.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "RIkTFr"
 msgid "Families get messages, absences and reports from school with no app and no password, in the language they read, for all their children on one page."
-msgstr "Rodziny dostają ze szkoły wiadomości, informacje o nieobecnościach i podsumowania: bez aplikacji i bez hasła, w swoim języku, o wszystkich dzieciach na jednej stronie."
+msgstr "Rodziny dostają ze szkoły wiadomości, informacje o nieobecnościach i podsumowania: bez aplikacji i bez hasła, w swoim języku, o wszystkich dzieciach na jednej stronie."
 
 #. The title of the page for families, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "LqSocJ"
 msgid "School messages and reports for families"
-msgstr "Wiadomości i podsumowania ze szkoły dla rodzin"
+msgstr "Wiadomości i podsumowania ze szkoły dla rodzin"
 
 #. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "XSZVGS"
 msgid "Not at school? <em>Families know in minutes.</em>"
-msgstr "Dziecka nie ma w szkole? <em>Rodzina wie w kilka minut.</em>"
+msgstr "Dziecka nie ma w szkole? <em>Rodzina wie w kilka minut.</em>"
 
 #. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "2u5-BY"
 msgid "The message says which child, and one tap tells the teacher what happened."
-msgstr "Wiadomość mówi, o które dziecko chodzi. Jedno stuknięcie i nauczyciel wie, co się stało."
+msgstr "Wiadomość mówi, o które dziecko chodzi. Jedno stuknięcie i nauczyciel wie, co się stało."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "EurBaz"
 msgid "What happened, with three answers to tap."
-msgstr "Pytanie, co się stało, i trzy odpowiedzi do wyboru."
+msgstr "Pytanie, co się stało, i trzy odpowiedzi do wyboru."
 
 #. A child's school report can be read or listened to. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1065,44 +1065,44 @@ msgstr "Podsumowanie <em>do posłuchania.</em>"
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "eT5MxO"
 msgid "What each teacher wrote, in the language they read, with the official report card one tap away."
-msgstr "To, co napisał każdy nauczyciel, w języku rodziny. Do oficjalnego świadectwa jest jedno stuknięcie."
+msgstr "To, co napisał każdy nauczyciel, w języku rodziny. Do oficjalnego świadectwa jest jedno stuknięcie."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xWFedb"
 msgid "A child’s report in Spanish."
-msgstr "Podsumowanie o dziecku po hiszpańsku."
+msgstr "Podsumowanie o dziecku po hiszpańsku."
 
 #. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "fifx9c"
 msgid "Pick a time. <em>Meet the teacher.</em>"
-msgstr "Wybierz termin. <em>Porozmawiaj z nauczycielem.</em>"
+msgstr "Wybierz termin. <em>Porozmawiaj z nauczycielem.</em>"
 
 #. Under “Pick a time. Meet the teacher.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "5y58gL"
 msgid "The teacher offers times, and each family chooses the one that fits their day."
-msgstr "Nauczyciel podaje terminy, a każda rodzina wybiera ten, który jej pasuje."
+msgstr "Nauczyciel podaje terminy, a każda rodzina wybiera ten, który jej pasuje."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "_Tw7uX"
 msgid "A family choosing a time to talk with a teacher."
-msgstr "Rodzina wybiera termin rozmowy z nauczycielem."
+msgstr "Rodzina wybiera termin rozmowy z nauczycielem."
 
 #. Under “All their children. One page.”, about families
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "nWvll2"
 msgid "A family opens it from a message, with no app and no password, even with children in different schools."
-msgstr "Rodzina otwiera ją z wiadomości, bez aplikacji i bez hasła, nawet gdy dzieci chodzą do różnych szkół."
+msgstr "Rodzina otwiera ją z wiadomości, bez aplikacji i bez hasła, nawet gdy dzieci chodzą do różnych szkół."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "ldn7GD"
 msgid "A parent’s page with two children in two schools."
-msgstr "Strona rodzica z dwojgiem dzieci w dwóch szkołach."
+msgstr "Strona rodzica z dwojgiem dzieci w dwóch szkołach."
 
 #. A parent's page has every child on it, even when they go to different schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1114,7 +1114,7 @@ msgstr "Wszystkie dzieci. <em>Jedna strona.</em>"
 #: src/app/[lang]/(site)/features/page.tsx
 msgctxt "uaxh4Y"
 msgid "What teachers, students, families and principals each do in Zoonk for Schools: plan classes, take attendance, grade tests, read reports and follow results."
-msgstr "Co w Zoonku dla szkół robią nauczyciele, uczniowie, rodziny i dyrekcja: planują zajęcia, sprawdzają obecność i sprawdziany, czytają podsumowania i śledzą wyniki."
+msgstr "Co w Zoonku dla szkół robią nauczyciele, uczniowie, rodziny i dyrekcja: planują zajęcia, sprawdzają obecność i sprawdziany, czytają podsumowania i śledzą wyniki."
 
 #: src/app/[lang]/(site)/features/page.tsx
 #: src/components/site/site-header.tsx
@@ -1132,13 +1132,13 @@ msgstr "Ta sama szkoła. <em>Twój własny ekran.</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "2FXPWq"
 msgid "See which families to call, which classes haven’t taken attendance and which grade needs help. Bring your student list from any file and keep your own rules."
-msgstr "Zobacz, do których rodzin zadzwonić, gdzie nie sprawdzono jeszcze obecności i który poziom potrzebuje pomocy. Dodaj listę uczniów z dowolnego pliku i zachowaj własne zasady."
+msgstr "Zobacz, do których rodzin zadzwonić, gdzie nie sprawdzono jeszcze obecności i który poziom potrzebuje pomocy. Dodaj listę uczniów z dowolnego pliku i zachowaj własne zasady."
 
 #. The title of the page for principals, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "B299NY"
 msgid "Attendance, results and reports for principals"
-msgstr "Frekwencja, wyniki i podsumowania dla dyrekcji"
+msgstr "Frekwencja, wyniki i podsumowania dla dyrekcji"
 
 #. A principal types a question about the school and gets the answer from its records. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1150,13 +1150,13 @@ msgstr "Zapytaj po swojemu. <em>Dostaniesz liczbę.</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "54TRUz"
 msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
-msgstr "Odpowiedź pochodzi z danych szkoły, nigdy ze zgadywania, a tabelę możesz zabrać ze sobą."
+msgstr "Odpowiedź pochodzi z danych szkoły, nigdy ze zgadywania, a tabelę możesz zabrać ze sobą."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JYXuI2"
 msgid "A question about grades, answered with a chart."
-msgstr "Pytanie o oceny i odpowiedź z wykresem."
+msgstr "Pytanie o oceny i odpowiedź z wykresem."
 
 #. A school gives us its list of students in any file. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1170,7 +1170,7 @@ msgstr "Dowolna lista. <em>My ją odczytamy.</em>"
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xrHXJx"
 msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-msgstr "Arkusz, PDF albo wklejone nazwiska. Pytamy tylko o wątpliwości, a wszystko możesz cofnąć."
+msgstr "Arkusz, PDF albo wklejone nazwiska. Pytamy tylko o wątpliwości, a wszystko możesz cofnąć."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1178,7 +1178,7 @@ msgstr "Arkusz, PDF albo wklejone nazwiska. Pytamy tylko o wątpliwości, a wszy
 #: src/components/site/home-school-ideas.tsx
 msgctxt "w1DWJs"
 msgid "A list that was read: 412 students, and two questions."
-msgstr "Odczytana lista: 412 uczniów i dwa pytania."
+msgstr "Odczytana lista: 412 uczniów i dwa pytania."
 
 #. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1190,13 +1190,13 @@ msgstr "Wasze zasady. <em>Już wpisane.</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "U7kLnx"
 msgid "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school."
-msgstr "Poziomy, oceny i okresy są na start takie, jak w twoim kraju. Zmień to, co w twojej szkole działa inaczej."
+msgstr "Poziomy, oceny i okresy są na start takie, jak w twoim kraju. Zmień to, co w twojej szkole działa inaczej."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "_IG4QR"
 msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr "Miejsce, podstawa programowa, poziomy, oceny i okresy w szkole. Wszystko można zmienić."
+msgstr "Miejsce, podstawa programowa, poziomy, oceny i okresy w szkole. Wszystko można zmienić."
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1216,20 +1216,20 @@ msgstr "Dla uczniów jest wyłączona, dopóki jej nie włączysz, poziom po poz
 #: src/components/site/home-school-ideas.tsx
 msgctxt "EuYuD0"
 msgid "What AI may and may never do in the school."
-msgstr "Co AI może robić w szkole, a czego nigdy."
+msgstr "Co AI może robić w szkole, a czego nigdy."
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JJtrAF"
 msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
-msgstr "O którym dziecku nic nie wiadomo, w których klasach nie sprawdzono obecności i co na ciebie czeka."
+msgstr "O którym dziecku nic nie wiadomo, w których klasach nie sprawdzono obecności i co na ciebie czeka."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "2fw-pq"
 msgid "A principal’s morning: a family to call, then what’s waiting."
-msgstr "Poranek dyrekcji: rodzina, do której trzeba zadzwonić, a potem to, co czeka."
+msgstr "Poranek dyrekcji: rodzina, do której trzeba zadzwonić, a potem to, co czeka."
 
 #. What a principal sees in the morning, before classes start. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1241,31 +1241,31 @@ msgstr "Kto cię potrzebuje? <em>Wiesz przed dzwonkiem.</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "tD07Ej"
 msgid "Today’s lesson, homework and tests on one page. Students learn by trying things, get told why after each answer, and can ask an adult at school to talk."
-msgstr "Dzisiejsza lekcja, praca domowa i sprawdziany na jednej stronie. Uczniowie uczą się przez próbowanie, po każdej odpowiedzi wiedzą, dlaczego, i mogą poprosić o rozmowę z kimś dorosłym w szkole."
+msgstr "Dzisiejsza lekcja, praca domowa i sprawdziany na jednej stronie. Uczniowie uczą się przez próbowanie, po każdej odpowiedzi wiedzą, dlaczego, i mogą poprosić o rozmowę z kimś dorosłym w szkole."
 
 #. The title of the page for students, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "-LdMHd"
 msgid "Lessons and homework for students"
-msgstr "Lekcje i praca domowa dla uczniów"
+msgstr "Lekcje i praca domowa dla uczniów"
 
 #. Students learn by moving and working things out, not by reading first. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pcgh3g"
 msgid "Try it. <em>Then it makes sense.</em>"
-msgstr "Wypróbuj. <em>I wszystko jasne.</em>"
+msgstr "Wypróbuj. <em>I wszystko jasne.</em>"
 
 #. Under “Try it. Then it makes sense.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "7Nvx5-"
 msgid "Lessons give them something to move, draw or work out, and say why after each answer."
-msgstr "W lekcjach jest coś do przesuwania, rysowania albo rozwiązania, a po każdej odpowiedzi widać, dlaczego."
+msgstr "W lekcjach jest coś do przesuwania, rysowania albo rozwiązania, a po każdej odpowiedzi widać, dlaczego."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F7ENR6"
 msgid "A lesson where a student mixes paint until two greens match."
-msgstr "Lekcja, w której miesza się farby, aż dwa odcienie zieleni będą takie same."
+msgstr "Lekcja, w której miesza się farby, aż dwa odcienie zieleni będą takie same."
 
 #. Children sign in without an email address or a password to remember. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1277,7 +1277,7 @@ msgstr "Bez e-maila. <em>Bez hasła.</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "V4o3hS"
 msgid "They log in with a printed card, or with their number and their pictures."
-msgstr "Logują się drukowaną kartą albo swoim numerem i obrazkami."
+msgstr "Logują się drukowaną kartą albo swoim numerem i obrazkami."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1295,13 +1295,13 @@ msgstr "Jeden cel. <em>Cała klasa.</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F9SKQ2"
 msgid "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what."
-msgstr "Każda dobra odpowiedź przybliża wszystkich do celu. Nie ma rankingu i nikt nie widzi, kto co zrobił."
+msgstr "Każda dobra odpowiedź przybliża wszystkich do celu. Nie ma rankingu i nikt nie widzi, kto co zrobił."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "ziU1M-"
 msgid "A student’s work done for the day, and the class close to its goal."
-msgstr "Zadania na dziś zrobione, a klasa jest blisko celu."
+msgstr "Zadania na dziś zrobione, a klasa jest blisko celu."
 
 #. A student can ask for an adult at school from any page. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1313,7 +1313,7 @@ msgstr "Coś jest nie tak? <em>Ktoś cię wysłucha.</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "0Tgdl7"
 msgid "From any page, a student can ask for an adult at school to come and find them, without saying why."
-msgstr "Z każdej strony uczeń może poprosić, żeby przyszedł ktoś dorosły ze szkoły, bez mówienia dlaczego."
+msgstr "Z każdej strony uczeń może poprosić, żeby przyszedł ktoś dorosły ze szkoły, bez mówienia dlaczego."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1325,13 +1325,13 @@ msgstr "Strona, na której dziecko prosi, żeby przyszedł ktoś dorosły ze szk
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "E-SXEI"
 msgid "The class’s lesson comes first, then what’s due and when the tests are."
-msgstr "Najpierw lekcja klasy, potem to, co trzeba oddać, i daty sprawdzianów."
+msgstr "Najpierw lekcja klasy, potem to, co trzeba oddać, i daty sprawdzianów."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "5FXgah"
 msgid "A student’s day: a math lesson, homework and a test."
-msgstr "Dzień ucznia: lekcja matematyki, praca domowa i sprawdzian."
+msgstr "Dzień ucznia: lekcja matematyki, praca domowa i sprawdzian."
 
 #. A student opens the app and sees the class's lesson, then what's due. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1343,13 +1343,13 @@ msgstr "Otwórz. <em>Wiesz, co dalej.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "0v2nOy"
 msgid "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone."
-msgstr "Wpisz kod z podstawy programowej, a dostaniesz scenariusz lekcji, aktywność, kartę pracy i szybkie pytania. Obecność sprawdzisz kilkoma stuknięciami, a papierowe sprawdziany telefonem."
+msgstr "Wpisz kod z podstawy programowej, a dostaniesz scenariusz lekcji, aktywność, kartę pracy i szybkie pytania. Obecność sprawdzisz kilkoma stuknięciami, a papierowe sprawdziany telefonem."
 
 #. The title of the page for teachers, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MnOkIB"
 msgid "Lesson plans, attendance and grading for teachers"
-msgstr "Scenariusze lekcji, obecność i ocenianie dla nauczycieli"
+msgstr "Scenariusze lekcji, obecność i ocenianie dla nauczycieli"
 
 #. The whole class answers a question by holding up printed cards. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1361,13 +1361,13 @@ msgstr "Odpowiadają wszyscy. <em>Na papierze.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f7k-PD"
 msgid "Print one card for each student. Your phone reads the whole class at once, and no picture is kept."
-msgstr "Wydrukuj po jednym kartoniku dla każdego ucznia. Telefon odczytuje całą klasę naraz i nie zapisuje żadnego zdjęcia."
+msgstr "Wydrukuj po jednym kartoniku dla każdego ucznia. Telefon odczytuje całą klasę naraz i nie zapisuje żadnego zdjęcia."
 
 #. Under “Everyone answers. On paper.”, where a class answers on a sheet
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MuyEbR"
 msgid "Print one short sheet for each student. Your phone reads the whole pile, and no picture of a page is kept."
-msgstr "Wydrukuj po jednej krótkiej kartce dla każdego ucznia. Telefon odczytuje cały stos i nie zapisuje zdjęć kartek."
+msgstr "Wydrukuj po jednej krótkiej kartce dla każdego ucznia. Telefon odczytuje cały stos i nie zapisuje zdjęć kartek."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1387,20 +1387,20 @@ msgstr "24 uczniów. <em>Dwa stuknięcia.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "AfMxye"
 msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
-msgstr "Na początku wszyscy są obecni, więc stukasz tylko w tych, których nie ma. Albo klasa podnosi kartoniki, a telefon zaznacza obecnych. Działa bez zasięgu."
+msgstr "Na początku wszyscy są obecni, więc stukasz tylko w tych, których nie ma. Albo klasa podnosi kartoniki, a telefon zaznacza obecnych. Działa bez zasięgu."
 
 #. Under “24 students. Two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "ALmQlO"
 msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
-msgstr "Na początku wszyscy są obecni, więc stukasz tylko w tych, których nie ma. Bez zasięgu wszystko zapisuje się w telefonie i później samo się wysyła."
+msgstr "Na początku wszyscy są obecni, więc stukasz tylko w tych, których nie ma. Bez zasięgu wszystko zapisuje się w telefonie i później samo się wysyła."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
 msgctxt "56l5Q_"
 msgid "Taking attendance by tapping who is missing."
-msgstr "Sprawdzanie obecności: stuka się tylko w nieobecnych."
+msgstr "Sprawdzanie obecności: stuka się tylko w nieobecnych."
 
 #. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1412,7 +1412,7 @@ msgstr "Skieruj telefon na stos. <em>Zobacz, co powtórzyć.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "eMYaCl"
 msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr "Zrób sprawdzian z tego, co było na zajęciach. Telefon odczytuje każdą kartkę i zatrzymuje się tylko wtedy, gdy zaznaczenie jest niejasne."
+msgstr "Zrób sprawdzian z tego, co było na zajęciach. Telefon odczytuje każdą kartkę i zatrzymuje się tylko wtedy, gdy zaznaczenie jest niejasne."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1428,7 +1428,7 @@ msgstr "Telefon odczytuje papierowy sprawdzian."
 #: src/components/site/paper-check.tsx
 msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
-msgstr "Wyniki sprawdzianu, a na górze pytanie, które warto powtórzyć."
+msgstr "Wyniki sprawdzianu, a na górze pytanie, które warto powtórzyć."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1440,19 +1440,19 @@ msgstr "Coś do napisania. <em>Gotowe od razu.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f-NMlY"
 msgid "What to ask, what to read first and a sheet to print, for your grade."
-msgstr "Polecenie, tekst do przeczytania przed pisaniem i kartka do druku, dla twojego poziomu."
+msgstr "Polecenie, tekst do przeczytania przed pisaniem i kartka do druku, dla twojego poziomu."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "4rmwsK"
 msgid "A writing task with a short text to read before it."
-msgstr "Zadanie z pisania z krótkim tekstem do przeczytania na początek."
+msgstr "Zadanie z pisania z krótkim tekstem do przeczytania na początek."
 
 #. Under “Your plan is ready. So is the worksheet.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "8xsk-c"
 msgid "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it."
-msgstr "Wpisz kod z podstawy programowej albo temat. Dostaniesz całe zajęcia, minuta po minucie, i zmienisz w nich, co chcesz."
+msgstr "Wpisz kod z podstawy programowej albo temat. Dostaniesz całe zajęcia, minuta po minucie, i zmienisz w nich, co chcesz."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1470,13 +1470,13 @@ msgstr "Scenariusz jest gotowy. <em>Karta pracy też.</em>"
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "ySEJLW"
 msgid "Lesson plans and worksheets for your official curriculum, attendance, tests, grades, report cards and messages to families, in one place."
-msgstr "Scenariusze lekcji i karty pracy zgodne z podstawą programową, obecność, sprawdziany, oceny, świadectwa i wiadomości do rodzin w jednym miejscu."
+msgstr "Scenariusze lekcji i karty pracy zgodne z podstawą programową, obecność, sprawdziany, oceny, świadectwa i wiadomości do rodzin w jednym miejscu."
 
 #. The schools' site's title in search results and the browser tab.
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "M334Sm"
 msgid "Zoonk for Schools: lesson plans, attendance and grades"
-msgstr "Zoonk dla szkół: scenariusze lekcji, obecność i oceny"
+msgstr "Zoonk dla szkół: scenariusze lekcji, obecność i oceny"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/page.tsx
@@ -1488,7 +1488,7 @@ msgstr "Ucz każdą klasę. <em>Znaj każdego ucznia.</em>"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "tEjYMu"
 msgid "A teacher pays nothing. A school pays {school} a student a year, or {lessons} with lessons for every student. Pay by card, or by contract and invoice."
-msgstr "Nauczyciel nic nie płaci. Szkoła płaci {school} za ucznia rocznie albo {lessons} z lekcjami dla każdego ucznia. Płatność kartą albo na podstawie umowy i faktury."
+msgstr "Nauczyciel nic nie płaci. Szkoła płaci {school} za ucznia rocznie albo {lessons} z lekcjami dla każdego ucznia. Płatność kartą albo na podstawie umowy i faktury."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 #: src/components/site/site-header.tsx
@@ -1500,7 +1500,7 @@ msgstr "Cennik"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "b_twQd"
 msgid "Yes, with a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card."
-msgstr "Tak, na podstawie umowy. Napiszcie, ilu macie uczniów, a wyślemy umowę i fakturę do opłacenia przelewem lub na podstawie zamówienia. Szkoła startuje bez karty."
+msgstr "Tak, na podstawie umowy. Napiszcie, ilu macie uczniów, a wyślemy umowę i fakturę do opłacenia przelewem lub na podstawie zamówienia. Szkoła startuje bez karty."
 
 #. A school that can't use a card asks how it buys.
 #: src/app/[lang]/(site)/pricing/page.tsx
@@ -1512,18 +1512,18 @@ msgstr "Czy możemy zapłacić bez karty?"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "TZ8jaM"
 msgid "No. You pay only for students. Teachers, staff and families have no price, however many they are."
-msgstr "Nie. Płacicie tylko za uczniów. Nauczyciele, pracownicy i rodziny są za darmo, bez względu na to, ilu ich jest."
+msgstr "Nie. Płacicie tylko za uczniów. Nauczyciele, pracownicy i rodziny są za darmo, bez względu na to, ilu ich jest."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "InoVW2"
 msgid "Do we pay for teachers and families?"
-msgstr "Czy płacimy za nauczycieli i rodziny?"
+msgstr "Czy płacimy za nauczycieli i rodziny?"
 
 #. Answers “What does setup cost?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "S-57Ex"
 msgid "Nothing. Bringing in your lists, setting your curriculum and grades, and teaching your team online are part of the price."
-msgstr "Nic. Wczytanie list, ustawienie podstawy programowej i ocen oraz szkolenie zespołu online są w cenie."
+msgstr "Nic. Wczytanie list, ustawienie podstawy programowej i ocen oraz szkolenie zespołu online są w cenie."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "n-nP5o"
@@ -1534,7 +1534,7 @@ msgstr "Ile kosztuje wdrożenie?"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "hfohOB"
 msgid "Yes, for 60 days, with your whole school."
-msgstr "Tak, przez 60 dni, z całą szkołą."
+msgstr "Tak, przez 60 dni, z całą szkołą."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "gK0deF"
@@ -1545,18 +1545,18 @@ msgstr "Czy możemy najpierw wypróbować?"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "9ZfM21"
 msgid "They cost nothing until the next year. We count students once a year, on a day we agree on."
-msgstr "Do następnego roku nic nie kosztują. Uczniów liczymy raz w roku, w ustalonym dniu."
+msgstr "Do następnego roku nic nie kosztują. Uczniów liczymy raz w roku, w ustalonym dniu."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "GyNv7o"
 msgid "What if new students arrive during the year?"
-msgstr "A jeśli w ciągu roku dojdą nowi uczniowie?"
+msgstr "A jeśli w ciągu roku dojdą nowi uczniowie?"
 
 #. Answers “We already have a records system. Can we keep it?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "PkiRd6"
 msgid "Yes. Turn off attendance and grades here, and use the lessons, worksheets and tests. The two systems don’t exchange data yet."
-msgstr "Tak. Wyłączcie tu obecność i oceny, a korzystajcie z lekcji, kart pracy i sprawdzianów. Te dwa systemy jeszcze nie wymieniają danych."
+msgstr "Tak. Wyłączcie tu obecność i oceny, a korzystajcie z lekcji, kart pracy i sprawdzianów. Te dwa systemy jeszcze nie wymieniają danych."
 
 #. A school that already uses other software for its students' records asks this.
 #: src/app/[lang]/(site)/pricing/page.tsx
@@ -1568,24 +1568,24 @@ msgstr "Mamy już dziennik elektroniczny. Czy możemy go zachować?"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "bx4wXL"
 msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "Wszystko można pobrać w każdej chwili, w plikach, które otworzy arkusz kalkulacyjny albo czytnik PDF. Po zakończeniu umowy macie na to 90 dni, potem usuwamy dane."
+msgstr "Wszystko można pobrać w każdej chwili, w plikach, które otworzy arkusz kalkulacyjny albo czytnik PDF. Po zakończeniu umowy macie na to 90 dni, potem usuwamy dane."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "skVYPm"
 msgid "What happens to our data if we leave?"
-msgstr "Co się stanie z naszymi danymi, jeśli zrezygnujemy?"
+msgstr "Co się stanie z naszymi danymi, jeśli zrezygnujemy?"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QFNf8s"
 msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr "Jak Zoonk dla szkół chroni uczniów i ich dane: bez reklam, bez sprzedaży, bez trenowania AI na ich pracach, a AI jest wyłączona, dopóki szkoła jej nie włączy."
+msgstr "Jak Zoonk dla szkół chroni uczniów i ich dane: bez reklam, bez sprzedaży, bez trenowania AI na ich pracach, a AI jest wyłączona, dopóki szkoła jej nie włączy."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "32qA1E"
 msgid "Student safety and data"
-msgstr "Bezpieczeństwo uczniów i dane"
+msgstr "Bezpieczeństwo uczniów i dane"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "5_dI1Q"
@@ -1615,7 +1615,7 @@ msgstr "Na początku AI jest wyłączona."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "LWSoOw"
 msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr "Nic nie czyta prac uczniów ani im nie odpowiada, dopóki szkoła tego nie włączy, poziom po poziomie. Rodzina może się nie zgodzić w imieniu swojego dziecka."
+msgstr "Nic nie czyta prac uczniów ani im nie odpowiada, dopóki szkoła tego nie włączy, poziom po poziomie. Rodzina może się nie zgodzić w imieniu swojego dziecka."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -1635,7 +1635,7 @@ msgstr "Bez rozpoznawania twarzy. Bez śledzenia."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "aQUqe2"
 msgid "We don’t recognize faces, read emotions or follow where anyone is."
-msgstr "Nie rozpoznajemy twarzy, nie odczytujemy emocji i nie śledzimy, gdzie kto jest."
+msgstr "Nie rozpoznajemy twarzy, nie odczytujemy emocji i nie śledzimy, gdzie kto jest."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "fIQB2_"
@@ -1651,7 +1651,7 @@ msgstr "Szkoła widzi, kto otworzył lub zmienił dane ucznia. Tej listy nikt ni
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-ZjGNh"
 msgid "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper."
-msgstr "Nie. Dzieci logują się kodem klasy, drukowaną kartą albo obrazkami, a cała klasa może pracować z jednym telefonem i papierem."
+msgstr "Nie. Dzieci logują się kodem klasy, drukowaną kartą albo obrazkami, a cała klasa może pracować z jednym telefonem i papierem."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
@@ -1662,7 +1662,7 @@ msgstr "Czy dziecko potrzebuje e-maila albo telefonu?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rmrCGe"
 msgid "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once."
-msgstr "Tylko osoby, którym szkoła nada rolę, i tylko to, co jest w tej roli potrzebne: nauczyciel widzi swoje klasy. Gdy ktoś odchodzi, od razu traci dostęp."
+msgstr "Tylko osoby, którym szkoła nada rolę, i tylko to, co jest w tej roli potrzebne: nauczyciel widzi swoje klasy. Gdy ktoś odchodzi, od razu traci dostęp."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "w7bqky"
@@ -1673,18 +1673,18 @@ msgstr "Kto widzi dane ucznia?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QTFDYX"
 msgid "The link shows that one message. Anything else about the child asks for a code sent to that adult’s own phone or email. If the school says an adult may no longer see a child, their links stop working at once."
-msgstr "Link pokazuje tylko tę jedną wiadomość. Do wszystkiego innego o dziecku potrzebny jest kod, który wysyłamy na telefon lub e-mail tej dorosłej osoby. Jeśli szkoła uzna, że ktoś nie może już widzieć dziecka, linki tej osoby od razu przestają działać."
+msgstr "Link pokazuje tylko tę jedną wiadomość. Do wszystkiego innego o dziecku potrzebny jest kod, który wysyłamy na telefon lub e-mail tej dorosłej osoby. Jeśli szkoła uzna, że ktoś nie może już widzieć dziecka, linki tej osoby od razu przestają działać."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "gn9fJf"
 msgid "What if a message to a family is forwarded?"
-msgstr "A jeśli ktoś przekaże dalej wiadomość do rodziny?"
+msgstr "A jeśli ktoś przekaże dalej wiadomość do rodziny?"
 
 #. Answers “Does AI read our messages to families?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-Ka_IQ"
 msgid "Only to translate them, to write down what a family said out loud, or to read a message to them. Names are taken out of everything written first, and your school can turn it off."
-msgstr "Tylko po to, żeby je przetłumaczyć, zapisać to, co rodzina powiedziała na głos, albo przeczytać jej wiadomość. Z każdego tekstu najpierw usuwamy imiona i nazwiska, a szkoła może to wyłączyć."
+msgstr "Tylko po to, żeby je przetłumaczyć, zapisać to, co rodzina powiedziała na głos, albo przeczytać jej wiadomość. Z każdego tekstu najpierw usuwamy imiona i nazwiska, a szkoła może to wyłączyć."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "F8ADxi"
@@ -1695,7 +1695,7 @@ msgstr "Czy AI czyta nasze wiadomości do rodzin?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "YXabE2"
 msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr "Nic z klasy. Odpowiedzi z papieru odczytuje telefon nauczyciela. Gdy na sprawdzianie trzeba coś napisać, zostaje tylko to, co napisał uczeń, jako jego praca. Tak samo jest ze zdjęciem własnej kartki, które robi uczeń."
+msgstr "Nic z klasy. Odpowiedzi z papieru odczytuje telefon nauczyciela. Gdy na sprawdzianie trzeba coś napisać, zostaje tylko to, co napisał uczeń, jako jego praca. Tak samo jest ze zdjęciem własnej kartki, które robi uczeń."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1707,7 +1707,7 @@ msgstr "Co zapisuje kamera?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "KyQFg1"
 msgid "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard."
-msgstr "Nigdy, gdy dziecko czyta na głos. Jeśli szkoła to włączy, dźwięk służy przez kilka sekund do śledzenia słów i znika. Zostaje tylko tempo czytania i to, które słowa były trudne."
+msgstr "Nigdy, gdy dziecko czyta na głos. Jeśli szkoła to włączy, dźwięk służy przez kilka sekund do śledzenia słów i znika. Zostaje tylko tempo czytania i to, które słowa były trudne."
 
 #. A parent asks what happens to their child's voice when they read aloud.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1719,19 +1719,19 @@ msgstr "Czy przechowujecie nagrania dzieci?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "doROZp"
 msgid "They can ask for an adult at school from any page, without saying why, and your school chooses who answers. We don’t promise that a computer will notice a child in danger."
-msgstr "Z każdej strony dziecko może poprosić o kogoś dorosłego ze szkoły, bez mówienia dlaczego, a szkoła wybiera, kto odpowiada. Nie obiecujemy, że komputer zauważy dziecko w niebezpieczeństwie."
+msgstr "Z każdej strony dziecko może poprosić o kogoś dorosłego ze szkoły, bez mówienia dlaczego, a szkoła wybiera, kto odpowiada. Nie obiecujemy, że komputer zauważy dziecko w niebezpieczeństwie."
 
 #. A parent asks what happens when a student is in trouble or in danger.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "RPWash"
 msgid "What if a student needs help?"
-msgstr "A jeśli uczeń potrzebuje pomocy?"
+msgstr "A jeśli uczeń potrzebuje pomocy?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xgtC4q"
 msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "Tak, w każdej chwili, nie tylko gdy rezygnujecie. Po zakończeniu umowy macie na to 90 dni, potem usuwamy dane."
+msgstr "Tak, w każdej chwili, nie tylko gdy rezygnujecie. Po zakończeniu umowy macie na to 90 dni, potem usuwamy dane."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WziYcB"
@@ -1742,7 +1742,7 @@ msgstr "Czy możemy zabrać swoje dane?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xN4maz"
 msgid "Your school owns its data. We use it only for your classes, and give it back when you ask."
-msgstr "Dane należą do szkoły. Używamy ich tylko na potrzeby waszych klas i oddajemy, gdy o to poprosicie."
+msgstr "Dane należą do szkoły. Używamy ich tylko na potrzeby waszych klas i oddajemy, gdy o to poprosicie."
 
 #. The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1754,13 +1754,13 @@ msgstr "Dzieci się uczą. <em>Dorośli decydują.</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "1XTvp2"
 msgid "One contract for every school in a town, a district or a network: lessons for your curriculum, attendance, tests, grades and messages to families. Pay by invoice."
-msgstr "Jedna umowa dla wszystkich szkół w gminie, powiecie lub sieci: lekcje zgodne z podstawą programową, obecność, sprawdziany, oceny i wiadomości do rodzin. Płatność na fakturę."
+msgstr "Jedna umowa dla wszystkich szkół w gminie, powiecie lub sieci: lekcje zgodne z podstawą programową, obecność, sprawdziany, oceny i wiadomości do rodzin. Płatność na fakturę."
 
 #. The title of the page for a town, a district or a network of schools, in search results and the browser tab.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "SiWBue"
 msgid "For towns and school networks"
-msgstr "Dla gmin i sieci szkół"
+msgstr "Dla gmin i sieci szkół"
 
 #. The button that starts a conversation between a town and Zoonk.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1830,13 +1830,13 @@ msgstr "Wasze szkoły (opcjonalnie)"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "-hSb8l"
 msgid "14 schools, about 3,000 students. We want to start in February."
-msgstr "14 szkół, około 3000 uczniów. Chcemy zacząć w lutym."
+msgstr "14 szkół, około 3000 uczniów. Chcemy zacząć w lutym."
 
 #. Answers “How do we start?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "6mB5vb"
 msgid "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice."
-msgstr "Napiszcie, jakie to szkoły i ilu mają uczniów. Wysyłamy umowę, podpisujecie ją i wszystkie szkoły startują tego samego dnia. Płacicie na fakturę."
+msgstr "Napiszcie, jakie to szkoły i ilu mają uczniów. Wysyłamy umowę, podpisujecie ją i wszystkie szkoły startują tego samego dnia. Płacicie na fakturę."
 
 #. A town asks how it buys the product for its schools.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1848,18 +1848,18 @@ msgstr "Jak zaczynamy?"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "GFdVPC"
 msgid "Not yet. Today it covers teaching, attendance, tests, grades and families. Keep the system you use for the rest."
-msgstr "Jeszcze nie. Dziś obejmuje nauczanie, obecność, sprawdziany, oceny i rodziny. Do reszty zostawcie system, z którego korzystacie."
+msgstr "Jeszcze nie. Dziś obejmuje nauczanie, obecność, sprawdziany, oceny i rodziny. Do reszty zostawcie system, z którego korzystacie."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "AIsF1G"
 msgid "Does it handle enrollment, meals and transport?"
-msgstr "Czy obejmuje też zapisy, obiady i dowóz?"
+msgstr "Czy obejmuje też zapisy, obiady i dowóz?"
 
 #. Answers “Can the education office see every school at once?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "7yHOZ3"
 msgid "Not on one screen yet. Each principal sees their own school’s results, and can share them with you."
-msgstr "Jeszcze nie na jednym ekranie. Każda dyrekcja widzi wyniki swojej szkoły i może je wam pokazać."
+msgstr "Jeszcze nie na jednym ekranie. Każda dyrekcja widzi wyniki swojej szkoły i może je wam pokazać."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "keDYg7"
@@ -1870,13 +1870,13 @@ msgstr "Czy organ prowadzący widzi wszystkie szkoły naraz?"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "0_kSPi"
 msgid "One phone and a printer are enough for a class. Students answer on paper, and the phone reads it."
-msgstr "Na klasę wystarczy jeden telefon i drukarka. Uczniowie odpowiadają na papierze, a telefon to odczytuje."
+msgstr "Na klasę wystarczy jeden telefon i drukarka. Uczniowie odpowiadają na papierze, a telefon to odczytuje."
 
 #. A worry a town brings, said as a statement.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "cymqWH"
 msgid "Our schools have few computers."
-msgstr "W naszych szkołach jest mało komputerów."
+msgstr "W naszych szkołach jest mało komputerów."
 
 #. The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1888,13 +1888,13 @@ msgstr "Ile szkół <em>prowadzicie?</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "pih812"
 msgid "Lessons for your curriculum, attendance, tests, grades and messages to families, in every school of your town, district or network."
-msgstr "Lekcje zgodne z podstawą programową, obecność, sprawdziany, oceny i wiadomości do rodzin w każdej szkole gminy, powiatu lub sieci."
+msgstr "Lekcje zgodne z podstawą programową, obecność, sprawdziany, oceny i wiadomości do rodzin w każdej szkole gminy, powiatu lub sieci."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "SNotXX"
 msgid "A town’s contract: 14 schools, one plan and its invoices."
-msgstr "Umowa gminy: 14 szkół, jeden pakiet i faktury."
+msgstr "Umowa gminy: 14 szkół, jeden pakiet i faktury."
 
 #. The headline of the page for towns: they sign once for all their schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1906,31 +1906,31 @@ msgstr "Jedna umowa. <em>Wszystkie szkoły.</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "fmiBAN"
 msgid "The same good class <em>in every school.</em>"
-msgstr "Tak samo dobre zajęcia <em>w każdej szkole.</em>"
+msgstr "Tak samo dobre zajęcia <em>w każdej szkole.</em>"
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "8VOhGf"
 msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr "Każdy nauczyciel zaczyna od podstawy programowej: lekcja, aktywność, karta pracy i szybkie pytania do każdego kodu."
+msgstr "Każdy nauczyciel zaczyna od podstawy programowej: lekcja, aktywność, karta pracy i szybkie pytania do każdego kodu."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "b4T4kX"
 msgid "A class ready to teach for a code of Brazil’s curriculum."
-msgstr "Gotowe zajęcia do kodu z brazylijskiej podstawy programowej."
+msgstr "Gotowe zajęcia do kodu z brazylijskiej podstawy programowej."
 
 #. On the page for towns: a class needs little equipment. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "6eLwgq"
 msgid "One phone <em>is enough.</em>"
-msgstr "Jeden telefon <em>w zupełności wystarczy.</em>"
+msgstr "Jeden telefon <em>w zupełności wystarczy.</em>"
 
 #. Under “One phone is enough.”
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "yVOTyV"
 msgid "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
-msgstr "Do sprawdzania obecności oraz pytań i sprawdzianów na papierze wystarczy telefon nauczyciela i drukarka. Tablety pomagają, ale nikt nie musi na nie czekać."
+msgstr "Do sprawdzania obecności oraz pytań i sprawdzianów na papierze wystarczy telefon nauczyciela i drukarka. Tablety pomagają, ale nikt nie musi na nie czekać."
 
 #. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1942,7 +1942,7 @@ msgstr "Wyślijcie listy. <em>Resztę zrobimy my.</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "zvPa_8"
 msgid "Bringing in students and classes, and teaching your teams online, is part of the price."
-msgstr "Wczytanie uczniów i klas oraz szkolenie zespołów online są w cenie."
+msgstr "Wczytanie uczniów i klas oraz szkolenie zespołów online są w cenie."
 
 #. What a class sees on a big screen.
 #: src/app/[lang]/(task)/board/[code]/page.tsx
@@ -2003,7 +2003,7 @@ msgstr "Włączamy kamerę"
 #: src/camera/camera-view.tsx
 msgctxt "8B9RUZ"
 msgid "Let this site use the camera in your browser’s settings, then try again."
-msgstr "Zezwól tej stronie na użycie kamery w ustawieniach przeglądarki i spróbuj ponownie."
+msgstr "Zezwól tej stronie na użycie kamery w ustawieniach przeglądarki i spróbuj ponownie."
 
 #: src/camera/camera-view.tsx
 msgctxt "7bWnbB"
@@ -2199,7 +2199,7 @@ msgstr "Nie mamy telefonu do tej rodziny. Zajrzyj do karty zgłoszenia."
 #: src/components/absences/family-requests.tsx
 msgctxt "NUjTqp"
 msgid "Change what everyone knows about {child}’s health?"
-msgstr "{child}: zmienić to, co wszyscy wiedzą o zdrowiu?"
+msgstr "{child}: zmienić to, co wszyscy wiedzą o zdrowiu?"
 
 #: src/components/absences/family-requests.tsx
 #: src/components/people/person-health.tsx
@@ -2268,7 +2268,7 @@ msgstr "Choruje"
 #: src/components/absences/family-said.tsx
 msgctxt "rwphK6"
 msgid "Didn’t know"
-msgstr "Nic o tym nie wiem"
+msgstr "Nic o tym nie wiem"
 
 #: src/components/absences/family-said.tsx
 #: src/components/messages/talk.tsx
@@ -2280,7 +2280,7 @@ msgstr "Nagranie głosowe"
 #: src/components/absences/family-said.tsx
 msgctxt "xSHk35"
 msgid "May be about something else"
-msgstr "Może chodzić o coś innego"
+msgstr "Może chodzić o coś innego"
 
 #: src/components/app/account-menu.tsx
 msgctxt "FRwDt3"
@@ -2295,7 +2295,7 @@ msgstr "Jeszcze nie wszystko wysłane"
 #: src/components/app/account-menu.tsx
 msgctxt "84R3sg"
 msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "Zmiany ({names}) są tylko w tym telefonie. Wylogowanie je usunie."
+msgstr "Zmiany ({names}) są tylko w tym telefonie. Wylogowanie je usunie."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
@@ -2374,7 +2374,7 @@ msgstr "Menu główne"
 #: src/components/lesson/lesson-stops.tsx
 msgctxt "_KSJ4Q"
 msgid "Your school isn’t using Zoonk right now. Ask your teacher."
-msgstr "Twoja szkoła nie korzysta teraz z Zoonka. Zapytaj nauczyciela."
+msgstr "Twoja szkoła nie korzysta teraz z Zoonka. Zapytaj nauczyciela."
 
 #: src/components/app/sign-in-gate.tsx
 #: src/components/lesson/lesson-stops.tsx
@@ -2404,12 +2404,12 @@ msgstr "Za mało uczniów, żeby to pokazać"
 #: src/components/ask/ask-screen.tsx
 msgctxt "-04q6_"
 msgid "How many came today, by class?"
-msgstr "Ilu uczniów jest dziś w szkole, według klas?"
+msgstr "Ilu uczniów jest dziś w szkole, według klas?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "DE_79X"
 msgid "How was attendance each month?"
-msgstr "Jaka była frekwencja w kolejnych miesiącach?"
+msgstr "Jaka była frekwencja w kolejnych miesiącach?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "v5gPtU"
@@ -2419,7 +2419,7 @@ msgstr "Ilu uczniów jest na każdym poziomie?"
 #: src/components/ask/ask-screen.tsx
 msgctxt "ynWMp2"
 msgid "Last week"
-msgstr "W zeszłym tygodniu"
+msgstr "W zeszłym tygodniu"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "J3fNDZ"
@@ -2436,7 +2436,7 @@ msgstr "W tym tygodniu"
 #: src/components/week/week-screen.tsx
 msgctxt "lPShsT"
 msgid "This year"
-msgstr "W tym roku szkolnym"
+msgstr "W tym roku szkolnym"
 
 #. Asks what somebody wants to know.
 #: src/components/ask/ask-screen.tsx
@@ -2513,7 +2513,7 @@ msgstr "Zapytaj zespół Zoonka"
 #: src/components/search/use-page-tasks.ts
 msgctxt "ILUiV0"
 msgid "Ask about your school"
-msgstr "Zapytaj o swoją szkołę"
+msgstr "Zapytaj o swoją szkołę"
 
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
@@ -2526,7 +2526,7 @@ msgstr "Pobierz"
 #: src/components/ask/numbers-found.tsx
 msgctxt "ysu4DE"
 msgid "compared with {before}"
-msgstr "w porównaniu z: {before}"
+msgstr "w porównaniu z: {before}"
 
 #. [button] Opens who asked for this person.
 #. [button] Opens who isn't at school.
@@ -2577,7 +2577,7 @@ msgstr "Jeszcze nic nie jest gotowe"
 #: src/components/ask/topics-found.tsx
 msgctxt "zSxyAr"
 msgid "{count} of {total} ready to teach"
-msgstr "Gotowe na zajęcia: {count} z {total}"
+msgstr "Gotowe na zajęcia: {count} z {total}"
 
 #. Over the days a student was away or late.
 #: src/components/ask/use-answer-words.ts
@@ -2615,7 +2615,7 @@ msgstr "Jeszcze za mało miesięcy"
 #: src/components/ask/use-answer-words.ts
 msgctxt "IV2oIx"
 msgid "Nothing to compare with yet"
-msgstr "Jeszcze nie ma z czym porównać"
+msgstr "Jeszcze nie ma z czym porównać"
 
 #. No grade, class or subject has a lower number.
 #: src/components/ask/use-answer-words.ts
@@ -2633,31 +2633,31 @@ msgstr "Nic nie wzrosło"
 #: src/components/ask/use-answer-words.ts
 msgctxt "zLwH6a"
 msgid "{count} of {total} fell"
-msgstr "Spadek: {count} z {total}"
+msgstr "Spadek: {count} z {total}"
 
 #. How many of some grades, classes or subjects have a higher number than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "YPtdx8"
 msgid "{count} of {total} rose"
-msgstr "Wzrost: {count} z {total}"
+msgstr "Wzrost: {count} z {total}"
 
 #. A share, such as attendance, ended where it began. {away} is how far it went in between.
 #: src/components/ask/use-answer-words.ts
 msgctxt "tFotU8"
 msgid "It’s back at {value}, after {away}"
-msgstr "Znów {value}, a po drodze {away}"
+msgstr "Znów {value}, a po drodze {away}"
 
 #. A share, such as attendance or a class's grades, is lower than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "a0ENu_"
 msgid "It fell from {before} to {value}"
-msgstr "Spadek z {before} do {value}"
+msgstr "Spadek z {before} do {value}"
 
 #. A share, such as attendance or a class's grades, is higher than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "o8uyb-"
 msgid "It rose from {before} to {value}"
-msgstr "Wzrost z {before} do {value}"
+msgstr "Wzrost z {before} do {value}"
 
 #. A share, such as attendance, hardly changed.
 #: src/components/ask/use-answer-words.ts
@@ -2669,7 +2669,7 @@ msgstr "Bez zmian: {value}"
 #: src/components/ask/use-answer-words.ts
 msgctxt "2_F2DH"
 msgid "It stayed between {low} and {high}"
-msgstr "Cały czas między {low} a {high}"
+msgstr "Cały czas między {low} a {high}"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
@@ -2691,7 +2691,7 @@ msgstr "{count, plural, =0 {Nie ma nieobecności bez powodu} one {# nieobecnoś�
 #: src/components/ask/use-answer-words.ts
 msgctxt "3mJnFW"
 msgid "{count, plural, =0 {Every message from before today was opened} one {# family wrote before today and nobody opened it} other {# families wrote before today and nobody opened it}}"
-msgstr "{count, plural, =0 {Wszystkie wczorajsze i starsze wiadomości są otwarte} one {# rodzina napisała wczoraj lub wcześniej, a nikt tego nie otworzył} few {# rodziny napisały wczoraj lub wcześniej, a nikt tego nie otworzył} many {# rodzin napisało wczoraj lub wcześniej, a nikt tego nie otworzył} other {# rodziny napisało wczoraj lub wcześniej, a nikt tego nie otworzył}}"
+msgstr "{count, plural, =0 {Wszystkie wczorajsze i starsze wiadomości są otwarte} one {# rodzina napisała wczoraj lub wcześniej, a nikt tego nie otworzył} few {# rodziny napisały wczoraj lub wcześniej, a nikt tego nie otworzył} many {# rodzin napisało wczoraj lub wcześniej, a nikt tego nie otworzył} other {# rodziny napisało wczoraj lub wcześniej, a nikt tego nie otworzył}}"
 
 #. How many students missed one day of school.
 #: src/components/ask/use-answer-words.ts
@@ -2720,13 +2720,13 @@ msgstr "Na razie nic tu nie ma"
 #: src/components/ask/use-answer-words.ts
 msgctxt "2az27o"
 msgid "{name} fell the most, from {before} to {value}"
-msgstr "Największy spadek: {name}, z {before} do {value}"
+msgstr "Największy spadek: {name}, z {before} do {value}"
 
 #. {name} is a grade or a subject whose result rose since last term. The rest are shares.
 #: src/components/ask/use-answer-words.ts
 msgctxt "w1QBym"
 msgid "{name} rose the most, from {before} to {value}"
-msgstr "Największy wzrost: {name}, z {before} do {value}"
+msgstr "Największy wzrost: {name}, z {before} do {value}"
 
 #. {name} is a grade, a class, a subject or a day, and {value} its number.
 #: src/components/ask/use-answer-words.ts
@@ -2818,7 +2818,7 @@ msgstr "Kogo brakuje?"
 #: src/components/attendance/attendance-screen.tsx
 msgctxt "vGBfVh"
 msgid "No class this day"
-msgstr "Brak zajęć w tym dniu"
+msgstr "Brak zajęć w tym dniu"
 
 #. How many students are here, of how many in the class.
 #. How many students answered, of how many in the class.
@@ -2845,7 +2845,7 @@ msgstr "Użyj kartoników"
 #: src/components/attendance/saved-on-phone.tsx
 msgctxt "2jhMbM"
 msgid "Saved on this phone"
-msgstr "Zapisano w tym telefonie"
+msgstr "Zapisano w tym telefonie"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
@@ -2920,7 +2920,7 @@ msgstr "Dodaj ucznia"
 #: src/components/attention/add-sheet.tsx
 msgctxt "cjqSfn"
 msgid "Student’s name"
-msgstr "Imię i nazwisko ucznia"
+msgstr "Imię i nazwisko ucznia"
 
 #: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
@@ -2931,7 +2931,7 @@ msgstr "Co udało się zauważyć?"
 #: src/components/attention/notice-sheet.tsx
 msgctxt "v4K7dX"
 msgid "What the notice says you did"
-msgstr "Co jest w zawiadomieniu"
+msgstr "Co jest w zawiadomieniu"
 
 #: src/components/attention/plan-sheet.tsx
 msgctxt "lPpfr9"
@@ -2960,7 +2960,7 @@ msgstr "Poćwicz na zajęciach"
 #: src/components/attention/plan-sheet.tsx
 msgctxt "F3NXVH"
 msgid "Meet the family"
-msgstr "Spotkaj się z rodziną"
+msgstr "Spotkaj się z rodziną"
 
 #. What a team does next about a student.
 #: src/components/attention/plan-sheet.tsx
@@ -3003,7 +3003,7 @@ msgstr "Oznacz jako zrobione"
 #: src/components/attention/talks.tsx
 msgctxt "5Oxotq"
 msgid "Taken off the list"
-msgstr "Usunięto z listy"
+msgstr "Usunięto z listy"
 
 #: src/components/attention/talks.tsx
 #: src/components/courses/course-card.tsx
@@ -3044,25 +3044,25 @@ msgstr "Uczeń"
 #: src/components/attention/talks.tsx
 msgctxt "BKlOTx"
 msgid "Nobody to talk about this week"
-msgstr "W tym tygodniu nie ma o kim rozmawiać"
+msgstr "W tym tygodniu nie ma o kim rozmawiać"
 
 #. What was seen of a student: how many of the last school days they missed.
 #: src/components/attention/use-reason-text.ts
 msgctxt "qt3NqD"
 msgid "Away {away, number} of the last {of, number} days"
-msgstr "Nieobecności: {away, number} z ostatnich {of, number} dni"
+msgstr "Nieobecności: {away, number} z ostatnich {of, number} dni"
 
 #. What was seen of a student who misses one day of the week. {weekday} is its name, such as Monday.
 #: src/components/attention/use-reason-text.ts
 msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
-msgstr "{weekday}: {away, number} z ostatnich {of, number} dni nieobecności"
+msgstr "{weekday}: {away, number} z ostatnich {of, number} dni nieobecności"
 
 #. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
 msgctxt "nFCrHZ"
 msgid "{subject} from {from} to {to}"
-msgstr "{subject}: z {from} na {to}"
+msgstr "{subject} od {from} do {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3126,7 +3126,7 @@ msgstr "{question} Odpowiedź: {picked}"
 #: src/components/class/stuck-group.tsx
 msgctxt "V8BHD9"
 msgid "Two wrong answers in a row"
-msgstr "Dwie błędne odpowiedzi z rzędu"
+msgstr "Dwie błędne odpowiedzi z rzędu"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "U_dC4_"
@@ -3141,7 +3141,7 @@ msgstr "Napisz notatkę: {name}"
 #: src/components/class/student-list.tsx
 msgctxt "MJNE_x"
 msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "Opanowane umiejętności: {known, number} z {all, number}, w trakcie nauki: {learning, number}"
+msgstr "Opanowane umiejętności: {known, number} z {all, number}, w trakcie nauki: {learning, number}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -3232,7 +3232,7 @@ msgstr "{count, plural, =0 {# uczniów} one {# uczeń} few {# uczniów} many {# 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
 msgid "{teacher} has {name} at that time too"
-msgstr "{teacher} ma w tym czasie też klasę {name}"
+msgstr "{teacher} ma w tym czasie też klasę {name}"
 
 #. A subject that has no teacher.
 #: src/components/classes/class-setup.tsx
@@ -3254,7 +3254,7 @@ msgstr "Dodaj uczniów"
 #: src/components/classes/class-setup.tsx
 msgctxt "wjem3L"
 msgid "Someone was in this class, so it stays with its record."
-msgstr "Ktoś już był w tej klasie, więc zostaje ona w dokumentacji."
+msgstr "Ktoś już był w tej klasie, więc zostaje ona w dokumentacji."
 
 #: src/components/classes/class-setup.tsx
 msgctxt "03IYhy"
@@ -3290,12 +3290,12 @@ msgstr "Tablety lub komputery"
 #: src/components/year/next-year.tsx
 msgctxt "P3TLTH"
 msgid "There’s already a class with that name."
-msgstr "Jest już klasa o tej nazwie."
+msgstr "Jest już klasa o tej nazwie."
 
 #: src/components/classes/class-sheets.tsx
 msgctxt "aP6SOJ"
 msgid "Someone in this class is in the grade you took out."
-msgstr "Ktoś z tej klasy jest na poziomie, który usuwasz."
+msgstr "Ktoś z tej klasy jest na poziomie, który usuwasz."
 
 #. First line of a list of students, beside a box that gives one grade to all who have none yet.
 #: src/components/classes/grade-rows.tsx
@@ -3318,12 +3318,12 @@ msgstr "Kiedy są zajęcia"
 #: src/components/classes/hours-field.tsx
 msgctxt "-1nhG_"
 msgid "A at 9:00, B at 10:15"
-msgstr "A o 9:00, B o 10:15"
+msgstr "A o 9:00, B o 10:15"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "z1Dkva"
 msgid "Mon and Wed at 9:00"
-msgstr "pon. i śr. o 9:00"
+msgstr "pon. i śr. o 9:00"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "vBGRG1"
@@ -3365,7 +3365,7 @@ msgstr "Nie masz jeszcze klasy"
 #: src/components/enter/device-step.tsx
 msgctxt "qVrDuQ"
 msgid "The school’s"
-msgstr "Taka jak w całej szkole"
+msgstr "Taka jak w całej szkole"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
@@ -3400,7 +3400,7 @@ msgstr "Coś już tu zaplanowano lub oceniono, więc przedmiot zostaje."
 #: src/components/classes/subject-sheet.tsx
 msgctxt "h2OFRv"
 msgid "Remove from this class"
-msgstr "Usuń z tej klasy"
+msgstr "Usuń z tej klasy"
 
 #: src/components/codes/answers-row.tsx
 msgctxt "2mUitd"
@@ -3411,7 +3411,7 @@ msgstr "Odpowiedzi"
 #: src/components/codes/code-view.tsx
 msgctxt "XYnRiM"
 msgid "Use it with your class"
-msgstr "Użyj w swojej klasie"
+msgstr "Użyj w swojej klasie"
 
 #. The curriculum's next topics, on a topic's page.
 #: src/components/codes/code-view.tsx
@@ -3462,7 +3462,7 @@ msgstr "Więcej od Zoonka"
 #: src/components/courses/course-shelf.tsx
 msgctxt "eLphsq"
 msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "Wybierz podstawę programową dla przedmiotów tego poziomu, a pojawią się tu odpowiednie kursy."
+msgstr "Wybierz podstawę programową dla przedmiotów tego poziomu, a pojawią się tu odpowiednie kursy."
 
 #: src/components/data/data-view.tsx
 msgctxt "v5hxBf"
@@ -3478,7 +3478,7 @@ msgstr "Pobierz wszystko"
 #: src/components/data/data-view.tsx
 msgctxt "fY4zaA"
 msgid "A page for each student, their files, and spreadsheets."
-msgstr "Strona każdego ucznia, pliki i arkusze."
+msgstr "Strona każdego ucznia, pliki i arkusze."
 
 #: src/components/data/data-view.tsx
 msgctxt "fWoAuZ"
@@ -3488,7 +3488,7 @@ msgstr "Dane jednego ucznia"
 #: src/components/data/data-view.tsx
 msgctxt "h5RGNJ"
 msgid "When a family asks. It’s at the end of the student’s page."
-msgstr "Gdy rodzina o nie poprosi. Są na końcu strony ucznia."
+msgstr "Gdy rodzina o nie poprosi. Są na końcu strony ucznia."
 
 #: src/components/data/data-view.tsx
 msgctxt "d5HNLw"
@@ -3503,7 +3503,7 @@ msgstr "Gdzie są przechowywane"
 #: src/components/data/data-view.tsx
 msgctxt "xGccOH"
 msgid "Kept in the United States"
-msgstr "Przechowywane w Stanach Zjednoczonych"
+msgstr "Przechowywane w Stanach Zjednoczonych"
 
 #: src/components/data/data-view.tsx
 msgctxt "GLoSyf"
@@ -3513,7 +3513,7 @@ msgstr "Firmy, które pomagają nam to prowadzić"
 #: src/components/data/family-asks.tsx
 msgctxt "GdT0az"
 msgid "These can’t be deleted yet. See why in Settings, under Students’ data."
-msgstr "Tych danych nie można jeszcze usunąć. Powód znajdziesz w Ustawieniach, w części „Dane uczniów”."
+msgstr "Tych danych nie można jeszcze usunąć. Powód znajdziesz w Ustawieniach, w części „Dane uczniów”."
 
 #: src/components/data/family-asks.tsx
 msgctxt "qrx7nl"
@@ -3543,7 +3543,7 @@ msgstr "Pobierz dla rodziny"
 #: src/components/data/family-asks.tsx
 msgctxt "KlE0TN"
 msgid "Grades, absences, work, and the notes the family can read."
-msgstr "Oceny, nieobecności, zadania i notatki, które rodzina może czytać."
+msgstr "Oceny, nieobecności, zadania i notatki, które rodzina może czytać."
 
 #: src/components/data/family-asks.tsx
 #: src/components/data/hold-sheet.tsx
@@ -3565,7 +3565,7 @@ msgstr "Usuń"
 #: src/components/data/family-asks.tsx
 msgctxt "_cPcv6"
 msgid "When the family asks."
-msgstr "Gdy poprosi o to rodzina."
+msgstr "Gdy poprosi o to rodzina."
 
 #: src/components/data/family-asks.tsx
 msgctxt "3G7NPA"
@@ -3575,7 +3575,7 @@ msgstr "Usunąć dane? {name}"
 #: src/components/data/family-asks.tsx
 msgctxt "XTkuuY"
 msgid "Their work, notes, messages and family go for good. Their classes, grades and attendance stay, since your school may have to prove them."
-msgstr "Prace, notatki, wiadomości i dane rodziny znikną na zawsze. Klasy, oceny i frekwencja zostaną, bo szkoła może musieć je udokumentować."
+msgstr "Prace, notatki, wiadomości i dane rodziny znikną na zawsze. Klasy, oceny i frekwencja zostaną, bo szkoła może musieć je udokumentować."
 
 #: src/components/data/hold-sheet.tsx
 msgctxt "8EFtmI"
@@ -3590,7 +3590,7 @@ msgstr "Wybierz dzień, który jeszcze nie minął."
 #: src/components/data/hold-sheet.tsx
 msgctxt "pRznzD"
 msgid "Who asked?"
-msgstr "Kto o to prosi?"
+msgstr "Kto o to prosi?"
 
 #. Who may ask a school to keep records.
 #: src/components/data/hold-sheet.tsx
@@ -3643,7 +3643,7 @@ msgstr "Nic nie czeka na sąd ani kancelarię."
 #: src/components/data/how-long.tsx
 msgctxt "TZy59t"
 msgid "While you use Zoonk"
-msgstr "Dopóki korzystacie z Zoonka"
+msgstr "Dopóki korzystacie z Zoonka"
 
 #: src/components/data/how-long.tsx
 msgctxt "h3FNGb"
@@ -3669,12 +3669,12 @@ msgstr "Po odejściu ucznia"
 #: src/components/data/how-long.tsx
 msgctxt "vwT8ge"
 msgid "Notes, health and phones"
-msgstr "Notatki, zdrowie i telefony"
+msgstr "Notatki, zdrowie i telefony"
 
 #: src/components/data/how-long.tsx
 msgctxt "YSMKrD"
 msgid "Grades and attendance"
-msgstr "Oceny i frekwencja"
+msgstr "Oceny i frekwencja"
 
 #. When a student's work starts to count.
 #: src/components/data/how-long.tsx
@@ -3685,7 +3685,7 @@ msgstr "Po zakończeniu roku szkolnego"
 #: src/components/data/how-long.tsx
 msgctxt "XdHAtL"
 msgid "Answers and what students hand in"
-msgstr "Odpowiedzi i oddane prace"
+msgstr "Odpowiedzi i oddane prace"
 
 #: src/components/data/how-long.tsx
 msgctxt "Rfj_Tm"
@@ -3695,7 +3695,7 @@ msgstr "Wymaga tego prawo: {law}"
 #: src/components/data/how-long.tsx
 msgctxt "nGwuM2"
 msgid "Who logged in, and from where"
-msgstr "Kto i skąd się logował"
+msgstr "Kto i skąd się logował"
 
 #. A message went to every family of the school.
 #. A message goes to every family of the school.
@@ -3737,7 +3737,7 @@ msgstr "Jaki kod jest na twojej karcie?"
 #: src/components/enter/card-code-step.tsx
 msgctxt "VYHS9x"
 msgid "The code on your card"
-msgstr "Kod z twojej karty"
+msgstr "Kod z twojej karty"
 
 #: src/components/enter/card-code-step.tsx
 #: src/components/enter/join-school.tsx
@@ -3852,7 +3852,7 @@ msgstr "Dołącz"
 #: src/components/enter/invitation-card.tsx
 msgctxt "lNg-rE"
 msgid "Log in to join"
-msgstr "Zaloguj się i dołącz"
+msgstr "Zaloguj się i dołącz"
 
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/family-code.tsx
@@ -3869,12 +3869,12 @@ msgstr "{child} · {relation}"
 #: src/components/enter/join-school.tsx
 msgctxt "hjVRJF"
 msgid "This invitation ended. Ask your school for a new one."
-msgstr "To zaproszenie wygasło. Poproś szkołę o nowe."
+msgstr "To zaproszenie wygasło. Poproś szkołę o nowe."
 
 #: src/components/enter/join-school.tsx
 msgctxt "iIyUgR"
 msgid "You’re already at this school under another record. Ask the office to join both."
-msgstr "Masz już w tej szkole inny wpis. Poproś sekretariat o połączenie obu."
+msgstr "Masz już w tej szkole inny wpis. Poproś sekretariat o połączenie obu."
 
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
@@ -3887,7 +3887,7 @@ msgstr "Za dużo prób na dziś. Spróbuj ponownie jutro."
 #: src/components/enter/join-school.tsx
 msgctxt "HOu6Kb"
 msgid "Someone already used this code. Ask your school for a new one."
-msgstr "Ktoś już użył tego kodu. Poproś szkołę o nowy."
+msgstr "Ktoś już użył tego kodu. Poproś szkołę o nowy."
 
 #: src/components/enter/join-school.tsx
 msgctxt "CQkNyB"
@@ -3897,7 +3897,7 @@ msgstr "Jaki masz kod?"
 #: src/components/enter/join-school.tsx
 msgctxt "mBeLPq"
 msgid "The code on your invitation"
-msgstr "Kod z zaproszenia"
+msgstr "Kod z zaproszenia"
 
 #. Makes a new role.
 #. Goes on with work already begun.
@@ -3935,7 +3935,7 @@ msgstr "Otwórz"
 #: src/components/enter/join-school.tsx
 msgctxt "BqP6jF"
 msgid "You’re already in"
-msgstr "Jesteś już w szkole"
+msgstr "Jesteś już w szkole"
 
 #: src/components/enter/join-school.tsx
 msgctxt "3-ZbkX"
@@ -3975,7 +3975,7 @@ msgstr "Nie możemy jeszcze wysłać tam kodu. Sekretariat szkoły może dodać 
 #: src/components/family/add-to-family.tsx
 msgctxt "2aEc2Z"
 msgid "Write an email address, or a phone with its area code."
-msgstr "Proszę wpisać adres e-mail albo numer telefonu z numerem kierunkowym."
+msgstr "Proszę wpisać adres e-mail albo numer telefonu z numerem kierunkowym."
 
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
@@ -4050,7 +4050,7 @@ msgstr "Po wyłączeniu:"
 #: src/components/family/ai-choice.tsx
 msgctxt "4KIPom"
 msgid "Off for now, because another adult in the family said no."
-msgstr "Na razie wyłączone, bo inna dorosła osoba z rodziny się nie zgadza."
+msgstr "Na razie wyłączone, bo inna dorosła osoba z rodziny się nie zgadza."
 
 #. A switch on a family's page. On, the school's AI may help this child.
 #: src/components/family/ai-choice.tsx
@@ -4061,7 +4061,7 @@ msgstr "AI może pomagać: {name}"
 #: src/components/family/child-report.tsx
 msgctxt "WM8AFe"
 msgid "At home"
-msgstr "W domu"
+msgstr "W domu"
 
 #: src/components/family/child-report.tsx
 #: src/components/marks/my-marks.tsx
@@ -4083,14 +4083,14 @@ msgstr "{points} z {all}"
 #: src/components/family/child-section.tsx
 msgctxt "grwA_N"
 msgid "Not at school"
-msgstr "Nieobecność w szkole"
+msgstr "Nieobecność w szkole"
 
 #. How a meeting happens.
 #: src/components/family/child-section.tsx
 #: src/components/family/meeting-times.tsx
 msgctxt "Y4jIi0"
 msgid "At school"
-msgstr "W szkole"
+msgstr "W szkole"
 
 #: src/components/family/child-section.tsx
 msgctxt "oEKLp0"
@@ -4116,7 +4116,7 @@ msgstr "Ten kod już nie działa."
 #: src/components/family/family-code.tsx
 msgctxt "G93uVB"
 msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "Ten link już nie działa. Proszę zapytać w szkole."
+msgstr "Ten link już nie działa. Proszę zapytać w szkole."
 
 #: src/components/family/family-code.tsx
 msgctxt "jbUdVP"
@@ -4126,7 +4126,7 @@ msgstr "Kod"
 #: src/components/family/family-code.tsx
 msgctxt "5vuFcA"
 msgid "See all your children in one place"
-msgstr "Wszystkie Państwa dzieci w jednym miejscu"
+msgstr "Wszystkie Państwa dzieci w jednym miejscu"
 
 #. A family's page, when no school asks them anything.
 #: src/components/family/family-day.tsx
@@ -4160,12 +4160,12 @@ msgstr "Najpierw proszę dodać inny kontakt."
 #: src/components/family/family-details.tsx
 msgctxt "YUjaN2"
 msgid "Try again in a minute. We’re telling this one about the new one first."
-msgstr "Proszę spróbować za minutę. Najpierw informujemy ten kontakt o nowym."
+msgstr "Proszę spróbować za minutę. Najpierw informujemy ten kontakt o nowym."
 
 #: src/components/family/family-details.tsx
 msgctxt "1Sy3HJ"
 msgid "How we reach you"
-msgstr "Jak się z Państwem kontaktujemy"
+msgstr "Jak się z Państwem kontaktujemy"
 
 #: src/components/family/family-details.tsx
 msgctxt "hWKoNd"
@@ -4208,7 +4208,7 @@ msgstr "Sekretariat jeszcze nie odpowiedział"
 #: src/components/family/family-details.tsx
 msgctxt "kmLhXB"
 msgid "Ask to remove {name}"
-msgstr "Poproś o usunięcie: {name}"
+msgstr "Poproś o usunięcie: {name}"
 
 #: src/components/family/family-details.tsx
 #: src/components/family/what-we-know.tsx
@@ -4286,7 +4286,7 @@ msgstr "Nie ma już wolnych terminów. Proszę napisać do nauczyciela."
 #: src/components/family/meetings-together.tsx
 msgctxt "Cia9Xb"
 msgid "Someone just took one of those times. Look again."
-msgstr "Ktoś właśnie zajął jeden z tych terminów. Proszę sprawdzić jeszcze raz."
+msgstr "Ktoś właśnie zajął jeden z tych terminów. Proszę sprawdzić jeszcze raz."
 
 #: src/components/family/meetings-together.tsx
 msgctxt "A1zTHm"
@@ -4372,12 +4372,12 @@ msgstr "Odpowiedz głosem"
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
-msgstr "Szkoła już pytała o ten dzień. Proszę odpowiedzieć na wiadomość."
+msgstr "Szkoła już pytała o ten dzień. Proszę odpowiedzieć na wiadomość."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
-msgstr "W te dni nie ma zajęć."
+msgstr "W te dni nie ma zajęć."
 
 #. [button] A family says ahead that their child will be away from school.
 #: src/components/family/tell-absence.tsx
@@ -4443,7 +4443,7 @@ msgstr "Napisz więcej"
 #: src/components/family/what-we-know.tsx
 msgctxt "nZft8K"
 msgid "What everyone with your child knows"
-msgstr "Co szkoła wie o Państwa dziecku"
+msgstr "Co szkoła wie o Państwa dziecku"
 
 #. To a parent, under what the school tells teachers about their child, such as an allergy.
 #: src/components/family/what-we-know.tsx
@@ -4487,17 +4487,17 @@ msgstr "Naszej klasie się udało!"
 #: src/components/goal/class-goal-line.tsx
 msgctxt "jO02OO"
 msgid "Our class this week"
-msgstr "Nasza klasa w tym tygodniu"
+msgstr "Nasza klasa w tym tygodniu"
 
 #: src/components/grading/bring-curriculum.tsx
 msgctxt "e0ZgOF"
 msgid "We found nothing to bring in that file."
-msgstr "W tym pliku nie ma niczego do dodania."
+msgstr "W tym pliku nie ma niczego do dodania."
 
 #: src/components/grading/bring-curriculum.tsx
 msgctxt "yP-7Er"
 msgid "You already have one with that name."
-msgstr "Jest już podstawa o tej nazwie."
+msgstr "Jest już podstawa o tej nazwie."
 
 #: src/components/grading/bring-curriculum.tsx
 msgctxt "HIZNj2"
@@ -4540,12 +4540,12 @@ msgstr "Usunąć „{name}”?"
 #: src/components/grading/curriculum-choices.tsx
 msgctxt "TjU1Td"
 msgid "Subjects that follow it won’t follow any curriculum until you pick another."
-msgstr "Przedmioty, które z niej korzystają, zostaną bez podstawy, dopóki nie wybierzesz innej."
+msgstr "Przedmioty, które z niej korzystają, zostaną bez podstawy, dopóki nie wybierzesz innej."
 
 #: src/components/grading/curriculum-choices.tsx
 msgctxt "CDGbbk"
 msgid "Classes already taught from it, so it stays."
-msgstr "Prowadzono już z niej zajęcia, więc zostaje."
+msgstr "Prowadzono już z niej zajęcia, więc zostaje."
 
 #. Deletes a curriculum the school brought.
 #: src/components/grading/curriculum-choices.tsx
@@ -4619,12 +4619,12 @@ msgstr "Zdają wszyscy"
 #: src/components/grading/grading-screen.tsx
 msgctxt "zZsgum"
 msgid "In each area"
-msgstr "W każdym obszarze"
+msgstr "W każdym obszarze"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "Qn8Ita"
 msgid "In each subject"
-msgstr "Z każdego przedmiotu"
+msgstr "Z każdego przedmiotu"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "nmwXqA"
@@ -4673,7 +4673,7 @@ msgstr "Nauczyciele opisują, jak radzi sobie każdy uczeń."
 #: src/components/marks/column-sheets.tsx
 msgctxt "E9KTp4"
 msgid "Habits of work"
-msgstr "Nawyki w nauce"
+msgstr "Nawyki w nauce"
 
 #. The lowest of three words a teacher marks with.
 #. How much of what a teacher reads a text for is in it: nothing so far.
@@ -4802,7 +4802,7 @@ msgstr "Sprawdzana, ale nikt przez nią nie powtarza"
 #: src/components/grading/passing-sheets.tsx
 msgctxt "47zILk"
 msgid "At least, in %"
-msgstr "Co najmniej, w %"
+msgstr "Co najmniej, w %"
 
 #: src/components/grading/passing-sheets.tsx
 msgctxt "haLyPD"
@@ -4854,7 +4854,7 @@ msgstr "Liczy się, gdy wynik jest lepszy"
 #: src/components/grading/passing-sheets.tsx
 msgctxt "lTEV2X"
 msgid "Is averaged with the grade"
-msgstr "Liczy się do średniej z oceną"
+msgstr "Liczy się do średniej z oceną"
 
 #: src/components/grading/passing-sheets.tsx
 msgctxt "7Ss5Xg"
@@ -4864,7 +4864,7 @@ msgstr "Zastępuje ocenę"
 #: src/components/grading/passing-sheets.tsx
 msgctxt "4bagjv"
 msgid "Failed subjects they can take to the next grade"
-msgstr "Niezaliczone przedmioty, z którymi można przejść dalej"
+msgstr "Niezaliczone przedmioty, z którymi można przejść dalej"
 
 #: src/components/grading/passing-sheets.tsx
 msgctxt "aXIqJu"
@@ -4880,17 +4880,17 @@ msgstr "Ten plik jest za duży. Wybierz plik poniżej 4 MB."
 #: src/components/grading/pick-sheet.tsx
 msgctxt "3iRnbT"
 msgid "We can’t read a photo or a scan. Try a spreadsheet."
-msgstr "Nie odczytamy zdjęcia ani skanu. Spróbuj z arkuszem kalkulacyjnym."
+msgstr "Nie odczytamy zdjęcia ani skanu. Spróbuj z arkuszem kalkulacyjnym."
 
 #: src/components/grading/pick-sheet.tsx
 msgctxt "5YO7zl"
 msgid "We couldn’t read that file. Try a spreadsheet, saved again."
-msgstr "Nie udało się odczytać tego pliku. Zapisz arkusz jeszcze raz i spróbuj ponownie."
+msgstr "Nie udało się odczytać tego pliku. Zapisz arkusz jeszcze raz i spróbuj ponownie."
 
 #: src/components/grading/pick-sheet.tsx
 msgctxt "l6GZWO"
 msgid "A spreadsheet with one row for each thing students learn, and its grade. Only your school sees it."
-msgstr "Arkusz z jednym wierszem na każdą treść nauczania i jej poziomem. Widzi go tylko twoja szkoła."
+msgstr "Arkusz z jednym wierszem na każdą treść nauczania i jej poziomem. Widzi go tylko twoja szkoła."
 
 #: src/components/grading/pick-sheet.tsx
 #: src/components/library/teacher-file.tsx
@@ -5024,7 +5024,7 @@ msgstr "Zmienić wystawione już oceny?"
 #: src/components/grading/use-grading-change.tsx
 msgctxt "dqNxJk"
 msgid "{count, plural, one {# grade was already given this way, so this year stays as it is.} other {# grades were already given this way, so this year stays as it is.}}"
-msgstr "{count, plural, one {# ocena jest już wystawiona w ten sposób, więc ten rok zostaje bez zmian.} few {# oceny są już wystawione w ten sposób, więc ten rok zostaje bez zmian.} many {# ocen jest już wystawionych w ten sposób, więc ten rok zostaje bez zmian.} other {# oceny jest już wystawione w ten sposób, więc ten rok zostaje bez zmian.}}"
+msgstr "{count, plural, one {# ocena jest już wystawiona w ten sposób, więc ten rok zostaje bez zmian.} few {# oceny są już wystawione w ten sposób, więc ten rok zostaje bez zmian.} many {# ocen jest już wystawionych w ten sposób, więc ten rok zostaje bez zmian.} other {# oceny jest już wystawione w ten sposób, więc ten rok zostaje bez zmian.}}"
 
 #: src/components/grading/use-grading-change.tsx
 msgctxt "70AtEu"
@@ -5044,7 +5044,7 @@ msgstr "Zapisano na następny rok"
 #: src/components/grading/use-grading-change.tsx
 msgctxt "Oj_3-N"
 msgid "Someone gave a grade meanwhile. Try again to see what changes."
-msgstr "W międzyczasie wystawiono ocenę. Spróbuj ponownie, aby zobaczyć, co się zmieni."
+msgstr "W międzyczasie wystawiono ocenę. Spróbuj ponownie, aby zobaczyć, co się zmieni."
 
 #: src/components/grading/use-grading-change.tsx
 msgctxt "00nrV5"
@@ -5054,7 +5054,7 @@ msgstr "Tutejsze prawo wymaga co najmniej {least}."
 #: src/components/grading/use-grading-change.tsx
 msgctxt "bmwOId"
 msgid "Those numbers don’t fit together. Check the lowest, the highest and the passing grade."
-msgstr "Te liczby do siebie nie pasują. Sprawdź najniższą i najwyższą ocenę oraz próg zaliczenia."
+msgstr "Te liczby do siebie nie pasują. Sprawdź najniższą i najwyższą ocenę oraz próg zaliczenia."
 
 #: src/components/history/export-day.tsx
 msgctxt "r5enja"
@@ -5112,7 +5112,7 @@ msgstr "Rodzina odpowiedziała"
 #: src/components/history/use-family-history-words.ts
 msgctxt "uuHdh1"
 msgid "Family asked to change who picks up"
-msgstr "Rodzina prosi o zmianę osoby odbierającej"
+msgstr "Rodzina prosi o zmianę osoby odbierającej"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "oVHVJP"
@@ -5127,7 +5127,7 @@ msgstr "Umówiono spotkania"
 #: src/components/history/use-family-history-words.ts
 msgctxt "fG-p24"
 msgid "Family wrote from their phone"
-msgstr "Rodzina napisała z telefonu"
+msgstr "Rodzina napisała z telefonu"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "0nWFgk"
@@ -5152,7 +5152,7 @@ msgstr "Zaproponowano rodzinom terminy"
 #: src/components/history/use-family-history-words.ts
 msgctxt "Z5cP1U"
 msgid "A family’s word on AI"
-msgstr "Decyzja rodziny w sprawie AI"
+msgstr "Decyzja rodziny w sprawie AI"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "UQCIXq"
@@ -5187,7 +5187,7 @@ msgstr "Cofnięto wiadomość"
 #: src/components/history/use-family-history-words.ts
 msgctxt "r8Fpl2"
 msgid "Families told about reading aloud"
-msgstr "Powiadomiono rodziny o czytaniu na głos"
+msgstr "Powiadomiono rodziny o czytaniu na głos"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "CN_vCO"
@@ -5207,7 +5207,7 @@ msgstr "Zmiana nauczyciela"
 #: src/components/history/use-history-words.ts
 msgctxt "AalkrG"
 msgid "Test being made"
-msgstr "Sprawdzian w przygotowaniu"
+msgstr "Sprawdzian w przygotowaniu"
 
 #: src/components/history/use-history-words.ts
 msgctxt "6XHe1m"
@@ -5253,7 +5253,7 @@ msgstr "Herb szkoły"
 #: src/components/history/use-history-words.ts
 msgctxt "e-M8W1"
 msgid "Name and color"
-msgstr "Nazwa i kolor"
+msgstr "Nazwa i kolor"
 
 #: src/components/history/use-history-words.ts
 msgctxt "_6rpQR"
@@ -5474,7 +5474,7 @@ msgstr "Co widzi rola"
 #: src/components/history/use-history-words.ts
 msgctxt "sfDW1g"
 msgid "Lesson’s answers saved"
-msgstr "Zapisano odpowiedzi z lekcji"
+msgstr "Zapisano odpowiedzi z lekcji"
 
 #: src/components/history/use-history-words.ts
 msgctxt "3VaLhE"
@@ -5533,7 +5533,7 @@ msgstr "Zamieniono sprawdziany dwóch uczniów"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "kJqAqk"
 msgid "What your school uses"
-msgstr "Z czego korzysta twoja szkoła"
+msgstr "Z czego korzysta twoja szkoła"
 
 #: src/components/history/use-history-words.ts
 msgctxt "8eXaw6"
@@ -5559,7 +5559,7 @@ msgstr "Cotygodniowa rozmowa"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "_QBIPj"
 msgid "Request to join answered"
-msgstr "Odpowiedziano na prośbę o dołączenie"
+msgstr "Odpowiedziano na prośbę o dołączenie"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "5o_Ewl"
@@ -5575,7 +5575,7 @@ msgstr "Pobrano wyniki"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "Zw4kB1"
 msgid "Notice of absences"
-msgstr "Zawiadomienie o nieobecnościach"
+msgstr "Zawiadomienie o nieobecnościach"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -5598,7 +5598,7 @@ msgstr "Zatrzymano udostępnianie"
 #: src/components/history/use-marks-history-words.ts
 msgctxt "Uc1Shn"
 msgid "Missing work asked for"
-msgstr "Poproszono o brakującą pracę"
+msgstr "Poproszono o brakującą pracę"
 
 #. [history] A mark changed after its term was closed.
 #: src/components/history/use-marks-history-words.ts
@@ -5631,7 +5631,7 @@ msgstr "Decyzja nauczycieli"
 #: src/components/history/use-marks-history-words.ts
 msgctxt "DRTB3Z"
 msgid "Comments drafted with AI"
-msgstr "Szkice opinii z AI"
+msgstr "Szkice opinii z AI"
 
 #: src/components/history/use-marks-history-words.ts
 msgctxt "8g-hD6"
@@ -5648,7 +5648,7 @@ msgstr "Usunięto kolumnę"
 #: src/components/history/use-marks-history-words.ts
 msgctxt "sUsin8"
 msgid "Result from their last school"
-msgstr "Wynik z poprzedniej szkoły"
+msgstr "Wynik z poprzedniej szkoły"
 
 #. [history] What a teacher wrote for a student's report.
 #: src/components/history/use-marks-history-words.ts
@@ -5665,12 +5665,12 @@ msgstr "Zmieniono oceny"
 #: src/components/history/use-records-history-words.ts
 msgctxt "vBLIo8"
 msgid "List of people being prepared"
-msgstr "Lista osób w przygotowaniu"
+msgstr "Lista osób w przygotowaniu"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "AdKTZz"
 msgid "Family asked to correct a health note"
-msgstr "Rodzina prosi o poprawienie informacji o zdrowiu"
+msgstr "Rodzina prosi o poprawienie informacji o zdrowiu"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "WeYDR_"
@@ -5710,22 +5710,22 @@ msgstr "Zachowano to, co przyszło za późno"
 #: src/components/history/use-records-history-words.ts
 msgctxt "tnoWoX"
 msgid "Health note removed"
-msgstr "Usunięto informację o zdrowiu"
+msgstr "Usunięto informację o zdrowiu"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "gR3ILF"
 msgid "Health note"
-msgstr "Informacja o zdrowiu"
+msgstr "Informacja o zdrowiu"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "MnVv6u"
 msgid "Health notes"
-msgstr "Informacje o zdrowiu"
+msgstr "Informacje o zdrowiu"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "SesFYX"
 msgid "Family’s health request answered"
-msgstr "Odpowiedziano rodzinie w sprawie zdrowia"
+msgstr "Odpowiedziano rodzinie w sprawie zdrowia"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "IHKlFU"
@@ -5745,7 +5745,7 @@ msgstr "Przeczytano scenariusz lekcji"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "6e-zy9"
 msgid "Lessons from a file"
-msgstr "Lekcje z pliku"
+msgstr "Lekcje z pliku"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "WHL_RX"
@@ -5828,7 +5828,7 @@ msgstr "{name} nie jest już na liście"
 #: src/components/invite/asked-to-join.tsx
 msgctxt "b1DVxk"
 msgid "Asked to join"
-msgstr "Proszą o dołączenie"
+msgstr "Proszą o dołączenie"
 
 #. [button] About somebody who says they work at this school.
 #: src/components/invite/asked-to-join.tsx
@@ -5896,7 +5896,7 @@ msgstr "Napisz to na tablicy"
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "eM8VFF"
 msgid "New code, and let everyone in"
-msgstr "Nowy kod i wpuść wszystkich"
+msgstr "Nowy kod i wpuść wszystkich"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "KhrsOK"
@@ -5995,7 +5995,7 @@ msgstr "Parasol"
 #: src/components/keys/keys-missing.tsx
 msgctxt "-MlNxI"
 msgid "Who answers when a student asks for help?"
-msgstr "Kto odpowiada, gdy uczeń prosi o pomoc?"
+msgstr "Kto odpowiada, gdy uczeń prosi o pomoc?"
 
 #: src/components/keys/keys-missing.tsx
 msgctxt "pl9bCY"
@@ -6043,7 +6043,7 @@ msgstr "Drukuj kartę"
 #: src/components/keys/student-keys-sheet.tsx
 msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
-msgstr "Karta zgubiona: anuluj ją i wydrukuj nową"
+msgstr "Karta zgubiona: anuluj ją i wydrukuj nową"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/lesson-result.tsx
@@ -6096,7 +6096,7 @@ msgstr "Zaplanuj dla klasy {name}"
 #: src/components/library/library-home.tsx
 msgctxt "q2aV-8"
 msgid "Next for your classes"
-msgstr "Co dalej w twoich klasach"
+msgstr "Co dalej w twoich klasach"
 
 #. What this teacher planned or made.
 #: src/components/library/library-home.tsx
@@ -6107,7 +6107,7 @@ msgstr "Twoje materiały"
 #: src/components/library/library-home.tsx
 msgctxt "ysUGRF"
 msgid "Only at your school"
-msgstr "Tylko w twojej szkole"
+msgstr "Tylko w twojej szkole"
 
 #: src/components/library/library-search.tsx
 msgctxt "Mqdebv"
@@ -6123,7 +6123,7 @@ msgstr "Wpisz kod lub temat…"
 #: src/components/library/own-lesson-list.tsx
 msgctxt "djWDjE"
 msgid "No new lessons left this year"
-msgstr "W tym roku nie ma już nowych lekcji"
+msgstr "W tym roku nie ma już nowych lekcji"
 
 #. Writing a lesson from a teacher's own file failed.
 #: src/components/library/own-lesson-list.tsx
@@ -6165,7 +6165,7 @@ msgstr "{minutes, number} min"
 #: src/components/library/ready-list.tsx
 msgctxt "FSd2Qh"
 msgid "More lessons on the way"
-msgstr "Kolejne lekcje w drodze"
+msgstr "Kolejne lekcje w drodze"
 
 #: src/components/library/ready-list.tsx
 msgctxt "9RRCwo"
@@ -6192,7 +6192,7 @@ msgstr "Coś do napisania"
 #: src/components/library/ready-list.tsx
 msgctxt "q-mwlq"
 msgid "Writing task on the way"
-msgstr "Zadanie z pisania w drodze"
+msgstr "Zadanie z pisania w drodze"
 
 #: src/components/library/teacher-file.tsx
 msgctxt "s6rd8Z"
@@ -6202,7 +6202,7 @@ msgstr "Nie udało się odczytać tego pliku. Spróbuj ponownie albo użyj pliku
 #: src/components/library/teacher-file.tsx
 msgctxt "5lSLSJ"
 msgid "We didn’t find any words in that file."
-msgstr "W tym pliku nie ma żadnego tekstu."
+msgstr "W tym pliku nie ma żadnego tekstu."
 
 #: src/components/library/teacher-file.tsx
 msgctxt "YwVQJC"
@@ -6237,7 +6237,7 @@ msgstr "Usuń ten plik"
 #: src/components/library/teacher-file.tsx
 msgctxt "ubP1Wh"
 msgid "What it can teach"
-msgstr "Czego można z tego nauczyć"
+msgstr "Czego można z tego nauczyć"
 
 #: src/components/library/teacher-file.tsx
 msgctxt "E873s2"
@@ -6247,7 +6247,7 @@ msgstr "To mój materiał albo mam prawo go używać. Lekcję zobaczy tylko moja
 #: src/components/library/teacher-file.tsx
 msgctxt "SDIFOv"
 msgid "We didn’t find anything to teach in this file."
-msgstr "W tym pliku nie ma niczego, czego można by uczyć."
+msgstr "W tym pliku nie ma niczego, czego można by uczyć."
 
 #. [button] Asks for the lessons a teacher picked from their file.
 #: src/components/library/teacher-file.tsx
@@ -6265,7 +6265,7 @@ msgstr "Dla kogo"
 #: src/components/library/written-with.tsx
 msgctxt "6qxAPo"
 msgid "Written with AI and checked by two other AI readers. Read it before you use it."
-msgstr "Przygotowane przez AI i sprawdzone przez dwie inne AI. Przeczytaj, zanim użyjesz."
+msgstr "Przygotowane przez AI i sprawdzone przez dwie inne AI. Przeczytaj, zanim użyjesz."
 
 #: src/components/marks/calm-time.tsx
 msgctxt "dpPCOw"
@@ -6345,7 +6345,7 @@ msgstr "Zobacz zadanie"
 #: src/components/marks/column-sheets.tsx
 msgctxt "a16nch"
 msgid "{count, plural, one {Remove it and its # grade} other {Remove it and its # grades}}"
-msgstr "{count, plural, one {Usuń kolumnę i # ocenę} few {Usuń kolumnę i # oceny} many {Usuń kolumnę i # ocen} other {Usuń kolumnę i # oceny}}"
+msgstr "{count, plural, one {Usuń kolumnę i # ocenę} few {Usuń kolumnę i # oceny} many {Usuń kolumnę i # ocen} other {Usuń kolumnę i # oceny}}"
 
 #. Takes a column out of a class's marks.
 #: src/components/marks/column-sheets.tsx
@@ -6401,12 +6401,12 @@ msgstr "Dalej"
 #: src/components/marks/grades-bar.tsx
 msgctxt "c8MGgs"
 msgid "Ask {names} for it"
-msgstr "Poproś o oddanie: {names}"
+msgstr "Poproś o oddanie: {names}"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "uE-BGU"
 msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
-msgstr "{count, plural, one {Poproś # ucznia o oddanie} few {Poproś # uczniów o oddanie} many {Poproś # uczniów o oddanie} other {Poproś # ucznia o oddanie}}"
+msgstr "{count, plural, one {Poproś # ucznia o oddanie} few {Poproś # uczniów o oddanie} many {Poproś # uczniów o oddanie} other {Poproś # ucznia o oddanie}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
@@ -6444,7 +6444,7 @@ msgstr "Komuś brakuje jeszcze oceny."
 #: src/components/marks/grades-bar.tsx
 msgctxt "rT4v-U"
 msgid "This opens in the last week."
-msgstr "Można to zrobić w ostatnim tygodniu."
+msgstr "Można to zrobić w ostatnim tygodniu."
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "cy8O8G"
@@ -6454,7 +6454,7 @@ msgstr "Ktoś jeszcze pisze sprawdzian."
 #: src/components/marks/grades-bar.tsx
 msgctxt "MtjqTP"
 msgid "It’s on their Today to hand in"
-msgstr "Uczniowie mają to w „Dziś” do oddania"
+msgstr "Uczniowie mają to w „Dziś” do oddania"
 
 #. Goes to the first mark a student still owes.
 #: src/components/marks/grades-bar.tsx
@@ -6466,12 +6466,12 @@ msgstr "Zobacz, czego brakuje"
 #: src/components/marks/habits-field.tsx
 msgctxt "qd8m83"
 msgid "Habits of work, one on each line"
-msgstr "Nawyki w nauce, po jednym w wierszu"
+msgstr "Nawyki w nauce, po jednym w wierszu"
 
 #: src/components/marks/habits-field.tsx
 msgctxt "x4ymP9"
 msgid "Works well with others"
-msgstr "Dobrze pracuje z innymi"
+msgstr "Dobrze pracuje z innymi"
 
 #. How many times one mark counts in the average. {weight} is a number, such as ×2.
 #: src/components/marks/how-made.tsx
@@ -6527,7 +6527,7 @@ msgstr "Zobaczysz je tutaj, gdy nauczyciel je udostępni."
 #: src/components/marks/my-year.tsx
 msgctxt "QvuG3r"
 msgid "Your teacher will talk to you"
-msgstr "Nauczyciel z tobą porozmawia"
+msgstr "Nauczyciel z tobą porozmawia"
 
 #. A student in the middle of a test.
 #: src/components/marks/open-tests-sheet.tsx
@@ -6579,7 +6579,7 @@ msgstr "Bez odpowiedzi"
 #: src/components/marks/own-test-review.tsx
 msgctxt "ra9CTC"
 msgid "This question had a mistake"
-msgstr "W tym pytaniu był błąd"
+msgstr "W tym pytaniu był błąd"
 
 #. [answer-status] Some of the points.
 #: src/components/marks/own-test-review.tsx
@@ -6634,7 +6634,7 @@ msgstr "Plik nie powstał. Spróbuj ponownie."
 #: src/components/marks/print-sheet.tsx
 msgctxt "TE_yJL"
 msgid "Not in the file: {names}. Print them one by one."
-msgstr "Nie ma w pliku: {names}. Wydrukuj je pojedynczo."
+msgstr "Nie ma w pliku: {names}. Wydrukuj je pojedynczo."
 
 #. Whose report cards are printed.
 #: src/components/marks/print-sheet.tsx
@@ -6669,7 +6669,7 @@ msgstr "Mocne"
 #: src/components/marks/report-facts.tsx
 msgctxt "fBHBgE"
 msgid "Still learning"
-msgstr "W trakcie nauki"
+msgstr "W trakcie nauki"
 
 #: src/components/marks/report-facts.tsx
 msgctxt "uPbA5F"
@@ -6698,7 +6698,7 @@ msgstr "Przygotuj inny szkic"
 #: src/components/marks/reports-screen.tsx
 msgctxt "y5afes"
 msgid "Students already have it. Ask whoever leads the school to change it."
-msgstr "Uczniowie już ją mają. O zmianę poproś dyrekcję."
+msgstr "Uczniowie już ją mają. O zmianę poproś dyrekcję."
 
 #: src/components/marks/reports-screen.tsx
 msgctxt "9mzdGm"
@@ -6726,7 +6726,7 @@ msgstr "Opinia"
 #: src/components/marks/result-sheet.tsx
 msgctxt "OEoccC"
 msgid "From their last school"
-msgstr "Z poprzedniej szkoły"
+msgstr "Z poprzedniej szkoły"
 
 #. A teacher says one missing mark isn't owed by this student.
 #: src/components/marks/result-sheet.tsx
@@ -6743,7 +6743,7 @@ msgstr "Co oceniasz?"
 #: src/components/marks/talk-first.tsx
 msgctxt "SUsXTx"
 msgid "Talk to them first"
-msgstr "Najpierw z nimi porozmawiaj"
+msgstr "Najpierw z nimi porozmawiaj"
 
 #: src/components/marks/use-drafts.ts
 msgctxt "DtMOJq"
@@ -6764,7 +6764,7 @@ msgstr "Tego nie można już zmienić."
 #: src/components/marks/use-mark-saver.ts
 msgctxt "_L-ZS6"
 msgid "{count, plural, one {Someone else just changed that one. It shows theirs.} other {Someone else just changed # of these. They show theirs.}}"
-msgstr "{count, plural, one {Ktoś inny właśnie to zmienił. Widać nową wersję.} few {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} many {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} other {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.}}"
+msgstr "{count, plural, one {Ktoś inny właśnie to zmienił. Widać nową wersję.} few {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} many {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} other {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.}}"
 
 #: src/components/marks/use-paste-marks.ts
 msgctxt "NDFBuN"
@@ -6802,7 +6802,7 @@ msgstr "Niektórzy uczniowie czekają jeszcze na decyzję."
 #: src/components/marks/year-bar.tsx
 msgctxt "jDh97B"
 msgid "{count, plural, one {Decide about # student} other {Decide about # students}}"
-msgstr "{count, plural, one {Podejmij decyzję o # uczniu} few {Podejmij decyzję o # uczniach} many {Podejmij decyzję o # uczniach} other {Podejmij decyzję o # uczniach}}"
+msgstr "{count, plural, one {Podejmij decyzję o # uczniu} few {Podejmij decyzję o # uczniach} many {Podejmij decyzję o # uczniach} other {Podejmij decyzję o # uczniach}}"
 
 #. Writes down who passed the year in one class, for good.
 #. Ends a school year for good.
@@ -6826,7 +6826,7 @@ msgstr "Usuń to, czego nikt nie uczył"
 #: src/components/marks/year-left.tsx
 msgctxt "CeLB1z"
 msgid "Nobody took it this year"
-msgstr "W tym roku nikt jej nie sprawdzał"
+msgstr "W tym roku nikt jej nie sprawdzał"
 
 #: src/components/marks/year-table.tsx
 msgctxt "fd5Jiw"
@@ -6846,7 +6846,7 @@ msgstr "Cała klasa {name}"
 #: src/components/messages/audience-name.tsx
 msgctxt "ll3RnA"
 msgid "{count, number} in {name}"
-msgstr "{count, number} z klasy {name}"
+msgstr "{count, number} z klasy {name}"
 
 #. Under where a family and a teacher write to each other.
 #: src/components/messages/kept-note.tsx
@@ -6878,7 +6878,7 @@ msgstr "Rodziny mogą już wybrać termin"
 #: src/components/messages/meetings.tsx
 msgctxt "VDcGjk"
 msgid "Talk with families"
-msgstr "Rozmowy z rodzinami"
+msgstr "Rozmowy z rodzinami"
 
 #. Over a column of dates.
 #: src/components/messages/meetings.tsx
@@ -6966,7 +6966,7 @@ msgstr "Nic"
 #: src/components/messages/new-message.tsx
 msgctxt "H7yL9j"
 msgid "Their OK, signed"
-msgstr "Zgoda z podpisem"
+msgstr "Zgoda z podpisem"
 
 #. What a message to families asks back.
 #: src/components/messages/new-message.tsx
@@ -6988,17 +6988,17 @@ msgstr "Ta klasa się zmieniła. Sprawdź jeszcze raz, do kogo piszesz."
 #: src/components/messages/new-message.tsx
 msgctxt "94S03s"
 msgid "None of these families gets messages yet."
-msgstr "Żadna z tych rodzin nie dostaje jeszcze wiadomości."
+msgstr "Żadna z tych rodzin nie dostaje jeszcze wiadomości."
 
 #: src/components/messages/new-message.tsx
 msgctxt "hWIjg4"
 msgid "It’s already on its way"
-msgstr "Wiadomość jest już w drodze"
+msgstr "Wiadomość jest już w drodze"
 
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
 msgid "What do you need back?"
-msgstr "Czego potrzebujesz w odpowiedzi?"
+msgstr "Czego potrzebujesz w odpowiedzi?"
 
 #. A family opened a message.
 #. How many families opened a message.
@@ -7041,12 +7041,12 @@ msgstr "Nie dotarło"
 #: src/components/messages/talk.tsx
 msgctxt "AvNMDf"
 msgid "On its way"
-msgstr "W drodze"
+msgstr "W drodze"
 
 #: src/components/messages/talk.tsx
 msgctxt "MmfHIA"
 msgid "Nobody in this family gets messages now. The office can change that."
-msgstr "Nikt w tej rodzinie nie dostaje teraz wiadomości. Może to zmienić sekretariat."
+msgstr "Nikt w tej rodzinie nie dostaje teraz wiadomości. Może to zmienić sekretariat."
 
 #. A field to write to a teacher about their plan. {name} is the teacher.
 #: src/components/messages/talk.tsx
@@ -7105,7 +7105,7 @@ msgstr "Krzywda drugiej osoby"
 #: src/lib/records/record-words.ts
 msgctxt "2ykK_-"
 msgid "Left the room"
-msgstr "Wyjście z sali"
+msgstr "Wyjście z sali"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -7257,7 +7257,7 @@ msgstr "Twoje odpowiedzi są bezpieczne na tym urządzeniu."
 #: src/components/people/add-people.tsx
 msgctxt "zScykR"
 msgid "{name} is in"
-msgstr "{name} jest już w szkole"
+msgstr "{name} jest już w szkole"
 
 #: src/components/people/add-people.tsx
 msgctxt "Y8lhVt"
@@ -7302,7 +7302,7 @@ msgstr "Telefon lub e-mail"
 #: src/components/people/contact-rows.tsx
 msgctxt "pKCjKp"
 msgid "They read"
-msgstr "Czyta w języku"
+msgstr "Czyta w języku"
 
 #: src/components/people/contact-rows.tsx
 msgctxt "YQZi8P"
@@ -7351,13 +7351,13 @@ msgstr "Co trzeba wiedzieć"
 #: src/components/people/health-note-sheet.tsx
 msgctxt "Lep3q-"
 msgid "Peanut allergy. The EpiPen is in the office."
-msgstr "Alergia na orzeszki ziemne. EpiPen jest w sekretariacie."
+msgstr "Alergia na orzeszki ziemne. EpiPen jest w sekretariacie."
 
 #. A switch on a note about a child's health: teachers see it beside the child's name.
 #: src/components/people/health-note-sheet.tsx
 msgctxt "E1yweI"
 msgid "Everyone who’s with them should know"
-msgstr "Powinni wiedzieć wszyscy, którzy są z dzieckiem"
+msgstr "Powinni wiedzieć wszyscy, którzy są z dzieckiem"
 
 #: src/components/people/health-note-sheet.tsx
 msgctxt "2WQOpF"
@@ -7405,7 +7405,7 @@ msgstr "Kto się nie zgadza?"
 #: src/components/people/person-classes.tsx
 msgctxt "2zD8LV"
 msgid "{name} is in class {class}"
-msgstr "{name} jest w klasie {class}"
+msgstr "{name} jest w klasie {class}"
 
 #: src/components/people/person-classes.tsx
 msgctxt "RjqGkR"
@@ -7442,7 +7442,7 @@ msgstr "Ostatni dzień"
 #: src/components/people/person-classes.tsx
 msgctxt "OTEZwD"
 msgid "{name}’s grade in {class}"
-msgstr "{name}: poziom w klasie {class}"
+msgstr "{name}: poziom w klasie {class}"
 
 #: src/components/people/person-classes.tsx
 msgctxt "eTz-dm"
@@ -7511,7 +7511,7 @@ msgstr "Może odbierać dziecko"
 #: src/components/people/person-family.tsx
 msgctxt "_yX4FL"
 msgid "Take off this family"
-msgstr "Usuń z tej rodziny"
+msgstr "Usuń z tej rodziny"
 
 #: src/components/people/person-family.tsx
 msgctxt "JZaYkg"
@@ -7543,7 +7543,7 @@ msgstr "Co kto może"
 #: src/components/people/person-health.tsx
 msgctxt "KGIm1X"
 msgid "Everyone who’s with them sees it"
-msgstr "Widzą wszyscy, którzy są z dzieckiem"
+msgstr "Widzą wszyscy, którzy są z dzieckiem"
 
 #. Beside a note about a child's health that only a few people at school may open.
 #: src/components/people/person-health.tsx
@@ -7672,7 +7672,7 @@ msgstr "{name} to ktoś inny"
 #: src/components/people/same-person.tsx
 msgctxt "SWx0t1"
 msgid "Join with a duplicate"
-msgstr "Połącz z powtórzonym wpisem"
+msgstr "Połącz z powtórzonym wpisem"
 
 #: src/components/people/same-person.tsx
 msgctxt "-D-AuX"
@@ -7688,7 +7688,7 @@ msgstr "Wycofano"
 #: src/components/people/undo-import.tsx
 msgctxt "TknpVI"
 msgid "{count, plural, one {# person} other {# people}} from your last list"
-msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}} z ostatniej listy"
+msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}} z ostatniej listy"
 
 #: src/components/people/undo-import.tsx
 msgctxt "iN0oQ6"
@@ -7698,7 +7698,7 @@ msgstr "Cofnąć całą listę?"
 #: src/components/people/undo-import.tsx
 msgctxt "mA_HFx"
 msgid "Everyone it added goes, except those someone has written about since. You can do this until {date}."
-msgstr "Znikną wszystkie dodane osoby oprócz tych, o których ktoś już coś napisał. Można to zrobić do: {date}."
+msgstr "Znikną wszystkie dodane osoby oprócz tych, o których ktoś już coś napisał. Można to zrobić do: {date}."
 
 #. [button] A teacher takes back work they gave, before anyone opened it.
 #: src/components/people/undo-import.tsx
@@ -7720,12 +7720,12 @@ msgstr "Klasa tej osoby już się zmieniła, więc nie można tego cofnąć."
 #: src/components/people/use-person-reasons.ts
 msgctxt "rIrtsJ"
 msgid "They have open grades on another scale. Close those first, or take them out."
-msgstr "Są otwarte oceny w innej skali. Najpierw je zamknij albo usuń."
+msgstr "Są otwarte oceny w innej skali. Najpierw je zamknij albo usuń."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "pAUSdr"
 msgid "Open the other person’s page and join them from there."
-msgstr "Otwórz stronę drugiej osoby i połącz wpisy stamtąd."
+msgstr "Otwórz stronę drugiej osoby i połącz wpisy stamtąd."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "QECMvO"
@@ -7735,7 +7735,7 @@ msgstr "Do czasu potwierdzenia szkoły tylko imiona."
 #: src/components/people/use-person-reasons.ts
 msgctxt "TfkMmR"
 msgid "They’re in that class already."
-msgstr "Ta osoba już jest w tej klasie."
+msgstr "Ta osoba już jest w tej klasie."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "7n_wL6"
@@ -7750,12 +7750,12 @@ msgstr "To data sprzed dołączenia do tej klasy."
 #: src/components/people/use-person-reasons.ts
 msgctxt "aGQkoh"
 msgid "Someone has written about them in the new class, so it can’t be undone."
-msgstr "W nowej klasie ktoś już coś o tej osobie napisał, więc nie można tego cofnąć."
+msgstr "W nowej klasie ktoś już coś o tej osobie napisał, więc nie można tego cofnąć."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "jq86sX"
 msgid "We can’t read that phone or email."
-msgstr "Coś się nie zgadza w tym numerze lub adresie."
+msgstr "Coś się nie zgadza w tym numerze lub adresie."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "QhsgFN"
@@ -7804,7 +7804,7 @@ msgstr "Zabierz"
 #: src/components/plan/change-it.tsx
 msgctxt "vSCbXg"
 msgid "What to change in this class"
-msgstr "Co zmienić w tych zajęciach"
+msgstr "Co zmienić w tych zajęciach"
 
 #: src/components/plan/change-it.tsx
 msgctxt "R1OCBL"
@@ -7862,7 +7862,7 @@ msgstr "Dla szybszych"
 #: src/components/plan/newer-notice.tsx
 msgctxt "epCADS"
 msgid "We fixed a mistake in this class"
-msgstr "Poprawiliśmy błąd w tych zajęciach"
+msgstr "Poprawiliśmy błąd w tych zajęciach"
 
 #: src/components/plan/newer-notice.tsx
 msgctxt "CsVzLY"
@@ -7892,7 +7892,7 @@ msgstr "Rozumiem"
 #: src/components/plan/not-written.tsx
 msgctxt "h1qd5h"
 msgid "Today tells you when it’s ready."
-msgstr "Gdy będzie gotowe, zobaczysz to w „Dziś”."
+msgstr "Gdy będzie gotowe, zobaczysz to w „Dziś”."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"
@@ -7923,17 +7923,17 @@ msgstr "Szkoła wykorzystała już nowe scenariusze na ten rok. Nadal możesz za
 #: src/components/plan/not-written.tsx
 msgctxt "0j3Zb0"
 msgid "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it."
-msgstr "Gdy to zaplanujesz, przygotujemy scenariusz lekcji, aktywność, kartę pracy i coś do napisania dla klasy."
+msgstr "Gdy to zaplanujesz, przygotujemy scenariusz lekcji, aktywność, kartę pracy i coś do napisania dla klasy."
 
 #: src/components/plan/not-written.tsx
 msgctxt "uWUuSX"
 msgid "We write the lesson plan, an activity and a worksheet as soon as you plan it."
-msgstr "Gdy to zaplanujesz, przygotujemy scenariusz lekcji, aktywność i kartę pracy."
+msgstr "Gdy to zaplanujesz, przygotujemy scenariusz lekcji, aktywność i kartę pracy."
 
 #: src/components/plan/not-written.tsx
 msgctxt "FkRPGp"
 msgid "Plan it, and we write it from {day}."
-msgstr "Zaplanuj to, a zaczniemy przygotowywać: {day}."
+msgstr "Zaplanuj to, a zaczniemy przygotowywać: {day}."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -7978,7 +7978,7 @@ msgstr "Inny scenariusz"
 #: src/components/plan/plan-bar.tsx
 msgctxt "wD48JX"
 msgid "Ask for a change"
-msgstr "Poproś o zmianę"
+msgstr "Poproś o zmianę"
 
 #. Someone read this plan and it's fine.
 #: src/components/plan/plan-bar.tsx
@@ -8044,12 +8044,12 @@ msgstr "Mam tylko {minutes, number} min"
 #: src/components/plan/plan-screen.tsx
 msgctxt "Dnncnd"
 msgid "Take it off the calendar"
-msgstr "Usuń z kalendarza"
+msgstr "Usuń z kalendarza"
 
 #: src/components/plan/plan-screen.tsx
 msgctxt "yHmL6S"
 msgid "This class has no free time in the next weeks."
-msgstr "W najbliższych tygodniach ta klasa nie ma wolnego terminu."
+msgstr "W najbliższych tygodniach ta klasa nie ma wolnego terminu."
 
 #. The classroom's chalkboard.
 #: src/components/plan/print-class.tsx
@@ -8126,7 +8126,7 @@ msgstr "do {time}"
 #: src/components/room/show-lesson.tsx
 msgctxt "fGb8JG"
 msgid "Leave the big screen"
-msgstr "Wyjdź z dużego ekranu"
+msgstr "Wyjdź z dużego ekranu"
 
 #. The whole class does an activity together.
 #. Every student of the class.
@@ -8146,13 +8146,13 @@ msgstr "Samodzielnie"
 #: src/components/plan/use-class-sets.ts
 msgctxt "X16fv0"
 msgid "In pairs"
-msgstr "W parach"
+msgstr "W parach"
 
 #. Students do an activity in groups of {size}.
 #: src/components/plan/use-class-sets.ts
 msgctxt "EHAF34"
 msgid "In groups of {size, number}"
-msgstr "W grupach po {size, number}"
+msgstr "W grupach po {size, number}"
 
 #. How many pairs a class makes for an activity.
 #: src/components/plan/use-class-sets.ts
@@ -8164,7 +8164,7 @@ msgstr "{count, plural, one {# para} few {# pary} many {# par} other {# pary}}"
 #: src/components/plan/use-class-sets.ts
 msgctxt "N2hBgp"
 msgid "{count, plural, one {1 group of 3} other {# pairs, one of them with 3}}"
-msgstr "{count, plural, one {1 grupa po 3} few {# pary, w tym jedna trójka} many {# par, w tym jedna trójka} other {# pary, w tym jedna trójka}}"
+msgstr "{count, plural, one {1 grupa po 3} few {# pary, w tym jedna trójka} many {# par, w tym jedna trójka} other {# pary, w tym jedna trójka}}"
 
 #. How many groups a class makes for an activity.
 #: src/components/plan/use-class-sets.ts
@@ -8205,7 +8205,7 @@ msgstr "Dla każdego ucznia"
 #: src/components/plan/use-plan-actions.ts
 msgctxt "tVU_xe"
 msgid "Taken off the calendar"
-msgstr "Usunięto z kalendarza"
+msgstr "Usunięto z kalendarza"
 
 #: src/components/plan/use-plan-links.ts
 msgctxt "rAJHJ7"
@@ -8230,7 +8230,7 @@ msgstr "Nie udało się tego zmienić. Spróbuj ponownie."
 #: src/components/plan/use-plan-reasons.ts
 msgctxt "xtNrdD"
 msgid "Say what to change in this class, such as its length or what you don’t have."
-msgstr "Napisz, co zmienić w tych zajęciach, na przykład ich długość albo to, czego nie masz."
+msgstr "Napisz, co zmienić w tych zajęciach, na przykład ich długość albo to, czego nie masz."
 
 #: src/components/plan/use-plan-reasons.ts
 msgctxt "aGsspB"
@@ -8240,7 +8240,7 @@ msgstr "Ta klasa nie ma wtedy zajęć."
 #: src/components/plan/use-plan-reasons.ts
 msgctxt "Wv0uC6"
 msgid "There’s already a plan at that time."
-msgstr "W tym czasie jest już zaplanowany scenariusz."
+msgstr "W tym czasie jest już zaplanowany scenariusz."
 
 #: src/components/plan/use-plan-reasons.ts
 msgctxt "Bt81-e"
@@ -8261,7 +8261,7 @@ msgstr "Trudne dla kilku osób"
 #: src/components/reading/class-reading.tsx
 msgctxt "j_i5RH"
 msgid "Half the students of this grade read {from, number} to {to, number} words a minute at this time of year."
-msgstr "O tej porze roku połowa uczniów z tego poziomu czyta od {from, number} do {to, number} słów na minutę."
+msgstr "O tej porze roku połowa uczniów z tego poziomu czyta od {from, number} do {to, number} słów na minutę."
 
 #. Opens the study a number comes from.
 #: src/components/reading/class-reading.tsx
@@ -8273,7 +8273,7 @@ msgstr "Źródło"
 #: src/components/reading/class-reading.tsx
 msgctxt "wIj7_X"
 msgid "We’re still testing this. It has only heard adults, and it often misses a word said badly. Listen yourself before you rely on it."
-msgstr "Jeszcze to testujemy. Na razie słuchało tylko dorosłych i często nie wyłapuje źle przeczytanego słowa. Posłuchaj, zanim na tym polegasz."
+msgstr "Jeszcze to testujemy. Na razie słuchało tylko dorosłych i często nie wyłapuje źle przeczytanego słowa. Posłuchaj, zanim na tym polegasz."
 
 #. A child read aloud and no number could be given, or they read to a person.
 #: src/components/reading/class-reading.tsx
@@ -8372,7 +8372,7 @@ msgstr "słów na minutę"
 #: src/components/reading/text-list.tsx
 msgctxt "57s4zz"
 msgid "Difficulty {step, number} of {steps, number}"
-msgstr "Trudność {step, number} z {steps, number}"
+msgstr "Trudność {step, number} z {steps, number}"
 
 #. No text to read aloud exists in the class's language and age.
 #: src/components/reading/text-list.tsx
@@ -8390,7 +8390,7 @@ msgstr "Liczba słów: {words, number}"
 #: src/components/reading/text-preview.tsx
 msgctxt "mmfbgT"
 msgid "About this text"
-msgstr "O tym tekście"
+msgstr "O tym tekście"
 
 #: src/components/reason/reason-sheet.tsx
 msgctxt "NTFIAO"
@@ -8413,7 +8413,7 @@ msgstr "Kiedy"
 #: src/components/results/square-readout.tsx
 msgctxt "Mi_UKs"
 msgid "{share} before"
-msgstr "{share} wcześniej"
+msgstr "{share} przed zmianą"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -8494,12 +8494,12 @@ msgstr "Na zajęciach"
 #: src/components/roles/role-areas.tsx
 msgctxt "NyOf_0"
 msgid "About each student"
-msgstr "O każdym uczniu"
+msgstr "O każdym uczniu"
 
 #: src/components/roles/role-areas.tsx
 msgctxt "mi2PLR"
 msgid "People and families"
-msgstr "Osoby i rodziny"
+msgstr "Osoby i rodziny"
 
 #. How the school itself is run.
 #: src/components/roles/role-areas.tsx
@@ -8510,7 +8510,7 @@ msgstr "Szkoła"
 #: src/components/roles/role-people.tsx
 msgctxt "xSarup"
 msgid "Hasn’t joined yet"
-msgstr "Jeszcze nie w szkole"
+msgstr "Jeszcze nie w szkole"
 
 #: src/components/roles/role-people.tsx
 msgctxt "l2fQLk"
@@ -8600,7 +8600,7 @@ msgstr "Notatki nauczycieli"
 #: src/components/roles/use-area-names.ts
 msgctxt "r5ELz8"
 msgid "Work and tests"
-msgstr "Zadania i sprawdziany"
+msgstr "Zadania i sprawdziany"
 
 #. How far a role goes.
 #: src/components/roles/use-area-names.ts
@@ -8662,7 +8662,7 @@ msgstr "Wpisz kod na telefonie"
 #: src/components/room/board-code.tsx
 msgctxt "3HHTur"
 msgid "That code isn’t right, or it’s from another day."
-msgstr "Ten kod jest nieprawidłowy albo z innego dnia."
+msgstr "Ten kod jest nieprawidłowy albo z innego dnia."
 
 #: src/components/room/followed-board.tsx
 msgctxt "LM-SbQ"
@@ -8677,7 +8677,7 @@ msgstr "Otwórz na pełnym ekranie"
 #: src/components/room/hold-card.tsx
 msgctxt "LQiACV"
 msgid "A card held up in four ways. The letter at the top is the answer: A, B, C or D."
-msgstr "Kartonik trzymany na cztery sposoby. Litera u góry to odpowiedź: A, B, C lub D."
+msgstr "Kartonik trzymany na cztery sposoby. Litera u góry to odpowiedź: A, B, C lub D."
 
 #: src/components/room/open-board.tsx
 msgctxt "AzJxQS"
@@ -8719,13 +8719,13 @@ msgstr "{count, plural, one {# stolik} few {# stoliki} many {# stolików} other 
 #: src/components/room/print-answer-cards.tsx
 msgctxt "3FxlkT"
 msgid "Answer cards for {name}"
-msgstr "Kartoniki z odpowiedziami: {name}"
+msgstr "Kartoniki z odpowiedziami: {name}"
 
 #. [button] Prints the paper cards a class holds up to answer questions.
 #: src/components/room/print-answer-cards.tsx
 msgctxt "xaDSlL"
 msgid "Print answer cards"
-msgstr "Drukuj kartoniki z odpowiedziami"
+msgstr "Drukuj kartoniki z odpowiedziami"
 
 #. Tables of a class racing by what they know.
 #: src/components/room/race-track.tsx
@@ -8743,7 +8743,7 @@ msgstr "Stolik {table, number}: {percent, number}%"
 #: src/components/room/room-camera.tsx
 msgctxt "WDqg2I"
 msgid "The class, through this phone’s camera"
-msgstr "Klasa w kamerze tego telefonu"
+msgstr "Klasa w kamerze tego telefonu"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "qOLTI7"
@@ -8782,7 +8782,7 @@ msgstr "Zadaj więcej pytań"
 #: src/components/scan/scan-panel.tsx
 msgctxt "xflVZ5"
 msgid "Saved on this phone. It sends when there’s internet."
-msgstr "Zapisano w tym telefonie. Wyśle się, gdy będzie internet."
+msgstr "Zapisano w tym telefonie. Wyśle się, gdy będzie internet."
 
 #: src/components/room/room-question-sheet.tsx
 msgctxt "0OIVm8"
@@ -8912,7 +8912,7 @@ msgstr "{count, plural, one {{names} już wie} few {{names} już wiedzą} many {
 #: src/components/safety/talk.tsx
 msgctxt "JC3LGG"
 msgid "{name}, any time, free"
-msgstr "{name}, o każdej porze, bezpłatnie"
+msgstr "{name}, o każdej porze, bezpłatnie"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
@@ -9001,12 +9001,12 @@ msgstr "{count, plural, one {# sprawdzian się nie zapisał. Odczytaj go jeszcze
 #: src/components/scan/scan-screen.tsx
 msgctxt "K9vMbE"
 msgid "There’s no sheet of this test in that file"
-msgstr "W tym pliku nie ma żadnej kartki z tego sprawdzianu"
+msgstr "W tym pliku nie ma żadnej kartki z tego sprawdzianu"
 
 #: src/components/scan/scan-screen.tsx
 msgctxt "jAiI6x"
 msgid "The tests, through this phone’s camera"
-msgstr "Sprawdziany w kamerze tego telefonu"
+msgstr "Sprawdziany w kamerze tego telefonu"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"
@@ -9016,7 +9016,7 @@ msgstr "Już odczytana"
 #: src/components/scan/shown-sheet.tsx
 msgctxt "rp5EHP"
 msgid "Page {read, number} of {of, number}"
-msgstr "Strona {read, number} z {of, number}"
+msgstr "Strona {read, number} z {of, number}"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "2UgtFW"
@@ -9026,18 +9026,18 @@ msgstr "{count, plural, one {# odpowiedź pisemna do sprawdzenia} few {# odpowie
 #: src/components/scan/shown-sheet.tsx
 msgctxt "ZQ4-ha"
 msgid "This sheet isn’t from this class"
-msgstr "Ta kartka nie jest z tej klasy"
+msgstr "Ta kartka nie jest z tej klasy"
 
 #. A sheet from another test. {title} is its name and {name} its class.
 #: src/components/scan/shown-sheet.tsx
 msgctxt "7b9o-B"
 msgid "This one is from “{title}”, {name}"
-msgstr "Ta kartka jest z „{title}”, {name}"
+msgstr "Ta kartka jest z „{title}”, {name}"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "BWtymW"
 msgid "This sheet is from another test"
-msgstr "Ta kartka jest z innego sprawdzianu"
+msgstr "Ta kartka jest z innego sprawdzianu"
 
 #: src/components/search/search-button.tsx
 #: src/components/search/search-dialog.tsx
@@ -9487,7 +9487,7 @@ msgstr "Odczytuje twarze lub nastroje"
 #: src/components/settings/ai-never.tsx
 msgctxt "GsB-OL"
 msgid "Never, in any school"
-msgstr "Nigdy, w żadnej szkole"
+msgstr "Nigdy, w żadnej szkole"
 
 #. [setting] AI helps no student of these grades.
 #: src/components/settings/ai-settings.tsx
@@ -9505,12 +9505,12 @@ msgstr "Włączone"
 #: src/components/settings/ai-settings.tsx
 msgctxt "IR0NY6"
 msgid "With the teacher"
-msgstr "Z nauczycielem"
+msgstr "Z nauczycielem"
 
 #: src/components/settings/ai-settings.tsx
 msgctxt "UIGi-I"
 msgid "Students can use AI"
-msgstr "Uczniowie mogą korzystać z AI"
+msgstr "Uczniowie mogą korzystać z AI"
 
 #. A link to the law that limits what AI may do with students of some grades.
 #: src/components/settings/ai-settings.tsx
@@ -9528,7 +9528,7 @@ msgstr "Wyłączone na wszystkich poziomach."
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "AKTZdO"
 msgid "Off in {grades}, by law."
-msgstr "{grades}: wyłączone z mocy prawa."
+msgstr "{grades}: wyłączone z mocy prawa."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "Dv9UhI"
@@ -9539,7 +9539,7 @@ msgstr "Odczytuje pismo ręczne"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4TM_HK"
 msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr "W fazie testów. Próbowaliśmy na głosach dorosłych, nie dzieci."
+msgstr "W fazie testów. Próbowaliśmy na głosach dorosłych, nie dzieci."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "RgGFUP"
@@ -9549,7 +9549,7 @@ msgstr "Słucha, jak uczniowie czytają na głos"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "euJJqW"
 msgid "Drafts plans and tests"
-msgstr "Przygotowuje szkice scenariuszy i sprawdzianów"
+msgstr "Przygotowuje szkice scenariuszy i sprawdzianów"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "rJIo2e"
@@ -9560,7 +9560,7 @@ msgstr "Przygotowuje szkice opinii na świadectwa"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "UOh6vt"
 msgid "Points at passages and suggests what to say. The teacher grades."
-msgstr "Wskazuje fragmenty i podpowiada, co napisać. Ocenia nauczyciel."
+msgstr "Wskazuje fragmenty i podpowiada, co napisać. Ocenia nauczyciel."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "8xbMHp"
@@ -9571,12 +9571,12 @@ msgstr "Najpierw czyta prace uczniów"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "5EQcBk"
 msgid "Reads questions about the school"
-msgstr "Czyta pytania o szkołę"
+msgstr "Czyta pytania o szkołę"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4Vg0RQ"
 msgid "Translates messages with families"
-msgstr "Tłumaczy wiadomości z rodzinami"
+msgstr "Tłumaczy wiadomości z rodzinami"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "7blPqk"
@@ -9620,7 +9620,7 @@ msgstr "Okres próbny trwa do tego dnia."
 #: src/components/settings/card-plan.tsx
 msgctxt "D6XFia"
 msgid "The payment didn’t go through. Pay it and nothing stops."
-msgstr "Płatność nie przeszła. Zapłać, a nic się nie zatrzyma."
+msgstr "Płatność nie przeszła. Zapłać, a nic się nie zatrzyma."
 
 #. Under a price: it's for one year, for this many students.
 #: src/components/settings/card-plan.tsx
@@ -9650,7 +9650,7 @@ msgstr "Karta i faktury"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Wysyłane na {email}"
+msgstr "Wysłano: {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9774,12 +9774,12 @@ msgstr "Następny pakiet zaczyna się {next}. Wszystko działa do {works}. Potem
 #: src/components/settings/contract-view.tsx
 msgctxt "hU6sd7"
 msgid "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}."
-msgstr "Pakiet skończył się {ended}. Wszystko działa do {works}. Potem można tylko czytać i do {read} pobrać dane."
+msgstr "Pakiet skończył się {ended}. Wszystko działa do {works}. Potem można tylko czytać i do {read} pobrać dane."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "JsgSeq"
 msgid "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}."
-msgstr "Pakiet skończył się {ended}. Nie można już nic zmienić. Można wszystko czytać i do {read} pobrać dane."
+msgstr "Pakiet skończył się {ended}. Nie można już nic zmienić. Można wszystko czytać i do {read} pobrać dane."
 
 #: src/components/settings/contract-view.tsx
 #: src/components/setup/search-step.tsx
@@ -9849,7 +9849,7 @@ msgstr "Usuń"
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
 msgid "Move {name} up"
-msgstr "Przesuń w górę: {name}"
+msgstr "Przesuń w górę: {name}"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "lhDdW3"
@@ -9917,7 +9917,7 @@ msgstr "Wypróbuj wszystko przez 60 dni"
 #: src/components/settings/plan-offers.tsx
 msgctxt "xwBTYK"
 msgid "Nothing to pay, and no card."
-msgstr "Nic nie płacisz i nie podajesz karty."
+msgstr "Nic nie płacisz i nie podajesz karty."
 
 #. [start-trial] Starts a school's 60 days.
 #: src/components/settings/plan-offers.tsx
@@ -9953,7 +9953,7 @@ msgstr "Okres próbny kończy się {day}, więc płacisz dzisiaj."
 #: src/components/settings/plan-words.ts
 msgctxt "QOVJWy"
 msgid "School and lessons"
-msgstr "Szkoła i lekcje"
+msgstr "Szkoła i lekcje"
 
 #. The name of the plan that runs a school, without lessons for students.
 #: src/components/settings/plan-words.ts
@@ -9970,22 +9970,22 @@ msgstr "Brak pakietu"
 #: src/components/settings/plan-words.ts
 msgctxt "CpuDpe"
 msgid "Lessons students do on their own aren’t in it."
-msgstr "Nie ma w nim lekcji, które uczniowie robią samodzielnie."
+msgstr "Nie ma w nim lekcji, które uczniowie robią samodzielnie."
 
 #: src/components/settings/plan-words.ts
 msgctxt "lXEzmm"
 msgid "Attendance, grades and messages to families aren’t open."
-msgstr "Nie ma w nim frekwencji, ocen ani wiadomości do rodzin."
+msgstr "Nie ma w nim frekwencji, ocen ani wiadomości do rodzin."
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "JZjcp2"
 msgid "No messages at night"
-msgstr "Bez wiadomości w nocy"
+msgstr "Bez wiadomości w nocy"
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "PveeWT"
 msgid "If a child isn’t at school, we tell their family anyway."
-msgstr "Jeśli dziecka nie ma w szkole, i tak powiadamiamy rodzinę."
+msgstr "Jeśli dziecka nie ma w szkole, i tak powiadamiamy rodzinę."
 
 #. Takes back stopping a plan, so it renews.
 #: src/components/settings/renew-switch.tsx
@@ -10007,7 +10007,7 @@ msgstr "Zakończyć {day}?"
 #: src/components/settings/renew-switch.tsx
 msgctxt "V5uRZn"
 msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
-msgstr "Nie pobierzemy kolejnej opłaty. Po tym dniu wszystko działa jeszcze przez 30 dni, a potem masz 90 dni na pobranie danych."
+msgstr "Nie pobierzemy kolejnej opłaty. Po tym dniu wszystko działa jeszcze przez 30 dni, a potem masz 90 dni na pobranie danych."
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "v9WjrZ"
@@ -10028,7 +10028,7 @@ msgstr "Starsi uczniowie wpisują kod ze swojej karty."
 #: src/components/settings/tell-families.tsx
 msgctxt "X456Ju"
 msgid "No family gets messages here yet. Copy it and send it your way."
-msgstr "Żadna rodzina nie dostaje tu jeszcze wiadomości. Skopiuj tekst i wyślij go po swojemu."
+msgstr "Żadna rodzina nie dostaje tu jeszcze wiadomości. Skopiuj tekst i wyślij go po swojemu."
 
 #: src/components/settings/tell-families.tsx
 msgctxt "ZbdGsL"
@@ -10075,7 +10075,7 @@ msgstr "Ktoś najpierw czyta scenariusze lekcji"
 #: src/components/settings/use-plan-change.ts
 msgctxt "Bp6oZ0"
 msgid "The card was refused. Change it and try again."
-msgstr "Karta została odrzucona. Zmień ją i spróbuj ponownie."
+msgstr "Karta została odrzucona. Zmień ją i spróbuj ponownie."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "QjpEnG"
@@ -10085,12 +10085,12 @@ msgstr "Szkoła ma już pakiet albo skończyła okres próbny."
 #: src/components/settings/use-plan-change.ts
 msgctxt "UpeyCy"
 msgid "Your plan changed meanwhile. Open this page again."
-msgstr "Pakiet w międzyczasie się zmienił. Otwórz tę stronę ponownie."
+msgstr "Pakiet w międzyczasie się zmienił. Otwórz tę stronę ponownie."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "zCpmJJ"
 msgid "We’re still checking your other school. Try this one after that."
-msgstr "Sprawdzamy jeszcze twoją drugą szkołę. Spróbuj z tą później."
+msgstr "Sprawdzamy jeszcze twoją drugą szkołę. Spróbuj z tą później."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
@@ -10100,17 +10100,17 @@ msgstr "Szkoła jest potwierdzona"
 #: src/components/setup/agreement-step.tsx
 msgctxt "fZ0Vs1"
 msgid "We’re checking with your school"
-msgstr "Sprawdzamy to z twoją szkołą"
+msgstr "Sprawdzamy to z twoją szkołą"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "AXcEQe"
 msgid "You can add families, birth dates and student logins."
-msgstr "Możesz dodać rodziny, daty urodzenia i logowanie uczniów."
+msgstr "Możesz dodać rodziny, daty urodzenia i logowanie uczniów."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "HA9dLP"
 msgid "Until then, add first names and classes. Families, birth dates and student logins open once it’s done."
-msgstr "Do tego czasu dodawaj imiona i klasy. Rodziny, daty urodzenia i logowanie uczniów włączą się po potwierdzeniu."
+msgstr "Do tego czasu dodawaj imiona i klasy. Rodziny, daty urodzenia i logowanie uczniów włączą się po potwierdzeniu."
 
 #. Goes on without agreeing yet. It's asked again later.
 #: src/components/setup/agreement-step.tsx
@@ -10126,7 +10126,7 @@ msgstr "Zgadzam się"
 #: src/components/setup/agreement-step.tsx
 msgctxt "nsJP7d"
 msgid "Only the principal, or whoever signs for the school, can say yes. We check with your school, and until then it holds first names only."
-msgstr "Zgodę może wyrazić tylko dyrekcja albo osoba, która podpisuje w imieniu szkoły. Sprawdzimy to ze szkołą, a do tego czasu będą tu tylko imiona."
+msgstr "Zgodę może wyrazić tylko dyrekcja albo osoba, która podpisuje w imieniu szkoły. Sprawdzimy to ze szkołą, a do tego czasu będą tu tylko imiona."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "m4c_De"
@@ -10136,7 +10136,7 @@ msgstr "Twoje imię i nazwisko"
 #: src/components/setup/agreement-step.tsx
 msgctxt "xV5gJD"
 msgid "Your job at the school"
-msgstr "Twoje stanowisko w szkole"
+msgstr "Twoje stanowisko w szkole"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "GrcRzh"
@@ -10146,7 +10146,7 @@ msgstr "Nadal należą do szkoły"
 #: src/components/setup/agreement-words.tsx
 msgctxt "3SloEh"
 msgid "We keep your students’ records only to run Zoonk for Schools for you, and do only what your school asks with them."
-msgstr "Przechowujemy dane uczniów tylko po to, żeby prowadzić dla was Zoonk dla szkół, i robimy z nimi tylko to, o co prosi szkoła."
+msgstr "Przechowujemy dane uczniów tylko po to, żeby prowadzić dla was Zoonk dla szkół, i robimy z nimi tylko to, o co prosi szkoła."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "I9mHg2"
@@ -10156,7 +10156,7 @@ msgstr "Co przechowujemy"
 #: src/components/setup/agreement-words.tsx
 msgctxt "4Cfq2t"
 msgid "What your school adds: names, birth dates, families and how to reach them, attendance, work and grades. Health notes only if you write them."
-msgstr "To, co doda szkoła: nazwiska, daty urodzenia, rodziny i kontakt do nich, frekwencję, prace i oceny. Informacje o zdrowiu tylko wtedy, gdy je wpiszesz."
+msgstr "To, co doda szkoła: nazwiska, daty urodzenia, rodziny i kontakt do nich, frekwencję, prace i oceny. Informacje o zdrowiu tylko wtedy, gdy je wpiszesz."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "rZLNN8"
@@ -10176,7 +10176,7 @@ msgstr "Kto może je widzieć"
 #: src/components/setup/agreement-words.tsx
 msgctxt "h0iGqp"
 msgid "Only the people your school gives a role to. On our side, only who needs to fix something you asked about. Everyone keeps them private."
-msgstr "Tylko osoby, którym szkoła nada rolę. U nas tylko ten, kto musi naprawić coś, o co prosicie. Wszyscy zachowują poufność."
+msgstr "Tylko osoby, którym szkoła nada rolę. U nas tylko ten, kto musi naprawić coś, o co prosicie. Wszyscy zachowują poufność."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "2Cxk5s"
@@ -10186,7 +10186,7 @@ msgstr "Kto nam pomaga"
 #: src/components/setup/agreement-words.tsx
 msgctxt "dCd2pK"
 msgid "The companies that run our servers hold the records for us and may use them for nothing else. We tell you before we add another one, and you can say no."
-msgstr "Firmy, które prowadzą nasze serwery, przechowują dane dla nas i nie mogą ich używać do niczego innego. Zanim dodamy kolejną, powiemy o tym, a szkoła może się nie zgodzić."
+msgstr "Firmy, które prowadzą nasze serwery, przechowują dane dla nas i nie mogą ich używać do niczego innego. Zanim dodamy kolejną, powiemy o tym, a szkoła może się nie zgodzić."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "wtCBlz"
@@ -10196,7 +10196,7 @@ msgstr "Jak je chronimy"
 #: src/components/setup/agreement-words.tsx
 msgctxt "jYCVWC"
 msgid "Each school’s records are kept apart, and scrambled on their way and where they’re stored. If something goes wrong with yours, we tell you as soon as we know, with what happened and what we’re doing."
-msgstr "Dane każdej szkoły są oddzielone i zaszyfrowane podczas przesyłania i przechowywania. Jeśli coś stanie się z waszymi, powiadomimy was od razu, gdy się dowiemy: co się stało i co robimy."
+msgstr "Dane każdej szkoły są oddzielone i zaszyfrowane podczas przesyłania i przechowywania. Jeśli coś stanie się z waszymi, powiadomimy was od razu, gdy się dowiemy: co się stało i co robimy."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "ZsNtUO"
@@ -10206,7 +10206,7 @@ msgstr "Można je zabrać lub usunąć"
 #: src/components/setup/agreement-words.tsx
 msgctxt "pKXn-N"
 msgid "Ask us any day to see, correct, take or delete them. After you leave you have 90 days to take them, and then we delete them."
-msgstr "W każdej chwili możecie poprosić o wgląd, poprawienie, wydanie lub usunięcie danych. Po odejściu macie 90 dni, żeby je zabrać, a potem je usuwamy."
+msgstr "W każdej chwili możecie poprosić o wgląd, poprawienie, wydanie lub usunięcie danych. Po odejściu macie 90 dni, żeby je zabrać, a potem je usuwamy."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "O2f9ms"
@@ -10216,12 +10216,12 @@ msgstr "Wasza część"
 #: src/components/setup/agreement-words.tsx
 msgctxt "nlkhXq"
 msgid "Your school has the right to keep these records, tells families what the law asks it to, and brings only what it needs."
-msgstr "Szkoła ma prawo przechowywać te dane, mówi rodzinom to, czego wymaga prawo, i dodaje tylko to, co potrzebne."
+msgstr "Szkoła ma prawo przechowywać te dane, mówi rodzinom to, czego wymaga prawo, i dodaje tylko to, co potrzebne."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "CBgAOx"
 msgid "We didn’t find any names. Check that one column says “Name” at the top."
-msgstr "Nie ma tu żadnych nazwisk. Sprawdź, czy jedna z kolumn ma na górze „Nazwisko”."
+msgstr "Nie ma tu żadnych nazwisk. Sprawdź, czy jedna z kolumn ma na górze „Nazwisko”."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "XEb6e2"
@@ -10231,17 +10231,17 @@ msgstr "Ta lista jest za duża. Dodawaj szkołę po kawałku."
 #: src/components/setup/bring-people.tsx
 msgctxt "i_SG4h"
 msgid "We can’t open this kind of Excel file. Select everything in it, copy it, and paste it here."
-msgstr "Nie otworzymy takiego pliku Excela. Zaznacz w nim wszystko, skopiuj i wklej tutaj."
+msgstr "Nie otworzymy takiego pliku Excela. Zaznacz w nim wszystko, skopiuj i wklej tutaj."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "Z8K64b"
 msgid "We don’t read children’s names from pictures. Bring the file it came from, or type the names here."
-msgstr "Nie odczytujemy nazwisk dzieci ze zdjęć. Dodaj plik, z którego pochodzi obraz, albo wpisz nazwiska tutaj."
+msgstr "Nie odczytujemy nazwisk dzieci ze zdjęć. Dodaj plik, z którego pochodzi obraz, albo wpisz nazwiska tutaj."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "YMjMfb"
 msgid "We can’t open that file. Try Excel, CSV or PDF, or paste the names here."
-msgstr "Nie otworzymy tego pliku. Spróbuj z plikiem Excel, CSV lub PDF albo wklej nazwiska tutaj."
+msgstr "Nie otworzymy tego pliku. Spróbuj z plikiem Excel, CSV lub PDF albo wklej nazwiska tutaj."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "qmok0Y"
@@ -10251,7 +10251,7 @@ msgstr "Nie udało się. Spróbuj ponownie."
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
-msgstr "Nazwiska, każde w osobnym wierszu"
+msgstr "Nazwiska, każde w osobnym wierszu"
 
 #. An example of names typed one on each line. Keep the line breaks.
 #: src/components/setup/bring-people.tsx
@@ -10267,7 +10267,7 @@ msgstr "Użyj tych nazwisk"
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
 msgid "Who’s in your class?"
-msgstr "Kto jest w twojej klasie?"
+msgstr "Kto jest w twojej klasie?"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "niC1qK"
@@ -10293,7 +10293,7 @@ msgstr "Więcej niż jeden"
 #: src/components/setup/class-doubts.tsx
 msgctxt "crI1wA"
 msgid "Grades in {name}"
-msgstr "Poziomy w {name}"
+msgstr "Poziomy w {name}"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "WHDGwP"
@@ -10303,7 +10303,7 @@ msgstr "Na jakim poziomie są te klasy?"
 #: src/components/setup/class-doubts.tsx
 msgctxt "iQtMvg"
 msgid "{count, plural, one {Which class is # student in?} other {Which class are # students in?}}"
-msgstr "{count, plural, one {W jakiej klasie jest # uczeń?} few {W jakiej klasie jest # uczniów?} many {W jakiej klasie jest # uczniów?} other {W jakiej klasie jest # ucznia?}}"
+msgstr "{count, plural, one {W jakiej klasie jest # uczeń?} few {W jakiej klasie jest # uczniów?} many {W jakiej klasie jest # uczniów?} other {W jakiej klasie jest # ucznia?}}"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "89bTQ1"
@@ -10330,7 +10330,7 @@ msgstr "To najczęstsze zasady. Decyduje szkoła."
 #: src/components/setup/country-step.tsx
 msgctxt "5d2KQa"
 msgid "Which country is it in?"
-msgstr "W jakim kraju jest szkoła?"
+msgstr "W jakim kraju jest szkoła?"
 
 #: src/components/setup/country-step.tsx
 #: src/components/site/prices.tsx
@@ -10371,7 +10371,7 @@ msgstr "Po jednej na każdym poziomie"
 #: src/components/setup/grade-doubts.tsx
 msgctxt "g-GmuF"
 msgid "Which grade is each in?"
-msgstr "Na jakim poziomie jest każda z nich?"
+msgstr "Na jakim poziomie jest każda z nich?"
 
 #: src/components/setup/people-found.tsx
 msgctxt "64J6QL"
@@ -10396,12 +10396,12 @@ msgstr "{count, plural, one {rodzic} few {rodziców} many {rodziców} other {rod
 #: src/components/setup/people-found.tsx
 msgctxt "_njtJJ"
 msgid "First names and classes for now. Bring the same list again once your school is confirmed, and the rest fills in."
-msgstr "Na razie tylko imiona i klasy. Dodaj tę samą listę jeszcze raz po potwierdzeniu szkoły, a reszta się uzupełni."
+msgstr "Na razie tylko imiona i klasy. Dodaj tę samą listę jeszcze raz po potwierdzeniu szkoły, a reszta się uzupełni."
 
 #: src/components/setup/people-found.tsx
 msgctxt "EJW7cs"
 msgid "{count, plural, one {# person who left} other {# people who left}}"
-msgstr "{count, plural, one {# osoba, której już nie ma w szkole} few {# osoby, których już nie ma w szkole} many {# osób, których już nie ma w szkole} other {# osoby, których już nie ma w szkole}}"
+msgstr "{count, plural, one {# osoba, której już nie ma w szkole} few {# osoby, których już nie ma w szkole} many {# osób, których już nie ma w szkole} other {# osoby, których już nie ma w szkole}}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "avH_h7"
@@ -10453,7 +10453,7 @@ msgstr "Data urodzenia: {name}"
 #: src/components/setup/row-doubts.tsx
 msgctxt "4_UWth"
 msgid "The full name on line {line}"
-msgstr "Pełne nazwisko w wierszu {line}"
+msgstr "Pełne nazwisko w wierszu {line}"
 
 #. Adds a person without the date we couldn't read.
 #: src/components/setup/row-doubts.tsx
@@ -10476,7 +10476,7 @@ msgstr "Tego nie udało się odczytać"
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "zx1O4b"
 msgid "already here"
-msgstr "już w szkole"
+msgstr "już w szkole"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "BiiNAa"
@@ -10486,7 +10486,7 @@ msgstr "Czy to ta sama osoba?"
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "1y3dY0"
 msgid "{count, plural, one {# line} other {# lines}} of your list"
-msgstr "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}} z twojej listy"
+msgstr "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}} z twojej listy"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "FieBVF"
@@ -10523,7 +10523,7 @@ msgstr "Moje klasy"
 #: src/components/setup/search-step.tsx
 msgctxt "vKSsR3"
 msgid "It’s just me and my students"
-msgstr "Tylko ja i moi uczniowie"
+msgstr "Tylko ja i moi uczniowie"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "p58y2p"
@@ -10543,12 +10543,12 @@ msgstr "Wyślij do właściwej osoby"
 #: src/components/setup/send-agreement.tsx
 msgctxt "7uc5Z2"
 msgid "Who can say yes for your school?"
-msgstr "Kto może wyrazić zgodę w imieniu szkoły?"
+msgstr "Kto może wyrazić zgodę w imieniu szkoły?"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "OYjdum"
 msgid "Their name"
-msgstr "Imię i nazwisko tej osoby"
+msgstr "Imię i nazwisko tej osoby"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "3VdMRb"
@@ -10563,7 +10563,7 @@ msgstr "Miejscowość"
 #: src/components/setup/start-forms.tsx
 msgctxt "Z6kf1-"
 msgid "Your grades"
-msgstr "Poziomy w szkole"
+msgstr "Poziomy w szkole"
 
 #. The first year of school it teaches, such as kindergarten.
 #: src/components/setup/start-forms.tsx
@@ -10616,7 +10616,7 @@ msgstr "Otwórz osobną przestrzeń"
 #: src/components/setup/taken-step.tsx
 msgctxt "TC-rht"
 msgid "Ask to join"
-msgstr "Poproś o dołączenie"
+msgstr "Poproś o dołączenie"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "INtPk8"
@@ -10636,12 +10636,12 @@ msgstr "Jaka jest pełna nazwa?"
 #: src/components/setup/text-step.tsx
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
-msgstr "W jakiej miejscowości jest?"
+msgstr "W jakiej miejscowości jest?"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
 msgid "It didn’t open. Check the connection and try again."
-msgstr "Nie otworzyło się. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Nie otworzyło się. Sprawdź połączenie i spróbuj ponownie."
 
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
@@ -10683,19 +10683,19 @@ msgstr "Wpisz kod. <em>Masz zajęcia.</em>"
 #: src/components/site/home-ideas.tsx
 msgctxt "_IM3DS"
 msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you."
-msgstr "Lekcja, coś do zrobienia bez ekranów, karta pracy i szybkie pytania, wszystko zgodne z podstawą programową. Gdy ktoś pierwszy raz prosi o dany kod, przygotujemy wszystko dla ciebie."
+msgstr "Lekcja, coś do zrobienia bez ekranów, karta pracy i szybkie pytania, wszystko zgodne z podstawą programową. Gdy ktoś pierwszy raz prosi o dany kod, przygotujemy wszystko dla ciebie."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "j8gyx1"
 msgid "A curriculum code typed in the library, and what it finds."
-msgstr "Kod z podstawy programowej wpisany w bibliotece i to, co się znalazło."
+msgstr "Kod z podstawy programowej wpisany w bibliotece i to, co się znalazło."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "5pDhEm"
 msgid "A lesson, an activity, a worksheet and a quick check for that code."
-msgstr "Lekcja, aktywność, karta pracy i szybkie pytania do tego kodu."
+msgstr "Lekcja, aktywność, karta pracy i szybkie pytania do tego kodu."
 
 #. A class can answer questions together without any device of its own. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
@@ -10725,13 +10725,13 @@ msgstr "Zaznacz nieobecnych. <em>Obecność sprawdzona.</em>"
 #: src/components/site/home-ideas.tsx
 msgctxt "k-Z-bK"
 msgid "Everyone starts as here. The family of a student who isn’t gets a message, and answers with a tap."
-msgstr "Na początku wszyscy są obecni. Rodzina nieobecnego dziecka dostaje wiadomość i odpowiada jednym stuknięciem."
+msgstr "Na początku wszyscy są obecni. Rodzina nieobecnego dziecka dostaje wiadomość i odpowiada jednym stuknięciem."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "I4-iMY"
 msgid "What the family sees: what happened, with three answers to tap."
-msgstr "Co widzi rodzina: pytanie, co się stało, i trzy odpowiedzi do wyboru."
+msgstr "Co widzi rodzina: pytanie, co się stało, i trzy odpowiedzi do wyboru."
 
 #. A teacher prints a test, students answer on paper, and a phone marks it. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
@@ -10743,13 +10743,13 @@ msgstr "Sprawdzian na papierze. <em>Ocena telefonem.</em>"
 #: src/components/site/home-ideas.tsx
 msgctxt "4UF3qQ"
 msgid "Print a test on what you taught, or one like the {exams}. Point your phone at the pile and see what to teach again."
-msgstr "Wydrukuj sprawdzian z tego, co było na zajęciach, albo w stylu {exams}. Skieruj telefon na stos i zobacz, co powtórzyć."
+msgstr "Wydrukuj sprawdzian z tego, co było na zajęciach, albo w stylu {exams}. Skieruj telefon na stos i zobacz, co powtórzyć."
 
 #. Under “Test on paper. Grade by phone.”
 #: src/components/site/home-ideas.tsx
 msgctxt "fNFuXI"
 msgid "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again."
-msgstr "Wydrukuj sprawdzian z nazwiskiem każdego ucznia. Skieruj telefon na stos i zobacz, co powtórzyć."
+msgstr "Wydrukuj sprawdzian z nazwiskiem każdego ucznia. Skieruj telefon na stos i zobacz, co powtórzyć."
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
 #: src/components/site/home-link.tsx
@@ -10767,7 +10767,7 @@ msgstr "Rodziny wiedzą. <em>Bez żadnej aplikacji.</em>"
 #: src/components/site/home-school-ideas.tsx
 msgctxt "_By4_l"
 msgid "Reports arrive in the language they read. A grandmother can listen to hers."
-msgstr "Podsumowania przychodzą w języku rodziny. Babcia może swojego posłuchać."
+msgstr "Podsumowania przychodzą w języku rodziny. Babcia może swojego posłuchać."
 
 #. What a principal gets when they open the app in the morning. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
@@ -10779,7 +10779,7 @@ msgstr "Otwórz dzień. <em>Zobacz, kto cię potrzebuje.</em>"
 #: src/components/site/home-school-ideas.tsx
 msgctxt "JTyzlw"
 msgid "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else."
-msgstr "Najpierw dziecko, o którym nikt nic nie wie. Potem to, co na ciebie czeka, i nic więcej."
+msgstr "Najpierw dziecko, o którym nikt nic nie wie. Potem to, co na ciebie czeka, i nic więcej."
 
 #. What a school's students write and do belongs to the school. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
@@ -10791,7 +10791,7 @@ msgstr "Dane uczniów <em>należą do szkoły.</em>"
 #: src/components/site/home-school-ideas.tsx
 msgctxt "r84pe0"
 msgid "No ads, nothing sold, and no AI trained on students’ work. You decide which grades can use AI, and a teacher has the last word."
-msgstr "Bez reklam, bez sprzedaży i bez trenowania AI na pracach uczniów. Ty decydujesz, które poziomy mogą używać AI, a ostatnie słowo ma nauczyciel."
+msgstr "Bez reklam, bez sprzedaży i bez trenowania AI na pracach uczniów. Ty decydujesz, które poziomy mogą używać AI, a ostatnie słowo ma nauczyciel."
 
 #. Leads to how students and their data are protected.
 #: src/components/site/home-school-ideas.tsx
@@ -10809,7 +10809,7 @@ msgstr "Start"
 #: src/components/site/person-posters.tsx
 msgctxt "UQoi5M"
 msgid "Teachers <em>plan in minutes</em>"
-msgstr "Nauczyciele <em>planują w kilka minut</em>"
+msgstr "Nauczyciele <em>planują w kilka minut</em>"
 
 #. On a poster that opens the students' page. <em> marks the part on its own line.
 #: src/components/site/person-posters.tsx
@@ -10839,7 +10839,7 @@ msgstr "{bill} rocznie, najniższy rachunek"
 #: src/components/site/price-board.tsx
 msgctxt "prices.YCVCK8"
 msgid "{bill} a year, with a third off"
-msgstr "{bill} rocznie, już o jedną trzecią taniej"
+msgstr "{bill} rocznie, już o jedną trzecią taniej"
 
 #. On a price card: a year for the number of students chosen above.
 #: src/components/site/price-board.tsx
@@ -10868,7 +10868,7 @@ msgstr "{count, plural, one {{amount} uczeń} few {{amount} uczniów} many {{amo
 #: src/components/site/price-board.tsx
 msgctxt "prices.ebCmYb"
 msgid "Students in your school"
-msgstr "Uczniowie w szkole"
+msgstr "Uczniowie w szkole"
 
 #. Under the prices: the least a school pays in a year.
 #: src/components/site/price-board.tsx
@@ -10880,7 +10880,7 @@ msgstr "Najniższy rachunek to {bill} rocznie."
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "Od {count} uczniów „Szkoła i lekcje” są o jedną trzecią tańsze."
+msgstr "Od {count} uczniów „Szkoła i lekcje” są o jedną trzecią tańsze."
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -10896,12 +10896,12 @@ msgstr "Zacznij"
 #: src/components/site/price-board.tsx
 msgctxt "prices.2tnKBy"
 msgid "Lessons and plans for your curriculum"
-msgstr "Lekcje i scenariusze zgodne z podstawą programową"
+msgstr "Lekcje i scenariusze zgodne z podstawą programową"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
 msgid "Worksheets and tests on paper"
-msgstr "Karty pracy i sprawdziany na papierze"
+msgstr "Karty pracy i sprawdziany na papierze"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.LF4vOS"
@@ -10922,12 +10922,12 @@ msgstr "Bez opłat"
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr "Frekwencja, oceny, świadectwa i dziennik lekcyjny"
+msgstr "Frekwencja, oceny, świadectwa i dziennik lekcyjny"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
 msgid "Messages to families, in their language"
-msgstr "Wiadomości do rodzin w ich języku"
+msgstr "Wiadomości do rodzin w ich języku"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.oDvJVo"
@@ -10948,7 +10948,7 @@ msgstr "Szkoła"
 #: src/components/site/price-board.tsx
 msgctxt "prices.00sbfF"
 msgid "Everything in School"
-msgstr "Wszystko, co w „Szkole”"
+msgstr "Wszystko, co w „Szkole”"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.hpDbto"
@@ -10958,18 +10958,18 @@ msgstr "Lekcje, które każdy uczeń robi samodzielnie"
 #: src/components/site/price-board.tsx
 msgctxt "prices.xJ4px2"
 msgid "Homework and writing they hand in on a screen"
-msgstr "Prace domowe i teksty oddawane na ekranie"
+msgstr "Prace domowe i teksty oddawane na ekranie"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.0Oy5Za"
 msgid "Practice from each student’s own mistakes"
-msgstr "Ćwiczenia z własnych błędów każdego ucznia"
+msgstr "Ćwiczenia z własnych błędów każdego ucznia"
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/site/price-board.tsx
 msgctxt "prices.QOVJWy"
 msgid "School and lessons"
-msgstr "Szkoła i lekcje"
+msgstr "Szkoła i lekcje"
 
 #: src/components/site/prices.tsx
 msgctxt "gaeSOx"
@@ -10985,7 +10985,7 @@ msgstr "{country}, szkoły prywatne"
 #: src/components/site/prices.tsx
 msgctxt "Ry9frX"
 msgid "Pay per student. <em>Nothing else.</em>"
-msgstr "Płacisz za ucznia. <em>I za nic więcej.</em>"
+msgstr "Płacisz za ucznia. <em>I za nic więcej.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/site/questions.tsx
@@ -11021,7 +11021,7 @@ msgstr "Zobacz ze swoją podstawą programową. Od {price} za ucznia rocznie."
 #: src/components/site/site-closing.tsx
 msgctxt "jBLrWo"
 msgid "So, which one is <em>your school?</em>"
-msgstr "A jak nazywa się <em>twoja szkoła?</em>"
+msgstr "A jak nazywa się <em>twoja szkoła?</em>"
 
 #: src/components/site/site-footer.tsx
 msgctxt "k7JNE3"
@@ -11082,13 +11082,13 @@ msgstr "Egzamin na próbę. <em>We własnej klasie.</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "yEQMMr"
 msgid "One tap makes a test like the {exams}, at the exam’s own pace. Then you see what your class still has to learn."
-msgstr "Jedno stuknięcie i masz sprawdzian w stylu {exams}, w tempie prawdziwego egzaminu. Potem widzisz, czego klasa musi się jeszcze nauczyć."
+msgstr "Jedno stuknięcie i masz sprawdzian w stylu {exams}, w tempie prawdziwego egzaminu. Potem widzisz, czego klasa musi się jeszcze nauczyć."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "ePDrZb"
 msgid "Choosing a test for a class, with the official exam ready to give."
-msgstr "Wybór sprawdzianu dla klasy, z oficjalnym egzaminem gotowym do zadania."
+msgstr "Wybór sprawdzianu dla klasy, z oficjalnym egzaminem gotowym do zadania."
 
 #. The official record of a class (its attendance, what was taught and the marks) prints already filled in. <em> marks the part on its own line.
 #: src/components/site/work-ideas.tsx
@@ -11100,13 +11100,13 @@ msgstr "Dziennik lekcyjny? <em>Już wypełniony.</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "Frekwencja, tematy zajęć i oceny trafiają do dziennika, który przechowuje szkoła. Wystarczy wydrukować i podpisać."
+msgstr "Frekwencja, tematy zajęć i oceny trafiają do dziennika, który przechowuje szkoła. Wystarczy wydrukować i podpisać."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr "Dziennik lekcyjny z jednego miesiąca, wypełniony i gotowy do druku."
+msgstr "Dziennik lekcyjny z jednego miesiąca, wypełniony i gotowy do druku."
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
@@ -11130,7 +11130,7 @@ msgstr "Certyfikat ukończenia"
 #: src/components/student-app/student-day.tsx
 msgctxt "RdZ_Ae"
 msgid "With your teacher"
-msgstr "Z nauczycielem"
+msgstr "Z nauczycielem"
 
 #: src/components/student-app/student-day.tsx
 #: src/components/student-app/subject-units.tsx
@@ -11328,12 +11328,12 @@ msgstr "Która jest dobra?"
 #: src/components/tests/fix-key.tsx
 msgctxt "ZO6Jz7"
 msgid "None of them"
-msgstr "Żadna z nich"
+msgstr "Żadna z nich"
 
 #: src/components/tests/fix-key.tsx
 msgctxt "YSIEN5"
 msgid "{count, plural, one {# test goes up} other {# tests go up}}: {names}"
-msgstr "{count, plural, one {Więcej punktów w # sprawdzianie} few {Więcej punktów w # sprawdzianach} many {Więcej punktów w # sprawdzianach} other {Więcej punktów w # sprawdzianu}}: {names}"
+msgstr "{count, plural, one {Więcej punktów w # sprawdzianie} few {Więcej punktów w # sprawdzianach} many {Więcej punktów w # sprawdzianach} other {Więcej punktów w # sprawdzianu}}: {names}"
 
 #. The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
 #: src/components/tests/give-test.tsx
@@ -11382,7 +11382,7 @@ msgstr "Minuty"
 #: src/components/tests/own-question-form.tsx
 msgctxt "7T6KBK"
 msgid "Answers, with the right one picked"
-msgstr "Odpowiedzi z zaznaczoną dobrą"
+msgstr "Odpowiedzi z zaznaczoną dobrą"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "_g2zOj"
@@ -11429,7 +11429,7 @@ msgstr "Wersja {letter}"
 #: src/components/tests/print-test.tsx
 msgctxt "EQQXlX"
 msgid "Mark your answers on the last page, the one with the circles."
-msgstr "Zaznacz odpowiedzi na ostatniej stronie, tej z kółkami."
+msgstr "Zaznacz odpowiedzi na ostatniej stronie, tej z kółkami."
 
 #: src/components/tests/print-test.tsx
 msgctxt "AoVE4y"
@@ -11451,7 +11451,7 @@ msgstr "Źle"
 #: src/components/tests/student-test.tsx
 msgctxt "9hUcsH"
 msgid "What they marked on question {number, number}"
-msgstr "Co zaznaczono w pytaniu {number, number}"
+msgstr "Co zaznaczono w pytaniu {number, number}"
 
 #: src/components/tests/student-test.tsx
 msgctxt "ldJBtH"
@@ -11461,7 +11461,7 @@ msgstr "Kartka kogoś innego"
 #: src/components/tests/student-test.tsx
 msgctxt "VM-5Mb"
 msgid "Their screen was off for {minutes, plural, one {# minute} other {# minutes}}. The clock waited."
-msgstr "Czas z wyłączonym ekranem: {minutes, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}. Zegar czekał."
+msgstr "Czas z wyłączonym ekranem: {minutes, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}. Zegar czekał."
 
 #: src/components/tests/student-test.tsx
 #: src/components/tests/test-students.tsx
@@ -11567,7 +11567,7 @@ msgstr "Nieobecność"
 #: src/components/work/given-students.tsx
 msgctxt "TDUfVk"
 msgid "Started"
-msgstr "W trakcie"
+msgstr "W trakcie"
 
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
@@ -11632,7 +11632,7 @@ msgstr "Zamknięcie"
 #: src/components/tests/use-test-length.ts
 msgctxt "7EVexX"
 msgid "{count, number} of {of, plural, one {# question} other {# questions}}"
-msgstr "{count, number} z {of, plural, one {# pytania} few {# pytań} many {# pytań} other {# pytania}}"
+msgstr "{count, number} z {of, plural, one {# pytania} few {# pytań} many {# pytań} other {# pytania}}"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "vtEaj7"
@@ -11668,17 +11668,17 @@ msgstr "Najpierw dodaj pytanie"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "sHdPn-"
 msgid "Nobody is in this class yet"
-msgstr "W tej klasie nie ma jeszcze nikogo"
+msgstr "W tej klasie nie ma jeszcze nikogo"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "0yfdof"
 msgid "Cards are for questions with up to 4 choices, {most, number} questions at most"
-msgstr "Kartoniki działają przy pytaniach z najwyżej 4 odpowiedziami. Limit pytań: {most, number}"
+msgstr "Kartoniki działają przy pytaniach z najwyżej 4 odpowiedziami. Limit pytań: {most, number}"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "f0YH1R"
 msgid "That one didn’t come out right. Try again."
-msgstr "Coś z tym nie wyszło. Spróbuj ponownie."
+msgstr "Coś z tym nie wyszło. Spróbuj ponownie."
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "Afx2WW"
@@ -11693,12 +11693,12 @@ msgstr "To już się liczy"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "jRrxDu"
 msgid "One of them answered on a screen, so those answers are theirs"
-msgstr "Ktoś z nich odpowiadał na ekranie, więc te odpowiedzi należą do tej osoby"
+msgstr "Ktoś z nich odpowiadał na ekranie, więc te odpowiedzi należą do tej osoby"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "1h70kV"
 msgid "Their sheet is another version of the test"
-msgstr "To kartka z innej wersji sprawdzianu"
+msgstr "To kartka z innej wersji sprawdzianu"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "ibHFK8"
@@ -11755,13 +11755,13 @@ msgstr "Prace uczniów do przeczytania"
 #: src/components/today/also-waiting.tsx
 msgctxt "UVagsz"
 msgid "A question in “{title}” has a wrong answer key, {name}"
-msgstr "Pytanie w „{title}” ma błędny klucz odpowiedzi, {name}"
+msgstr "Pytanie w „{title}” ma błędny klucz odpowiedzi, {name}"
 
 #. A question of a test had a wrong answer key, and every student got its point. {title} is the test and {name} the class.
 #: src/components/today/also-waiting.tsx
 msgctxt "gmWHIU"
 msgid "We corrected a question in “{title}”, {name}"
-msgstr "Poprawiliśmy pytanie w „{title}”, {name}"
+msgstr "Poprawiliśmy pytanie w „{title}”, {name}"
 
 #. [button] Opens the plan of a class.
 #: src/components/today/class-card.tsx
@@ -11812,12 +11812,12 @@ msgstr "Zaproś zespół"
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
 msgid "Say when your classes meet, and who teaches them"
-msgstr "Podaj, kiedy klasy mają zajęcia i kto je uczy"
+msgstr "Podaj, kiedy klasy mają zajęcia i kto je uczy"
 
 #: src/components/today/first-day.tsx
 msgctxt "l_zpC7"
 msgid "Say who answers when a student asks for someone. Then students can log in."
-msgstr "Podaj, kto odpowiada, gdy uczeń prosi o rozmowę. Wtedy uczniowie będą mogli się logować."
+msgstr "Podaj, kto odpowiada, gdy uczeń prosi o rozmowę. Wtedy uczniowie będą mogli się logować."
 
 #: src/components/today/first-day.tsx
 msgctxt "445vmD"
@@ -11859,7 +11859,7 @@ msgstr "Gdy przyjdzie pora"
 #: src/components/today/first-day.tsx
 msgctxt "qzo7q8"
 msgid "We’re checking with your school. Until then it keeps first names only."
-msgstr "Sprawdzamy to z twoją szkołą. Do tego czasu będą tu tylko imiona."
+msgstr "Sprawdzamy to z twoją szkołą. Do tego czasu będą tu tylko imiona."
 
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
@@ -11954,18 +11954,18 @@ msgstr "Zrobione, {name}"
 #: src/components/today/not-taken.tsx
 msgctxt "lrbU3F"
 msgid "No class is late with attendance"
-msgstr "Żadna klasa nie zalega z obecnością"
+msgstr "Żadna klasa nie zalega z obecnością"
 
 #. Under how many students are at school. Not every class has said yet.
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, one {obecnych w jedynej policzonej dotąd klasie} few {obecnych w # policzonych dotąd klasach} many {obecnych w # policzonych dotąd klasach} other {obecnych w # policzonej dotąd klasy}}"
+msgstr "{count, plural, one {obecnych w jedynej policzonej dotąd klasie} few {obecnych w # policzonych dotąd klasach} many {obecnych w # policzonych dotąd klasach} other {obecnych w # policzonej dotąd klasy}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
 msgid "Same time as another class"
-msgstr "W tym samym czasie co inna klasa"
+msgstr "W tym samym czasie co inna klasa"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "MtrTNy"
@@ -12040,7 +12040,7 @@ msgstr "Wybierz kogoś"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "P8N_Cl"
 msgid "Who can students ask for instead of {name}?"
-msgstr "Kogo uczniowie mogą prosić o rozmowę? Nie pracuje tu już {name}"
+msgstr "Kogo uczniowie mogą prosić o rozmowę? Nie pracuje tu już {name}"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "YAxfAb"
@@ -12071,7 +12071,7 @@ msgstr "{done, number} z {lessons, number} lekcji"
 #: src/components/training/training-view.tsx
 msgctxt "ul5sEw"
 msgid "Time counts while you’re in a lesson. A page left open counts nothing."
-msgstr "Czas liczy się podczas pracy w lekcji. Sama otwarta strona się nie liczy."
+msgstr "Czas liczy się podczas pracy w lekcji. Sama otwarta strona się nie liczy."
 
 #: src/components/training/training-view.tsx
 msgctxt "iteS1w"
@@ -12212,7 +12212,7 @@ msgstr "{count, plural, one {# do sprawdzenia} few {# do sprawdzenia} many {# do
 #: src/components/work/class-work-list.tsx
 msgctxt "syznXi"
 msgid "{done, number} of {all, number} did it"
-msgstr "Zrobione: {done, number} z {all, number}"
+msgstr "Zrobione: {done, number} z {all, number}"
 
 #. The day work is due by.
 #: src/components/work/give-choices.tsx
@@ -12245,7 +12245,7 @@ msgstr "Wybierz…"
 #: src/components/work/give-menu.tsx
 msgctxt "PYf-8C"
 msgid "Add a course, with its lessons"
-msgstr "Dodaj kurs z lekcjami"
+msgstr "Dodaj kurs z lekcjami"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"
@@ -12359,7 +12359,7 @@ msgstr "Do powtórki"
 #: src/components/work/use-give-work.ts
 msgctxt "qc-zSv"
 msgid "Someone you picked isn’t in the class anymore"
-msgstr "Ktoś z wybranych nie jest już w tej klasie"
+msgstr "Ktoś z wybranych nie jest już w tej klasie"
 
 #: src/components/work/use-give-work.ts
 msgctxt "uW3Sc9"
@@ -12429,7 +12429,7 @@ msgstr "Czytamy twoją kartkę…"
 #: src/components/writing/page-note.tsx
 msgctxt "KUeY5M"
 msgid "Read it through and fix what the photo got wrong"
-msgstr "Przeczytaj całość i popraw to, co źle odczytano ze zdjęcia"
+msgstr "Przeczytaj całość i popraw to, co źle odczytano ze zdjęcia"
 
 #. Why a text got what it got for one point, in words its student reads.
 #: src/components/writing/point-row.tsx
@@ -12553,7 +12553,7 @@ msgstr "Opowiadanie"
 #: src/components/writing/writing-to-read.tsx
 msgctxt "JdFXTU"
 msgid "Pasted at {time}"
-msgstr "Wklejono o {time}"
+msgstr "Wklejono o {time}"
 
 #. Over the passages and words AI suggested about a student's text. It can be wrong, and only the teacher grades.
 #: src/components/writing/writing-to-read.tsx
@@ -12657,7 +12657,7 @@ msgstr "Dni specjalne"
 #: src/components/year/next-year-students.tsx
 msgctxt "M1xAQW"
 msgid "With the class"
-msgstr "Z klasą"
+msgstr "Z klasą"
 
 #. A student who repeats the same grade.
 #: src/components/year/next-year-students.tsx
@@ -12760,7 +12760,7 @@ msgstr "szkoła wymaga: {need}"
 #: src/components/year/year-counts.tsx
 msgctxt "PPeWv2"
 msgid "with class"
-msgstr "z zajęciami"
+msgstr "z zajęciami"
 
 #. Over a school year's dates, terms and timetable.
 #: src/components/year/year-details.tsx
@@ -12791,7 +12791,7 @@ msgstr "Podział roku"
 #: src/components/year/year-months.tsx
 msgctxt "BhVI8n"
 msgid "School day"
-msgstr "Dzień z zajęciami"
+msgstr "Dzień z zajęciami"
 
 #: src/components/year/year-details.tsx
 #: src/components/year/year-sheets.tsx
@@ -12808,7 +12808,7 @@ msgstr "Odrobiony"
 #: src/components/year/year-months.tsx
 msgctxt "oRig4Z"
 msgid "{days, plural, =0 {No days with class} one {# day with class} other {# days with class}}"
-msgstr "{days, plural, =0 {Brak dni z zajęciami} one {# dzień z zajęciami} few {# dni z zajęciami} many {# dni z zajęciami} other {# dnia z zajęciami}}"
+msgstr "{days, plural, =0 {Brak dni z zajęciami} one {# dzień z zajęciami} few {# dni z zajęciami} many {# dni z zajęciami} other {# dnia z zajęciami}}"
 
 #: src/components/year/year-sheets.tsx
 msgctxt "CsFFVV"
@@ -12818,12 +12818,12 @@ msgstr "Każda część roku musi zaczynać się po końcu poprzedniej."
 #: src/components/year/year-sheets.tsx
 msgctxt "XySn48"
 msgid "Grades were already given this year, so it stays as it is."
-msgstr "W tym roku wystawiono już oceny, więc zostaje bez zmian."
+msgstr "W tym roku wystawiono już oceny, więc zostaje bez zmian."
 
 #: src/components/year/year-sheets.tsx
 msgctxt "Q1omQI"
 msgid "How long is a school day?"
-msgstr "Ile trwa dzień w szkole?"
+msgstr "Ile trwa dzień w szkole?"
 
 #: src/components/year/year-sheets.tsx
 msgctxt "j9Y9nu"
@@ -12834,7 +12834,7 @@ msgstr "Godziny"
 #: src/components/year/year-sheets.tsx
 msgctxt "SSU_YT"
 msgid "A and B days"
-msgstr "Dni A i B"
+msgstr "Dni A i B"
 
 #. A school timetable that comes round every two weeks.
 #: src/components/year/year-sheets.tsx
@@ -12883,7 +12883,7 @@ msgstr "Otwórz rok"
 #: src/components/year/year-steps.tsx
 msgctxt "HazYaU"
 msgid "Someone already planned a class in it, so it stays."
-msgstr "Ktoś zaplanował już w nim zajęcia, więc zostaje."
+msgstr "Ktoś zaplanował już w nim zajęcia, więc zostaje."
 
 #. Throws away a school year that was being prepared, to make it again.
 #: src/components/year/year-steps.tsx
@@ -12894,7 +12894,7 @@ msgstr "Zacznij od nowa"
 #: src/components/year/year-steps.tsx
 msgctxt "iaud7v"
 msgid "Move everyone up and get it ready"
-msgstr "Przenieś wszystkich wyżej i przygotuj rok"
+msgstr "Przenieś wszystkich wyżej i przygotuj rok"
 
 #. Describes the picture a shared link to the schools' site shows.
 #: src/lib/page-metadata.ts
@@ -12918,7 +12918,7 @@ msgstr "Spóźnienie"
 #: src/lib/records/record-words.ts
 msgctxt "S7ghBy"
 msgid "Didn’t have to come"
-msgstr "Zwolnienie z obecności"
+msgstr "Zwolnienie z obecności"
 
 #. An absence nobody gave a reason for.
 #: src/lib/records/record-words.ts
@@ -12929,38 +12929,38 @@ msgstr "Nieusprawiedliwiona nieobecność"
 #: src/lib/records/record-words.ts
 msgctxt "BxfXTW"
 msgid "Students who asked for help, or whom someone worried about."
-msgstr "Uczniowie, którzy prosili o pomoc lub o których ktoś się martwił."
+msgstr "Uczniowie, którzy prosili o pomoc lub o których ktoś się martwił."
 
 #: src/lib/records/record-words.ts
 msgctxt "kRkpL9"
 msgid "Which adult may see, pick up and hear about each student."
-msgstr "Kto może widzieć i odbierać każdego ucznia oraz dostawać o nim wiadomości."
+msgstr "Kto może widzieć i odbierać każdego ucznia oraz dostawać o nim wiadomości."
 
 #: src/lib/records/record-words.ts
 msgctxt "9HWxJR"
 msgid "What families answered, and when they opened a message."
-msgstr "Co odpowiedziały rodziny i kiedy otworzyły wiadomość."
+msgstr "Co odpowiedziały rodziny i kiedy otworzyły wiadomość."
 
 #: src/lib/records/record-words.ts
 msgctxt "1H3u9b"
 msgid "Notes about students and their health."
-msgstr "Notatki o uczniach i ich zdrowiu."
+msgstr "Notatki o uczniach i ich zdrowiu."
 
 #: src/lib/records/record-words.ts
 msgctxt "0hVoH4"
 msgid "What teachers and families wrote to each other."
-msgstr "Co pisali do siebie nauczyciele i rodziny."
+msgstr "Co pisali do siebie nauczyciele i rodziny."
 
 #. How many of the times attendance was taken a student was there.
 #: src/lib/records/record-words.ts
 msgctxt "faqdU7"
 msgid "Here {here} of {rolls} times"
-msgstr "Obecność: {here} z {rolls}"
+msgstr "Obecność: {here} z {rolls}"
 
 #: src/lib/records/record-words.ts
 msgctxt "mIkVxJ"
 msgid "Pick a student to read their grades, absences, work and notes."
-msgstr "Wybierz ucznia, aby przeczytać oceny, nieobecności, prace i notatki."
+msgstr "Wybierz ucznia, aby przeczytać oceny, nieobecności, prace i notatki."
 
 #. Over the files a student handed in.
 #: src/lib/records/record-words.ts
@@ -12989,7 +12989,7 @@ msgstr "Numer"
 #: src/lib/records/record-words.ts
 msgctxt "gAYjnw"
 msgid "At your school, few people can open these, or only the two who wrote to each other. They’re here because the school answers for them. Don’t pass them on."
-msgstr "W szkole mogą to otworzyć tylko nieliczne osoby albo tylko dwie, które do siebie pisały. Te dane są tutaj, bo odpowiada za nie szkoła. Nie przekazuj ich dalej."
+msgstr "W szkole mogą to otworzyć tylko nieliczne osoby albo tylko dwie, które do siebie pisały. Te dane są tutaj, bo odpowiada za nie szkoła. Nie przekazuj ich dalej."
 
 #. Over what few people may read.
 #: src/lib/records/record-words.ts
@@ -13013,7 +13013,7 @@ msgstr "Odpowiedź nauczyciela"
 #: src/lib/records/record-words.ts
 msgctxt "OeBdOE"
 msgid "Through the year"
-msgstr "W ciągu roku"
+msgstr "W ciągu roku"
 
 #. The name of the first file to open, in a folder with a school's records.
 #: src/lib/records/record-words.ts
@@ -13030,7 +13030,7 @@ msgstr "Arkusze"
 #: src/lib/records/record-words.ts
 msgctxt "4EUL2z"
 msgid "The “Spreadsheets” folder has everything, to open in Excel or bring into another system."
-msgstr "W folderze „Arkusze” jest wszystko, do otwarcia w Excelu lub wczytania do innego systemu."
+msgstr "W folderze „Arkusze” jest wszystko, do otwarcia w Excelu lub wczytania do innego systemu."
 
 #. Under a school's name, on the first page of its downloaded records.
 #: src/lib/records/record-words.ts

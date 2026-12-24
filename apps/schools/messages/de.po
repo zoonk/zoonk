@@ -9650,7 +9650,7 @@ msgstr "Karte und Rechnungen"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Geht an {email}"
+msgstr "An {email} gesendet"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"

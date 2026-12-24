@@ -2455,7 +2455,7 @@ msgstr "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lek
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr "Za ukończenie wszystkich lekcji tego kursu w szkole."
+msgstr "Za ukończenie wszystkich lekcji tego kursu w szkole."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"

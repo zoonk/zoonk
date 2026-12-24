@@ -186,7 +186,7 @@ msgstr "Inne sposoby logowania"
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr "Uczę się w szkole"
+msgstr "Uczę się w szkole"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
