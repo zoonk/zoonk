@@ -16,7 +16,7 @@ import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids
 import { writeSchool } from "../seed/write-school";
 import { settleSchoolAgreement } from "./confirm-school";
 import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
-import { getCustomerUse, getSchoolCustomer } from "./get-customer";
+import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-customer";
 import { giveSchoolPlan } from "./give-school-plan";
 import { listSchoolCustomers } from "./list-customers";
 import { openSchoolCustomer } from "./open-customer";
@@ -140,7 +140,20 @@ describe("a school our team sells to", () => {
 
     const networkId = "schoolId" in opened ? opened.schoolId : "";
 
+    // The team's email still links to the request.
+    const settled = { organizationId: networkId, status: "opened" };
+
+    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+      ...settled,
+      isWaiting: true,
+    });
+
     await expect(give(networkId, plan({ requestId }))).resolves.toMatchObject({ status: "given" });
+
+    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+      ...settled,
+      isWaiting: false,
+    });
 
     await expect(find(town)).resolves.toMatchObject([
       { id: networkId, needs: [], plan: "schoolAndLessons", schoolCount: 14, stage: "active" },

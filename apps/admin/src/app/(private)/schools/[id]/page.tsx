@@ -15,7 +15,7 @@ import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
@@ -157,8 +157,14 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
   const customer = await getSchool(id);
 
   if (!customer) {
-    const request = await getRequest(id);
-    return request ? <RequestPage request={request} /> : notFound();
+    const found = await getRequest(id);
+
+    // Our email's link names the request, which later becomes a school.
+    if (found.status === "opened") {
+      redirect(`/schools/${found.organizationId}${found.isWaiting ? "?give=1" : ""}`);
+    }
+
+    return found.status === "ready" ? <RequestPage request={found.request} /> : notFound();
   }
 
   const tabs = getTabs(customer);

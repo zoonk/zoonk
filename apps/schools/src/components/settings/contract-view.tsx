@@ -25,16 +25,22 @@ function toDate(isoDate: string, locale: string): string {
   return formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 }
 
-/** The price it has, or that it has none, over the day it goes until. */
-async function Headline({ contract: { contract, plan, until } }: { contract: SchoolContract }) {
-  const [t, locale, name] = await Promise.all([getExtracted(), getAppLocale(), getPlanName(plan)]);
+/** What was agreed to pay, or that it's a trial, over the day it goes until. */
+async function Headline({
+  contract,
+  until,
+}: {
+  contract: NonNullable<SchoolContract["contract"]>;
+  until: string | null;
+}) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const day = until && toDate(until, locale);
-  const price = contract?.amount;
+  const { amount, currency } = contract;
 
-  if (typeof price === "number" && contract?.currency) {
+  if (amount !== null && currency) {
     return (
       <div className="flex flex-col gap-1.5">
-        <BigQuantity>{formatPrice(price, contract.currency, locale)}</BigQuantity>
+        <BigQuantity>{formatPrice(amount, currency, locale)}</BigQuantity>
         {day && (
           <span className="text-muted-foreground text-sm">
             {contract.isYear
@@ -53,7 +59,7 @@ async function Headline({ contract: { contract, plan, until } }: { contract: Sch
 
   return (
     <div className="flex flex-col gap-1.5">
-      <BigQuantity>{contract ? t("Trial") : name}</BigQuantity>
+      <BigQuantity>{t("Trial")}</BigQuantity>
       {day && <span className="text-muted-foreground text-sm">{t("until {day}", { day })}</span>}
     </div>
   );
@@ -93,7 +99,7 @@ async function Terms({
   contract: SchoolContract;
   schoolId: string;
 }) {
-  const { contract, lentBy, plan, students } = about;
+  const { contract, ends, lentBy, plan, students, until } = about;
 
   const [t, locale, name, leftOut] = await Promise.all([
     getExtracted(),
@@ -113,6 +119,11 @@ async function Terms({
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
           {leftOut && <ListRowDescription>{leftOut}</ListRowDescription>}
+          {!contract && !ends && until && (
+            <ListRowDescription>
+              {t("until {day}", { day: toDate(until, locale) })}
+            </ListRowDescription>
+          )}
         </ListRowContent>
         {(lentBy ?? contract?.schools) && (
           <ListRowTrailing>
@@ -165,7 +176,10 @@ export async function ContractView({
 
   return (
     <div className="flex flex-col gap-8">
-      {contract.ends ? <Ended contract={contract} /> : <Headline contract={contract} />}
+      {contract.ends && <Ended contract={contract} />}
+      {!contract.ends && contract.contract && (
+        <Headline contract={contract.contract} until={contract.until} />
+      )}
       <Terms contract={contract} schoolId={schoolId} />
       {currency && payments.length > 0 && (
         <PageSection>

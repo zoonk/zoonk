@@ -13,7 +13,7 @@ import { readMonthlyUse } from "./monthly-use";
 function findRequest(id: string) {
   return prisma.organizationContract.findFirst({
     include: SHOWN_CONTRACT_FIELDS,
-    where: { id, organizationId: null, product: "schools" },
+    where: { id, product: "schools" },
   });
 }
 
@@ -182,12 +182,18 @@ export async function getContractRequest(id: string) {
 
   const request = isUuid(id) ? await findRequest(id) : null;
 
-  return request
-    ? {
-        request: toShownContract(request, request.createdAt.toISOString().slice(0, 10)),
+  if (!request) {
+    return { status: "notFound" as const };
+  }
+
+  const { createdAt, organizationId, state } = request;
+
+  return organizationId
+    ? { isWaiting: state === "asked", organizationId, status: "opened" as const }
+    : {
+        request: toShownContract(request, createdAt.toISOString().slice(0, 10)),
         status: "ready" as const,
-      }
-    : { status: "notFound" as const };
+      };
 }
 
 /** What each of a customer's schools did, month by month, and what our AI cost for it. */

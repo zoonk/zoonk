@@ -42,7 +42,7 @@ function listContractEntries(contract: Contract, names: Record<string, string>):
           {
             at: createdAt,
             id: `${id} asked`,
-            note: askedFor,
+            note: askedFor.replace("\n", ": "),
             what: "Asked to talk",
             who: contactName,
           },

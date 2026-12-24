@@ -29,10 +29,7 @@ export const getSchool = cacheAdminData(async (id: string) => {
   return customer.status === "ready" ? customer : null;
 });
 
-export const getRequest = cacheAdminData(async (id: string) => {
-  const found = await getContractRequest(id);
-  return found.status === "ready" ? found.request : null;
-});
+export const getRequest = cacheAdminData(getContractRequest);
 
 const SHOWN_MONTHS = 12;
 
