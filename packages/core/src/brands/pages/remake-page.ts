@@ -107,9 +107,7 @@ export async function findProductsAgain({
 
   const products = keepProductClaims({ pages: site.pages, products: data.products });
 
-  return products.length > 0
-    ? { products, provenance: toProvenanceData(provenance), site }
-    : null;
+  return products.length > 0 ? { products, provenance: toProvenanceData(provenance), site } : null;
 }
 
 type FoundAgain = NonNullable<Awaited<ReturnType<typeof findProductsAgain>>>;
@@ -183,7 +181,12 @@ export async function swapProducts({
     await lockBrandProducts(tx, organizationId);
 
     const isUp = await tx.brandSite.count({
-      where: { organization: { domain: site.domain }, organizationId, removedAt: null, state: "ready" },
+      where: {
+        organization: { domain: site.domain },
+        organizationId,
+        removedAt: null,
+        state: "ready",
+      },
     });
 
     if (isUp === 0) {

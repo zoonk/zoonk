@@ -171,10 +171,7 @@ describe("making a page again", () => {
     mockSite(domain);
     const found = await findAgain(run);
 
-    await prisma.brandSite.update({
-      data: { removedAt: new Date() },
-      where: { organizationId },
-    });
+    await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
 
     await expect(swapProducts({ ...run, found, language: "en" })).resolves.toBe(false);
     await expect(look()).resolves.toStrictEqual(before);

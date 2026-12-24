@@ -353,9 +353,9 @@ msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "Der Vorbereitungsplan mit einem Übungsgespräch zum Abschluss."
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.sGPi0j"
-msgid "Making your page"
-msgstr "Wir erstellen deine Seite"
+msgctxt "websiteBox.bI1QKi"
+msgid "Making your academy"
+msgstr ""
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/making-page.tsx
@@ -363,16 +363,15 @@ msgctxt "websiteBox.LBBI_l"
 msgid "Only people with this link can see this page"
 msgstr "Nur Personen mit diesem Link können diese Seite sehen"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/making-page.tsx
-msgctxt "websiteBox.l2xfg6"
-msgid "Your page’s question"
-msgstr "Frage deiner Seite"
+msgctxt "websiteBox.02JUKM"
+msgid "Your products"
+msgstr ""
 
 #: src/components/making-page.tsx
-msgctxt "websiteBox.exNObQ"
-msgid "Your first course"
-msgstr "Dein erster Kurs"
+msgctxt "websiteBox.wNnnFa"
+msgid "Your first courses"
+msgstr ""
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx

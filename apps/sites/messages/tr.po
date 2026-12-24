@@ -6,12 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
 msgstr "{brand} ile paylaşımı durdur"
 
-#: src/app/[host]/[lang]/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
@@ -23,36 +23,60 @@ msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "İş ilanları"
 
-#: src/app/[host]/[lang]/(company)/news/page.tsx
-#: src/app/[host]/[lang]/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "Yenilikler"
 
 #. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 msgctxt "dHYx3w"
 msgid "Try the newest"
 msgstr "En yenisini dene"
 
-#: src/app/[host]/[lang]/(company)/products/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
+#: src/components/dashboard/sources/found-products.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Ürünler"
 
-#: src/app/[host]/[lang]/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
+#: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "Önizleme"
 
 #. Title of the page where someone takes over the page we made for their company.
-#: src/app/[host]/[lang]/claim/page.tsx
+#: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
+#: src/components/claim-room.tsx
 msgctxt "GGuGR8"
 msgid "Make this page yours"
 msgstr "Bu sayfanın sahibi ol"
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr "O zamana kadar"
+
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr "Kendi Zoonk paketin"
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "Bu ay"
+
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "XoOjvk"
+msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, =0 {Ders kalmadı} one {# ders kaldı} other {# ders kaldı}}"
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
@@ -72,9 +96,9 @@ msgid "You can approve it once its pictures are ready."
 msgstr "Görseller hazır olunca onaylayabilirsin."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Tekrar kontrol et"
@@ -125,9 +149,9 @@ msgstr "Yeni kurs"
 
 #. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
-msgctxt "gmUrsm"
-msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
-msgstr "{company} şirketine ait {address} Zoonk sayfası için bir kurs hazırla. Müşterilerin hangi konularda zorlandığına, belgelerimize ve mevcut kurslarımıza bak; sonra bir kurs ve derslerini öner. Ben onaylayınca kursu yaz ve onaylamam için bağlantısını gönder."
+msgctxt "_9e6iv"
+msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our sources and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgstr "{company} şirketinin Zoonk sayfası {address} için bir kurs hazırla. Müşterilerin hangi konularda zorlandığına, kaynaklarımıza ve mevcut kurslarımıza bak. Ardından bir kurs ve derslerini öner. Onay verdiğimde kursu hazırla ve onaylamam için bağlantısını gönder."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -136,6 +160,7 @@ msgid "Ask your own AI"
 msgstr "Kendi yapay zekânına yaptır"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
 msgstr ""
@@ -144,34 +169,6 @@ msgstr ""
 msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "Kurs sayfaları"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "vBlT6y"
-msgid "Documents"
-msgstr "Belgeler"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/components/site-palette.tsx
-msgctxt "CxfKLC"
-msgid "Pages"
-msgstr "Sayfalar"
-
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "mmqGl4"
-msgid "Add a document"
-msgstr "Belge ekle"
-
-#. Adds a document to a company's docs.
-#. Adds a job to a company's jobs.
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Ekle"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
@@ -197,6 +194,14 @@ msgstr "Kişiler"
 msgctxt "vXYeQn"
 msgid "Add a job"
 msgstr "İş ilanı ekle"
+
+#. Adds a job to a company's jobs.
+#. Adds a website or a file to a company's sources.
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Ekle"
 
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -433,6 +438,48 @@ msgctxt "wsUmh9"
 msgid "Team"
 msgstr "Ekip"
 
+#. [company-sources] The websites, files and folders a company's page and lessons are made from.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "companySources"
+msgid "Sources"
+msgstr "Kaynaklar"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Okunuyor"
+
+#. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+msgctxt "8SoxaB"
+msgid "New on {website}"
+msgstr "{website} adresinde yeni olanlar"
+
+#. [your-website] It is a website the company added: show that it belongs to you.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "showWebsiteIsYours"
+msgid "Show it’s yours"
+msgstr "Sana ait olduğunu göster"
+
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr "Sayfalar"
+
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+msgctxt "doRhvc"
+msgid "Add a source"
+msgstr "Kaynak ekle"
+
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
@@ -443,28 +490,6 @@ msgstr "Bu sayfa yüklenemedi"
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
-
-#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "HTjojy"
-msgid "Until then"
-msgstr "O zamana kadar"
-
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "s79EOG"
-msgid "Your own Zoonk plan"
-msgstr "Kendi Zoonk paketin"
-
-#. Over how many lessons someone's own plan still has this month.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "J3fNDZ"
-msgid "This month"
-msgstr "Bu ay"
-
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "XoOjvk"
-msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
-msgstr "{count, plural, =0 {Ders kalmadı} one {# ders kaldı} other {# ders kaldı}}"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -497,11 +522,13 @@ msgid "Check your email"
 msgstr "E-postanı kontrol et"
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "ChATeO"
 msgid "Change email"
 msgstr "E-posta adresini değiştir"
@@ -510,11 +537,13 @@ msgstr "E-posta adresini değiştir"
 #. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
 #: src/components/dashboard/settings/own-domain.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
 msgstr "Şimdi kontrol et"
 
 #: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "cxIoLP"
 msgid "Use another way"
 msgstr "Başka bir yol kullan"
@@ -526,6 +555,8 @@ msgstr "E-postadaki kod"
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
+#: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
@@ -553,6 +584,7 @@ msgid "Your work email"
 msgstr "İş e-posta adresin"
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
 msgstr "Bana kod gönder"
@@ -564,11 +596,13 @@ msgid "By continuing, you agree to our <terms>terms for companies</terms>."
 msgstr "Devam ederek <terms>şirketler için koşullarımızı</terms> kabul etmiş olursun."
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"
 msgstr "Bu e-posta adresine erişemiyorum"
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "egcNcv"
 msgid "Use my work email"
 msgstr "İş e-posta adresimi kullan"
@@ -1194,8 +1228,8 @@ msgstr "Dosya veya bağlantı ekle"
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
+#: src/components/dashboard/sources/document-rows.tsx
+#: src/components/dashboard/sources/document-words.ts
 msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "Yalnızca ekibe açık"
@@ -1403,11 +1437,11 @@ msgid "New order saved"
 msgstr "Yeni sıralama kaydedildi"
 
 #: src/components/dashboard/courses/use-course-material.ts
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/document-problem.tsx
-#: src/components/dashboard/docs/use-add-document.ts
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/document-problem.tsx
+#: src/components/dashboard/sources/use-add-document.ts
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "İşlem gerçekleşmedi. Tekrar dene."
@@ -1487,265 +1521,6 @@ msgstr "Seni davet etmesi için bir sahibe söyle ya da davet edildiğin hesabı
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Giriş yap"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "83zjfE"
-msgid "Choose something else"
-msgstr "Başka bir şey seç"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "WAonRs"
-msgid "{title} is already in your docs."
-msgstr "{title} zaten belgelerinde."
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "BcPekr"
-msgid "Who is it for?"
-msgstr "Kimin için?"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "fr30KR"
-msgid "Add document"
-msgstr "Belge ekle"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "20 MB’a kadar PDF, Word, PowerPoint, metin veya görsel dosyası kullan."
-
-#. Puts a newer file in the place of this one.
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "Hvp-_6"
-msgid "Replace"
-msgstr "Değiştir"
-
-#. Reads a website's pages again now.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-msgctxt "2zjNsa"
-msgid "Read again"
-msgstr "Yeniden oku"
-
-#. [company-content] Takes a document out of a company's docs.
-#. [company-content] Takes a company's logo off its page.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Kaldır"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "{title} kaldırılsın mı?"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "2teyvl"
-msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
-msgstr "{count, plural, =0 {Yeni derslerde kullanılmaz.} one {Ondan hazırlanan ders kalır. Yeni derslerde kullanılmaz.} other {Ondan hazırlanan # ders kalır. Yeni derslerde kullanılmaz.}}"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "İptal et"
-
-#. [audience] Whom a company's document is for, such as its customers.
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "documentAudience"
-msgid "For"
-msgstr "Kimin için"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "agOXPD"
-msgid "Size"
-msgstr "Boyut"
-
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Okunuyor"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "ntekTH"
-msgid "Last read"
-msgstr "Son okuma"
-
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/site-palette.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Dersler"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "rimCbJ"
-msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
-msgstr "Yeni dosyayı okuyamadık, bu yüzden eskisi kalacak. Tekrar dene ya da daha net bir kopyasını gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "CBDjLj"
-msgid "We couldn’t read this file. Try again, or send a clearer copy."
-msgstr "Bu dosyayı okuyamadık. Tekrar dene ya da daha net bir kopyasını gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "mrua7L"
-msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
-msgstr "Yeni dosyanın {count, number} sayfasını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "TgfQf_"
-msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
-msgstr "{count, number} sayfayı okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "8Sp6IK"
-msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
-msgstr "{count, plural, one {Yeni dosyanın {listed} numaralı sayfasını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder.} other {Yeni dosyanın {listed} numaralı sayfalarını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "0z5Gxo"
-msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
-msgstr "{count, plural, one {{listed} numaralı sayfayı okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder.} other {{listed} numaralı sayfaları okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "KstsA6"
-msgid "Use the new file without them"
-msgstr "Yeni dosyayı onlar olmadan kullan"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "vHWUmO"
-msgid "Use it without them"
-msgstr "Onlar olmadan kullan"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "yo-Mc2"
-msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
-msgstr "{count, plural, one {Yeni dosyayı {listed} numaralı sayfa olmadan kullan} other {Yeni dosyayı {listed} numaralı sayfalar olmadan kullan}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "cyuG_H"
-msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
-msgstr "{count, plural, one {{listed} numaralı sayfa olmadan kullan} other {{listed} numaralı sayfalar olmadan kullan}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "G4LRW_"
-msgid "This site doesn’t let us read it. Add its pages as a file."
-msgstr "Bu site, sayfalarını okumamıza izin vermiyor. Sayfaları dosya olarak ekle."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "HPNf0z"
-msgid "The new file has no text we can read, so this one stays."
-msgstr "Yeni dosyada okuyabileceğimiz bir metin yok, bu yüzden eskisi kalacak."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "go9ZgU"
-msgid "There’s no text here we can read."
-msgstr "Burada okuyabileceğimiz bir metin yok."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "p7o7jU"
-msgid "The new file didn’t arrive, so this one stays. Send it again."
-msgstr "Yeni dosya ulaşmadı, bu yüzden eskisi kalacak. Tekrar gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "Td4K4O"
-msgid "We can’t open this. Check that it’s still there and public."
-msgstr "Bunu açamıyoruz. Hâlâ orada ve herkese açık olduğundan emin ol."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "FAg7WP"
-msgid "This is too big to read whole. Add one of its folders."
-msgstr "Bu, tamamını okuyamayacağımız kadar büyük. İçindeki klasörlerden birini ekle."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "6qCuS7"
-msgid "We can’t read the new file, so this one stays. Send it as a PDF."
-msgstr "Yeni dosyayı okuyamıyoruz, bu yüzden eskisi kalacak. PDF olarak gönder."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "3Z6yBf"
-msgid "We can’t read this kind of file. Send it as a PDF."
-msgstr "Bu dosya türünü okuyamıyoruz. PDF olarak gönder."
-
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "D0j8O-"
-msgid "Couldn’t be read"
-msgstr "Okunamadı"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "N7tWt9"
-msgid "Product help"
-msgstr "Ürün desteği"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "K_L0CH"
-msgid "For customers"
-msgstr "Müşteriler için"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "sH7hmi"
-msgid "How we work"
-msgstr "Çalışma şeklimiz"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "PWfntE"
-msgid "For applicants across all jobs"
-msgstr "Tüm iş ilanlarının adayları için"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "GSrg4n"
-msgid "Private courses"
-msgstr "Ekibe özel kurslar"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "z6PWx3"
-msgid "{pages, number} of {found, number} pages"
-msgstr "{pages, number} / {found, number} sayfa"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "RyCW0g"
-msgid "{count, plural, one {# page} other {# pages}}"
-msgstr "{count, plural, one {# sayfa} other {# sayfa}}"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "XK8Qas"
-msgid "Lessons teach what your docs say"
-msgstr "Dersler, belgelerindeki bilgileri öğretir"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "AUrFhc"
-msgid "Add your help center, a file or a GitHub folder."
-msgstr "Yardım merkezini, bir dosyayı veya GitHub klasörünü ekle."
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "2x2eFq"
-msgid "Website, help center or GitHub folder"
-msgstr "Web sitesi, yardım merkezi veya GitHub klasörü"
-
-#. [navigation-action] Goes to the next step of adding a document.
-#. [navigation-action] Goes to a list's next page.
-#: src/components/dashboard/docs/pick-material.tsx
-#: src/components/dashboard/list-pages.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Sonraki"
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "h_ftND"
-msgid "Choose a file"
-msgstr "Dosya seç"
-
-#: src/components/dashboard/docs/use-add-document.ts
-msgctxt "bkiDXi"
-msgid "We can’t open that address. Check it and try again."
-msgstr "Bu adresi açamıyoruz. Kontrol edip tekrar dene."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -1859,6 +1634,12 @@ msgctxt "jncShN"
 msgid "{count, plural, one {# preparing} other {# preparing}}"
 msgstr "{count, plural, one {# kişi hazırlanıyor} other {# kişi hazırlanıyor}}"
 
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "D0j8O-"
+msgid "Couldn’t be read"
+msgstr "Okunamadı"
+
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "8-vGvD"
@@ -1906,6 +1687,13 @@ msgctxt "MArVoF"
 msgid "Use a page on {domain}, your own website."
 msgstr "Kendi web sitendeki bir sayfayı kullan: {domain}."
 
+#. Reads a website's pages again now.
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2zjNsa"
+msgid "Read again"
+msgstr "Yeniden oku"
+
 #. Stops reading a company's jobs from its own jobs page.
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "rnKqEx"
@@ -1921,6 +1709,14 @@ msgstr "İş ilanları sayfanı okumayı bırakalım mı?"
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "Bu sayfadan alınan iş ilanları kapatılır. Eklediklerin kalır."
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "İptal et"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -1941,6 +1737,14 @@ msgstr "Kendin bir iş ilanı ekle"
 msgctxt "shDN4n"
 msgid "More pages"
 msgstr "Daha fazla sayfa"
+
+#. [navigation-action] Goes to a list's next page.
+#. [navigation-action] Goes to the next step of adding a document.
+#: src/components/dashboard/list-pages.tsx
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Sonraki"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "rBj9Ib"
@@ -2283,9 +2087,9 @@ msgid "Owner"
 msgstr "Sahip"
 
 #: src/components/dashboard/settings/team-access.tsx
-msgctxt "fg1Emc"
-msgid "Let your tools see team-only courses and docs"
-msgstr "Araçlarının yalnızca ekibine açık kursları ve belgeleri görmesine izin ver"
+msgctxt "faUF8K"
+msgid "Let your tools see team-only courses and sources"
+msgstr "Araçlarının ekibine özel kursları ve kaynakları görmesine izin ver"
 
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
@@ -2360,6 +2164,327 @@ msgctxt "F_VSqb"
 msgid "Show on your page"
 msgstr "Sayfanda göster"
 
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "83zjfE"
+msgid "Choose something else"
+msgstr "Başka bir şey seç"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "RBz3q1"
+msgid "{title} is already in your sources."
+msgstr "{title} zaten kaynaklarında."
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "BcPekr"
+msgid "Who is it for?"
+msgstr "Kimin için?"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "yQ3Gm4"
+msgid "Add source"
+msgstr "Kaynak ekle"
+
+#. Reads a company's other website, to find what its page doesn't have yet.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "Oku"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "QV-QdZ"
+msgid "Another website of yours"
+msgstr "Sana ait başka bir web sitesi"
+
+#. Under the field that adds another website: reading it costs nothing.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "5AcgR-"
+msgid "Adding it is free."
+msgstr "Eklemek ücretsiz."
+
+#. Under a website's address: it isn't for customers, so its lessons are for people applying for a job or for the company's own team.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JSphk4"
+msgid "It’s for applicants or our team"
+msgstr "Adaylar veya ekibimiz için"
+
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "20 MB’a kadar PDF, Word, PowerPoint, metin veya görsel dosyası kullan."
+
+#. Puts a newer file in the place of this one.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "Hvp-_6"
+msgid "Replace"
+msgstr "Değiştir"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Kaldırıldı"
+
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "{title} kaldırılsın mı?"
+
+#. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "oolv48"
+msgid "{count, plural, one {{products} and its courses leave your page too.} other {{products} and their courses leave your page too.}} People who started a course keep it."
+msgstr "{count, plural, one {{products} ve bunlara ait kurslar da sayfandan kaldırılır.} other {{products} ve bunlara ait kurslar da sayfandan kaldırılır.}} Kursa başlamış kişiler kursa erişmeye devam eder."
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2teyvl"
+msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+msgstr "{count, plural, =0 {Yeni derslerde kullanılmaz.} one {Ondan hazırlanan ders kalır. Yeni derslerde kullanılmaz.} other {Ondan hazırlanan # ders kalır. Yeni derslerde kullanılmaz.}}"
+
+#. [audience] Whom a company's document is for, such as its customers.
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "documentAudience"
+msgid "For"
+msgstr "Kimin için"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "agOXPD"
+msgid "Size"
+msgstr "Boyut"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "ntekTH"
+msgid "Last read"
+msgstr "Son okuma"
+
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Dersler"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "rimCbJ"
+msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+msgstr "Yeni dosyayı okuyamadık, bu yüzden eskisi kalacak. Tekrar dene ya da daha net bir kopyasını gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "CBDjLj"
+msgid "We couldn’t read this file. Try again, or send a clearer copy."
+msgstr "Bu dosyayı okuyamadık. Tekrar dene ya da daha net bir kopyasını gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "mrua7L"
+msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+msgstr "Yeni dosyanın {count, number} sayfasını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "TgfQf_"
+msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+msgstr "{count, number} sayfayı okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "8Sp6IK"
+msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+msgstr "{count, plural, one {Yeni dosyanın {listed} numaralı sayfasını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder.} other {Yeni dosyanın {listed} numaralı sayfalarını okuyamadık, bu yüzden eskisi kalacak. Daha net bir kopyasını gönder.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "0z5Gxo"
+msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+msgstr "{count, plural, one {{listed} numaralı sayfayı okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder.} other {{listed} numaralı sayfaları okuyamadık, bu yüzden bu dosya henüz kullanılmıyor. Daha net bir kopyasını gönder.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "KstsA6"
+msgid "Use the new file without them"
+msgstr "Yeni dosyayı onlar olmadan kullan"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "vHWUmO"
+msgid "Use it without them"
+msgstr "Onlar olmadan kullan"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "yo-Mc2"
+msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+msgstr "{count, plural, one {Yeni dosyayı {listed} numaralı sayfa olmadan kullan} other {Yeni dosyayı {listed} numaralı sayfalar olmadan kullan}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "cyuG_H"
+msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+msgstr "{count, plural, one {{listed} numaralı sayfa olmadan kullan} other {{listed} numaralı sayfalar olmadan kullan}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr "Bu site, sayfalarını okumamıza izin vermiyor. Sayfaları dosya olarak ekle."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "Yeni dosyada okuyabileceğimiz bir metin yok, bu yüzden eskisi kalacak."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr "Burada okuyabileceğimiz bir metin yok."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "Yeni dosya ulaşmadı, bu yüzden eskisi kalacak. Tekrar gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr "Bunu açamıyoruz. Hâlâ orada ve herkese açık olduğundan emin ol."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr "Bu, tamamını okuyamayacağımız kadar büyük. İçindeki klasörlerden birini ekle."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "Yeni dosyayı okuyamıyoruz, bu yüzden eskisi kalacak. PDF olarak gönder."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
+msgstr "Bu dosya türünü okuyamıyoruz. PDF olarak gönder."
+
+#. On a company's website in a list: how many of its products the company's page doesn't have yet.
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "-A_7K2"
+msgid "{count, plural, one {# new} other {# new}}"
+msgstr "{count, plural, one {# yeni} other {# yeni}}"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "9J2BOF"
+msgid "Your websites"
+msgstr "Web sitelerin"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "lRdUjp"
+msgid "Files and folders"
+msgstr "Dosyalar ve klasörler"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "N7tWt9"
+msgid "Product help"
+msgstr "Ürün desteği"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "K_L0CH"
+msgid "For customers"
+msgstr "Müşteriler için"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "sH7hmi"
+msgid "How we work"
+msgstr "Çalışma şeklimiz"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "PWfntE"
+msgid "For applicants across all jobs"
+msgstr "Tüm iş ilanlarının adayları için"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "GSrg4n"
+msgid "Private courses"
+msgstr "Ekibe özel kurslar"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "z6PWx3"
+msgid "{pages, number} of {found, number} pages"
+msgstr "{pages, number} / {found, number} sayfa"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr "{count, plural, one {# sayfa} other {# sayfa}}"
+
+#: src/components/dashboard/sources/file-drop.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "Dosya seç"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "BmVxjC"
+msgid "Added to your page"
+msgstr "Sayfana eklendi"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "N3_QrY"
+msgid "Not added"
+msgstr "Eklenmedi"
+
+#. Leaves the products we found on a website out of the company's page.
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "fFaCQI"
+msgid "No, thanks"
+msgstr "Hayır, teşekkürler"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "atS83s"
+msgid "Add to your page"
+msgstr "Sayfana ekle"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "0-kkU6"
+msgid "Add {count, number} to your page"
+msgstr "Sayfana {count, number} ürün ekle"
+
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr "Web sitesi, yardım merkezi veya GitHub klasörü"
+
+#. When a company adds a website that another company already showed is its own, so an email isn't enough.
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "PXtOmR"
+msgid "Another company uses this website. Show it’s yours on the website itself."
+msgstr "Bu web sitesi başka bir şirkete ait. Sana ait olduğunu doğrudan web sitesinde göster."
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "YhCic_"
+msgid "Your email there"
+msgstr "Oradaki e-posta adresin"
+
+#: src/components/dashboard/sources/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "Bu adresi açamıyoruz. Kontrol edip tekrar dene."
+
+#: src/components/dashboard/sources/use-add-document.ts
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "wh-Ju0"
+msgid "Subscribe to teach from your own files and folders too."
+msgstr "Kendi dosya ve klasörlerinden de ders hazırlamak için abone ol."
+
+#: src/components/dashboard/sources/use-daily-limit-words.ts
+msgctxt "4w1Oif"
+msgid "That’s all the websites we can read today. Try again tomorrow."
+msgstr "Bugün okuyabileceğimiz tüm web sitelerini okuduk. Yarın tekrar dene."
+
+#. On a company's other website that offers nothing its page doesn't have already.
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "-i7KS2"
+msgid "Nothing new here for your page."
+msgstr "Sayfana ekleyebileceğin yeni bir şey yok."
+
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "Sayfanda"
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2369,11 +2494,6 @@ msgstr "Bir sahip abone olunca yeni öğrenciler katıldıkça adlarını ve e-p
 msgctxt "-tJ7MI"
 msgid "Once an owner subscribes, you can change this."
 msgstr "Bir sahip abone olunca bunu değiştirebilirsin."
-
-#: src/components/dashboard/subscribe-invite.tsx
-msgctxt "yEO1RQ"
-msgid "Subscribe to teach from your own docs."
-msgstr "Kendi belgelerinle ders vermek için abone ol."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "2RYSNF"
@@ -2658,27 +2778,27 @@ msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Devam et"
 
+#: src/components/making-steps.tsx
+msgctxt "wNnnFa"
+msgid "Your first courses"
+msgstr ""
+
 #. On an address where no company has a page: opens the site where a company makes its own.
 #: src/components/no-company.tsx
 msgctxt "Luivr0"
 msgid "Make a page for your company"
 msgstr "Şirketin için bir sayfa oluştur"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/page-arriving.tsx
-msgctxt "l2xfg6"
-msgid "Your page’s question"
-msgstr "Sayfanın sorusu"
+msgctxt "bI1QKi"
+msgid "Making your academy"
+msgstr ""
 
-#: src/components/page-arriving.tsx
-msgctxt "exNObQ"
-msgid "Your first course"
-msgstr "İlk kursun"
-
-#: src/components/page-arriving.tsx
-msgctxt "sGPi0j"
-msgid "Making your page"
-msgstr "Sayfanı hazırlıyoruz"
+#. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
+#: src/components/page-is-yours.tsx
+msgctxt "FeZQvz"
+msgid "This page is yours"
+msgstr "Bu sayfa senin"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx

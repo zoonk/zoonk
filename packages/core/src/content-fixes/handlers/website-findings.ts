@@ -2,7 +2,6 @@ import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
 import { oweAcademy } from "../../brands/academy/owe-academy";
-import { getProductLines } from "../../brands/directory/_utils/page-line";
 import {
   type FoundProduct,
   readFindings,
