@@ -75,7 +75,7 @@ function PlanMenu({
   }
 
   return (
-    <ContentReports itemId={page.item.id}>
+    <ContentReports classSubjectId={schoolClass.classSubjectId} itemId={page.item.id}>
       <TaskHeaderMenu>
         {canMove && (
           <DropdownMenuItem onClick={onPick}>

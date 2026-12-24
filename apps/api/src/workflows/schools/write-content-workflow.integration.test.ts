@@ -10,7 +10,7 @@ import { writeClassQuestions } from "@zoonk/ai/tasks/schools/write-class-questio
 import { writeSchoolClass } from "@zoonk/ai/tasks/schools/write-school-class";
 import { claimWriting } from "@zoonk/core/library/official-units/claim-writing";
 import { type TeachingPlan } from "@zoonk/core/library/official-units/school-unit-contract";
-import { listItemPlans } from "@zoonk/core/schools/library/shared-items";
+import { getSharedItem, listItemPlans } from "@zoonk/core/schools/library/shared-items";
 import { prisma } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -75,9 +75,12 @@ async function paid<T>({ analytics }: Analytics, data: T) {
 
 async function claimItem(
   pieces: ("classPlan" | "lessons")[],
-  { canWait = false }: { canWait?: boolean } = {},
+  {
+    canWait = false,
+    ...curriculum
+  }: { canWait?: boolean } & Parameters<typeof makeCurriculum>[0] = {},
 ) {
-  const { itemIds } = await makeCurriculum({ items: 1, place: "BR" });
+  const { itemIds } = await makeCurriculum({ items: 1, place: "BR", ...curriculum });
   const [itemId = ""] = itemIds;
   const organizationId = randomUUID();
 
@@ -263,6 +266,22 @@ describe("writing what a school asked for", () => {
     expect(writeSchoolClass).toHaveBeenCalledOnce();
     expect(isBatchPending).toHaveBeenCalledTimes(3);
     await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
+  });
+
+  it("writes for a country nobody has heard of, from a text no screen may show", async () => {
+    const { itemId, key } = await claimItem(["classPlan"], { place: "ZZ", textUse: "own-words" });
+    await run(key);
+
+    // The writer reads what's asked and where, and a school reads our own words for it.
+    expect(writeSchoolClass).toHaveBeenCalledWith(
+      expect.objectContaining({
+        country: "ZZ",
+        item: expect.objectContaining({ text: "What item 1 asks" }),
+      }),
+    );
+
+    await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
+    await expect(getSharedItem(itemId)).resolves.toMatchObject({ text: null, title: "Item 1" });
   });
 
   it("gives schools the lessons before the class is written, by what each was proven to teach", async () => {

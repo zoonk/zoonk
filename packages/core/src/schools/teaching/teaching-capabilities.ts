@@ -1,4 +1,5 @@
 import { type SchoolCapability } from "../access/define-school-capability";
+import { seeWithoutNames } from "../content/report-content";
 import { listOwnItem, listOwnItems } from "../library/list-own-items";
 import { keepOwnLessons, listOwnLessons } from "../library/own-lessons";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
@@ -25,6 +26,7 @@ export const TEACHING_CAPABILITIES: readonly SchoolCapability[] = [
   seeClassToPlan,
   seePlan,
   seeStanding,
+  seeWithoutNames,
   sendPlans,
   undoPlanChange,
 ];

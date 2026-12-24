@@ -67,8 +67,9 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
   return (
     <PlaceChildPage
       actions={
-        hasOurs && (
-          <ContentReports itemId={item.id}>
+        hasOurs &&
+        track && (
+          <ContentReports classSubjectId={track.classSubjectId} itemId={item.id}>
             <TaskHeaderMenu>
               <ReportProblemItem screen="library" />
             </TaskHeaderMenu>
