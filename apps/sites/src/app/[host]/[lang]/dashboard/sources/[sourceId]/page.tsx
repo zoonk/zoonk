@@ -110,7 +110,7 @@ async function Found({
 /** What it brought to the page, or how to show it's the company's. */
 async function WebsiteState({
   canProve,
-  document: { domain, id, problem, products, readAt, website },
+  document: { domain, id, problem, products, readAt, reading, website },
 }: {
   canProve: boolean;
   document: DocumentSummary;
@@ -118,7 +118,7 @@ async function WebsiteState({
   const t = await getExtracted();
 
   if (website?.isOwn) {
-    return products.length > 0 || !problem ? (
+    return products.length > 0 || !(problem || reading) ? (
       <WebsiteProducts isUnread={readAt === null && !website.isMain} products={products} />
     ) : null;
   }
