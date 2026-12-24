@@ -4,13 +4,9 @@ import { type WritingPayer } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
-import {
-  getBillPeriod,
-  setAiPrice,
-} from "../../../../../packages/core/src/_test-utils/company-learner";
+import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
-import { subscribe } from "../../../../../packages/core/src/teams/_test-utils/teams-plan";
-import { makeCompany } from "../../../../../packages/core/src/teams/_test-utils/teams-world";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
@@ -38,8 +34,7 @@ function everyRunEnds(status: "completed" | "failed"): void {
 
 /** A course whose naming the company, or whoever else pays, has already set aside. */
 async function askedCourse(kind: "company" | "free") {
-  const { organizationId } = await makeCompany();
-  await subscribe(organizationId);
+  const { organizationId } = await payingTeam();
   const course = await makeCourse({ contentStatus: "pending", organizationId });
   const requestId = randomUUID();
 
@@ -74,7 +69,6 @@ async function askedCourse(kind: "company" | "free") {
 
 describe(teamsJobWorkflow, () => {
   beforeEach(() => {
-    setAiPrice();
     getStartMock().mockResolvedValue({ runId: "writing-run" } as never);
     everyRunEnds("completed");
   });

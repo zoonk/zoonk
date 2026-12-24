@@ -58,6 +58,8 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
   proposal?: {
     /** What a company's AI reads instead, where staff's rules name what only staff can do. */
     company?: OperationGuide;
+    /** What the AI of a company that trains its people reads, where a public page's rules don't fit it. */
+    teams?: OperationGuide;
     example?: Json;
     fields?: readonly string[];
     rules: string;
@@ -109,6 +111,7 @@ export type FixHandler<Model extends string = string, Stored = unknown> = {
     company?: OperationGuide;
     example?: Json;
     fields: readonly string[];
+    teams?: OperationGuide;
     rules: string;
   } | null;
   reprepare: (
@@ -198,6 +201,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
     proposal: spec.proposal
       ? {
           ...(spec.proposal.company && { company: spec.proposal.company }),
+          ...(spec.proposal.teams && { teams: spec.proposal.teams }),
           ...(spec.proposal.example === undefined ? {} : { example: spec.proposal.example }),
           fields: spec.proposal.fields ?? [],
           rules: spec.proposal.rules,

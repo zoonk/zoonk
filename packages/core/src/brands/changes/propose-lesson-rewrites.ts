@@ -1,7 +1,9 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type z } from "zod";
+import { findProduct } from "../../companies/get-company-editor";
 import { type ProposedFix, prepareBatch, storeBatch } from "../../content-fixes/_utils/fix-batch";
+import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { resolveReleaseMove } from "../../content-fixes/handlers/course-release";
 import {
   resolveLessonRewrite,
@@ -18,6 +20,11 @@ type Source = z.infer<typeof rewriteSourceSchema>;
 type Lesson = { id: string; /** What changes in this one, in a line. */ why?: string };
 
 type Proposed = { batchId: string; status: "proposed" } | { status: "nothing" };
+
+async function findScope(organizationId: string): Promise<FixScope> {
+  const product = await findProduct(organizationId);
+  return { kind: "company", organizationId, product, seesTeam: true };
+}
 
 /** One source is asked about once for each thing it changes to, for each course a release moves. */
 function toRequestKey({ courseId, source }: { courseId?: string; source: Source }): string {
@@ -61,7 +68,7 @@ async function listRewritable({
   organizationId: string;
   source: Source;
 }): Promise<ProposedFix["changes"][]> {
-  const scope = { kind: "company" as const, organizationId, seesTeam: true };
+  const scope = await findScope(organizationId);
 
   const checked = await Promise.all(
     lessons.map(async ({ id, why }) => {
@@ -87,7 +94,7 @@ async function propose({
   proposals: ProposedFix[];
   source: Source;
 }): Promise<Proposed> {
-  const scope = { kind: "company" as const, organizationId, seesTeam: true };
+  const scope = await findScope(organizationId);
 
   if (proposals.length === 0 || !(await findBrandSubscription({ organizationId }))) {
     return { status: "nothing" };
@@ -186,7 +193,7 @@ export async function proposeCourseRelease({
     source,
   });
 
-  const scope = { kind: "company" as const, organizationId, seesTeam: true };
+  const scope = await findScope(organizationId);
 
   return propose({
     courseId,

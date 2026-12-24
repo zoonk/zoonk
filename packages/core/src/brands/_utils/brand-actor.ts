@@ -7,7 +7,6 @@ import {
   type CompanyRefusal,
   DASHBOARD_CLIENT,
   getCompanyCaller,
-  getToolCaller,
 } from "../../companies/company-caller";
 import { findBrandSubscription } from "../sites/subscription";
 import { type BrandRole, holdsRole, readBrandRole } from "../team/roles";
@@ -26,7 +25,8 @@ export type BrandRefusal = CompanyRefusal;
 
 type ActorResult = BrandRefusal | (BrandActor & { status: "ready" });
 
-async function toActor(
+/** What somebody who asks is at a company with a public page. */
+export async function toBrandActor(
   caller: BrandRefusal | CompanyCaller,
   role: BrandRole,
 ): Promise<ActorResult> {
@@ -82,21 +82,7 @@ export async function getBrandActor({
   role: BrandRole;
   toolScope?: BrandScope;
 }): Promise<ActorResult> {
-  return toActor(await getCompanyCaller({ organizationId, toolScope }), role);
-}
-
-/** The same, for a request only an AI tool or our command line makes. */
-export async function getBrandToolActor({
-  organizationId,
-  role,
-  toolScope,
-}: {
-  organizationId?: string;
-  role: BrandRole;
-  toolScope: BrandScope;
-}): Promise<ActorResult> {
-  const tool = await getToolCaller(toolScope, organizationId);
-  return toActor(tool ?? { status: "unauthorized" }, role);
+  return toBrandActor(await getCompanyCaller({ organizationId, toolScope }), role);
 }
 
 /**

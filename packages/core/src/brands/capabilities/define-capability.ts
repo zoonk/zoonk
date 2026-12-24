@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type BrandActor } from "../_utils/brand-actor";
+import { type CompanyEditor, type CompanyProduct } from "../../companies/get-company-editor";
 import { type BrandRole } from "../team/roles";
 
 /** Why a tool got nothing, for whoever asked to read and act on. */
@@ -27,9 +27,11 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   method?: "GET" | "POST";
   /** Its address after `/v1/companies/{company}`; `{name}` is an input. */
   path: string;
+  /** Which kinds of company it's for; a public page's alone when left out. */
+  products?: readonly CompanyProduct[];
   role: BrandRole;
   run: (
-    actor: BrandActor,
+    actor: CompanyEditor,
     input: z.output<Input>,
   ) => Promise<CapabilityResult<z.input<z.ZodType<Output>>>>;
   /** For a person picking from a list; `description` is for an AI. */
@@ -39,15 +41,16 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
 
 export type BrandCapability = Omit<
   CapabilitySpec<z.ZodObject, unknown>,
-  "destructive" | "input" | "method" | "open" | "output" | "run"
+  "destructive" | "input" | "method" | "open" | "output" | "products" | "run"
 > & {
   destructive: boolean;
   input: z.ZodObject;
   method: "GET" | "POST";
   open: boolean;
   output: z.ZodType;
+  products: readonly CompanyProduct[];
   /** Runs only for an actor `runBrandCapability` already checked. */
-  run: (actor: BrandActor, input: unknown) => Promise<CapabilityResult<unknown>>;
+  run: (actor: CompanyEditor, input: unknown) => Promise<CapabilityResult<unknown>>;
 };
 
 export function defineCapability<Input extends z.ZodObject, Output>(
@@ -58,6 +61,7 @@ export function defineCapability<Input extends z.ZodObject, Output>(
     destructive: spec.destructive ?? false,
     method: spec.method ?? "GET",
     open: spec.open ?? false,
+    products: spec.products ?? ["brands"],
     run: async (actor, input) => {
       const parsed = spec.input.safeParse(input);
 

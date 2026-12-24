@@ -4,6 +4,7 @@ import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { ONLY_THEIR_PEOPLE, toAudience } from "../_utils/fix-scope";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 import { sharedRowHandler } from "./shared-row";
@@ -89,7 +90,7 @@ export const documentArchive = archiveHandlers({
 const newDocumentFields = z.strictObject({
   audience: z
     .enum(BrandDocumentAudience)
-    .default("public")
+    .optional()
     .meta({ description: "team: only the company's own members, in its private courses" }),
   title: title.optional().meta({ description: "Its address when left out" }),
   topic: topic.default("product"),
@@ -104,15 +105,20 @@ const newDocumentRow = newDocumentFields.extend({
 export const documentCreate = createHandler({
   fields: newDocumentFields,
   model: "BrandDocument",
-  prepare: async (db, { fields, organizationId }) => {
+  prepare: async (db, { fields, organizationId, scope }) => {
     const address = toDocumentAddress(fields.url);
+    const audience = toAudience({ asked: fields.audience, scope });
+
+    if (!audience) {
+      return { problem: ONLY_THEIR_PEOPLE };
+    }
 
     if (!address || address.origin === "upload") {
       return { problem: "Nobody outside your network can open that address." };
     }
 
     const same = await db.brandDocument.findFirst({
-      where: { archivedAt: null, audience: fields.audience, organizationId, url: address.url },
+      where: { archivedAt: null, audience, organizationId, url: address.url },
     });
 
     return same
@@ -121,6 +127,7 @@ export const documentCreate = createHandler({
           row: {
             ...fields,
             ...address,
+            audience,
             origin: address.origin,
             title: fields.title ?? address.title,
           },
@@ -130,6 +137,10 @@ export const documentCreate = createHandler({
   rules:
     "create: { url, title?, topic?, audience? } adds a website, a section of one or a GitHub folder to read. A file is uploaded in the dashboard.",
   table: sql`brand_documents`,
+  teams: {
+    rules:
+      "create: { url, title? } adds a website, a section of one or a GitHub folder to read. Nothing is written from it until a course names it. A file is uploaded in Zoonk.",
+  },
   toFields: ({ origin: _origin, ...fields }) => fields,
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),

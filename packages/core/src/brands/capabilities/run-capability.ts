@@ -1,16 +1,21 @@
 import "server-only";
-import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type BrandRefusal, getBrandToolActor } from "../_utils/brand-actor";
+import { type CompanyProduct, getToolEditor } from "../../companies/get-company-editor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { findBrandSubscription } from "../sites/subscription";
 import { type BrandCapability, type CapabilityRefusal } from "./define-capability";
 
 /** An id no company has, so an unknown name is refused exactly like someone else's company. */
 const NO_COMPANY = "00000000-0000-0000-0000-000000000000";
+
+/** Said by name, since an AI connected to one kind of company may be asked for what only the other has. */
+const OTHER_PRODUCT: Record<CompanyProduct, string> = {
+  brands: "That's for a company that trains its own people. This one is a public page.",
+  teams: "That's for a company's public page. This one trains its own people.",
+};
 
 export type RunRefusal =
   | BrandRefusal
@@ -44,18 +49,21 @@ export async function runBrandCapability({
   company?: string;
   input: unknown;
 }): Promise<RunResult> {
-  const { effect, name, open, role, run } = capability;
-  const toolScope = effect === "read" ? BRAND_READ_SCOPE : BRAND_PROPOSE_SCOPE;
+  const { effect, name, open, products, role, run } = capability;
   const organizationId = company && (await findCompanyId(company));
-  const actor = await getBrandToolActor({ organizationId, role, toolScope });
+  const actor = await getToolEditor({ organizationId, proposes: effect === "propose", role });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const { slug, userId } = actor;
+  const { product, slug, subscribed, userId } = actor;
 
-  if (!open && !(await findBrandSubscription({ organizationId: actor.organizationId }))) {
+  if (!products.includes(product)) {
+    return { message: OTHER_PRODUCT[product], status: "notFound" };
+  }
+
+  if (!open && !subscribed) {
     return {
       billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
       status: "subscriptionNeeded",

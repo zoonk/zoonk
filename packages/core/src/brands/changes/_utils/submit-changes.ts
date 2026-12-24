@@ -45,9 +45,10 @@ type Stored = { batchId: string; status: "stored" };
 
 export function companyScope({
   organizationId,
+  product,
   seesTeam,
 }: CompanyAuthor): Extract<FixScope, { kind: "company" }> {
-  return { kind: "company", organizationId, seesTeam };
+  return { kind: "company", organizationId, product, seesTeam };
 }
 
 /** The scope of whoever makes a change; approving someone else's takes `companyScope`. */
