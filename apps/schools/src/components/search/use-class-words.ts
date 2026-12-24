@@ -69,6 +69,11 @@ export function useClassWords(words: Words | null) {
       message:
         "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class",
     }),
+    small: t({
+      description:
+        "[search-words] The small words around what a teacher wants to teach, as in “plan a lesson about fractions for 7B on Tuesday”. Not shown: list this language's own words for “a”, “the”, “about”, “for”, “with”, “in” and “on” in all their forms, with commas between them.",
+      message: "a, an, the, about, for, with, in, on, of, to, my, class, lesson, please",
+    }),
     work: t({
       description:
         "[search-words] What people at a school type to find the work a class was given and what students handed in. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",

@@ -15,14 +15,14 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
 import { isAiToolOn } from "../ai/ai-tools";
 import { askAboutContent } from "../ai/ask-about-content";
-import { hideNames } from "../messages/hide-names";
+import { hideNames, showSomeNames } from "../messages/hide-names";
 import { listNameWords } from "../messages/names-of-school";
 import { type TaskAnswer, defineSchoolTask } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
 import { queryAnswerSchema } from "./query-answer";
-import { type QuestionFacts, listNumbers, readQuestionFacts } from "./question-facts";
+import { type QuestionFacts, listKinds, readQuestionFacts } from "./question-facts";
 import { runSchoolQuery } from "./run-school-query";
-import { type SchoolQuery, schoolQuerySchema } from "./school-query";
+import { MAX_TOPIC, type SchoolQuery, schoolQuerySchema } from "./school-query";
 
 const MOST_A_DAY = 60;
 const MAX_QUESTION = 300;
@@ -74,6 +74,8 @@ async function askModel({
     new Date(`${today}T00:00:00Z`),
   );
 
+  const hidden = hideNames(said, names);
+
   const { data } = await askAboutContent({
     ask: () =>
       readSchoolQuestion({
@@ -83,8 +85,8 @@ async function askModel({
           name: hideNames(name, names).text,
         })),
         grades: grades.map(({ key, name }) => ({ key, name: say(name) })),
-        numbers: listNumbers(facts),
-        question: hideNames(said, names).text,
+        kinds: listKinds(facts),
+        question: hidden.text,
         subjects: [...subjects].map(([key, name]) => ({ key, name })),
         terms: terms.map((term) => ({ ...term, name: say(term.name) })),
         today: `${today}, ${weekday}`,
@@ -92,7 +94,8 @@ async function askModel({
     schoolId,
   });
 
-  return data;
+  // Somebody's name may be a word of the topic, such as Rosa Parks where a Rosa studies.
+  return { ...data, topic: data.topic && showSomeNames(data.topic, hidden.names) };
 }
 
 /** What a model chose, by our own keys. Null for one that names what this school doesn't have. */
@@ -112,18 +115,19 @@ function toQuery({
     data.subjects.every((key) => subjects.has(key)) &&
     (data.term === null || terms.some(({ key }) => key === data.term));
 
-  // Without a number it may still ask which, with the rest of the question kept.
-  const number = data.number ?? (data.askBack === "number" ? "attendance" : null);
+  // It may still ask what about, with the rest of the question kept.
+  const kind = data.kind ?? (data.askBack === "kind" ? "attendance" : null);
 
-  return isKnown && number
+  return isKnown && kind
     ? {
         by: data.by ?? "whole",
         classIds: data.classes.flatMap((key) => byKey.get(key) ?? []),
         gradeKeys: data.grades,
-        number,
+        kind,
         point: data.point,
         subjectKeys: data.subjects,
         termKey: data.term,
+        topic: data.topic?.trim().slice(0, MAX_TOPIC) || null,
         when: data.when,
       }
     : null;
@@ -149,7 +153,7 @@ export async function askSchoolQuestion(asked: Asked): Promise<AnsweredQuestion>
     names: await listNameWords(db),
   }));
 
-  if (!known?.isOn || listNumbers(facts).length === 0) {
+  if (!known?.isOn || listKinds(facts).length === 0) {
     return { status: "notFound" };
   }
 

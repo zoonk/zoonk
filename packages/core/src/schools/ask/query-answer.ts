@@ -1,4 +1,7 @@
+import { QUESTION_GAPS } from "@zoonk/ai/tasks/schools/school-query-words";
 import { z } from "zod";
+import { itemWaitSchema } from "../library/library-contract";
+import { planListSchema } from "../teaching/get-plan-list";
 import { type Period } from "./query-period";
 import { type QuestionFacts } from "./question-facts";
 import { type SchoolQuery, schoolQuerySchema } from "./school-query";
@@ -34,15 +37,39 @@ const choiceSchema = z.object({
 
 export const askBackSchema = z.object({
   choices: z.array(choiceSchema),
-  gap: z.enum(["number", "subject", "when", "where"]),
+  gap: z.enum(QUESTION_GAPS),
   is: z.literal("askBack"),
 });
 
+/** What a class does next, or when it's next free. */
+const plansSchema = planListSchema
+  .pick({ coming: true, free: true, suggested: true, today: true })
+  .extend({ classNames: z.array(z.string()), is: z.literal("plans"), query: schoolQuerySchema });
+
+/** Official topics, each with how far its lesson plan is. */
+const topicsSchema = z.object({
+  is: z.literal("topics"),
+  items: z.array(
+    z.object({
+      code: z.string().nullable(),
+      id: z.string(),
+      /** The class's subject it was looked at for. */
+      subjectId: z.string().nullable(),
+      title: z.string(),
+      /** Null when there's a class to give. */
+      wait: itemWaitSchema.nullable(),
+    }),
+  ),
+  query: schoolQuerySchema,
+});
+
 export const queryAnswerSchema = z
-  .discriminatedUnion("is", [answerSchema, askBackSchema])
+  .discriminatedUnion("is", [answerSchema, askBackSchema, plansSchema, topicsSchema])
   .meta({ id: "SchoolQueryAnswer" });
 
 export type QueryAnswer = z.output<typeof queryAnswerSchema>;
+export type PlansAnswer = z.output<typeof plansSchema>;
+export type TopicsAnswer = z.output<typeof topicsSchema>;
 export type NumbersAnswer = z.output<typeof answerSchema>;
 export type AnswerPart = NumbersAnswer["parts"][number];
 

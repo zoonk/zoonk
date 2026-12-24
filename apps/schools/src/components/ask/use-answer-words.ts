@@ -13,12 +13,20 @@ export function useNumberNames(words: Words | null) {
   return {
     attendance: words?.attendance ?? t("Attendance"),
     away: words?.absences ?? t("Absences"),
+    familiesWaiting: t("Messages from families"),
     grades: words?.marks ?? t({ description: "The marks students got.", message: "Grades" }),
+    nextFree: t({
+      description: "The next day a class has nothing planned.",
+      message: "Next free class",
+    }),
+    plans: t({ description: "What a class is going to be taught.", message: "Plan" }),
     questionsRight: t({
       description: "What a school's results are counted by: the questions its students got right.",
       message: "Questions right",
     }),
     students: t("Students"),
+    topic: t({ description: "A school's official topics.", message: "Library" }),
+    unexplained: t({ description: "Students who aren't at school today.", message: "Not here" }),
   };
 }
 
@@ -53,18 +61,36 @@ export function useAnswerSentence(words: Words | null) {
   const toShare = useFormatShare();
   const format = useFormatter();
 
-  const sayOne = ({ parts, period, query, scope }: NumbersAnswer): string => {
+  const sayOne = ({ parts, period, query }: NumbersAnswer): string => {
     const value = parts[0]?.value ?? null;
 
     if (value === null) {
       return t("Too few students to say");
     }
 
-    if (query.number === "students") {
+    if (query.kind === "students") {
       return t("{count, plural, one {# student} other {# students}}", { count: value });
     }
 
-    if (query.number === "away") {
+    if (query.kind === "unexplained") {
+      return t({
+        description: "How many students are away today without anybody saying why.",
+        message:
+          "{count, plural, =0 {Nobody is away without a reason} one {# student is away and nobody said why} other {# students are away and nobody said why}}",
+        values: { count: value },
+      });
+    }
+
+    if (query.kind === "familiesWaiting") {
+      return t({
+        description: "Messages from families that nobody at school opened since yesterday.",
+        message:
+          "{count, plural, =0 {Every message from before today was opened} one {# family wrote before today and nobody opened it} other {# families wrote before today and nobody opened it}}",
+        values: { count: value },
+      });
+    }
+
+    if (query.kind === "away") {
       return period?.from === period?.to
         ? t({
             description: "How many students missed one day of school.",
@@ -79,23 +105,38 @@ export function useAnswerSentence(words: Words | null) {
           });
     }
 
-    return query.number === "attendance"
+    return query.kind === "attendance"
       ? t({
           description: "What part of the students came to school.",
           message: "{share} came",
           values: { share: toShare(value) },
         })
-      : [
-          toName(parts[0] ?? { before: null, key: "", name: "", value }, query.by) ||
-            scope.join(", "),
-          toShare(value),
-        ]
-          .filter(Boolean)
-          .join(": ");
+      : [(parts[0] && toName(parts[0], query.by)) || names[query.kind], toShare(value)].join(": ");
+  };
+
+  /** It asked what fell or rose, and nothing did. */
+  const sayNoChange = ({ parts, query }: NumbersAnswer): string => {
+    if (parts.every(({ before }) => before === null)) {
+      return t({
+        description: "Somebody asked what fell or rose, in a school's first term.",
+        message: "Nothing to compare with yet",
+      });
+    }
+
+    return query.point === "fell"
+      ? t({
+          description: "No grade or subject has a lower result than last term.",
+          message: "Nothing fell since last term",
+        })
+      : t({
+          description: "No grade or subject has a higher result than last term.",
+          message: "Nothing rose since last term",
+        });
   };
 
   return (answer: NumbersAnswer): string => {
-    const { parts, pointKey, query, scope, unit } = answer;
+    const { parts, pointKey, query, unit } = answer;
+    const isResult = query.kind === "grades" || query.kind === "questionsRight";
     const found = parts.find(({ key }) => key === pointKey);
 
     if (parts.length === 0) {
@@ -107,7 +148,9 @@ export function useAnswerSentence(words: Words | null) {
     }
 
     if (!found || found.value === null) {
-      return [names[query.number], ...scope].join(", ");
+      return isResult && (query.point === "fell" || query.point === "rose")
+        ? sayNoChange(answer)
+        : names[query.kind];
     }
 
     const name = toName(found, query.by);

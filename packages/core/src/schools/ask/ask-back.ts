@@ -1,9 +1,12 @@
 import { type z } from "zod";
+import { listPlanned } from "./find-plans";
 import { type QueryContext, type askBackSchema } from "./query-answer";
-import { listGraded, listNumbers } from "./question-facts";
+import { listGraded, listKinds } from "./question-facts";
 
 type AskBack = z.output<typeof askBackSchema>;
 
+/** What "how is 6A?" may be about. The rest are asked for in so many words. */
+const ABOUT = new Set(["attendance", "away", "grades", "plans", "questionsRight", "students"]);
 const TIMES = ["today", "thisWeek", "lastWeek", "thisMonth", "year"] as const;
 
 /** Each choice is the whole question with only what was missing put in, so choosing asks no model again. */
@@ -18,20 +21,30 @@ export function askBack({ facts, query, say }: QueryContext, gap: AskBack["gap"]
       .map(({ key, name }) => [key, name]),
   );
 
-  const places = facts.areas.results
-    ? grades.map(({ key, name }) => ({
-        key,
-        name: say(name),
-        query: { ...query, gradeKeys: [key] },
-      }))
-    : classes.map(({ id, name }) => ({ key: id, name, query: { ...query, classIds: [id] } }));
+  const isPlans = query.kind === "nextFree" || query.kind === "plans";
+
+  const inPlans = listPlanned(facts).filter(
+    ({ gradeKeys }) =>
+      query.gradeKeys.length === 0 || gradeKeys.some((key) => query.gradeKeys.includes(key)),
+  );
+
+  const places =
+    facts.areas.results && !isPlans
+      ? grades.map(({ key, name }) => ({
+          key,
+          name: say(name),
+          query: { ...query, gradeKeys: [key] },
+        }))
+      : (isPlans ? inPlans : classes).map(({ id, name }) => ({
+          key: id,
+          name,
+          query: { ...query, classIds: [id] },
+        }));
 
   const choices = {
-    number: listNumbers(facts).map((number) => ({
-      key: number,
-      name: null,
-      query: { ...query, number },
-    })),
+    kind: listKinds(facts)
+      .filter((kind) => ABOUT.has(kind))
+      .map((kind) => ({ key: kind, name: null, query: { ...query, kind } })),
     subject: [...subjects].map(([key, name]) => ({
       key,
       name: say(name),

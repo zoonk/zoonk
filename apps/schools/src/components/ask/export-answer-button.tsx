@@ -29,7 +29,7 @@ export function ExportAnswerButton({
 
   // The file's own columns, the same in every language, for whoever reads it with a program.
   const rows = [
-    [query.by, unit === "share" ? "percent" : query.number, "before"],
+    [query.by, unit === "share" ? "percent" : query.kind, "before"],
     ...parts.map((part) => [
       toName(part, query.by) || query.by,
       toCell(part.value),

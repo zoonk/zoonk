@@ -6,6 +6,7 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   ChartColumnIcon,
+  CircleHelpIcon,
   ClockIcon,
   EarIcon,
   FileSpreadsheetIcon,
@@ -250,6 +251,12 @@ export function usePageTasks({
       : []),
     ...listed.map((place) => ({ ...place, isPlace: true })),
     ...settings.map((page) => ({ ...page, isPlace: false })),
+    {
+      href: "/help",
+      icon: CircleHelpIcon,
+      isPlace: false,
+      label: t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
+    },
   ].map(({ href, icon, isPlace, label }) => ({
     href,
     icon,

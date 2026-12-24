@@ -26,10 +26,12 @@ import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
 import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
+import { readPlanSaid } from "./read-plan-said";
 import { type SearchSchool } from "./school-search";
 import { lookForPeople } from "./search-requests";
 import { SearchOption } from "./search-row";
 import { type ClassTask, useClassTasks } from "./use-class-tasks";
+import { useClassWords } from "./use-class-words";
 import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
@@ -123,10 +125,13 @@ function useSearchGroups({
   const pageTasks = usePageTasks({ menu, school });
   const ownPages = useOwnPages(own?.words ?? null);
 
+  const { small } = useClassWords(words);
+  const plan = readPlanSaid({ classTasks, classes, locale, smallWords: small, text, today });
+
   const topics = useTopics({
     enabled: menu.areas?.teaching === "change" && !picked,
     schoolId: school.id,
-    typed: text,
+    typed: plan?.topic ?? text,
   });
 
   if (menu.isStudent) {
@@ -144,6 +149,7 @@ function useSearchGroups({
     locale,
     pageTasks,
     people: results.typed === text ? results.people : NOBODY,
+    plan,
     text,
     today,
   });

@@ -33,11 +33,12 @@ const NOTHING_SAID: SchoolQuestionSchema = {
   by: null,
   classes: [],
   grades: [],
-  number: null,
+  kind: null,
   point: null,
   refuse: null,
   subjects: [],
   term: null,
+  topic: null,
   when: null,
 };
 
@@ -45,17 +46,18 @@ const GRADES: SchoolQuery = {
   by: "grade",
   classIds: [],
   gradeKeys: [],
-  number: "grades",
+  kind: "grades",
   point: null,
   subjectKeys: ["math"],
   termKey: null,
+  topic: null,
   when: null,
 };
 
 const CAME: SchoolQuery = {
   ...GRADES,
   by: "whole",
-  number: "attendance",
+  kind: "attendance",
   subjectKeys: [],
   when: "yesterday",
 };
@@ -97,7 +99,7 @@ describe("a question about the school in somebody's own words", () => {
     return school.within((db) =>
       db.termResult.createMany({
         data: students.map((name) => ({
-          calculated: { value },
+          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
           classId: school.classId(className),
           classSubjectId: school.subjectId(className, "math"),
           closedAt: NOW,
@@ -229,7 +231,7 @@ describe("a question about the school in somebody's own words", () => {
   it("answers with the numbers Results shows, and finds the grade that fell", async () => {
     const answer = await ask("Which grade fell behind in math?", {
       by: "grade",
-      number: "grades",
+      kind: "grades",
       point: "fell",
       subjects: ["math"],
     });
@@ -269,7 +271,7 @@ describe("a question about the school in somebody's own words", () => {
   });
 
   it("counts who came as Today does, and hides a class of four", async () => {
-    await expect(run({ by: "class", number: "away" }, CAME).then(values)).resolves.toStrictEqual([
+    await expect(run({ by: "class", kind: "away" }, CAME).then(values)).resolves.toStrictEqual([
       ["6A", 0],
       ["7B", 3],
       ["8A", null],
@@ -280,7 +282,7 @@ describe("a question about the school in somebody's own words", () => {
   });
 
   it("asks what's missing with each choice already filled in", async () => {
-    const answer = await ask("How is grade 6?", { askBack: "number", grades: ["6"] });
+    const answer = await ask("How is grade 6?", { askBack: "kind", grades: ["6"] });
 
     const data = answer.status === "ready" ? answer.data : null;
 
@@ -314,7 +316,7 @@ describe("a question about the school in somebody's own words", () => {
     expect(own).toStrictEqual([["7B", 0.9]]);
 
     await expect(
-      run({ by: "class", number: "attendance" }, CAME).then(values),
+      run({ by: "class", kind: "attendance" }, CAME).then(values),
     ).resolves.toStrictEqual([["7B", 0.5]]);
 
     // A class of somebody else's, by its id.
@@ -365,7 +367,12 @@ describe("a question about the school in somebody's own words", () => {
       });
     });
 
-    const asked = { by: "class", classIds: [classId], number: "questionsRight" } as const;
+    const asked: Partial<SchoolQuery> = {
+      by: "class",
+      classIds: [classId],
+      kind: "questionsRight",
+    };
+
     const seenAbove = values(await run(asked));
     await signInToSchool(teacher);
     const seenByTeacher = values(await run(asked));
@@ -379,9 +386,7 @@ describe("a question about the school in somebody's own words", () => {
 
     await expect(run({})).resolves.toBe("notFound");
 
-    await expect(
-      run({ by: "grade", number: "students" }, CAME).then(values),
-    ).resolves.toStrictEqual([
+    await expect(run({ by: "grade", kind: "students" }, CAME).then(values)).resolves.toStrictEqual([
       ["Grade 6", 11],
       ["Grade 7", 12],
       ["Grade 8", 4],
@@ -390,7 +395,7 @@ describe("a question about the school in somebody's own words", () => {
 
     const answer = await ask("Which grade is best in math?", {
       by: "grade",
-      number: "grades",
+      kind: "grades",
       subjects: ["math"],
     });
 
@@ -398,7 +403,7 @@ describe("a question about the school in somebody's own words", () => {
   });
 
   it("refuses a query that names what the school doesn't have", async () => {
-    const answer = await ask("How is astronomy?", { number: "grades", subjects: ["astronomy"] });
+    const answer = await ask("How is astronomy?", { kind: "grades", subjects: ["astronomy"] });
 
     expect(answer).toMatchObject({ data: { is: "refused", why: "other" } });
   });

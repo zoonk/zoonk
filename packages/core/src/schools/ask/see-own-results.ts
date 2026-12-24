@@ -1,9 +1,8 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDate } from "../day/day-date";
+import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
 import { type ResultRow } from "../results/count-results";
 import { readResultsYear, toShareOf } from "../results/see-results";
@@ -11,10 +10,10 @@ import { readResultsYear, toShareOf } from "../results/see-results";
 type Term = YearRules["terms"][number];
 type Row = Pick<ResultRow, "count" | "gradeKey" | "people" | "sum">;
 
-/** Grades once they're closed, as Results counts them. */
+/** Grades once they're closed, as Results counts them: in the grade each was earned in. */
 function countGrades(db: SchoolsDb, { subjectId, term }: { subjectId: string; term: Term }) {
   return db.$queryRaw<Row[]>`
-    SELECT enrollment.grade_key AS "gradeKey", count(*)::int AS count,
+    SELECT result.calculated->>'gradeKey' AS "gradeKey", count(*)::int AS count,
       array_agg(DISTINCT enrollment.person_id::text) AS people,
       sum((result.calculated->>'value')::float) AS sum
     FROM term_results result JOIN enrollments enrollment ON enrollment.id = result.enrollment_id
@@ -24,7 +23,12 @@ function countGrades(db: SchoolsDb, { subjectId, term }: { subjectId: string; te
 }
 
 /** The first time each question was asked, as Results counts them. */
-function countQuestions(db: SchoolsDb, { subjectId, term }: { subjectId: string; term: Term }) {
+function countQuestions(
+  db: SchoolsDb,
+  { subjectId, term, timeZone }: { subjectId: string; term: Term; timeZone: string },
+) {
+  const { after, from } = getTermSpan({ term, timeZone });
+
   return db.$queryRaw<Row[]>`
     SELECT enrollment.grade_key AS "gradeKey", count(*)::int AS count,
       array_agg(DISTINCT work.person_id::text) AS people,
@@ -35,8 +39,8 @@ function countQuestions(db: SchoolsDb, { subjectId, term }: { subjectId: string;
       JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
     WHERE given.class_subject_id = ${subjectId}::uuid AND answer.round = 1
       AND answer.verdict IN ('right', 'wrong')
-      AND answer.answered_at >= ${toDate(term.starts)}::timestamp
-      AND answer.answered_at < ${toDate(addIsoDays({ day: term.ends, days: 1 }))}::timestamp
+      AND answer.answered_at >= ${from}::timestamp
+      AND answer.answered_at < ${after}::timestamp
     GROUP BY 1`;
 }
 
@@ -72,8 +76,9 @@ export const seeOwnResults = defineSchoolRead({
 
     const count = measure === "marks" ? countGrades : countQuestions;
     const last = year.terms[year.terms.indexOf(term) - 1];
-    const current = await count(db, { subjectId: classSubjectId, term });
-    const before = last ? await count(db, { subjectId: classSubjectId, term: last }) : [];
+    const asked = { subjectId: classSubjectId, timeZone: school.timeZone };
+    const current = await count(db, { ...asked, term });
+    const before = last ? await count(db, { ...asked, term: last }) : [];
 
     const share = (rows: readonly Row[], gradeKey: string) =>
       toShareOf({

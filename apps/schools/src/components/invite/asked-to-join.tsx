@@ -250,6 +250,7 @@ export function AskedToJoin({
             </ListRowContent>
             <span className="flex gap-2">
               <Button
+                className="max-sm:-ms-3"
                 disabled={pending}
                 onClick={() => turnDown(ask)}
                 type="button"

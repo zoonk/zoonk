@@ -9,11 +9,11 @@ import systemPrompt from "./read-school-question.prompt.md";
 import {
   QUESTION_GAPS,
   QUESTION_REFUSALS,
-  SCHOOL_NUMBERS,
   SCHOOL_POINTS,
+  SCHOOL_QUERY_KINDS,
   SCHOOL_SPLITS,
   SCHOOL_TIMES,
-  type SchoolNumber,
+  type SchoolQueryKind,
 } from "./school-query-words";
 
 const defaultModel = "openai/gpt-6-luna";
@@ -25,11 +25,12 @@ const schema = z.object({
   by: z.enum(SCHOOL_SPLITS).nullable(),
   classes: z.array(z.string()).describe("Keys from CLASSES"),
   grades: z.array(z.string()).describe("Keys from GRADES"),
-  number: z.enum(SCHOOL_NUMBERS).nullable(),
+  kind: z.enum(SCHOOL_QUERY_KINDS).nullable(),
   point: z.enum(SCHOOL_POINTS).nullable(),
   refuse: z.enum(QUESTION_REFUSALS).nullable(),
   subjects: z.array(z.string()).describe("Keys from SUBJECTS"),
   term: z.string().nullable().describe("A key from TERMS"),
+  topic: z.string().nullable().describe("The words or the code QUESTION uses for it"),
   when: z.enum(SCHOOL_TIMES).nullable(),
 });
 
@@ -41,9 +42,9 @@ export type ReadSchoolQuestionParams = {
   analytics?: AiGenerationContext;
   classes: Named[];
   grades: Named[];
+  /** What this person may ask about. */
+  kinds: SchoolQueryKind[];
   model?: string;
-  /** What this person may count. */
-  numbers: SchoolNumber[];
   /** With every person's name taken out. */
   question: string;
   reasoning?: Reasoning;
@@ -58,8 +59,8 @@ export async function readSchoolQuestion({
   analytics,
   classes,
   grades,
+  kinds,
   model = defaultModel,
-  numbers,
   question,
   reasoning = "low",
   subjects,
@@ -70,7 +71,7 @@ export async function readSchoolQuestion({
   const userPrompt = formatUntrustedInput({
     CLASSES: JSON.stringify(classes),
     GRADES: JSON.stringify(grades),
-    NUMBERS: JSON.stringify(numbers),
+    KINDS: JSON.stringify(kinds),
     QUESTION: question,
     SUBJECTS: JSON.stringify(subjects),
     TERMS: JSON.stringify(terms),

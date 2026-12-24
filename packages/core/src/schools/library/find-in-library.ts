@@ -16,6 +16,16 @@ const MOST_FOUND = 12;
 
 export const foundItemSchema = z
   .object({
+    /** Theirs that follow it, so it can be planned for them. */
+    classes: z.array(
+      z.object({
+        classId: z.string(),
+        className: z.string(),
+        /** Null for the whole class. */
+        gradeKey: z.string().nullable(),
+        subjectId: z.string(),
+      }),
+    ),
     code: z.string().nullable(),
     /** Null when everything found is of one grade. */
     gradeKey: z.string().nullable(),
@@ -87,7 +97,20 @@ export async function findInLibrary({
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 
   return {
-    data: found.map(({ code, grades, hidesText, id, shortTitle, text }) => ({
+    data: found.map(({ code, curriculum, grades, hidesText, id, shortTitle, subjects, text }) => ({
+      classes: tracks
+        .filter(
+          (track) =>
+            track.curriculum === curriculum &&
+            grades.includes(track.gradeKey) &&
+            subjects.includes(track.subjectKey),
+        )
+        .map(({ classId, className, classSubjectId, gradeKey, isOneOfSeveral }) => ({
+          classId,
+          className,
+          gradeKey: isOneOfSeveral ? gradeKey : null,
+          subjectId: classSubjectId,
+        })),
       code,
       gradeKey: isMixed ? (grades[0] ?? null) : null,
       id,

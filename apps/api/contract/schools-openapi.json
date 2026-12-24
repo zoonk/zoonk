@@ -25547,6 +25547,34 @@
       "FoundTopic": {
         "type": "object",
         "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classId": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "gradeKey": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "subjectId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "classId",
+                "className",
+                "gradeKey",
+                "subjectId"
+              ],
+              "additionalProperties": false
+            }
+          },
           "code": {
             "nullable": true,
             "type": "string"
@@ -25566,11 +25594,28 @@
           }
         },
         "required": [
+          "classes",
           "code",
           "gradeKey",
           "id",
           "isWritten",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "FreeTime": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "$ref": "#/components/schemas/ClassTime"
+          },
+          "track": {
+            "$ref": "#/components/schemas/PlanTrack"
+          }
+        },
+        "required": [
+          "time",
+          "track"
         ],
         "additionalProperties": false
       },
@@ -33638,121 +33683,19 @@
           "coming": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "plan": {
-                  "$ref": "#/components/schemas/PlannedClass"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "track": {
-                  "type": "object",
-                  "properties": {
-                    "classId": {
-                      "type": "string"
-                    },
-                    "className": {
-                      "type": "string"
-                    },
-                    "classSubjectId": {
-                      "type": "string"
-                    },
-                    "gradeKey": {
-                      "type": "string"
-                    },
-                    "isOneOfSeveral": {
-                      "type": "boolean"
-                    },
-                    "subjectKey": {
-                      "type": "string"
-                    },
-                    "subjectName": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    }
-                  },
-                  "required": [
-                    "classId",
-                    "className",
-                    "classSubjectId",
-                    "gradeKey",
-                    "isOneOfSeveral",
-                    "subjectKey",
-                    "subjectName"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "plan",
-                "title",
-                "track"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/ListedPlan"
+            }
+          },
+          "free": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreeTime"
             }
           },
           "past": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "plan": {
-                  "$ref": "#/components/schemas/PlannedClass"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "track": {
-                  "type": "object",
-                  "properties": {
-                    "classId": {
-                      "type": "string"
-                    },
-                    "className": {
-                      "type": "string"
-                    },
-                    "classSubjectId": {
-                      "type": "string"
-                    },
-                    "gradeKey": {
-                      "type": "string"
-                    },
-                    "isOneOfSeveral": {
-                      "type": "boolean"
-                    },
-                    "subjectKey": {
-                      "type": "string"
-                    },
-                    "subjectName": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    }
-                  },
-                  "required": [
-                    "classId",
-                    "className",
-                    "classSubjectId",
-                    "gradeKey",
-                    "isOneOfSeveral",
-                    "subjectKey",
-                    "subjectName"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "plan",
-                "title",
-                "track"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/ListedPlan"
             }
           },
           "schools": {
@@ -33764,61 +33707,7 @@
           "suggested": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "item": {
-                  "$ref": "#/components/schemas/ListedItem"
-                },
-                "time": {
-                  "$ref": "#/components/schemas/ClassTime"
-                },
-                "track": {
-                  "type": "object",
-                  "properties": {
-                    "classId": {
-                      "type": "string"
-                    },
-                    "className": {
-                      "type": "string"
-                    },
-                    "classSubjectId": {
-                      "type": "string"
-                    },
-                    "gradeKey": {
-                      "type": "string"
-                    },
-                    "isOneOfSeveral": {
-                      "type": "boolean"
-                    },
-                    "subjectKey": {
-                      "type": "string"
-                    },
-                    "subjectName": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    }
-                  },
-                  "required": [
-                    "classId",
-                    "className",
-                    "classSubjectId",
-                    "gradeKey",
-                    "isOneOfSeveral",
-                    "subjectKey",
-                    "subjectName"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "item",
-                "time",
-                "track"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/SuggestedPlan"
             }
           },
           "today": {
@@ -33827,6 +33716,7 @@
         },
         "required": [
           "coming",
+          "free",
           "past",
           "schools",
           "suggested",
@@ -34615,6 +34505,26 @@
           "title",
           "isWritten",
           "skillIds"
+        ],
+        "additionalProperties": false
+      },
+      "ListedPlan": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlannedClass"
+          },
+          "title": {
+            "type": "string"
+          },
+          "track": {
+            "$ref": "#/components/schemas/PlanTrack"
+          }
+        },
+        "required": [
+          "plan",
+          "title",
+          "track"
         ],
         "additionalProperties": false
       },
@@ -38554,6 +38464,46 @@
         },
         "required": [
           "saved"
+        ],
+        "additionalProperties": false
+      },
+      "PlanTrack": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "classSubjectId": {
+            "type": "string"
+          },
+          "gradeKey": {
+            "type": "string"
+          },
+          "isOneOfSeveral": {
+            "type": "boolean"
+          },
+          "subjectKey": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "classSubjectId",
+          "gradeKey",
+          "isOneOfSeveral",
+          "subjectKey",
+          "subjectName"
         ],
         "additionalProperties": false
       },
@@ -58067,14 +58017,19 @@
               "maxLength": 40
             }
           },
-          "number": {
+          "kind": {
             "type": "string",
             "enum": [
               "attendance",
               "away",
+              "familiesWaiting",
               "grades",
+              "nextFree",
+              "plans",
               "questionsRight",
-              "students"
+              "students",
+              "topic",
+              "unexplained"
             ]
           },
           "point": {
@@ -58101,6 +58056,12 @@
             "type": "string",
             "maxLength": 40
           },
+          "topic": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
           "when": {
             "nullable": true,
             "type": "string",
@@ -58119,10 +58080,11 @@
           "by",
           "classIds",
           "gradeKeys",
-          "number",
+          "kind",
           "point",
           "subjectKeys",
           "termKey",
+          "topic",
           "when"
         ],
         "additionalProperties": false
@@ -58256,7 +58218,7 @@
               "gap": {
                 "type": "string",
                 "enum": [
-                  "number",
+                  "kind",
                   "subject",
                   "when",
                   "where"
@@ -58273,6 +58235,115 @@
               "choices",
               "gap",
               "is"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "coming": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ListedPlan"
+                }
+              },
+              "free": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FreeTime"
+                }
+              },
+              "suggested": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SuggestedPlan"
+                }
+              },
+              "today": {
+                "type": "string"
+              },
+              "classNames": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "plans"
+                ]
+              },
+              "query": {
+                "$ref": "#/components/schemas/SchoolQuery"
+              }
+            },
+            "required": [
+              "coming",
+              "free",
+              "suggested",
+              "today",
+              "classNames",
+              "is",
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "is": {
+                "type": "string",
+                "enum": [
+                  "topics"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "subjectId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "wait": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ItemWait"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "id",
+                    "subjectId",
+                    "title",
+                    "wait"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "query": {
+                "$ref": "#/components/schemas/SchoolQuery"
+              }
+            },
+            "required": [
+              "is",
+              "items",
+              "query"
             ],
             "additionalProperties": false
           }
@@ -68293,6 +68364,26 @@
             "additionalProperties": false
           }
         ]
+      },
+      "SuggestedPlan": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/ListedItem"
+          },
+          "time": {
+            "$ref": "#/components/schemas/ClassTime"
+          },
+          "track": {
+            "$ref": "#/components/schemas/PlanTrack"
+          }
+        },
+        "required": [
+          "item",
+          "time",
+          "track"
+        ],
+        "additionalProperties": false
       },
       "Swap": {
         "type": "object",

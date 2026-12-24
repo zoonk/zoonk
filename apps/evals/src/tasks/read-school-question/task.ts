@@ -46,9 +46,9 @@ const score: TaskScorer<SchoolQuestionSchema> = ({ output, testCase: { expected 
     });
   }
 
-  // Which number is what's asked for, so it isn't compared.
+  // What it asks back for is open, so it isn't compared.
   const compared = (
-    ["by", "classes", "grades", "number", "point", "subjects", "term", "when"] as const
+    ["by", "classes", "grades", "kind", "point", "subjects", "term", "topic", "when"] as const
   )
     .filter((key) => key !== expected.askBack)
     .filter((key) => say(said[key]) !== say(expected[key]));

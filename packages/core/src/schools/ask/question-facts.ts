@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolNumber } from "@zoonk/ai/tasks/schools/school-query-words";
+import { type SchoolQueryKind } from "@zoonk/ai/tasks/schools/school-query-words";
 import { type z } from "zod";
 import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
@@ -55,15 +55,23 @@ export function listGraded({ classes }: Pick<QuestionFacts, "classes">): Questio
   return classes.filter(({ areas, subjects }) => areas.marks === "change" && subjects.length > 0);
 }
 
-/** What this person may count here. */
-export function listNumbers(facts: QuestionFacts): SchoolNumber[] {
+/** What this person may ask about here. */
+export function listKinds(facts: QuestionFacts): SchoolQueryKind[] {
   const { areas, classes } = facts;
-  const some = (area: "attendance" | "people") => classes.some((one) => one.areas[area]);
+
+  const some = (area: "attendance" | "people" | "teaching") =>
+    classes.some((one) => one.areas[area]);
+
   const hasResults = areas.results !== undefined || listGraded(facts).length > 0;
 
   return [
     ...(some("attendance") ? (["attendance", "away"] as const) : []),
     ...(hasResults ? (["grades", "questionsRight"] as const) : []),
     ...(some("people") ? (["students"] as const) : []),
+    ...(some("teaching") ? (["plans", "nextFree", "topic"] as const) : []),
+    ...(areas.attendance === "change" && areas.people === "change"
+      ? (["unexplained"] as const)
+      : []),
+    ...(areas.messages ? (["familiesWaiting"] as const) : []),
   ];
 }

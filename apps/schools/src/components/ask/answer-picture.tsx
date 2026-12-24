@@ -20,7 +20,7 @@ export function AnswerPicture({
   return (
     <ul className="-mx-bleed px-bleed flex gap-2 overflow-x-auto pb-1 sm:gap-4">
       {parts.map((part) => (
-        <li className="flex min-w-12 flex-1 flex-col gap-2" key={part.key}>
+        <li className="flex max-w-24 min-w-12 flex-1 flex-col gap-2" key={part.key}>
           <span className="flex h-44 flex-col justify-end gap-2 sm:h-56">
             <span className="font-mono text-xs tabular-nums sm:text-sm">
               {part.value === null ? (

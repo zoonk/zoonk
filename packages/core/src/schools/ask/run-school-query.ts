@@ -7,10 +7,19 @@ import { askBack } from "./ask-back";
 import { type AttendancePart, countAttendanceBy } from "./count-attendance-by";
 import { countResultsBy } from "./count-results-by";
 import { countStudentsBy } from "./count-students-by";
-import { type Counted, type QueryAnswer, type QueryContext } from "./query-answer";
+import { countFamiliesWaiting, countUnexplained } from "./count-waiting";
+import { findPlans } from "./find-plans";
+import { findTopicState } from "./find-topic-state";
+import {
+  type Counted,
+  type PlansAnswer,
+  type QueryAnswer,
+  type QueryContext,
+  type TopicsAnswer,
+} from "./query-answer";
 import { findPoint, hideFew, inOrder, nameClass, nameGrade } from "./query-parts";
 import { getPeriod } from "./query-period";
-import { type QuestionFacts, listNumbers, readQuestionFacts } from "./question-facts";
+import { type QuestionFacts, listKinds, readQuestionFacts } from "./question-facts";
 import { type SchoolQuery } from "./school-query";
 
 /** The whole school's in one read, or each of their classes' for whoever has no more. */
@@ -58,7 +67,7 @@ function nameKey(context: QueryContext, by: string, key: string): string | null 
 
 async function countAttendance(context: QueryContext): Promise<Counted | "when"> {
   const { facts, query, schoolId } = context;
-  const { classIds, gradeKeys, number } = query;
+  const { classIds, gradeKeys, kind } = query;
   const period = getPeriod({ ...facts, ...query });
 
   if (!period) {
@@ -85,7 +94,7 @@ async function countAttendance(context: QueryContext): Promise<Counted | "when">
         key,
         name: nameKey(context, by, key),
         students,
-        value: number === "away" ? away : (of - away) / of,
+        value: kind === "away" ? away : (of - away) / of,
       }),
     })),
   );
@@ -94,7 +103,7 @@ async function countAttendance(context: QueryContext): Promise<Counted | "when">
     parts: counted,
     period,
     pointKey: findPoint({ parts: counted, point: query.point }),
-    unit: number === "away" ? "count" : "share",
+    unit: kind === "away" ? "count" : "share",
   };
 }
 
@@ -136,16 +145,33 @@ async function countPlaces(context: QueryContext): Promise<Counted> {
   };
 }
 
-function count(context: QueryContext): Promise<Counted | "subject" | "when"> {
-  const { number } = context.query;
+type Found = Counted | PlansAnswer | TopicsAnswer | "subject" | "when" | "where" | null;
 
-  if (number === "students") {
-    return countPlaces(context);
+/** Null when what it's about isn't there, such as a question about a topic that names none. */
+function look(context: QueryContext): Promise<Found> {
+  const { kind } = context.query;
+
+  switch (kind) {
+    case "attendance":
+    case "away":
+      return countAttendance(context);
+    case "familiesWaiting":
+      return countFamiliesWaiting(context);
+    case "grades":
+    case "questionsRight":
+      return countResultsBy(context);
+    case "nextFree":
+    case "plans":
+      return findPlans(context);
+    case "students":
+      return countPlaces(context);
+    case "topic":
+      return findTopicState(context);
+    case "unexplained":
+      return countUnexplained(context);
+    default:
+      return kind satisfies never;
   }
-
-  return number === "attendance" || number === "away"
-    ? countAttendance(context)
-    : countResultsBy(context);
 }
 
 /**
@@ -174,7 +200,7 @@ export async function runSchoolQuery({
 
   const isTheirs = query.classIds.every((id) => facts.classes.some((one) => one.id === id));
 
-  if (!isTheirs || !listNumbers(facts).includes(query.number)) {
+  if (!isTheirs || !listKinds(facts).includes(query.kind)) {
     return { status: "notFound" };
   }
 
@@ -192,13 +218,21 @@ export async function runSchoolQuery({
     }
   }
 
-  const counted = await count(context);
+  const found = await look(context);
 
-  if (typeof counted === "string") {
-    return { data: askBack(context, counted), status: "ready" };
+  if (!found) {
+    return { status: "notFound" };
   }
 
-  const { parts, period = null, pointKey, termKey = null, unit } = counted;
+  if (typeof found === "string") {
+    return { data: askBack(context, found), status: "ready" };
+  }
+
+  if ("is" in found) {
+    return { data: found, status: "ready" };
+  }
+
+  const { parts, period = null, pointKey, termKey = null, unit } = found;
   const term = facts.terms.find(({ key }) => key === (termKey ?? query.termKey));
   const subjects = facts.classes.flatMap((one) => one.subjects);
 

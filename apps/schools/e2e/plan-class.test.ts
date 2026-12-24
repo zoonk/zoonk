@@ -1,6 +1,7 @@
 import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
@@ -64,6 +65,22 @@ test("a class goes from what's next to paper in four taps, and is there to teach
   await page.getByRole("link", { name: /Item 1/u }).click();
 
   await expect(page.getByText("The activity")).toBeVisible();
+});
+
+test("a sentence in the box opens a class's draft, which the teacher saves", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await signInMathTeacher({ baseURL, context });
+
+  await page.goto("/classes");
+  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Search or ask" }).fill("plan a lesson about item 1");
+  await page.getByRole("option", { name: /Item 1.*Plan for/u }).click();
+
+  await expect(page.getByRole("button", { name: /^Save to/u })).toBeVisible();
 });
 
 test("a teacher says what's wrong with a class, and our team reads it without a student's name", async ({

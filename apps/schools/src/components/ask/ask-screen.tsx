@@ -6,13 +6,17 @@ import { type SchoolQuery } from "@zoonk/core/schools/ask/school-query";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { putAwayOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AnswerPicture } from "./answer-picture";
 import { ExportAnswerButton } from "./export-answer-button";
+import { PlansFound } from "./plans-found";
+import { TopicsFound } from "./topics-found";
 import { useAnswerSentence, useNumberNames } from "./use-answer-words";
 import { type Said, useQuestion } from "./use-question";
 
@@ -22,11 +26,18 @@ const ANY: SchoolQuery = {
   by: "whole",
   classIds: [],
   gradeKeys: [],
-  number: "attendance",
+  kind: "attendance",
   point: null,
   subjectKeys: [],
   termKey: null,
+  topic: null,
   when: null,
+};
+
+/** Where the people behind a number are. */
+const WHO_WAITS: Partial<Record<SchoolQuery["kind"], `/${string}`>> = {
+  familiesWaiting: "/today",
+  unexplained: "/absences",
 };
 
 /** Each is a question already read, so pressing one asks no model. */
@@ -35,15 +46,15 @@ function useExamples() {
 
   return [
     {
-      query: { ...ANY, by: "class", number: "attendance", when: "today" },
+      query: { ...ANY, by: "class", kind: "attendance", when: "today" },
       text: t("How many came today, by class?"),
     },
     {
-      query: { ...ANY, by: "month", number: "attendance", when: "year" },
+      query: { ...ANY, by: "month", kind: "attendance", when: "year" },
       text: t("How was attendance each month?"),
     },
     {
-      query: { ...ANY, by: "grade", number: "students" },
+      query: { ...ANY, by: "grade", kind: "students" },
       text: t("How many students are in each grade?"),
     },
   ] satisfies { query: SchoolQuery; text: string }[];
@@ -74,7 +85,7 @@ function Choices({
   const names = { ...useNumberNames(words), ...useTimeNames() } as Partial<Record<string, string>>;
 
   const questions = {
-    number: t({ description: "Asks what somebody wants counted.", message: "What about it?" }),
+    kind: t({ description: "Asks what somebody wants to know.", message: "What about it?" }),
     subject: t("Which subject?"),
     when: t({ description: "Asks for which days somebody wants a number.", message: "When?" }),
     where: t({ description: "Asks for which class or grade.", message: "Which one?" }),
@@ -111,9 +122,11 @@ function Numbers({
   schoolId: string;
   words: Words | null;
 }) {
+  const t = useExtracted();
   const say = useAnswerSentence(words);
   const formatDate = useFormatIsoDate();
-  const { parts, period, scope, term } = answer;
+  const { parts, period, query, scope, term } = answer;
+  const page = WHO_WAITS[query.kind];
   const [from, to] = period ? [formatDate(period.from, "row"), formatDate(period.to, "row")] : [];
   const about = [...scope, term, from === to ? from : `${from} – ${to}`].filter(Boolean).join(", ");
 
@@ -124,7 +137,12 @@ function Numbers({
         {about && <p className="text-muted-foreground text-sm">{about}</p>}
       </div>
       {parts.length > 1 && <AnswerPicture answer={answer} />}
-      {canExport && parts.length > 0 && (
+      {page && Boolean(parts[0]?.value) && (
+        <LearnLink className={cn(buttonVariants({ variant: "outline" }), "self-start")} href={page}>
+          {t("See who")}
+        </LearnLink>
+      )}
+      {canExport && !page && parts.length > 0 && (
         <span>
           <ExportAnswerButton answer={answer} schoolId={schoolId} />
         </span>
@@ -203,8 +221,16 @@ function Answer({
     return <NoAnswer question={question} why={answer.why} />;
   }
 
-  return answer.is === "askBack" ? (
-    <Choices answer={answer} onChoose={onChoose} words={words} />
+  if (answer.is === "askBack") {
+    return <Choices answer={answer} onChoose={onChoose} words={words} />;
+  }
+
+  if (answer.is === "plans") {
+    return <PlansFound answer={answer} />;
+  }
+
+  return answer.is === "topics" ? (
+    <TopicsFound items={answer.items} />
   ) : (
     <Numbers answer={answer} canExport={canExport} schoolId={schoolId} words={words} />
   );
@@ -235,6 +261,7 @@ export function AskScreen({
       <form
         onSubmit={(event) => {
           event.preventDefault();
+          putAwayOnScreenKeyboard();
           ask(typed);
         }}
       >

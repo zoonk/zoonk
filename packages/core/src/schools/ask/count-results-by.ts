@@ -23,7 +23,7 @@ async function readCells(
   context: QueryContext,
 ): Promise<{ cells: Cell[]; isWhole: boolean; termKey: string | null }> {
   const { facts, query, schoolId } = context;
-  const measure = query.number === "grades" ? "marks" : "answers";
+  const measure = query.kind === "grades" ? "marks" : "answers";
   const { termKey } = query;
 
   if (facts.areas.results) {

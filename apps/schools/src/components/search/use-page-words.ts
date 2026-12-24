@@ -15,6 +15,11 @@ export function usePageWords(): Partial<Record<string, string>> {
         "[search-words] What people at a school type to find the list of its classes. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message: "classes, groups, homeroom, sections",
     }),
+    "/help": t({
+      description:
+        "[search-words] What people at a school type to write to the people who make the app. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "help, support, contact, problem, not working, bug, suggestion",
+    }),
     "/library": t({
       description:
         "[search-words] What teachers type to find the library of official topics, each with a lesson, an activity, a worksheet and a quick check. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
