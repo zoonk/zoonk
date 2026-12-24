@@ -4,7 +4,7 @@ import { getSchoolReader } from "../access/reader";
 import { toFullName } from "../keys/key-students";
 
 /** Who a child or a family is here, for whoever has no account to say it. Null for an adult's account. */
-export async function getMyName(): Promise<string | null> {
+export async function getMyName(): Promise<{ isStudent: boolean; name: string } | null> {
   "use cache: private";
 
   const reader = await getSchoolReader();
@@ -21,5 +21,5 @@ export async function getMyName(): Promise<string | null> {
     }),
   );
 
-  return person && toFullName(person);
+  return person && { isStudent: reader?.caller.kind === "student", name: toFullName(person) };
 }

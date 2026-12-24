@@ -21,7 +21,7 @@ import { ChevronDownIcon, KeyRoundIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-export type MenuSchool = {
+type MenuSchool = {
   color: string | null;
   crestUrl: string | null;
   id: string;

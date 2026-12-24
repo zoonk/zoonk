@@ -5,7 +5,7 @@ import { type School } from "../school-header";
 
 const CARDS_A_PAGE = 10;
 
-export type CutCard = {
+type CutCard = {
   code: string;
   /** What tells them apart from someone of the same name, such as their number in the class. */
   detail?: string;

@@ -12,19 +12,21 @@ import { SettingsMenuItem } from "./settings-link";
 
 type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
   at: "bar" | "side";
-  /** False for a child or a family's phone, whose session is this app's own. */
-  hasAccount: boolean;
   hasSettings: boolean;
+  /** A child's and a family's session is this app's own, and an adult's is Zoonk's. */
+  kind: "adult" | "family" | "student";
 };
 
-export function AccountMenu({ at, hasAccount, hasSettings, person }: Props) {
+export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   const locale = useAppLocale();
   const onFailed = useChangeSaveFailed();
   const Account = at === "bar" ? PlaceBarAccount : PlaceSideAccount;
 
   async function leave() {
     const { error } = await safeAsync(() =>
-      hasAccount ? logout() : leaveSchool(getPathname({ href: "/student", locale })),
+      kind === "adult"
+        ? logout()
+        : leaveSchool(getPathname({ href: kind === "student" ? "/student" : "/", locale })),
     );
 
     if (error) {

@@ -13,14 +13,7 @@ async function Account({ at }: { at: "bar" | "side" }) {
   const hasSettings = at === "bar" && current !== null && canOpenSettings(current.areas);
 
   return (
-    person && (
-      <AccountMenu
-        at={at}
-        hasAccount={person.hasAccount}
-        hasSettings={hasSettings}
-        person={person}
-      />
-    )
+    person && <AccountMenu at={at} hasSettings={hasSettings} kind={person.kind} person={person} />
   );
 }
 

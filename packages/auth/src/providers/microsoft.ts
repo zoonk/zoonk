@@ -10,7 +10,7 @@ export const hasMicrosoft = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_SECR
  * Microsoft itself checked is taken as theirs: an account made with someone else's would be waiting for them
  * the day they sign in another way. The app's registration asks for these claims.
  */
-export function requireCheckedEmail(profile: MicrosoftEntraIDProfile): Record<string, never> {
+function requireCheckedEmail(profile: MicrosoftEntraIDProfile): Record<string, never> {
   const { email } = profile;
 
   const checked = [

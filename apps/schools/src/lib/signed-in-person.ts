@@ -19,9 +19,10 @@ export async function getSignedInPerson() {
   const account = await getAccount();
 
   if (account) {
-    return { ...account, hasAccount: true };
+    return { ...account, kind: "adult" as const };
   }
 
-  const name = await getMyName();
-  return name === null ? null : { email: null, hasAccount: false, image: null, name };
+  const mine = await getMyName();
+  const kind = mine?.isStudent ? ("student" as const) : ("family" as const);
+  return mine && { email: null, image: null, kind, name: mine.name };
 }

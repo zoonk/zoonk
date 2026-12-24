@@ -16,7 +16,7 @@ import { type z } from "zod";
 import { LevelMark } from "./level-mark";
 import { useAreaNames, useReachNames } from "./use-area-names";
 
-export type SeenRoles = z.output<typeof seeRoles.output>;
+type SeenRoles = z.output<typeof seeRoles.output>;
 export type SeenRole = SeenRoles["roles"][number];
 
 /** What people ask about first. A role's own page has all of it. */

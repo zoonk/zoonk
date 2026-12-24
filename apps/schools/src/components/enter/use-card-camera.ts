@@ -7,7 +7,7 @@ const LOOK_EVERY_MS = 150;
 const SIDE = 480;
 
 /** The signed part of a card's address, whichever of our addresses it was printed for. */
-export function readCardLink(text: string): string | null {
+function readCardLink(text: string): string | null {
   const url = URL.canParse(text) ? new URL(text) : null;
   return url?.pathname.endsWith("/card") && url.hash.length > 1 ? url.hash.slice(1) : null;
 }
