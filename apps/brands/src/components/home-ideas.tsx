@@ -4,28 +4,77 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
 import { Cast, Piece } from "./pieces";
 
-export function ProblemIdea() {
+export function CoursesIdea() {
   const t = useExtracted();
 
   return (
     <IdeaField
       headline={t.rich({
         description:
-          "On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.",
-        message: "People bring <em>their problem.</em>",
+          "On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.",
+        message: "Show what your product <em>can do.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “People bring their problem.”",
+        description: "Under “Show what your product can do.”",
         message:
-          "They type it or drop a file. Your page answers with a plan that uses your products.",
+          "Courses on the problems your customers have, with your product doing its part. And how to use it, from the first day.",
+      })}
+      scene={
+        <Scene height={880} phone={640}>
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message:
+                "A booking app’s academy, opening on a course about clients who don’t show up.",
+            })}
+            at={[-20, 90, 320, -5]}
+            cut={688}
+            name="booking"
+            phone={[14, 20, 215, -5]}
+          />
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message:
+                "A robot maker’s academy, opening on a course about running a machine all night.",
+            })}
+            at={[270, 190, 320, 4]}
+            cut={684}
+            layer={3}
+            name="robots"
+            phone={[160, 170, 215, 4]}
+          />
+        </Scene>
+      }
+      tone="sky"
+    />
+  );
+}
+
+export function ProblemIdea() {
+  const t = useExtracted();
+
+  return (
+    <IdeaField
+      flip
+      headline={t.rich({
+        description:
+          "On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.",
+        message: "Or they bring <em>their own.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “Or they bring their own.”",
+        message:
+          "They type a problem or drop a photo. Your academy answers with lessons that use your products.",
       })}
       scene={
         <Scene height={860} phone={640}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A bike shop’s page asks what you want to fix, with a photo attached.",
+              message: "The box at the end of a bike shop’s academy, with a photo attached.",
             })}
             at={[10, 60, 330, -4]}
             cut={440}
@@ -46,52 +95,6 @@ export function ProblemIdea() {
         </Scene>
       }
       tone="paper"
-    />
-  );
-}
-
-export function DoingIdea() {
-  const t = useExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.",
-        message: "They learn it <em>by doing it.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “They learn it by doing it.”",
-        message: "Every page has something to move, built from what your company does.",
-      })}
-      scene={
-        <Scene height={880} phone={640}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A booking app’s page, with hours to line up in two cities.",
-            })}
-            at={[-20, 90, 320, -5]}
-            cut={688}
-            name="booking"
-            phone={[14, 20, 215, -5]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A robot maker’s page, with a robot to move until it reaches both boxes.",
-            })}
-            at={[270, 190, 320, 4]}
-            cut={684}
-            layer={3}
-            name="robots"
-            phone={[160, 170, 215, 4]}
-          />
-        </Scene>
-      }
-      tone="sky"
     />
   );
 }
