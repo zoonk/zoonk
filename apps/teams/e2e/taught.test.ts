@@ -19,7 +19,18 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await page.getByRole("link", { name: "Record who was taught in person" }).click();
   await page.getByLabel("Where").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
+  // A search that doesn't get through says so, and never that nobody has that name.
+  const actions = `**/courses/${trainingId}/taught`;
+  await page.route(actions, (route) => route.abort());
   await page.getByRole("button", { name: "Add people" }).click();
+
+  await expect(page.getByText("Couldn’t load the list.")).toBeVisible();
+  await expect(page.getByText("Nobody by that name")).toHaveCount(0);
+
+  await page.unroute(actions);
+  await page.getByRole("dialog").getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByRole("dialog").getByRole("button", { name: worker })).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: group }).click();
 
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
