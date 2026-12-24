@@ -18,6 +18,7 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
 
 /**
  * A file only this app on this device can read: [seal] names its key, which the device's Keystore holds. One that can't be
@@ -55,6 +56,11 @@ class SealedFile<T>(
     /** Throws [IOException], as [read]. */
     suspend fun update(change: (T) -> T) {
         withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { change(it) } } }
+    }
+
+    /** What's left on the disk when it can't be written, which takes no room and no key. Throws [IOException]. */
+    suspend fun delete() {
+        withContext(Dispatchers.IO) { Files.deleteIfExists(context.dataStoreFile(name).toPath()) }
     }
 
     private inner class JsonContent : Serializer<T> {

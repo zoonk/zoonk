@@ -73,11 +73,13 @@ interface SchoolSessionApi {
     suspend fun leave(session: AuthenticatedSession)
 }
 
-/** Where [PeopleHere] is kept. Both throw [IOException]. */
+/** Where [PeopleHere] is kept. Everything throws [IOException]. */
 interface PeopleHereFile {
     suspend fun read(): PeopleHere
 
     suspend fun write(here: PeopleHere)
+
+    suspend fun delete()
 }
 
 /** The way in someone just passed. */
@@ -110,6 +112,9 @@ class SchoolSessions(
     val state: StateFlow<SchoolSessionState> = mutableState.asStateFlow()
 
     private var here = PeopleHere()
+
+    /** Whose sessions the disk has. */
+    private var onDisk = emptySet<AuthenticatedSession>()
     private val writing = Mutex()
     private var restored = false
 
@@ -130,6 +135,7 @@ class SchoolSessions(
             } catch (_: IOException) {
                 PeopleHere()
             }
+        onDisk = kept.sessions
         // Someone may have signed in while the file was read.
         if (state.value != SchoolSessionState.Restoring) return
         publish(kept.withoutEnded())
@@ -184,7 +190,8 @@ class SchoolSessions(
                 who,
                 endsAt,
             )
-        val stay = here.people.filter { staysBeside(it, person) }
+        val (stay, gone) = here.people.partition { staysBeside(it, person) }
+        gone.forEach { tellLeft(it.session) }
         keep(
             here.copy(
                 people = stay + person,
@@ -268,15 +275,28 @@ class SchoolSessions(
         publish(next)
         scope.launch {
             writing.withLock {
+                // The last word, whichever change gets here last.
+                val last = here
                 try {
-                    // The last word, whichever change gets here last.
-                    file.write(here)
+                    file.write(last)
+                    onDisk = last.sessions
                 } catch (_: IOException) {
-                    // In memory until the app closes, and then they sign in again.
+                    // In memory until the app closes. Whoever left can't be found there then, so everyone signs in again.
+                    if (!last.sessions.containsAll(onDisk)) deleteFile()
                 }
             }
         }
     }
+
+    private suspend fun deleteFile() =
+        try {
+            file.delete()
+            onDisk = emptySet()
+        } catch (_: IOException) {
+            // The next change tries again.
+        }
+
+    private val PeopleHere.sessions get() = people.mapTo(mutableSetOf()) { it.session }
 
     private fun publish(next: PeopleHere) {
         val left = here.people.map { it.session } - next.people.map { it.session }.toSet()
