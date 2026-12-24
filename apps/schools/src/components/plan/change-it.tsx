@@ -43,7 +43,7 @@ export function ChangeIt({
       >
         <Input
           aria-label={t("What to change in this class")}
-          className="h-11 flex-1 lg:h-9"
+          className="flex-1"
           disabled={busy}
           maxLength={MOST_WORDS}
           onChange={(event) => setWords(event.target.value)}
