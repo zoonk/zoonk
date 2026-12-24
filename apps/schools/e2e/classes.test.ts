@@ -73,7 +73,11 @@ test("the office gives a class its teacher and hours, typed the way a school say
 
   await expect(page.getByRole("dialog", { name: "Mathematics" })).toHaveCount(0);
 
-  await page.reload();
+  // Later on, from the class itself, which is the only way back here.
+  await page.goto("/classes");
+  await page.getByRole("main").getByRole("link", { name: /^6B/u }).click();
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "Class setup" }).click();
 
   await expect(
     page.getByRole("button", { name: /^Mathematics.*Grace Lin.*Mon, Wed 9:00/u }),
