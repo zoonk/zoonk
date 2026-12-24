@@ -8,7 +8,17 @@ export function getProductLines(page: Pick<BrandPage, "productLines"> | null | u
   return productLinesSchema.safeParse(page?.productLines).data ?? [];
 }
 
-/** What the company offers in one sentence: its page's line about its main product. */
-export function getPageLine(page: Pick<BrandPage, "productLines"> | undefined): string | null {
-  return getProductLines(page)[0]?.line ?? null;
+/**
+ * What the company offers in one sentence: its page's line about its main product. A product that
+ * left the page keeps its line there, so only one of `products` counts.
+ */
+export function getPageLine(
+  page: Pick<BrandPage, "productLines"> | undefined,
+  products: readonly { id: string }[],
+): string | null {
+  const main = getProductLines(page).find(({ productId }) =>
+    products.some((product) => product.id === productId),
+  );
+
+  return main?.line ?? null;
 }

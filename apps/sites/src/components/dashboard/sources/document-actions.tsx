@@ -92,7 +92,9 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       size="bar"
       variant="outline"
     >
-      {t({ description: "Reads a website's pages again now.", message: "Read again" })}
+      <span className="max-lg:sr-only">
+        {t({ description: "Reads a website's pages again now.", message: "Read again" })}
+      </span>
     </Button>
   );
 }

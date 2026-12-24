@@ -52,7 +52,8 @@ export async function readSite({
   now?: () => number;
   /** Where the site has to stay, when it's the company's own. */
   ownDomain?: string | null;
-  savePages: (pages: DocumentPage[]) => Promise<unknown>;
+  /** What it saved: nothing once another reading took over, so this one stops. */
+  savePages: (pages: DocumentPage[]) => Promise<readonly string[]>;
 }): Promise<ReadingOutcome> {
   const endsAt = now() + READING_MS;
   const { base, rules, urls } = await listSitePages(address);
@@ -101,7 +102,12 @@ export async function readSite({
     const pages = reads.flatMap((read) => (read.status === "read" ? read.page : []));
 
     // oxlint-disable-next-line no-await-in-loop -- Saved before the next pages take its memory.
-    await savePages(pages);
+    const saved = await savePages(pages);
+
+    if (pages.length > 0 && saved.length === 0) {
+      break;
+    }
+
     results.read += pages.length;
 
     reads.forEach((read, position) => {

@@ -186,7 +186,14 @@ export async function finishWebsiteProof(
     }
 
     const { count } = await tx.brandDocument.updateMany({
-      data: { proof: method, provedAt: new Date(), provedDomain: domain, state: "owed" },
+      data: {
+        proof: method,
+        provedAt: new Date(),
+        provedDomain: domain,
+        // A reading still going on began before it was theirs, so it no longer holds the website.
+        runId: null,
+        state: "owed",
+      },
       where: { archivedAt: null, id: websiteId, organizationId, provedDomain: null },
     });
 

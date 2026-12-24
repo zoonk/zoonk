@@ -88,6 +88,17 @@ function toPathname(organizationId: string) {
   return getSourceUploadPathname({ fileName: "a.pdf", userId: organizationId });
 }
 
+describe("two tabs adding one address", () => {
+  it("leaves the company with one", async () => {
+    const { organizationId } = await company();
+    const input = { url: ADDRESS, use: "product" };
+
+    await Promise.all([1, 2].map(() => addDocumentAddress({ input, organizationId })));
+
+    await expect(prisma.brandDocument.count({ where: { organizationId } })).resolves.toBe(1);
+  });
+});
+
 describe("a company that doesn't pay yet", () => {
   it("connects its other websites, a few a day, and nothing else", async () => {
     const { organizationId } = await company({ isSubscribed: false });
@@ -100,6 +111,7 @@ describe("a company that doesn't pay yet", () => {
 
     expect(added).toMatchObject({ status: "added" });
     await expect(add(ADDRESS, "team")).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+    await expect(add(ADDRESS, "culture")).resolves.toStrictEqual({ status: "subscriptionNeeded" });
 
     await Promise.all([1, 2, 3, 4].map(() => claimWebsiteSearch(organizationId)));
 

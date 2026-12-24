@@ -110,7 +110,7 @@ async function Found({
 /** What it brought to the page, or how to show it's the company's. */
 async function WebsiteState({
   canProve,
-  document: { domain, id, problem, products, reading, website },
+  document: { domain, id, problem, products, readAt, website },
 }: {
   canProve: boolean;
   document: DocumentSummary;
@@ -118,10 +118,12 @@ async function WebsiteState({
   const t = await getExtracted();
 
   if (website?.isOwn) {
-    return products.length > 0 || !problem ? <WebsiteProducts products={products} /> : null;
+    return products.length > 0 || !problem ? (
+      <WebsiteProducts isUnread={readAt === null && !website.isMain} products={products} />
+    ) : null;
   }
 
-  return canProve && domain && !reading ? (
+  return canProve && domain ? (
     <PageSection>
       <PageSectionTitle>
         {t({
@@ -150,11 +152,11 @@ async function Source({ params, searchParams }: Props) {
 
   const { website } = document;
 
-  if (website && document.reading && document.readAt === null) {
+  if (website?.isOwn && document.reading && document.readAt === null) {
     return <FirstReading document={document} />;
   }
 
-  if (website && findings && !document.reading) {
+  if (website && findings) {
     return <Found company={company} document={document} findings={findings} />;
   }
 

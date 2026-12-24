@@ -1,4 +1,5 @@
 import { type BrandPageWords } from "@zoonk/ai/tasks/brands/write-brand-page";
+import { toNameKey } from "../../library/products/product-keys";
 
 const NUMBERS = /\p{Nd}+(?:[.,]\p{Nd}+)*/gu;
 const MONEY_OR_SHARE = /[%\p{Sc}]/u;
@@ -42,7 +43,7 @@ export function keepProductClaims<
       Object.values(lines).every(
         (line) => typeof line === "string" && isLasting(line) && !inventsNumber(source, line),
       ) &&
-      products.findIndex((other) => toMatchable(other.name) === toMatchable(name)) === index,
+      products.findIndex((other) => toNameKey(other.name) === toNameKey(name)) === index,
   );
 }
 

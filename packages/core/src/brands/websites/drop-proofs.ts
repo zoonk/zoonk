@@ -1,4 +1,6 @@
 import { type BrandDocumentWhereInput, DbNull, type TransactionClient } from "@zoonk/db";
+import { DOCUMENT_USES } from "../documents/contract";
+import { listOwnWebsites } from "./own-websites";
 
 /**
  * These websites stop counting as their company's, and what came from them leaves its page. They stay
@@ -43,7 +45,26 @@ export function takeBackDomain(
   });
 }
 
-/** The people who showed these other domains were theirs don't run this page anymore. */
-export function dropTeamProofs(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  return dropProofs(tx, { organizationId });
+/**
+ * The people who connected these other domains don't run this page anymore, so nothing of them reaches
+ * its next team's products or lessons. Websites under the page's own domain stay.
+ */
+export async function dropTeamWebsites(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<void> {
+  await dropProofs(tx, { organizationId });
+  const { websites } = await listOwnWebsites(organizationId, tx);
+
+  await tx.brandDocument.updateMany({
+    data: { archivedAt: new Date() },
+    where: {
+      ...DOCUMENT_USES.product,
+      archivedAt: null,
+      id: { notIn: websites.map(({ id }) => id) },
+      isMain: false,
+      organizationId,
+      origin: "site",
+    },
+  });
 }

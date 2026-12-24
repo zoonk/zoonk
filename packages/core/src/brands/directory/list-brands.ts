@@ -51,7 +51,7 @@ export async function listPublicBrands({ language }: { language: string }): Prom
     include: {
       brandPages: { where: { language } },
       brandSite: true,
-      products: { orderBy: byName, select: { name: true } },
+      products: { orderBy: byName, select: { id: true, name: true }, where: { archivedAt: null } },
     },
     orderBy: [byName, { id: "asc" }],
     where: getPublicBrandWhere(language),
@@ -71,7 +71,7 @@ export async function listPublicBrands({ language }: { language: string }): Prom
       id: company.id,
       isListed: subscribed.has(company.id),
       kind: "company" as const,
-      line: getPageLine(company.brandPages[0]),
+      line: getPageLine(company.brandPages[0], company.products),
       logo: company.logo,
       name: company.name,
       productNames: company.products.map(({ name }) => name),

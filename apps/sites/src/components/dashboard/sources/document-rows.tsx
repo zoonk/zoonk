@@ -110,7 +110,7 @@ function WebsiteRow({ company, document }: { company: Company; document: Documen
         {document.use === "team" && (
           <LockIcon aria-label={t("Team only")} className="size-3.5" role="img" />
         )}
-        {found > 0 && !document.reading && (
+        {found > 0 ? (
           <Badge variant="success">
             {t({
               description:
@@ -119,8 +119,9 @@ function WebsiteRow({ company, document }: { company: Company; document: Documen
               values: { count: found },
             })}
           </Badge>
+        ) : (
+          <DocumentState document={document} />
         )}
-        <DocumentState document={document} />
       </ListRowTrailing>
     </ListRowLink>
   );
