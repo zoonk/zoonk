@@ -59,7 +59,7 @@ function OpenPoint({
       <ListRowLeading>
         <StatusMark status="todo" />
       </ListRowLeading>
-      <ListRowContent className="basis-56 py-3 max-sm:pb-0">
+      <ListRowContent className="basis-56 justify-start py-3 max-sm:pb-0">
         <ListRowTitle>
           {earlierWords && <s className="text-muted-foreground font-normal">{earlierWords}</s>}
           {earlierWords && !isGone && " "}
