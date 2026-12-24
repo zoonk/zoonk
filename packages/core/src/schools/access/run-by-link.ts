@@ -21,16 +21,12 @@ type LinkAnswer<Data> = SchoolAnswer<Data> | { status: "linkEnded" };
 /** Long enough to take back a "stop" on the page it was tapped on. */
 const UNDO_STOP_MS = 600_000;
 
-/** Whether the phone or address a link went to is still theirs to read at. */
+/** Whether the phone or address a link went to still gets what the school writes. */
 function isStillReached(
-  contact: Pick<Contact, "stoppedAt"> | null,
+  { stoppedAt }: Pick<Contact, "stoppedAt">,
   { isUndo }: { isUndo: boolean },
 ): boolean {
-  if (!contact?.stoppedAt) {
-    return contact !== null;
-  }
-
-  return isUndo && Date.now() - contact.stoppedAt.getTime() < UNDO_STOP_MS;
+  return !stoppedAt || (isUndo && Date.now() - stoppedAt.getTime() < UNDO_STOP_MS);
 }
 
 /**
@@ -65,16 +61,19 @@ async function readLinkReader(
     return found && { contact, personId: found.personId };
   });
 
-  if (delivery && !isStillReached(delivery.contact, use)) {
+  // Taken out, it may never have been theirs, so there's nobody here to send a code to either.
+  if (!delivery?.contact) {
+    return null;
+  }
+
+  if (!isStillReached(delivery.contact, use)) {
     return "linkEnded";
   }
 
-  return (
-    delivery && {
-      caller: { kind: "family", places: [{ deliveryId, personId: delivery.personId, schoolId }] },
-      schools: await readSchoolsAndTheirs([schoolId]),
-    }
-  );
+  return {
+    caller: { kind: "family", places: [{ deliveryId, personId: delivery.personId, schoolId }] },
+    schools: await readSchoolsAndTheirs([schoolId]),
+  };
 }
 
 async function withLink<Data>(
