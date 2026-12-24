@@ -7,9 +7,11 @@ import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { findOfficialSchools } from "../official-schools/find-official-schools";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { findYearFor } from "../years/first-year";
 import { AGREEMENT_VERSION } from "./agreement-version";
 import { openSchool } from "./open-school";
 import { acceptAgreement, seeAgreement } from "./school-agreement";
+import { readSchoolSettings } from "./school-settings";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./school-start";
 
 async function listSchool({
@@ -268,5 +270,18 @@ describe("how a school works, before its first day", () => {
     const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
 
     expect(school.confirmedAt).toBeNull();
+  });
+});
+
+describe("the year a school that joins is offered", () => {
+  it.each([
+    ["BR", "2026-12-01", "school", "2027-02-01"],
+    ["BR", "2026-12-01", "solo", "2026-02-02"],
+    ["BR", "2026-09-01", "school", "2026-02-02"],
+    ["US", "2026-07-10", "school", "2026-08-24"],
+  ] as const)("in %s on %s, for a %s, starts on %s", (place, day, kind, starts) => {
+    const settings = readSchoolSettings({});
+
+    expect(findYearFor({ day, kind, place, settings })?.starts).toBe(starts);
   });
 });
