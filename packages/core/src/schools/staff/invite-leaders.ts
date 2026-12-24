@@ -18,7 +18,9 @@ import { readPersonName } from "../imports/read-person-name";
 import { type Invited, makeInvitations } from "../invitations/invite";
 import { getInvitationUrl, sendInvitations } from "../invitations/send-invitations";
 import { toFullName } from "../keys/key-students";
+import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { canSomeoneGiveRoles } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
 import { LEADER_ROLES, listLeaders } from "./leaders";
 
@@ -87,7 +89,10 @@ async function addLeader({ db, kind, language, name }: NewPerson) {
   return { id: person.id, name: toFullName(person), roleIds: [role.id] };
 }
 
-/** The last address we were given is where their school finds them. */
+/**
+ * The last address we were given is where their school finds them. Says whether it's another one, since what
+ * went to the old one is in somebody else's mailbox.
+ */
 async function keepEmail({
   db,
   email,
@@ -96,19 +101,60 @@ async function keepEmail({
   db: SchoolsDb;
   email: string;
   personId: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const own = { channel: "email", personId, stoppedAt: null } as const;
 
   if ((await db.contact.count({ where: { ...own, address: email } })) > 0) {
-    return;
+    return false;
   }
 
-  await db.contact.updateMany({ data: { stoppedAt: new Date() }, where: own });
+  const { count } = await db.contact.updateMany({ data: { stoppedAt: new Date() }, where: own });
 
   await db.contact.createMany({
     data: { address: email, channel: "email", personId },
     skipDuplicates: true,
   });
+
+  return count > 0;
+}
+
+/** Whoever we invited before somebody else: their code opens nothing, and they run nothing. */
+async function takeBack({
+  db,
+  now,
+  people,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  people: readonly Person[];
+}): Promise<void> {
+  for (const { id } of people) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
+  }
+
+  await db.schoolRole.updateMany({
+    data: { endsAt: now },
+    where: { endsAt: null, id: { in: people.flatMap(({ roles }) => roles.map(({ id }) => id)) } },
+  });
+}
+
+/** Somebody signed in runs this place already, or could say who does. */
+async function isRun({
+  db,
+  now,
+  people,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  people: readonly Person[];
+  school: SchoolFacts;
+}): Promise<boolean> {
+  return (
+    people.some(({ logins }) => logins.length > 0) ||
+    (await canSomeoneGiveRoles({ db, now, school }))
+  );
 }
 
 /** The same person when we invite them again. */
@@ -134,8 +180,9 @@ async function makeLeader(leader: Leader): Promise<Made | null> {
     // Two of our team at once take turns here, so one school doesn't get two of the same person.
     await db.$queryRaw`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`;
     const people = await listLeaders(db, [school.id]);
+    const now = new Date();
 
-    if (people.some(({ logins }) => logins.length > 0)) {
+    if (await isRun({ db, now, people, school })) {
       return null;
     }
 
@@ -144,12 +191,9 @@ async function makeLeader(leader: Leader): Promise<Made | null> {
     const added = { db, kind: school.kind, language, name };
     const person = findKnown(people, name) ?? (await addLeader(added));
 
-    if (email) {
-      await keepEmail({ db, email, personId: person.id });
-    }
-
-    const now = new Date();
-    const [invitation] = await makeInvitations({ db, isNew: false, now, people: [person] });
+    await takeBack({ db, now, people: people.filter(({ id }) => id !== person.id) });
+    const isNew = email !== null && (await keepEmail({ db, email, personId: person.id }));
+    const [invitation] = await makeInvitations({ db, isNew, now, people: [person] });
 
     if (!invitation) {
       throw new Error(`No invitation was made for who runs ${school.id}`);

@@ -317,6 +317,29 @@ describe("a school our team sells to", () => {
 
     await expect(invite()).resolves.toMatchObject({ invited: codes.map((code) => ({ code })) });
 
+    // Another address gets another code, and another person ends what the first one had.
+    const change = (person: object) =>
+      withApproval(key, (approval) =>
+        inviteSchoolLeaders({ approval, sent: [{ ...people[1], ...person }] }),
+      );
+
+    const moved = await change({ email: `${randomUUID()}@example.test` });
+    const other = await change({ name: "Ivo Sampaio" });
+    const [again, instead] = [moved, other].map(
+      (answer) => "invited" in answer && answer.invited[0],
+    );
+
+    const dead = [codes[1], again && again.code];
+
+    expect(new Set([...dead, instead && instead.code]).size).toBe(3);
+
+    await signInToSchool(await userFixture());
+
+    for (const old of dead) {
+      // oxlint-disable-next-line no-await-in-loop -- One account, one try at a time.
+      await expect(joinSchool({ code: old || "" })).resolves.toStrictEqual({ status: "ended" });
+    }
+
     const office = await userFixture({ name: "Nair Bastos" });
     await signInToSchool(office);
     const [code = ""] = codes;

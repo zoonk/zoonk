@@ -27,22 +27,21 @@ function findLeader(leaders: readonly Leader[], schoolId: string): Leader | null
   return here.find(({ isIn }) => isIn) ?? here.find(({ until }) => until) ?? here.at(-1) ?? null;
 }
 
-/** Everyone still to come in, with what we know of each. */
+/** Everyone still to come in, with what we know of each. Whoever only asked waits on their own card. */
 export function listToInvite(customer: SchoolCustomerDetail): ToInvite[] {
-  const { contracts, currentId, joins, leaders, school } = customer;
+  const { contracts, currentId, leaders, school } = customer;
   const contact = contracts.find(({ id }) => id === currentId);
 
   return listPlaces(customer).flatMap(({ id, name }) => {
     const leader = findLeader(leaders, id);
-    const asked = joins.find((join) => join.school.id === id);
     const signed = id === school.id ? contact : undefined;
 
     return leader?.isIn
       ? []
       : [
           {
-            email: leader?.email ?? asked?.email ?? signed?.contactEmail ?? "",
-            name: leader?.name ?? asked?.name ?? signed?.contactName ?? "",
+            email: leader?.email ?? signed?.contactEmail ?? "",
+            name: leader?.name ?? signed?.contactName ?? "",
             place: { id, name },
           },
         ];
