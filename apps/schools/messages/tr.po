@@ -5758,8 +5758,8 @@ msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr ""
 
 #: src/components/invite/invite-staff.tsx
-msgctxt "qma6Om"
-msgid "Email {count, plural, one {# person} other {# people}}"
+msgctxt "ykqWOp"
+msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}"
 msgstr ""
 
 #: src/components/invite/invite-staff.tsx
