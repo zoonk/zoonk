@@ -27,6 +27,15 @@ data class StudentPage(
     val name: String,
 ) : SchoolPage
 
+/** A pile of one test's answer sheets, read through the camera. [title] is the test's. */
+@Serializable
+data class PilePage(
+    val assignmentId: String,
+    val title: String,
+) : SchoolPage {
+    override val isTask get() = true
+}
+
 /** Asking a whole class, with cards or by a show of hands. [testId] asks a test it was given. */
 @Serializable
 data class RoomPage(

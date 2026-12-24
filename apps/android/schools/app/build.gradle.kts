@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":schools:enter"))
     implementation(project(":schools:resources"))
     implementation(project(":schools:room"))
+    implementation(project(":schools:tests"))
     implementation(project(":schools:today"))
 
     implementation(platform(libs.androidx.compose.bom))

@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -125,18 +124,9 @@ private fun DrawScope.outline(
     color: Color,
     measurer: TextMeasurer,
 ) {
-    // The picture fills the view, so its longer side is cut at both ends.
-    val scale = maxOf(size.width / picture.width, size.height / picture.height)
-    val left = (size.width - picture.width * scale) / 2
-    val top = (size.height - picture.height * scale) / 2
-    val corners = card.corners.map { Offset(left + it.x.toFloat() * scale, top + it.y.toFloat() * scale) }
-    val path =
-        Path().apply {
-            moveTo(corners[0].x, corners[0].y)
-            corners.drop(1).forEach { lineTo(it.x, it.y) }
-            close()
-        }
-    drawPath(path, color, style = Stroke(5.dp.toPx(), join = StrokeJoin.Round))
+    val onView = OnView(size, picture)
+    val corners = card.corners.map(onView::of)
+    drawPath(onView.around(card.corners), color, style = Stroke(5.dp.toPx(), join = StrokeJoin.Round))
     val width = corners.maxOf { it.x } - corners.minOf { it.x }
     if (width < NAME_ROOM.toPx()) return
     val words = measurer.measure(name, NAME)

@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
-import android.util.Size
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -45,8 +47,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.zoonk.android.ui.components.Button
 import com.zoonk.schools.R
+import com.zoonk.schools.paper.Point
 import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.Executors
+import android.util.Size as PixelSize
 
 /** Whether this device can look at paper for somebody, and how to change a no. */
 class CameraAccess internal constructor(
@@ -160,10 +164,29 @@ fun PhoneCamera(
     }
 }
 
+/** Where a place in a camera's [picture] is on a [view] it fills: its longer side is cut at both ends. */
+class OnView(
+    view: Size,
+    picture: Size,
+) {
+    private val scale = maxOf(view.width / picture.width, view.height / picture.height)
+    private val left = (view.width - picture.width * scale) / 2
+    private val top = (view.height - picture.height * scale) / 2
+
+    fun of(place: Point) = Offset(left + place.x.toFloat() * scale, top + place.y.toFloat() * scale)
+
+    /** Around [places], in order and back to the first. */
+    fun around(places: List<Point>): Path =
+        Path().apply {
+            places.map(::of).forEachIndexed { index, (x, y) -> if (index == 0) moveTo(x, y) else lineTo(x, y) }
+            close()
+        }
+}
+
 /** What's drawn and what's read are the same picture, sharp enough for a card nine meters away. */
 private val SAME_SHAPE =
     ResolutionSelector
         .Builder()
         .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
-        .setResolutionStrategy(ResolutionStrategy(Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+        .setResolutionStrategy(ResolutionStrategy(PixelSize(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
         .build()

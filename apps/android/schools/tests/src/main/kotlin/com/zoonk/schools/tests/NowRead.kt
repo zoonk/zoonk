@@ -1,0 +1,219 @@
+package com.zoonk.schools.tests
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.schools.R
+import com.zoonk.schools.paper.GrayImage
+
+private const val LETTERS = "ABCDEF"
+
+/** What the sheet in front of the camera said, or what a person has to say about it. */
+@Composable
+internal fun NowRead(
+    book: PileBook,
+    asked: Asked?,
+    model: PileViewModel,
+    /** The camera is on and nothing else is being read. */
+    isWaiting: Boolean,
+    unread: List<Owner>,
+) {
+    val name = asked?.let { book.findName(it) }
+    val stranger = model.stranger
+    val shown = model.shown
+    when {
+        asked != null && name == null -> {
+            AskOwner(asked.read.nameStrip, unread, model)
+        }
+
+        asked != null && asked.isBlank -> {
+            AskBlank(name?.full.orEmpty(), model)
+        }
+
+        asked != null -> {
+            asked.settled.doubts
+                .firstOrNull()
+                ?.let { AskRow(it, name?.short.orEmpty(), model) }
+        }
+
+        stranger != null -> {
+            Heading(stranger.words())
+        }
+
+        shown != null -> {
+            Shown(shown)
+        }
+
+        isWaiting -> {
+            Heading(stringResource(R.string.school_tests_first))
+        }
+    }
+}
+
+@Composable
+private fun Heading(
+    text: String,
+    modifier: Modifier = Modifier,
+) = Text(text, modifier, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun Quiet(
+    text: String,
+    modifier: Modifier = Modifier,
+) = Text(
+    text,
+    modifier,
+    MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    style = MaterialTheme.typography.bodyMedium,
+)
+
+/** A piece of paper this phone just cut out, which never leaves it. */
+@Composable
+private fun Paper(
+    picture: GrayImage,
+    label: String,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Image(
+        remember(picture) { picture.toBitmap().asImageBitmap() },
+        label,
+        Modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+        contentScale = ContentScale.Fit,
+    )
+}
+
+/** One row nobody could be sure of: the piece of paper, and what it says. */
+@Composable
+private fun AskRow(
+    doubt: Doubt,
+    name: String,
+    model: PileViewModel,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Heading(stringResource(R.string.school_tests_which, doubt.number), Modifier.weight(1f))
+            Quiet(name, Modifier.widthIn(max = 120.dp))
+        }
+        doubt.piece?.let { Paper(it, stringResource(R.string.school_tests_row)) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LETTERS.take(doubt.bubbles).forEachIndexed { choice, letter ->
+                OutlinedButton(onClick = { model.onRow(doubt.number, choice) }, Modifier.weight(1f).widthIn(min = 56.dp)) {
+                    Text(letter.toString())
+                }
+            }
+            OutlinedButton(onClick = { model.onRow(doubt.number, null) }, Modifier.weight(1f)) {
+                Text(stringResource(R.string.school_tests_blank), maxLines = 1)
+            }
+        }
+        TextButton(onClick = model::onForget) { Text(stringResource(R.string.school_tests_again)) }
+    }
+}
+
+/** A sheet printed with no name on it, or a name the class doesn't have anymore. */
+@Composable
+private fun AskOwner(
+    nameStrip: GrayImage?,
+    students: List<Owner>,
+    model: PileViewModel,
+) {
+    val label = stringResource(R.string.school_tests_students)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Heading(stringResource(R.string.school_tests_whose))
+        nameStrip?.let { Paper(it, stringResource(R.string.school_tests_top)) }
+        SelectionChips(Modifier.semantics { contentDescription = label }) {
+            students.forEach { SelectionChip(it.name.short, selected = false, onClick = { model.onOwner(it.enrollmentId) }) }
+        }
+        TextButton(onClick = model::onForget) { Text(stringResource(R.string.school_tests_skip)) }
+    }
+}
+
+/** Nothing is marked on it. Someone who wasn't there gets no zero for that. */
+@Composable
+private fun AskBlank(
+    name: String,
+    model: PileViewModel,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Quiet(name)
+            Heading(stringResource(R.string.school_tests_nothing_marked))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = model::onLeaveOut, Modifier.weight(1f)) { Text(stringResource(R.string.school_tests_was_away)) }
+            OutlinedButton(onClick = model::onBlank, Modifier.weight(1f)) { Text(stringResource(R.string.school_tests_left_blank)) }
+        }
+    }
+}
+
+/** Whose test was just read, and how it went. */
+@Composable
+private fun Shown(read: ShownRead) {
+    val isWhole = read.pagesRead == read.pagesOf
+    val note =
+        factsLine(
+            if (read.isAgain) stringResource(R.string.school_tests_already) else null,
+            if (isWhole) null else stringResource(R.string.school_tests_page, read.pagesRead, read.pagesOf),
+            if (isWhole && read.waiting > 0) {
+                pluralStringResource(R.plurals.school_tests_to_check, read.waiting, read.waiting)
+            } else {
+                null
+            },
+        )
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(read.name.full, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+            read.score?.let { (got, of) ->
+                Readout(stringResource(R.string.school_tests_score, got, of), style = MaterialTheme.typography.displaySmall)
+            }
+            if (note.isNotEmpty()) Quiet(note)
+        }
+        if (isWhole) DoneMark()
+    }
+}
+
+@Composable
+private fun Stranger.words(): String =
+    when (this) {
+        is Stranger.OtherTest -> stringResource(R.string.school_tests_other, title, className)
+        Stranger.NotInClass -> stringResource(R.string.school_tests_not_in_class)
+        Stranger.UnknownTest -> stringResource(R.string.school_tests_unknown)
+    }

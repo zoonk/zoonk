@@ -14,6 +14,7 @@ import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.data.KeptDay
@@ -32,6 +33,8 @@ import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
+import com.zoonk.schools.data.SheetKind
+import com.zoonk.schools.data.TestsStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
@@ -92,10 +95,17 @@ class SchoolsContainer(
         }
 
     private val roomKind = RoomKind(api)
+    private val sheetKind: SheetKind = SheetKind(api, onSaved = { tests.settle() })
 
     private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
-        WaitingChanges(kinds = listOf(rollKind, roomKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
+        WaitingChanges(
+            kinds = listOf(rollKind, roomKind, sheetKind),
+            kept,
+            sessions,
+            scope,
+            onWaiting = { SendWaitingJob.follow(context, it) },
+        )
     private val keptDay: KeptDay =
         KeptDay(
             { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
@@ -108,6 +118,9 @@ class SchoolsContainer(
         )
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
     val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope)
+
+    val tests: TestsStore = TestsStore(api, cache, kept, waiting, sheetKind)
+    val sounds = Sounds(context, isTalking = { false })
 
     init {
         scope.launch { waiting.load() }

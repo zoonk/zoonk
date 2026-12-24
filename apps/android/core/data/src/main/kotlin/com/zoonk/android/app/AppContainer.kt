@@ -363,7 +363,7 @@ class AppContainer private constructor(
             sessions = sessions,
             scope = scope,
         )
-    val sounds = Sounds(context, speech)
+    val sounds = Sounds(context, isTalking = { speech.playback.value?.state in listOf(SpeechState.Loading, SpeechState.Playing) })
 
     // Lesson player (L4).
     val todayChoices = TodayChoices(drafts)

@@ -116,6 +116,7 @@ internal fun ClassScreen(
                         shown.value,
                         page,
                         app,
+                        tests = { if (shown.value.may.giveWork) TestsToRead(page, app, navigator) },
                         onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
                         onNote = { aboutId = it },
                         onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
@@ -154,6 +155,7 @@ private fun Seen(
     seen: SeeClassOutput,
     page: ClassPage,
     app: SchoolsContainer,
+    tests: @Composable () -> Unit,
     onAsk: (classSubjectId: String?) -> Unit,
     onNote: (personId: String) -> Unit,
     onOpen: (SeeClassOutputStudentsInner) -> Unit,
@@ -182,6 +184,7 @@ private fun Seen(
                         }
                     }
                 }
+                tests()
                 if (worked.size > 1 && subject != null) {
                     val language = currentLocale().language
                     val tabs = worked.map { FilterTab(it.id, it.name.readName(language, seen.languages), 0, it.id == subject.id) }

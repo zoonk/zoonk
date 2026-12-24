@@ -36,9 +36,11 @@ class WrittenBox(
 /** What's on every page of one kind of paper. */
 class SheetFrame internal constructor(
     val paper: Paper,
-    internal val width: Double,
-    internal val height: Double,
+    val width: Double,
+    val height: Double,
     val code: Box,
+    /** Between the corner and the code: whose sheet it is. */
+    val header: Box,
     val corners: List<Box>,
 )
 
@@ -180,11 +182,14 @@ internal fun frameOf(paper: Paper): SheetFrame {
     val right = width - EDGE - CORNER
     val low = height - EDGE - CORNER
     val codeWidth = CODE_COLUMNS * CODE_CELL
+    val codeX = right - GAP - codeWidth
+    val headerX = EDGE + CORNER + GAP
     return SheetFrame(
         paper,
         width,
         height,
-        code = Box(right - GAP - codeWidth, EDGE, codeWidth, HEADER),
+        code = Box(codeX, EDGE, codeWidth, HEADER),
+        header = Box(headerX, EDGE, codeX - GAP - headerX, HEADER),
         corners = listOf(EDGE to EDGE, right to EDGE, right to low, EDGE to low).map { (x, y) -> Box(x, y, CORNER, CORNER) },
     )
 }

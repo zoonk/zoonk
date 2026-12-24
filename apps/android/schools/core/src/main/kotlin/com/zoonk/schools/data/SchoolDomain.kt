@@ -9,4 +9,5 @@ enum class SchoolDomain : CacheDomain {
     Day,
     Messages,
     Students,
+    Work,
 }

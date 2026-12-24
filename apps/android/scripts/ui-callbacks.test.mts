@@ -98,6 +98,8 @@ const REASONS: Record<string, string> = {
   "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
   "schools/enter EnterViewModel.send(try_)": "Private: the view model's own request.",
   "schools/enter SecondStepViewModel.ask(request)": "Private: the view model's own request.",
+  "schools/tests PileViewModel.move(change)":
+    "Private and runs at once: the next state of the pile, worked out from the one on screen.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");

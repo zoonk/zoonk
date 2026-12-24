@@ -77,6 +77,7 @@ abstract class WaitingKind<T : Any>(
 
 data class RefusedChange(
     val key: String,
+    val place: String,
     val label: String,
     @param:StringRes val words: Int,
 )
@@ -227,7 +228,7 @@ class WaitingChanges(
 
             Sent.Refused -> {
                 remove(one)
-                mutableRefused.value += RefusedChange(one.key, one.label, kind.refusedWords)
+                mutableRefused.value += RefusedChange(one.key, one.place, one.label, kind.refusedWords)
             }
 
             Sent.NotYet -> {
