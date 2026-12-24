@@ -4,7 +4,6 @@ import { sheetOf } from "./files-of";
 import { PRACTICE_TEAMS_CASES } from "./practice-cases";
 import { type TeamsWorld } from "./teams-world";
 import { TRAINING_CASES } from "./training-cases";
-
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
 /** Whoever leads Support, about somebody in it. */
@@ -56,6 +55,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),
     input: ({ people }) => ({ personIds: [people.nina.id] }),
   },
+  askOwnerToPay: { can: RUN, input: () => ({ words: "Could you add a card?" }) },
+  authorizePayer: { can: ["victor"], input: () => ({}) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
   changeGroupPeople: {
@@ -63,6 +64,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
@@ -101,6 +103,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: (world) => giveTo(world, "Warehouse"),
     input: (world) => giveTo(world, "Support"),
   },
+  // Already in, which whoever may invite hears.
+  inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
@@ -118,6 +122,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
   listRequired: { can: RUN, input: () => ({}) },
+  listRolePeople: { can: RUN, input: () => ({ role: "leads" }) },
+  listRoles: { can: RUN, input: () => ({}) },
   listSentCertificates: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listWaitingPeople: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
@@ -142,11 +148,13 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: (world) => ({ to: giveTo(world, "Support").to, what: giveTo(world, "Support").what }),
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
+  readHistory: { can: RUN, input: () => ({}) },
   readInspectorFile: {
     can: RUN,
     input: ({ refunds }) => ({ shown: { trainingIds: [refunds.trainingId] } }),
   },
   readLawList: { can: RUN, input: () => ({}) },
+  readNotice: { can: RUN, input: () => ({}) },
   readPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   readRequired: {
@@ -154,6 +162,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },
   recordTaught: {
     can: THEIR_LEAD,
     elsewhere: ({ lifting, people }) => ({
@@ -188,6 +197,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeHome: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  seeOffer: { can: RUN, input: () => ({}) },
   seePerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
@@ -201,6 +211,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
+  sendNotice: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
   startPastTraining: {

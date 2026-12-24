@@ -62,3 +62,17 @@ export async function listOwnerIds(
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
   return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }
+
+/** The first of its owners, by the day they came in. */
+export async function findOwnerName(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<string | null> {
+  const owner = await systemDb(tx, organizationId).teamsPerson.findFirst({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { name: true },
+    where: { leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+  });
+
+  return owner?.name ?? null;
+}

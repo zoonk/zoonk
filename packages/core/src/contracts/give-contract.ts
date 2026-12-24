@@ -3,10 +3,11 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
+import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { type PlanFamily, claimPlanDays, findPlansOnDays } from "./claim-plan-days";
+import { type PlanFamily, claimPlanDays, findPlansOnDays, listCovered } from "./claim-plan-days";
 import {
   CONTRACT_PLANS,
   type ContractInput,
@@ -22,23 +23,50 @@ export type GiveContractResult =
   | StaffSessionRefusal
   | StaffWriteHold
   | { message: string; status: "invalid" }
-  /** Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe. */
-  | { plans: HeldPlan[]; status: "hasPlan" | "paidByCard" }
+  /**
+   * Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe, and one
+   * somebody else signed for more places than this is theirs to change.
+   */
+  | { plans: HeldPlan[]; status: "coversOthers" | "hasPlan" | "paidByCard" }
   | { contractId: string; status: "given" }
   | { status: "notFound" };
 
 type Signer = PlanFamily & { timeZone: string };
 
-function checkPlans({ plans, stops }: { plans: HeldPlan[]; stops: readonly string[] }) {
+function checkPlans({
+  asked,
+  family,
+  plans,
+  stops,
+}: {
+  asked: Pick<HeldPlan, "coveredIds" | "referenceId">;
+  family: PlanFamily;
+  plans: HeldPlan[];
+  stops: readonly string[];
+}) {
   if (plans.some(({ provider }) => provider !== "zoonk")) {
     return { plans, status: "paidByCard" as const };
+  }
+
+  const covered = new Set(listCovered(asked, family));
+
+  const leavesOthers = plans.some(
+    (plan) =>
+      plan.referenceId !== asked.referenceId &&
+      listCovered(plan, family).some((id) => !covered.has(id)),
+  );
+
+  if (leavesOthers) {
+    return { plans, status: "coversOthers" as const };
   }
 
   return plans.some(({ id }) => !stops.includes(id)) ? { plans, status: "hasPlan" as const } : null;
 }
 
-function toPrice({ price }: ContractTerms) {
+function toPrice({ ai, price }: ContractTerms) {
   return {
+    aiInside: ai?.inside ?? null,
+    aiInsideUpTo: ai?.upTo ? BigInt(ai.upTo) : null,
     currency: price?.currency ?? null,
     payEveryMonths: price?.payEveryMonths ?? null,
     payHow: price?.payHow ?? null,
@@ -194,6 +222,8 @@ export async function giveContract({
   const held = await readHeldPlans({ organizationIds: signer.memberIds, product });
 
   const early = checkPlans({
+    asked,
+    family: signer,
     plans: findPlansOnDays({ asked, family: signer, plans: held }),
     stops,
   });
@@ -211,9 +241,13 @@ export async function giveContract({
     return gate;
   }
 
+  if (input.facts.fileUrl) {
+    await keepUploadedBlob(input.facts.fileUrl);
+  }
+
   return prisma.$transaction(async (tx) => {
     const onDays = await claimPlanDays({ asked, family: signer, product, tx });
-    const refused = checkPlans({ plans: onDays, stops });
+    const refused = checkPlans({ asked, family: signer, plans: onDays, stops });
 
     if (refused) {
       return refused;
@@ -221,18 +255,17 @@ export async function giveContract({
 
     const lastDay = addIsoDays({ day: terms.startsOn, days: -1 });
 
-    await Promise.all(
-      onDays.map(({ id }) =>
-        shortenContract({
-          lastDay,
-          staffId: gate.userId,
-          subscriptionId: id,
-          timeZone: signer.timeZone,
-          tx,
-          why: null,
-        }),
-      ),
-    );
+    for (const { id } of onDays) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await shortenContract({
+        lastDay,
+        staffId: gate.userId,
+        subscriptionId: id,
+        timeZone: signer.timeZone,
+        tx,
+        why: null,
+      });
+    }
 
     const contractId = await saveContract({
       input,

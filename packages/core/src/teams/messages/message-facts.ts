@@ -2,9 +2,11 @@ import "server-only";
 import { type TeamsPerson } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
+import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 import {
@@ -26,6 +28,8 @@ import {
 export type TeamsMessageFacts = {
   /** To whoever asked about a course. `answer` is null when who they asked left without one. */
   answer: { answer: string | null; by: string | null; question: string; title: string };
+  /** To an owner: somebody who runs it wants to bring the team in, and says how many and how much. */
+  askedToPay: { from: string | null };
   /** To an owner, about the company's bill. */
   bill: TeamsBillFacts;
   /** Somebody said yes to them. */
@@ -51,6 +55,8 @@ export type TeamsMessageFacts = {
   leadWeek: LeadWeekFacts;
   /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
+  /** They haven't read what the company sees of them, or it changed since. */
+  notice: { hasReadBefore: boolean };
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -86,8 +92,27 @@ type Readers = {
 
 const INVITE_DAYS = 14;
 
-async function readName(db: SystemDb, id: string | null): Promise<string | null> {
+async function readName(
+  db: Pick<PeopleDb, "teamsPerson">,
+  id: string | null,
+): Promise<string | null> {
   const person = id ? await db.teamsPerson.findFirst({ where: { id, leftOn: null } }) : null;
+  return person?.name ?? null;
+}
+
+/** Whoever invited them by hand, or else whoever runs it. */
+async function findInviter(db: SystemDb, about: string): Promise<string | null> {
+  const byHand = isUuid(about) ? await readName(db, about) : null;
+
+  if (byHand) {
+    return byHand;
+  }
+
+  const person = await db.teamsPerson.findFirst({
+    orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+    where: { leftOn: null, role: { in: ["runs", "owns"] } },
+  });
+
   return person?.name ?? null;
 }
 
@@ -163,6 +188,14 @@ export const MESSAGE_READERS: Readers = {
     to: "leads",
   },
 
+  askedToPay: {
+    read: async ({ db, message, now }) =>
+      (await hasLivePlan(message.organizationId, { now }))
+        ? null
+        : { from: await readName(db, message.about) },
+    to: "owns",
+  },
+
   bill: {
     read: ({ message, now }) =>
       readTeamsBillFacts({ now, organizationId: message.organizationId, what: message.about }),
@@ -198,7 +231,7 @@ export const MESSAGE_READERS: Readers = {
       const [buddy, first, from, lead] = await Promise.all([
         readName(db, person.buddyId),
         readFirstWork(db, person.id),
-        readName(db, message.about),
+        findInviter(db, message.about),
         readLead(db, person.id),
       ]);
 
@@ -224,6 +257,12 @@ export const MESSAGE_READERS: Readers = {
           }
         : null;
     },
+    to: "themselves",
+  },
+
+  notice: {
+    read: async ({ message, person }) =>
+      person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
     to: "themselves",
   },
 };

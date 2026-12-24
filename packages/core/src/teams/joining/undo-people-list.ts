@@ -34,7 +34,11 @@ export const undoPeopleList = defineTeamsChange({
     const { organizationId } = actor;
 
     const owners = await db.teamsPerson.count({
-      where: { id: { in: added }, leftOn: null, role: "owns" },
+      where: {
+        id: { in: [...added, ...changed.map(({ id }) => id), ...left.map((one) => one.personId)] },
+        leftOn: null,
+        role: "owns",
+      },
     });
 
     if (owners > 0 && actor.role !== "owns") {
@@ -59,11 +63,12 @@ export const undoPeopleList = defineTeamsChange({
     });
 
     await Promise.all(
-      changed.map(({ before: { firstDay, ...before }, id }) =>
+      changed.map(({ before: { firstDay, ...before }, hadCome, id }) =>
         db.teamsPerson.updateMany({
           data: {
             ...before,
-            ...("email" in before && NO_INVITATION),
+            // Whoever came in by the email this takes back goes with it.
+            ...("email" in before && { ...NO_INVITATION, ...(!hadCome && { userId: null }) }),
             ...(firstDay !== undefined && { firstDay: firstDay ? new Date(firstDay) : null }),
           },
           where: { id },

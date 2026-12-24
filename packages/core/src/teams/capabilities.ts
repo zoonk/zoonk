@@ -49,10 +49,13 @@ import { seeCourse } from "./lessons/see-course";
 import { seeLesson } from "./lessons/see-lesson";
 import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
+import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
+import { seeOffer } from "./money/see-offer";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
+import { inviteAgain } from "./people/invite-again";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
@@ -91,6 +94,10 @@ import { openPerson, seePerson } from "./results/see-person";
 import { listProgress, seeProgress } from "./results/see-progress";
 import { seeResults } from "./results/see-results";
 import { writeToPeople } from "./results/write-to-people";
+import { readHistory } from "./settings/history";
+import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
+import { markNoticeRead, seeNotice } from "./settings/own-notice";
+import { listRolePeople, listRoles } from "./settings/roles";
 import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
 import { seeMyCourses } from "./today/see-my-courses";
 import { seeToday } from "./today/see-today";
@@ -177,6 +184,17 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   startPastTraining,
   stopInspectorLink,
   undoPastTraining,
+  askOwnerToPay,
+  authorizePayer,
+  changeNoticeLine,
+  inviteAgain,
+  listRolePeople,
+  listRoles,
+  readHistory,
+  readNotice,
+  recordPlanChange,
+  seeOffer,
+  sendNotice,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
@@ -228,4 +246,6 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeWhatsLeft,
   sendCertificate,
   signPolicy,
+  markNoticeRead,
+  seeNotice,
 ];
