@@ -6,7 +6,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { isGoing, readBrief } from "./brief";
+import { isGoing, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { countWhoTookIt } from "./lock-training";
 import { toWriting, writingSchema } from "./training-parts";
@@ -83,7 +83,7 @@ export const seeCourseChanges = defineTeamsRead({
       prisma,
     );
 
-    const isUnchecked = isGoing(readBrief(training.brief), edition.courseId);
+    const brief = readBrief(training.brief);
     const titles = new Map(sources.map(({ id, title }) => [id, title]));
     const read = new Set(edition.readLessonIds);
     const mayTell = holdsNeed(actor, "runs") || training.keeperId === actor.personId;
@@ -101,7 +101,7 @@ export const seeCourseChanges = defineTeamsRead({
           state,
         }),
       ),
-      isUnchecked,
+      isUnchecked: isUnchecked(brief, edition.courseId),
       lessons: lessons.map(({ id, title }) => ({ id, title })),
       title: training.title,
       took: mayTell ? await countWhoTookIt(prisma, { organizationId, trainingId }) : null,
@@ -110,7 +110,11 @@ export const seeCourseChanges = defineTeamsRead({
         isRead: read.has(id),
         lessonId,
         title,
-        writing: toWriting({ isExpected: isUnchecked, isWritten, state: states.get(id)?.status }),
+        writing: toWriting({
+          isGoing: isGoing(brief, edition.courseId),
+          isWritten,
+          state: states.get(id)?.status,
+        }),
       })),
     };
   },

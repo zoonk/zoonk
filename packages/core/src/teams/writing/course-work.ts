@@ -6,7 +6,7 @@ import { type Brief, TEST_WORK, changeBrief, isGoing, readBrief } from "../train
 type Course = { courseId: string; organizationId: string };
 
 type Work = Course & {
-  /** The ask. A later one takes its place, so only the last one's run says it's over. */
+  /** The ask, whose own run ends it. */
   by: string;
   isTest?: boolean;
 };
@@ -49,17 +49,13 @@ export function openWork(
   tx: TransactionClient,
   { by, courseId, isTest = false, organizationId }: Work,
 ): Promise<void> {
-  return changeGoing(tx, { courseId, organizationId }, (going) => ({
-    ...going,
-    [isTest ? TEST_WORK : courseId]: { by, since: new Date().toISOString() },
-  }));
+  const ask = { by, since: new Date().toISOString(), work: isTest ? TEST_WORK : courseId };
+  return changeGoing(tx, { courseId, organizationId }, (going) => [...going, ask]);
 }
 
 /** Internal workflow bridge, whichever way its run ended. */
 export async function closeWork({ by, courseId, organizationId }: Omit<Work, "isTest">) {
   await prisma.$transaction((tx) =>
-    changeGoing(tx, { courseId, organizationId }, (going) =>
-      Object.fromEntries(Object.entries(going).filter(([, ask]) => ask.by !== by)),
-    ),
+    changeGoing(tx, { courseId, organizationId }, (going) => going.filter((ask) => ask.by !== by)),
   );
 }

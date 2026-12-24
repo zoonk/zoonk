@@ -53,10 +53,10 @@ function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
   );
 }
 
-function findStep({ editions: [first], left, state, test }: SeenTraining) {
+function findStep({ editions: [first], state, test }: SeenTraining) {
   if (
-    !left.isUnchecked &&
-    (first?.naming === "failed" || first?.lessons.some(({ writing }) => writing === "failed"))
+    first?.naming === "failed" ||
+    first?.lessons.some(({ writing }) => writing === "failed") === true
   ) {
     return "failed";
   }

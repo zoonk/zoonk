@@ -3,15 +3,15 @@ import { prisma } from "@zoonk/db";
 import { findProduct } from "../../companies/get-company-editor";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
-import { changeBrief, readBrief } from "../trainings/brief";
+import { changeBrief, isGoing, readBrief } from "../trainings/brief";
 import { type PointCourse } from "../trainings/points/read-points";
 import { findWhatsLeft } from "../trainings/whats-left";
 
 const IN_ORDER = [{ createdAt: "asc" as const }, { id: "asc" as const }];
 
 /**
- * Internal workflow bridge: the courses to read against the document again. None without a plan to pay for it, and null
- * for a company with a public page, whose lessons are checked another way.
+ * Internal workflow bridge: nobody new gets these courses until they're read against the document again. None without
+ * a plan to pay for that, and null for a company with a public page, whose lessons are checked another way.
  */
 export async function openChangedCourses({
   documentId,
@@ -78,10 +78,11 @@ export async function listUnreadCourses(organizationId: string): Promise<PointCo
     where: { state: { not: "retired" } },
   });
 
-  const unread = trainings.flatMap(({ brief, editions: [first], id: trainingId }) => {
-    const { documentIds, readAt } = readBrief(brief);
+  const unread = trainings.flatMap(({ editions: [first], id: trainingId, ...training }) => {
+    const brief = readBrief(training.brief);
+    const isUnread = brief.documentIds.length > 0 && brief.readAt === null;
 
-    return first && documentIds.length > 0 && readAt === null
+    return first && isUnread && !isGoing(brief, first.courseId)
       ? [{ courseId: first.courseId, organizationId, trainingId }]
       : [];
   });
@@ -90,6 +91,6 @@ export async function listUnreadCourses(organizationId: string): Promise<PointCo
 
   return unread.filter((_, index) => {
     const course = left[index];
-    return course && !course.isEmpty && !course.isUnchecked && course.unwritten.length === 0;
+    return course && !course.isEmpty && course.unwritten.length === 0;
   });
 }

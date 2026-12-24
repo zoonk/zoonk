@@ -382,11 +382,11 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(readWriting()).resolves.toStrictEqual(["written", "notStarted"]);
 
-    const { going, ...brief } = await readTrainingBrief(world, trainingId);
-    const died = { by: going[courseId]?.by ?? "", since: "2026-01-01T00:00:00.000Z" };
+    const brief = await readTrainingBrief(world, trainingId);
+    const died = { by: "its run", since: "2026-01-01T00:00:00.000Z", work: courseId };
 
     await world.db.teamsTraining.updateMany({
-      data: { brief: toBrief({ ...brief, going: { [courseId]: died } }) },
+      data: { brief: toBrief({ ...brief, going: [died] }) },
       where: { id: trainingId },
     });
 

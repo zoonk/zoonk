@@ -103,8 +103,7 @@ async function readEdition(
 
   const read = new Set(readLessonIds);
   const isOwn = course?.isOwn ?? true;
-  // One of ours is written once for everybody, by whichever company gave it first.
-  const isExpected = (work: string) => !isOwn || isGoing(brief, work);
+  const isWorkedOn = (work: string) => (isOwn ? isGoing(brief, work) : null);
 
   return {
     isGoing: isGoing(brief, courseId),
@@ -115,12 +114,12 @@ async function readEdition(
       minutes,
       title,
       writing: toWriting({
-        isExpected: isExpected(isTest ? TEST_WORK : courseId),
+        isGoing: isWorkedOn(isTest ? TEST_WORK : courseId),
         isWritten,
         state: states.get(id)?.status,
       }),
     })),
-    naming: toNaming({ isExpected: isExpected(courseId), status: row?.outlineStatus }),
+    naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
     waiting: waiting.length,
   };
 }

@@ -363,8 +363,8 @@ describe(teamsJobWorkflow, () => {
 
     await expect(teamsJobWorkflow(job)).rejects.toThrow("Both models are down");
 
-    expect(Object.keys(brief.going)).toStrictEqual([job.courseId]);
-    await expect(readGoing()).resolves.toMatchObject({ going: {} });
+    expect(brief.going).toMatchObject([{ by: job.requestId, work: job.courseId }]);
+    await expect(readGoing()).resolves.toMatchObject({ going: [] });
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 });

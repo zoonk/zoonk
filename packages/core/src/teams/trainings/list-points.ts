@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { isLawPoint } from "../required/_utils/law-lessons";
-import { isGoing, readBrief } from "./brief";
+import { isUnchecked, readBrief } from "./brief";
 
 const pointSchema = z.object({
   document: z.string().nullable(),
@@ -90,7 +90,7 @@ export const listPoints = defineTeamsRead({
     );
 
     return {
-      isUnchecked: training.editions.some(({ courseId }) => isGoing(brief, courseId)),
+      isUnchecked: training.editions.some(({ courseId }) => isUnchecked(brief, courseId)),
       points: [
         ...shown.filter(({ state }) => state === "open"),
         ...shown.filter(({ state }) => state !== "open"),

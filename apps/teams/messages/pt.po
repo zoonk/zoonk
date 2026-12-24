@@ -2200,6 +2200,7 @@ msgstr "{count, plural, one {# item} other {# itens}}"
 
 #: src/components/courses/company-courses.tsx
 #: src/components/courses/course-changes.tsx
+#: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-part.tsx
 msgctxt "2LhxfA"

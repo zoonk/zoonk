@@ -3,14 +3,13 @@ import { type TransactionClient } from "@zoonk/db";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { isLawPoint } from "../required/_utils/law-lessons";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { isGoing, readBrief } from "./brief";
+import { isUnchecked, readBrief } from "./brief";
 import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
 
 export type WhatsLeft = {
   isEmpty: boolean;
   /** Every open point is what a law asks, and none is the company's own. */
   isLaw: boolean;
-  /** Somebody works on it, so nobody knows what it leaves out. */
   isUnchecked: boolean;
   isUntested: boolean;
   openPoints: number;
@@ -75,7 +74,7 @@ export async function findWhatsLeft(
   return {
     isEmpty: lessons.length === 0,
     isLaw: openPoints.length > 0 && openPoints.every((point) => isLawPoint(point)),
-    isUnchecked: edition !== undefined && isGoing(brief, edition.courseId),
+    isUnchecked: edition !== undefined && isUnchecked(brief, edition.courseId),
     isUntested: training.situation !== null && training.situation.state !== "ready",
     openPoints: openPoints.length,
     openQuestions: brief.questions.filter(({ answer }) => answer === null).length,

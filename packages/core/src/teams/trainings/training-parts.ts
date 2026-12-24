@@ -36,28 +36,31 @@ export const policySchema = z
   })
   .nullable();
 
-/** Not there, and nobody works on it: it couldn't be written, whatever its last run left it at. */
+/**
+ * What isn't there and nobody works on couldn't be written, whatever its last run left it at. `isGoing` is null
+ * for a course of ours: it's written once for everybody, so only its own state says how it goes.
+ */
 export function toNaming({
-  isExpected,
+  isGoing: isNaming,
   status,
 }: {
-  isExpected: boolean;
+  isGoing: boolean | null;
   status: GenerationStatus | null | undefined;
 }): z.output<typeof namingSchema> {
   if (!status || status === "completed") {
     return "done";
   }
 
-  return isExpected ? "going" : "failed";
+  return (isNaming ?? status !== "failed") ? "going" : "failed";
 }
 
 /** The same, for one of its lessons. */
 export function toWriting({
-  isExpected,
+  isGoing: isWriting,
   isWritten,
   state,
 }: {
-  isExpected: boolean;
+  isGoing: boolean | null;
   isWritten: boolean;
   state: string | undefined;
 }): z.output<typeof writingSchema> {
@@ -69,7 +72,7 @@ export function toWriting({
     return "writing";
   }
 
-  return state === "failed" || !isExpected ? "failed" : "notStarted";
+  return (isWriting ?? state !== "failed") ? "notStarted" : "failed";
 }
 
 export async function readTest(
@@ -111,7 +114,7 @@ export async function readTest(
     mark: isPlaced ? mark : null,
     title,
     writing: toWriting({
-      isExpected: isGoing(brief, TEST_WORK),
+      isGoing: isGoing(brief, TEST_WORK),
       isWritten,
       state: states.get(id)?.status,
     }),

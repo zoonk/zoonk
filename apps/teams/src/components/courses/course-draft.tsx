@@ -2,6 +2,7 @@ import { getLessonEditPath, getPointsPath } from "@/lib/training-paths";
 import { type seeTraining } from "@zoonk/core/teams/trainings/see-training";
 import {
   ListGroup,
+  ListRow,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
@@ -90,25 +91,35 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
 }
 
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
+  const t = useExtracted();
   const { id: trainingId, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
-  const points = left.isUnchecked ? 0 : left.openPoints;
 
-  if (points === 0 && open.length === 0) {
+  if (!left.isUnchecked && left.openPoints === 0 && open.length === 0) {
     return null;
   }
 
   return (
     <Surface className="px-4 sm:px-5">
       <ListGroup>
-        {points > 0 && (
+        {left.isUnchecked && (
+          <ListRow role="status">
+            <ListRowIcon>
+              <Spinner aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent className="py-3">
+              <ListRowTitle className="text-base">{t("Getting ready…")}</ListRowTitle>
+            </ListRowContent>
+          </ListRow>
+        )}
+        {!left.isUnchecked && left.openPoints > 0 && (
           <ListRowLink href={getPointsPath({ company, trainingId })}>
             <ListRowIcon>
               <CircleAlertIcon className="text-warning" />
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                <OpenPointsWords count={points} isLaw={left.isLaw} />
+                <OpenPointsWords count={left.openPoints} isLaw={left.isLaw} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
@@ -178,7 +189,8 @@ export function CourseDraft({
   const isNaming = first.naming === "going";
 
   const isGoing =
-    left.isUnchecked ||
+    first.isGoing ||
+    (first.lessons.length > 0 && left.isUnchecked) ||
     first.lessons.some((lesson) => lesson.id !== training.test?.id && isOnItsWay(lesson));
 
   return (

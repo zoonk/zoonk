@@ -93,9 +93,9 @@ export function ChangesBar(props: BarProps) {
   const { change, pending } = useChange();
   const next = useNextLink(props);
   const { company, news, seen, trainingId } = props;
-  const { isUnchecked, took, waiting } = seen;
+  const { took, waiting } = seen;
   const willTell = took !== null && took > 0;
-  const hasFailed = !isUnchecked && waiting.some(({ writing }) => writing === "failed");
+  const hasFailed = waiting.some(({ writing }) => writing === "failed");
 
   if (waiting.length === 0) {
     return <WriteAgain {...props} />;
