@@ -33,7 +33,7 @@ public final class KeptThings {
   }
 
   /// `owner` is whose it is: a `PersonHere.ownerID`. A name holds no `/`. `isUnsent` is what they did
-  /// and the school doesn't have, which stays for them after they sign out.
+  /// and the school doesn't have, which stays for them however they leave.
   public func keep<Value: Codable & Sendable>(
     _ value: Value, as name: String, of owner: String, isUnsent: Bool = false
   ) {
@@ -46,9 +46,10 @@ public final class KeptThings {
     next { files in try await files.delete(name) }
   }
 
-  /// They signed out, so what they only read here goes, and what the school doesn't have stays.
-  public func forgetCopies(of owner: String) {
-    forget { $0.owner == owner && !$0.isUnsent }
+  /// Whoever isn't among `owners` left, so what they only read here goes, and what the school doesn't
+  /// have stays.
+  public func forgetCopies(exceptOf owners: Set<String>) {
+    forget { !owners.contains($0.owner) && !$0.isUnsent }
   }
 
   /// Someone who never came back reads nothing again, so what they left goes without them.

@@ -6,8 +6,7 @@ import Observation
 @Observable
 final class AttendanceModel {
   private(set) var place: RollPlace
-  /// Nil until the first tap.
-  private var edits: RollMarks?
+  private var taps = RollTaps()
   /// Whoever was tapped last, unless a second tap brought them back.
   private(set) var pickedID: String?
 
@@ -15,25 +14,31 @@ final class AttendanceModel {
     self.place = place
   }
 
-  func marks(over base: RollBase) -> RollMarks { edits ?? base.marks }
+  func marks(over base: RollBase) -> RollMarks { taps.now(over: base.marks) }
+
+  func taking(_ base: RollBase) -> RollOnDevice? { base.taking(taps, at: .now) }
 
   func mark(_ student: String, as code: RollCode?, over base: RollBase) {
     var next = marks(over: base)
     next[student] = code?.key
-    edits = next
+    taps.say(next, over: base.marks)
     pickedID = code == nil ? nil : student
   }
 
   /// The faces then say who's missing, to be put right with a tap before "Done".
   func keepCards(_ seen: Set<String>, over base: RollBase) {
-    edits = base.roll.marks(fromCards: seen, over: marks(over: base))
+    taps.say(base.roll.marks(fromCards: seen, over: marks(over: base)), over: base.marks)
     pickedID = nil
   }
 
   func open(day: String, slot: Int? = nil) {
     place.day = day
     place.slot = slot
-    edits = nil
+    forgetTaps()
+  }
+
+  func forgetTaps() {
+    taps = RollTaps()
     pickedID = nil
   }
 }

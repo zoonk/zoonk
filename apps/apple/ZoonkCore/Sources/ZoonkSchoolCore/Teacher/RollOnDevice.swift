@@ -150,23 +150,26 @@ public struct RollBase: Equatable, Sendable {
   public var isTaken: Bool { waiting != nil || roll.revision > 0 }
   public var marks: RollMarks { waiting?.content.input.marks ?? roll.marks }
 
-  private var seen: SeenRoll {
+  /// What was on the screen when each student was tapped, so what somebody else said since is a
+  /// question and never lost.
+  private func seen(by taps: RollTaps) -> SeenRoll {
     var seen =
       waiting?.content.input.seen
-      ?? SeenRoll(marks: roll.marks, revision: roll.revision, students: [])
+      ?? SeenRoll(marks: taps.seen(over: roll.marks), revision: roll.revision, students: [])
     seen.students = roll.students.map(\.id)
     return seen
   }
 
   /// Says who isn't there, everybody else on the screen being here. Nil where the class has no
   /// attendance to take.
-  public func taking(_ marks: RollMarks, at now: Date) -> RollOnDevice? {
+  public func taking(_ taps: RollTaps, at now: Date) -> RollOnDevice? {
     guard let slot = roll.slot else { return nil }
+    let marks = taps.now(over: marks)
 
     return RollOnDevice(
       input: RollToSend(
         by: roll.seenBy, classID: roll.classID, classSubjectID: slot.classSubjectID,
-        day: roll.day, slot: slot.slot, takenAt: now, marks: marks, seen: seen),
+        day: roll.day, slot: slot.slot, takenAt: now, marks: marks, seen: seen(by: taps)),
       codes: roll.codes, languages: roll.languages,
       // Two children with one name can need their family's to be told apart, which a device never keeps.
       students: roll.students.map { RollOnDevice.Person(id: $0.id, name: $0.name.kept) },

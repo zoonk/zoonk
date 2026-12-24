@@ -61,17 +61,17 @@ final class AttendanceStore {
   private let waiting: WaitingChanges
   private let kind: RollKind
   private let rolls: SchoolReads<RollPlace, Roll>
-  /// Today's classes as this device kept them, for a room with no signal.
-  var kept: () -> [Roll] = { [] }
+  private let keptDay: KeptDay
 
   init(
     client: SchoolsClient, cache: SchoolCache, today: TodayStore, waiting: WaitingChanges,
-    kind: RollKind
+    kind: RollKind, keptDay: KeptDay
   ) {
     self.cache = cache
     self.today = today
     self.waiting = waiting
     self.kind = kind
+    self.keptDay = keptDay
     rolls = SchoolReads(client, cache, domains: [.attendance]) { client, place in
       Roll(
         try await client.seeRoll(
@@ -83,16 +83,19 @@ final class AttendanceStore {
   /// What this device still has to send, of whoever is signed in.
   var onDevice: [Waiting<RollOnDevice>] { waiting.own(kind) }
 
+  /// With no day it's today's, which is another one once midnight has passed.
   func roll(_ place: RollPlace) -> Resource<Roll> {
+    var place = place
+    place.day = place.day ?? keptDay.today(of: place.classID)
     let resource = rolls[place]
-    if let kept = kept().first(where: { $0.isAt(place) }) { resource.offer(kept) }
+    // What this device kept of today's classes, for a room with no signal.
+    if let kept = keptDay.rolls.first(where: { $0.isAt(place) }) { resource.offer(kept) }
     return resource
   }
 
   /// The device keeps it first and then sends it.
-  func take(_ base: RollBase, _ marks: RollMarks) {
-    guard let roll = base.taking(marks, at: .now) else { return }
-    waiting.put(kind, place: roll.place, label: base.roll.className) { roll.after($0) }
+  func take(_ roll: RollOnDevice, of className: String) {
+    waiting.put(kind, place: roll.place, label: className) { roll.after($0) }
   }
 
   func answer(_ asked: Waiting<RollOnDevice>, _ marks: RollMarks) {

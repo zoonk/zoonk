@@ -53,7 +53,7 @@ public struct Room: Codable, Hashable, Sendable {
     /// Their enrollment.
     public let id: String
     public var name: ShownName
-    public let isAway: Bool
+    public var isAway: Bool
     /// The number on their card.
     public let number: Int?
 
@@ -101,7 +101,7 @@ public struct Room: Codable, Hashable, Sendable {
   public let classID: String
   public let className: String
   public let classSubjectID: String
-  public let day: String
+  public private(set) var day: String
   public let seenBy: String
   public let languages: [String]
   public let offersCards: Bool
@@ -130,6 +130,16 @@ public struct Room: Codable, Hashable, Sendable {
     self.skills = skills
     self.teams = teams
     self.set = set
+  }
+
+  /// Asked on another day than it was read, what the class says counts for that day, and whoever was
+  /// away may be back.
+  public func asked(on day: String) -> Room {
+    guard day != self.day else { return self }
+    var room = self
+    room.day = day
+    for index in room.students.indices { room.students[index].isAway = false }
+    return room
   }
 
   public var here: [Student] { students.filter { !$0.isAway } }

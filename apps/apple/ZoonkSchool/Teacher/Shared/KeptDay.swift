@@ -1,32 +1,69 @@
 import Foundation
+import Observation
 import ZoonkSchoolsAPI
 
-/// A teacher's day and who's in each of its classes, kept on the device so both open at once and in a
-/// room with no signal. First names only, two days at most, and renewed whenever the app is open.
+/// A teacher's classes of today and tomorrow and who's in each, kept on the device so they open at once
+/// and in a room with no signal. First names only, two days at most, and renewed whenever the app is
+/// open. Each opens on its own day alone.
 @MainActor
+@Observable
 final class KeptDay {
+  private struct Held {
+    let owner: String
+    let day: TeacherToday
+    /// With the school each is of.
+    let rolls: [(school: String, roll: Roll)]
+  }
+
   private static let fresh = Duration.seconds(10 * 60)
 
-  private let client: SchoolsClient
-  private let kept: KeptThings
-  private let sessions: SchoolSessions
-  private let today: TodayStore
-  private var held: (owner: String, day: WireKeptDay, rolls: [Roll])?
-  private var renewed: (owner: String, at: ContinuousClock.Instant)?
+  @ObservationIgnored private let client: SchoolsClient
+  @ObservationIgnored private let kept: KeptThings
+  @ObservationIgnored private let sessions: SchoolSessions
+  @ObservationIgnored private let today: TodayStore
+  @ObservationIgnored private let clock: SchoolClock
+  private var held: Held?
+  @ObservationIgnored private var renewed: (owner: String, at: ContinuousClock.Instant)?
   /// What else a day of these classes needs with no signal.
-  var whenRenewed: (WireKeptDay) async -> Void = { _ in }
+  @ObservationIgnored var whenRenewed: (WireKeptDay) async -> Void = { _ in }
 
-  init(client: SchoolsClient, kept: KeptThings, sessions: SchoolSessions, today: TodayStore) {
+  init(
+    client: SchoolsClient, kept: KeptThings, sessions: SchoolSessions, today: TodayStore,
+    clock: SchoolClock
+  ) {
     self.client = client
     self.kept = kept
     self.sessions = sessions
     self.today = today
+    self.clock = clock
   }
 
   /// Of whoever is signed in.
+  private var own: Held? { held.flatMap { $0.owner == sessions.current?.ownerID ? $0 : nil } }
+
   var rolls: [Roll] {
-    guard let held, held.owner == sessions.current?.ownerID else { return [] }
-    return held.rolls
+    guard let own else { return [] }
+    let days = own.day.days(at: clock.now)
+    return own.rolls.filter { days.isToday($0.roll.day, at: $0.school) }.map(\.roll)
+  }
+
+  /// The day it is at a class's school.
+  func today(of classID: String) -> String? {
+    if let own, let school = own.day.meetings.first(where: { $0.classId == classID })?.schoolId {
+      return own.day.days(at: clock.now).today(at: school)
+    }
+
+    return sessions.here.school.flatMap {
+      SchoolDays(at: clock.now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
+    }
+  }
+
+  /// What Today draws: what the school last said, or once that day is over and nothing newer came,
+  /// what was kept for this one.
+  func drawn(_ read: TeacherToday) -> TeacherToday {
+    let now = clock.now
+    let isOver = read.days(at: read.asOf) != read.days(at: now)
+    return (isOver ? own?.day ?? read : read).on(now)
   }
 
   /// What the last opening left, before anything is asked of the school.
@@ -74,7 +111,8 @@ final class KeptDay {
   }
 
   private func show(_ day: WireKeptDay, of owner: String) {
-    held = (owner, day, day.rolls.map(Roll.init))
+    held = Held(
+      owner: owner, day: day.today, rolls: day.rolls.map { ($0.schoolId, Roll($0)) })
     today.teacher.offer(day.today)
   }
 
@@ -83,4 +121,20 @@ final class KeptDay {
   }
 
   private func name(_ owner: String) -> String { "day:\(owner)" }
+}
+
+extension TeacherToday {
+  func days(at moment: Date) -> SchoolDays {
+    SchoolDays(
+      at: moment, zones: Dictionary(schools.map { ($0.id, $0.timeZone) }, uniquingKeysWith: { $1 }))
+  }
+
+  /// Only what falls on the day it is at each school.
+  fileprivate func on(_ now: Date) -> TeacherToday {
+    let days = days(at: now)
+    var today = self
+    today.meetings = meetings.filter { days.isToday($0.day, at: $0.schoolId) }
+    if let next, !days.isAhead(next.day, at: next.schoolId) { today.next = nil }
+    return today
+  }
 }

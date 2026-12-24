@@ -57,8 +57,9 @@ private struct RoomBefore: View {
       switch read.state {
       case .loaded(let room):
         // Another subject's or skill's questions start with their own tables and ways.
-        RoomStart(room: room, place: $place) { usesCards, teams in
-          store.start(room, usesCards: usesCards, teams: teams)
+        let today = store.asked(room)
+        RoomStart(room: today, place: $place) { usesCards, teams in
+          store.start(today, usesCards: usesCards, teams: teams)
         }
         .id(place)
       case .failed, .empty: PageNotRead(read)

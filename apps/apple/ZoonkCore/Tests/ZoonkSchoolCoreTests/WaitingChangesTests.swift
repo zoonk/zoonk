@@ -176,6 +176,27 @@ struct WaitingChangesTests {
     #expect(app.waiting.refused.map(\.place) == ["3A"])
   }
 
+  @Test func whatTheSchoolTurnedDownWithNobodyLookingIsSaidWhenTheyreBack() async throws {
+    let app = try await open("grace")
+    school.failure = APIError.notFound
+    app.take("3A")
+    await app.settle()
+    app.sessions.signOut(try #require(app.sessions.current))
+    app.kept.forgetCopies(exceptOf: [])
+    await app.settle()
+
+    let again = await reopen()
+    try await again.signIn("henry")
+    #expect(again.waiting.refused.isEmpty)
+    try await again.signIn("grace")
+    let refused = try #require(again.waiting.refused.first)
+    #expect(refused.place == "3A")
+    again.waiting.acknowledge(refused)
+    await again.settle()
+    #expect(await reopen().waiting.refused.isEmpty)
+    #expect(await files.names.isEmpty)
+  }
+
   @Test func afterTwoDaysTheDeviceKeepsNothing() async throws {
     let app = try await open("grace")
     school.failure = APIError.network

@@ -63,21 +63,26 @@ final class RoomStore {
   @ObservationIgnored private let kept: KeptThings
   @ObservationIgnored private let waiting: WaitingChanges
   @ObservationIgnored private let kind: RoomKind
+  @ObservationIgnored private let keptDay: KeptDay
   @ObservationIgnored private let rooms: SchoolReads<RoomPlace, Room>
 
   init(
     client: SchoolsClient, cache: SchoolCache, kept: KeptThings, waiting: WaitingChanges,
-    kind: RoomKind
+    kind: RoomKind, keptDay: KeptDay
   ) {
     self.client = client
     sessions = cache.session
     self.kept = kept
     self.waiting = waiting
     self.kind = kind
+    self.keptDay = keptDay
     rooms = SchoolReads(client, cache, domains: [.classes]) { try await Self.read($1, from: $0) }
   }
 
   func room(_ place: RoomPlace) -> Resource<Room> { rooms[place] }
+
+  /// As it's asked today, whenever this device read it.
+  func asked(_ room: Room) -> Room { keptDay.today(of: room.classID).map(room.asked) ?? room }
 
   /// Whether something of one run is only on this device.
   func isWaiting(_ run: RoomRun) -> Bool {
@@ -175,29 +180,24 @@ final class RoomStore {
     kept.keep(next.run.withFirstNames, as: runName(next.owner), of: next.owner)
   }
 
-  /// A class that meets on `day`.
-  struct Meeting: Hashable {
-    let place: RoomPlace
-    let day: String
-  }
-
-  /// Today's classes, so a room with no signal has questions to ask. Each is read once for its day.
-  func keepReady(_ meetings: [Meeting]) async {
+  /// The classes of today and tomorrow, so a room with no signal has questions to ask. Each is read
+  /// once a day.
+  func keepReady(_ places: [RoomPlace]) async {
     guard let person = sessions.current,
       let ready = try? await kept.read(Room.self, prefix: readyPrefix(person.ownerID))
     else {
       return
     }
 
-    for meeting in Set(meetings)
+    for place in Set(places)
     where !ready.contains(where: {
-      $0.classID == meeting.place.classID && $0.classSubjectID == meeting.place.classSubjectID
-        && $0.day == meeting.day
+      $0.classID == place.classID && $0.classSubjectID == place.classSubjectID
+        && $0.day == keptDay.today(of: place.classID)
     }) {
       // The next opening tries again.
       guard
         let room = try? await client.ask(
-          person.session, { try await Self.read(meeting.place, from: $0) }),
+          person.session, { try await Self.read(place, from: $0) }),
         sessions.current?.id == person.id
       else {
         return

@@ -136,19 +136,7 @@ private struct StudentPart<Value: Equatable & Sendable, Content: View>: View {
     case .loaded(let value): content(value)
     case .failed:
       Section {
-        VStack(alignment: .leading, spacing: 12) {
-          Text("This part didn’t load", tableName: "Teacher")
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-          Button {
-            Task { await read.refresh() }
-          } label: {
-            Text("Try again", tableName: "Teacher")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-        }
-        .listBlock()
+        PartNotRead(read: read).listBlock()
       } header: {
         SectionTitle(Text(title))
       }

@@ -6,6 +6,21 @@ import Testing
 /// The web's own cases (`apps/schools/src/lib/room/room-run.test.ts`), so a class is counted alike on
 /// both.
 struct RoomRunTests {
+  @Test func aRoomKeptYesterdayIsAskedTodayWithEverybodyInIt() {
+    let kept = Room(
+      classID: "6A", className: "6A", classSubjectID: "math", day: "2026-12-23", seenBy: "grace",
+      languages: ["en"], offersCards: true,
+      students: [
+        .init(
+          id: "ana", name: ShownName(full: "Ana", initials: "A", kept: "Ana", short: "Ana"),
+          isAway: true)
+      ], set: nil)
+    #expect(kept.asked(on: "2026-12-23") == kept)
+    let today = kept.asked(on: "2026-12-24")
+    #expect(today.day == "2026-12-24")
+    #expect(today.here.map(\.id) == ["ana"])
+  }
+
   @Test func aStudentChangesTheirMindUntilTheAnswerIsShownAndNeverAfter() throws {
     var run = try start()
     run.answer(card("ana", 0))

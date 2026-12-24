@@ -58,7 +58,7 @@ final class SchoolDependencies {
     today = TodayStore(client: client, cache: cache, kept: kept)
     teacher = TeacherStores(
       client: client, cache: cache, kept: kept, waiting: waiting, today: today,
-      kinds: teacherKinds)
+      kinds: teacherKinds, clock: clock)
     let student = StudentStore(client: client, cache: cache, kept: kept)
     family = FamilyStore(client: client, cache: cache)
     familyMessages = FamilyMessages(client: client, cache: cache)
@@ -78,7 +78,13 @@ final class SchoolDependencies {
       papers.forget()
     }
     papers.forget()
-    sessions.whenSignedOut { [kept] in kept.forgetCopies(of: $0.ownerID) }
+    // What was only read here goes however its person left, one whose time ran out while the app was
+    // closed too.
+    let forgetCopies = { [kept, unowned sessions] in
+      kept.forgetCopies(exceptOf: Set(sessions.here.people.map(\.ownerID)))
+    }
+    sessions.whenLeft { _ in forgetCopies() }
+    forgetCopies()
     sessions.whenSignedOut(LessonDefaults.forget)
   }
 

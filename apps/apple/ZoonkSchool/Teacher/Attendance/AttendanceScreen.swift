@@ -145,6 +145,8 @@ private struct RollView: View {
         ToolbarItem(placement: .topBarTrailing) { dayButton }
       }
     }
+    // The page was left open past midnight, and these were yesterday's.
+    .onChange(of: roll.day) { model.forgetTaps() }
     .sheet(isPresented: $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
@@ -225,7 +227,9 @@ private struct RollView: View {
   }
 
   private func finish() {
-    dependencies.teacher.attendance.take(base, marks)
+    if let taken = model.taking(base) {
+      dependencies.teacher.attendance.take(taken, of: roll.className)
+    }
     dismiss()
   }
 }

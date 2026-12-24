@@ -21,8 +21,7 @@ struct TeacherDay: View {
   /// With what this device took since it was read, sent or not.
   private var today: TeacherToday {
     let own = dependencies.teacher.attendance.onDevice.map(\.content)
-    guard !own.isEmpty else { return read }
-    var today = read
+    var today = dependencies.teacher.keptDay.drawn(read)
 
     for index in today.meetings.indices {
       let meeting = today.meetings[index]

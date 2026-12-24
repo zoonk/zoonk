@@ -81,7 +81,8 @@ extension WaitingKind {
   public func isReady(_ content: Content) -> Bool { true }
 }
 
-public struct RefusedChange: Identifiable, Sendable {
+/// One the school turned down. It stays, as the work did, until its person was told.
+public struct RefusedChange: Codable, Identifiable, Sendable {
   public let id: UUID
   public let kind: String
   public let place: String
@@ -99,6 +100,7 @@ public struct RefusedChange: Identifiable, Sendable {
 @Observable
 public final class WaitingChanges {
   private static let prefix = "waiting:"
+  private static let refusedPrefix = "refused:"
 
   private var all: [any WaitingChange] = []
   private var allRefused: [RefusedChange] = []
@@ -146,6 +148,7 @@ public final class WaitingChanges {
 
   public func acknowledge(_ change: RefusedChange) {
     allRefused.removeAll { $0.id == change.id }
+    kept.forget(name(of: change))
   }
 
   /// Reads what an earlier run of the app left, once.
@@ -163,6 +166,7 @@ public final class WaitingChanges {
     }
 
     all = left.sorted { $0.saidAt < $1.saidAt }
+    allRefused = (try? await kept.read(RefusedChange.self, prefix: Self.refusedPrefix)) ?? []
     isLoaded = true
   }
 
@@ -270,9 +274,10 @@ public final class WaitingChanges {
       remove(one)
     case .refused:
       remove(one)
-      allRefused.append(
-        RefusedChange(
-          id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner))
+      let refused = RefusedChange(
+        id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner)
+      allRefused.append(refused)
+      kept.keep(refused, as: name(of: refused), of: refused.owner, isUnsent: true)
     case .notYet:
       var tried = one
       tried.wasTried = true
@@ -316,6 +321,8 @@ public final class WaitingChanges {
     all.removeAll { $0.key == one.key }
     kept.forget(name(of: one))
   }
+
+  private func name(of refused: RefusedChange) -> String { "\(Self.refusedPrefix)\(refused.id)" }
 
   private func name(of one: any WaitingChange) -> String {
     "\(Self.prefix)\(one.kind):\(one.owner):\(one.place)"

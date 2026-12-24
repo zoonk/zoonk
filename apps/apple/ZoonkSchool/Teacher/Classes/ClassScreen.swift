@@ -91,6 +91,8 @@ private struct SeenClassPage: View {
   var body: some View {
     let read = subjectID.map { dependencies.teacher.classes.learning[$0] }
     let learning = read?.value
+    let work = seen.may.giveWork ? dependencies.teacher.tests.work[page.classID] : nil
+    let reads: [(any CachedResource)?] = [read, work]
     let stuck = Set(learning?.group?.personIds ?? [])
 
     ZoonkList {
@@ -117,7 +119,7 @@ private struct SeenClassPage: View {
         }
         .listBlock()
 
-        if seen.may.giveWork { TestsToRead(page: page) }
+        if let work { TestsToRead(page: page, read: work) }
 
         if worked.count > 1, let subjectID {
           PickChips(
@@ -129,6 +131,8 @@ private struct SeenClassPage: View {
           ) { pickedID = $0 }
           .listBlock()
         }
+
+        if let read, case .failed = read.state { PartNotRead(read: read).listBlock() }
 
         if let learning, !stuck.isEmpty {
           Stuck(learning: learning, people: seen.students.filter { stuck.contains($0.personId) })
@@ -163,23 +167,24 @@ private struct SeenClassPage: View {
         }
       }
     }
-    .loads([read].compactMap(\.self), refreshable: false)
+    .loads(reads.compactMap(\.self), refreshable: false)
   }
 }
 
 /// The class's tests a phone still has something to do for: a pile to read, or cards to hold up. The
 /// rest is on the web.
 private struct TestsToRead: View {
-  @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
 
   let page: ClassPage
+  let read: Resource<ClassWork>
 
   var body: some View {
-    let read = dependencies.teacher.tests.work[page.classID]
     let tests = (read.value?.mayGive == true ? read.value?.work ?? [] : []).filter {
       $0.done < $0.of && ($0.way == .paper || $0.way == .cards)
     }
+
+    if case .failed = read.state { PartNotRead(read: read).listBlock() }
 
     ForEach(tests, id: \.id) { test in
       let isPaper = test.way == .paper
@@ -218,7 +223,6 @@ private struct TestsToRead: View {
       .tint(.primary)
       .padsItselfAsDividedRow()
     }
-    .loads(read, refreshable: false)
   }
 }
 

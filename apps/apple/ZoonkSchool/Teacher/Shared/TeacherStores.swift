@@ -29,12 +29,13 @@ final class TeacherStores {
 
   init(
     client: SchoolsClient, cache: SchoolCache, kept: KeptThings, waiting: WaitingChanges,
-    today: TodayStore, kinds: TeacherKinds
+    today: TodayStore, kinds: TeacherKinds, clock: SchoolClock
   ) {
-    let keptDay = KeptDay(client: client, kept: kept, sessions: cache.session, today: today)
+    let keptDay = KeptDay(
+      client: client, kept: kept, sessions: cache.session, today: today, clock: clock)
     let attendance = AttendanceStore(
-      client: client, cache: cache, today: today, waiting: waiting, kind: kinds.roll)
-    attendance.kept = { keptDay.rolls }
+      client: client, cache: cache, today: today, waiting: waiting, kind: kinds.roll,
+      keptDay: keptDay)
     kinds.roll.whenSaved = { input, saved in
       attendance.settle(input, saved)
       Task { await keptDay.renew(isChanged: true) }
@@ -43,7 +44,8 @@ final class TeacherStores {
     classes = ClassesStore(client: client, cache: cache)
     writing = WritingStore(client: client, cache: cache)
     let room = RoomStore(
-      client: client, cache: cache, kept: kept, waiting: waiting, kind: kinds.room)
+      client: client, cache: cache, kept: kept, waiting: waiting, kind: kinds.room, keptDay: keptDay
+    )
     self.room = room
     let tests = TestsStore(
       client: client, cache: cache, kept: kept, waiting: waiting, kind: kinds.sheet)
@@ -52,9 +54,7 @@ final class TeacherStores {
     keptDay.whenRenewed = { day in
       await room.keepReady(
         day.today.meetings.compactMap { one in
-          one.classSubjectId.map {
-            .init(place: RoomPlace(classID: one.classId, classSubjectID: $0), day: one.day)
-          }
+          one.classSubjectId.map { RoomPlace(classID: one.classId, classSubjectID: $0) }
         })
     }
     self.keptDay = keptDay
