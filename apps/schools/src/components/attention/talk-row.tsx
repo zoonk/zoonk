@@ -45,14 +45,23 @@ function DidItHelp({
     );
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="me-2 text-sm font-medium">{t("Did it help?")}</span>
-      <Button disabled={pending} onClick={() => answer(false)} variant="outline">
-        {t({ description: "[pass-option] An answer to a question on the screen.", message: "No" })}
-      </Button>
-      <Button disabled={pending} onClick={() => answer(true)} variant="outline">
-        {t({ description: "[pass-option] An answer to a question on the screen.", message: "Yes" })}
-      </Button>
+    <div className="flex flex-col gap-2">
+      <p className="text-base wrap-anywhere">{nextStep}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="me-2 text-sm font-medium">{t("Did it help?")}</span>
+        <Button disabled={pending} onClick={() => answer(false)} variant="outline">
+          {t({
+            description: "[pass-option] An answer to a question on the screen.",
+            message: "No",
+          })}
+        </Button>
+        <Button disabled={pending} onClick={() => answer(true)} variant="outline">
+          {t({
+            description: "[pass-option] An answer to a question on the screen.",
+            message: "Yes",
+          })}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -30,8 +30,8 @@ function toKept(roll: Roll): Roll {
 }
 
 /**
- * Today's classes, and their attendance where it's taken. Null for anyone who teaches none today, whose phone
- * then keeps nothing.
+ * Today's classes, and their attendance where it's taken. A day with none still says whose phone it is, since what
+ * they saved before may be waiting there.
  */
 export async function getKeptDay(): Promise<KeptDay | null> {
   const [answer, reader] = await Promise.all([getToday(), getSchoolReader()]);
@@ -47,10 +47,6 @@ export async function getKeptDay(): Promise<KeptDay | null> {
       roll ? [[`${classId}:${roll.slot}`, { classId, day, slot: roll.slot }] as const] : [],
     ),
   );
-
-  if (today.meetings.length === 0) {
-    return null;
-  }
 
   const rolls = await Promise.all([...asked.values()].map((place) => getRoll(place)));
 

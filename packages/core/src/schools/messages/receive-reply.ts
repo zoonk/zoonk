@@ -13,11 +13,12 @@ import { openChannels } from "./channels/open-channels";
 import { readWhatsAppVoice } from "./channels/whatsapp";
 import { readTries } from "./delivery-tries";
 import { getFamilyWords } from "./family-words/family-words";
+import { MAX_WORDS } from "./message-asks";
 import { type StoredFile } from "./message-files";
 import { type GotCopy, digestPhone, listGot } from "./reply-keys";
 import { type SeenMessage, seeMessage } from "./see-message";
 import { storeAnswerFile } from "./store-answer-file";
-import { type GotTalk, listGotTalks } from "./talked-about";
+import { type GotTalk, readGotTalks } from "./talked-about";
 import { getPageUrl } from "./to-outgoing";
 
 type Replied = Extract<ProviderEvent, { kind: "reply" }>;
@@ -112,38 +113,33 @@ async function keepVoice({
   return stored.file;
 }
 
-/** The same key each time a provider tells us of one reply, so telling us twice saves it once where it goes. */
-function toKey({ channel, id }: Replied, { deliveryId }: Copy): string {
-  return digestSecret(`reply:${channel}:${id}:${deliveryId}`).replace(
+/**
+ * The same key each time a provider tells us of one reply, so telling us twice saves it once where it goes: at the copy
+ * it answers, or beside a child's case.
+ */
+function toKey({ channel, id }: Replied, savedAt: string): string {
+  return digestSecret(`reply:${channel}:${id}:${savedAt}`).replace(
     /^(?<a>.{8})(?<b>.{4})(?<c>.{4})(?<d>.{4})(?<e>.{12}).*$/u,
     "$<a>-$<b>-$<c>-$<d>-$<e>",
   );
 }
 
-/** When these very words were first saved, wherever they went then. Null the first time we're told of them. */
-async function findHeardAt({
-  copies,
-  reply,
-}: {
-  copies: readonly Copy[];
-  reply: Replied;
-}): Promise<Date | null> {
-  const heard = await Promise.all(
-    [...Map.groupBy(copies, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) =>
-      workInSchool(schoolId, ({ db }) =>
-        db.schoolReceipt.findFirst({
-          orderBy: { createdAt: "asc" },
-          where: { key: { in: ofSchool.map((copy) => toKey(reply, copy)) } },
+/** What was saved of these very words before, wherever it went then. */
+async function listSaved({ got, reply }: { got: readonly GotCopy[]; reply: Replied }) {
+  const saved = await Promise.all(
+    [...Map.groupBy(got, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) => {
+      const places = ofSchool.flatMap(({ delivery }) => [delivery.id, ...delivery.childIds]);
+
+      return workInSchool(schoolId, ({ db }) =>
+        db.schoolReceipt.findMany({
+          select: { createdAt: true, key: true },
+          where: { key: { in: places.map((place) => toKey(reply, place)) } },
         }),
-      ),
-    ),
+      );
+    }),
   );
 
-  const [first = null] = heard
-    .flatMap((receipt) => receipt?.createdAt ?? [])
-    .toSorted((a, b) => a.getTime() - b.getTime());
-
-  return first;
+  return saved.flatMap((receipts) => receipts ?? []);
 }
 
 const toCopy = ({ delivery, schoolId, way }: GotCopy): Copy => ({
@@ -164,7 +160,7 @@ async function openCopy(got: GotCopy): Promise<Open | null> {
 }
 
 /** The newest that still opens. */
-async function openTalk({ copies }: GotTalk): Promise<Open | null> {
+async function openTalk({ copies }: Pick<GotTalk, "copies">): Promise<Open | null> {
   const opened = await Promise.all(copies.map((copy) => openCopy(copy)));
   return opened.find((one) => one !== null) ?? null;
 }
@@ -226,40 +222,94 @@ async function askWhich({
   }
 }
 
-/** Saves their words where a tap on the page would, or only brings them to the office when they may be about more. */
-async function saveReply({
-  copy,
-  isSure,
-  reply,
-}: {
-  copy: Copy;
-  isSure: boolean;
-  reply: Replied;
-}): Promise<void> {
+/** Whether it's saved, now or when we were first told. */
+const isKept = (answer: { reason?: string; status: string }) =>
+  answer.status === "ready" || (answer.status === "refused" && answer.reason === "alreadySent");
+
+/** Saves their words where a tap on the page would. */
+async function saveAnswer({ copy, reply }: { copy: Copy; reply: Replied }): Promise<void> {
   const { deliveryId, schoolId, way } = copy;
   const tapped = readChoice(reply.choice);
   const link = makeDeliveryLink({ deliveryId, now: new Date(), schoolId, way });
-  const voice = await keepVoice({ deliveryId, schoolId, voice: reply.voice });
-  const { words } = reply;
-  const key = toKey(reply, copy);
 
-  const answer = await (isSure
-    ? changeByLink(
-        link,
-        answerMessage,
-        { choice: tapped?.key ?? null, deliveryId, voice, words: tapped ? null : words },
-        { key },
-      )
-    : changeByLink(link, bringWords, { deliveryId, voice, words }, { key }));
+  const sent = {
+    choice: tapped?.key ?? null,
+    deliveryId,
+    voice: await keepVoice({ deliveryId, schoolId, voice: reply.voice }),
+    words: tapped ? null : reply.words,
+  };
 
-  const isKept =
-    answer.status === "ready" || (answer.status === "refused" && answer.reason === "alreadySent");
+  const answer = await changeByLink(link, answerMessage, sent, { key: toKey(reply, deliveryId) });
 
-  if (!isKept) {
+  if (!isKept(answer)) {
     // Their phone was taken out, or the child left: nobody at the school sees it, so somebody of ours knows.
     reportFailure("An answer by phone couldn't be kept", { key: "schoolReply" });
   }
 }
+
+/** Puts them beside a child's open case, for the office to read. */
+async function bringTo({
+  childId,
+  copies,
+  reply,
+}: {
+  childId: string;
+  copies: readonly GotCopy[];
+  reply: Replied;
+}): Promise<void> {
+  const copy = await openTalk({ copies });
+
+  // Whoever has this phone hears nothing about that child anymore.
+  if (!copy) {
+    return;
+  }
+
+  const { deliveryId, link, schoolId } = copy;
+  const voice = await keepVoice({ deliveryId, schoolId, voice: reply.voice });
+  const sent = { childId, deliveryId, voice, words: reply.words };
+  const answer = await changeByLink(link, bringWords, sent, { key: toKey(reply, childId) });
+
+  // Closed while they were on their way, there's nobody left to look for.
+  if (!isKept(answer) && !(answer.status === "refused" && answer.reason === "noOpenCase")) {
+    reportFailure("Words about a missing child couldn't be kept", { key: "schoolReply" });
+  }
+}
+
+/**
+ * A child of this phone may be missing today, so whoever looks for them reads what was written there, whatever it
+ * answers. One that fails stops no other: the provider then tells us again.
+ */
+async function bringToCases({
+  got,
+  known,
+  reply,
+}: {
+  got: readonly GotCopy[];
+  /** Children whose case has these words already, as an answer. */
+  known: readonly string[];
+  reply: Replied;
+}): Promise<void> {
+  const childIds = new Set(got.flatMap(({ withCase }) => withCase));
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first that failed is thrown again below.
+  const brought = await Promise.allSettled(
+    [...childIds]
+      .filter((childId) => !known.includes(childId))
+      .map((childId) =>
+        bringTo({ childId, copies: got.filter((one) => one.withCase.includes(childId)), reply }),
+      ),
+  );
+
+  const failed = brought.find((one) => one.status === "rejected");
+
+  if (failed) {
+    throw failed.reason;
+  }
+}
+
+/** The children whose absence a copy asks about, when these words were its answer. */
+const listAnswered = (copies: readonly GotCopy[]) =>
+  copies.flatMap(({ delivery }) => (delivery.message.absenceId ? delivery.childIds : []));
 
 /** The very message they tapped a button of, or quoted. */
 function findNamed({ got, reply }: { got: readonly GotCopy[]; reply: Replied }): Copy | null {
@@ -275,76 +325,67 @@ function findNamed({ got, reply }: { got: readonly GotCopy[]; reply: Replied }):
   return (tapped && readDeliveryLink(tapped.link, new Date())) ?? (quoted ? toCopy(quoted) : null);
 }
 
-/** The words reach every one of these, and one that fails stops no other: the provider then tells us again. */
-async function saveEach({
-  isSure,
-  reply,
-  talks,
-}: {
-  isSure: boolean;
-  reply: Replied;
-  talks: readonly GotTalk[];
-}): Promise<void> {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- The first that failed is thrown again below.
-  const saved = await Promise.allSettled(
-    talks.map(async (talk) => {
-      const [newest] = talk.copies;
-      const copy = (await openTalk(talk)) ?? (newest && toCopy(newest));
-      return copy && saveReply({ copy, isSure, reply });
-    }),
-  );
-
-  const failed = saved.find((one) => one.status === "rejected");
-
-  if (failed) {
-    throw failed.reason;
-  }
-}
-
 /**
  * Words that say nothing about which message they answer. They're an answer only when one thing is still being talked
- * about on that phone, in any school: which message went there last says nothing. A missing child's office reads them
- * either way.
+ * about on that phone, in any school: which message went there last says nothing.
  */
 async function placeWords({ got, reply }: { got: readonly GotCopy[]; reply: Replied }) {
-  const talks = listGotTalks({ got, now: new Date() });
-  const live = talks.filter(({ isOpen }) => isOpen);
+  const { live, talks } = readGotTalks({ got, now: new Date() });
+  const [only, other] = live;
 
-  if (live.length === 1 && reply.quotes === null) {
-    await saveEach({ isSure: true, reply, talks: live });
+  if (!only || other || reply.quotes !== null) {
+    await askWhich({ reply, talks: live.length > 0 ? live : talks });
+    await bringToCases({ got, known: [], reply });
     return;
   }
 
-  await askWhich({ reply, talks: live.length > 0 ? live : talks });
-  await saveEach({ isSure: false, reply, talks: live.filter(({ isMissing }) => isMissing) });
+  const [newest] = only.copies;
+  const copy = (await openTalk(only)) ?? (newest && toCopy(newest));
+
+  if (copy) {
+    await saveAnswer({ copy, reply });
+    await bringToCases({ got, known: listAnswered(only.copies), reply });
+  }
 }
 
 /** An answer by text or WhatsApp, saved where it says it belongs or where it can only belong. */
-export async function receiveReply(reply: Replied): Promise<void> {
+export async function receiveReply(event: Replied): Promise<void> {
+  // A phone sends longer ones than the page takes, and the start of what they said is better than nothing.
+  const reply = { ...event, words: event.words.slice(0, MAX_WORDS) };
   const got = await listGot({ now: new Date(), phone: reply.from });
   const named = findNamed({ got, reply });
-  const copies = named ? [named] : got.map((one) => toCopy(one));
 
-  if (copies.length === 0) {
+  if (got.length === 0 && !named) {
     // Nobody we wrote to this month. The words are nobody's to read here, so only that it happened is kept.
     reportFailure("An answer came from a phone no school wrote to", { key: "schoolReply" });
     return;
   }
 
   if (readStop(reply)) {
+    const copies = named ? [named] : got.map((one) => toCopy(one));
     await Promise.all(copies.map((copy) => stopPhone({ copy, from: reply.from })));
     return;
   }
 
-  const heardAt = await findHeardAt({ copies, reply });
-
-  if (!heardAt) {
-    await (named ? saveReply({ copy: named, isSure: true, reply }) : placeWords({ got, reply }));
+  if (named) {
+    await saveAnswer({ copy: named, reply });
     return;
   }
 
-  // Told of it again. A missing child it didn't reach gets it now, and what was sent since isn't what it's about.
-  const before = got.filter(({ delivery }) => delivery.message.createdAt < heardAt);
-  const missing = listGotTalks({ got: before, now: new Date() }).filter((one) => one.isMissing);
-  await saveEach({ isSure: false, reply, talks: named ? [] : missing });
+  const saved = await listSaved({ got, reply });
+
+  if (saved.length === 0) {
+    await placeWords({ got, reply });
+    return;
+  }
+
+  // Told of it again. A case it didn't reach gets it now, and what was sent since isn't what it's about.
+  const keys = new Set(saved.map(({ key }) => key));
+
+  const before = got.filter(({ delivery }) =>
+    saved.some(({ createdAt }) => delivery.message.createdAt < createdAt),
+  );
+
+  const answered = before.filter(({ delivery }) => keys.has(toKey(reply, delivery.id)));
+  await bringToCases({ got: before, known: listAnswered(answered), reply });
 }

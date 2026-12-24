@@ -25,8 +25,7 @@ export function planAlarm({
   others: readonly string[];
   story: readonly StoryStep[];
 }): { nextAt: Date; tell: string[] } {
-  const raisedAt = story.findLast(({ step }) => step === "alarm")?.at ?? now;
-  const since = story.filter(({ at }) => at >= raisedAt);
+  const since = story.slice(story.findLastIndex(({ step }) => step === "alarm") + 1);
   const lastTold = since.findLast(({ step }) => step === "told")?.at;
   const taken = since.findLast(({ step }) => step === "calling")?.at;
   const everyone = [...first, ...others];

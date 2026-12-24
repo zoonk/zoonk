@@ -46,15 +46,19 @@ const gradeDoubtSchema = z.object({
   students: z.array(z.object({ name: z.string(), row: z.string() })),
 });
 
+const nameDoubtSchema = z.object({ gradeKeys: z.array(z.string()), name: z.string() });
+
 const doubtsSchema = z.object({
   classes: z.array(classSchema),
   /** Classes of several grades, with the children nobody said the grade of. */
   grades: z.array(gradeDoubtSchema),
   noClass: count,
   /** What its two numbers are, for every class named that way. */
-  pair: z.object({ gradeKeys: z.array(z.string()), name: z.string() }).nullable(),
+  pair: nameDoubtSchema.nullable(),
   rows: z.array(rowSchema),
   samePerson: z.array(pairSchema),
+  /** Whether a name beside several grades is one class, for every name like it. */
+  sharedName: nameDoubtSchema.nullable(),
 });
 
 const importSchema = z.object({
@@ -141,6 +145,7 @@ export const seeImport = defineSchoolRead({
             return person ? [toSeenPerson({ classNames, person })] : [];
           }),
         })),
+        sharedName: list.doubts.sharedName,
       },
       grades: place.stages.flatMap(({ grades }) => grades.map(({ key, name }) => ({ key, name }))),
       keepsRecords: school.keepsRecords,

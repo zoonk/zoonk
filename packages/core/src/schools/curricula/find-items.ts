@@ -1,4 +1,5 @@
-import { NO_SPACE_SCRIPT, normalizeString, removeAccents } from "@zoonk/utils/string";
+import { removeAccents } from "@zoonk/utils/string";
+import { matchWord, toWords } from "../ask/words";
 import { type CurriculumItem } from "./curriculum";
 
 type SearchedItem = Pick<
@@ -25,9 +26,6 @@ export type ItemIndex<T extends SearchedItem> = {
 };
 
 const WEIGHT = { heading: 1, text: 2, title: 3 };
-const SHORTEST_STEM = 4;
-const LONGEST_ENDING = 3;
-const MATCH = { ending: 0.6, prefix: 0.9, whole: 1 };
 const SAME_GRADE = 1.6;
 const SAME_SUBJECT = 1.3;
 /** Below this part of the best score, a result shares only a common word with what was typed. */
@@ -37,18 +35,6 @@ const SHORTEST_INSIDE = 3;
 const INSIDE = 4;
 /** Farther than another grade and another subject together. */
 const FAR = 3;
-const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
-
-function toWords(text: string): string[] {
-  return normalizeString(text.replaceAll("π", " pi "))
-    .split(/[^\p{L}\p{M}\p{N}]+/u)
-    .flatMap((piece) =>
-      NO_SPACE_SCRIPT.test(piece)
-        ? [...segmenter.segment(piece)].map(({ segment }) => segment)
-        : [piece],
-    )
-    .filter(Boolean);
-}
 
 function toSegments(code: string): string[] {
   return (
@@ -155,30 +141,6 @@ function findByCode<T extends SearchedItem>({
   return [...best]
     .toSorted((a, b) => distance(a) - distance(b) || a[1] - b[1] || a[0] - b[0])
     .map(([position]) => position);
-}
-
-function countShared({ first, second }: { first: string; second: string }): number {
-  const length = Math.min(first.length, second.length);
-  const difference = Array.from({ length }).findIndex((_, at) => first[at] !== second[at]);
-  return difference === -1 ? length : difference;
-}
-
-/** Endings change with number and gender ("fração", "frações"), so a long enough start is enough. */
-function matchWord({ typed, word }: { typed: string; word: string }): number {
-  if (word === typed) {
-    return MATCH.whole;
-  }
-
-  if (typed.length > 1 && word.startsWith(typed)) {
-    return MATCH.prefix;
-  }
-
-  const shortest = Math.max(SHORTEST_STEM, Math.max(typed.length, word.length) - LONGEST_ENDING);
-
-  return word.startsWith(typed.slice(0, SHORTEST_STEM)) &&
-    countShared({ first: typed, second: word }) >= shortest
-    ? MATCH.ending
-    : 0;
 }
 
 function scoreWord<T extends SearchedItem>({

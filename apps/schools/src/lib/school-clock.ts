@@ -34,6 +34,13 @@ export function showNearDay({ day, locale, today }: Parameters<typeof showComing
     : formatNearDay({ days: near, locale });
 }
 
+/** "Tuesday" for the last few days, and with its date before that. */
+export function showPastDay({ day, locale, today }: Parameters<typeof showComingDay>[0]): string {
+  return day >= addIsoDays({ day: today, days: -DAYS_A_NAME_IS_ENOUGH })
+    ? formatIsoDate({ isoDate: day, locale, role: "weekday", today })
+    : formatIsoDate({ isoDate: day, locale, today, weekday: true, year: "never" });
+}
+
 /** 24-hour, on the school's clock and never the reader's. */
 export function getTimeOfDay(at: string, timeZone: string): string {
   const date = new Date(at);

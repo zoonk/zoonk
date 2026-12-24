@@ -13,7 +13,11 @@ export type AbsenceAnswer = (typeof ABSENCE_ANSWERS)[number];
 /** `SchoolMessage.asks`: what a message wants back. Null when it only tells something. */
 const messageAsksSchema = z.discriminatedUnion("kind", [
   /** Its words are ours, in every language: no model stands between a school and a missing child. */
-  z.object({ kind: z.literal("absence") }),
+  z.object({
+    kind: z.literal("absence"),
+    /** `again`: they were told the child is at school, and that was wrong. `left`: the child was, and isn't anymore. */
+    news: z.enum(["again", "left"]).nullable().default(null),
+  }),
   /** The child came in after all, so whoever was told hears that too. */
   z.object({ kind: z.literal("arrived") }),
   /** A device may listen to their child read. Its words are ours too: a family's say rests on them. */

@@ -23,11 +23,14 @@ const WHOLE_YEAR = "";
 /** A class's report cards as they print, one at a time, and what's left before its year is closed. */
 export function PapersScreen({
   allClassIds,
+  firstPersonId,
   papers,
   words,
 }: {
   /** Every class of the school, for whoever prints them all. */
   allClassIds: readonly string[];
+  /** Whose is shown first. */
+  firstPersonId?: string;
   papers: ClassPapers;
   /** In the reader's language, while the paper stays in the school's. */
   words: Words;
@@ -40,7 +43,14 @@ export function PapersScreen({
   const lastClosed = terms.findLast(({ key }) => closedTerms.includes(key))?.key;
   const isYearly = template.every === "year";
   const [termKey, setTermKey] = useState(isYearly ? WHOLE_YEAR : (lastClosed ?? WHOLE_YEAR));
-  const [index, setIndex] = useState(0);
+
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      students.findIndex(({ personId }) => personId === firstPersonId),
+    ),
+  );
+
   const [isPrinting, setIsPrinting] = useState(false);
   const student = students[index];
   const back = { href: getGradesPath({ classId }), label: className };

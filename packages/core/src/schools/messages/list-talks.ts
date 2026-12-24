@@ -8,7 +8,7 @@ import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
 import { readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
-import { pickLanguage } from "./read-message";
+import { getPastDay, pickLanguage } from "./read-message";
 
 /** As far back as somebody scrolls. What they haven't read is there however old it is. */
 const MOST_TALKS = 200;
@@ -17,7 +17,7 @@ const MOST_LETTERS = 30;
 const PREVIEW = 120;
 
 const include = {
-  message: { include: { sender: true } },
+  message: { include: { absence: { select: { day: true } }, sender: true } },
   person: { include: { contacts: { select: { language: true } } } },
 } satisfies MessageDeliveryInclude;
 
@@ -52,11 +52,13 @@ type Conversation = {
 
 function toListed({
   names,
+  now,
   own,
   school,
   talk,
 }: {
   names: ReadonlyMap<string, string>;
+  now: Date;
   own: ReadonlySet<string>;
   school: SchoolFacts;
   talk: Conversation;
@@ -79,6 +81,7 @@ function toListed({
     children,
     language,
     original: { language: message.language, words: message.words },
+    past: getPastDay({ absence: message.absence, now, timeZone: school.timeZone }),
     teacher: sender ? getFullName(sender) : "",
     translations: readTranslations(message.translations),
   });
@@ -162,7 +165,7 @@ async function listConversations({ personIds, reach }: Mine): Promise<Conversati
 
   const last = await reach.messageDelivery.findMany({
     include,
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: { AND: [{ OR: lastAt }, { OR: [got, wrote] }] },
   });
 
@@ -194,7 +197,7 @@ export const listTalks = defineSchoolList({
   input: z.strictObject({}),
   name: "listTalks",
   output: z.array(talkSchema),
-  run: async ({ personIds, reach, schools }) => {
+  run: async ({ now, personIds, reach, schools }) => {
     const talks = await listConversations({ personIds, reach });
 
     const children = await reach.schoolPerson.findMany({
@@ -209,7 +212,7 @@ export const listTalks = defineSchoolList({
 
     const listed = talks.flatMap((talk) => {
       const school = schools.find(({ id }) => id === talk.row.schoolId);
-      return school ? [toListed({ names, own, school, talk })] : [];
+      return school ? [toListed({ names, now, own, school, talk })] : [];
     });
 
     return [...(await listLetters({ personIds, reach })), ...listed].toSorted((a, b) =>

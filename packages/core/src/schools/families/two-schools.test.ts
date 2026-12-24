@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { readStory } from "../absences/absence-story";
-import { TELL_WORK } from "../absences/tell-absence";
+import { startCase } from "../absences/hold-absence";
+import { TELL_WORK } from "../absences/settle-absence";
 import { changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
+import { toDate, toDay } from "../day/day-date";
 import { oweSchoolWork } from "../due/school-due";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
@@ -21,7 +23,6 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const TODAY = new Date("2026-09-08");
 const DAY = 86_400_000;
 
 type Name = readonly [string, string];
@@ -69,10 +70,14 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       name,
     });
 
-  const markAway = (school: School, child: Name, day = TODAY) =>
+  const markAway = (school: School, child: Name, day = toDate(toDay(new Date()))) =>
     school.within(async (db) => {
       const { id } = await db.absence.create({
-        data: { endsOn: day, personId: school.personId(child), startsOn: day, state: "asked" },
+        data: {
+          day,
+          personId: school.personId(child),
+          ...startCase([{ at: new Date(), personId: null, step: "away" }]),
+        },
       });
 
       await oweSchoolWork(db, { dueAt: new Date(), kind: TELL_WORK, rowId: id });
@@ -223,7 +228,10 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       ]);
 
       // Nothing is settled by them, and she's still asked about each.
-      await expect(listAbsences()).resolves.toMatchObject([{ state: "asked" }, { state: "asked" }]);
+      await expect(listAbsences()).resolves.toMatchObject([
+        { state: "toRead" },
+        { state: "toRead" },
+      ]);
 
       await signInToSchool(mother);
 
@@ -246,9 +254,22 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       await changeByLink(ofLeo, answerMessage, { choice: "sick", deliveryId, words: null });
 
       await expect(listAbsences()).resolves.toMatchObject([
-        { state: "asked" },
-        { state: "explained" },
+        { reason: null, state: "toRead" },
+        { reason: "sick", state: "toRead" },
       ]);
+    });
+
+    it("adds what she writes after her tap to the same day's case, and asks nothing", async () => {
+      await ask(river, ANA);
+
+      const [sent] = texts.sent;
+      const link = sent?.url.split("#")[1] ?? "";
+      const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+      await changeByLink(link, answerMessage, { choice: "sick", deliveryId, words: null });
+      await say("SM1", "She has a fever too");
+
+      await expect(listWords()).resolves.toStrictEqual(["Ana: She has a fever too"]);
+      expect(texts.writtenBack).toStrictEqual([]);
     });
 
     it("answers what's still talked about, through the days of one family", async () => {

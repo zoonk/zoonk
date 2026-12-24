@@ -1,11 +1,13 @@
 import "server-only";
 import { type Contact, type SchoolMessage, type SchoolPerson } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { findLanguage } from "../people/read-language";
 import { findPlace } from "../places/find-place";
-import { type ComposedMessage, composeMessage } from "./compose-message";
+import { type ComposedMessage, type PastDay, composeMessage } from "./compose-message";
 import { type MessageAsks, readAsks, readTranslations } from "./message-asks";
 
 /** The languages a school writes in when nobody said another. */
@@ -43,6 +45,21 @@ export async function readChildNames(
   return children.map(({ calledName, givenName }) => calledName ?? givenName);
 }
 
+/** The day of the absence a message is about, once it's over: what's read later never says "today". */
+export function getPastDay({
+  absence,
+  now,
+  timeZone,
+}: {
+  absence: { day: Date } | null;
+  now: Date;
+  timeZone: string;
+}): PastDay | null {
+  const today = getIsoDay({ now, timeZone });
+  const day = absence && toDay(absence.day);
+  return day && day < today ? { day, today } : null;
+}
+
 async function readTeacher(db: SchoolsDb, asks: MessageAsks | null): Promise<string> {
   const teacher =
     asks?.kind === "meeting"
@@ -58,12 +75,14 @@ export async function readMessageFor({
   db,
   language,
   message,
+  past = null,
 }: {
   /** The ones they may still hear about. */
   childIds: readonly string[];
   db: SchoolsDb;
   language: string;
   message: Pick<SchoolMessage, "asks" | "language" | "translations" | "words">;
+  past?: PastDay | null;
 }): Promise<ComposedMessage> {
   const asks = readAsks(message.asks);
 
@@ -72,6 +91,7 @@ export async function readMessageFor({
     children: await readChildNames(db, childIds),
     language,
     original: { language: message.language, words: message.words },
+    past,
     teacher: await readTeacher(db, asks),
     translations: readTranslations(message.translations),
   });

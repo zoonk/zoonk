@@ -1,24 +1,24 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { answerAbsence } from "../absences/settle-absence";
+import { noteFamilyWords } from "../absences/settle-absence";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { seal } from "../access/seal";
 import { startSendingMessages } from "../due/start-due-work";
-import { toJson } from "../work/to-json";
 import { mustBeTheirs } from "./may-answer";
-import { MAX_WORDS, readAnswer } from "./message-asks";
+import { MAX_WORDS } from "./message-asks";
 import { readStoredFile, storedFileSchema } from "./message-files";
 
 /**
- * Words from a phone that may be about a missing child, or about something else that was written there. Somebody at
- * the office reads them now, and nothing counts as answered: the adult is still asked, and so is everyone else.
+ * Words from a phone, on a day one of its children has an open case, which may be about something else. Somebody at the
+ * office reads them beside the case now, and nothing counts as answered.
  */
 export const bringWords = defineSchoolChange({
   alsoChanges: ["attendance"],
   area: "messages",
   audiences: ["family"],
   input: z.strictObject({
+    childId: uuidSchema(),
     deliveryId: uuidSchema(),
     voice: storedFileSchema.nullable(),
     words: z.string().trim().max(MAX_WORDS),
@@ -26,47 +26,28 @@ export const bringWords = defineSchoolChange({
   name: "bringWords",
   notOnPhone: "step",
   output: z.object({}),
-  run: async ({ actor, db, now, school }, { deliveryId, voice: sent, words: said }) => {
-    await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
-
-    const { answer, childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: true },
+  run: async ({ actor, db, now, school }, { childId, deliveryId, voice: sent, words: said }) => {
+    const { childIds, personId } = await db.messageDelivery.findUniqueOrThrow({
       where: { id: deliveryId },
     });
 
-    const voice = readStoredFile({ deliveryId, file: sent });
+    const pathname = readStoredFile({ deliveryId, file: sent });
     const words = said ? seal(said) : null;
 
-    if (!message.absenceId || personId !== actor.personId || (!words && !voice)) {
+    if (personId !== actor.personId || (!words && !pathname)) {
       return refuse("nothingSaid");
     }
 
-    await mustBeTheirs({ adultId: personId, childIds, db, now, school });
+    if (!childIds.includes(childId)) {
+      return refuse("notFound");
+    }
 
-    const before = readAnswer(answer);
+    await mustBeTheirs({ adultId: personId, childIds: [childId], db, now, school });
 
-    // What they tapped stays as they said it.
-    await db.messageDelivery.update({
-      data: {
-        answer: toJson({
-          choice: before?.choice ?? null,
-          voice: voice ?? before?.voice ?? null,
-          words: words ?? before?.words ?? null,
-        }),
-      },
-      where: { id: deliveryId },
-    });
-
-    await answerAbsence({
-      absenceId: message.absenceId,
-      adultId: personId,
-      choice: null,
-      db,
-      now,
-      words,
-    });
-
-    return { after: { words }, before: null, output: {} };
+    const voice = pathname ? { deliveryId, pathname } : null;
+    const note = { adultId: personId, childId, db, now, school, voice, words };
+    const isNoted = await noteFamilyWords(note);
+    return isNoted ? { after: { words }, before: null, output: {} } : refuse("noOpenCase");
   },
   starts: () => startSendingMessages(),
   target: ({ deliveryId }) => ({ delivery: deliveryId }),

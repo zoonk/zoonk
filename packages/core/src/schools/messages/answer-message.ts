@@ -1,6 +1,8 @@
 import "server-only";
+import { type Absence } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { readCase } from "../absences/absence-story";
 import { answerAbsence } from "../absences/settle-absence";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { seal } from "../access/seal";
@@ -20,6 +22,12 @@ import { writeReply } from "./write-reply";
 
 function toAbsenceAnswer(choice: string | null): AbsenceAnswer | null {
   return ABSENCE_ANSWERS.find((one) => one === choice) ?? null;
+}
+
+/** "Thanks!" to "Ava is at school now" is a word to the office, unless somebody is looking for Ava again. */
+function getAnsweredCase({ absence, asks }: { absence: Absence | null; asks: unknown }) {
+  const isThere = readAsks(asks)?.kind === "arrived" && absence && readCase(absence).isSeen;
+  return isThere ? null : (absence?.id ?? null);
 }
 
 /**
@@ -47,7 +55,7 @@ export const answerMessage = defineSchoolChange({
     await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
 
     const delivery = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: true },
+      include: { message: { include: { absence: true } } },
       where: { id: deliveryId },
     });
 
@@ -75,7 +83,8 @@ export const answerMessage = defineSchoolChange({
     await mustBeTheirs({ adultId: actor.personId, childIds: delivery.childIds, db, now, school });
 
     const before = readAnswer(delivery.answer);
-    const isAnswer = choice !== null || message.absenceId !== null || Boolean(files.file);
+    const aboutId = getAnsweredCase(message);
+    const isAnswer = choice !== null || aboutId !== null || Boolean(files.file);
     const answer = { choice: files.file ? "file" : choice, ...files, words: sealed };
 
     await db.messageDelivery.update({
@@ -86,18 +95,21 @@ export const answerMessage = defineSchoolChange({
       where: { id: deliveryId },
     });
 
-    const state = message.absenceId
+    const state = aboutId
       ? await answerAbsence({
-          absenceId: message.absenceId,
+          absenceId: aboutId,
           adultId: actor.personId,
           choice: toAbsenceAnswer(choice),
           db,
+          deliveryId,
           now,
+          school,
+          voice: files.voice,
           words: sealed,
         })
       : null;
 
-    if (!message.absenceId && (sealed || files.voice)) {
+    if (!aboutId && (sealed || files.voice)) {
       await writeReply({
         adultId: actor.personId,
         db,

@@ -16,3 +16,12 @@ export const canOpenSettings = (areas: SchoolAreas) =>
   canTakeRecords(areas) ||
   areas.roles !== undefined ||
   areas.history !== undefined;
+
+/** A family has two pages, and nothing on them to look for. */
+export const canSearch = ({
+  areas = {},
+  isStudent = false,
+}: {
+  areas?: SchoolAreas;
+  isStudent?: boolean;
+}) => isStudent || Object.keys(areas).length > 0;

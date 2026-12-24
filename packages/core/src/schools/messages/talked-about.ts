@@ -1,3 +1,4 @@
+import { type Absence } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asksBack, readAsks } from "./message-asks";
 import { isLetter } from "./message-audience";
@@ -12,23 +13,27 @@ const LETTER_DAYS = 1;
  * One thing a phone was written about, with its copies, the newest first. Two parents who share a phone each got a
  * copy of the same message.
  */
-export type GotTalk = {
-  copies: readonly GotCopy[];
-  /** A child nobody has explained today, or an alarm nobody closed. */
-  isMissing: boolean;
-  /** Something they may still be answering, and not only something they once got. */
-  isOpen: boolean;
-};
+export type GotTalk = { copies: readonly GotCopy[] };
+
+/** Cases somebody is still looking into. One a family explained isn't, though its day isn't over. */
+const LOOKED_INTO = new Set<Absence["state"]>(["alarm", "asked", "toRead"]);
 
 function isMissing({ delivery: { message }, today }: GotCopy): boolean {
   const { absence } = message;
 
-  if (absence?.state === "asked") {
-    return absence.startsOn <= today && absence.endsOn >= today;
-  }
+  // An alarm nobody ended is still open, whatever day it's from.
+  return (
+    absence !== null &&
+    LOOKED_INTO.has(absence.state) &&
+    (absence.state === "alarm" || absence.day.getTime() === today.getTime())
+  );
+}
 
-  // Nobody closed it, whatever day it's from.
-  return absence?.state === "alarm";
+/** Explained already, and more may come the same day: "she has a fever too". */
+function isOfToday({ delivery: { message }, today }: GotCopy): boolean {
+  return (
+    message.absence?.state === "explained" && message.absence.day.getTime() === today.getTime()
+  );
 }
 
 /** A question of the school's that nobody at this phone answered yet. An absence is open while its child is missing. */
@@ -48,30 +53,31 @@ function isUnanswered(copies: readonly GotCopy[]): boolean {
 const isWithin = (at: Date, days: number, now: Date) =>
   now.getTime() - at.getTime() < days * MS_PER_DAY;
 
-/** What this phone was written about, and which of it is still being talked about, in every school. */
-export function listGotTalks({ got, now }: { got: readonly GotCopy[]; now: Date }): GotTalk[] {
+/**
+ * What this phone was written about, in every school, and `live` is what's still being talked about there. When
+ * nothing is, a child's absence that was explained today is.
+ */
+export function readGotTalks({ got, now }: { got: readonly GotCopy[]; now: Date }): {
+  live: GotTalk[];
+  talks: GotTalk[];
+} {
   const letter = got.find(({ delivery }) => isLetter(delivery.message))?.delivery;
 
-  const talks = Map.groupBy(got, ({ delivery: { childIds, message, messageId } }) =>
+  const byTalk = Map.groupBy(got, ({ delivery: { childIds, message, messageId } }) =>
     [message.threadId ?? messageId, ...childIds.toSorted()].join(","),
   );
 
-  return [...talks.values()].map((copies) => {
-    const missing = copies.some((copy) => isMissing(copy));
-
-    const isTalk = copies.some(
-      ({ lastWordAt }) => lastWordAt !== null && isWithin(lastWordAt, TALK_DAYS, now),
-    );
-
-    const isNewLetter =
-      letter !== undefined &&
+  const isLive = ({ copies }: GotTalk) =>
+    copies.some((copy) => isMissing(copy)) ||
+    isUnanswered(copies) ||
+    copies.some(({ lastWordAt }) => lastWordAt !== null && isWithin(lastWordAt, TALK_DAYS, now)) ||
+    (letter !== undefined &&
       isWithin(letter.message.createdAt, LETTER_DAYS, now) &&
-      copies.some(({ delivery }) => delivery.messageId === letter.messageId);
+      copies.some(({ delivery }) => delivery.messageId === letter.messageId));
 
-    return {
-      copies,
-      isMissing: missing,
-      isOpen: missing || isUnanswered(copies) || isTalk || isNewLetter,
-    };
-  });
+  const talks = [...byTalk.values()].map((copies) => ({ copies }));
+  const live = talks.filter((talk) => isLive(talk));
+  const explained = talks.filter(({ copies }) => copies.some((copy) => isOfToday(copy)));
+
+  return { live: live.length > 0 ? live : explained, talks };
 }

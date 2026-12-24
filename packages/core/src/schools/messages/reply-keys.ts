@@ -2,6 +2,7 @@ import "server-only";
 import { type MessageDeliveryGetPayload, type MessageDeliveryInclude, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
+import { findOpenCase } from "../absences/settle-absence";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
@@ -80,6 +81,8 @@ export type GotCopy = {
   schoolId: string;
   /** Today, by that school's clock. */
   today: Date;
+  /** Those of its children with a case somebody at school still looks into. */
+  withCase: string[];
   way: number;
 };
 
@@ -120,6 +123,15 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
           where: { startsAt: { gt: now }, takenById: null },
         });
 
+        const withCase = new Set<string>();
+
+        for (const childId of new Set(deliveries.flatMap(({ childIds }) => childIds))) {
+          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+          if (await findOpenCase({ childId, db, now, school })) {
+            withCase.add(childId);
+          }
+        }
+
         const isTooLate = ({ asks: stored }: { asks: unknown }) => {
           const asks = readAsks(stored);
 
@@ -133,6 +145,7 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
           isTooLate: isTooLate(delivery.message),
           lastWordAt: lastWord.get(delivery.talkId) ?? null,
           today: getSchoolDay({ now, timeZone: school.timeZone }),
+          withCase: delivery.childIds.filter((childId) => withCase.has(childId)),
         }));
       }),
     ),

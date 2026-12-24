@@ -107,7 +107,7 @@ async function sendTo({
   const [first] = await db.messageDelivery.findMany({
     orderBy: { createdAt: "asc" },
     take: 1,
-    where: { messageId: messageId ?? "" },
+    where: { messageId },
   });
 
   return {
@@ -115,7 +115,7 @@ async function sendTo({
     before: null,
     output: {
       deliveryId: first?.id ?? "",
-      messageId: messageId ?? "",
+      messageId,
       people: recipients.length,
       withoutAdult: audience.withoutAdult,
     },

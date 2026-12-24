@@ -18,7 +18,7 @@ import {
   showsMarks,
 } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
-import { pickLanguage } from "./read-message";
+import { getPastDay, pickLanguage } from "./read-message";
 
 const answerSchema = z
   .object({
@@ -67,7 +67,7 @@ const said = z.object({
 export type SaidMessage = z.output<typeof said>;
 
 const include = {
-  message: { include: { sender: true } },
+  message: { include: { absence: { select: { day: true } }, sender: true } },
   person: { include: { contacts: { select: { language: true } } } },
 } satisfies MessageDeliveryInclude;
 
@@ -176,6 +176,7 @@ export const seeThread = defineSchoolRead({
           children: names,
           language: isMine ? message.language : reader,
           original: { language: message.language, words: message.words },
+          past: getPastDay({ absence: message.absence, now, timeZone: school.timeZone }),
           teacher: message.sender ? getFullName(message.sender) : "",
           translations: readTranslations(message.translations),
         });

@@ -328,7 +328,7 @@ export function getNewMessagePath({ classId, personId }: { classId: string; pers
 }
 
 /** What a family sent with an answer, or a recording that came with their words. */
-export function getAnswerFilePath(deliveryId: string, which: "file" | "said" | "voice") {
+export function getAnswerFilePath(deliveryId: string, which: "file" | "said" | `voice-${number}`) {
   return `/api/message-files/${deliveryId}/${which}` as const;
 }
 
@@ -354,9 +354,9 @@ export function getReportsPath({ classId, ...of }: TermOfSubject) {
   return `/classes/${classId}/reports${toTermQuery(of)}` as const;
 }
 
-/** A class's report cards, as they print. */
-export function getPapersPath(classId: string) {
-  return `/classes/${classId}/papers` as const;
+/** A class's report cards, as they print, from its first student's or from one's. */
+export function getPapersPath(classId: string, personId?: string) {
+  return `/classes/${classId}/papers${toQuery({ for: personId })}` as const;
 }
 
 export function getCouncilPath(classId: string) {

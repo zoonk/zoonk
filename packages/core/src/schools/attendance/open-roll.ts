@@ -1,0 +1,196 @@
+import "server-only";
+import { type AttendanceRoll } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { type ClassDays } from "../day/read-class";
+import { listExpectedStudents } from "./expected-students";
+import { type RollMark, type SeenRoll } from "./merge-marks";
+import { readStarts } from "./start-codes";
+
+const MOST_STUDENTS = 200;
+
+export const marksSchema = z
+  .array(
+    z
+      .strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() })
+      .meta({ id: "RollMark" }),
+  )
+  .max(MOST_STUDENTS);
+
+export const seenSchema = z.strictObject({
+  marks: marksSchema,
+  revision: z.int().min(0),
+  /** Everyone the screen showed. Nobody else is counted. */
+  students: z.array(uuidSchema()).max(MOST_STUDENTS),
+});
+type Seen = z.output<typeof seenSchema>;
+
+const unseenSchema = z.object({ enrollmentId: z.string(), name: z.string() });
+
+export const savedSchema = z.object({
+  here: z.int(),
+  /** Someone was in class earlier that day and isn't now, so the office hears at once. */
+  isRinging: z.boolean(),
+  marks: marksSchema,
+  of: z.int(),
+  revision: z.int(),
+  /** Who's in the class today and was never on the teacher's screen, to ask about by name. */
+  unseen: z.array(unseenSchema),
+});
+
+type RollPlace = { classId: string; classSubjectId: string | null; day: Date; slot: number };
+
+/** The phone's own clock, unless it says a day that isn't the roll's or an hour that hasn't come. */
+export function toTakenAt({
+  day,
+  now,
+  school,
+  takenAt,
+}: {
+  day: Date;
+  now: Date;
+  school: SchoolFacts;
+  takenAt: string;
+}) {
+  const said = new Date(takenAt);
+
+  const isOnDay =
+    getSchoolDay({ now: said, timeZone: school.timeZone }).getTime() === day.getTime();
+
+  return isOnDay && said < now ? said : now;
+}
+
+/**
+ * Whom the first save says nothing about: whoever joined the class since the screen was drawn, and whoever turned
+ * out to be missing since, when the teacher left them as here without having been told.
+ */
+async function listUncounted({
+  db,
+  mine,
+  rules,
+  school,
+  seen,
+  slot,
+  students,
+  day,
+}: {
+  day: Date;
+  db: SchoolsDb;
+  mine: readonly RollMark[];
+  rules: ClassDays["rules"];
+  school: SchoolFacts;
+  seen: Seen;
+  slot: number;
+  students: Awaited<ReturnType<typeof listExpectedStudents>>;
+}): Promise<Set<string>> {
+  const { timeZone } = school;
+  const personIds = students.map(({ wholeId }) => wholeId);
+  const startOf = await readStarts({ day, db, personIds, rules, slot, timeZone });
+  const shown = new Set(seen.students);
+
+  const [marked, wasMarked] = [mine, seen.marks].map(
+    (marks) => new Set(marks.map(({ enrollmentId }) => enrollmentId)),
+  );
+
+  return new Set(
+    students
+      .filter(
+        ({ enrollmentId: id, wholeId }) =>
+          !shown.has(id) ||
+          (startOf(wholeId).code !== null && !marked?.has(id) && !wasMarked?.has(id)),
+      )
+      .map(({ enrollmentId }) => enrollmentId),
+  );
+}
+
+/** The roll, held until the change is saved. The first to take it makes it, and everyone after changes that one. */
+export async function openRoll({
+  db,
+  personId,
+  place,
+  takenAt,
+}: {
+  db: SchoolsDb;
+  personId: string;
+  place: RollPlace;
+  takenAt: Date;
+}): Promise<{ isNew: boolean; roll: AttendanceRoll }> {
+  const { classId, day, slot } = place;
+  const key = { classDaySlot: { classId, day, slot } };
+
+  const { count } = await db.attendanceRoll.createMany({
+    data: { ...place, takenAt, takenById: personId },
+    skipDuplicates: true,
+  });
+
+  await db.$queryRaw`
+    SELECT id FROM attendance_rolls
+    WHERE class_id = ${classId}::uuid AND day = ${day}::date AND slot = ${slot} FOR UPDATE`;
+
+  return { isNew: count === 1, roll: await db.attendanceRoll.findUniqueOrThrow({ where: key }) };
+}
+
+/**
+ * What this phone knew when the teacher tapped "Done". One of its own saves may have got here without the phone
+ * hearing so, which only that save's receipt can say: the same marks may be a colleague's.
+ */
+export async function readSeen({
+  db,
+  earlier,
+  personId,
+  seen,
+}: {
+  db: SchoolsDb;
+  earlier: readonly string[];
+  personId: string;
+  seen: Seen;
+}): Promise<SeenRoll> {
+  const receipts = await db.schoolReceipt.findMany({
+    where: { capability: "takeAttendance", key: { in: [...earlier] }, outcome: "done", personId },
+  });
+
+  const own = receipts
+    .map(({ output }) => savedSchema.parse(output))
+    .toSorted((a, b) => a.revision - b.revision)
+    .at(-1);
+
+  return own && own.revision > seen.revision ? own : seen;
+}
+
+/** Whom the roll is about once this is saved, and who in the class today the teacher hasn't been asked about. */
+export async function readExpected({
+  isNew,
+  isToday,
+  mine,
+  roll: { classId, day, expected: counted, slot },
+  seen,
+  ...given
+}: Pick<Parameters<typeof listUncounted>[0], "db" | "mine" | "rules" | "school" | "seen"> & {
+  isNew: boolean;
+  isToday: boolean;
+  roll: AttendanceRoll;
+}): Promise<{ expected: string[]; unseen: z.output<typeof unseenSchema>[] }> {
+  const { db, school } = given;
+  const students = await listExpectedStudents({ classId, day, db, expected: null, school });
+  const shown = new Set(seen.students);
+
+  const uncounted = isNew
+    ? await listUncounted({ ...given, day, mine, seen, slot, students })
+    : new Set<string>();
+
+  const seenNow = students
+    .map(({ enrollmentId }) => enrollmentId)
+    .filter((id) => shown.has(id) && !uncounted.has(id));
+
+  const expected = [...new Set([...counted, ...seenNow])];
+
+  return {
+    expected,
+    unseen: students
+      .filter(({ enrollmentId }) => (isNew || isToday) && !expected.includes(enrollmentId))
+      .map(({ enrollmentId, name }) => ({ enrollmentId, name: name.short })),
+  };
+}

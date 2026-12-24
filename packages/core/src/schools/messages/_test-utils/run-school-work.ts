@@ -1,6 +1,6 @@
 import { planAlarmToTell, planWordsToTell } from "../../absences/raise-alarm";
-import { ALARM_WORK, WORDS_WORK } from "../../absences/settle-absence";
-import { TELL_WORK, tellAbsence } from "../../absences/tell-absence";
+import { ALARM_WORK, TELL_WORK, WORDS_WORK } from "../../absences/settle-absence";
+import { tellAbsence } from "../../absences/tell-absence";
 import { workInSchool } from "../../access/work-in-school";
 import { CONTACT_WORK, tellNewContact } from "../../families/own-contacts";
 import { REPORT_WORK, tellReport } from "../../families/tell-report";

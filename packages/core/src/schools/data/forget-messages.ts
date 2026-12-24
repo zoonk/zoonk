@@ -84,8 +84,8 @@ async function forgetAroundThem({ before, db, heldIds }: Held & Old): Promise<vo
   const notHeld = { notIn: [...heldIds] };
 
   await db.absence.updateMany({
-    data: { story: [], words: null },
-    where: { endsOn: { lt: before }, personId: notHeld },
+    data: { story: [] },
+    where: { day: { lt: before }, personId: notHeld },
   });
 
   await db.meetingSlot.deleteMany({

@@ -888,36 +888,33 @@ enum AbsenceState {
   /// The family told us before.
   announced
   asked
+  /// The family said something a person at school has to read.
+  toRead
   explained
   /// The family didn't know, and nobody has said where the child is.
   alarm
   closed
 }
 
-/// One story from the first word to the last, whatever classes it touched.
+/// One child on one day. `story` says everything, and `state` and `reason` are what it comes to, for queries.
 model Absence {
-  id        String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId  String         @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  personId  String         @map("person_id") @db.Uuid
-  person    SchoolPerson   @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
-  startsOn  DateTime       @map("starts_on") @db.Date
-  endsOn    DateTime       @map("ends_on") @db.Date
+  id        String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String          @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  personId  String          @map("person_id") @db.Uuid
+  person    SchoolPerson    @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  day       DateTime        @db.Date
   state     AbsenceState
   reason    String?
-  /// Sealed: what the family said.
-  words     String?
-  /// Who was told, who called and where the child was, in order.
-  story     Json           @default("[]")
-  alarmedAt DateTime?      @map("alarmed_at")
-  closedAt  DateTime?      @map("closed_at")
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
-  message   SchoolMessage?
+  /// What the class, the family and the school said and did, in order. Its words are sealed.
+  story     Json            @default("[]")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at")
+  /// The question, and what whoever heard it had to hear since.
+  messages  SchoolMessage[]
 
   @@unique([schoolId, id])
-  @@unique([personId, startsOn], name: "personStart")
-  @@unique([personId], map: "absences_open_alarm_key", where: raw("state = 'alarm'"))
-  @@index([schoolId, startsOn])
+  @@unique([personId, day], name: "personDay")
+  @@index([schoolId, day])
   @@map("absences")
 }
 
@@ -1064,8 +1061,8 @@ model SchoolMessage {
   deliveries   MessageDelivery[]
 
   @@unique([schoolId, id])
-  @@unique([schoolId, absenceId])
   @@index([schoolId, createdAt])
+  @@index([absenceId])
   @@index([senderId, createdAt])
   @@index([threadId])
   @@index([aboutId])
