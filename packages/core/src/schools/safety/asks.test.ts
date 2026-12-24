@@ -165,6 +165,23 @@ describe("a student who asks for a person", () => {
     await expect(talk()).resolves.toMatchObject({ asked: { coming: "Paula" } });
   });
 
+  it("is never ended by an id sent for another student", async () => {
+    await ask();
+
+    const [concern] = (await inSchool(({ db }) => db.concern.findMany())) ?? [];
+
+    await world.as("principal", () =>
+      changeSchool(sayWeTalked, {
+        askIds: [concern?.id ?? ""],
+        personId: world.homeElsewhere.personId,
+        talked: true,
+      }),
+    );
+
+    await expect(talk()).resolves.toMatchObject({ asked: { coming: null } });
+    await expect(inSchool(({ db }) => db.schoolDue.count())).resolves.toBe(1);
+  });
+
   it("is seen by nobody else, in no list and no history, whatever their role", async () => {
     await ask();
     await world.as("counselor", () => openSchoolRecord(seeAsks, { schoolId: world.home.schoolId }));

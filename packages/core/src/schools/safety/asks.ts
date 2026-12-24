@@ -332,27 +332,24 @@ export const sayWeTalked = defineSchoolChange({
   name: "sayWeTalked",
   output: z.object({ talked: z.boolean() }),
   run: async ({ actor, db, now }, { askIds, personId, talked }) => {
-    const own = { id: { in: askIds }, personId, why: { in: [ASKED, WROTE] } };
+    const held = await holdAsks(db, personId);
+    const isOpen = new Set(held.map(({ why }) => why));
 
-    if (talked) {
-      await holdAsks(db, personId);
+    const sent = await db.concern.findMany({
+      where: { id: { in: askIds }, personId, why: { in: [ASKED, WROTE] } },
+    });
 
-      await db.concern.updateMany({
-        data: { closedAt: now, ownerId: actor.personId },
-        where: { ...own, closedAt: null },
-      });
-    } else {
-      // They asked again since: that one is open, and this one stays closed.
-      const open = await holdAsks(db, personId);
-      const isOpen = new Set(open.map(({ why }) => why));
+    // One that's already as asked stays. A closed one doesn't open beside another they made since.
+    const changed = sent.filter(({ closedAt, why }) =>
+      talked ? closedAt === null : closedAt !== null && !isOpen.has(why),
+    );
 
-      await db.concern.updateMany({
-        data: { closedAt: null },
-        where: { ...own, why: { in: [ASKED, WROTE].filter((why) => !isOpen.has(why)) } },
-      });
-    }
+    await db.concern.updateMany({
+      data: talked ? { closedAt: now, ownerId: actor.personId } : { closedAt: null },
+      where: { id: { in: changed.map(({ id }) => id) } },
+    });
 
-    for (const rowId of askIds) {
+    for (const { id: rowId } of changed) {
       const work = { kind: "tellHelpers" as const, rowId };
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
