@@ -1,0 +1,50 @@
+import { CloseCompany, ClosedCompany } from "@/components/data/closing";
+import { KeptRows, TakeRows } from "@/components/data/data-rows";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { getClosing } from "@/lib/reads";
+import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+
+type Props = PageProps<"/[lang]/c/[company]/settings/data">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("Your data") };
+}
+
+async function YourData({ company: { address, name, role } }: { company: MyCompany }) {
+  const [t, { closedAt, paysByCard }] = await Promise.all([getExtracted(), getClosing(address)]);
+
+  return (
+    <div className="flex flex-col gap-10">
+      <PageSection>
+        <PageSectionTitle>{t("Take it with you, any day")}</PageSectionTitle>
+        <TakeRows company={address} />
+      </PageSection>
+      <PageSection>
+        <PageSectionTitle>{t("How long we keep it")}</PageSectionTitle>
+        <KeptRows />
+      </PageSection>
+      {role === "owns" &&
+        (closedAt ? (
+          <ClosedCompany company={address} name={name} />
+        ) : (
+          <CloseCompany company={address} paysByCard={paysByCard} />
+        ))}
+    </div>
+  );
+}
+
+export default async function DataPage({ params }: Props) {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage
+      params={params}
+      render={(company) => <YourData company={company} />}
+      title={t("Your data")}
+    />
+  );
+}

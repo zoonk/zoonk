@@ -31,6 +31,8 @@ import { startPractice } from "../practice/start-practice";
 import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { markClosed, openAgain, seeClosing } from "./data/close-company";
+import { listCourseWords, listEveryProof } from "./data/take-out";
 import { give } from "./giving/give";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
@@ -189,11 +191,16 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   authorizePayer,
   changeNoticeLine,
   inviteAgain,
+  listCourseWords,
+  listEveryProof,
   listRolePeople,
   listRoles,
+  markClosed,
+  openAgain,
   readHistory,
   readNotice,
   recordPlanChange,
+  seeClosing,
   seeOffer,
   sendNotice,
 ];

@@ -106,6 +106,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   // Already in, which whoever may invite hears.
   inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
+  listCourseWords: { can: RUN, input: () => ({}) },
+  listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
@@ -135,6 +137,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), maxPeople: 5 }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
   },
+  markClosed: { can: ["victor"], input: () => ({}) },
+  openAgain: { can: ["victor"], input: () => ({}) },
   openPerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
@@ -191,6 +195,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
+  seeClosing: { can: RUN, input: () => ({}) },
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),

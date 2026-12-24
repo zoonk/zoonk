@@ -11,11 +11,14 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import {
   BuildingIcon,
+  CreditCardIcon,
+  DownloadIcon,
   EyeIcon,
   HistoryIcon,
   KeyRoundIcon,
   LogInIcon,
   type LucideIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -47,6 +50,11 @@ export async function SettingsList({ company }: { company: MyCompany }) {
       }),
       path: "/settings/notice",
     },
+    ...(company.role === "owns"
+      ? [{ icon: CreditCardIcon, label: t("Plan and bills"), path: "/settings/billing" }]
+      : []),
+    { icon: SparklesIcon, label: t("Artificial intelligence"), path: "/settings/ai" },
+    { icon: DownloadIcon, label: t("Your data"), path: "/settings/data" },
     { icon: HistoryIcon, label: t("History"), path: "/settings/history" },
   ];
 
