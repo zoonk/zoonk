@@ -430,4 +430,91 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
       targetLanguage: "it",
     },
   },
+  {
+    expectations: `Brazilian Portuguese speaker learning Italian, from a production lesson. The Portuguese spells out "pendolari" with a definition, but a newspaper would just write "passageiros", so "Transportes, passageiros pedem mais trens" shows the headline was understood. The headline's "mais" can't go or become "menos", "motoristas" are other people, and who is asking has to stay.`,
+    expected: {
+      sentences: [
+        {
+          orders: { invalid: ["Trasporti, i pendolari chiede più treni"], valid: [] },
+          translationOrders: {
+            invalid: [
+              "Transportes, motoristas pedem mais trens",
+              "Transportes, passageiros pedem menos trens",
+              "Transportes, passageiros pedem trens",
+              "Transportes, pedem mais trens",
+            ],
+            valid: ["Transportes, passageiros pedem mais trens"],
+          },
+        },
+      ],
+    },
+    id: "pt-it-commuters-headline-production",
+    origin: "production",
+    userInput: {
+      learnerLanguage: "pt",
+      sentences: [
+        {
+          distractors: ["chiede", "meno", "pendolare"],
+          sentence: "Trasporti, i pendolari chiedono più treni",
+          translation: "Transportes, passageiros que fazem deslocamentos diários pedem mais trens",
+          translationDistractors: ["menos", "motoristas", "metrôs"],
+        },
+      ],
+      targetLanguage: "it",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning English. The translation shows the learner understood what they heard, so a shorter everyday way to say the same thing is right: "seu telefone" for the number, "seu ponto" for "your point", "de intérprete" without "um". The English sentence is what they're learning to write, so it keeps every word. Facts never go: "agora", "duas" and "não" stay.`,
+    expected: {
+      sentences: [
+        {
+          orders: { invalid: ["What is your phone?"], valid: [] },
+          translationOrders: { invalid: [], valid: ["Qual é seu telefone?"] },
+        },
+        {
+          orders: { invalid: [], valid: [] },
+          translationOrders: {
+            invalid: ["Entendo seu ponto de vista, mas a cobrança está"],
+            valid: ["Entendo seu ponto, mas a cobrança está incorreta"],
+          },
+        },
+        {
+          orders: { invalid: ["I need interpreter, please"], valid: [] },
+          translationOrders: {
+            invalid: ["Preciso um intérprete, por favor"],
+            valid: ["Preciso de intérprete, por favor"],
+          },
+        },
+        {
+          orders: { invalid: ["The store is open"], valid: [] },
+          translationOrders: {
+            invalid: ["A loja está aberta"],
+            valid: ["Agora a loja está aberta"],
+          },
+        },
+        {
+          orders: { invalid: ["The bedroom has tables"], valid: [] },
+          translationOrders: { invalid: ["O quarto tem mesas"], valid: [] },
+        },
+      ],
+    },
+    id: "pt-en-understood-looser",
+    userInput: {
+      learnerLanguage: "pt",
+      sentences: [
+        { sentence: "What is your phone number?", translation: "Qual é seu número de telefone?" },
+        {
+          sentence: "I see your point, but the charge is incorrect",
+          translation: "Entendo seu ponto de vista, mas a cobrança está incorreta",
+        },
+        {
+          sentence: "I need an interpreter, please",
+          translation: "Preciso de um intérprete, por favor",
+        },
+        { sentence: "The store is open now", translation: "A loja está aberta agora" },
+        { sentence: "The bedroom has two tables", translation: "O quarto tem duas mesas" },
+      ],
+      targetLanguage: "en",
+    },
+  },
 ];

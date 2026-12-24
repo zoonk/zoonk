@@ -1,7 +1,12 @@
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import {
+  attemptFixture,
+  learnerSkillFixture,
+  mistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
-import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,6 +28,10 @@ async function learnerWithGoals() {
 
   await planFixture({ goalId: goal.id });
   return { goal, other, user };
+}
+
+function at(day: number, time: string) {
+  return new Date(`2026-10-${day}T${time}Z`);
 }
 
 describe(getWeeklyRecap, () => {
@@ -52,62 +61,122 @@ describe(getWeeklyRecap, () => {
     expect(result.recap.challengeWins).toBe(3);
   });
 
-  it("tells the learner's week, whichever goal they studied and whichever one is open", async () => {
+  it("counts only what was studied in the goal, and everything without one", async () => {
     const { goal, other, user } = await learnerWithGoals();
 
-    await Promise.all([
-      learningEventFixture({ goalId: other.id, localDate: TUESDAY, userId: user.id }),
-      dailyProgressFixtureMany([
-        {
-          correctAnswers: 2,
-          date: LAST_WEDNESDAY,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 300,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 3,
-          date: MONDAY,
-          incorrectAnswers: 2,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 630,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 4,
-          date: TUESDAY,
-          lessonsCompleted: 3,
-          timeSpentSeconds: 20,
-          userId: user.id,
-        },
-      ]),
-    ]);
+    const study = (goalId: string, localDate: Date, seconds: number, correctAnswers: number) =>
+      learningEventFixture({ correctAnswers, goalId, localDate, seconds, userId: user.id });
 
-    const expected = {
-      recap: {
-        comparison: { days: 1, minutes: 5, questions: 7 },
-        lastWeek: { averageMinutes: 5, daysStudied: [LAST_WEDNESDAY], minutes: 5, questions: 2 },
-        week: { averageMinutes: 5, daysStudied: [MONDAY, TUESDAY], minutes: 10, questions: 9 },
-      },
-      status: "ready",
-    };
+    await Promise.all([
+      study(goal.id, LAST_WEDNESDAY, 300, 2),
+      study(goal.id, MONDAY, 600, 4),
+      study(other.id, MONDAY, 1200, 7),
+      study(other.id, TUESDAY, 900, 5),
+    ]);
 
     await expect(
       getWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
-    ).resolves.toMatchObject(expected);
+    ).resolves.toMatchObject({
+      recap: {
+        comparison: { days: 0, minutes: 5, questions: 2 },
+        week: { averageMinutes: 10, daysStudied: [MONDAY], minutes: 10, questions: 4 },
+      },
+    });
+
+    await expect(
+      getWeeklyRecap({ goalId: other.id, weekStart: "2026-10-12" }),
+    ).resolves.toMatchObject({
+      recap: {
+        lastWeek: { daysStudied: [], minutes: 0, questions: 0 },
+        week: { daysStudied: [MONDAY, TUESDAY], minutes: 35, questions: 12 },
+      },
+    });
 
     await expect(
       getWeeklyRecap({ timeZone: "UTC", weekStart: "2026-10-12" }),
-    ).resolves.toMatchObject(expected);
+    ).resolves.toMatchObject({
+      recap: { week: { daysStudied: [MONDAY, TUESDAY], minutes: 45, questions: 16 } },
+    });
+  });
+
+  it("keeps another goal's topics, reviews, fixes and wins out of a goal's week", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const [studied, started, skill] = await Promise.all([
+      goalFixture({ timezone: "UTC", userId: user.id }),
+      goalFixture({ timezone: "UTC", userId: user.id }),
+      skillFixture(),
+    ]);
+
+    const graph = { skills: plannedSkills([skill]) };
+
+    const [{ items }] = await Promise.all([
+      planFixture({ goalId: studied.id, graph, items: [{ kind: "boss", skillId: skill.id }] }),
+      planFixture({ goalId: started.id, graph }),
+    ]);
+
+    const fixedAt = at(13, "12:01:00");
+    const badgeKey = `trapHunter:${items[0]?.id}`;
+
+    const review = (goalId: string, endedAt: Date, seconds = 180) =>
+      learningEventFixture({
+        correctAnswers: 1,
+        endedAt,
+        goalId,
+        kind: "review",
+        lessonKind: "capsule",
+        seconds,
+        userId: user.id,
+      });
+
+    const answer = (answeredAt: Date, isCorrect: boolean) =>
+      attemptFixture({ answeredAt, isCorrect, skillId: skill.id, userId: user.id });
+
+    await Promise.all([
+      review(studied.id, at(12, "12:02:00")),
+      review(studied.id, at(13, "12:02:00")),
+      review(studied.id, at(14, "12:02:00")),
+      // Paused at noon for the other goal's review, and finished after it.
+      review(started.id, at(13, "15:00:00"), 4 * 3600),
+      answer(at(12, "12:01:00"), false),
+      answer(fixedAt, true),
+      answer(at(14, "12:01:00"), true),
+      learnerSkillFixture({ createdAt: fixedAt, reps: 3, skillId: skill.id, userId: user.id }),
+      milestoneFixture({ earnedAt: fixedAt, key: badgeKey, userId: user.id }),
+      mistakeFixture({ fixedAt, status: "fixed", userId: user.id }),
+    ]);
+
+    const all = {
+      badges: [{ key: badgeKey }],
+      buddyAte: { fixes: 1, newIdeas: 1, reviews: 3 },
+      turnaround: { name: skill.name },
+    };
+
+    await expect(
+      getWeeklyRecap({ goalId: studied.id, weekStart: "2026-10-12" }),
+    ).resolves.toMatchObject({ recap: all });
+
+    await expect(
+      getWeeklyRecap({ goalId: started.id, weekStart: "2026-10-12" }),
+    ).resolves.toMatchObject({
+      recap: {
+        badges: [],
+        buddyAte: { fixes: 0, newIdeas: 0, reviews: 1 },
+        turnaround: null,
+        week: { daysStudied: [TUESDAY], questions: 1 },
+      },
+    });
+
+    await expect(
+      getWeeklyRecap({ timeZone: "UTC", weekStart: "2026-10-12" }),
+    ).resolves.toMatchObject({ recap: { ...all, buddyAte: { ...all.buddyAte, reviews: 4 } } });
   });
 
   it("marks a day studied by what was finished on it, with nothing planned, hit or missed", async () => {
     const { goal, user } = await learnerWithGoals();
 
-    await dailyProgressFixtureMany([
-      { date: MONDAY, lessonsCompleted: 1, userId: user.id },
-      { date: TUESDAY, timeSpentSeconds: 600, userId: user.id },
-    ]);
+    await learningEventFixture({ goalId: goal.id, localDate: MONDAY, userId: user.id });
 
     const { result, writes } = await countDatabaseStatements(() =>
       getStudiedWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" }),
@@ -131,7 +200,7 @@ describe(getWeeklyRecap, () => {
       recap: { weekStart: new Date("2026-10-19T00:00:00Z") },
     });
 
-    await dailyProgressFixtureMany([{ date: MONDAY, lessonsCompleted: 1, userId: user.id }]);
+    await learningEventFixture({ goalId: goal.id, localDate: MONDAY, userId: user.id });
 
     await expect(getWeeklyRecap({ goalId: goal.id })).resolves.toMatchObject({
       recap: { ready: true, weekStart: MONDAY },

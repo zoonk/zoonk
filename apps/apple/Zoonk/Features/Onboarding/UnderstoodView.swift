@@ -707,9 +707,9 @@ private struct LockedGoalsNote: View {
         GateWords(title: subscriberTitle, line: pauseLine)
       }
     } else if offersRemedy {
-      CreateAccountGate(title: guestTitle)
+      CreateAccountGate(title: .moreGoalsWithAccount)
     } else {
-      GateWords(title: guestTitle)
+      GateWords(title: .moreGoalsWithAccount)
     }
   }
 
@@ -730,8 +730,10 @@ private struct LockedGoalsNote: View {
         "Pause another goal to start one of these.", tableName: "Onboarding",
         comment: "Under the goals a card can't start yet; pausing a goal keeps its progress")
   }
+}
 
-  private var guestTitle: Text {
+extension Text {
+  static var moreGoalsWithAccount: Text {
     Text(
       "More goals at once come with a free account", tableName: "Onboarding",
       comment:

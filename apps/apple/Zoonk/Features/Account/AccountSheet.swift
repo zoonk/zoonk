@@ -11,6 +11,7 @@ private enum AccountDestination: Hashable {
   case certificates
   case createAccount
   case deleteAccount(AccountDeletionDestination)
+  case logIn
   case preferences
   case plus(AccountSubscription)
   case privacy
@@ -34,9 +35,13 @@ extension AccountDestination {
     case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .plus, .privacy,
       .profile, .reminders:
       true
-    case .createAccount, .deleteAccount, .preferences, .subscription:
+    case .createAccount, .deleteAccount, .logIn, .preferences, .subscription:
       false
     }
+  }
+
+  fileprivate var opensSignIn: Bool {
+    self == .createAccount || self == .logIn
   }
 
   fileprivate var isDeletion: Bool {
@@ -171,7 +176,7 @@ struct AccountSheet: View {
         dismiss()
         onSignedIn?()
       } else {
-        path.removeAll { $0 == .createAccount }
+        path.removeAll(where: \.opensSignIn)
       }
     }
   }
@@ -242,7 +247,7 @@ struct AccountSheet: View {
       CertificatesScreen { code in
         path.append(.certificate(code: code))
       }
-    case .createAccount:
+    case .createAccount, .logIn:
       LoginView()
     case .deleteAccount(let deletion):
       AccountDeletionView(
@@ -367,8 +372,8 @@ struct AccountSheet: View {
     // A sign-in from a page that needs an account stays on it, as main's login returns to it, once
     // the profile is set up.
     case .signedIn(let account)
-    where !signsIn && (previous.isSignedOut || path.last == .createAccount):
-      path.removeAll { $0 == .createAccount }
+    where !signsIn && (previous.isSignedOut || path.last?.opensSignIn == true):
+      path.removeAll(where: \.opensSignIn)
 
       if account.needsProfileSetup {
         opensAt = path.last
@@ -381,7 +386,7 @@ struct AccountSheet: View {
     case .signedOut, .unavailable:
       switch path.last {
       case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount,
-        .plus, .preferences, .privacy, .profile, .reminders, .subscription:
+        .logIn, .plus, .preferences, .privacy, .profile, .reminders, .subscription:
         path.removeAll()
       case .deleteAccount, nil:
         break
@@ -424,8 +429,8 @@ struct AccountUnavailable: View {
   }
 }
 
-/// A guest gets "Create a free account" instead of logging out, which would lose their plan, and a
-/// visitor, with no `account`, gets "Log in".
+/// A guest gets "Create a free account" and "Log in" instead of logging out, which would lose their
+/// plan, and a visitor, with no `account`, gets "Log in".
 private struct SettingsHubView: View {
   @Environment(\.sidebarHasFeedback) private var sidebarHasFeedback
   @Environment(AppRouter.self) private var router
@@ -459,13 +464,19 @@ private struct SettingsHubView: View {
           // Main's profile link is a block over the settings, its avatar the only room it takes.
           .listBlock()
         } else {
-          AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
-            ListRow(
-              account == nil
-                ? LocalizedStringResource("Log in", table: "Account")
-                : LocalizedStringResource("Create a free account", table: "Account")
-            ) {
-              RowSymbol(account == nil ? "person.crop.circle" : "person.badge.plus")
+          if account != nil {
+            AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
+              ListRow(LocalizedStringResource("Create a free account", table: "Account")) {
+                RowSymbol("person.badge.plus")
+              } trailing: {
+                EmptyView()
+              }
+            }
+          }
+
+          AccountSectionLink(destination: .logIn, sectionOpen: sectionOpen) {
+            ListRow(LocalizedStringResource("Log in", table: "Account")) {
+              RowSymbol("person.crop.circle")
             } trailing: {
               EmptyView()
             }

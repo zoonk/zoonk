@@ -3,7 +3,7 @@
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
-import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
+import { type LessonLimit, LimitLogInLink, LimitMainLink } from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
 import { ChangeSaveError } from "../_components/save-error";
@@ -204,7 +204,7 @@ export function NextStopActionBar({
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
       <QuestionActions
         back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={second}
+        secondary={limit ? <LimitLogInLink limit={limit} /> : second}
       >
         <MainPlace
           alternative={alternative}

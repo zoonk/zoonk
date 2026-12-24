@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "무료 계정 만들기"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -3727,7 +3733,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, other {#일 후}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -9226,15 +9231,16 @@ msgid "We can’t teach {instrument} yet"
 msgstr "아직 {instrument}을(를) 가르쳐 드릴 수 없어요"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "다른 목표를 시작하려면 무료 계정을 만드세요"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "무료 계정이 있으면 더 많은 목표를 동시에 학습할 수 있어요"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "계정 없이도 목표 하나를 진행할 수 있어요. 계정을 만들면 계획과 진도가 그대로 이어져요."
+msgstr "계정 없이도 목표 하나를 진행할 수 있어요. 계획과 진도는 그대로 유지돼요."
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
@@ -9391,9 +9397,9 @@ msgid "No more quick explanations today"
 msgstr "오늘은 간단한 설명을 더 받을 수 없어요"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "계정이 없으면 목표 하나만 공부할 수 있어요. 다른 목표를 시작하려면 무료 계정을 만들어 보세요."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "계정이 없으면 목표 하나만 공부할 수 있어요."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"
@@ -10186,11 +10192,6 @@ msgstr "더 많은 목표를 동시에 학습하려면 구독이 필요해요"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, =1 {이 목표를 시작하려면 다른 목표를 일시 중지하세요.} other {이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "무료 계정을 만들면 더 많은 목표를 동시에 학습할 수 있어요"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"

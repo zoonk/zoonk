@@ -43,7 +43,7 @@ import com.zoonk.android.feature.onboarding.course.CourseStartFailure
 import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
-import com.zoonk.android.feature.onboarding.start.CreateAccountButton
+import com.zoonk.android.feature.onboarding.start.AccountActions
 import com.zoonk.android.feature.plan.SharedPlanPath
 import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
@@ -157,7 +157,7 @@ internal fun PlanLinkScreen(
                     if (room != null) {
                         AtLimitBar(onSubscribe = { navigator.open(AppRoute.Subscription) }, onMakeRoom = vm::openRoom)
                     } else if (limit?.needsAccount == true) {
-                        CreateAccountButton { navigator.open(AppRoute.Login) }
+                        AccountActions { navigator.open(AppRoute.Login) }
                     } else if (limit?.isPlusLimit == true) {
                         LimitBar(
                             limit,

@@ -69,7 +69,7 @@ export const milestonePaths = {
   "/me/weekly-recap": {
     get: {
       description:
-        "The week's logbook: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
+        "The week's logbook, for one goal or for everything the learner studied: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
       operationId: "getCurrentUserWeeklyRecap",
       requestParams: { query: weeklyRecapInputSchema },
       responses: {

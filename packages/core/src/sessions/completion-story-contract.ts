@@ -104,7 +104,8 @@ export const weekBeatSchema = beat.extend({
           studied: z
             .boolean()
             .meta({
-              description: "Whether the learner finished an activity that day, in any goal",
+              description:
+                "Whether the learner finished an activity that day in the goal this one was studied in, or in any goal when it belongs to none",
             }),
         })
         .meta({ id: "StudyStoryWeekDay" }),
