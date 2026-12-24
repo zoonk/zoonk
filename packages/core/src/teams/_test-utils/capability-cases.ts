@@ -109,6 +109,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listCourseWords: { can: RUN, input: () => ({}) },
   listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  // Courses and conversations are the company's, whoever leads.
+  listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
@@ -196,12 +198,14 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
+  seeDayOne: { can: RUN, input: () => ({}) },
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
   seeHome: { can: RUN, input: () => ({}) },
+  seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },
   seePerson: {
@@ -244,6 +248,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
+  // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
+  tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   writeToPeople: {

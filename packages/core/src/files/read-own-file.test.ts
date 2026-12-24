@@ -9,7 +9,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-takes/spoken-take-contract";
-import { readOwnFile, toOwnFileResponse } from "./read-own-file";
+import { toPrivateFileResponse } from "./private-file";
+import { readOwnFile } from "./read-own-file";
 
 const ETAG = '"etag-1"';
 
@@ -82,7 +83,7 @@ describe(readOwnFile, () => {
       throw new Error(`Expected the file, got ${file.status}`);
     }
 
-    const response = await toOwnFileResponse({ file, range: null });
+    const response = await toPrivateFileResponse({ file, range: null });
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
@@ -224,7 +225,7 @@ describe(readOwnFile, () => {
     expect(vi.mocked(get).mock.calls[0]?.[1]).toMatchObject({ ifNoneMatch: ETAG });
     expect(file).toStrictEqual({ etag: ETAG, status: "notModified" });
 
-    const response = await toOwnFileResponse({
+    const response = await toPrivateFileResponse({
       file: { etag: ETAG, status: "notModified" },
       range: null,
     });

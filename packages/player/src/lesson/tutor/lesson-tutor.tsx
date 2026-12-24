@@ -1,6 +1,10 @@
 "use client";
 
-import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
+import {
+  type TutorIdentity,
+  useHelpIdentity,
+  useTutorIdentity,
+} from "@zoonk/learn/conversation/tutor-identity";
 import { useMemo } from "react";
 import { type LessonQuestionContext } from "../../questions/lesson-question-context";
 import { type LessonQuestionNavigation } from "../../questions/lesson-question-navigation";
@@ -85,7 +89,9 @@ function LessonTutorHost({
   const { lesson } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
   const activeContext = useTutorContext();
-  const identity = useTutorIdentity(tutor.buddy);
+  const buddy = useTutorIdentity(tutor.buddy);
+  const help = useHelpIdentity();
+  const identity = tutor.isHelp ? help : buddy;
 
   const lessonStepIds = useMemo(() => Object.keys(state.steps), [state.steps]);
   const target = useMemo(() => ({ kind: "lesson" as const, lessonId: lesson.id }), [lesson.id]);

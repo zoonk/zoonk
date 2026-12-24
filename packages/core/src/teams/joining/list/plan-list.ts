@@ -25,7 +25,7 @@ export type KnownPerson = {
 type Side = { name: string; team: string | null };
 
 /** Two that may be one person. Nobody's joined to somebody else on a name alone. */
-export type Doubt = { first: Side; id: string; second: Side };
+type Doubt = { first: Side; id: string; second: Side };
 
 export type PersonChange = {
   after: Partial<

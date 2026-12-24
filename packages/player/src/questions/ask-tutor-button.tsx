@@ -1,8 +1,8 @@
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { AskTutorFace } from "./ask-tutor-face";
+import { useTutorWords } from "./use-tutor-words";
 
 export type AskTutorSize = "sm" | "task";
 
@@ -24,8 +24,7 @@ export function AskTutorButton({
   onIntent?: () => void;
   size: AskTutorSize;
 }) {
-  const t = useExtracted();
-  const name = t("Ask {name}", { name: identity.name });
+  const { button: name } = useTutorWords(identity);
 
   if (size === "task") {
     return (

@@ -3,6 +3,7 @@ import { type TeamsPerson, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
+import { getTeamsTag } from "../access/run-teams-capability";
 import { getNoticeVersion } from "../settings/notice-version";
 
 /** A company somebody works at, and what they are there. */
@@ -11,6 +12,7 @@ export type MyCompany = {
   address: string;
   /** `#rrggbb`. */
   color: string | null;
+  id: string;
   /** They read what it sees of them, as it is today. */
   hasReadNotice: boolean;
   /** They lead at least one team. */
@@ -23,7 +25,7 @@ export type MyCompany = {
 };
 
 /** `yes`: somebody there has to say it. `day`: their first one is ahead. `plan`: the company isn't set up yet. */
-export type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
+type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
 
 export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
@@ -63,6 +65,9 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     where: { leftOn: null, userId },
   });
 
+  // Somebody else lets them in, takes them out and changes what they are there.
+  cacheTag(...people.map(({ organizationId }) => getTeamsTag(organizationId)));
+
   const looks = await prisma.organization.findMany({
     select: { id: true, logo: true, name: true },
     where: { id: { in: people.map(({ organizationId }) => organizationId) } },
@@ -86,6 +91,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
         address: company.address,
         color: company.color,
         hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
+        id: look.id,
         leads: groups.length > 0,
         logo: look.logo,
         name: look.name,
@@ -96,4 +102,38 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
       .filter((person) => !isIn(person))
       .map((person) => ({ name: person.look.name, waitsFor: whatFor(person) })),
   };
+}
+
+/** What somebody may have an AI or a command line do at the companies that train their people there. */
+export async function listTeamsForTools({
+  organizationId,
+  userId,
+}: {
+  /** The one a tool's connection was made for. Null for every one of theirs. */
+  organizationId: string | null;
+  userId: string;
+}) {
+  const people = await prisma.teamsPerson.findMany({
+    where: {
+      approvedAt: { not: null },
+      leftOn: null,
+      role: { not: "learns" },
+      stays: { some: { toDay: null } },
+      userId,
+      ...(organizationId && { organizationId }),
+    },
+  });
+
+  const named = await prisma.organization.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, slug: true },
+    where: { id: { in: people.map((person) => person.organizationId) } },
+  });
+
+  const roles = new Map(people.map((person) => [person.organizationId, person.role]));
+
+  return named.map((organization) => ({
+    ...organization,
+    role: roles.get(organization.id) ?? ("learns" as const),
+  }));
 }

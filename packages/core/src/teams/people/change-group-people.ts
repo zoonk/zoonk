@@ -1,10 +1,10 @@
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
+import { readToday } from "./_utils/read-today";
 
 const BY_NAME = [{ person: { name: "asc" as const } }, { personId: "asc" as const }];
 
@@ -39,6 +39,7 @@ export const changeGroupPeople = defineTeamsChange({
       }),
     ]);
 
+    const { today } = await readToday(db, now);
     const known = new Set(asked.map(({ id }) => id));
 
     if (!group || [...add, ...(leads ?? [])].some((id) => !known.has(id))) {
@@ -48,7 +49,7 @@ export const changeGroupPeople = defineTeamsChange({
     await db.teamsGroupPerson.deleteMany({ where: { groupId, personId: { in: remove } } });
 
     await db.teamsGroupPerson.createMany({
-      data: [...known].map((personId) => ({ groupId, joinedOn: toUTCMidnight(now), personId })),
+      data: [...known].map((personId) => ({ groupId, joinedOn: today, personId })),
       skipDuplicates: true,
     });
 

@@ -63,6 +63,16 @@ export function countPeople(tx: TransactionClient, organizationId: string): Prom
   return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }
 
+/** Everybody on its list who only comes in once a plan is live. */
+export function countWaitingForPlan(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<number> {
+  return systemDb(tx, organizationId).teamsPerson.count({
+    where: { approvedAt: { not: null }, leftOn: null, stays: { none: { toDay: null } } },
+  });
+}
+
 /** The first of its owners, by the day they came in. */
 export async function findOwnerName(
   tx: TransactionClient,

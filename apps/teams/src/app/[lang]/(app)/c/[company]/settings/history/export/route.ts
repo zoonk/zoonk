@@ -1,9 +1,9 @@
-import { csvLine } from "@/lib/csv";
 import { fileResponse } from "@/lib/file-response";
 import { getHistoryWords } from "@/lib/history-words";
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
 import { readHistory } from "@zoonk/core/teams/settings/history";
-import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { toCsvLine } from "@zoonk/utils/csv";
+import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 async function readPage(company: string, after?: string) {
   const answer = await runTeamsCapability({
@@ -27,11 +27,11 @@ async function* writeHistory({
   locale: SupportedLocale;
 }) {
   const words = await getHistoryWords(locale);
-  yield csvLine(["when", "who", "what"]);
+  yield toCsvLine(words.columns);
 
   for (let page: Page | null = first; page;) {
     yield page.entries
-      .map((entry) => csvLine([entry.at.toISOString(), words.toWho(entry), words.toWhat(entry)]))
+      .map((entry) => toCsvLine([entry.at.toISOString(), words.toWho(entry), words.toWhat(entry)]))
       .join("");
 
     // oxlint-disable-next-line no-await-in-loop -- Each page starts where the one before it ended.
@@ -40,15 +40,15 @@ async function* writeHistory({
 }
 
 /** The same history the page shows, as a table, whole. */
-export async function GET(request: Request, { params }: RouteContext<"/api/history/[company]">) {
-  const { company } = await params;
-  // A route has no language of its own, so the page's link says which one it's in.
-  const lang = new URL(request.url).searchParams.get("lang") ?? "";
-  const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<"/[lang]/c/[company]/settings/history/export">,
+) {
+  const { company, lang } = await params;
   const first = await readPage(company);
 
   return first
-    ? fileResponse(writeHistory({ company, first, locale }), {
+    ? fileResponse(writeHistory({ company, first, locale: getSupportedLocaleFromLanguage(lang) }), {
         name: `${company}-history.csv`,
         type: "text/csv",
       })

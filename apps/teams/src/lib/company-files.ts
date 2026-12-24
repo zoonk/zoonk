@@ -2,11 +2,8 @@ import "server-only";
 import { type TeamsRead } from "@zoonk/core/teams/access/define-teams-capability";
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
 import { listCourseWords, listEveryProof } from "@zoonk/core/teams/data/take-out";
-import { listEverythingGiven } from "@zoonk/core/teams/results/files";
+import { toCsvLine } from "@zoonk/utils/csv";
 import { type z } from "zod";
-import { csvLine } from "./csv";
-
-const DAY_LENGTH = "2026-12-31".length;
 
 async function read<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: TeamsRead<Input, Output>,
@@ -14,10 +11,6 @@ async function read<Input extends z.ZodObject, Output extends z.ZodType>(
 ): Promise<z.output<Output> | null> {
   const answer = await runTeamsCapability({ capability, company, sent });
   return answer.status === "ready" ? capability.output.parse(answer.data) : null;
-}
-
-function toDay(date: Date | null): string {
-  return date ? date.toISOString().slice(0, DAY_LENGTH) : "";
 }
 
 type CourseWords = z.output<typeof listCourseWords.output>;
@@ -66,46 +59,15 @@ function toYes(is: boolean): string {
 }
 
 async function* writeProofs(company: string, first: Proofs) {
-  yield csvLine(PROOF_COLUMNS.map(([name]) => name));
+  yield toCsvLine(PROOF_COLUMNS.map(([name]) => name));
 
   for (let page: Proofs | null = first; page;) {
     yield page.proofs
-      .map((proof) => csvLine(PROOF_COLUMNS.map(([, column]) => column(proof) ?? "")))
+      .map((proof) => toCsvLine(PROOF_COLUMNS.map(([, column]) => column(proof) ?? "")))
       .join("");
 
     // oxlint-disable-next-line no-await-in-loop -- Each page starts where the one before it ended.
     page = page.next ? await read(listEveryProof, { company, sent: { after: page.next } }) : null;
-  }
-}
-
-type Given = z.output<typeof listEverythingGiven.output>;
-
-// oxlint-disable-next-line require-await -- The files are all written the same way, a part at a time.
-async function* writePeople(given: Given) {
-  yield csvLine([
-    "name",
-    "number",
-    "teams",
-    "what",
-    "due",
-    "started",
-    "finished",
-    "state",
-    "passed",
-  ]);
-
-  for (const row of given) {
-    yield csvLine([
-      row.name,
-      row.number ?? "",
-      row.groups.join("; "),
-      row.title ?? "",
-      toDay(row.dueOn),
-      toDay(row.startedOn),
-      toDay(row.doneOn),
-      row.state,
-      row.passed ? toYes(row.passed === "passed") : "",
-    ]);
   }
 }
 
@@ -123,10 +85,6 @@ export const COMPANY_FILES = {
     return (
       first && { name: "courses.txt", parts: writeCourses(company, first), type: "text/plain" }
     );
-  },
-  people: async (company: string): Promise<Written | null> => {
-    const given = await read(listEverythingGiven, { company });
-    return given && { name: "people.csv", parts: writePeople(given), type: "text/csv" };
   },
   proof: async (company: string): Promise<Written | null> => {
     const first = await read(listEveryProof, { company });

@@ -23,10 +23,16 @@ const SAME_PRESS_MS = 10 * MS_PER_MINUTE;
 const MAX_ADDRESS = 40;
 const MAX_DOMAIN = 253;
 const MAX_NAME = 80;
+const MAX_NEED = 500;
 
 const newCompanySchema = companyFactsSchema.extend({
   /** The site we read for them, whose logo it takes. */
   domain: z.string().max(MAX_DOMAIN).nullable(),
+  /** What their team needs, as they typed it before there was a company. Its first day starts from it. */
+  need: z
+    .string()
+    .transform((words) => words.trim().slice(0, MAX_NEED) || null)
+    .nullable(),
   /** A public page of theirs whose logo it takes instead. */
   pageId: uuidSchema().nullable(),
   personName: z.string().trim().min(1).max(MAX_NAME),
@@ -118,7 +124,7 @@ async function open(
   const { id: userId } = account;
   await lockAccount(tx, userId);
 
-  const { domain, name, pageId, personName, ...company } = facts;
+  const { domain, name, need, pageId, personName, ...company } = facts;
   const justOpened = await findJustOpened(tx, { name, userId });
 
   if (justOpened) {
@@ -166,7 +172,7 @@ async function open(
       seesNames: true,
       userId,
     },
-    entry: { after: { name }, before: null, what: "openCompany" },
+    entry: { after: { name, need }, before: null, what: "openCompany" },
   });
 
   return { address, status: "opened" };

@@ -1,5 +1,6 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { CompanyCourses } from "@/components/courses/company-courses";
 import { MyCourses } from "@/components/given/my-courses";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
 import { getMyPlace } from "@/lib/my-company";
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Courses({ params }: Pick<Props, "params">) {
-  const [t, { address }] = await Promise.all([
+  const [t, { address, role }] = await Promise.all([
     getExtracted(),
     getMyPlace({ params, place: "courses" }),
   ]);
@@ -31,14 +32,14 @@ async function Courses({ params }: Pick<Props, "params">) {
   }
 
   const { given, open } = seen.data;
+  const isEmpty = given.length + open.length === 0;
+  const writes = role !== "learns";
 
   return (
     <>
-      {given.length + open.length === 0 ? (
-        <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />
-      ) : (
-        <MyCourses company={address} {...seen.data} />
-      )}
+      {writes && <CompanyCourses company={address} />}
+      {!isEmpty && <MyCourses company={address} {...seen.data} />}
+      {isEmpty && !writes && <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />}
       <OwnZoonkRow withWords />
     </>
   );

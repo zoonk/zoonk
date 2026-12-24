@@ -106,6 +106,18 @@ export const usHealthPrivacy: Requirement = {
     },
   ],
   basis: "law",
+  changes: [
+    {
+      for: healthCare,
+      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      inLessons: false,
+      since: "2027-07-19",
+      words: {
+        en: "Patients get their records sooner from July 19, 2027",
+        es: "Los pacientes reciben su expediente antes desde el 19 de julio de 2027",
+      },
+    },
+  ],
   check: [],
   id: "us-health-privacy",
   languages: ["es"],

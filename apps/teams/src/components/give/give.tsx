@@ -1,0 +1,123 @@
+"use client";
+
+import { useCompany } from "@/components/app/company-context";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Button } from "@zoonk/ui/components/button";
+import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { PlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { type GiveChoices, openGiveAction } from "./give-actions";
+import { GiveForm } from "./give-form";
+import { GiveWhat } from "./give-what";
+import { type GiveFrom, type NamedThing } from "./giving";
+
+/**
+ * The one sheet that gives something: a course, a conversation, a language, something to do or somebody to meet.
+ * Opened from a course it asks who, and from a person or a team it asks what.
+ */
+export function Give({
+  children,
+  company,
+  from,
+  today,
+  variant = "outline",
+}: {
+  /** The button's words, in place of "Give". */
+  children?: React.ReactNode;
+  company: string;
+  from: GiveFrom;
+  today: Date;
+  variant?: React.ComponentProps<typeof Button>["variant"];
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+  const [choices, setChoices] = useState<GiveChoices | null>(null);
+  const [picked, setPicked] = useState<NamedThing | null>(null);
+  const what = from.what ?? picked;
+  const title = useSheetTitle({ from, what });
+
+  const open = async () => {
+    setIsOpen(true);
+    const { data: answer } = await safeAsync(() => openGiveAction({ company }));
+
+    if (answer?.status === "ready") {
+      setChoices(answer.data);
+      return;
+    }
+
+    setIsOpen(false);
+    showErrorToast(t("Something went wrong. Try again."));
+  };
+
+  return (
+    <>
+      <Button onClick={() => void open()} variant={variant}>
+        {children ?? (
+          <>
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            {t({
+              description: "[button] Gives a course or something else to do to people at work.",
+              message: "Give",
+            })}
+          </>
+        )}
+      </Button>
+      <Drawer onOpenChange={setIsOpen} open={isOpen}>
+        <DrawerPopup>
+          <SheetHeader>
+            <DrawerTitle>{title}</DrawerTitle>
+          </SheetHeader>
+          {what ? (
+            <GiveForm
+              choices={choices}
+              company={company}
+              from={from}
+              onBack={from.what ? undefined : () => setPicked(null)}
+              onDone={() => {
+                setIsOpen(false);
+                setPicked(null);
+              }}
+              today={today}
+              what={what}
+            />
+          ) : (
+            <GiveWhat onPick={setPicked} things={choices?.things ?? null} />
+          )}
+        </DrawerPopup>
+      </Drawer>
+    </>
+  );
+}
+
+function useSheetTitle({ from, what }: { from: GiveFrom; what: NamedThing | null }): string {
+  const t = useExtracted();
+  const company = useCompany()?.current.name ?? "";
+  const { group, people = [] } = from;
+
+  if (what) {
+    return what.title;
+  }
+
+  const name = group?.name ?? (people.length === 1 ? people[0]?.name : undefined);
+
+  if (name) {
+    return t({
+      description:
+        "Title of a sheet that gives a person or a team something to learn or do. {name} is that person or team.",
+      message: "Give {name}",
+      values: { name },
+    });
+  }
+
+  return people.length > 0
+    ? t("{count, plural, one {Give # person} other {Give # people}}", { count: people.length })
+    : t({
+        description:
+          "Title of a sheet that gives people at a company something to learn or do. {name} is the company.",
+        message: "Give at {name}",
+        values: { name: company },
+      });
+}

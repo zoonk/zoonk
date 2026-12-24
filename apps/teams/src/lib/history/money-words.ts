@@ -1,0 +1,41 @@
+import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
+import { getExtracted } from "next-intl/server";
+import { type Said } from "./history-entry";
+
+type Kind =
+  | "askOwnerToPay"
+  | "givePlan"
+  | "markClosed"
+  | "openAgain"
+  | "recordPlanChange"
+  | "setAiLimit"
+  | "switchUse";
+
+/** The plan, and what its AI may cost. */
+export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const t = await getExtracted({ locale, namespace: "history" });
+
+  const uses = {
+    calls: { off: t("turned practice by phone off"), on: t("turned practice by phone on") },
+    chats: { off: t("turned practice by chat off"), on: t("turned practice by chat on") },
+    help: { off: t("turned help in lessons off"), on: t("turned help in lessons on") },
+  };
+
+  return {
+    askOwnerToPay: () => t("asked the owner to add a card"),
+    givePlan: () => t("started the plan"),
+    markClosed: () => t("closed the company"),
+    openAgain: () => t("opened the company again"),
+    recordPlanChange: ({ after }) =>
+      after.plan === "canceled" ? t("canceled the plan") : t("kept the plan going"),
+    setAiLimit: ({ after }) =>
+      after.limitCents === null ? t("took away the limit on AI") : t("changed the limit on AI"),
+    switchUse: ({ after }) =>
+      Object.entries(uses)
+        .flatMap(([use, { off, on }]) =>
+          typeof after[use] === "boolean" ? [after[use] ? on : off] : [],
+        )
+        .join(""),
+  };
+}

@@ -17,9 +17,7 @@ async function startTeamDays(request: Request) {
   const now = new Date();
   const companies = await listCompaniesAtDawn(now);
 
-  await Promise.all(
-    companies.map((organizationId) => start(companyDayWorkflow, [{ now, organizationId }])),
-  );
+  await Promise.all(companies.map((company) => start(companyDayWorkflow, [{ ...company, now }])));
 
   return NextResponse.json({ companies: companies.length }, { status: httpStatus.accepted });
 }

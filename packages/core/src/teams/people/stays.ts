@@ -5,16 +5,18 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { giveMissing } from "../work/give-missing";
 import { handOver } from "./_utils/hand-over";
-import { lockCompany } from "./_utils/lock-company";
+import { lockCompany, lockStays } from "./_utils/lock-company";
+import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
 type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
 
 /**
- * `needsPlan`: they're the second and no plan is live, so they wait and the page asks for one. `notYet`: nobody
- * said yes to them, or their first day is ahead. `taken`: somebody there now has their account, email or number.
+ * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan is
+ * live, so they wait and the page asks for one. `notYet`: nobody said yes to them, or their first day is ahead.
+ * `taken`: somebody there now has their account, email or number.
  */
-export type OpenedStay = "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
+export type OpenedStay = "closed" | "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
 
 type Entering = {
   approvedAt: Date | null;
@@ -114,12 +116,15 @@ export async function openStays(
   await lockCompany(tx, organizationId);
 
   const db = systemDb(tx, organizationId);
-  const today = toUTCMidnight(now);
 
-  const found = await db.teamsPerson.findMany({
-    include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
-    where: { id: { in: [...personIds] } },
-  });
+  const [{ today }, { closedAt }, found] = await Promise.all([
+    readToday(db, now),
+    db.teamsCompany.findFirstOrThrow({ select: { closedAt: true } }),
+    db.teamsPerson.findMany({
+      include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
+      where: { id: { in: [...personIds] } },
+    }),
+  ]);
 
   const byId = new Map(found.map((person) => [person.id, person]));
   const people = personIds.flatMap((id) => byId.get(id) ?? []);
@@ -130,7 +135,7 @@ export async function openStays(
   );
 
   const taken = await findTaken(db, mayCome);
-  const free = mayCome.filter(({ id }) => !taken.has(id));
+  const free = closedAt ? [] : mayCome.filter(({ id }) => !taken.has(id));
   const room = free.length > 0 ? await countRoom(tx, { now, organizationId }) : 0;
   const entering = free.slice(0, room);
 
@@ -144,7 +149,7 @@ export async function openStays(
     [...entering, ...people.filter((person) => isThere(person))].map(({ id }) => id),
   );
 
-  const waiting = new Set(free.slice(room).map(({ id }) => id));
+  const ready = new Set(mayCome.map(({ id }) => id));
 
   const toAnswer = (id: string): OpenedStay => {
     if (!byId.has(id)) {
@@ -155,11 +160,15 @@ export async function openStays(
       return "opened";
     }
 
-    if (taken.has(id)) {
-      return "taken";
+    if (!ready.has(id)) {
+      return "notYet";
     }
 
-    return waiting.has(id) ? "needsPlan" : "notYet";
+    if (closedAt) {
+      return "closed";
+    }
+
+    return taken.has(id) ? "taken" : "needsPlan";
   };
 
   return new Map(personIds.map((id) => [id, toAnswer(id)]));
@@ -186,12 +195,15 @@ export async function openWaitingStays(
 ): Promise<number> {
   await lockCompany(tx, organizationId);
 
-  const waiting = await systemDb(tx, organizationId).teamsPerson.findMany({
+  const db = systemDb(tx, organizationId);
+  const { today } = await readToday(db, now);
+
+  const waiting = await db.teamsPerson.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true },
     take: OPEN_LOT,
     where: {
-      OR: [{ firstDay: null }, { firstDay: { lte: toUTCMidnight(now) } }],
+      OR: [{ firstDay: null }, { firstDay: { lte: today } }],
       approvedAt: { not: null },
       leftOn: null,
       stays: { none: { toDay: null } },
@@ -286,9 +298,11 @@ export async function endStays(
   const db = systemDb(tx, organizationId);
 
   const people = await db.teamsPerson.findMany({
-    select: { id: true, role: true },
+    select: { id: true, role: true, userId: true },
     where: { id: { in: [...personIds] }, leftOn: null },
   });
+
+  await lockStays(tx, { organizationId, userIds: people.flatMap(({ userId }) => userId ?? []) });
 
   const ids = people.map(({ id }) => id);
 
@@ -300,7 +314,7 @@ export async function endStays(
     return "lastOwner";
   }
 
-  const today = toUTCMidnight(now);
+  const { today } = await readToday(db, now);
   const lastDay = day && day < today ? toUTCMidnight(day) : today;
   const holders = await findWhoHolds(db, ids);
 

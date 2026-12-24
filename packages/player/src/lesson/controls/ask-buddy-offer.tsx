@@ -4,7 +4,8 @@ import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useTutorBuddy } from "../../questions/tutor-buddy";
+import { type TutorBuddy, useTutorBuddy } from "../../questions/tutor-buddy";
+import { useTutorWords } from "../../questions/use-tutor-words";
 import { getLessonFocusTarget } from "../_utils/lesson-focus";
 import { type ExplainingStep } from "../_utils/lesson-struggle";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -12,7 +13,6 @@ import { DidntGetItButton, hasDidntGetIt } from "./didnt-get-it-button";
 import { useStrugglePause } from "./use-struggle-pause";
 
 function AskBuddyOffer() {
-  const t = useExtracted();
   const buddy = useTutorBuddy();
   const asideShown = useTaskAsideShown();
   const [dismissed, setDismissed] = useState(false);
@@ -37,7 +37,20 @@ function AskBuddyOffer() {
     return null;
   }
 
-  const { name } = buddy.identity;
+  return <BuddyOffer buddy={buddy} offerRef={offerRef} onDismiss={() => setDismissed(true)} />;
+}
+
+function BuddyOffer({
+  buddy,
+  offerRef,
+  onDismiss,
+}: {
+  buddy: TutorBuddy;
+  offerRef: React.Ref<HTMLDivElement>;
+  onDismiss: () => void;
+}) {
+  const t = useExtracted();
+  const words = useTutorWords(buddy.identity);
 
   return (
     <div
@@ -46,7 +59,7 @@ function AskBuddyOffer() {
       data-slot="lesson-ask-buddy-offer"
       ref={offerRef}
     >
-      <p>{t("Taking your time? {name} can explain it another way.", { name })}</p>
+      <p>{words.offer}</p>
 
       <div className="flex flex-wrap gap-2">
         <Button
@@ -59,10 +72,10 @@ function AskBuddyOffer() {
           <span aria-hidden="true" className="flex size-6 items-center justify-center *:size-6!">
             {buddy.identity.avatar}
           </span>
-          {t("Ask {name}", { name })}
+          {words.button}
         </Button>
 
-        <Button onClick={() => setDismissed(true)} size="lg" variant="ghost">
+        <Button onClick={onDismiss} size="lg" variant="ghost">
           {t("No thanks")}
         </Button>
       </div>

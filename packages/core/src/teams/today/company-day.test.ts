@@ -6,7 +6,9 @@ import { finishWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import {
   bringBackWhoIsDue,
+  closeLastDays,
   findMonday,
+  listCompaniesAtDawn,
   listRenewalLots,
   oweLeadNotes,
   oweReminders,
@@ -141,6 +143,54 @@ describe("a company's morning", () => {
       },
       { doneOn: null, dueOn: new Date("2027-06-17"), result: null, round: 2, startedOn: null },
     ]);
+  });
+
+  it("ends last days and forgets who left a month ago, in a closed company too, and nothing they did elsewhere", async () => {
+    const [world, elsewhere] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    const { db, organizationId, people } = world;
+    const longAfter = new Date("2027-04-10T08:12:00Z");
+    const yesterday = new Date("2027-04-09");
+    const herRuns = await db.practiceRun.count({ where: { userId: people.nina.userId } });
+
+    await Promise.all([
+      db.teamsCompany.updateMany({ data: { closedAt: WEDNESDAY }, where: {} }),
+      db.teamsPerson.updateMany({
+        data: { leavesOn: yesterday },
+        where: { id: { in: [people.noah.id, people.victor.id] } },
+      }),
+      prisma.practiceRun.createMany({
+        data: [
+          { organizationId, userId: people.former.userId },
+          { organizationId: elsewhere.organizationId, userId: people.former.userId },
+        ].map((run) => ({ ...run, channel: "chat" as const, page: {} })),
+      }),
+    ]);
+
+    await expect(listCompaniesAtDawn(longAfter)).resolves.toContainEqual({
+      isClosed: true,
+      organizationId,
+    });
+
+    await closeLastDays({ now: longAfter, organizationId });
+    await closeLastDays({ now: longAfter, organizationId });
+
+    const [noah, victor, runs] = await Promise.all([
+      db.teamsPerson.findFirst({ where: { id: people.noah.id } }),
+      db.teamsPerson.findFirst({ where: { id: people.victor.id } }),
+      prisma.practiceRun.findMany({
+        select: { organizationId: true },
+        where: { userId: people.former.userId },
+      }),
+    ]);
+
+    expect(noah).toMatchObject({ leavesOn: null, leftOn: yesterday });
+    // The last owner can't go, and doesn't hold back whoever leaves the same day.
+    expect(victor?.leftOn).toBeNull();
+    expect(runs).toStrictEqual([{ organizationId: elsewhere.organizationId }]);
+    // Whoever is still there keeps theirs.
+    await expect(db.practiceRun.count({ where: { userId: people.nina.userId } })).resolves.toBe(
+      herRuns,
+    );
   });
 
   it("writes to a lead on a Monday about whoever is in their team as it leaves", async () => {

@@ -1,7 +1,9 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { forgetOldLists } from "./forget-old-lists";
 import {
   addPeopleFromList,
   getPeopleList,
@@ -220,7 +222,7 @@ describe("bringing people from a list", () => {
   });
 
   it("puts nobody in before there's a plan, and everybody at once when it comes", async () => {
-    const world = await makeTeamsWorld();
+    const world = await makeTeamsWorld({ isPaid: false });
     const company = world.address;
 
     await world.as("maya", async () => {
@@ -246,6 +248,31 @@ describe("bringing people from a list", () => {
 
       await expect(world.db.teamsPerson.count({ where: stays })).resolves.toBe(2);
     });
+  });
+
+  it("keeps the names of a list only while it can be undone", async () => {
+    const world = await makeTeamsWorld();
+    const company = world.address;
+
+    const listId = await world.as("maya", async () => {
+      const list = await readAs(world, "Name,Email\nAda Bell,ada@finch.example");
+      await addPeopleFromList({ answers: {}, company, left: [], listId: list.listId });
+      return list.listId;
+    });
+
+    const now = new Date();
+    const list = { where: { id: listId } };
+
+    const forgetAfter = async (days: number) => {
+      const appliedAt = new Date(now.getTime() - days * MS_PER_DAY);
+      await world.db.teamsImport.updateMany({ ...list, data: { appliedAt } });
+      await forgetOldLists({ now });
+      return world.db.teamsImport.findFirstOrThrow(list);
+    };
+
+    expect(JSON.stringify(await forgetAfter(29))).toContain("Ada Bell");
+    await expect(forgetAfter(31)).resolves.toMatchObject({ made: null, rows: null });
+    await expect(world.db.teamsPerson.count({ where: { importId: listId } })).resolves.toBe(1);
   });
 
   it("opens a file only for whoever runs it", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { CSV_START } from "@zoonk/utils/csv";
 
 /** A file for whoever asked, written as each part is read, so years of it never sit whole in memory. */
 export function fileResponse(
@@ -21,8 +22,7 @@ export function fileResponse(
       }
     },
     start(controller) {
-      // Without it, Excel reads an accent as two letters.
-      controller.enqueue(encoder.encode("\uFEFF"));
+      controller.enqueue(encoder.encode(CSV_START));
     },
   });
 

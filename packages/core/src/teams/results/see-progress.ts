@@ -7,6 +7,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { reachedWhere } from "../giving/_utils/reach-people";
+import { readToday } from "./_utils/read-today";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
 
@@ -78,11 +79,12 @@ export const seeProgress = defineTeamsRead({
     people: z.int(),
     started: z.int(),
     title: z.string(),
+    today: z.date(),
     trainingId: uuidSchema(),
   }),
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
-    const [training, works, topics, isGoing] = await Promise.all([
+    const [training, works, topics, isGoing, today] = await Promise.all([
       findTraining(db, trainingId),
       db.teamsWork.findMany({
         select: { doneOn: true, dueOn: true, personId: true, startedOn: true },
@@ -90,6 +92,7 @@ export const seeProgress = defineTeamsRead({
       }),
       readTopics(db, { actor, trainingId }),
       isStillGoing(db, { now, trainingId }),
+      readToday(db, now),
     ]);
 
     const days = works.flatMap(({ doneOn, dueOn }) => (!doneOn && dueOn ? dueOn.getTime() : []));
@@ -101,6 +104,7 @@ export const seeProgress = defineTeamsRead({
       helped: topics.helped,
       isGoing,
       title: training.title,
+      today,
       trainingId,
     };
   },
@@ -129,10 +133,11 @@ export const listProgress = defineTeamsRead({
       }),
     ),
     title: z.string(),
+    today: z.date(),
   }),
   reach: "people",
-  run: async ({ db }, { after, state, trainingId }) => {
-    const training = await findTraining(db, trainingId);
+  run: async ({ db, now }, { after, state, trainingId }) => {
+    const [training, today] = await Promise.all([findTraining(db, trainingId), readToday(db, now)]);
     const isOpen = { doneOn: null, kind: "training" as const, trainingId };
 
     const where = {
@@ -175,6 +180,7 @@ export const listProgress = defineTeamsRead({
         };
       }),
       title: training.title,
+      today,
     };
   },
   tool: false,

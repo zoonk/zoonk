@@ -7,46 +7,72 @@ const PAGE_SIZE = 50;
 
 const fieldsSchema = z.record(z.string(), z.json());
 
+const entrySchema = z.object({
+  /** What it's about, by the name it has now: a person, a team, a course or a practice. */
+  about: z.string().nullable(),
+  after: fieldsSchema,
+  at: z.date(),
+  before: fieldsSchema,
+  by: z.enum(["person", "tool", "zoonk"]),
+  id: uuidSchema(),
+  kind: z.enum(HISTORY_KINDS),
+  personName: z.string().nullable(),
+  /** Who something was given to, by team or by name. Nobody here is everybody. */
+  to: z.array(z.string()),
+  toolName: z.string().nullable(),
+});
+
 /** Who did what, the newest first: a person, an AI and whose, or us. */
 export const readHistory = defineTeamsRead({
   input: z.strictObject({ after: uuidSchema().optional() }),
   name: "readHistory",
   needs: "runs",
-  output: z.object({
-    entries: z.array(
-      z.object({
-        /** The person or team it's about, by the name they have now. */
-        about: z.string().nullable(),
-        after: fieldsSchema,
-        at: z.date(),
-        before: fieldsSchema,
-        by: z.enum(["person", "tool", "zoonk"]),
-        id: uuidSchema(),
-        kind: z.enum(HISTORY_KINDS),
-        personName: z.string().nullable(),
-        toolName: z.string().nullable(),
-      }),
-    ),
-    next: uuidSchema().nullable(),
-  }),
+  output: z.object({ entries: z.array(entrySchema), next: uuidSchema().nullable() }),
   reach: "people",
   run: async ({ db }, { after }) => {
     const found = await db.teamsHistory.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: PAGE_SIZE + 1,
-      where: { what: { in: [...HISTORY_KINDS] } },
+      where: {
+        // Writing one that came to nothing says so where it was asked.
+        NOT: { aboutId: null, what: "keepSituation" },
+        what: { in: [...HISTORY_KINDS] },
+      },
       ...(after && { cursor: { id: after }, skip: 1 }),
     });
 
     const entries = found.slice(0, PAGE_SIZE);
     const ids = entries.flatMap(({ aboutId }) => (aboutId ? [aboutId] : []));
 
-    const [people, groups] = await Promise.all([
-      db.teamsPerson.findMany({ select: { id: true, name: true }, where: { id: { in: ids } } }),
-      db.teamsGroup.findMany({ select: { id: true, name: true }, where: { id: { in: ids } } }),
+    const about = { where: { id: { in: ids } } };
+
+    const [people, groups, trainings, situations, given] = await Promise.all([
+      db.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
+      db.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
+      db.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
+      db.teamsSituation.findMany({ select: { id: true, title: true }, ...about }),
+      db.teamsAssignment.findMany({
+        select: {
+          id: true,
+          targets: {
+            select: { group: { select: { name: true } }, person: { select: { name: true } } },
+          },
+        },
+        ...about,
+      }),
     ]);
 
-    const nameOf = new Map([...people, ...groups].map(({ id, name }) => [id, name]));
+    const nameOf = new Map([
+      ...[...people, ...groups].map(({ id, name }) => [id, name] as const),
+      ...[...trainings, ...situations].map(({ id, title }) => [id, title] as const),
+    ]);
+
+    const toOf = new Map(
+      given.map(({ id, targets }) => [
+        id,
+        targets.flatMap(({ group, person }) => group?.name ?? person?.name ?? []),
+      ]),
+    );
 
     return {
       entries: entries.map((entry) => ({
@@ -58,6 +84,7 @@ export const readHistory = defineTeamsRead({
         id: entry.id,
         kind: z.enum(HISTORY_KINDS).parse(entry.what),
         personName: entry.personName,
+        to: toOf.get(entry.aboutId ?? "") ?? [],
         toolName: entry.toolName,
       })),
       next: found.length > PAGE_SIZE ? (entries.at(-1)?.id ?? null) : null,

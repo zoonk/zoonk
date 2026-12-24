@@ -190,6 +190,30 @@ describe("giving something", () => {
     expect(given).toStrictEqual([]);
   });
 
+  it("stops when the plan ended or the company closed, and what's there stays", async () => {
+    const other = await makeTeamsWorld();
+    const { db, organizationId, people } = other;
+    const there = await db.teamsWork.count();
+    const training = await makeTraining(other);
+    const plan = { plan: "teams", referenceId: organizationId };
+
+    await give(other, { trainingId: training.id });
+
+    await prisma.subscription.updateMany({ data: { endedAt: NOW }, where: plan });
+
+    await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);
+
+    await prisma.subscription.updateMany({ data: { endedAt: null }, where: plan });
+    await db.teamsCompany.updateMany({ data: { closedAt: NOW }, where: {} });
+
+    await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);
+    await expect(db.teamsWork.count()).resolves.toBe(there);
+
+    await db.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
+
+    await expect(giveTo(other, [people.nina.id])).resolves.toHaveLength(1);
+  });
+
   it("never reaches a course that isn't ready", async () => {
     const training = await makeTraining(world);
 

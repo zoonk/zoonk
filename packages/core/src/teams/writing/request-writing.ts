@@ -5,11 +5,12 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
+import { changeBrief } from "../trainings/brief";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
-const FREE_REWRITES = 2;
+const MAX_FREE_LESSONS = 12;
 
 type Asked = {
   now?: Date;
@@ -62,17 +63,25 @@ async function areTheirs(
   return found === lessonIds.length;
 }
 
-/** A lesson of the free course can be written over twice, to add what it left out. After that it takes a plan. */
-async function mayRewriteFree(
+/**
+ * What a free course can still have written after its first lessons: one that failed, or one with a rule it left
+ * out. The count stays with the training, so no way of asking starts it over.
+ */
+async function takeFreeLessons(
   tx: TransactionClient,
-  lessonIds: readonly string[],
+  {
+    count,
+    organizationId,
+    trainingId,
+  }: { count: number; organizationId: string; trainingId: string },
 ): Promise<boolean> {
-  const { _max } = await tx.step.aggregate({
-    _max: { version: true },
-    where: { lessonId: { in: [...lessonIds] } },
+  const { freeLessons } = await changeBrief(tx, {
+    change: (brief) => ({ freeLessons: brief.freeLessons + count }),
+    organizationId,
+    trainingId,
   });
 
-  return (_max.version ?? 0) <= FREE_REWRITES;
+  return freeLessons <= MAX_FREE_LESSONS;
 }
 
 /**
@@ -116,7 +125,10 @@ export async function requestWriting(
     return { lessonIds, status: "owed" };
   }
 
-  if (again && payer.kind === "free" && !(await mayRewriteFree(tx, lessonIds))) {
+  if (
+    payer.kind === "free" &&
+    !(await takeFreeLessons(tx, { ...payer, count: lessonIds.length }))
+  ) {
     return { status: "freeUsed" };
   }
 
@@ -135,21 +147,23 @@ export async function requestWriting(
   return { lessonIds, status: "owed" };
 }
 
-/** The payer's own, with its lessons still to name: one that has them is never named again. */
 async function isOwnCourse(
   tx: TransactionClient,
-  { courseId, payer }: { courseId: string; payer: WritingPayer },
+  { courseId, isNamed, payer }: { courseId: string; isNamed?: false; payer: WritingPayer },
 ): Promise<boolean> {
   const organization =
     payer.kind === "zoonk" ? { slug: ZOONK_TEAMS_SLUG } : { id: payer.organizationId };
 
   const count = await tx.course.count({
     where: {
-      OR: [{ outlineStatus: null }, { outlineStatus: { not: "completed" } }],
       archivedAt: null,
       id: courseId,
       organization,
       userId: null,
+      // One that has its lessons is never named again.
+      ...(isNamed === false && {
+        OR: [{ outlineStatus: null }, { outlineStatus: { not: "completed" } }],
+      }),
     },
   });
 
@@ -164,7 +178,7 @@ export async function requestCourseWriting(
   tx: TransactionClient,
   { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
 ): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
-  if (!(await isOwnCourse(tx, { courseId, payer }))) {
+  if (!(await isOwnCourse(tx, { courseId, isNamed: false, payer }))) {
     return { status: "notFound" };
   }
 
@@ -181,6 +195,37 @@ export async function requestCourseWriting(
 
   await owe(tx, {
     input: { courseId, holdId: held.holdId, job: "writeCourse", payer, requestId },
+    userId,
+  });
+
+  return { status: "owed" };
+}
+
+/**
+ * Has a training's course said in one more language, or that language brought up to date. It's never part of a free
+ * course.
+ */
+export async function requestLanguageWriting(
+  tx: TransactionClient,
+  { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
+): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
+  if (payer.kind === "free") {
+    return { status: "freeUsed" };
+  }
+
+  if (!(await isOwnCourse(tx, { courseId, payer }))) {
+    return { status: "notFound" };
+  }
+
+  const requestId = randomUUID();
+  const held = await holdCourse(tx, { now, payer, requestId });
+
+  if (held.status !== "held") {
+    return held;
+  }
+
+  await owe(tx, {
+    input: { courseId, holdId: held.holdId, job: "writeLanguage", payer, requestId },
     userId,
   });
 

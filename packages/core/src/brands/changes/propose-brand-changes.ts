@@ -5,6 +5,7 @@ import {
   type ContentFixView,
   describePreparedFix,
 } from "../../content-fixes/_utils/content-fix-view";
+import { openLessonsProposal } from "../../teams/proposals/propose";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import {
@@ -14,7 +15,7 @@ import {
   readUndo,
   submitChanges,
 } from "./_utils/submit-changes";
-import { getBrandReviewUrl } from "./review-url";
+import { getReviewUrl } from "./review-url";
 
 type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
 
@@ -46,9 +47,19 @@ async function propose(
   const batchId = result.status === "stored" ? result.batchId : null;
   logBrandChange({ action, actor, batchId, outcome: result.status });
 
-  return result.status === "stored"
-    ? { batchId: result.batchId, reviewUrl: getBrandReviewUrl(result.batchId), status: "proposed" }
-    : result;
+  if (result.status !== "stored") {
+    return result;
+  }
+
+  if (actor.product === "teams") {
+    await openLessonsProposal({ batchId: result.batchId, caller: actor });
+  }
+
+  return {
+    batchId: result.batchId,
+    reviewUrl: getReviewUrl({ ...actor, batchId: result.batchId }),
+    status: "proposed",
+  };
 }
 
 /**

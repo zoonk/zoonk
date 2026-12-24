@@ -7,7 +7,7 @@ import { readUploadedFile } from "../../library/sources/read-upload";
 import { type UploadPage, type UploadReading } from "../../library/sources/read-upload-pages";
 import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
 import { hasWords } from "../../library/sources/source-read-status";
-import { deleteUploadedBlob } from "../../library/sources/upload-blob";
+import { deleteUploadedBlob, keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work";
 import { getMainLanguage } from "./_utils/main-language";
 import { type DocumentToRead, NO_REPLACEMENT } from "./document-reading";
@@ -41,6 +41,8 @@ export async function openDocumentFile({
   }
 
   const { blobUrl, contentType, hash, parsed } = read.content;
+  // A file nobody registered expires in a day, and this one was.
+  await keepUploadedBlob(url);
 
   return {
     file: {

@@ -1,4 +1,3 @@
-import { type CompanyFile } from "@/lib/company-files";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -20,7 +19,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-type Taken = { file: CompanyFile; icon: LucideIcon; label: string; what: string };
+type Taken = { href: string; icon: LucideIcon; label: string; what: string };
 
 /** Each file is a link of the browser's own, so it downloads with nothing else running. */
 export async function TakeRows({ company }: { company: string }) {
@@ -28,29 +27,29 @@ export async function TakeRows({ company }: { company: string }) {
 
   const rows: Taken[] = [
     {
-      file: "courses",
+      href: `/api/data/${company}/courses`,
       icon: BookOpenIcon,
       label: t("Courses"),
       what: t("Every lesson, word for word"),
     },
     {
-      file: "people",
+      href: `/api/tables/training?company=${company}`,
       icon: UsersIcon,
       label: t("People and what they finished"),
       what: t("A spreadsheet"),
     },
-    { file: "proof", icon: ShieldIcon, label: t("Proof of training"), what: t("A spreadsheet") },
+    {
+      href: `/api/data/${company}/proof`,
+      icon: ShieldIcon,
+      label: t("Proof of training"),
+      what: t("A spreadsheet"),
+    },
   ];
 
   return (
     <ListGroup>
-      {rows.map(({ file, icon: Icon, label, what }) => (
-        <a
-          className={LIST_ROW_INTERACTIVE_CLASS}
-          download
-          href={`/api/data/${company}/${file}`}
-          key={file}
-        >
+      {rows.map(({ href, icon: Icon, label, what }) => (
+        <a className={LIST_ROW_INTERACTIVE_CLASS} download href={href} key={href}>
           <ListRowIcon>
             <Icon aria-hidden="true" />
           </ListRowIcon>

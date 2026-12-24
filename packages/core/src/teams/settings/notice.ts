@@ -9,6 +9,16 @@ const MOST_NAMED = 2;
 
 const HERE = { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } };
 
+/** Whoever came in and hasn't read this version, besides whoever sends it, who has it open. */
+function toSend({ personId, version }: { personId: string; version: string }) {
+  return {
+    ...HERE,
+    OR: [{ noticeHash: null }, { noticeHash: { not: version } }],
+    id: { not: personId },
+    userId: { not: null },
+  };
+}
+
 /** What everybody reads before their first course, how many did, and who they're told to ask. */
 export const readNotice = defineTeamsRead({
   input: z.strictObject({}),
@@ -19,14 +29,18 @@ export const readNotice = defineTeamsRead({
     line: z.string().nullable(),
     people: z.int().nonnegative(),
     read: z.int().nonnegative(),
+    /** How many get an email when it's sent. */
+    unread: z.int().nonnegative(),
   }),
   reach: "people",
-  run: async ({ db }) => {
+  run: async ({ actor: { personId }, db }) => {
     const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
+    const version = getNoticeVersion(noticeLine);
 
-    const [people, read, answers] = await Promise.all([
+    const [people, read, unread, answers] = await Promise.all([
       db.teamsPerson.count({ where: HERE }),
-      db.teamsPerson.count({ where: { ...HERE, noticeHash: getNoticeVersion(noticeLine) } }),
+      db.teamsPerson.count({ where: { ...HERE, noticeHash: version } }),
+      db.teamsPerson.count({ where: toSend({ personId, version }) }),
       db.teamsPerson.findMany({
         orderBy: [{ role: "asc" }, { createdAt: "asc" }],
         take: MOST_NAMED,
@@ -34,7 +48,7 @@ export const readNotice = defineTeamsRead({
       }),
     ]);
 
-    return { askNames: answers.map(({ name }) => name), line: noticeLine, people, read };
+    return { askNames: answers.map(({ name }) => name), line: noticeLine, people, read, unread };
   },
   tool: false,
 });
@@ -62,17 +76,13 @@ export const sendNotice = defineTeamsChange({
   needs: "runs",
   output: z.object({ people: z.int().nonnegative() }),
   reach: "people",
-  run: async ({ db, tx }) => {
+  run: async ({ actor: { personId }, db, tx }) => {
     const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
     const version = getNoticeVersion(noticeLine);
 
     const unread = await db.teamsPerson.findMany({
       select: { id: true },
-      where: {
-        ...HERE,
-        OR: [{ noticeHash: null }, { noticeHash: { not: version } }],
-        userId: { not: null },
-      },
+      where: toSend({ personId, version }),
     });
 
     if (unread.length === 0) {

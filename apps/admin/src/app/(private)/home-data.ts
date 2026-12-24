@@ -67,6 +67,12 @@ export async function loadAttention() {
       title: "Account deletions",
     },
     {
+      count: inbox.lawChanges.count,
+      href: "/law-changes",
+      oldest: inbox.lawChanges.oldest,
+      title: "Law changes",
+    },
+    {
       count: inbox.pageDisputes.count,
       href: "/page-disputes",
       oldest: inbox.pageDisputes.oldest,

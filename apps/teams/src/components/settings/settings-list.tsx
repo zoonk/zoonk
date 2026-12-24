@@ -50,10 +50,10 @@ export async function SettingsList({ company }: { company: MyCompany }) {
       }),
       path: "/settings/notice",
     },
+    { icon: SparklesIcon, label: t("Artificial intelligence"), path: "/settings/ai" },
     ...(company.role === "owns"
       ? [{ icon: CreditCardIcon, label: t("Plan and bills"), path: "/settings/billing" }]
       : []),
-    { icon: SparklesIcon, label: t("Artificial intelligence"), path: "/settings/ai" },
     { icon: DownloadIcon, label: t("Your data"), path: "/settings/data" },
     { icon: HistoryIcon, label: t("History"), path: "/settings/history" },
   ];
