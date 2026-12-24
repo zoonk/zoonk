@@ -1,7 +1,9 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { SendLink } from "@/components/people/send-link";
 import { StepPage } from "@/components/steps/step-page";
+import { getOffer } from "@/lib/billing";
 import { getMyCompany } from "@/lib/my-company";
+import { getPlaces } from "@/lib/places";
 import { getGroups } from "@/lib/reads";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -23,11 +25,14 @@ async function Link({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const groups = await getGroups(company.address);
+  const [groups, offer] = await Promise.all([
+    getGroups(company.address),
+    getPlaces(company).includes("people") ? getOffer(params) : null,
+  ]);
 
   return (
     <FreshVisit>
-      <SendLink company={company} groups={groups} />
+      <SendLink company={company} groups={groups} offer={offer} />
     </FreshVisit>
   );
 }

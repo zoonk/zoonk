@@ -23,6 +23,8 @@ export const seeOffer = defineTeamsRead({
   name: "seeOffer",
   needs: "runs",
   output: z.object({
+    /** What each person costs in the month its card pays for now. Null before it pays, and with a contract. */
+    cardCents: z.int().positive().nullable(),
     currency: z.string(),
     /** Our team agreed on its price, so the list's isn't what it pays. */
     isContract: z.boolean(),
@@ -55,7 +57,17 @@ export const seeOffer = defineTeamsRead({
     const asked = company.currency ?? getBillCurrency(company.country);
     const currency = BILL_CURRENCIES.find((code) => code === asked) ?? DEFAULT_CURRENCY;
 
+    const month =
+      plan?.provider === "stripe"
+        ? await prisma.brandPeriod.findFirst({
+            orderBy: { startsAt: "desc" },
+            select: { personCents: true },
+            where: { subscriptionId: plan.id },
+          })
+        : null;
+
     return {
+      cardCents: month?.personCents ?? null,
       currency,
       isContract: plan?.provider === "zoonk",
       isOwner: role === "owns",
