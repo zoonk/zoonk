@@ -4,6 +4,7 @@ import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { useTalkToUs } from "./use-talk-to-us";
 
@@ -22,7 +23,9 @@ export function useChange() {
     act: () => Promise<TeamsAnswer<Data>>,
     { onReady, refusals = {} }: Options<Data> = {},
   ): Promise<boolean> {
-    const { data: answer } = await safeAsync(act);
+    const { data: answer, error } = await safeAsync(act);
+    // One that leaves for another site answers with a rejection the router takes.
+    unstable_rethrow(error);
 
     if (answer?.status === "ready") {
       onReady?.(answer.data);

@@ -63,8 +63,8 @@ function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
     );
   }
 
-  if (item.kind === "language") {
-    return <LanguageButton company={company} size="lg" workId={item.id} />;
+  if (item.kind === "language" && item.language) {
+    return <LanguageButton company={company} language={item.language} size="lg" workId={item.id} />;
   }
 
   return item.waitsForPerson ? null : (
@@ -140,8 +140,8 @@ function TodayRow({ company, item, today }: OnToday) {
   return (
     <ListRow className="items-center">
       {row}
-      {item.kind === "language" ? (
-        <LanguageButton company={company} workId={item.id} />
+      {item.kind === "language" && item.language ? (
+        <LanguageButton company={company} language={item.language} workId={item.id} />
       ) : (
         !item.waitsForPerson && <TickButton company={company} kind={item.kind} workId={item.id} />
       )}

@@ -1,9 +1,7 @@
 "use client";
 
-import { useCompany } from "@/components/app/company-context";
 import { useLanguageName } from "@/components/given/given-title";
 import { useChange } from "@/components/use-change";
-import { getOwnGoalPath, toOwnZoonk } from "@/lib/own-zoonk";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { startLanguageAction, tickWorkAction } from "./today-actions";
@@ -32,31 +30,27 @@ export function TickButton({ company, kind, size = "sm", workId }: Props & { kin
   );
 }
 
-export function LanguageButton({ company, size = "sm", workId }: Props) {
+export function LanguageButton({
+  company,
+  language,
+  size = "sm",
+  workId,
+}: Props & { language: string }) {
   const t = useExtracted();
-  const open = useCompany();
   const nameOf = useLanguageName();
   const { change, pending } = useChange();
+
+  const goal = t({
+    description:
+      "What somebody's private Zoonk opens with, after “I want to”. {language} is a language's name.",
+    message: "learn {language}",
+    values: { language: nameOf(language) },
+  });
 
   return (
     <Button
       busy={pending}
-      onClick={() =>
-        change(() => startLanguageAction({ company, workId }), {
-          onReady: ({ language }) => {
-            if (open) {
-              const goal = t({
-                description:
-                  "What somebody's private Zoonk opens with, after “I want to”. {language} is a language's name.",
-                message: "learn {language}",
-                values: { language: nameOf(language) },
-              });
-
-              globalThis.location.assign(toOwnZoonk(open.ownZoonkUrl, getOwnGoalPath(goal)));
-            }
-          },
-        })
-      }
+      onClick={() => change(() => startLanguageAction({ company, goal, workId }))}
       size={size}
       variant={size === "lg" ? "default" : "outline"}
     >

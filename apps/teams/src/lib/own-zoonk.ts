@@ -1,4 +1,8 @@
-/** A page of their own Zoonk, which signs them in there first: this address has a session of its own. */
+import { MAIN_URL } from "@zoonk/utils/url";
+
+/** It signs them in there first: this address has a session of its own. */
+export const OWN_ZOONK_URL = new URL("/login?next=%2Ftoday", MAIN_URL).toString();
+
 export function toOwnZoonk(ownZoonkUrl: string, path: string): string {
   const url = new URL(ownZoonkUrl);
   url.searchParams.set("next", path);
