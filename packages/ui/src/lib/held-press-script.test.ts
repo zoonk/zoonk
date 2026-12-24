@@ -247,6 +247,42 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
   });
 
+  it("moves a press to the same button in the part that streams in over a stand-in", async () => {
+    const { commit, find, frame, page, press, reached } = openPage(
+      "<nav><button>Search</button><button>Search</button><button>Menu</button></nav>",
+    );
+
+    const standIn = find("button:nth-child(2)");
+    press(standIn);
+    page.document.body.innerHTML =
+      "<nav><button>Search</button><button>Search</button><button>Menu</button><p>Loaded</p></nav>";
+
+    const real = find("button:nth-child(2)");
+    await vi.waitFor(() => expect(real.dataset.held).toBe(""));
+
+    commit();
+    own(...page.document.querySelectorAll("button"));
+    frame(4);
+
+    expect(reached.map(({ target }) => target)).toStrictEqual([real]);
+    expect("held" in real.dataset).toBe(false);
+  });
+
+  it("drops a press when nothing that streams in says the same", async () => {
+    const { commit, find, frame, page, press, reached } = openPage("<button>Add a card</button>");
+
+    press(find("button"));
+    page.document.body.innerHTML = "<button>Close the company</button>";
+    await Promise.resolve();
+
+    commit();
+    own(find("button"));
+    frame(4);
+
+    expect(reached).toHaveLength(0);
+    expect("held" in find("button").dataset).toBe(false);
+  });
+
   it("swallows a press on a control that's off, as React would, without showing it busy", () => {
     const { commit, find, frame, press, reached } = openPage(
       '<button aria-disabled="true">Continue</button>',
