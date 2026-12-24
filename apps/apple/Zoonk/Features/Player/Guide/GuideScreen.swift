@@ -1,0 +1,268 @@
+import SwiftUI
+
+/// One turn of a practice: what's told, what's drawn, one question and one thing to press.
+struct GuideScreen<Ask: View>: View {
+  private enum Help {
+    case none, nudge, show
+  }
+
+  /// Starts again with whatever the learner does.
+  private struct Idle: Equatable {
+    let turn: String
+    let presses: Int
+    let typing: String
+    let isWaiting: Bool
+  }
+
+  @Environment(\.isWideBar) private var isWide
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @AccessibilityFocusState private var isRead: Bool
+  @State private var help = Help.none
+
+  let play: GuidePlay
+  let step: LessonStep
+  let content: ActivityStepContent
+  /// Something open over the practice, such as Ask, stops the wait for help.
+  var isCovered = false
+  var isBusy = false
+  var note: BarNote?
+  let canGoBack: Bool
+  let back: () -> Void
+  @ViewBuilder let ask: Ask
+
+  /// How long a control stays where the turn asks before it counts: passing over isn't stopping.
+  private static var rest: Duration { .milliseconds(450) }
+  /// How long the bar takes to rise to a verdict.
+  private static var verdictRise: Duration { .milliseconds(250) }
+
+  private var isNudged: Bool { help != .none }
+  private var showsMe: Bool { help == .show && play.isWaiting }
+
+  var body: some View {
+    let turn = play.turn
+
+    ScrollViewReader { scroll in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
+          words(turn)
+          GuideScene(
+            play: play, step: step, content: content, taps: play.taps(isNudged: isNudged))
+
+          if isWide {
+            if play.isAnsweredInBar {
+              GuideAnswer(play: play, isNudged: isNudged)
+            }
+            if showsMe { showMe }
+          }
+        }
+        .taskColumn(alignment: .leading)
+      }
+      // A turn opens at its top, with a drawing of its own.
+      .id(turn.id)
+      .onChange(of: play.done.presses.count) {
+        Task {
+          try? await Task.sleep(for: Self.verdictRise)
+          withAnimation(reduceMotion ? nil : .default) { scroll.scrollTo(GuideLit.id) }
+        }
+      }
+    }
+    .overlay(alignment: .bottomTrailing) {
+      if showsMe, !isWide {
+        showMe.padding(.horizontal, pageMargin).padding(.bottom, 16)
+      }
+    }
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsMe)
+    .bottomBar(note: note, band: band) { bar }
+    .lonePage()
+    .background(Color(.background).ignoresSafeArea())
+    .modifier(GuideSound(play: play, isKeyboard: content.template == "keyboardFretboard"))
+    .task(
+      id: Idle(
+        turn: turn.id, presses: play.done.presses.count, typing: play.typing,
+        isWaiting: play.isWaiting && !isCovered)
+    ) {
+      help = .none
+      guard play.isWaiting, !isCovered else { return }
+      let wait = play.guide.help
+      guard (try? await Task.sleep(for: .milliseconds(wait.nudgeAfterMs))) != nil else { return }
+      help = .nudge
+      let rest = wait.showAfterMs - wait.nudgeAfterMs
+      guard (try? await Task.sleep(for: .milliseconds(rest))) != nil else { return }
+      help = .show
+    }
+    .task(id: play.typing) {
+      guard case .set(let rest) = turn.move, play.isWaiting, let value = Double(play.typing),
+        rest.right.holds(value), (try? await Task.sleep(for: Self.rest)) != nil
+      else { return }
+      play.press(play.typing)
+    }
+    .onChange(of: turn.id) { isRead = true }
+  }
+
+  /// What's told, and what's asked when the drawing itself answers it.
+  @ViewBuilder
+  private func words(_ turn: GuideTurn) -> some View {
+    let asked = play.isAnsweredInBar ? nil : turn.ask
+
+    if turn.tell != nil || asked != nil {
+      VStack(alignment: .leading, spacing: 12) {
+        if play.index == 0 {
+          Chip(
+            Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
+        }
+        if let tell = turn.tell { LessonTextBlocks(tell).typeStyle(.lessonText) }
+        if let asked { QuestionTitle(text: asked) }
+      }
+      // Two lines' room, so a drawing stays put between a turn told in one line and in two.
+      .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+      .accessibilityElement(children: .contain)
+      .accessibilityFocused($isRead)
+    }
+  }
+
+  private var band: BarBand? {
+    guard play.isJudged else { return nil }
+    let progress = play.progress
+    let verdict = GuidePlay.verdict(progress, shown: play.done.shown)
+
+    return BarBand(tone: verdict.tone, arrives: !play.isPast) {
+      VerdictBar(tone: verdict.tone) {
+        VerdictBarHeader(Text(verdict.title))
+        if let line = progress.line {
+          VerdictBarReason { LessonRichText(line) }
+        }
+      }
+    }
+  }
+
+  private var showMe: some View {
+    Button(action: play.showMe) {
+      Text(
+        "Show me", tableName: "Player",
+        comment:
+          "Button that appears when the learner is stuck in a lesson's practice: the app does this step for them."
+      )
+    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
+    .background(Color(.background), in: .rect(cornerRadius: Radius.lg, style: .continuous))
+    .transition(.opacity)
+  }
+
+  /// On a phone the answers sit in the bar, and what comes next takes their place.
+  @ViewBuilder
+  private var bar: some View {
+    if play.isWaiting, !isWide {
+      if play.isAnsweredInBar {
+        GuideAnswer(play: play, isNudged: isNudged)
+          // As wide as any bar.
+          .frame(minWidth: 0, idealWidth: 4000, maxWidth: .infinity)
+          .barMainAction()
+      }
+    } else {
+      StepBackButton(label: Text("Previous screen", tableName: "Player"), action: back)
+        .disabled(!canGoBack || isBusy)
+      forward
+      ask
+    }
+  }
+
+  private var forward: some View {
+    let press: GuideMove.Look.Press =
+      if case .look(let look) = play.turn.move, !play.progress.isDone, !play.isPast {
+        look.press
+      } else { .continue }
+
+    return BusyButton(isBusy: isBusy) {
+      if press == .continue { play.next() } else { play.press(press.rawValue) }
+    } label: {
+      switch press {
+      case .continue:
+        TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
+      case .listen:
+        action(
+          LocalizedStringResource(
+            "Listen", table: "Player",
+            comment: "Button in a lesson's practice: plays the sound the screen is about."),
+          "speaker.wave.2")
+      case .run:
+        action(
+          LocalizedStringResource(
+            "Run", table: "Player",
+            comment: "Button in a lesson's practice: runs the program on the screen."), "play")
+      }
+    }
+    .disabled(press == .continue && play.isWaiting)
+    .keyboardShortcut(.defaultAction)
+    .shortcut(.next, isEnabled: press == .continue && !play.isWaiting && !isBusy) { play.next() }
+    .buttonStyle(.mainAction)
+    .barMainAction()
+  }
+
+  private func action(_ title: LocalizedStringResource, _ symbol: String) -> some View {
+    Label {
+      TaskActionLabel(title: title)
+    } icon: {
+      Image(systemName: symbol).accessibilityHidden(true)
+    }
+  }
+}
+
+/// What a press lit in the drawing, kept in sight over the bar, which grows with the verdict.
+enum GuideLit {
+  static let id = "guide-lit"
+}
+
+extension View {
+  @ViewBuilder
+  func guideLit(_ isLit: Bool) -> some View {
+    if isLit { id(GuideLit.id) } else { self }
+  }
+}
+
+/// Each press on a keyboard's turn sounds the keys that are down now, the same way Listen does.
+private struct GuideSound: ViewModifier {
+  private struct Heard: Equatable {
+    let turn: String
+    let presses: Int
+  }
+
+  let play: GuidePlay
+  let isKeyboard: Bool
+
+  func body(content: Content) -> some View {
+    if isKeyboard {
+      KeyboardSound(play: play, content: content)
+    } else {
+      content
+    }
+  }
+
+  private struct KeyboardSound: View {
+    @State private var audio = MusicAudio()
+    let play: GuidePlay
+    let content: Content
+
+    private var pressed: [Int] {
+      for case .tool(let tool) in play.progress.scene {
+        return tool.work["pressed"].flatMap {
+          try? JSONDecoder().decode([Int].self, from: Data($0.utf8))
+        } ?? []
+      }
+      return []
+    }
+
+    var body: some View {
+      content
+        .onChange(of: Heard(turn: play.turn.id, presses: play.done.presses.count)) { before, now in
+          guard before.turn == now.turn, now.presses > before.presses else { return }
+          audio.stop()
+          audio.play(
+            MusicSound.together(
+              pressed.map { KeyboardFretboard.keyboardFrom + $0 }, gap: KeyboardFretboard.chordGap),
+            on: .piano)
+        }
+        .onDisappear { audio.close() }
+    }
+  }
+}

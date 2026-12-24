@@ -493,6 +493,25 @@ private struct LessonPlayerContent: View {
           {
             PlayPractice(store: store, state: state, step: step, content: content, score: score)
               .id(step.id)
+          } else if state.playsTurns, let turn = state.turn, let step = state.currentStep,
+            case .activity(let content) = step.content, let guide = content.guide,
+            let work = state.guideWork
+          {
+            GuideScreen(
+              play: GuidePlay(
+                guide: guide, work: work, index: turn, isReviewing: state.phase == .feedback,
+                silent: !store.soundsEnabled,
+                save: { store.keepTurns($0, for: step.id, waits: $1) },
+                rereadNext: store.rereadNextTurn, finish: store.finishTurns),
+              step: step, content: content, isCovered: store.isAsking,
+              canGoBack: state.canGoBack, back: store.goBack
+            ) {
+              LessonAskButton(store: store, canOffer: false)
+            }
+            .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
+            .onAppear { store.isSpread = false }
+            .onDisappear { sounds.stop() }
+            .id(step.id)
           } else {
             LessonStageView(store: store, state: state)
               .onDisappear { sounds.stop() }

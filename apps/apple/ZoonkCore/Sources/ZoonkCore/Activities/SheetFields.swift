@@ -68,8 +68,4 @@ extension SheetFields: PracticeTool {
   public func complete(_ answer: ActivityAnswer) -> Bool {
     answer.positions.flatMap(remainder) == 0
   }
-
-  public func distance(_ answer: ActivityAnswer?) -> Double {
-    abs(remainder(answer?.positions ?? initial) ?? .infinity)
-  }
 }

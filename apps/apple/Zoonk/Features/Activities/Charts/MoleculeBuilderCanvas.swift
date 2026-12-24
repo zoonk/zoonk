@@ -82,13 +82,16 @@ struct MoleculeBuilderCanvas: View {
       .map { MoleculeWords.name($0) }
 
     drawing(build)
-    status(build)
-    toolsRow(build, selectedName: selectedName)
 
-    palette(selectedName: selectedName)
-      .opacity(isChecked ? 0.6 : 1)
-      .allowsHitTesting(!isChecked)
-      .accessibilityHidden(isChecked)
+    if context.use != .turn {
+      status(build)
+      toolsRow(build, selectedName: selectedName)
+
+      palette(selectedName: selectedName)
+        .opacity(isChecked ? 0.6 : 1)
+        .allowsHitTesting(!isChecked)
+        .accessibilityHidden(isChecked)
+    }
   }
 
   private func drawing(_ build: MoleculeBuild) -> some View {

@@ -110,7 +110,7 @@ private struct FillTableActivity: View {
       if !fields.extras.isEmpty {
         HStack { ForEach(fields.extras, id: \.id) { piece($0) } }
       }
-    }.font(.subheadline).monospacedDigit().buttonStyle(.plain).disabled(context.preview || checked)
+    }.font(.subheadline).monospacedDigit().buttonStyle(.plain).disabled(checked)
   }
   private let letters = ["A", "B", "C"]
   @ViewBuilder private func piece(_ p: Piece) -> some View {

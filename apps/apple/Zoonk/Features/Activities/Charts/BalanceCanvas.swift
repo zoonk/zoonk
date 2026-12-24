@@ -69,7 +69,6 @@ private struct BlockBalance: View {
       ].hint
 
     BalanceScale(state: current, tilt: tilt, unknown: fields.unknown.symbol)
-      .practiceProgress(reached, failed: wrongMoves > 0)
       .animation(reduceMotion ? nil : .snappy, value: current)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(verbatim: description(sides)))
@@ -87,12 +86,14 @@ private struct BlockBalance: View {
 
     // Checked, the controls stay, dimmed, so the steps under them hold their place; the worked
     // solution is in Explain.
-    controls
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
-      .accessibilityHidden(isChecked)
+    if context.use != .turn {
+      controls
+        .disabled(isChecked)
+        .opacity(isChecked ? 0.6 : 1)
+        .accessibilityHidden(isChecked)
 
-    BalanceSteps(steps: fields.stepRows(symbol: fields.unknown.symbol), reached: reached)
+      BalanceSteps(steps: fields.stepRows(symbol: fields.unknown.symbol), reached: reached)
+    }
   }
 
   private var stepStates: [BalanceModel.State?] {
@@ -350,7 +351,6 @@ private struct SymbolicBalance: View {
     let current = reached > 0 ? steps[reached - 1].equation : "\(startText.0) = \(startText.1)"
 
     Text(verbatim: current)
-      .practiceProgress(reached, failed: hint != nil)
       .typeStyle(.section.monospacedDigit())
       .frame(maxWidth: .infinity)
       .announcesStatus(current)

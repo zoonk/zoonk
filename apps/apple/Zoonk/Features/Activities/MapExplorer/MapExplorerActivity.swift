@@ -25,7 +25,7 @@ extension ActivityRenderer {
       } else {
         MapExplorerDrawing(baseMap: context.baseMap) { map, places in
           MapExplorerCanvas(
-            fields: fields, map: map, places: places,
+            fields: fields, map: map, places: places, showsProgress: context.use == .whole,
             question: {
               switch context.check {
               case .choice(let question, _, _, _): return question
@@ -87,6 +87,7 @@ private struct MapExplorerCanvas: View {
   let fields: MapExplorerFields
   let map: BaseMapGeometry
   let places: [ActivityBaseMap.Place]
+  let showsProgress: Bool
   let question: String
   let references: String
 
@@ -99,16 +100,20 @@ private struct MapExplorerCanvas: View {
     let selected = fields.places.firstIndex { $0.id == selectedId }
 
     VStack(alignment: .leading, spacing: 10) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          Spacer()
-          progress
+      if showsProgress {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .firstTextBaseline) {
+            ActivityCaption(MapWords.name(fields.baseMapId))
+            Spacer()
+            progress
+          }
+          VStack(alignment: .leading, spacing: 4) {
+            ActivityCaption(MapWords.name(fields.baseMapId))
+            progress
+          }
         }
-        VStack(alignment: .leading, spacing: 4) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          progress
-        }
+      } else {
+        ActivityCaption(MapWords.name(fields.baseMapId))
       }
 
       let layout = ExplorerMapLayout(map: map, points: points)

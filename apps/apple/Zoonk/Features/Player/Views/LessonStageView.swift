@@ -188,7 +188,7 @@ struct LessonStageView: View {
             .frame(width: pages.primary)
           }
 
-          let practicing = step.practice != nil && state.practiceView != .bridge
+          let practicing = step.practice != nil
           ScrollViewReader { scroll in
             LessonPage(store: store, fillsHeight: bankAtBottom, spacing: practicing ? 4 : 24) {
               if spread == nil {
@@ -209,11 +209,7 @@ struct LessonStageView: View {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
                     .id(visit(step))
 
-                  PracticeHints(
-                    state: state, personal: state.personalHints,
-                    visible: store.isVisible && !store.isAsking && store.explaining == nil,
-                    next: store.showPracticeHint
-                  ) {
+                  PracticeSolution(state: state, hasOwnHints: state.hasOwnHints) {
                     store.select(.activity(.solution))
                     Task { await store.check(gradeActivity: activityRenderers.grade(for: step)) }
                   }
@@ -708,13 +704,6 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if state.practiceView == .bridge {
-      return PrimaryAction(
-        action: .continueLesson,
-        title: LocalizedStringResource(
-          "Start", table: "Player", comment: "[start-button] Starts a practice"))
-    }
-
     if step.isRead {
       if case .workedExample(let content) = step.content,
         (state.revealed[step.id] ?? 1) < content.steps.count
@@ -803,6 +792,7 @@ extension LessonStep {
     }
 
     if case .activity(let activity) = content, case .activity(let value) = answer {
+      if value.playedTurns != nil { return true }
       if activity.template == "fillTable" { return tableComplete(activity, value) }
       if activity.template == "scene" { return sceneComplete(activity, value) }
       if value.kind == "revealed" { return !activity.check.isExplore }

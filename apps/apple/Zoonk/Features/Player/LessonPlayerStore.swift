@@ -1090,14 +1090,6 @@ final class LessonPlayerStore {
     state?.repeatPractice(round: replayRound)
   }
 
-  func showPracticeHint() {
-    guard let step = state?.currentStep, state?.practiceView == .exercise else { return }
-    act()
-    workedHere.insert(step.id)
-    state?.nextHint()
-    savePlace()
-  }
-
   func tryAgain() {
     act()
     state?.tryAgain()
@@ -1231,6 +1223,34 @@ final class LessonPlayerStore {
     work(for: stepId, round: state?.rounds[stepId] ?? 0).set(set, for: PlayWork.draftKey)
     self.isMidPart = false
     if !isMidPart { placeSaves?.send() }
+  }
+
+  /// A practice's turns, kept as the learner plays them. `waits`: more follows in a row.
+  func keepTurns(_ turns: GuideWork, for stepId: String, waits: Bool) {
+    isMidPart = waits
+    work(for: stepId, round: state?.rounds[stepId] ?? 0).set(turns, for: GuideWork.draftKey)
+    isMidPart = false
+  }
+
+  func rereadNextTurn() {
+    state?.rereadNextTurn()
+  }
+
+  /// Every press was already judged, so leaving a practice's last turn sends them and goes on.
+  func finishTurns(_ turns: GuideWork) {
+    guard let step = state?.currentStep, let guide = step.guide else { return }
+    if state?.phase == .feedback {
+      continueLesson()
+      return
+    }
+    guard state?.phase == .playing, let answer = try? ActivityAnswer.turns(turns.played(guide))
+    else { return }
+    act()
+    state?.select(.activity(answer), for: step.id)
+    Task {
+      await check()
+      if state?.phase == .feedback, state?.currentStep?.id == step.id { continueLesson() }
+    }
   }
 
   func continueLesson() {
@@ -1751,6 +1771,8 @@ extension LessonAnswer: PickableAnswer {
   var isPick: Bool {
     switch self {
     case .typedAnswer, .spokenAnswer, .fillBlank, .reading, .reply, .listening: false
+    // Each press already sounded.
+    case .activity(let answer): answer.playedTurns == nil
     default: true
     }
   }

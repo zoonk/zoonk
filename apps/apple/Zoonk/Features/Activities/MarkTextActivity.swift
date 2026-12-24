@@ -24,25 +24,21 @@ private struct MarkTextCanvas: View {
       if let author = fields.author {
         Text(verbatim: author).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
-      if context.preview {
-        Text(verbatim: fields.excerpt).typeStyle(.markedPassage)
-      } else {
-        MarkedExcerpt(
-          excerpt: fields.excerpt,
-          passages: fields.passages.map {
-            .init(id: $0.id, isTarget: $0.target != nil, text: $0.text, occurrence: $0.occurrence)
-          }, marked: marked, checked: checked, showUnmarked: !checked, toggle: toggle
-        ).typeStyle(.markedPassage)
-        if context.showsDebrief {
-          MarkTextResults(fields: fields, marked: marked)
-        } else if fields.targets.count > 1 {
-          let count = "\(marked.count.formatted()) / \(fields.targets.count.formatted())"
-          Text(verbatim: count).typeStyle(.note.monospacedDigit())
-            .foregroundStyle(
-              marked.count > fields.targets.count ? Color.destructiveText : .mutedForeground
-            )
-            .announcesStatus(count)
-        }
+      MarkedExcerpt(
+        excerpt: fields.excerpt,
+        passages: fields.passages.map {
+          .init(id: $0.id, isTarget: $0.target != nil, text: $0.text, occurrence: $0.occurrence)
+        }, marked: marked, checked: checked, showUnmarked: !checked, toggle: toggle
+      ).typeStyle(.markedPassage)
+      if context.showsDebrief {
+        MarkTextResults(fields: fields, marked: marked)
+      } else if fields.targets.count > 1 {
+        let count = "\(marked.count.formatted()) / \(fields.targets.count.formatted())"
+        Text(verbatim: count).typeStyle(.note.monospacedDigit())
+          .foregroundStyle(
+            marked.count > fields.targets.count ? Color.destructiveText : .mutedForeground
+          )
+          .announcesStatus(count)
       }
     }.typeStyle(.body)
   }

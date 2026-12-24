@@ -93,47 +93,51 @@ struct ChartReaderCanvas: View {
     ChartsCanvas {
       chart
 
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
-        ForEach(fields.spans) { span in
-          Button {
-            toggle(span.id)
-          } label: {
-            VStack(spacing: 2) {
-              Text(verbatim: span.label)
-              let measured = measuredSpans.contains(span)
-              let endpoints = "\(amount(at: span.from)) → \(amount(at: span.to))"
-              if dynamicTypeSize.isAccessibilitySize, let text = measureText(span) {
-                ZStack {
-                  Text(verbatim: endpoints)
-                    .typeStyle(.meta)
-                    .foregroundStyle(.mutedForeground)
-                    .opacity(measured ? 0 : 1)
-                    .accessibilityHidden(measured)
-                  Text(verbatim: text)
-                    .typeWeight(.semibold)
-                    .foregroundStyle(.vizSecondary)
-                    .opacity(measured ? 1 : 0)
-                    .accessibilityHidden(!measured)
-                }
-              } else {
+      if context.use != .turn { spans }
+    }
+  }
+
+  private var spans: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
+      ForEach(fields.spans) { span in
+        Button {
+          toggle(span.id)
+        } label: {
+          VStack(spacing: 2) {
+            Text(verbatim: span.label)
+            let measured = measuredSpans.contains(span)
+            let endpoints = "\(amount(at: span.from)) → \(amount(at: span.to))"
+            if dynamicTypeSize.isAccessibilitySize, let text = measureText(span) {
+              ZStack {
                 Text(verbatim: endpoints)
                   .typeStyle(.meta)
                   .foregroundStyle(.mutedForeground)
+                  .opacity(measured ? 0 : 1)
+                  .accessibilityHidden(measured)
+                Text(verbatim: text)
+                  .typeWeight(.semibold)
+                  .foregroundStyle(.vizSecondary)
+                  .opacity(measured ? 1 : 0)
+                  .accessibilityHidden(!measured)
               }
+            } else {
+              Text(verbatim: endpoints)
+                .typeStyle(.meta)
+                .foregroundStyle(.mutedForeground)
             }
           }
-          .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
-          .disabled(isChecked)
-          .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
-          .accessibilityValue(
-            Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
         }
+        .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
+        .disabled(isChecked)
+        .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
+        .accessibilityValue(
+          Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
       }
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel(
-        Text("Parts of the chart to measure", tableName: "ActivitiesCharts")
-      )
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("Parts of the chart to measure", tableName: "ActivitiesCharts")
+    )
   }
 
   /// With the decimals the reading was written with, so 10.01 → 10.04 doesn't read 10 → 10.

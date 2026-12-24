@@ -168,18 +168,54 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public var practiceView: LessonPlace.PracticeView? {
     guard let step = currentStep, step.practice != nil else { return nil }
     if phase == .feedback { return .debrief }
-    return practicingAgain || isSecondTry || enteredPractice.contains(step.id) ? .exercise : .bridge
+    return !step.opensOnItsOwn || practicingAgain || isSecondTry
+      || enteredPractice.contains(step.id) ? .exercise : .bridge
+  }
+
+  /// A turn behind the furthest one, while the learner rereads it.
+  private var rereading: Int?
+
+  /// The turn in view of the practice in view, on its whole tool too.
+  public var turn: Int? {
+    guard let step = currentStep, let guide = step.guide, !practicingAgain else { return nil }
+    return rereading ?? guideWork(step.id, guide).at
+  }
+
+  /// The practice in view is played by its guide now. The whole tool with a goal, and a practice
+  /// answered without its turns, are the lesson's own screen.
+  public var playsTurns: Bool {
+    guard let turn, let guide = currentStep?.guide, !guide.turns[turn].isGoal else { return false }
+    return rereading != nil || currentAnswer.map { $0.playedTurns != nil } ?? true
+  }
+
+  /// What the learner did on the turns of the practice in view.
+  public var guideWork: GuideWork? {
+    guard let step = currentStep, let guide = step.guide else { return nil }
+    return guideWork(step.id, guide)
+  }
+
+  private func guideWork(_ id: String, _ guide: PracticeGuide) -> GuideWork {
+    if let played = answers[id]?.playedTurns { return GuideWork(played, in: guide) }
+    let kept = drafts[id]?.work[GuideWork.draftKey].flatMap {
+      try? JSONDecoder().decode(GuideWork.self, from: Data($0.utf8))
+    }
+    return GuideWork(kept, in: guide)
+  }
+
+  /// Continue on a turn the learner went back to: one turn closer to where they were.
+  public mutating func rereadNextTurn() {
+    guard let next = rereading.map({ $0 + 1 }), let step = currentStep, let guide = step.guide
+    else { return }
+    rereading = next < guideWork(step.id, guide).at ? next : nil
   }
 
   public mutating func startPractice(draft: PracticeDraft? = nil, now: Date = .now) {
-    guard let step = currentStep, let practice = step.practice, phase == .playing else { return }
+    guard let step = currentStep, step.practice != nil, phase == .playing else { return }
     enteredPractice.insert(step.id)
     stepStartedAt = now
     if let draft {
       drafts[step.id] = draft
       answers[step.id] = draft.answer.map(LessonAnswer.activity)
-      revealed[step.id] = min(practice.hints.count, draft.shown)
-      if draft.shown > 0 { usedHint(on: step.id) }
     }
   }
 
@@ -199,10 +235,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       }
     }
     practicingAgain = true
+    rereading = nil
     rounds[id] = round
     answers[id] = initial.map(LessonAnswer.activity)
     results[id] = nil
-    revealed[id] = nil
     phase = .playing
     reviewing = true
     drafts[id] = nil
@@ -229,15 +265,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  public mutating func nextHint() {
-    guard let step = currentStep, let practice = step.practice, practiceView == .exercise,
-      phase == .playing, revealed[step.id, default: 0] < practice.hints.count
-    else { return }
-    revealed[step.id, default: 0] += 1
-    usedHint(on: step.id)
-    editPractice()
-  }
-
   public mutating func editPractice(work: [String: String]? = nil) {
     guard practiceView == .exercise, phase == .playing, let id = currentStep?.id
     else { return }
@@ -246,7 +273,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     guard answer?.kind != "revealed",
       let draft = PracticeDraft(
         answer: answer, revision: (prior?.revision ?? 0) + 1,
-        shown: revealed[id] ?? 0, work: work ?? prior?.work ?? [:])
+        shown: 0, work: work ?? prior?.work ?? [:])
     else { return }
     drafts[id] = draft
     if practicingAgain {
@@ -328,8 +355,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return false
     }
 
-    if practicingAgain || (practiceView == .exercise && !isSecondTry) { return true }
+    if practicingAgain || (turn ?? 0) > 0 && (playsTurns || phase == .playing)
+      || leavesToItsOpening
+    {
+      return true
+    }
     return position > 0 && (hasAttempt(at: position - 1) || !isEarlierCopy(position - 1))
+  }
+
+  private var leavesToItsOpening: Bool {
+    currentStep?.opensOnItsOwn == true && practiceView == .exercise && !isSecondTry
   }
 
   /// A screen's verdict when it counts: a hook's guess is never wrong, and "I don't know yet" and an
@@ -402,7 +437,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     let expanded = screens.enumerated().flatMap { index, segment -> [TaskSegment] in
       let id = queue[index]
-      guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
+      guard let step = steps[id], queue.firstIndex(of: id) == index else { return [segment] }
+      if let guide = step.guide { return turnSegments(guide, id, segment) }
+      guard step.opensOnItsOwn else { return [segment] }
       let exercise = exerciseSegments(id, segment)
       switch segment {
       case .ahead: return [.ahead] + exercise + [.ahead]
@@ -415,6 +452,17 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       }
     }
     return endsWithMap ? expanded + [mapSegment] : expanded
+  }
+
+  /// A practice played in turns shows one segment a turn.
+  private func turnSegments(_ guide: PracticeGuide, _ id: String, _ segment: TaskSegment)
+    -> [TaskSegment]
+  {
+    switch segment {
+    case .current: .parts(guide.turns.count, current: guideWork(id, guide).at)
+    case .ahead: guide.turns.map { _ in .ahead }
+    default: guide.turns.map { _ in .done }
+    }
   }
 
   /// A practice's exercise is one segment, and a set played on an instrument one for each of its
@@ -648,7 +696,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     missedTry = nil
-    if practiceView == .exercise && !isSecondTry, let id = currentStep?.id {
+    if let turn, turn > 0, playsTurns || phase == .playing {
+      rereading = turn - 1
+      return
+    }
+    rereading = nil
+    if leavesToItsOpening, let id = currentStep?.id {
       enteredPractice.remove(id)
       return
     }
@@ -869,7 +922,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     let willRetry =
       isMiss && quickCheck == nil && step.isRetried && !retried.contains(stepId)
-      && !unavailableStepIds.contains(stepId)
+      && !unavailableStepIds.contains(stepId) && answers[stepId]?.playedTurns == nil
 
     if isFirst {
       recordFirstVerdict(stepId, isCorrect: result.isCorrect, attemptId: result.attemptId)
@@ -1157,6 +1210,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     missedTry = nil
+    rereading = nil
 
     if hasAttempt(at: newPosition) {
       notice = nil
@@ -1186,7 +1240,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     results[stepId] = nil
     rounds[stepId, default: 0] += 1
     if steps[stepId]?.practice != nil {
-      revealed[stepId] = nil
       helped.remove(stepId)
       drafts[stepId] = nil
     }
@@ -1500,6 +1553,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let isMissedOnce =
         steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
         && (steps[id]?.practice == nil || tries.first?.result.isCorrect != true)
+        && tries.first?.answer?.playedTurns == nil
       if isMissedOnce, !missed.contains(id) { missed.append(id) }
     }
   }
@@ -1577,8 +1631,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let afterScore =
         last.map { index in
           let id = queue[index]
-          return results[id]?.isSampleAnswer == true || steps[id]?.practice != nil
-            ? index : index + 1
+          let hasResult = steps[id]?.practice != nil && answers[id]?.playedTurns == nil
+          return results[id]?.isSampleAnswer == true || hasResult ? index : index + 1
         } ?? 0
       target = min(open, max(reached, afterScore))
     }
@@ -1726,6 +1780,13 @@ extension LessonStep {
   /// The turns a practice is played in. `play` and `speak` have screens of their own and none.
   public var guide: PracticeGuide? {
     if case .activity(let content) = content { content.guide } else { nil }
+  }
+
+  /// A set on an instrument and a spoken practice start from a screen that says what's coming, since
+  /// they open the microphone. Every other practice starts playing.
+  var opensOnItsOwn: Bool {
+    guard case .activity(let content) = content, content.practice != nil else { return false }
+    return [PlayFields.template, SpeakFields.template].contains(content.template)
   }
 
   /// A set played on an instrument, which no AI wrote.

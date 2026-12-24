@@ -15,7 +15,6 @@ final class CodeHints {
   let lessonID: String
   let template: String
   private let onShown: () -> Void
-  let lastAuthored: String?
   private let work: ActivityWork?
   var isPractice: Bool { work != nil }
 
@@ -47,14 +46,12 @@ final class CodeHints {
   }
 
   init(
-    lessonID: String, template: String, work: ActivityWork? = nil, lastAuthored: String? = nil,
-    onShown: @escaping () -> Void
+    lessonID: String, template: String, work: ActivityWork? = nil, onShown: @escaping () -> Void
   ) {
     self.onShown = onShown
     self.lessonID = lessonID
     self.template = template
     self.work = work
-    self.lastAuthored = lastAuthored
     if let ladder: Ladder = work?.value("ladder") {
       progress = CodeHintProgress(
         written: ladder.written, solution: ladder.solution, failed: ladder.failed,
@@ -134,7 +131,7 @@ struct LessonCodeHints: ViewModifier {
     state: LessonPlayerState, step: LessonStep, work: ActivityWork, onShown: @escaping () -> Void,
     load: @escaping (CodeHintRequest) async -> CodeHintOutcome?
   ) {
-    personal = step.practice == nil || state.personalHints
+    personal = step.practice == nil || !state.practicingAgain
     self.load = load
     result = state.currentResult
     if state.quickCheck == nil, case .activity(let activity) = step.content,
@@ -143,7 +140,7 @@ struct LessonCodeHints: ViewModifier {
       _hints = State(
         initialValue: CodeHints(
           lessonID: state.lessonId, template: activity.template,
-          work: step.practice == nil ? nil : work, lastAuthored: step.practice?.hints.last?.text,
+          work: step.practice == nil ? nil : work,
           onShown: onShown))
     }
   }
@@ -173,7 +170,7 @@ struct SandboxHints: View {
   let work: () -> JSONValue
 
   var body: some View {
-    if context.phase != .explore, !context.preview,
+    if context.phase != .explore,
       hints != nil || (!context.isPractice && authored != nil)
     {
       let checked = context.phase != .answering
@@ -182,7 +179,7 @@ struct SandboxHints: View {
           CodeHintButton(
             hints: hints, running: running || checked, work: work, complete: context.complete)
         }
-        CodeHintNote(checked: checked, authored: hints?.lastAuthored ?? authored)
+        CodeHintNote(checked: checked, authored: authored)
       }
       .opacity(checked ? 0 : 1)
       .disabled(checked)
