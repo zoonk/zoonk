@@ -12,6 +12,7 @@ import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
+import { findTermToFinish } from "./hold-subject";
 import { judgeYear, readSavedYears, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { listOpenTests, openTestSchema } from "./open-tests";
@@ -19,7 +20,7 @@ import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
-import { findCurrentTerm, isTermEnding } from "./term-days";
+import { isTermEnding } from "./term-days";
 
 const columnSchema = z.object({
   assignmentId: z.string().nullable(),
@@ -213,7 +214,7 @@ export const seeGrades = defineSchoolRead({
       terms.push(await toShownTerm(asked));
     }
 
-    const { columns, rules, students, today, year } = book;
+    const { columns, rules, students, year } = book;
     const attendance = await readYearAttendance({ book, db });
 
     const years = await readSavedYears(
@@ -265,7 +266,7 @@ export const seeGrades = defineSchoolRead({
         seePapers: hasWholeClass(""),
       },
       scales: listScales(book),
-      shownTerm: findCurrentTerm({ terms: rules.terms, today })?.key ?? "",
+      shownTerm: findTermToFinish({ book, subjectKey: subject.key })?.key ?? "",
       students: students.map((student) => {
         const saved = years
           .get(student.enrollmentId)

@@ -13,10 +13,9 @@ import { startDraftingComments } from "../due/start-due-work";
 import { REPORT_WORK } from "../families/tell-report";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { whySchema } from "./change-closed";
-import { findTerm, holdSubject, saveResult } from "./hold-subject";
+import { findTerm, findTermToFinish, holdSubject, saveResult } from "./hold-subject";
 import { readMarkBook } from "./read-mark-book";
 import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
-import { findCurrentTerm } from "./term-days";
 
 const MAX_COMMENT = 1500;
 const ofTerm = z.strictObject({ classSubjectId: uuidSchema(), termKey: z.string() });
@@ -110,12 +109,12 @@ export const seeReports = defineSchoolRead({
       school,
     });
 
-    const { rules, today, year } = book;
+    const { rules, year } = book;
     const [subject = { key: "", name: {} }] = book.subjects;
 
     const term =
       rules.terms.find(({ key }) => key === termKey) ??
-      findCurrentTerm({ terms: rules.terms, today });
+      findTermToFinish({ book, subjectKey: subject.key });
 
     const place = { subjectKey: subject.key, termKey: term?.key ?? "" };
 
