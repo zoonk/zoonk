@@ -8,7 +8,6 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/proof">;
 
@@ -23,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Proof({ params, searchParams }: Props) {
+/** Its layout holds the place, once: a second one here would show the file later. */
+export default async function ProofPage({ params, searchParams }: Props) {
   const [t, { address }, query] = await Promise.all([
     getExtracted(),
     getMyPlace({ params, place: "required" }),
@@ -50,13 +50,5 @@ async function Proof({ params, searchParams }: Props) {
     >
       <ProofDocument file={file} />
     </Paper>
-  );
-}
-
-export default function ProofPage(props: Props) {
-  return (
-    <Suspense fallback={null}>
-      <Proof {...props} />
-    </Suspense>
   );
 }
