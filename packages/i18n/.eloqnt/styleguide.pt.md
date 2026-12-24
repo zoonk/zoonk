@@ -114,6 +114,21 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “report card”: “boletim”; a teacher's “comment” in it: “comentário”; “teachers' council”: “conselho de classe”; “second exam”: “recuperação”
 - People by their place, without a gender: “principal”: “direção”; “office”: “secretaria”; “coordinator”: “coordenação”; “counselor”: “orientação”; “education office”: “Secretaria de Educação”; a child's “guardian”: “responsável”; “families”: “famílias”
 - “board”: “lousa”; “big screen”: “telão”; “network” (of schools): “rede”; “town”: “município”
+- “note” about a student: “anotação”, never “nota”, which is a grade; “comment” stays “comentário”
+- “share” results, grades or the year: “divulgar”; “share” anything else: “compartilhar”
+- Attendance: “here”: “veio”; “away”: “faltou”; “late”: “chegou depois”; “excused”: “falta justificada”; “Everyone’s here”: “Todo mundo veio”. Never “ausente”, “presente” or “atrasado” about a named student: they need a gender
+- “student”: “aluno”; “teacher”: “professor”; “staff”: “equipe”; “family” or “adult” who answers for a child: “família”, “responsável”. A line with somebody's name in it never needs their gender: use the verb (“{name} entrou na turma”, “{name} pode buscar {child}”), never a participle (“foi convidado”, “está matriculado”)
+- “pick up” (a child after school): “buscar”
+- “record”, “records” of a student: “registros”; “health note”: “anotação de saúde”; “doctor's note”: “atestado”; “medicine”: “remédio”; “enrollment form”: “ficha de matrícula”
+- “skill”: “habilidade”, as in the BNCC; “curriculum”: “currículo”; “what each subject follows” is its curriculum
+- “worksheet”: “folha de atividades”; “homework”: “tarefa de casa”; “quick check”: “perguntas rápidas”; what a class already knows, on the year's first test: “avaliação diagnóstica”
+- “talk” with or about a student: “conversa”; “meeting” with a family: “reunião”; “notice” sent home about absences: “aviso de faltas”
+- “full day”: “período integral”; “morning”, “afternoon”, “evening” as when a class is at school: “manhã”, “tarde”, “noite”
+- “agreement” on a school's data: “termo”; “trial”: “teste grátis”; “plan” a school pays for: “plano”
+- “log in”: “entrar”; “log out”: “sair”; “login”: “acesso”
+- “crest”: “logo”; “code” of a class: “código da turma”; “board” in “code for the board”: “lousa”
+- “Next year”, “school year”: “próximo ano”, “ano letivo”; a year is “fechado” or “aberto”
+- Words for students and families stay short and spoken: a child of seven and a mother who left school early read them. “O código não deu certo”, never “O código informado é inválido”. Nothing scolds: say what to do next
 - To an adult, still “você”, as everywhere: a school's app isn't an official letter
 
 ## Buddy names
