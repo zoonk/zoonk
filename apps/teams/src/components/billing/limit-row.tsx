@@ -5,6 +5,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -19,6 +20,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
+import { cn } from "@zoonk/ui/lib/utils";
 import { GaugeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -109,10 +111,17 @@ function LimitForm({
 }
 
 /** Off by default, any amount. It says what still goes above it before anybody sets one. */
-export function LimitRow(limit: Limit) {
+export function LimitRow({
+  usedCents = 0,
+  ...limit
+}: Limit & {
+  /** What AI cost this month, where that's known. */
+  usedCents?: number;
+}) {
   const t = useExtracted();
   const money = useMoney(limit.currency);
   const [open, setOpen] = useState(false);
+  const isFull = limit.limitCents !== null && usedCents >= limit.limitCents;
 
   const shown =
     limit.limitCents === null
@@ -123,10 +132,19 @@ export function LimitRow(limit: Limit) {
     <>
       <ListRowButton onClick={() => setOpen(true)}>
         <ListRowIcon>
-          <GaugeIcon />
+          <GaugeIcon className={cn(isFull && "text-warning")} />
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{t("Monthly limit")}</ListRowTitle>
+          {isFull && (
+            <ListRowDescription>
+              {t({
+                description:
+                  "Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.",
+                message: "Full. New lessons and practice wait for next month.",
+              })}
+            </ListRowDescription>
+          )}
         </ListRowContent>
         <ListRowTrailing className={limit.limitCents === null ? "font-sans" : undefined}>
           {shown}
