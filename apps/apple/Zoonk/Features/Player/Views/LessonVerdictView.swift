@@ -163,6 +163,10 @@ extension ShownVerdict {
     case .activity(let content):
       guard case .choice(_, let options, _, _) = content.check else { return [] }
       return options.map { ($0.id, $0.text, $0.reason, $0.isCorrect) }
+    case .language(let exercise, _) where exercise.kind == .multipleChoice:
+      return (exercise.content.options ?? []).map {
+        ($0.id, $0.text, $0.feedback.trimmingCharacters(in: .whitespacesAndNewlines), $0.isCorrect)
+      }
     default:
       return []
     }
@@ -173,6 +177,7 @@ extension ShownVerdict {
       switch answer {
       case .check(let optionId): optionId
       case .activity(let answer): answer.optionId
+      case .multipleChoice(let selectedOptionId): selectedOptionId
       default: nil
       }
     return choices.first { $0.id == id }

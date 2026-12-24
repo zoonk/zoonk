@@ -278,6 +278,13 @@ private fun ShownVerdict.pickedChoice(): PickedChoice? =
             picked?.let { PickedChoice(it.text, right?.text, right?.reason) }
         }
 
+        is StepContent.Language -> {
+            val options = (content.exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content?.options.orEmpty()
+            val right = options.firstOrNull { it.isCorrect }
+            val picked = options.firstOrNull { it.id == (answer as? LessonAnswer.MultipleChoice)?.optionId }
+            picked?.let { PickedChoice(it.text, right?.text, right?.feedback?.trim()) }
+        }
+
         else -> {
             null
         }
@@ -289,7 +296,7 @@ internal fun ShownVerdict.pickedText(): String? = result.answerText ?: pickedCho
 internal fun ShownVerdict.rightReason(): String? {
     if (result.isCorrect || !result.checked) return null
     val choice = pickedChoice() ?: return null
-    return choice.rightReason?.takeIf { choice.rightText == result.correctAnswer && it != result.feedback }
+    return choice.rightReason?.takeIf { it.isNotEmpty() && choice.rightText == result.correctAnswer && it != result.feedback }
 }
 
 private fun ShownVerdict.barReason(language: String): VerdictReasonText {

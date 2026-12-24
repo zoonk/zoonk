@@ -17,6 +17,12 @@ function getChoiceOptions(step: PlayableLibraryStep) {
     return step.content.options;
   }
 
+  if (step.kind === "multipleChoice") {
+    return parseStepContent("multipleChoice", step.exercise.content).options.map(
+      ({ feedback, ...option }) => ({ ...option, reason: feedback.trim() }),
+    );
+  }
+
   return step.kind === "activity" && step.content.check.kind === "choice"
     ? step.content.check.options
     : [];
@@ -25,6 +31,10 @@ function getChoiceOptions(step: PlayableLibraryStep) {
 function getPickedId({ answer }: ShownVerdict): string | null {
   if (answer?.kind === "check") {
     return answer.optionId;
+  }
+
+  if (answer?.kind === "multipleChoice") {
+    return answer.selectedOptionId;
   }
 
   return answer?.kind === "activity" && answer.answer.kind === "choice"
@@ -52,7 +62,7 @@ export function getRightReason(shown: ShownVerdict): string | null {
   const right = getChoiceOptions(step).find((option) => option.isCorrect);
 
   return right?.text === result.correctAnswer && right.reason !== result.feedback
-    ? right.reason
+    ? right.reason || null
     : null;
 }
 
