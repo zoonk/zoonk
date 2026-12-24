@@ -36,7 +36,7 @@ function Lessons({ lessons }: Pick<Chapter, "lessons">) {
     <ListGroup as="ol">
       {lessons.map(({ id, minutes, title }, index) => (
         <li key={id}>
-          <ListRow>
+          <ListRow className="items-center">
             <span className="text-muted-foreground w-5 shrink-0 text-sm tabular-nums">
               {index + 1}
             </span>
