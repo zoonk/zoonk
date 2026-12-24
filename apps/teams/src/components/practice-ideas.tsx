@@ -21,14 +21,14 @@ export function MomentIdea() {
           "It opens on how the call ended, the moment that turned it and one thing to try. Then the phone rings again, right there.",
       })}
       scene={
-        <Scene height={820} phone={560}>
+        <Scene height={840} phone={590}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "Diane hung up, and the moment that made her.",
             })}
             at={[90, 60, 390, -4]}
-            cut={610}
+            cut={680}
             name="callEnded"
             phone={[50, 20, 290, -4]}
           />
@@ -73,7 +73,7 @@ export function SalesIdea() {
               message: "The deal closed, and the discount nobody asked for.",
             })}
             at={[280, 200, 330, 4]}
-            cut={612}
+            cut={700}
             layer={3}
             name="salesEnd"
             phone={[156, 180, 215, 4]}
@@ -108,10 +108,9 @@ export function CustomerIdea() {
               description: "Describes a picture for people who can't see it.",
               message: "A customer, written on one page.",
             })}
-            at={[110, 60, 380, 4]}
-            cut={590}
+            at={[120, 50, 350, 4]}
             name="situation"
-            phone={[50, 20, 290, 4]}
+            phone={[72, 16, 250, 4]}
           />
         </Scene>
       }
@@ -142,12 +141,11 @@ export function TomorrowIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "Preparing to tell someone they didn’t get the job.",
+              message: "A conversation coming up tomorrow, in somebody’s own words.",
             })}
-            at={[90, 60, 390, -4]}
-            cut={610}
+            at={[110, 50, 350, -4]}
             name="ownSituation"
-            phone={[50, 20, 290, -4]}
+            phone={[68, 16, 250, -4]}
           />
         </Scene>
       }
@@ -173,14 +171,14 @@ export function ColleagueIdea() {
           "One of you plays the customer and gets her secrets. The other answers. It takes five minutes and two phones.",
       })}
       scene={
-        <Scene height={860} phone={620}>
+        <Scene height={700} phone={480}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "What the person playing the customer sees.",
+              message: "What the person playing the customer reads before they start.",
             })}
             at={[0, 70, 330, -5]}
-            cut={505}
+            cut={400}
             name="colleaguePlays"
             phone={[14, 20, 220, -5]}
           />
@@ -190,7 +188,7 @@ export function ColleagueIdea() {
               message: "What the person answering sees.",
             })}
             at={[280, 200, 330, 4]}
-            cut={445}
+            cut={450}
             layer={3}
             name="colleagueAnswers"
             phone={[156, 180, 215, 4]}

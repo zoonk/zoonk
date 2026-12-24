@@ -136,7 +136,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "Mandatory courses, ready to give.",
+                message: "What the law asks a company in New York, and what most companies add.",
               })}
               at={[150, 50, 380, 4]}
               eager

@@ -63,7 +63,7 @@ function PickIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A box where a person types anything they want to learn.",
+              message: "Somebody’s own space, where they type anything they want to learn.",
             })}
             at={[280, 200, 330, 4]}
             cut={630}
@@ -130,14 +130,14 @@ export function CoursesPage({ currency }: { currency: BillCurrency }) {
       <SplitHero
         clip
         scene={
-          <Scene height={780} phone={470}>
+          <Scene height={780} phone={425}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
                 message: "Courses a company can give, by kind of work.",
               })}
               at={[150, 50, 380, 4]}
-              cut={620}
+              cut={705}
               eager
               name="zoonkCourses"
               phone={[70, 20, 250, 4]}
