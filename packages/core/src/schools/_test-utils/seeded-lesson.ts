@@ -75,7 +75,7 @@ export async function giveSchoolLesson(
     });
 
     await db.classSubject.update({
-      data: { grades: [{ courseId: course.id, gradeKey }] },
+      data: { grades: [{ course: course.id, grade: gradeKey }] },
       where: { id: classSubjectId },
     });
 

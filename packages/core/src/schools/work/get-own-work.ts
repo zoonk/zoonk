@@ -2,6 +2,7 @@ import "server-only";
 import { getLessonNameRows } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { nameCourse } from "../classes/name-courses";
 import { seePractice } from "./practice";
 import { type HandIn, seeHandIn } from "./see-hand-in";
 import { type OwnReply, seeOwnReply } from "./see-own-reply";
@@ -25,7 +26,7 @@ export async function getOwnWork({
   }
 
   if (handIn.data) {
-    return { data: { ...handIn.data, is: "handIn" }, status: "ready" };
+    return { data: { ...(await nameCourse(handIn.data)), is: "handIn" }, status: "ready" };
   }
 
   const reply = await askSchool(seeOwnReply, { assignmentId });

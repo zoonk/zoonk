@@ -1,6 +1,7 @@
 import "server-only";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
+import { nameCourse, nameCourses } from "../classes/name-courses";
 import { seeToCheck } from "./check-work";
 import { seeAssignment, seeClassWork } from "./see-class-work";
 
@@ -22,9 +23,16 @@ export async function getClassWork({ classId }: { classId: string }) {
 
   const answer = await askSchool(seeClassWork, { classId });
 
-  return answer.status === "ready"
-    ? { ...answer, data: { ...answer.data, work: await nameLessons(answer.data.work) } }
-    : answer;
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  const [subjects, work] = await Promise.all([
+    nameCourses(answer.data.subjects),
+    nameLessons(answer.data.work),
+  ]);
+
+  return { ...answer, data: { ...answer.data, subjects, work } };
 }
 
 export type ClassWork = Extract<
@@ -41,8 +49,8 @@ export async function getAssignment({ assignmentId }: { assignmentId: string }) 
     return answer;
   }
 
-  const [named] = await nameLessons([answer.data]);
-  return { ...answer, data: { ...answer.data, title: named?.title ?? "" } };
+  const [data, [named]] = await Promise.all([nameCourse(answer.data), nameLessons([answer.data])]);
+  return { ...answer, data: { ...data, title: named?.title ?? "" } };
 }
 
 export type NamedAssignment = Extract<

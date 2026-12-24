@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
+    // A curriculum's rows go to an action. A Vercel function takes 4.5 MB at most.
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   headers: async () => [
     ...(await learner.nextConfig.headers()),

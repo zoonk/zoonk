@@ -2,6 +2,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { askSchool } from "../access/run-school-capability";
 import { getSchoolTag } from "../access/school-tags";
+import { nameCourses } from "../classes/name-courses";
 import { listToday } from "./list-today";
 import { seeNewcomer } from "./newcomer";
 import { seeClass } from "./see-class";
@@ -28,7 +29,11 @@ export async function getToday() {
 export async function getClass({ classId }: { classId: string }) {
   "use cache: private";
 
-  return askSchool(seeClass, { classId });
+  const answer = await askSchool(seeClass, { classId });
+
+  return answer.status === "ready"
+    ? { ...answer, data: { ...answer.data, subjects: await nameCourses(answer.data.subjects) } }
+    : answer;
 }
 
 export async function getStudent({ personId }: { personId: string }) {
@@ -40,7 +45,11 @@ export async function getStudent({ personId }: { personId: string }) {
 export async function getStudentLearning({ personId }: { personId: string }) {
   "use cache: private";
 
-  return askSchool(seeStudentLearning, { personId });
+  const answer = await askSchool(seeStudentLearning, { personId });
+
+  return answer.status === "ready"
+    ? { ...answer, data: { ...answer.data, subjects: await nameCourses(answer.data.subjects) } }
+    : answer;
 }
 
 export async function getStudentFamily({ personId }: { personId: string }) {

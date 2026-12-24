@@ -85,24 +85,10 @@ function splitTerms({
   });
 }
 
-function buildTerms({
-  dates,
-  place,
-  termDates,
-}: {
-  dates: Dates & { holidays: { date: string }[] };
-  place: Place;
-  termDates?: Dates[];
-}): YearRules["terms"] {
-  const [choice] = place.terms;
+type TermChoice = Place["terms"][number];
 
-  if (!choice) {
-    return [];
-  }
-
-  const terms = termDates ?? splitTerms({ ...dates, count: choice.count, week: place.week });
-
-  return terms.map((term, index) => ({
+function nameTerms({ choice, dates }: { choice: TermChoice; dates: Dates[] }): YearRules["terms"] {
+  return dates.map((term, index) => ({
     ...term,
     key: String(index + 1),
     name: Object.fromEntries(
@@ -113,6 +99,39 @@ function buildTerms({
     ),
     weight: choice.weights?.[index] ?? 1,
   }));
+}
+
+/** An open year's terms by another of the place's ways to split it. */
+export function openTerms({
+  choice,
+  rules: { ends, holidays, starts, week },
+}: {
+  choice: TermChoice;
+  rules: Pick<YearRules, "ends" | "holidays" | "starts" | "week">;
+}): YearRules["terms"] {
+  return nameTerms({
+    choice,
+    dates: splitTerms({ count: choice.count, ends, holidays, starts, week }),
+  });
+}
+
+/** Which of the place's ways to split a year this one uses. */
+export function matchTermChoice({
+  place,
+  rules: { languages, terms },
+}: {
+  place: Pick<Place, "terms">;
+  rules: Pick<YearRules, "languages" | "terms">;
+}): TermChoice | null {
+  const [first] = terms;
+
+  return (
+    place.terms.find(
+      ({ count, name }) =>
+        count === terms.length &&
+        languages.some((language) => first?.name[language] === name[language]?.replace("{n}", "1")),
+    ) ?? null
+  );
 }
 
 /**
@@ -147,6 +166,7 @@ export function openYear({
 
   const yearDates = getYearDates({ dates, place: chosen, year });
   const holidays = listHolidays({ ...yearDates, place: chosen });
+  const [choice] = chosen.terms;
 
   const parsed = yearRulesSchema.safeParse({
     ...yearDates,
@@ -154,6 +174,8 @@ export function openYear({
     areas: chosen.areas ?? [],
     attendance: chosen.attendance,
     curricula: chosen.curricula,
+    cycle: chosen.cycle,
+    dayLength: chosen.dayLength,
     days: [],
     languages: chosen.languages,
     minimums: chosen.minimums,
@@ -163,9 +185,12 @@ export function openYear({
     scales: chosen.scales,
     stages: chosen.stages,
     subjects: chosen.subjects,
-    terms: buildTerms({ dates: { ...yearDates, ...holidays }, place: chosen, termDates }),
+    terms:
+      choice && termDates
+        ? nameTerms({ choice, dates: termDates })
+        : choice && openTerms({ choice, rules: { ...yearDates, ...holidays, week: chosen.week } }),
     week: chosen.week,
-    words: chosen.terms[0]?.words ?? {},
+    words: choice?.words ?? {},
   });
 
   if (!parsed.success || broken.length > 0 || unlawful.length > 0) {

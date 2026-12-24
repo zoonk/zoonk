@@ -1,20 +1,14 @@
 import "server-only";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
 import { type SchoolsDb } from "../access/in-schools";
+import { subjectGradesSchema } from "../classes/class-shape";
 import { listClassLessons } from "./class-place";
 import { findOpenLessons } from "./open-lessons";
-
-/** `ClassSubject.grades`: the course each grade in the class follows. Whatever else is there is kept. */
-const classGradesSchema = z.array(
-  z.looseObject({ courseId: uuidSchema().nullable(), gradeKey: z.string() }),
-);
 
 /** The course each grade of a class follows in one subject. */
 export function readSubjectGrades(grades: unknown): Map<string, string | null> {
   return new Map(
-    classGradesSchema.parse(grades).map(({ courseId, gradeKey }) => [gradeKey, courseId]),
+    subjectGradesSchema.parse(grades).map(({ course = null, grade }) => [grade, course]),
   );
 }
 

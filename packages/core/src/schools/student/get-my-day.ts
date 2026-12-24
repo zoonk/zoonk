@@ -6,6 +6,7 @@ import { loadCourseUnits } from "../../library/courses/load-course-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
+import { nameCourses } from "../classes/name-courses";
 import { listLessonsOfItems } from "../work/class-place";
 import { type MyWork, listMyWork } from "./list-my-work";
 import { type Library, type StudentCourse, type StudentDay, planDay } from "./plan-day";
@@ -25,6 +26,15 @@ async function getLessonsOfItems(itemIds: string[]) {
   cacheLife("hours");
 
   return readSharedLibrary((db) => listLessonsOfItems({ db, itemIds }));
+}
+
+/** Everything a student was given, with each subject by its name. */
+export async function askMyWork(): Promise<SchoolAnswer<MyWork>> {
+  const answer = await askSchool(listMyWork, {});
+
+  return answer.status === "ready"
+    ? { ...answer, data: { ...answer.data, subjects: await nameCourses(answer.data.subjects) } }
+    : answer;
 }
 
 /** What the library says of everything this student was given. */
@@ -60,7 +70,7 @@ export async function getMyDay(): Promise<
 > {
   "use cache: private";
 
-  const answer = await askSchool(listMyWork, {});
+  const answer = await askMyWork();
 
   if (answer.status !== "ready") {
     return answer;

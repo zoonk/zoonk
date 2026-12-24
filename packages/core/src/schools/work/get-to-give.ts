@@ -10,6 +10,7 @@ import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { nameCourse } from "../classes/name-courses";
 import { getCourseUnits } from "../student/get-my-day";
 import { STAGES, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
@@ -53,7 +54,7 @@ export async function getGiveMenu({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const { data: room } = answer;
+  const room = await nameCourse(answer.data);
   const given = new Set(room.lessonIds);
   const age = getYoungest(room);
 
@@ -139,7 +140,7 @@ export async function getToGive({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const { data: room } = answer;
+  const room = await nameCourse(answer.data);
   const age = getYoungest(room);
 
   if (skillId && age !== null) {

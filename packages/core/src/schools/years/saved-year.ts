@@ -1,0 +1,65 @@
+import "server-only";
+import { type SchoolYear, type SchoolYearState } from "@zoonk/db";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type YearRules, yearRulesSchema } from "../places/year-schema";
+
+export type SavedYear = { id: string; name: string; rules: YearRules; state: SchoolYearState };
+
+const SAVED = { id: true, name: true, rules: true, state: true } as const;
+
+function toSavedYear(row: Pick<SchoolYear, keyof typeof SAVED>): SavedYear {
+  return { ...row, rules: yearRulesSchema.parse(row.rules) };
+}
+
+export async function readYear(db: SchoolsDb, id: string): Promise<SavedYear> {
+  return toSavedYear(await db.schoolYear.findUniqueOrThrow({ select: SAVED, where: { id } }));
+}
+
+async function findYear(db: SchoolsDb, id: string): Promise<SavedYear> {
+  const row = await db.schoolYear.findUnique({ select: SAVED, where: { id } });
+  return row ? toSavedYear(row) : refuse("notFound");
+}
+
+/** Held until the change is saved, so two people changing its rules at once don't lose either's. */
+export async function holdYear(db: SchoolsDb, id: string): Promise<SavedYear> {
+  await db.$queryRaw`SELECT id FROM school_years WHERE id = ${id}::uuid FOR UPDATE`;
+  return findYear(db, id);
+}
+
+/** A closed year reads fine and never changes. */
+export async function holdUnclosedYear(db: SchoolsDb, id: string): Promise<SavedYear> {
+  const year = await holdYear(db, id);
+  return year.state === "closed" ? refuse("yearClosed") : year;
+}
+
+/** Saves a year's rules once they still hold together, or says which part doesn't. */
+export async function saveYearRules(
+  db: SchoolsDb,
+  { id, rules }: { id: string; rules: YearRules },
+): Promise<YearRules> {
+  const parsed = yearRulesSchema.safeParse(rules);
+
+  if (!parsed.success) {
+    return refuse(parsed.error.issues.some(({ path }) => path[0] === "terms") ? "dates" : "rules");
+  }
+
+  await db.schoolYear.update({
+    data: {
+      endsOn: new Date(parsed.data.ends),
+      rules: parsed.data,
+      startsOn: new Date(parsed.data.starts),
+    },
+    where: { id },
+  });
+
+  return parsed.data;
+}
+
+const CENTURY_DIGITS = 2;
+
+/** "2027", or "2026–27" for one that ends in the next. */
+export function nameYear({ ends, starts }: { ends: string; starts: string }): string {
+  const [first = "", last = ""] = [starts, ends].map((date) => date.split("-", 1)[0]);
+  return first === last ? first : `${first}–${last.slice(CENTURY_DIGITS)}`;
+}

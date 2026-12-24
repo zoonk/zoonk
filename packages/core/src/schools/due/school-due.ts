@@ -9,7 +9,9 @@ type SchoolDueKind =
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */
-  | "tellHelpers";
+  | "tellHelpers"
+  /** A class's subject took a course nobody has written. */
+  | "writeCourse";
 
 type Work = { kind: SchoolDueKind; rowId: string };
 

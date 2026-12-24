@@ -29,6 +29,7 @@ const FORGED: WorldPlace = {
   },
   personId: randomUUID(),
   schoolId: randomUUID(),
+  yearId: randomUUID(),
 };
 
 /**

@@ -11,6 +11,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
+import { useSecondStep } from "../second-step/second-step-provider";
 import { ClassDoubts, NoClassDoubt } from "./class-doubts";
 import { RowDoubts } from "./row-doubts";
 import { SamePersonDoubts } from "./same-person-doubts";
@@ -91,6 +92,7 @@ export function PeopleFound({
   const t = useExtracted();
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
+  const withSecondStep = useSecondStep();
   /** Answered ones leave at once, and come back when the answer didn't save. */
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   const [, startAnswering] = useTransition();
@@ -121,11 +123,13 @@ export function PeopleFound({
 
   function save() {
     startSaving(async () => {
-      const { data } = await safeAsync(() => saveImportAction({ importId, schoolId }));
+      const { data } = await safeAsync(() =>
+        withSecondStep(() => saveImportAction({ importId, schoolId })),
+      );
 
       if (data?.status === "ready") {
         router.push("/today");
-      } else {
+      } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }
     });

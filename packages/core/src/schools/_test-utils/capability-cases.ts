@@ -5,6 +5,7 @@ import { DAY_CASES } from "./day-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 import { WORK_CASES } from "./work-cases";
+import { YEAR_CASES } from "./year-cases";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
 export type CapabilityCase = {
@@ -242,6 +243,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  ...YEAR_CASES,
   seeSchoolStart: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,

@@ -1,3 +1,4 @@
+import { canOpenSettings } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getMe } from "@zoonk/core/schools/student/me";
@@ -17,7 +18,7 @@ async function Account({ at }: { at: "bar" | "side" }) {
     return me && <StudentMenu at={at} me={me} />;
   }
 
-  const hasSettings = at === "bar" && current?.areas.settings === "change";
+  const hasSettings = at === "bar" && current !== null && canOpenSettings(current.areas);
   return <AccountMenu at={at} hasSettings={hasSettings} person={person} />;
 }
 

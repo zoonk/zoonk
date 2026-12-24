@@ -1,0 +1,590 @@
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { defineSchoolList } from "../access/define-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { setSubjectHours } from "../classes/change-class";
+import { makeClass } from "../classes/make-class";
+import { listMeetings } from "../day/class-meets";
+import { leaveSchool, moveStudent } from "../people/enrollments";
+import { buildCalendar } from "../places/calendar";
+import { VELDORA_RULES } from "../seed/invented-country";
+import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./change-days";
+import { setSchoolCycle, splitYear } from "./change-year";
+import { makeNextYear, seeNextYear } from "./next-year";
+import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./open-and-close";
+import { readYear } from "./saved-year";
+import { listSchoolYears, seeSchoolYear } from "./see-school-year";
+
+const listStudents = defineSchoolList({
+  area: "people",
+  from: ({ schoolId }) => ({ school: schoolId }),
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "listStudents",
+  output: z.array(z.object({ id: z.string() })),
+  run: ({ reach }) =>
+    reach.schoolPerson.findMany({ select: { id: true }, where: { enrollments: { some: {} } } }),
+});
+
+function setToday(day: string) {
+  vi.setSystemTime(new Date(`${day}T12:00:00Z`));
+}
+
+async function ready<T>(
+  answer: Promise<{ status: string } | { data: T; status: "ready" }>,
+): Promise<T> {
+  const result = await answer;
+
+  if (!("data" in result)) {
+    throw new Error(JSON.stringify(result));
+  }
+
+  return result.data;
+}
+
+describe("a school's year", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    setToday("2026-10-01");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("runs a whole year of a country nobody prepared, from opening to the next one", async () => {
+    setToday("2027-07-01");
+
+    const school = await makeOneSchool({
+      classes: [
+        {
+          grade: "5",
+          name: "Ring 5 East",
+          students: [
+            ["Ode", ""],
+            ["Tam", ""],
+          ],
+          subjects: ["sea"],
+        },
+        { grade: "6", name: "Ring 6 East", students: [["Bex", ""]], subjects: ["sea"] },
+        { grade: "7", name: "Ring 7", students: [["Ivo", ""]], subjects: ["sea"] },
+      ],
+      confirmed: false,
+      place: "ZZ",
+      rules: VELDORA_RULES,
+      timeZone: "Atlantic/Azores",
+      year: 2027,
+    });
+
+    const { yearId } = school;
+    const year = await ready(askSchool(seeSchoolYear, { yearId }));
+
+    expect(year.name).toBe("2027–28");
+    expect(year.terms).toHaveLength(5);
+    expect(year.calendars[0]?.counts).toMatchObject([{ need: 380, unit: "sessions" }]);
+
+    await ready(changeSchool(setHolidayDate, { date: "2027-11-09", key: "moon", yearId }));
+
+    const early = await changeSchool(closeSchoolYear, { yearId });
+
+    expect(early).toStrictEqual({ reason: "notOver", status: "refused" });
+
+    const next = await ready(askSchool(seeNextYear, { yearId }));
+
+    expect(next.next?.name).toBe("2028–29");
+
+    expect(next.groups.map(({ className, to }) => [className, to])).toStrictEqual([
+      ["Ring 5 East", { classId: school.classId("Ring 6 East") }],
+      ["Ring 6 East", { classId: school.classId("Ring 7") }],
+      ["Ring 7", "leaves"],
+    ]);
+
+    const { students, yearId: nextId } = await ready(
+      changeSchool(makeNextYear, {
+        exceptions: [{ enrollmentId: school.enrollmentId(["Tam", ""]), to: "stays" }],
+        groups: next.groups.map(({ classId, gradeKey, to }) => ({
+          classId,
+          gradeKey,
+          to: to === "unclear" ? "leaves" : to,
+        })),
+        yearId,
+      }),
+    );
+
+    expect(students).toBe(3);
+
+    const moved = await school.within((db) =>
+      db.enrollment.findMany({
+        orderBy: { person: { givenName: "asc" } },
+        select: {
+          gradeKey: true,
+          person: { select: { givenName: true } },
+          schoolClass: { select: { name: true } },
+        },
+        where: { schoolClass: { yearId: nextId } },
+      }),
+    );
+
+    expect(
+      moved.map(({ gradeKey, person, schoolClass }) => [
+        person.givenName,
+        gradeKey,
+        schoolClass.name,
+      ]),
+    ).toStrictEqual([
+      ["Bex", "7", "Ring 7"],
+      ["Ode", "6", "Ring 6 East"],
+      ["Tam", "5", "Ring 5 East"],
+    ]);
+
+    setToday("2028-06-01");
+    await ready(changeSchool(closeSchoolYear, { yearId }));
+    await ready(changeSchool(openSchoolYear, { yearId: nextId }));
+
+    const days = { from: "2027-10-04", kind: "no-class" as const, to: "2027-10-04", yearId };
+
+    await expect(changeSchool(addSchoolDays, days)).resolves.toStrictEqual({
+      reason: "yearClosed",
+      status: "refused",
+    });
+
+    // The runner refuses for every area, whoever wrote the change.
+
+    await expect(
+      changeSchool(setSubjectHours, {
+        classSubjectId: school.subjectId("Ring 7", "sea"),
+        meets: [],
+      }),
+    ).resolves.toStrictEqual({ reason: "yearClosed", status: "refused" });
+
+    const { currentId } = await ready(askSchool(listSchoolYears, { schoolId: school.schoolId }));
+
+    expect(currentId).toBe(nextId);
+  });
+
+  it("counts two strike days, says what they cost, and takes them back", async () => {
+    setToday("2027-05-10");
+
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6º A", students: [], subjects: ["math"] }],
+      place: "BR",
+      timeZone: "America/Sao_Paulo",
+      year: 2027,
+    });
+
+    const { yearId } = school;
+
+    const read = async (grade = "Anos Finais") => {
+      const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
+
+      const calendar =
+        calendars.find(({ names }) => names.some(({ name }) => name.pt?.includes(grade))) ??
+        calendars[0];
+
+      return Object.fromEntries((calendar?.counts ?? []).map((count) => [count.unit, count]));
+    };
+
+    // 224 days, counted apart from this code against the law, at the four hours a day it asks for.
+
+    await expect(read()).resolves.toMatchObject({
+      days: { daysToMakeUp: 0, have: 224, need: 200 },
+      hours: { have: 896, need: 800 },
+    });
+
+    const strike = { from: "2027-05-11", kind: "no-class" as const, title: "Greve", yearId };
+    const { days } = await ready(changeSchool(addSchoolDays, { ...strike, to: "2027-05-12" }));
+
+    await expect(read()).resolves.toMatchObject({ days: { have: 222 }, hours: { have: 888 } });
+
+    await ready(changeSchool(removeSchoolDays, { days, yearId }));
+
+    await expect(read()).resolves.toMatchObject({ days: { have: 224 } });
+
+    // A strike of six weeks goes under the law, and says by how much.
+    await ready(changeSchool(addSchoolDays, { ...strike, to: "2027-06-25" }));
+    const after = await read();
+
+    expect(after.days?.daysToMakeUp).toBe(200 - (after.days?.have ?? 0));
+    expect(after.days?.daysToMakeUp).toBeGreaterThan(0);
+
+    await ready(
+      changeSchool(addSchoolDays, {
+        from: "2027-07-03",
+        kind: "make-up",
+        to: "2027-07-03",
+        yearId,
+      }),
+    );
+
+    const madeUp = await read();
+
+    expect(madeUp.days?.daysToMakeUp).toBe((after.days?.daysToMakeUp ?? 0) - 1);
+  });
+
+  it("counts Texas by its minutes", async () => {
+    const { yearId } = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [], subjects: [] }],
+    });
+
+    const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
+
+    // 192 days, counted apart from this code, of seven hours each.
+
+    expect(calendars[0]?.classDays).toBe(192);
+
+    expect(calendars[0]?.counts).toMatchObject([
+      { daysToMakeUp: 0, have: 192 * 420, need: 75_600, unit: "minutes" },
+    ]);
+  });
+
+  it("keeps both changes when two people add days at once", async () => {
+    const { within, yearId } = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [], subjects: [] }],
+    });
+
+    const add = (day: string) =>
+      changeSchool(addSchoolDays, { from: day, kind: "no-class", to: day, yearId });
+
+    await Promise.all(["2026-10-05", "2026-10-06", "2026-10-07"].map((day) => ready(add(day))));
+    const { rules } = await within((db) => readYear(db, yearId));
+
+    expect(rules.days.map(({ date }) => date).toSorted()).toStrictEqual([
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+    ]);
+  });
+
+  it("throws a draft away and puts everyone back where they were", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] },
+        { grade: "6", name: "6B", students: [["Ben", "Ito"]], subjects: ["math"] },
+        { grade: "7", name: "7A", students: [], subjects: ["math"] },
+        { grade: "7", name: "7C", students: [], subjects: ["math"] },
+      ],
+      staff: [
+        { name: ["Grace", "Lin"], place: { inClass: "7A", subject: "math" }, role: "teacher" },
+        {
+          // A substitute's last day is this year's, and next year isn't theirs.
+          endedAt: new Date("2026-11-01"),
+          name: ["Sam", "Weiss"],
+          place: { inClass: "7A", subject: "math" },
+          role: "substitute",
+        },
+      ],
+    });
+
+    const { yearId } = school;
+    const { groups } = await ready(askSchool(seeNextYear, { yearId }));
+
+    // 6A goes to 7A by its letter. Nothing says where 6B goes, so the office does.
+
+    expect(groups.map(({ to }) => to)).toStrictEqual([
+      { classId: school.classId("7A") },
+      "unclear",
+    ]);
+
+    const [first] = groups;
+
+    await expect(
+      changeSchool(makeNextYear, {
+        groups: [
+          { classId: first?.classId ?? "", gradeKey: "6", to: { classId: school.classId("7A") } },
+        ],
+        yearId,
+      }),
+    ).resolves.toStrictEqual({ reason: "placeEveryone", status: "refused" });
+
+    const all = groups.map(({ classId, gradeKey }) => ({
+      classId,
+      gradeKey,
+      to: { classId: school.classId("7A") },
+    }));
+
+    const made = await ready(changeSchool(makeNextYear, { groups: all, yearId }));
+
+    const roles = await school.within((db) =>
+      db.schoolRole.findMany({
+        select: { person: { select: { givenName: true } } },
+        where: { classSubject: { schoolClass: { yearId: made.yearId } } },
+      }),
+    );
+
+    expect(roles).toStrictEqual([{ person: { givenName: "Grace" } }]);
+
+    await expect(changeSchool(makeNextYear, { groups: all, yearId })).resolves.toStrictEqual({
+      reason: "alreadyThere",
+      status: "refused",
+    });
+
+    await ready(changeSchool(dropDraftYear, { yearId: made.yearId }));
+
+    const enrollments = await school.within((db) =>
+      db.enrollment.findMany({
+        select: { endsOn: true, schoolClass: { select: { yearId: true } } },
+      }),
+    );
+
+    expect(enrollments).toStrictEqual([
+      { endsOn: null, schoolClass: { yearId } },
+      { endsOn: null, schoolClass: { yearId } },
+    ]);
+  });
+
+  it("makes the class a growing school doesn't have yet, and ends where the school's last stage does", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "5", name: "5A", students: [["Ben", "Ito"]], subjects: ["math"] },
+        { grade: "7", name: "7B", students: [["Pia", "Kowal"]], subjects: ["math"] },
+      ],
+    });
+
+    const { yearId } = school;
+    const { groups } = await ready(askSchool(seeNextYear, { yearId }));
+
+    expect(groups.map(({ newClass, to }) => [newClass, to])).toStrictEqual([
+      ["6A", "leaves"],
+      ["8B", "new"],
+    ]);
+
+    const made = await ready(
+      changeSchool(makeNextYear, {
+        groups: groups.map(({ classId, gradeKey }) => ({ classId, gradeKey, to: "new" as const })),
+        yearId,
+      }),
+    );
+
+    const classes = await school.within((db) =>
+      db.schoolClass.findMany({
+        orderBy: { name: "asc" },
+        select: {
+          _count: { select: { subjects: true } },
+          enrollments: { select: { gradeKey: true, person: { select: { givenName: true } } } },
+          name: true,
+        },
+        where: { yearId: made.yearId },
+      }),
+    );
+
+    expect(
+      classes.map(({ enrollments, name }) => [
+        name,
+        enrollments.map(({ gradeKey, person }) => `${person.givenName} ${gradeKey}`),
+      ]),
+    ).toStrictEqual([
+      ["5A", []],
+      ["6A", ["Ben 6"]],
+      ["7B", []],
+      ["8B", ["Pia 8"]],
+    ]);
+
+    // A new class has every subject of its grade, not only those the old one kept.
+    expect(classes[1]?._count.subjects).toBeGreaterThan(1);
+  });
+
+  it("keeps a class's students between two years, for whoever teaches them", async () => {
+    const [principal, grace, theo] = await Promise.all([
+      userFixture({ name: "Dana Cole" }),
+      userFixture({ name: "Grace Lin" }),
+      userFixture({ name: "Theo Park" }),
+    ]);
+
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] },
+        { grade: "7", name: "7A", students: [], subjects: ["math"] },
+      ],
+      staff: [
+        { email: principal.email, name: ["Dana", "Cole"], role: "principal" },
+        { email: grace.email, name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" },
+        { email: theo.email, name: ["Theo", "Park"], place: { inClass: "7A" }, role: "teacher" },
+      ],
+    });
+
+    async function countStudents(account: { email: string; id: string; name: string }) {
+      await signInToSchool(account);
+      const { length } = await ready(askSchool(listStudents, { schoolId: school.schoolId }));
+      await signInToSchool(principal);
+      return length;
+    }
+
+    const { yearId } = school;
+    await signInToSchool(principal);
+
+    const made = await ready(
+      changeSchool(makeNextYear, {
+        groups: [
+          { classId: school.classId("6A"), gradeKey: "6", to: { classId: school.classId("7A") } },
+        ],
+        yearId,
+      }),
+    );
+
+    // The holidays: last year is over but not closed, and next year's first day hasn't come.
+    setToday("2027-07-20");
+
+    await expect(countStudents(grace)).resolves.toBe(1);
+    await expect(countStudents(theo)).resolves.toBe(0);
+
+    await ready(changeSchool(openSchoolYear, { yearId: made.yearId }));
+
+    await expect(countStudents(theo)).resolves.toBe(1);
+
+    // Nobody closed it, and it's long over.
+    setToday("2027-10-01");
+
+    await expect(countStudents(grace)).resolves.toBe(0);
+
+    setToday("2027-07-20");
+    await ready(changeSchool(closeSchoolYear, { yearId }));
+
+    await expect(countStudents(grace)).resolves.toBe(0);
+  });
+
+  it("lets the office move a student and let one go after next year was planned", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        {
+          grade: "6",
+          name: "6A",
+          students: [
+            ["Ava", "Moss"],
+            ["Ben", "Ito"],
+          ],
+          subjects: ["math"],
+        },
+        { grade: "6", name: "6B", students: [], subjects: ["math"] },
+        { grade: "7", name: "7A", students: [], subjects: ["math"] },
+      ],
+    });
+
+    const { yearId } = school;
+    const to7A = { classId: school.classId("7A") };
+
+    const made = await ready(
+      changeSchool(makeNextYear, {
+        groups: [{ classId: school.classId("6A"), gradeKey: "6", to: to7A }],
+        yearId,
+      }),
+    );
+
+    await ready(
+      changeSchool(moveStudent, {
+        classId: school.classId("6B"),
+        from: "2026-11-09",
+        personId: school.personId(["Ava", "Moss"]),
+      }),
+    );
+
+    await ready(
+      changeSchool(leaveSchool, {
+        lastDay: "2026-11-20",
+        personId: school.personId(["Ben", "Ito"]),
+      }),
+    );
+
+    setToday("2027-07-20");
+    await ready(changeSchool(openSchoolYear, { yearId: made.yearId }));
+
+    const places = await school.within((db) =>
+      db.enrollment.findMany({
+        orderBy: [{ person: { givenName: "asc" } }, { startsOn: "asc" }],
+        select: {
+          person: { select: { givenName: true } },
+          schoolClass: { select: { name: true } },
+          whyEnded: true,
+        },
+      }),
+    );
+
+    expect(
+      places.map(({ person, schoolClass, whyEnded }) => [
+        person.givenName,
+        schoolClass.name,
+        whyEnded,
+      ]),
+    ).toStrictEqual([
+      ["Ava", "6A", "moved"],
+      ["Ava", "6B", "yearEnded"],
+      ["Ava", "7A", null],
+      ["Ben", "6A", "left"],
+    ]);
+  });
+
+  it("moves a weekly class to a timetable of two weeks, and splits the year in quarters", async () => {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [], subjects: ["math"] }],
+    });
+
+    const { yearId } = school;
+    const classSubjectId = school.subjectId("6A", "math");
+    const nine = { ends: "09:50", starts: "09:00" };
+
+    await ready(changeSchool(setSubjectHours, { classSubjectId, meets: [{ day: 1, ...nine }] }));
+    await ready(changeSchool(setSchoolCycle, { cycle: { by: "week", weeks: 2 }, yearId }));
+    await ready(changeSchool(splitYear, { into: "quarter", yearId }));
+
+    const { meets, rules } = await school.within(async (db) => {
+      const subject = await db.classSubject.findUniqueOrThrow({ where: { id: classSubjectId } });
+      const { rules: saved } = await readYear(db, yearId);
+      return { meets: subject.meets, rules: saved };
+    });
+
+    expect(rules.terms.map(({ name }) => name.en)).toStrictEqual([
+      "Quarter 1",
+      "Quarter 2",
+      "Quarter 3",
+      "Quarter 4",
+    ]);
+
+    const calendar = buildCalendar({ grade: "6", rules });
+    const on = (date: string) => listMeetings({ calendar, date, meets, rules });
+
+    expect([on("2026-10-05"), on("2026-10-19")]).toStrictEqual([[nine], [nine]]);
+    expect(on("2026-10-06")).toStrictEqual([]);
+
+    await expect(
+      changeSchool(setSubjectHours, { classSubjectId, meets: [{ day: 15, ...nine }] }),
+    ).resolves.toStrictEqual({ reason: "notInCycle", status: "refused" });
+  });
+
+  it("opens a new school's first year with its first class, and gives the box's names a number", async () => {
+    const school = await makeOneSchool({
+      confirmed: false,
+      kind: "solo",
+      name: "Teresa",
+      place: "ZZ",
+    });
+
+    const made = await ready(
+      changeSchool(makeClass, {
+        gradeKeys: ["4", "5"],
+        name: "Fourth and fifth",
+        schoolId: school.schoolId,
+        students: "Tam\nOde Varga\n12 Bex",
+      }),
+    );
+
+    const people = await school.within((db) =>
+      db.enrollment.findMany({
+        orderBy: { number: "asc" },
+        select: { number: true, person: { select: { familyName: true, givenName: true } } },
+        where: { classId: made.classId },
+      }),
+    );
+
+    expect(people).toStrictEqual([
+      { number: 1, person: { familyName: null, givenName: "Tam" } },
+      { number: 2, person: { familyName: null, givenName: "Ode V." } },
+      { number: 12, person: { familyName: null, givenName: "Bex" } },
+    ]);
+
+    const { years } = await ready(askSchool(listSchoolYears, { schoolId: school.schoolId }));
+
+    expect(years).toMatchObject([{ name: "2026–27", state: "open" }]);
+  });
+});

@@ -25,8 +25,9 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { safeAsync } from "@zoonk/utils/error";
 import { LockIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
+import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
 import { FormSheet } from "./form-sheet";
 import { useRelationName } from "./role-name";
@@ -34,7 +35,10 @@ import { usePersonChange } from "./use-person-change";
 
 type Custody = z.output<typeof seeCustody.output>[number];
 
-/** Each switch saves by itself, since a judge's order can't wait for someone to find a Save button. */
+/**
+ * Each switch saves by itself, since a judge's order can't wait for someone to find a Save button. It moves
+ * at once and goes back when the change isn't saved, so what it shows is what the school has.
+ */
 function CustodyRows({
   adult,
   onChanged,
@@ -47,21 +51,24 @@ function CustodyRows({
   const t = useExtracted();
   const toRelation = useRelationName();
   const { change, isChanging } = usePersonChange();
-  const { id: adultId, name, ...custody } = adult;
+  const [shown, setShown] = useOptimistic(adult);
+  const { id: adultId, name } = adult;
 
   const set = (changes: Partial<Custody>) => {
-    const next = { ...custody, ...changes };
-    onChanged({ ...adult, ...changes });
+    const next = { ...adult, ...changes };
 
-    change(() =>
-      changeCustodyAction({
-        adultId,
-        getsMessages: next.getsMessages,
-        mayPickUp: next.mayPickUp,
-        maySee: next.maySee,
-        personId,
-        relation: next.relation,
-      }),
+    change(
+      () =>
+        changeCustodyAction({
+          adultId,
+          getsMessages: next.getsMessages,
+          mayPickUp: next.mayPickUp,
+          maySee: next.maySee,
+          personId,
+          relation: next.relation,
+        }),
+      () => onChanged(next),
+      () => setShown(next),
     );
   };
 
@@ -70,19 +77,19 @@ function CustodyRows({
       <h3 className="text-sm font-medium">{[name, toRelation(adult.relation)].join(" · ")}</h3>
       <ListGroup>
         <SwitchSettingRow
-          checked={adult.maySee}
+          checked={shown.maySee}
           disabled={isChanging}
           label={t("Can see the child’s school life")}
           onCheckedChange={(maySee) => set({ maySee, ...(!maySee && { getsMessages: false }) })}
         />
         <SwitchSettingRow
-          checked={adult.getsMessages}
-          disabled={isChanging || !adult.maySee}
+          checked={shown.getsMessages}
+          disabled={isChanging || !shown.maySee}
           label={t("Gets messages")}
           onCheckedChange={(getsMessages) => set({ getsMessages })}
         />
         <SwitchSettingRow
-          checked={adult.mayPickUp}
+          checked={shown.mayPickUp}
           disabled={isChanging}
           label={t("Can pick up")}
           onCheckedChange={(mayPickUp) => set({ mayPickUp })}
@@ -208,17 +215,18 @@ export function PersonFamily({
   const t = useExtracted();
   const toRelation = useRelationName();
   const onFailed = useChangeSaveFailed();
+  const withSecondStep = useSecondStep();
   const [custody, setCustody] = useState<Custody[] | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isOpening, startOpening] = useTransition();
 
   function open() {
     startOpening(async () => {
-      const { data } = await safeAsync(() => openCustodyAction(personId));
+      const { data } = await safeAsync(() => withSecondStep(() => openCustodyAction(personId)));
 
       if (data?.status === "ready") {
         setCustody(data.data);
-      } else {
+      } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }
     });
