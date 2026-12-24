@@ -12,7 +12,7 @@ export function BoxLink({
       className="bg-card ring-border hover:ring-foreground/30 focus-visible:ring-ring/50 flex items-end gap-4 rounded-2xl p-5 text-lg shadow-sm ring-1 outline-none ring-inset focus-visible:ring-[3px]"
       href={href}
     >
-      <span className="min-w-0 flex-1 text-pretty">
+      <span className="min-w-0 flex-1 py-1 text-pretty">
         <span className="font-semibold">{label}</span>{" "}
         <span className="text-muted-foreground">{placeholder}</span>
       </span>

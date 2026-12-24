@@ -1,6 +1,6 @@
 "use client";
 
-import { DropList, PasteList } from "@/components/steps/drop-list";
+import { DropList, PasteList, PickList } from "@/components/steps/drop-list";
 import { useChange } from "@/components/use-change";
 import { readPastListAction } from "@/lib/actions/proof-actions";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -35,6 +35,7 @@ export function BringPast({ company }: { company: string }) {
         pending={pending}
         placeholder={"Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"}
       />
+      <PickList onSend={send} reading={pending} />
     </>
   );
 }

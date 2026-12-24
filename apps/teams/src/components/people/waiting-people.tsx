@@ -35,24 +35,65 @@ function Decline({ company, person: { id, name } }: { company: string; person: P
         values: { name },
       })}
       busy={pending}
-      className="self-center"
+      className="text-muted-foreground"
       onClick={() =>
         change(() => declinePeopleAction(company, [id]), {
           refusals: { answered: t("Somebody else already answered.") },
         })
       }
-      variant="outline"
+      variant="ghost"
     >
       {t({ description: "Turns down somebody who asked to join.", message: "Not ours" })}
     </Button>
   );
 }
 
-/** One yes for everybody left on the list. */
+/** Lets people in, one or all of them, and says how it went. */
+function useLetIn(company: string) {
+  const t = useExtracted();
+  const { change, pending } = useChange();
+
+  const letIn = (personIds: string[]) =>
+    change(() => approvePeopleAction(company, personIds), {
+      onReady: (answer) =>
+        showSuccessToast(
+          answer.needsPlan > 0
+            ? t("They get in once your plan starts")
+            : t("{count, plural, one {# person is in} other {# people are in}}", {
+                count: answer.in,
+              }),
+        ),
+      refusals: { answered: t("Somebody else already answered.") },
+    });
+
+  return { letIn, pending };
+}
+
+function LetIn({ company, person: { id, name } }: { company: string; person: Person }) {
+  const t = useExtracted();
+  const { letIn, pending } = useLetIn(company);
+
+  return (
+    <Button
+      aria-label={t({
+        description: "Names the button “Let in”. {name} is somebody who asked to join.",
+        message: "Let in {name}",
+        values: { name },
+      })}
+      busy={pending}
+      onClick={() => letIn([id])}
+      variant="outline"
+    >
+      {t({ description: "[button] Says yes to somebody who asked to join.", message: "Let in" })}
+    </Button>
+  );
+}
+
+/** A yes or a no for each, and one yes for everybody when there are several. */
 export function WaitingPeople({ company, people }: { company: string; people: Person[] }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
-  const { change, pending } = useChange();
+  const { letIn, pending } = useLetIn(company);
 
   if (people.length === 0) {
     return <EmptyPlace icon={UserCheckIcon} title={t("Nobody is waiting")} />;
@@ -72,39 +113,24 @@ export function WaitingPeople({ company, people }: { company: string; people: Pe
                 {[person.group, formatDate(person.askedAt)].filter(Boolean).join(", ")}
               </ListRowDescription>
             </ListRowContent>
-            <Decline company={company} person={person} />
+            <span className="flex shrink-0 items-center gap-1 self-center">
+              <Decline company={company} person={person} />
+              <LetIn company={company} person={person} />
+            </span>
           </ListRow>
         ))}
       </ListGroup>
-      <BottomBar>
-        <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            onClick={() =>
-              change(
-                () =>
-                  approvePeopleAction(
-                    company,
-                    people.map(({ id }) => id),
-                  ),
-                {
-                  onReady: (answer) =>
-                    showSuccessToast(
-                      answer.needsPlan > 0
-                        ? t("They get in once your plan starts")
-                        : t("{count, plural, one {# person is in} other {# people are in}}", {
-                            count: answer.in,
-                          }),
-                    ),
-                  refusals: { answered: t("Somebody else already answered.") },
-                },
-              )
-            }
-          >
-            {t("{count, plural, one {Let them in} other {Let all # in}}", { count: people.length })}
-          </EnterButton>
-        </BottomBarActions>
-      </BottomBar>
+      {people.length > 1 && (
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={pending} onClick={() => letIn(people.map(({ id }) => id))}>
+              {t("{count, plural, =2 {Let both in} other {Let all # in}}", {
+                count: people.length,
+              })}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      )}
     </>
   );
 }

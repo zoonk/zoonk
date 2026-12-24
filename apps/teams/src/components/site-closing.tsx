@@ -15,7 +15,7 @@ export function SiteClosing({ currency }: { currency: BillCurrency }) {
           {t.rich({
             description:
               "The last question on every page of the teams' site, over the box where a visitor types what their team needs. <em> marks the part on its own line.",
-            message: "So, what does <em>your team need?</em>",
+            message: "What does your <em>team need?</em>",
             values: { em },
           })}
         </Headline>

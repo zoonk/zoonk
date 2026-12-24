@@ -114,18 +114,23 @@ test("an owner answers a customer first, then has it in their group chat and see
   await expect(page.getByRole("log")).toContainText("a sofa with a ripped corner");
 
   await page.goBack();
+  // Signing in happens at our other app, with nothing to press on the way there, and brings them back.
+  const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/auth/login");
   await page.getByRole("link", { name: "Give it to my team" }).click();
+  const login = await asked;
+  const callback = new URL(login.url()).searchParams.get("redirectTo") ?? "";
+  const back = new URL(callback).searchParams.get("next") ?? "";
 
-  await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
+  expect(back).toMatch(/^\/new\?need=to\W+calm\W+angry\W+customers$/u);
 
   await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
-  await page.reload();
+  await page.goto(back);
 
   const company = `Ipe ${uniqueTag()}`;
   await page.getByRole("button", { name: "We don’t have one" }).click();
-  const asked = page.getByRole("dialog", { name: "Company name" });
-  await asked.getByRole("textbox").fill(company);
-  await asked.getByRole("button", { name: "Save" }).click();
+  const dialog = page.getByRole("dialog", { name: "Company name" });
+  await dialog.getByRole("textbox").fill(company);
+  await dialog.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // What they tried is there, and the price comes before anything is sent.
@@ -160,7 +165,7 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   const address = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`/c/${address}/people/waiting`);
-  await page.getByRole("button", { name: "Let all 2 in" }).click();
+  await page.getByRole("button", { name: "Let both in" }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
 

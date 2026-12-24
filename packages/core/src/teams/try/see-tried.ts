@@ -9,10 +9,10 @@ import { type Tried } from "./tried";
 
 export type TriedLesson = Omit<OurLesson, "minutes"> & { minutes: number | null };
 
-type SeenPage = Pick<
-  ReadySituation["page"],
-  "goals" | "opening" | "person" | "story" | "title" | "wants"
->;
+type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "title" | "wants"> & {
+  /** What happened, unless their first message says it. */
+  story: string | null;
+};
 
 /** What `/start` shows for a sentence. It reads and never writes, so opening the page again costs nothing. */
 export type SeenTry =
@@ -41,7 +41,7 @@ export async function seeTried({
 
       return {
         kind: "practice",
-        page: { goals, opening, person, story, title, wants },
+        page: { goals, opening, person, story: ready.openingTells ? null : story, title, wants },
         readyId: ready.id,
       };
     }

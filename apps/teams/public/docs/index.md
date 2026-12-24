@@ -1,6 +1,6 @@
 # Train your team from your own AI
 
-The AI you already use can write courses for your team from your documents, tell you who still has what to do, and prepare what comes next. Nobody gets anything until one of you says yes.
+The AI you already use can write Zoonk courses for your team from your documents, tell you who still has what to do, and prepare what comes next. Nobody gets anything until one of you says yes.
 
 These are examples of what you can say to it:
 

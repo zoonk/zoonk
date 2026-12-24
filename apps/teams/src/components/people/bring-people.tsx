@@ -1,7 +1,7 @@
 "use client";
 
 import { CompanyName } from "@/components/steps/company-name";
-import { DropList, PasteList } from "@/components/steps/drop-list";
+import { DropList, PasteList, PickList } from "@/components/steps/drop-list";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
 import { readListAction } from "@/lib/actions/company-actions";
@@ -19,6 +19,24 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+
+/** The easiest way from a phone, so it's first there. On a laptop the list is at hand. */
+function LinkRow({ address, className }: { address: string; className: string }) {
+  const t = useExtracted();
+
+  return (
+    <ListGroup className={className}>
+      <ListRowLink href={getCompanyPath(address, "/people/link")}>
+        <ListRowIcon>
+          <LinkIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("Send a link to your group chat")}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    </ListGroup>
+  );
+}
 
 /** A spreadsheet, a payroll file or names pasted from anywhere. None of it is needed to start. */
 export function BringPeople({
@@ -61,6 +79,7 @@ export function BringPeople({
       mark={<CompanyName {...company} />}
       title={t("Bring your people")}
     >
+      <LinkRow address={address} className="lg:hidden" />
       <DropList onSend={send} reading={pending} />
       <PasteList
         label={t("Or paste their names")}
@@ -68,16 +87,8 @@ export function BringPeople({
         pending={pending}
         placeholder={"Nina Park, nina@company.com\nLeo Martins, leo@company.com"}
       />
-      <ListGroup>
-        <ListRowLink href={getCompanyPath(address, "/people/link")}>
-          <ListRowIcon>
-            <LinkIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("Send a link to your group chat")}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
-      </ListGroup>
+      <LinkRow address={address} className="max-lg:hidden" />
+      <PickList onSend={send} reading={pending} />
     </StepPage>
   );
 }
