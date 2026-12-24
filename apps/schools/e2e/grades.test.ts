@@ -72,3 +72,47 @@ test("a teacher types a column of marks, pastes another, and finds the results a
   await page.reload();
   await results();
 });
+
+test("the grade a teacher typed last is the one that's saved when an earlier try is lost", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
+  await page.goto(`/classes/${classId}`);
+  await page.getByRole("link", { exact: true, name: "Grades" }).click();
+  await page.getByRole("button", { name: "Add a column" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
+
+  const quiz = page.getByRole("textbox", { name: "Student 1, Quiz" });
+  await expect(quiz).toBeVisible();
+
+  const line = Promise.withResolvers<undefined>();
+
+  // The first save never gets an answer, and is lost only after she has typed another grade.
+  await page.route(
+    "**",
+    async (route) => {
+      await line.promise;
+      await route.abort();
+    },
+    { times: 1 },
+  );
+
+  const isSending = page.waitForRequest((request) => request.method() === "POST");
+  await quiz.fill("70");
+  await quiz.press("Enter");
+  await isSending;
+  await quiz.fill("90");
+  await quiz.press("Enter");
+  line.resolve(undefined);
+
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect
+    .poll(() => asSchool(schoolId, (db) => db.mark.findMany({ select: { number: true } })))
+    .toStrictEqual([{ number: 90 }]);
+
+  await expect(quiz).toHaveValue("90");
+});
