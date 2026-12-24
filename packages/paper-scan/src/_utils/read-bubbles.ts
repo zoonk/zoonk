@@ -36,6 +36,8 @@ const MAX_EMPTY = 0.07;
 /** On a sheet marked more faintly than this, a row is blank only when it's far cleaner than a mark. */
 const CLEAR_TIMES = 3;
 const BLANK_SHARE = 0.25;
+/** Dark paper around a bubble can hide a faint mark inside it. */
+const MAX_AROUND_BLANK = 0.04;
 
 export function readBubbles({
   image,
@@ -79,7 +81,7 @@ export function readBubbles({
       darkest >= filled
         ? darkness < Math.max(empty, Math.min(darkest * ERASED_SHARE, filled)) &&
           all < darkestSeen * SECOND_SHARE
-        : darkness <= blank && all <= blank;
+        : darkness <= blank && all <= blank && all - darkness <= MAX_AROUND_BLANK;
 
     const bubbles = seen.map(({ isHidden, isMarkedAround, place }, choice): ReadBubble => {
       const darkness = marks[row]![choice]!;
