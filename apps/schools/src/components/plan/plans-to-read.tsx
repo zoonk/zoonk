@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import {
@@ -44,7 +44,9 @@ function PlanToReadRow({ plan, today }: { plan: PlanToRead; today: string }) {
           </ListRowContent>
           <ListRowTrailing className="font-sans">
             <span>{className}</span>
-            <span>{showComingDay({ day, locale, today })}</span>
+            <span className="inline-block first-letter:uppercase">
+              {showNearDay({ day, locale, today })}
+            </span>
           </ListRowTrailing>
         </ListRowBody>
       </ListRowLink>

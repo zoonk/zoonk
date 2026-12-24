@@ -78,15 +78,17 @@ export async function getPlanList({
       coming: all.filter((one) => isComing(one)).toSorted((a, b) => byDay(a, b)),
       past: all.filter((one) => !isComing(one)).toSorted((a, b) => byDay(b, a)),
       schools,
-      suggested: items.flatMap((own, index) => {
-        const track = tracks[index];
+      suggested: items
+        .flatMap((own, index) => {
+          const track = tracks[index];
 
-        return track
-          ? listSuggestions({ items: own, track })
-              .slice(0, MOST_NEXT)
-              .map((one) => ({ ...one, track }))
-          : [];
-      }),
+          return track
+            ? listSuggestions({ items: own, track })
+                .slice(0, MOST_NEXT)
+                .map((one) => ({ ...one, track }))
+            : [];
+        })
+        .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
       today: range.from,
     },
     status: "ready",

@@ -118,7 +118,7 @@ export async function readTrackNow({
 }
 
 /** One grade of one subject somebody teaches. */
-export function findFollowed({
+function findFollowed({
   classSubjectId,
   gradeKey,
   tracks,

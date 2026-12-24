@@ -22,9 +22,12 @@ export type WeekCards = {
 export function WeekCard({
   cards: { dragged, onDrag, onDrop, onMove, tracks, week },
   shown,
+  when,
 }: {
   cards: WeekCards;
   shown: WeekClass;
+  /** Its day and time in words, where only its place on the screen says them. */
+  when?: string;
 }) {
   const locale = useAppLocale();
   const track = tracks[shown.track];
@@ -44,6 +47,7 @@ export function WeekCard({
       shown={shown}
       subjectName={readName({ language: locale, languages, name: track.subjectName })}
       track={track}
+      when={when}
     />
   );
 }
@@ -102,7 +106,14 @@ export function WeekGrid(cards: WeekCards) {
               {classes
                 .filter(({ time }) => time.day === date && (time.starts ?? "") === start)
                 .map((shown) => (
-                  <WeekCard cards={cards} key={toPlaceKey(shown)} shown={shown} />
+                  <WeekCard
+                    cards={cards}
+                    key={toPlaceKey(shown)}
+                    shown={shown}
+                    when={[nameDay(date), start && formatClockTime({ locale, time: start })].join(
+                      " ",
+                    )}
+                  />
                 ))}
             </div>
           ))}

@@ -15,18 +15,40 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { FaceStack } from "../class/face";
 
+/** More names than this are read as a list, not as people. */
+const MOST_NAMED = 3;
+
 type Students = Awaited<ReturnType<typeof getItemStanding>>["behind"];
 
-function Faces({ students }: { students: Students }) {
-  return (
-    <FaceStack
-      people={students.map(({ name, personId }) => ({ initials: name.initials, key: personId }))}
-    />
-  );
-}
+/** The few it's for: their faces, their names, and how many more. */
+async function Named({
+  children,
+  students,
+}: {
+  /** What's different for them. */
+  children: React.ReactNode;
+  students: Students;
+}) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const named = students.slice(0, MOST_NAMED);
+  const more = students.length - named.length;
 
-function nameAll({ locale, students }: { locale: string; students: Students }): string {
-  return new Intl.ListFormat(locale).format(students.map(({ name }) => name.short));
+  const names = [
+    ...named.map(({ name }) => name.short),
+    ...(more > 0 ? [t("{count, plural, one {# more} other {# more}}", { count: more })] : []),
+  ];
+
+  return (
+    <>
+      <FaceStack
+        people={named.map(({ name, personId }) => ({ initials: name.initials, key: personId }))}
+      />
+      <ListRowContent>
+        <ListRowTitle>{new Intl.ListFormat(locale).format(names)}</ListRowTitle>
+        {children}
+      </ListRowContent>
+    </>
+  );
 }
 
 /**
@@ -35,7 +57,7 @@ function nameAll({ locale, students }: { locale: string; students: Students }): 
  */
 export async function MadeToFit({
   page: { content, item, otherLanguages, shared },
-  schoolClass: { classSubjectId, taughtItemIds },
+  schoolClass: { classSubjectId, students: classSize, taughtItemIds },
 }: {
   page: PlanPage;
   schoolClass: PlanClass;
@@ -55,6 +77,15 @@ export async function MadeToFit({
     return plan ? [{ ...plan, students }] : [];
   });
 
+  // When it's most of the class, it's how the class goes, and nobody's name.
+  const isForSome = behind.length > 0 && behind.length * 2 < classSize;
+
+  const hard = (
+    <ListRowDescription className="leading-5" lang={shared.language}>
+      {content.plan.behind}
+    </ListRowDescription>
+  );
+
   return (
     <PageSection>
       <PageSectionTitle>
@@ -65,15 +96,14 @@ export async function MadeToFit({
       </PageSectionTitle>
       <ListGroup>
         <ListRow>
-          {behind.length > 0 && <Faces students={behind} />}
-          <ListRowContent>
-            <ListRowTitle>
-              {behind.length > 0 ? nameAll({ locale, students: behind }) : t("If it’s hard")}
-            </ListRowTitle>
-            <ListRowDescription className="leading-5" lang={shared.language}>
-              {content.plan.behind}
-            </ListRowDescription>
-          </ListRowContent>
+          {isForSome ? (
+            <Named students={behind}>{hard}</Named>
+          ) : (
+            <ListRowContent>
+              <ListRowTitle>{t("If it’s hard")}</ListRowTitle>
+              {hard}
+            </ListRowContent>
+          )}
         </ListRow>
         <ListRow>
           <ListRowContent>
@@ -95,13 +125,11 @@ export async function MadeToFit({
             })}
             key={language}
           >
-            <Faces students={students} />
-            <ListRowContent>
-              <ListRowTitle>{nameAll({ locale, students })}</ListRowTitle>
+            <Named students={students}>
               <ListRowDescription>
                 {new Intl.DisplayNames(locale, { type: "language" }).of(language)}
               </ListRowDescription>
-            </ListRowContent>
+            </Named>
           </ListRowLink>
         ))}
       </ListGroup>

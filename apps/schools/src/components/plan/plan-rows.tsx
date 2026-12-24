@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type ListedPlan, type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -15,6 +15,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -25,7 +26,6 @@ import { useExtracted } from "next-intl";
 function RowInside({
   day,
   end,
-  isSuggested = false,
   note,
   showsClass,
   title,
@@ -33,7 +33,6 @@ function RowInside({
 }: {
   day: string;
   end?: React.ReactNode;
-  isSuggested?: boolean;
   note?: string | null;
   showsClass: boolean;
   title: string;
@@ -41,7 +40,7 @@ function RowInside({
 }) {
   return (
     <>
-      <ListRowLeading className={isSuggested ? "opacity-50" : undefined}>
+      <ListRowLeading>
         <SubjectGlyph subject={getSchoolSubject(track.subjectKey)} />
       </ListRowLeading>
       <ListRowBody>
@@ -54,15 +53,25 @@ function RowInside({
         <ListRowTrailing className="font-sans">
           {end}
           {showsClass && <span>{track.className}</span>}
-          <span>{day}</span>
+          <span className="inline-block first-letter:uppercase">{day}</span>
         </ListRowTrailing>
       </ListRowBody>
     </>
   );
 }
 
-/** What's planned, and what would come next where nothing is, which one tap plans. */
-export function ComingRows({
+function PlanRow({ href, ...row }: { href: string } & React.ComponentProps<typeof RowInside>) {
+  return (
+    <li>
+      <ListRowLink href={href}>
+        <RowInside {...row} />
+      </ListRowLink>
+    </li>
+  );
+}
+
+/** What's planned, and then what would come next where nothing is, which one tap plans. */
+export function ComingPlans({
   plans: { coming, suggested, today },
   showsClass,
 }: {
@@ -73,49 +82,53 @@ export function ComingRows({
   const locale = useAppLocale();
 
   return (
-    <ListGroup as="ul">
-      {coming.map(({ plan, title, track }) => (
-        <li key={plan.id}>
-          <ListRowLink href={getPlanPath(plan.id)}>
-            <RowInside
-              day={showComingDay({ day: plan.day, locale, today })}
-              showsClass={showsClass}
-              title={title}
-              track={track}
-            />
-          </ListRowLink>
-        </li>
-      ))}
-      {suggested.map(({ item, time, track }) => (
-        <li key={`${track.classSubjectId}:${track.gradeKey}:${time.day}:${time.slot}`}>
-          <ListRowLink
-            href={getNewPlanPath({
-              day: time.day,
-              gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
-              itemId: item.id,
-              slot: time.slot,
-              subjectId: track.classSubjectId,
+    <>
+      {coming.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Coming up")}</PageSectionTitle>
+          <ListGroup as="ul">
+            {coming.map(({ plan, title, track }) => (
+              <PlanRow
+                day={showNearDay({ day: plan.day, locale, today })}
+                href={getPlanPath(plan.id)}
+                key={plan.id}
+                showsClass={showsClass}
+                title={title}
+                track={track}
+              />
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {suggested.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({
+              description: "What a class would do next, that nobody planned yet.",
+              message: "Suggested",
             })}
-          >
-            <RowInside
-              day={showComingDay({ day: time.day, locale, today })}
-              end={
-                <span>
-                  {t({
-                    description: "What a class would do next, that nobody planned yet.",
-                    message: "Suggested",
-                  })}
-                </span>
-              }
-              isSuggested
-              showsClass={showsClass}
-              title={item.title}
-              track={track}
-            />
-          </ListRowLink>
-        </li>
-      ))}
-    </ListGroup>
+          </PageSectionTitle>
+          <ListGroup as="ul">
+            {suggested.map(({ item, time, track }) => (
+              <PlanRow
+                day={showNearDay({ day: time.day, locale, today })}
+                href={getNewPlanPath({
+                  day: time.day,
+                  gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
+                  itemId: item.id,
+                  slot: time.slot,
+                  subjectId: track.classSubjectId,
+                })}
+                key={`${track.classSubjectId}:${track.gradeKey}:${time.day}:${time.slot}`}
+                showsClass={showsClass}
+                title={item.title}
+                track={track}
+              />
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+    </>
   );
 }
 
