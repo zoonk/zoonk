@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
-import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
+import { getAppUrl } from "../dev/service-port.mts";
 import { readActionNames } from "./actions.mts";
 import { summaryLine } from "./alignment-summary.mts";
 import { alignmentOfLoads, alignmentSection, isDiscovery } from "./alignment-web.mts";
@@ -55,7 +55,7 @@ if (values.help) {
 
 const served = resolve(values.checkout ?? repository);
 
-const baseUrl = values.url ?? getServiceUrl({ currentDirectory: served, serviceName: values.app });
+const baseUrl = values.url ?? getAppUrl({ app: values.app, checkout: served });
 
 const paths = positionals.length > 0 ? positionals : ["/"];
 const viewports = pick(values.viewports, VIEWPORT_NAMES, "viewport");
@@ -66,13 +66,8 @@ const serverPid = findServerPid(new URL(baseUrl));
 
 assertBrowserLaunchAllowed();
 
-const mailboxUrl =
-  values.email || values.intruder
-    ? getMailboxCaptureUrl(getServiceUrl({ currentDirectory: served, serviceName: "mailbox" }))
-    : "";
-
 const signedIn = values.email
-  ? await signIn({ app: values.app, baseUrl, email: values.email, mailboxUrl })
+  ? await signIn({ app: values.app, baseUrl, checkout: served, email: values.email })
   : undefined;
 
 const learner = signedIn?.learner;
@@ -92,7 +87,7 @@ const storageState =
     : signedIn?.storageState;
 
 const intruder = values.intruder
-  ? await signIn({ app: values.app, baseUrl, email: values.intruder, mailboxUrl })
+  ? await signIn({ app: values.app, baseUrl, checkout: served, email: values.intruder })
   : undefined;
 
 const baseline = values.baseline ? await readBaseline(resolve(values.baseline)) : null;

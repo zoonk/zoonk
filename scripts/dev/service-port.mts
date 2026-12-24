@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { RouteConflictError, RouteStore, isPortFree, parsePort } from "portless";
+import { getPortlessEnvironment, getServiceUrl } from "./config.mts";
 
 /**
  * The app binds one loopback address (`localhost` is `::1` on macOS) and Portless dials both, so a
@@ -58,4 +59,30 @@ export async function claimServicePort({
   }
 
   throw new Error("Could not reserve a free port for the Zoonk service.");
+}
+
+export function findServicePort(hostname: string): number | undefined {
+  return new RouteStore(getPortlessEnvironment().PORTLESS_STATE_DIR)
+    .loadRoutes()
+    .find((route) => route.hostname === hostname)?.port;
+}
+
+/** Sites serves companies, not an address of its own, so it opens at the seeded one. */
+const SEEDED_COMPANY = "marlowick";
+
+/** The address to open a checkout's app at. Throws when Sites isn't running, since its port changes. */
+export function getAppUrl({ app, checkout }: { app: string; checkout: string }): string {
+  const url = getServiceUrl({ currentDirectory: checkout, serviceName: app });
+
+  if (app !== "sites") {
+    return url;
+  }
+
+  const port = findServicePort(new URL(url).hostname);
+
+  if (!port) {
+    throw new Error(`Sites isn't running from ${checkout}. Start it with pnpm start api sites.`);
+  }
+
+  return `http://${SEEDED_COMPANY}.localhost:${port}`;
 }
