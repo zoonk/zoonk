@@ -1,10 +1,13 @@
 import "server-only";
+import { type BuddyKind } from "@zoonk/db";
 import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { toFullName } from "../keys/key-students";
 
 /** Who a child or a family is here, for whoever has no account to say it. Null for an adult's account. */
 export async function getMyName(): Promise<{
+  /** The one they picked. Null for whoever hasn't, and for a family. */
+  buddy: { kind: BuddyKind; name: string | null } | null;
   isStudent: boolean;
   name: string;
   personId: string;
@@ -21,13 +24,20 @@ export async function getMyName(): Promise<{
 
   const person = await openSchools({ read: [place.schoolId], writes: false }, ({ db }) =>
     db.schoolPerson.findUnique({
-      select: { calledName: true, familyName: true, givenName: true },
+      select: {
+        buddyKind: true,
+        buddyName: true,
+        calledName: true,
+        familyName: true,
+        givenName: true,
+      },
       where: { id: place.personId },
     }),
   );
 
   return (
     person && {
+      buddy: person.buddyKind && { kind: person.buddyKind, name: person.buddyName },
       isStudent: reader?.caller.kind === "student",
       name: toFullName(person),
       personId: place.personId,
