@@ -6,7 +6,7 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
@@ -18,43 +18,72 @@ msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "채용"
 
-#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "새 소식"
 
 #. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/news/page.tsx
 msgctxt "dHYx3w"
 msgid "Try the newest"
 msgstr "최신 항목 보기"
 
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
-#: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(company)/products/page.tsx
 #: src/components/company-home.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
 
-#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
 msgstr "{brand}와(과) 공유 중지"
 
-#: src/app/[host]/[lang]/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
+#: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "미리보기"
 
 #. Title of the page where someone takes over the page we made for their company.
-#: src/app/[host]/[lang]/claim/page.tsx
+#: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
+#: src/components/claim-room.tsx
 msgctxt "GGuGR8"
 msgid "Make this page yours"
 msgstr "이 페이지 소유자로 등록하기"
+
+#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
+#: src/app/[host]/[lang]/(site)/page.tsx
+msgctxt "eh54Fj"
+msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+msgstr "원하는 일을 말하면 {company}에서 지금 바로 시작할 수 있는 첫 레슨이 포함된 짧은 계획을 만들어 줘요."
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr "그때까지"
+
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr "내 Zoonk 요금제"
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "이번 달"
+
+#: src/app/[host]/[lang]/(site)/paused/page.tsx
+msgctxt "XoOjvk"
+msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, =0 {남은 레슨 없음} other {남은 레슨 #개}}"
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
@@ -452,34 +481,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
 
-#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
-#: src/app/[host]/[lang]/page.tsx
-msgctxt "eh54Fj"
-msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr "원하는 일을 말하면 {company}에서 지금 바로 시작할 수 있는 첫 레슨이 포함된 짧은 계획을 만들어 줘요."
-
-#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "HTjojy"
-msgid "Until then"
-msgstr "그때까지"
-
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "s79EOG"
-msgid "Your own Zoonk plan"
-msgstr "내 Zoonk 요금제"
-
-#. Over how many lessons someone's own plan still has this month.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "J3fNDZ"
-msgid "This month"
-msgstr "이번 달"
-
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "XoOjvk"
-msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
-msgstr "{count, plural, =0 {남은 레슨 없음} other {남은 레슨 #개}}"
-
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
 msgctxt "LBBI_l"
@@ -540,6 +541,7 @@ msgstr "이메일로 받은 코드"
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
+#: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -2727,14 +2729,20 @@ msgid "Make a page for your company"
 msgstr "기업 페이지 만들기"
 
 #: src/components/page-arriving.tsx
+msgctxt "sGPi0j"
+msgid "Making your page"
+msgstr "페이지 만드는 중"
+
+#: src/components/page-arriving.tsx
 msgctxt "exNObQ"
 msgid "Your first course"
 msgstr "첫 코스"
 
-#: src/components/page-arriving.tsx
-msgctxt "sGPi0j"
-msgid "Making your page"
-msgstr "페이지 만드는 중"
+#. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
+#: src/components/page-is-yours.tsx
+msgctxt "FeZQvz"
+msgid "This page is yours"
+msgstr "이 페이지는 내 페이지예요"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx

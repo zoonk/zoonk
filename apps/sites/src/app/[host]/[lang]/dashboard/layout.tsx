@@ -1,10 +1,13 @@
 import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
+import { PageRoom } from "@/components/dashboard/dashboard-page";
 import { KeepSignedIn } from "@/components/dashboard/keep-signed-in";
+import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -48,10 +51,22 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Until it's known who is looking, the frame and a page's room stand in the first HTML. */
 export default function DashboardLayout({ children }: LayoutProps<"/[host]/[lang]/dashboard">) {
   return (
-    <Suspense fallback={<DashboardFrame>{null}</DashboardFrame>}>
-      <TeamDashboard>{children}</TeamDashboard>
-    </Suspense>
+    <TeamSiteProvider>
+      <Suspense
+        fallback={
+          <DashboardFrame>
+            <PageRoom />
+          </DashboardFrame>
+        }
+      >
+        <TeamDashboard>{children}</TeamDashboard>
+      </Suspense>
+      <Suspense fallback={null}>
+        <RefreshStalePages everyPage />
+      </Suspense>
+    </TeamSiteProvider>
   );
 }

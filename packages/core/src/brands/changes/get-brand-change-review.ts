@@ -3,6 +3,8 @@ import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { brandTeamTag } from "../../cache/tags";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
@@ -157,6 +159,8 @@ export async function getBrandChangeReview({
 }: {
   batchId: string;
 }): Promise<BrandRefusal | BrandChangeReview> {
+  "use cache: private";
+
   const fixes = isUuid(batchId)
     ? await prisma.contentFix.findMany({
         include: {
@@ -184,6 +188,8 @@ export async function getBrandChangeReview({
   if (actor.status !== "ready") {
     return actor;
   }
+
+  cacheTag(brandTeamTag(actor.organizationId));
 
   const shown = await withoutTeamOnly([{ batchId }], actor);
 

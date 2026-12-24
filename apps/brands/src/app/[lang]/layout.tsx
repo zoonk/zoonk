@@ -1,7 +1,11 @@
 import { getAppLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import { Analytics } from "@vercel/analytics/next";
-import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
+import {
+  HeldPressScript,
+  KeepTypingScript,
+  PendingLinkScript,
+} from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { BRANDS_URL } from "@zoonk/utils/url";
@@ -35,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale}>
       <head>
         <KeepTypingScript />
+        <PendingLinkScript />
         <HeldPressScript />
       </head>
       <body className="font-sans antialiased">

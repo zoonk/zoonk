@@ -3,7 +3,9 @@ import { randomBytes } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { cacheTag } from "next/cache";
 import { z } from "zod";
+import { brandTeamTag } from "../../cache/tags";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { getBrandActor } from "../_utils/brand-actor";
 import { defineBrandAction } from "../approvals/define-brand-action";
@@ -89,11 +91,15 @@ export const disconnectDomain = defineBrandAction({
 export type DomainRecord = { name: string; type: string; value: string };
 
 export async function getBrandDomain(organizationId?: string) {
+  "use cache: private";
+
   const actor = await getBrandActor({ organizationId, role: "owner" });
 
   if (actor.status !== "ready") {
     return actor;
   }
+
+  cacheTag(brandTeamTag(actor.organizationId));
 
   const row = await prisma.brandDomain.findUnique({
     where: { organizationId: actor.organizationId },

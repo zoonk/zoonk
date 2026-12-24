@@ -3,6 +3,7 @@ import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -13,7 +14,6 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
-import { waitForFullPrefetch } from "./full-prefetch";
 import { openAs } from "./study-flow";
 
 /** A one-pixel picture, so the map has a thumbnail without a file to serve. */
