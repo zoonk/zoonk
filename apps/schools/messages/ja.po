@@ -1132,7 +1132,7 @@ msgstr "機能"
 #: src/app/[lang]/(site)/features/page.tsx
 msgctxt "wY7CqV"
 msgid "Same school. <em>Your own screen.</em>"
-msgstr "同じ学校。<em>画面は一人ひとりに。</em>"
+msgstr "同じ学校。<em>画面はそれぞれ。</em>"
 
 #. The page for principals in search results.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1241,7 +1241,7 @@ msgstr "校長の朝の画面。電話が必要な家庭が先に、待ってい
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "始業のチャイムの前に、<em>すべきことがわかる。</em>"
+msgstr "始業のチャイムの前に、<em>することがわかる。</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1488,7 +1488,7 @@ msgstr "学校向けZoonk：授業計画、出席、成績"
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr "どのクラスも教えられる。<em>一人ひとりがわかる。</em>"
+msgstr "どのクラスも教え、<em>一人ひとりを知る。</em>"
 
 #. The schools' prices page in search results.
 #: src/app/[lang]/(site)/pricing/page.tsx
@@ -10813,7 +10813,7 @@ msgstr "通知表は、保護者の読む言語で届きます。おばあさん
 #: src/components/site/home-school-ideas.tsx
 msgctxt "e2A_UW"
 msgid "Open the day. <em>See who needs you.</em>"
-msgstr "朝、開くだけ。<em>すべきことがわかる。</em>"
+msgstr "朝、開くだけ。<em>することがわかる。</em>"
 
 #. Under “Open the day. See who needs you.”
 #: src/components/site/home-school-ideas.tsx
@@ -10879,7 +10879,7 @@ msgstr "年{bill}（最低料金）"
 #: src/components/site/price-board.tsx
 msgctxt "prices.YCVCK8"
 msgid "{bill} a year, with a third off"
-msgstr "年{bill}（3分の1割引済み）"
+msgstr "年{bill}（割引後）"
 
 #. On a price card: a year for the number of students chosen above.
 #: src/components/site/price-board.tsx
@@ -10920,7 +10920,7 @@ msgstr "最低料金は年{bill}です。"
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "生徒{count}人以上なら、「学校とレッスン」が3分の1割引になります。"
+msgstr "生徒{count}人以上なら、「学校とレッスン」の料金が3分の2になります。"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -12945,7 +12945,7 @@ msgstr "全員を進級させて準備する"
 #: src/lib/page-metadata.ts
 msgctxt "YaGNsm"
 msgid "Teach every class. Know every student."
-msgstr "どのクラスも教えられる。一人ひとりがわかる。"
+msgstr "どのクラスも教え、一人ひとりを知る。"
 
 #. An absence with a reason the school took.
 #: src/lib/records/record-words.ts
