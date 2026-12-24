@@ -54,6 +54,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: z.object({ courseId: uuidSchema() }), kind: z.literal("writeBrandCourse") }),
   z.object({ input: z.object({ batchId: uuidSchema() }), kind: z.literal("rewriteLessons") }),
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("readJobsPage") }),
+  z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("writeAcademy") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
   z.object({
     input: z.object({ id: uuidSchema(), kind: z.enum(["sentence", "word"]) }),

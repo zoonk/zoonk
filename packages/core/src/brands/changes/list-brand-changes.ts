@@ -20,6 +20,7 @@ import {
   readChangedWords,
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
+import { readLacksPlan } from "./_utils/lacks-plan";
 import { loadReviewNames } from "./_utils/review-names";
 import { getReviewUrl } from "./review-url";
 
@@ -29,7 +30,7 @@ export type BrandChangeRow = {
   at: Date;
   /** Null for a change Zoonk's staff made to a wrong fact. */
   batchId: string | null;
-  /** Some of it is live and can go back to what it was. */
+  /** Some of it is live and can go back to what it was, on the plan the company has. */
   canUndo: boolean;
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
@@ -160,7 +161,7 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients] = await Promise.all([
+  const [names, clients, lacksPlan] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -168,6 +169,7 @@ export async function listBrandChanges({
       viewer: actor,
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
+    readLacksPlan(actor),
   ]);
 
   const changes = firsts.flatMap(({ batchId, id }) => {
@@ -188,6 +190,7 @@ export async function listBrandChanges({
         canUndo:
           !isStaff &&
           canGoBack(stored) &&
+          !lacksPlan(stored) &&
           batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { systemDb } from "../access/system-db";
@@ -18,11 +18,19 @@ type Leave = { from: string; until: string | null };
 /** A leave that's over moved their days already when it's the last one said of them, such as by the same press. */
 export async function wasSaid(
   tx: TransactionClient,
-  { away, organizationId, personId }: { away: Leave; organizationId: string; personId: string },
+  {
+    away,
+    organizationId,
+    person,
+  }: { away: Leave; organizationId: string; person: Pick<TeamsPerson, "awayFrom" | "id"> },
 ): Promise<boolean> {
+  if (person.awayFrom) {
+    return false;
+  }
+
   const last = await systemDb(tx, organizationId).teamsHistory.findFirst({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { aboutId: personId, what: "sayAway" },
+    where: { aboutId: person.id, what: "sayAway" },
   });
 
   const said = leaveSchema.safeParse(last?.after).data;

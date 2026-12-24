@@ -7,6 +7,7 @@ import { saveDraftReadingScript } from "../../language/reading-script/set-readin
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { type InstrumentId } from "../../library/instruments/play-contract";
+import { deferFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
@@ -255,8 +256,8 @@ async function openGoalLedger({
 
 /**
  * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
- * the one the insert sees and a refused start charges nothing and leaves the goal it would have
- * paused active. The same lock makes the card lookup and the insert one step, so a card confirmed
+ * the one the insert sees and a refused start saves nothing, charges nothing and leaves the goal it
+ * would have paused active. The same lock makes the card lookup and the insert one step, so a card confirmed
  * twice, at once or after a lost response, gets the goal the first confirm made; a shared plan
  * started twice opens the copy the learner is already studying.
  */
@@ -310,12 +311,6 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
       ] as const;
 
       const ledger = await openGoalLedger({ claims, record, transaction });
-      const { decision } = await claimBundleInWrite({ claims, ledger, transaction });
-
-      if (decision.status !== "allowed") {
-        return unchanged(decision);
-      }
-
       const sourceIds = found.sourceIds ?? sentSourceIds;
 
       const sourcePlanId =
@@ -326,7 +321,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
           startsCourse: record.courseStart !== undefined,
         }));
 
-      await insertGoalWithPlan(transaction, {
+      await insertGoalRecords(transaction, {
         ...record,
         card: found.card,
         draft: found.draft,
@@ -337,7 +332,20 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
 
       await linkMaterial(transaction, { goalId: id, organizationId, sourceIds, userId });
 
-      await startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId });
+      const keepMissions = await deferFinishedMissions(() =>
+        startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId }),
+      );
+
+      // Last, since it locks the company's bill, or the day its guests share, until this commits.
+      const { decision } = await claimBundleInWrite({ claims, ledger, transaction });
+
+      if (decision.status !== "allowed") {
+        return unchanged(decision);
+      }
+
+      keepMissions();
+      // A refused goal starts no run, which a rollback couldn't call back.
+      await oweGoalPreparation(transaction, { goalId: id, userId });
 
       if (record.select) {
         const activeGoalId = isExplanation

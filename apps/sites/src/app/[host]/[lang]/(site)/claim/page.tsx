@@ -1,9 +1,10 @@
 import { ClaimClient } from "@/components/claim-client";
 import { ClaimRoom } from "@/components/claim-room";
 import { CLAIM_METHODS, type ClaimMethod } from "@/lib/claim-methods";
-import { getCompanySite } from "@/lib/site";
-import { getProvenEmail } from "@zoonk/core/brands/pages/claim-sign-in";
-import { suggestSiteAddress } from "@zoonk/core/brands/pages/site-address";
+import { getClaimedSite } from "@/lib/site";
+import { getClaimAccount, getProvenEmail } from "@zoonk/core/brands/pages/claim-sign-in";
+import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -16,13 +17,7 @@ type Props = PageProps<"/[host]/[lang]/claim">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
-  return {
-    robots: { follow: false, index: false },
-    title: t({
-      description: "Title of the page where someone takes over the page we made for their company.",
-      message: "Make this page yours",
-    }),
-  };
+  return { robots: { follow: false, index: false }, title: t("Show it’s your website") };
 }
 
 function readField(value: string | string[] | undefined): string | null {
@@ -34,36 +29,32 @@ function readMethod(value: string | string[] | undefined): ClaimMethod | null {
 }
 
 async function Claim({ searchParams }: Pick<Props, "searchParams">) {
-  const [site, session, query] = await Promise.all([
-    getCompanySite(),
-    getLearnerSession(),
-    searchParams,
-  ]);
+  const [site, query] = await Promise.all([getClaimedSite(), searchParams]);
+  const { claimed, organizationId, state, website } = site;
 
-  const canClaim = ["needsProof", "ready", "unreadable"].includes(site.state);
+  if (isPrivateSite(site) && (await getLearnerSession())) {
+    return redirect({ href: SETUP_PATH, locale: await getAppLocale() });
+  }
 
-  if (!canClaim || !site.website) {
+  if (state === "reading" || state === "refused" || !website) {
     return redirect({ href: "/", locale: await getAppLocale() });
   }
 
-  const { organizationId, website } = site;
-  const account = session && !session.user.isAnonymous ? session.user : null;
-  const emailAllowed = site.state === "ready" && !site.claimed;
+  const emailAllowed = !claimed && (state === "found" || state === "ready");
 
-  const [slug, provenEmail] = await Promise.all([
-    suggestSiteAddress(readField(query.slug)),
-    account && emailAllowed ? getProvenEmail(organizationId) : null,
+  const [account, provenEmail] = await Promise.all([
+    getClaimAccount(organizationId),
+    emailAllowed ? getProvenEmail(organizationId) : null,
   ]);
 
   return (
     <ClaimClient
-      account={account && { email: account.email, name: account.name }}
+      account={account}
       emailAllowed={emailAllowed}
-      hasOwner={site.claimed}
+      hasOwner={claimed}
       initial={{
         method: readMethod(query.method),
         name: readField(query.name) ?? provenEmail?.split("@")[0] ?? "",
-        slug: slug ?? site.slug,
       }}
       provenEmail={provenEmail}
       website={website}

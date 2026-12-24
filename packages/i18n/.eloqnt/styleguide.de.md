@@ -92,6 +92,7 @@
 - “Noodle”: “Grips”
 - “Beep”: “Piep”
 - “Otto”: “Otto”
+- “Academy” (what a company's website becomes): “Akademie”, never “Academy”
 
 ## Formatting preference
 

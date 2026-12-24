@@ -79,7 +79,7 @@ export function AddDocument({ company, isFirst = false }: { company: string; isF
       </DropdownMenu>
       {isLinking && (
         <EditTextDialog
-          action={t("Add")}
+          saveLabel={t("Add")}
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={() => setIsLinking(false)}

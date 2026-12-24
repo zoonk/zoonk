@@ -4,6 +4,7 @@ import { libraryRowsFor } from "../../../library/_utils/library-visibility";
 import { listProductPageIds } from "../../../library/products/product-pages";
 import { type SourceTopic, toSourceTitle } from "../../../library/sources/source-contract";
 import { DOCUMENT_USES, type DocumentUse } from "../../documents/contract";
+import { sourceKey } from "../../pages/generation";
 
 /** What a writer can read at all, of files and again of web pages. */
 const MAX_SOURCES = 60;
@@ -51,7 +52,12 @@ export type CourseReading = CompanyReading & {
  * a company's pages goes through here.
  */
 async function whereReadable({ organizationId, uses }: CompanyReading) {
-  const productPages = uses.includes("product") ? await listProductPageIds({ organizationId }) : [];
+  const productPages = uses.includes("product")
+    ? await listProductPageIds({ archivedAt: null, organizationId })
+    : [];
+
+  // What its website said first, which no product points to when we found none on it.
+  const firstText = uses.includes("product") ? [{ identityKey: sourceKey(organizationId) }] : [];
 
   const inDocuments = {
     brandDocuments: {
@@ -68,7 +74,7 @@ async function whereReadable({ organizationId, uses }: CompanyReading) {
 
   return {
     AND: [
-      { OR: [{ id: { in: productPages } }, inDocuments] },
+      { OR: [{ id: { in: productPages } }, ...firstText, inDocuments] },
       { OR: aboutCompany },
       libraryRowsFor({ ownerId: null, teamId: uses.includes("team") ? organizationId : null }),
     ],
@@ -158,7 +164,7 @@ export async function loadCompanySources({
         })
       : [],
     pickedIds.length === 0 && productIds.length > 0
-      ? listProductPageIds({ id: { in: [...productIds] }, organizationId })
+      ? listProductPageIds({ archivedAt: null, id: { in: [...productIds] }, organizationId })
       : [],
   ]);
 

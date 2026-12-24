@@ -9,6 +9,7 @@ import {
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type Address, type AddressProblem } from "./use-address";
@@ -54,7 +55,16 @@ function AddressMark({ status }: Pick<Address, "status">) {
 }
 
 /** The name before `.zoonk.app`, with a check beside it while it's free. `action` sits at its end. */
-export function AddressField({ action, address }: { action?: React.ReactNode; address: Address }) {
+export function AddressField({
+  action,
+  address,
+  hideLabel = false,
+}: {
+  action?: React.ReactNode;
+  address: Address;
+  /** Where a title over it says it already. */
+  hideLabel?: boolean;
+}) {
   const t = useExtracted();
   const words = useAddressWords();
   const id = useId();
@@ -62,7 +72,9 @@ export function AddressField({ action, address }: { action?: React.ReactNode; ad
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{t("Your page’s address")}</FieldLabel>
+      <FieldLabel className={cn(hideLabel && "sr-only")} htmlFor={id}>
+        {t("Your page’s address")}
+      </FieldLabel>
       <div className="flex gap-2">
         <InputGroup className="flex-1">
           <InputGroupInput

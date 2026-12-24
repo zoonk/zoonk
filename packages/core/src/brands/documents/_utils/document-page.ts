@@ -17,6 +17,7 @@ const PAGE_DEADLINE_MS = 15_000;
 const PAGE_BYTES = 5_000_000;
 /** Less than this is a page only its scripts draw, or a list of links. */
 const MIN_CHARACTERS = 120;
+const MAX_TITLE_LENGTH = 300;
 
 const HTML = "text/html";
 const READABLE_TYPES = new Set([HTML, PDF_CONTENT_TYPE, "text/markdown", "text/plain"]);
@@ -40,7 +41,13 @@ export type PageProblem =
   | "unavailable";
 
 export type PageRead =
-  | { links: string[]; page: DocumentPage; status: "read" }
+  | {
+      /** What the page calls itself in a browser's tab and a search result, often by its product's name. */
+      heading: string;
+      links: string[];
+      page: DocumentPage;
+      status: "read";
+    }
   | { links: string[]; status: PageProblem };
 
 const REFUSED = new Set(["401", "403", "407", "429", "451", "503"]);
@@ -118,7 +125,7 @@ export function toTextPage({
 }): DocumentPage | null {
   const clean = text.replaceAll("\u0000", "");
   const { fields, words } = splitFields(clean);
-  const title = readTitleField(fields) ?? readHeading(words) ?? name;
+  const title = (readTitleField(fields) ?? readHeading(words) ?? name).slice(0, MAX_TITLE_LENGTH);
 
   return words.length < MIN_CHARACTERS
     ? null
@@ -152,7 +159,12 @@ async function readHtml(document: FetchedDocument): Promise<PageRead> {
   const page = toTextPage({ mimeType: HTML, name, text: text ?? "", url: document.url });
 
   return page
-    ? { links, page: { ...page, title: name }, status: "read" }
+    ? {
+        heading: [heading.title, heading.description].filter(Boolean).join("\n"),
+        links,
+        page: { ...page, title: name },
+        status: "read",
+      }
     : { links, status: "empty" };
 }
 
@@ -170,7 +182,7 @@ async function readFile(document: FetchedDocument): Promise<PageRead> {
     url: document.url,
   });
 
-  return page ? { links: [], page, status: "read" } : { links: [], status: "empty" };
+  return page ? { heading: "", links: [], page, status: "read" } : { links: [], status: "empty" };
 }
 
 /** One page of the site or section at `base`, and where its links lead. */

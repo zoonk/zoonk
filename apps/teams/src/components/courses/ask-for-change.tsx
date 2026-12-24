@@ -61,7 +61,7 @@ export function AskForChangeSheet({
   return (
     <EditTextDialog
       {...useAskWords()}
-      action={t({
+      saveLabel={t({
         description: "A button. Has AI write a lesson again, with what somebody asked for in it.",
         message: "Write it again",
       })}

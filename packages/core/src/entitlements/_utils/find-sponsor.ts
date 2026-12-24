@@ -139,7 +139,12 @@ export async function canPay(
 
   const site = person?.organization.brandSite;
 
-  if (!site?.claimedAt || site.removedAt || (openingId && !site.paysJobPrep)) {
+  if (
+    !site?.claimedAt ||
+    site.removedAt ||
+    site.state !== "ready" ||
+    (openingId && !site.paysJobPrep)
+  ) {
     return false;
   }
 

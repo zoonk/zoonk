@@ -2,11 +2,17 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
+import { claimSetupUse, hasSetupRoom, isInSetup } from "../../brands/_utils/setup";
 import { toDocumentAddress } from "../../brands/documents/_utils/document-address";
+import { findSameAddress } from "../../brands/documents/_utils/same-address";
+import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lockBrandProducts } from "../../library/products/brand-lock";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { ONLY_THEIR_PEOPLE, toAudience } from "../_utils/fix-scope";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
+import { idSchema } from "./fix-handler";
 import { sharedRowHandler } from "./shared-row";
 
 const MAX_TITLE = 160;
@@ -66,22 +72,51 @@ function oweReading({
 
 export const documentArchive = archiveHandlers({
   load: async (db, id) => {
-    const row = await db.brandDocument.findUnique({ where: { id } });
-    return row && { archived: row.archivedAt !== null, state: {} };
+    const row = await db.brandDocument.findUnique({
+      include: { products: { orderBy: { id: "asc" }, where: { archivedAt: null } } },
+      where: { id },
+    });
+
+    return (
+      row && {
+        archived: row.archivedAt !== null,
+        problem: row.isMain ? "The page was made from this website, so it stays." : undefined,
+        state: { productIds: row.products.map((product) => product.id) },
+      }
+    );
   },
   model: "BrandDocument",
-  rules: "Nothing new is written from it. Lessons already written stay.",
-  state: z.object({}),
+  rules:
+    "Nothing new is written from it. Lessons already written stay. A site of the company's takes the products found on it off the page; their courses stay.",
+  state: z.object({ productIds: z.array(idSchema).default([]) }),
   table: sql`brand_documents`,
   unit: (id) => ({ id, kind: "brandDocument" }),
-  write: async (tx, { archived, id }, { deciderId, now }) => {
-    const { url } = await tx.brandDocument.update({
+  write: async (tx, { archived, id, state: { productIds } }, { deciderId, now }) => {
+    const { organizationId, origin, state, url } = await tx.brandDocument.update({
       data: { archivedAt: archived ? now : null },
       where: { id },
     });
 
-    // An address may have changed while nobody read it. A file is as it was.
-    if (!archived && url) {
+    // Its domain can have gone to whoever runs it meanwhile, and what it sells with it.
+    const { websites } = await listOwnWebsites(organizationId, tx);
+
+    if (archived || websites.some((website) => website.id === id)) {
+      await tx.product.updateMany({
+        data: { archivedAt: archived ? now : null },
+        where: { id: { in: productIds }, websiteDocumentId: id },
+      });
+    }
+
+    // An address may have changed while nobody read it. A file is as it was, unless it was taken out
+    // before it was ever read.
+    const isUnread = origin !== "upload" || state === "owed" || state === "reading";
+
+    if (
+      !archived &&
+      url &&
+      isUnread &&
+      (await claimSetupUse(tx, { limit: "rereadsADay", organizationId }))
+    ) {
       await oweReading({ deciderId, documentId: id, tx });
     }
   },
@@ -98,9 +133,26 @@ const newDocumentFields = z.strictObject({
 });
 
 const newDocumentRow = newDocumentFields.extend({
+  audience: z.enum(BrandDocumentAudience),
   origin: z.enum(BrandDocumentOrigin).exclude(["upload"]),
   title,
 });
+
+/** A domain the company proved once counts for every address it connects there. */
+async function findProof(
+  tx: TransactionClient,
+  { organizationId, row }: { organizationId: string; row: z.infer<typeof newDocumentRow> },
+) {
+  const domain = toRegistrableDomain(row.url);
+
+  return row.audience === "public" && domain
+    ? tx.brandDocument.findFirst({
+        orderBy: { provedAt: "desc" },
+        select: { proof: true, provedAt: true, provedDomain: true },
+        where: { organizationId, provedDomain: domain },
+      })
+    : null;
+}
 
 export const documentCreate = createHandler({
   fields: newDocumentFields,
@@ -117,9 +169,14 @@ export const documentCreate = createHandler({
       return { problem: "Nobody outside your network can open that address." };
     }
 
-    const same = await db.brandDocument.findFirst({
-      where: { archivedAt: null, audience, organizationId, url: address.url },
-    });
+    // Asked again as it's added, so two at once never both find the address free.
+    await lockBrandProducts(db, organizationId);
+
+    if ((await isInSetup(organizationId, db)) && !(await hasSetupRoom(organizationId, db))) {
+      return { problem: "Publish your page or subscribe to add more sources." };
+    }
+
+    const same = await findSameAddress({ audience, organizationId, url: address.url }, db);
 
     return same
       ? { problem: `${same.title} already reads that address.` }
@@ -145,7 +202,10 @@ export const documentCreate = createHandler({
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { id, organizationId, row }, { deciderId }) => {
-    await tx.brandDocument.create({ data: { ...row, id, organizationId } });
+    await tx.brandDocument.create({
+      data: { ...row, ...(await findProof(tx, { organizationId, row })), id, organizationId },
+    });
+
     await oweReading({ deciderId, documentId: id, tx });
   },
 });

@@ -4,6 +4,7 @@ import {
   answerBrandProblem,
 } from "@zoonk/ai/tasks/brands/answer-brand-problem";
 import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
+import { writeAcademyLessons } from "@zoonk/ai/tasks/brands/write-academy-lessons";
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
@@ -16,6 +17,7 @@ import {
 } from "../../library/generation/content-analytics";
 import { readHouseWords } from "../../teams/company/house-words";
 import { listCourseRules } from "../../teams/trainings/training-need";
+import { academyPlanSchema } from "../academy/academy-plan";
 import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
@@ -203,6 +205,25 @@ async function writeFor({
 
   if (!prompt) {
     return null;
+  }
+
+  if (target.kind === "academy") {
+    const { line, plan } = await prisma.academyCourse.findUniqueOrThrow({
+      where: { courseId: target.id },
+    });
+
+    const written = await writeAcademyLessons({
+      ...options,
+      company: prompt.company,
+      customersKnow: prompt.customersKnow,
+      lessons: academyPlanSchema.parse(plan),
+      line,
+      pages: prompt.pages,
+      product: prompt.products[0] ?? null,
+      title: prompt.problem.title,
+    });
+
+    return { ...written, rules: [] };
   }
 
   return target.kind === "team"

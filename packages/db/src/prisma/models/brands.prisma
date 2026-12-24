@@ -1,5 +1,9 @@
 enum BrandSiteState {
   reading
+  /// Its website was read, so we know the company, and nothing is written yet.
+  found
+  /// Its academy is written, and only its own team sees it.
+  draft
   ready
   unreadable
   needsProof
@@ -11,6 +15,8 @@ enum BrandClaimProof {
   tag
   file
   dns
+  /// It and the company's own website link to each other, which counts for a help center kept at a host.
+  link
 }
 
 /// A company's page before and after someone claims it. A taken-down page keeps its row, so typing
@@ -26,6 +32,8 @@ model BrandSite {
   color              String?          @db.VarChar(7)
   /// The first is the main one.
   languages          String[]
+  /// The company's own help center and shop its website links to, which its team is offered to add.
+  linkedSites        String[]         @default([]) @map("linked_sites")
   /// Opens an unclaimed page for anyone who holds it.
   previewKey         String           @unique @map("preview_key")
   claimedAt          DateTime?        @map("claimed_at")
@@ -45,22 +53,30 @@ model BrandSite {
   firstOpenedAt      DateTime?        @map("first_opened_at")
   /// When staff made the page ahead of time for a company that hadn't asked for it.
   prospectedAt       DateTime?        @map("prospected_at")
+  /// When its owners were emailed that the first courses are written, before it went live.
+  academyMailedAt    DateTime?        @map("academy_mailed_at")
+  /// When its owners were reminded, once, that it isn't live yet.
+  setupRemindedAt    DateTime?        @map("setup_reminded_at")
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
 
   @@map("brand_sites")
 }
 
-/// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
-/// `[{ productId, line }]`, in the page's order. `example` finishes the box's label, "I want to".
+/// `productLines` is `[{ productId, line }]`, in the page's order. `example` finishes the box's label,
+/// "I want to", and is empty until the academy is written.
 model BrandPage {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   language       String       @db.VarChar(10)
-  question       String
+  /// Says what the company offers, under its academy's name. Required once released.
+  line           String?
+  /// Unused.
+  question       String?      @ignore
   example        String
-  explorer       Json?
+  /// Unused.
+  explorer       Json?        @ignore
   productLines   Json         @default("[]") @map("product_lines")
   /// Set by the company's own edit, which nothing Zoonk writes later replaces.
   editedAt       DateTime?    @map("edited_at")
@@ -178,13 +194,14 @@ model BrandProblem {
   answerable       Boolean
   courseId         String?               @map("course_id") @db.Uuid
   course           Course?               @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  /// Its place among the page's suggestions; null outside them.
-  starterPosition  Int?                  @map("starter_position") @db.SmallInt
-  /// When someone on the team put it on the company's pages. Null for one a visitor brought, which only
-  /// the dashboard shows.
-  publishedAt      DateTime?             @map("published_at")
+  /// Unused.
+  starterPosition  Int?                  @map("starter_position") @ignore @db.SmallInt
+  /// Unused.
+  publishedAt      DateTime?             @map("published_at") @ignore
   /// Support tickets the company imported about it.
   ticketCount      Int                   @default(0) @map("ticket_count")
+  /// How many of those the company typed itself, which a file it sends later never replaces.
+  typedCount       Int                   @default(0) @map("typed_count")
   model            String?
   promptVersion    String?               @map("prompt_version")
   runId            String?               @map("run_id")
@@ -199,6 +216,7 @@ model BrandProblem {
   products         BrandProblemProduct[]
   goals            Goal[]
   onboardingDrafts OnboardingDraft[]
+  academyCourses   AcademyCourse[]
 
   @@unique([organizationId, language, identityKey], name: "organizationLanguageIdentity")
   @@index([courseId])
@@ -312,6 +330,15 @@ model BrandDocument {
   title            String
   /// Where its pages are read from: an address, or a file's place in our private storage.
   url              String?
+  /// The website the company's page was made from. It can't be taken out.
+  isMain           Boolean               @default(false) @map("is_main")
+  /// The domain the company proved is its own to connect this address. Null under its page's own
+  /// domain, which needs no proof of its own, and for an address it proved nothing about.
+  provedDomain     String?               @map("proved_domain")
+  proof            BrandClaimProof?
+  provedAt         DateTime?             @map("proved_at")
+  /// What the company can still add to its page from here, as `websiteFindingsSchema` in core.
+  findings         Json?
   /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole, or
   /// its company uses it without its `unreadPages`.
   replacementUrl   String?               @map("replacement_url")
@@ -335,9 +362,11 @@ model BrandDocument {
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
   sources          BrandDocumentSource[]
+  products         Product[]
 
   @@index([organizationId])
   @@index([nextReadAt])
+  @@index([provedDomain])
   @@map("brand_documents")
 }
 
@@ -562,4 +591,88 @@ model BrandHandoverAgreement {
   @@id([handoverId, userId])
   @@index([userId])
   @@map("brand_handover_agreements")
+}
+
+enum AcademyCourseKind {
+  /// Solves a problem its customers have.
+  idea
+  /// Teaches one product to someone who has it.
+  howTo
+}
+
+/// The courses of one kind of customer, in the company's order.
+model AcademyShelf {
+  id             String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  position       Int                 @db.SmallInt
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
+  titles         AcademyShelfTitle[]
+  courses        AcademyCourse[]
+
+  @@index([organizationId, position])
+  @@map("academy_shelves")
+}
+
+/// Who a shelf is for, in one language. A page with one shelf doesn't show it.
+model AcademyShelfTitle {
+  shelfId  String       @map("shelf_id") @db.Uuid
+  shelf    AcademyShelf @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+  language String       @db.VarChar(10)
+  title    String
+
+  @@id([shelfId, language])
+  @@map("academy_shelf_titles")
+}
+
+/// A course on a company's page. Its words are in the course's own language; where it stands comes
+/// from `original`, so every language shows one order.
+model AcademyCourse {
+  courseId     String             @id @map("course_id") @db.Uuid
+  course       Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  /// The course's own language.
+  language     String             @db.VarChar(10)
+  /// The first useful thing it teaches, given away on its card.
+  line         String
+  /// The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these.
+  plan         Json
+  /// The same course in the page's main language. Null for that one, the only one with a place.
+  originalId   String?            @map("original_id") @db.Uuid
+  original     AcademyCourse?     @relation("AcademyTranslations", fields: [originalId], references: [courseId], onDelete: Cascade)
+  translations AcademyCourse[]    @relation("AcademyTranslations")
+  shelfId      String?            @map("shelf_id") @db.Uuid
+  shelf        AcademyShelf?      @relation(fields: [shelfId], references: [id], onDelete: SetNull)
+  kind         AcademyCourseKind?
+  position     Int?               @db.SmallInt
+  /// Taken off the page by the company, which can put it back.
+  hiddenAt     DateTime?          @map("hidden_at")
+  productId    String?            @map("product_id") @db.Uuid
+  product      Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  /// The customers' question it was written from. Null for one nobody asked.
+  askedId      String?            @map("asked_id") @db.Uuid
+  asked        BrandProblem?      @relation(fields: [askedId], references: [id], onDelete: SetNull)
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([originalId, language])
+  @@index([shelfId, position])
+  @@index([productId])
+  @@index([askedId])
+  @@map("academy_courses")
+}
+
+/// One product's courses are written once in a language, however often the product is taken and
+/// undone. `pending` is work still owed, which the daily sweep starts when nothing else did.
+model AcademyWrite {
+  productId String           @map("product_id") @db.Uuid
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  language  String           @db.VarChar(10)
+  status    GenerationStatus @default(pending)
+  runId     String?          @map("run_id")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@id([productId, language])
+  @@map("academy_writes")
 }

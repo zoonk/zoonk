@@ -3,6 +3,10 @@ import {
   type UnderstoodBrandNeed,
   understandBrandNeed,
 } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import {
+  type WriteAcademyLessonsParams,
+  writeAcademyLessons,
+} from "@zoonk/ai/tasks/brands/write-academy-lessons";
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
@@ -24,13 +28,9 @@ import {
 import { type AnswerTarget } from "../brand-request-contract";
 import { pickAnswerPages } from "../pick-answer-pages";
 import { toProblemRequest } from "../problem-request";
-import {
-  completeRequest,
-  readLatestProblem,
-  readRequest,
-  recordRequestRun,
-  saveProblem,
-} from "../understand-request";
+import { saveAcademyLessons } from "../save-academy-lessons";
+import { readLatestProblem, saveProblem } from "../save-problem";
+import { completeRequest, readRequest, recordRequestRun } from "../understand-request";
 import { listPlacedLessons, writeAnswer } from "../write-answer";
 
 const RUN = "answering";
@@ -132,6 +132,17 @@ export function mockJobPath(): void {
   mockNewLessons();
 }
 
+/** The writer names every lesson the page promises, as the real one does or fails. */
+export function mockAcademyLessons(): void {
+  vi.mocked(writeAcademyLessons).mockImplementation(
+    async ({ lessons, title }: WriteAcademyLessonsParams) =>
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
+      toPath({ lessons: lessons.map((lesson) => lesson.title), title }) as unknown as Awaited<
+        ReturnType<typeof writeAcademyLessons>
+      >,
+  );
+}
+
 export function mockAnswer(lessons: number): void {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads the answer and its provenance, never the token usage.
   const answer = toPath({
@@ -186,6 +197,12 @@ export async function answerInSteps(target: AnswerTarget) {
   }
 
   const plan = await planAnswerChapter({ course, target, workflowRunId: RUN, written });
+
+  if (target.kind === "academy") {
+    const lessonIds = await saveAcademyLessons({ course, plan, workflowRunId: RUN });
+    await finishAnswerCourse({ course, status: "completed", workflowRunId: RUN });
+    return { ...course, lessonIds };
+  }
 
   const attached = await attachOutlineChapter({
     plan,

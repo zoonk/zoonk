@@ -7,6 +7,7 @@ import { decodePage } from "../../library/sources/decode-page";
 import { type FetchedDocument, fetchDocument } from "../../library/sources/fetch-document";
 import { readPageLinks } from "../../library/sources/read-page";
 import { type ResearchAnalytics } from "../../library/sources/research-analytics";
+import { pickLinkedSites } from "./pick-linked-sites";
 import { pickSiteLinks } from "./pick-site-links";
 
 const PAGE_BYTES = 2_000_000;
@@ -30,6 +31,8 @@ export type BrandSite = {
   description?: string | null;
   /** The registrable domain the home page's fetch ended at. */
   domain: string;
+  /** The company's own help center and shop, when the home page links to them. */
+  linked: string[];
   /** What the pages say, as one text the tasks read and the claims are checked against. */
   pages: string;
   siteName: string | null;
@@ -148,6 +151,7 @@ export async function readBrandSite(address: string): Promise<BrandSiteReading> 
   const site = {
     description: home.tags.heading.description || null,
     domain,
+    linked: pickLinkedSites({ home: home.url, links: home.tags.links }),
     pages: found
       .map((page, index) => describePage({ ...page, text: texts[index] ?? "" }))
       .join("\n\n"),
@@ -181,6 +185,7 @@ export async function searchForBrandSite({
 
   return {
     domain,
+    linked: [],
     pages: own
       .map((page, index) => [`# ${page.url}`, page.title, texts[index]].filter(Boolean).join("\n"))
       .join("\n\n"),

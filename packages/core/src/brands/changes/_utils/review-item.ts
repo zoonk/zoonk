@@ -18,12 +18,14 @@ export type ReviewPart =
   | "highlight"
   | "language"
   | "lesson"
+  | "line"
   | "name"
   | "origin"
   | "place"
   | "problem"
   | "product"
   | "question"
+  | "shelf"
   | "source"
   | "status"
   | "suggestion"
@@ -41,7 +43,7 @@ export type ReviewItem =
       after: string[];
       before: string[];
       kind: "list";
-      of: "chapters" | "languages" | "lessons" | "products";
+      of: "chapters" | "courses" | "languages" | "lessons" | "products";
     }
   | {
       change: "added" | "changed" | "removed";
@@ -65,7 +67,10 @@ export type ReviewItem =
   | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "answers" | "ideas" | "words" }
   /** Two problems said in other words and counted as one; `into` is null when they part again. */
   | { into: string | null; kind: "merge"; was: string | null }
-  | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
+  | {
+      change: "archived" | "created" | "hidden" | "removed" | "restored" | "shown";
+      kind: "presence";
+    }
   /** What our AI explained for answers people typed goes, and nobody at the company reads their words. */
   | { kind: "forgotten" }
   /** Something changes that no other line shows, so nobody approves it without knowing. */

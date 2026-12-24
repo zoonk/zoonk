@@ -2,9 +2,13 @@ import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
+import { SETUP_LIMITS, isInSetup } from "../_utils/setup";
+import { isOwnWebsite } from "../websites/own-websites";
 import { listPaidDocuments } from "./_utils/paid-documents";
 import { isReadingCompany } from "./_utils/reading-companies";
+import { MAX_DOCUMENT_PAGES, isWebsite } from "./contract";
 
 export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
@@ -12,6 +16,16 @@ export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } a
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
+  /** An address for customers, which can be a website of the company's own. */
+  isWebsite: boolean;
+  /**
+   * How much of it is read: whole for a company that pays, and again each week, a good part while one
+   * sets up its academy, and otherwise nothing past a website's first pages (0), as for a website
+   * nobody showed is the one's that sets up.
+   */
+  maxPages: number;
+  /** The domain it has to stay on, since it speaks for the company. Null for any other address. */
+  ownDomain: string | null;
   organizationId: string;
   origin: BrandDocumentOrigin;
   /** What its company chose to use, without the pages that couldn't be read. */
@@ -23,7 +37,8 @@ export type DocumentToRead = {
 
 /**
  * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
- * Null when the company took the document out or stopped paying.
+ * Null when the company took the document out, its file was read already, or its academy is live
+ * without a plan and it isn't a website.
  */
 export async function startDocumentReading({
   documentId,
@@ -35,13 +50,37 @@ export async function startDocumentReading({
   skipUnread?: boolean;
 }): Promise<DocumentToRead | null> {
   const document = await prisma.brandDocument.findFirst({
-    include: { sources: { select: { source: { select: { url: true } } } } },
-    where: { archivedAt: null, id: documentId },
+    include: {
+      organization: { select: { domain: true } },
+      sources: { select: { source: { select: { url: true } } } },
+    },
+    where: {
+      // Two asks for one file read it once: reading a scan costs, and the file is as it was. Going on
+      // without the pages that couldn't be read reads nothing again.
+      ...(!skipUnread && {
+        OR: [{ origin: { not: "upload" } }, { state: { in: ["owed", "reading"] } }],
+      }),
+      archivedAt: null,
+      id: documentId,
+      // A company that trains its people has no page.
+      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: null } }] },
+    },
   });
 
-  const organizationId = document?.organizationId;
+  const isSite = document !== null && isWebsite(document);
 
-  if (!organizationId || !(await isReadingCompany(organizationId))) {
+  const isOwn =
+    document !== null && isOwnWebsite({ domain: document.organization.domain, website: document });
+
+  const setupPages =
+    document && (isOwn || !isSite) && (await isInSetup(document.organizationId))
+      ? SETUP_LIMITS.pages
+      : 0;
+
+  const isPaying = document !== null && (await isReadingCompany(document.organizationId));
+  const maxPages = isPaying ? MAX_DOCUMENT_PAGES : setupPages;
+
+  if (!document || (maxPages === 0 && !isSite)) {
     return null;
   }
 
@@ -52,9 +91,12 @@ export async function startDocumentReading({
     });
 
   return {
+    isWebsite: isSite,
     known: document.sources.flatMap(({ source }) => source.url ?? []),
-    organizationId,
+    maxPages,
+    organizationId: document.organizationId,
     origin,
+    ownDomain: isSite && url && isOwn ? toRegistrableDomain(url) : null,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,
     url: replacementUrl ?? url,
@@ -64,6 +106,10 @@ export async function startDocumentReading({
 export type ReadingOutcome =
   /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
   | { found: number; gone: string[]; status: "read" }
+  /** Only a website's first pages. The rest waits for the company to pay for its page. */
+  | { status: "started" }
+  /** Nothing was read, and it waits the same way. */
+  | { status: "skipped" }
   | { problem: BrandDocumentProblem; status: "failed" }
   /** Some of a file's pages, by number, and what the others say. */
   | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
@@ -73,7 +119,10 @@ export type ReadingOutcome =
 function toState(outcome: ReadingOutcome, now: Date) {
   switch (outcome.status) {
     case "read":
+    case "started":
       return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
+    case "skipped":
+      return { problem: null, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
       return {
         problem: outcome.problem,
@@ -94,6 +143,25 @@ function toState(outcome: ReadingOutcome, now: Date) {
     default:
       return outcome satisfies never;
   }
+}
+
+/** One that only started is due as soon as its company pays, since the sweep reads only theirs. */
+function toNextReading({
+  now,
+  origin,
+  outcome,
+}: {
+  now: Date;
+  origin: BrandDocumentOrigin;
+  outcome: ReadingOutcome;
+}): Date | null {
+  if (origin === "upload") {
+    return null;
+  }
+
+  return outcome.status === "started" || outcome.status === "skipped"
+    ? now
+    : new Date(now.getTime() + MS_PER_WEEK);
 }
 
 /**
@@ -141,7 +209,7 @@ export async function finishDocumentReading({
 
     await tx.brandDocument.update({
       data: {
-        nextReadAt: document.origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
+        nextReadAt: toNextReading({ now, origin: document.origin, outcome }),
         ...(outcome.status === "read" && { pagesFound: found }),
       },
       where: { id: documentId },

@@ -37,7 +37,7 @@ function BlankCourse({ company, onClose }: { company: string; onClose: () => voi
 
   return (
     <EditTextDialog
-      action={t({
+      saveLabel={t({
         description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
         message: "Start",
       })}
@@ -117,7 +117,7 @@ export function StartFrom({
       )}
       {opened === "link" && (
         <EditTextDialog
-          action={t("Add")}
+          saveLabel={t("Add")}
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={close}

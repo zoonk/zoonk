@@ -51,6 +51,11 @@ export async function saveChangedPage({
     await tx.$queryRaw`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`;
     const stored = await tx.source.findUniqueOrThrow({ where: { id: sourceId } });
 
+    // Two connected addresses can hold one page, and the slower reading may have fetched it first.
+    if (stored.fetchedAt > content.fetchedAt) {
+      return;
+    }
+
     const change = summarizeTextChange({
       current: content.extractedText,
       previous: stored.extractedText,
@@ -122,15 +127,25 @@ async function savePage({
   return created.id;
 }
 
-/** Only the run reading the document may call it. Returns the page's sources, new ones included. */
+/**
+ * Saves nothing once another run reads the document. Returns the page's sources, new ones included,
+ * in the pages' order.
+ */
 export async function saveDocumentPages({
   documentId,
   pages,
+  runId,
 }: {
   documentId: string;
   pages: readonly DocumentPage[];
+  runId: string;
 }): Promise<string[]> {
-  const document = await prisma.brandDocument.findUniqueOrThrow({ where: { id: documentId } });
+  const document = await prisma.brandDocument.findUnique({ where: { id: documentId, runId } });
+
+  if (!document) {
+    return [];
+  }
+
   const { organizationId } = document;
   const language = await getMainLanguage(organizationId);
   const keyed = new Map(pages.map((page) => [getPageKey({ document, page }), page]));

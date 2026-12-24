@@ -2,7 +2,11 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
-import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
+import {
+  type CompanyEditor,
+  getCompanyEditor,
+  getOwnerEditor,
+} from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
@@ -10,6 +14,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
+import { readLacksPlan } from "./_utils/lacks-plan";
 import { logBrandChange } from "./_utils/log-change";
 import {
   type EditedField,
@@ -30,6 +35,8 @@ type Refusal =
   /** Someone changed these since the person saw them, so nothing was written. */
   | { fields: EditedField[]; status: "changed" };
 
+type Unstored = Extract<Refusal, { status: "changed" | "subscriptionNeeded" }>;
+
 type PublishResult =
   | Refusal
   | { batchId: string; fixes: ContentFixOutcome[]; status: "published" }
@@ -40,7 +47,7 @@ type PublishResult =
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
-  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
     ? { status: "forbidden" as const }
@@ -73,6 +80,12 @@ async function publishOwn(actor: CompanyEditor, batchId: string): Promise<Publis
     return { status: "forbidden" };
   }
 
+  const lacksPlan = await readLacksPlan(actor);
+
+  if (lacksPlan(changes)) {
+    return { status: "subscriptionNeeded" };
+  }
+
   if (fixes.some((fix) => fix.status === "proposed" && fix.mediaOwedAt)) {
     const isFull = await isCompanyFull(actor.organizationId);
     return { batchId, status: isFull ? "limitReached" : "preparing" };
@@ -95,13 +108,15 @@ async function publishOwn(actor: CompanyEditor, batchId: string): Promise<Publis
 async function publish(
   {
     action,
-    organizationId,
+    actor,
     seen = [],
-  }: { action: "publish" | "undo"; organizationId?: string; seen?: readonly SeenField[] },
+  }: {
+    action: "publish" | "undo";
+    actor: Awaited<ReturnType<typeof getPublisher>>;
+    seen?: readonly SeenField[];
+  },
   read: (actor: CompanyEditor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
-  const actor = await getPublisher(organizationId);
-
   if (actor.status !== "ready") {
     return actor;
   }
@@ -111,9 +126,16 @@ async function publish(
   const stored =
     "status" in submission
       ? submission
-      : await submitChanges(actor, submission, (fixes) => {
+      : await submitChanges<Unstored>(actor, submission, async (fixes) => {
+          const lacksPlan = await readLacksPlan(actor);
+
+          // Before anything is stored, so a refused edit leaves nothing waiting for its pictures.
+          if (lacksPlan(fixes.flatMap(({ fix }) => fix.changes))) {
+            return { status: "subscriptionNeeded" };
+          }
+
           const fields = findChangedSince(fixes, seen);
-          return fields.length > 0 ? { fields, status: "changed" as const } : null;
+          return fields.length > 0 ? { fields, status: "changed" } : null;
         });
 
   // Undo is offered only for what can go back (`canGoBack`), so only a later change stops one, or
@@ -136,7 +158,7 @@ async function publish(
  * Publishes a member's own edit from the dashboard. It's recorded like any change and can be
  * undone, so it needs no passkey.
  */
-export function publishBrandChanges({
+export async function publishBrandChanges({
   input,
   kept,
   organizationId,
@@ -149,21 +171,36 @@ export function publishBrandChanges({
   /** What the person saw in the fields they changed, so nothing newer is written over. */
   seen?: readonly SeenField[];
 }): Promise<PublishResult> {
-  return publish({ action: "publish", organizationId, seen }, (actor) => {
-    const changes = readChanges(actor, input);
+  const actor = await getPublisher(organizationId);
+
+  return publish({ action: "publish", actor, seen }, (publisher) => {
+    const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
 }
 
+/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
+export async function publishForOwner({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId: string;
+}): Promise<PublishResult> {
+  const actor = await getOwnerEditor(organizationId);
+  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
+}
+
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */
-export function undoBrandChanges({
+export async function undoBrandChanges({
   input,
   organizationId,
 }: {
   input: unknown;
   organizationId?: string;
 }): Promise<PublishResult> {
-  return publish({ action: "undo", organizationId }, (actor) => readUndo(actor, input));
+  const actor = await getPublisher(organizationId);
+  return publish({ action: "undo", actor }, (publisher) => readUndo(publisher, input));
 }
 
 /** Finishes a person's own edit that waited for its pictures, or that a crash cut short. */

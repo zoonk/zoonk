@@ -7,13 +7,19 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { leaveAccount } from "../lib/logout";
 
-export function UseAnotherAccount({ nextHref }: { nextHref: string }) {
+/** Logs this account out and goes straight to where the other one logs in. */
+export function UseAnotherAccount({
+  className,
+  nextHref,
+  variant = "outline",
+}: Pick<React.ComponentProps<typeof Button>, "className" | "variant"> & { nextHref: string }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
 
   return (
     <Button
       busy={pending}
+      className={className}
       onClick={() =>
         startTransition(async () => {
           const { data: left } = await safeAsync(leaveAccount);
@@ -27,7 +33,7 @@ export function UseAnotherAccount({ nextHref }: { nextHref: string }) {
         })
       }
       size="lg"
-      variant="outline"
+      variant={variant}
     >
       {t("Use another account")}
     </Button>

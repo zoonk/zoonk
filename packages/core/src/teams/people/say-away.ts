@@ -46,7 +46,7 @@ export const sayAway = defineTeamsChange({
     const isAhead = person.awayFrom !== null && person.awayFrom > today;
     const isOver = away !== null && away.until !== null && away.until <= toIsoDay(today);
 
-    if (isOver && !person.awayFrom && (await wasSaid(tx, { away, organizationId, personId }))) {
+    if (isOver && (await wasSaid(tx, { away, organizationId, person }))) {
       return { aboutId: personId, after: null, before: null, isRepeat: true, output: { personId } };
     }
 

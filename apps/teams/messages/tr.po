@@ -1780,7 +1780,7 @@ msgstr "Excel’den İngilizceye her konu"
 #: src/components/required/required-list.tsx
 msgctxt "ebYCdR"
 msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, one {# kurs} other {# kurs}}"
+msgstr "{count, plural, one {# ders} other {# ders}}"
 
 #: src/components/company/day-one.tsx
 msgctxt "y5J08G"

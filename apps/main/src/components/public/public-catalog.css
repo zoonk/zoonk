@@ -1140,97 +1140,34 @@
   letter-spacing: normal;
 }
 
-.st-company {
-  padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
-  color: var(--st-ink);
-  font-size: calc(15 * var(--u));
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+/* A company's name as its page's title, under its mark. */
+.st-brand-top {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+/* Follow by the name, then the links to each part of the page. */
+.st-brand-ways {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* A company's courses, a part at a time, as its own page spaces them. */
+.st-academy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(72 * var(--u));
+
+  & section {
+    scroll-margin-top: calc(var(--st-header) + 24px);
+  }
 
   @media (width < 64rem) {
-    --u: calc(min(100vw, 640px) / 390 * 0.68);
-    width: calc(368 * var(--u));
-    left: calc(50% + (var(--x) - var(--scene-w) / 2) * min(100vw, 640px) / 390);
-    border-radius: calc(26 * var(--u));
+    gap: 48px;
   }
-
-  & svg {
-    flex: none;
-    width: calc(16 * var(--u));
-    height: calc(16 * var(--u));
-    color: var(--st-muted);
-  }
-
-  & li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: calc(12 * var(--u));
-    padding-block: calc(13 * var(--u));
-
-    & + li {
-      border-top: 1px solid var(--st-line);
-    }
-  }
-}
-
-.st-company-top {
-  display: flex;
-  align-items: center;
-  gap: calc(10 * var(--u));
-
-  & > b {
-    flex: 1;
-    font-weight: 600;
-  }
-}
-
-.st .st-company-mark {
-  width: calc(32 * var(--u));
-  height: calc(32 * var(--u));
-}
-
-.st-company-question {
-  margin-block: calc(52 * var(--u)) calc(26 * var(--u));
-  font-size: calc(29 * var(--u));
-  line-height: 1.12;
-  font-weight: 680;
-  letter-spacing: -0.04em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.st-company-box {
-  margin-bottom: calc(24 * var(--u));
-  padding: calc(16 * var(--u));
-  border: 1px solid var(--st-line);
-  border-radius: calc(18 * var(--u));
-  color: var(--st-muted);
-
-  & b {
-    font-weight: 600;
-    color: var(--st-ink);
-  }
-
-  & > span {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: calc(22 * var(--u));
-  }
-
-  & em {
-    padding: calc(11 * var(--u)) calc(16 * var(--u));
-    border-radius: calc(12 * var(--u));
-    background: var(--st-go);
-    font-style: normal;
-    font-weight: 500;
-    color: var(--st-go-ink);
-  }
-}
-
-.st-company-tile {
-  aspect-ratio: 1;
 }
 
 .st-brand-courses {

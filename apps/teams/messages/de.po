@@ -887,7 +887,7 @@ msgstr "{company} beitreten"
 #: src/components/company/check-company.tsx
 msgctxt "lvutaP"
 msgid "Your company"
-msgstr "Dein Unternehmen"
+msgstr "Deine Firma"
 
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/global-not-found.tsx

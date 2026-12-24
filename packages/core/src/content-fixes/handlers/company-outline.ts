@@ -143,13 +143,16 @@ export const courseCreate = createHandler({
     const visibility = row.audience === "team" ? "private" : "public";
     const { language } = row;
 
+    // Zoonk.com lists it like any other course, so before the academy is live only the company sees it.
+    const isLive = (await tx.brandSite.count({ where: { organizationId, state: "ready" } })) > 0;
+
     await tx.course.create({
       data: {
         ...companyProvenance(context),
         description: row.description,
         format: "core",
         id,
-        isPublished: visibility === "public",
+        isPublished: isLive && visibility === "public",
         language,
         normalizedTitle: normalizeString(row.title),
         organizationId,
@@ -177,7 +180,6 @@ export const courseCreate = createHandler({
 
       await offerCourse(tx, {
         course: { description, id, language, organizationId, productId, title },
-        now: context.now,
         problemId,
       });
     }

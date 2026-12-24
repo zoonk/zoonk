@@ -103,7 +103,7 @@ export const checkChanges = defineCapability({
 export const proposeChanges = defineCapability({
   command: "changes propose",
   description:
-    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
   effect: "propose",
   input: brandChangesSchema,
   method: "POST",

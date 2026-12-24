@@ -26,7 +26,7 @@ import { useSpokenText } from "../rich-text/use-spoken-text";
 import {
   type SortableItem,
   type SortableListProps,
-  SortableRow,
+  type SortableRow,
   SortableRows,
 } from "./sortable-list";
 import { useDragWords } from "./use-drag-words";
@@ -74,18 +74,15 @@ function DraggableRow({
   children,
   disabled,
   id,
-}: {
-  children: React.ReactNode;
-  disabled?: boolean;
-  id: string;
-}) {
+  row: Row,
+}: React.ComponentProps<typeof SortableRow> & { row: typeof SortableRow }) {
   const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
     disabled,
     id,
   });
 
   return (
-    <SortableRow
+    <Row
       disabled={disabled}
       drag={{
         attributes,
@@ -97,7 +94,7 @@ function DraggableRow({
       id={id}
     >
       {children}
-    </SortableRow>
+    </Row>
   );
 }
 
@@ -136,7 +133,7 @@ export function DraggableList({ onReorder, ...props }: SortableListProps) {
       sensors={sensors}
     >
       <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-        <SortableRows {...props} row={DraggableRow} />
+        <SortableRows {...props} wrap={DraggableRow} />
       </SortableContext>
     </DndContext>
   );

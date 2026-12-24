@@ -113,3 +113,26 @@ export async function getToolEditor({
 
   return editor.status === "subscriptionNeeded" ? { status: "forbidden" } : editor;
 }
+
+/**
+ * Internal workflow bridge. The first owner of a company with a public page, for what its team asked for and a run
+ * finishes without them.
+ */
+export async function getOwnerEditor(
+  organizationId: string,
+): Promise<CompanyEditor | CompanyRefusal> {
+  const owner = await prisma.member.findFirst({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    where: { organizationId, role: "owner" },
+  });
+
+  const caller = owner && { clientId: DASHBOARD_CLIENT, organizationId, userId: owner.userId };
+
+  const editor = await toEditor(caller ?? { status: "notFound" }, {
+    needsPlan: false,
+    proposes: false,
+    role: "owner",
+  });
+
+  return editor.status === "subscriptionNeeded" ? { status: "forbidden" } : editor;
+}

@@ -2,6 +2,7 @@ import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
+import { InPageLinkHistory } from "@zoonk/learner-web/components/in-page-link-history";
 import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
@@ -185,6 +186,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           </ClientMessagesProvider>
         </NuqsAdapter>
         <AuthChangeReload />
+        <InPageLinkHistory />
         <HeldPressCommit />
         <AfterHydration>
           <LearnerSummarySync />

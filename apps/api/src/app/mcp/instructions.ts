@@ -1,4 +1,4 @@
-export const BRANDS_INSTRUCTIONS = `Zoonk for Brands: a company's learning page, where its customers bring a problem and get a short course that uses its products.
+export const BRANDS_INSTRUCTIONS = `Zoonk for Brands: a company's academy, with courses on the problems its customers have and on how to use its products. A customer can also type a problem of their own.
 
 Nothing here changes what people see. propose_changes stores a suggestion, and an admin of the company approves it with a passkey.
 

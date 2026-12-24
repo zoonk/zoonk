@@ -8,17 +8,16 @@ import { useExtracted } from "next-intl";
 /** Which language's words are being edited, once a page has more than one. */
 export function PageLanguages({
   current,
-  languages,
-  path,
+  pages,
 }: {
   current: string;
-  languages: string[];
-  path: string;
+  /** Where each language's words are changed, the main one first. */
+  pages: { href: string; language: string }[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  if (languages.length < 2) {
+  if (pages.length < 2) {
     return null;
   }
 
@@ -30,12 +29,8 @@ export function PageLanguages({
         message: "Language",
       })}
     >
-      {languages.map((language) => (
-        <PageTab
-          current={language === current}
-          href={`${path}?language=${language}`}
-          key={language}
-        >
+      {pages.map(({ href, language }) => (
+        <PageTab current={language === current} href={href} key={language}>
           {getLanguageName({ targetLanguage: language, userLanguage: locale })}
         </PageTab>
       ))}

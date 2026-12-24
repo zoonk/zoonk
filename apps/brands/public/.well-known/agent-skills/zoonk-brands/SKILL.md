@@ -1,11 +1,11 @@
 ---
 name: zoonk-brands
-description: Run a company's Zoonk learning page. See what its customers struggle with, write courses and lessons, and suggest changes a person approves. Use when someone asks what their customers struggle with, how many people are learning, or to add, change or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
+description: Run a company's Zoonk academy. See what its customers struggle with, write courses and lessons, choose what its page shows first, and suggest changes a person approves. Use when someone asks what their customers struggle with, how many people are learning, or to add, change, reorder, hide or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
 ---
 
 # Zoonk for Brands
 
-A company's Zoonk page is where its customers bring a problem and get a short course that uses its products. You read it and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
+A company's Zoonk page is its academy: courses on the problems its customers have, and on how to use its products. A customer can also type a problem of their own. You read it and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
 
 ## Connect
 
@@ -19,13 +19,15 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Change something
 
-1. Find it: `list_courses`, then `get_course` and `get_lesson`. Never guess an id.
+1. Find it: `get_academy` for what the page shows and in which order, `list_courses` for every course, then `get_course` and `get_lesson`. Never guess an id.
 2. `describe_changes` for the models you'll touch. A lesson's screen is a `Step`.
 3. A change sends whole fields, so start from the text that's there now and keep what the person didn't ask to change.
 4. `check_changes` when you're unsure, with the same input.
 5. One `propose_changes` for the whole request, with a one-line `reason` the approver reads and a `requestKey`, so a retry never suggests it twice.
 6. Give the person the `approveAt` link, and say plainly that nothing changed yet.
 7. When they say they approved it, `get_changes`. Only `applied` means published.
+
+"Put this course first", "hide it until spring" and "rename this group" change the page, not the course: `AcademyShelf` and `AcademyCourse`. Hide a course instead of removing it, since people may be in the middle of it.
 
 A new picture or recording is made only after an admin asks for it at `approveAt`, since it's on the company's bill. When `get_changes` says `waitsForMedia`, tell the person that comes first.
 

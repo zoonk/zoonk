@@ -588,12 +588,14 @@ describe("a leave that's over by the time somebody says it", () => {
 
     expect(answers).toMatchObject([{ status: "ready" }, { status: "ready" }]);
 
-    const readDay = async () => (await db.teamsWork.findFirstOrThrow({ where: { id } })).dueOn;
-    await expect(readDay()).resolves.toStrictEqual(addDays(today, 19));
+    const read = () => db.teamsWork.findFirstOrThrow({ where: { id } });
+
+    await expect(read()).resolves.toMatchObject({ dueOn: addDays(today, 19) });
 
     // Another leave is another one.
     await say(-30, -27);
-    await expect(readDay()).resolves.toStrictEqual(addDays(today, 22));
+
+    await expect(read()).resolves.toMatchObject({ dueOn: addDays(today, 22) });
   });
 });
 

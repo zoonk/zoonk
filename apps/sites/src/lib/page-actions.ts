@@ -5,8 +5,9 @@ import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
-import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
-import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
 import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
@@ -56,13 +57,10 @@ export async function resumePageAction() {
   }
 }
 
-/**
- * The company is always the one whose page this is, never one the browser names. Someone with no
- * account is mailed a code too, so a bot is turned away first.
- */
+/** Someone with no account is mailed a code too, so a bot is turned away first. */
 export async function beginClaimAction(input: unknown) {
   const parsed = claimSchema.safeParse(input);
-  const site = await getRequestSite();
+  const site = await getRequestTeamSite();
 
   if (!parsed.success || !site) {
     await logRefusedInput("beginClaimAction", parsed.error);
@@ -76,13 +74,15 @@ export async function beginClaimAction(input: unknown) {
   const result = await beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
 
   return result.status === "yours"
-    ? { status: "yours" as const, url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }) }
+    ? { status: "yours" as const, url: siteUrl({ path: SETUP_PATH, slug: site.slug }) }
     : result;
 }
 
-/** Whether this page can have the address someone just typed, before they claim it or change it. */
+const slugSchema = z.string().trim().toLowerCase().max(MAX_FIELD);
+
+/** Whether the owner's page can have the address they just typed, before it goes live or moves. */
 export async function checkAddressAction(slug: Unchecked<string>) {
-  const parsed = claimSchema.shape.slug.safeParse(slug);
+  const parsed = slugSchema.safeParse(slug);
 
   if (!parsed.success || (await isBotGuest())) {
     return "refused" as const;
@@ -98,7 +98,7 @@ const searchSchema = z.object({
 
 export async function searchSiteAction(input: unknown): Promise<SiteSearchResults | null> {
   const parsed = searchSchema.safeParse(input);
-  const site = await getRequestSite();
+  const site = await getVisitedSite();
 
   return parsed.success && site
     ? searchSite({ ...parsed.data, organizationId: site.organizationId })

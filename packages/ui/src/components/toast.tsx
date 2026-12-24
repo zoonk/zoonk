@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -12,7 +13,6 @@ import {
   XIcon,
 } from "lucide-react";
 import { type ReactNode } from "react";
-import { FRAME_GUTTER_CLASS } from "./bottom-bar";
 import { Button } from "./button";
 
 const toast = ToastPrimitive.createToastManager();

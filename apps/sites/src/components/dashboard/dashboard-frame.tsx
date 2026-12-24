@@ -7,10 +7,18 @@ import {
   DashboardTabBar,
 } from "./dashboard-navigation";
 
-export function DashboardFrame({ children }: { children: React.ReactNode }) {
+export function DashboardFrame({
+  bar,
+  children,
+}: {
+  /** Over every page, such as while the academy isn't live yet. */
+  bar?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <PlaceFrame
       account={<DashboardSideAccount />}
+      bar={bar}
       foot={<DashboardSideFooter />}
       identity={<DashboardCompany />}
       navigation={<DashboardSideNavigation />}

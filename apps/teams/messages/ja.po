@@ -887,7 +887,7 @@ msgstr "{company}に参加"
 #: src/components/company/check-company.tsx
 msgctxt "lvutaP"
 msgid "Your company"
-msgstr "あなたの企業"
+msgstr "企業情報"
 
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/global-not-found.tsx

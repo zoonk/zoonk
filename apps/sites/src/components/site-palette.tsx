@@ -25,7 +25,7 @@ import { useExtracted } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
-type Ask = { problemId: string } | { words: string };
+type Ask = { words: string };
 
 type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & (
   | { ask: Ask }
@@ -36,7 +36,7 @@ type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
 
-const NO_RESULTS: SiteSearchResults = { lessons: [], problems: [], products: [] };
+const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], products: [] };
 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
@@ -94,6 +94,15 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
       label: t("Products"),
     },
     {
+      items: results.courses.map((course) => ({
+        href: `/courses/${course.slug}`,
+        icon: getMenu("courses").icon,
+        id: course.id,
+        label: course.title,
+      })),
+      label: t("Courses"),
+    },
+    {
       items: results.lessons.map((lesson) => ({
         href: `/learn/${lesson.id}`,
         icon: BookOpenIcon,
@@ -103,15 +112,7 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
       label: t("Lessons"),
     },
     {
-      items: [
-        ...results.problems.map((problem) => ({
-          ask: { problemId: problem.id },
-          icon: SendIcon,
-          id: problem.id,
-          label: problem.title,
-        })),
-        ...(words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : []),
-      ],
+      items: words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : [],
       label: wantLabel,
     },
   ];
@@ -208,7 +209,7 @@ function PaletteResults({
 }
 
 /**
- * A company's search: its products, what people learn to do with them, its lessons, and whatever was
+ * A company's search: its products, its courses, what people ask it to teach, its lessons, and whatever was
  * typed as a new question for it.
  */
 function Palette({ companySlug }: { companySlug: string }) {

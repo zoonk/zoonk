@@ -47,6 +47,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "추가됨"
 
+#. Taken off a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "숨긴 코스"
+
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
@@ -106,6 +112,12 @@ msgctxt "-cif1G"
 msgid "Separated"
 msgstr "분리됨"
 
+#. Put on a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "내 페이지에서"
+
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
 #: src/changes/use-change-kind-words.ts
@@ -135,9 +147,9 @@ msgid "This needs new pictures or audio. It goes live when they’re ready."
 msgstr "새 이미지나 오디오가 필요해요. 준비되면 게시돼요."
 
 #: src/changes/use-publish.ts
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "구독하면 페이지와 코스를 수정할 수 있어요."
+msgctxt "FjMYyL"
+msgid "This change takes a subscription."
+msgstr "이 변경 사항을 적용하려면 구독이 필요해요."
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"
@@ -604,9 +616,9 @@ msgid "Where does this screen come from?"
 msgstr "이 화면은 어디에서 가져왔나요?"
 
 #: src/lesson/source-picker.tsx
-msgctxt "7ksMcF"
-msgid "Search your documents"
-msgstr "내 문서 검색"
+msgctxt "eNfrcB"
+msgid "Search your sources"
+msgstr "자료 검색"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -614,14 +626,14 @@ msgid "Search…"
 msgstr "검색…"
 
 #: src/lesson/source-picker.tsx
-msgctxt "15RlJT"
-msgid "Nothing in your documents has that name."
-msgstr "문서에서 그 이름을 찾을 수 없어요."
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "해당 이름의 자료가 없어요."
 
 #: src/lesson/source-picker.tsx
-msgctxt "cTm-GE"
-msgid "Add a document first, then type its name here."
-msgstr "먼저 문서를 추가한 다음 여기에 이름을 입력해 보세요."
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "먼저 자료를 추가한 다음, 여기에 이름을 입력하세요."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

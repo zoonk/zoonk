@@ -26,6 +26,7 @@ type WordsByKind = {
 /** An action without words here doesn't compile. */
 async function getWordsByKind(): Promise<WordsByKind> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const adminCan = t("Admins edit content, approve changes and download the list of people.");
   const ownerCan = t("Owners can do everything, including the team, billing and the domain.");
 
   const price = (cents: number) => formatPrice(cents, "usd", locale);
@@ -71,7 +72,13 @@ async function getWordsByKind(): Promise<WordsByKind> {
       subject: t("{count, plural, one {# person} other {# people}}", { count: people }),
       title: t("Download names and emails?"),
     }),
+    inviteAdmin: ({ email }) => ({ after: adminCan, subject: email, title: t("Invite an admin?") }),
     inviteOwner: ({ email }) => ({ after: ownerCan, subject: email, title: t("Invite an owner?") }),
+    makeAdmin: ({ email, name }) => ({
+      after: adminCan,
+      subject: email,
+      title: t("Make {name} an admin?", { name }),
+    }),
     makeOwner: ({ email, name }) => ({
       after: ownerCan,
       subject: email,

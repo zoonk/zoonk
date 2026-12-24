@@ -19,6 +19,7 @@ import { type StoredChange } from "../../../content-fixes/contract";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
+import { isWebsite } from "../../documents/contract";
 import { holdsRole } from "../../team/roles";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
@@ -143,6 +144,51 @@ export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
 }
 
+const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
+  "archive",
+  "leaveFindings",
+  "restore",
+  "takeFindings",
+]);
+
+/** What a company's page says, shows and is made of. A lesson's content isn't among them. */
+const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
+  "AcademyCourse",
+  "AcademyShelf",
+  "BrandPage",
+  "BrandSite",
+  "Organization",
+  "Product",
+]);
+
+/**
+ * A company puts its page right before any plan, and connects the websites it's made from. While it
+ * sets up its academy, so is everything else it wants read.
+ */
+function isFree(change: StoredChange, inSetup: boolean): boolean {
+  if (FREE_MODELS.has(change.model)) {
+    return true;
+  }
+
+  if (change.model !== "BrandDocument") {
+    return false;
+  }
+
+  if (change.op === "create") {
+    return inSetup || isWebsite(change.row);
+  }
+
+  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
+}
+
+/** One change that takes a plan, and all it was sent with does. */
+export function needsPlan(
+  changes: readonly StoredChange[],
+  { inSetup }: { inSetup: boolean },
+): boolean {
+  return changes.some((change) => !isFree(change, inSetup));
+}
+
 export async function prepareChanges(actor: CompanyAuthor, { proposals }: Submission) {
   const batch = await prepareBatch(proposals, authorScope(actor));
 
@@ -207,6 +253,11 @@ function listReplaced(change: StoredChange): Replaced[] {
     ];
   }
 
+  // A website goes with its products, one added meanwhile included.
+  if (change.op === "archive" && change.model === "BrandDocument") {
+    return [{ before: change.state.productIds, field: "productIds", id: change.id }];
+  }
+
   // A chapter goes with its lessons, one added meanwhile included.
   if (change.op === "archive" && change.model === "Chapter") {
     return [{ before: change.state.lessonIds, field: "lessonIds", id: change.id }];
@@ -254,7 +305,7 @@ export function findChangedSince(
 export async function submitChanges<Refused = never>(
   actor: CompanyAuthor,
   submission: Submission,
-  check?: (fixes: readonly PreparedProposal[]) => Refused | null,
+  check?: (fixes: readonly PreparedProposal[]) => Promise<Refused | null>,
 ): Promise<Refused | Stored | SubmitRefusal> {
   const { kept, requestKey } = submission;
   const earlier = await findSameRequest(prisma, { actor, requestKey });
@@ -269,7 +320,7 @@ export async function submitChanges<Refused = never>(
     return prepared;
   }
 
-  const refused = check?.(prepared.fixes);
+  const refused = await check?.(prepared.fixes);
 
   if (refused) {
     return refused;

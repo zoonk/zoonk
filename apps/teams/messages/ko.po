@@ -1780,7 +1780,7 @@ msgstr "엑셀부터 영어까지, 어떤 주제든"
 #: src/components/required/required-list.tsx
 msgctxt "ebYCdR"
 msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, other {코스 #개}}"
+msgstr "{count, plural, other {#개 코스}}"
 
 #: src/components/company/day-one.tsx
 msgctxt "y5J08G"

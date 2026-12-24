@@ -6,6 +6,7 @@ import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-view
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getLearnerSession } from "../../users/get-session";
+import { toWrittenTarget } from "./_utils/academy-target";
 import { claimRequest } from "./_utils/claim-request";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget, toBrandRequestView } from "./_utils/request-view";
@@ -102,7 +103,8 @@ export async function retryBrandRequest({
 export async function findRequestAnswer(requestId: string): Promise<AnswerTarget | null> {
   const draft = await prisma.onboardingDraft.findUnique({ where: { id: requestId } });
 
-  return draft
-    ? getAnswerTarget({ draft, understanding: readBrandUnderstanding(draft.understanding) })
-    : null;
+  const target =
+    draft && getAnswerTarget({ draft, understanding: readBrandUnderstanding(draft.understanding) });
+
+  return target && toWrittenTarget(target);
 }

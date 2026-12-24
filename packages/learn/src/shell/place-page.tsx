@@ -61,6 +61,7 @@ export function PlaceChildPage({
   back,
   bar,
   children,
+  header,
   subtitle,
   title,
   ...page
@@ -68,19 +69,23 @@ export function PlaceChildPage({
   actions?: React.ReactNode;
   back: { href: string; label: string };
   bar?: React.ReactNode;
+  /** Draws the page's title itself, such as beside a picture. */
+  header?: React.ReactNode;
   subtitle?: React.ReactNode;
-  title: React.ReactNode;
+  title?: React.ReactNode;
 }) {
   return (
     <>
       <PageTopBar actions={actions} back={<PlaceBack {...back} />} />
       <Page {...page}>
-        <PageHeader>
-          <PageHeaderContent>
-            <PageTitle>{title}</PageTitle>
-            {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
-          </PageHeaderContent>
-        </PageHeader>
+        {header ?? (
+          <PageHeader>
+            <PageHeaderContent>
+              <PageTitle>{title}</PageTitle>
+              {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
+            </PageHeaderContent>
+          </PageHeader>
+        )}
         {children}
         {bar}
       </Page>

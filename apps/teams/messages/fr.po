@@ -1780,7 +1780,7 @@ msgstr "Toutes les matières, d’Excel à l’anglais"
 #: src/components/required/required-list.tsx
 msgctxt "ebYCdR"
 msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, one {# cours} many {# de cours} other {# cours}}"
+msgstr "{count, plural, one {# cours} other {# cours}}"
 
 #: src/components/company/day-one.tsx
 msgctxt "y5J08G"

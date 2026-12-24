@@ -55,10 +55,11 @@ async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>
   const changes = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "change");
 
   const seen = await chunk(reads, READS_AT_ONCE).reduce<Promise<Answers>>(
-    async (earlier, some) => [
-      ...(await earlier),
-      ...(await Promise.all(some.map((capability) => ask(capability)))).flat(),
-    ],
+    async (earlier, some) => {
+      const before = await earlier;
+      const answers = await Promise.all(some.map((capability) => ask(capability)));
+      return [...before, ...answers.flat()];
+    },
     Promise.resolve([]),
   );
 

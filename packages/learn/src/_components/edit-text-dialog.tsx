@@ -27,7 +27,6 @@ import { SheetHeader } from "./sheet-header";
  * save that throws gets the shared "didn't save" toast.
  */
 export function EditTextDialog({
-  action,
   description,
   draft,
   label,
@@ -36,10 +35,10 @@ export function EditTextDialog({
   onClose,
   onSave,
   placeholder,
+  saveLabel,
   title,
   value,
 }: {
-  action?: string;
   description?: string;
   /** Words already typed when it opens, which can be saved as they are. */
   draft?: string;
@@ -50,6 +49,8 @@ export function EditTextDialog({
   onClose: () => void;
   onSave: (text: string) => Promise<boolean>;
   placeholder?: string;
+  /** What saving does, where that isn't keeping an edit. */
+  saveLabel?: string;
   title: string;
   value: string;
 }) {
@@ -128,7 +129,7 @@ export function EditTextDialog({
               size="lg"
               type="submit"
             >
-              {action ?? t("Save")}
+              {saveLabel ?? t("Save")}
             </EnterButton>
           </DrawerFooter>
         </form>

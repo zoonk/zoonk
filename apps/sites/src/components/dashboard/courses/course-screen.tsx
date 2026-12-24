@@ -9,15 +9,16 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ShowOnPageBar } from "../show-on-page";
 import { AddPart, type PartPlace } from "./add-part";
 import { ChapterMapDrawer } from "./chapter-map";
+import { CourseActions } from "./course-actions";
+import { CourseFrame, PageCourseFrame } from "./course-frame";
 import { type CoursePart, EditPart } from "./edit-part";
-import { ExportLessons } from "./export-lessons";
 import { OrderDrawer } from "./order-drawer";
 import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
@@ -145,39 +146,6 @@ function ChapterSection({
   );
 }
 
-function CourseActions({
-  canEdit,
-  course: { chapters, id, title },
-  onDelete,
-  onOpen,
-}: {
-  canEdit: boolean;
-  course: BrandCourseDetail;
-  onDelete: () => void;
-  onOpen: (editing: Editing) => void;
-}) {
-  const t = useExtracted();
-
-  return (
-    <>
-      {chapters.some((chapter) => chapter.lessons.some((lesson) => lesson.isWritten)) && (
-        <ExportLessons courseId={id} />
-      )}
-      {canEdit && (
-        <PartMenu
-          isPage
-          label={t("Change “{title}”", { title })}
-          onDelete={onDelete}
-          onEdit={() => onOpen({ kind: "edit", part: { id, model: "Course" } })}
-          onOrder={
-            chapters.length > 1 ? () => onOpen({ chapterId: null, kind: "order" }) : undefined
-          }
-        />
-      )}
-    </>
-  );
-}
-
 /** What someone opened over the course: its own sheet, until they're done or close it. */
 function OpenEditing({
   editing,
@@ -216,47 +184,37 @@ function OpenEditing({
   );
 }
 
-/** A course as its team keeps it: chapters, their lessons, and what can be done with each. */
-export function CourseScreen({
-  canEdit,
-  children,
-  saved,
-}: {
+type ScreenProps = {
   canEdit: boolean;
   /** What a company that doesn't pay reads instead of its menus. */
   children: React.ReactNode;
+  color: string | null;
   saved: BrandCourseDetail;
-}) {
+};
+
+/** A course as its team keeps it: chapters, their lessons, and what can be done with each. */
+export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
   const t = useExtracted();
   const edits = useCourseEdits(saved);
   const { course, remove } = edits;
   const [editing, setEditing] = useState<Editing | null>(null);
-  const { chapters, id, title } = course;
+  const { chapters, id, onPage, outline, teamOnly, title } = course;
+  const isReady = outline === "ready";
 
-  return (
-    <PlaceChildPage
-      actions={
-        <CourseActions
-          canEdit={canEdit}
-          course={course}
-          onDelete={() => remove({ id, model: "Course" })}
-          onOpen={setEditing}
-        />
-      }
-      back={{ href: "/dashboard/courses", label: t("Courses") }}
-      measure="column"
-      title={title}
-    >
-      {course.teamOnly && (
-        <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>
-      )}
-      <OutlineState
-        id={id}
-        outline={course.outline}
-        problemId={course.problemId}
-        teamOnly={course.teamOnly}
-      />
-      {course.outline === "ready" &&
+  const actions = (
+    <CourseActions
+      canEdit={canEdit}
+      course={course}
+      onDelete={() => remove({ id, model: "Course" })}
+      onEdit={() => setEditing({ kind: "edit", part: { id, model: "Course" } })}
+      onOrder={() => setEditing({ chapterId: null, kind: "order" })}
+    />
+  );
+
+  const content = (
+    <>
+      <OutlineState id={id} outline={outline} problemId={course.problemId} teamOnly={teamOnly} />
+      {isReady &&
         chapters.map((chapter) => (
           <ChapterSection
             canEdit={canEdit}
@@ -267,7 +225,7 @@ export function CourseScreen({
             onOpen={setEditing}
           />
         ))}
-      {canEdit && course.outline === "ready" && (
+      {canEdit && isReady && (
         <Button
           className="self-start"
           icon={<PlusIcon aria-hidden="true" />}
@@ -280,7 +238,27 @@ export function CourseScreen({
       )}
       {editing && <OpenEditing editing={editing} edits={edits} onClose={() => setEditing(null)} />}
       {children}
-      {canEdit && course.teamOnly && course.outline === "ready" && <StudyCourseBar courseId={id} />}
-    </PlaceChildPage>
+    </>
+  );
+
+  if (onPage) {
+    return (
+      <PageCourseFrame actions={actions} color={color} course={{ ...course, onPage }}>
+        {content}
+      </PageCourseFrame>
+    );
+  }
+
+  const teamBar = canEdit && <StudyCourseBar courseId={id} />;
+
+  return (
+    <CourseFrame
+      actions={actions}
+      bar={isReady && (teamOnly ? teamBar : <ShowOnPageBar courseId={id} />)}
+      title={title}
+    >
+      {teamOnly && <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>}
+      {content}
+    </CourseFrame>
   );
 }

@@ -106,7 +106,7 @@ function OpenPoint({
       </span>
       {isLeaving && (
         <EditTextDialog
-          action={leave}
+          saveLabel={leave}
           label={t({
             description: "A field: why something a document says isn't in a course.",
             message: "Why?",

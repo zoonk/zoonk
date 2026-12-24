@@ -28,7 +28,8 @@ export function PartMenu({
   onMap?: () => void;
   /** Left out when it holds nothing to put in order. */
   onOrder?: () => void;
-  onEdit: () => void;
+  /** Left out where its words are changed in place. */
+  onEdit?: () => void;
 }) {
   const t = useExtracted();
 
@@ -47,10 +48,12 @@ export function PartMenu({
         }
       />
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem onClick={onEdit}>
-          <PencilIcon aria-hidden="true" />
-          {t("Name and description")}
-        </DropdownMenuItem>
+        {onEdit && (
+          <DropdownMenuItem onClick={onEdit}>
+            <PencilIcon aria-hidden="true" />
+            {t("Name and description")}
+          </DropdownMenuItem>
+        )}
         {onOrder && (
           <DropdownMenuItem onClick={onOrder}>
             <ArrowDownUpIcon aria-hidden="true" />
