@@ -5,7 +5,8 @@ import { answerLesson } from "../answer-given-lesson";
 import { loadScreen } from "../answer-lesson";
 import { finishGivenLesson } from "../finish-lesson";
 import { openClassLesson } from "../give-lesson";
-import { loadGivenLesson, loadGivenScreens, toLessonContent } from "../given-lesson";
+import { loadGivenScreens, toLessonContent } from "../given-lesson";
+import { loadToPlay } from "../load-to-play";
 import { startGivenLesson, toGivenRun } from "../start-lesson";
 import { toJson } from "../to-json";
 
@@ -16,14 +17,13 @@ export const SCHOOL_ZONE = "America/Los_Angeles";
 const YEAR_END = new Date("2027-06-12T00:00:00.000Z");
 
 export async function loadGiven({ lessonId, version }: Pick<Given, "lessonId" | "version">) {
-  const lesson = await loadGivenLesson({ lessonId, version });
-  const screens = lesson && (await loadGivenScreens({ lesson, version }));
+  const loaded = await loadToPlay({ lessonId, version });
 
-  if (!lesson || !screens) {
+  if (!loaded) {
     throw new Error("Expected the given lesson to play.");
   }
 
-  return { lesson, screens };
+  return loaded;
 }
 
 /** A teacher gives the lesson as it is now. */
@@ -128,7 +128,15 @@ export async function finishAs(
   given: Given,
   { now = new Date(), workId }: { now?: Date; workId: string },
 ) {
-  const { screens } = await loadGiven(given);
+  const work = await asSchool(schoolId, (db) =>
+    db.work.findUniqueOrThrow({ where: { id: workId } }),
+  );
+
+  const screens = await loadGivenScreens({ ...given, since: work.startedAt });
+
+  if (!screens) {
+    throw new Error("Expected the given lesson to play.");
+  }
 
   return asSchool(schoolId, (db) => finishGivenLesson({ db, given, now, screens, workId }));
 }
