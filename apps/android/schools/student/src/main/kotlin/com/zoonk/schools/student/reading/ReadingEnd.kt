@@ -35,7 +35,9 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -47,7 +49,6 @@ import com.zoonk.schools.audio.DeviceVoice
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.study.StudyMenu
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.zoonk.android.R as ZoonkR
 
@@ -87,7 +88,7 @@ internal fun ReadingEnd(
             Arrangement.spacedBy(40.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val faster = before?.let { stringResource(R.string.school_read_faster, nameOf(it.month, "MMMM", locale)) }
+                val faster = before?.let { stringResource(R.string.school_read_faster, nameOf(it.month, DateStyle.MonthName, locale)) }
                 StepTitle(faster ?: stringResource(R.string.school_read_finished))
                 if (pace == null) {
                     Text(
@@ -132,9 +133,9 @@ internal fun growthOf(
 /** A month such as `2026-11`, by its name alone. */
 private fun nameOf(
     month: String,
-    pattern: String,
+    style: DateStyle,
     locale: Locale,
-): String = YearMonth.parse(month).format(DateTimeFormatter.ofPattern(pattern, locale))
+): String = YearMonth.parse(month).atDay(1).let { formatDate(it, locale, style, today = it) }
 
 /** Their own months side by side. */
 @Composable
@@ -162,7 +163,7 @@ private fun MonthBars(
                     Box(Modifier.fillMaxWidth().fillMaxHeight(one.pace.toFloat() / most).background(color, RoundedCornerShape(12.dp)))
                 }
                 Text(
-                    nameOf(one.month, "LLL", locale),
+                    nameOf(one.month, DateStyle.MonthNameShort, locale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.zoonkType.data,
                 )

@@ -242,6 +242,9 @@ enum class DateStyle(
 
     MonthShort("yMMM"),
 
+    /** "Nov": under a month's bar, among others of the same year. */
+    MonthNameShort("LLL"),
+
     Short("yMMMd"),
 
     Weekday("EEEE"),
