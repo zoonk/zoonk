@@ -126,17 +126,18 @@ struct ZoonkSchoolUITests {
 
   @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
     app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
-    try start(as: "teacher")
-    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    try start(as: "family")
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
     app.terminate()
 
-    let offline: [String: Any] = ["operation": "whoAmI", "status": 0]
+    let offline = ["whoAmI", "listChildren", "listQuestions"].map {
+      ["operation": $0, "status": 0] as [String: Any]
+    }
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try json([
-      "door": "account",
-      "answers": [offline, ["operation": "listToday", "status": 0]],
+      "door": "school", "answers": offline,
     ])
     app.launch()
-    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    #expect(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
     #expect(app.staticTexts["This page didn’t load"].waitForExistence(timeout: 10))
     look("no-signal")
     app.terminate()
@@ -144,11 +145,42 @@ struct ZoonkSchoolUITests {
     let ended: [String: Any] = [
       "operation": "whoAmI", "status": 401, "body": refusal("UNAUTHORIZED"),
     ]
-    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(["door": "account", "answers": [ended]])
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(["door": "school", "answers": [ended]])
     app.launch()
     defer { app.terminate() }
     #expect(app.tabBars.firstMatch.waitForNonExistence(timeout: 10))
     #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+  }
+
+  @Test func attendanceWithNoSignalWaitsHereAndIsSentLater() throws {
+    try start(
+      as: "teacher",
+      with: [
+        // The line is back once the classes were opened.
+        ["operation": "takeAttendance", "after": "listClasses", "body": ["data": try taken()]],
+        ["operation": "takeAttendance", "status": 0],
+      ])
+    defer { app.terminate() }
+    try press("Take attendance")
+    try press("Amara Osei")
+    look("attendance")
+    try press("Done")
+    #expect(app.staticTexts["Saved on this phone"].waitForExistence(timeout: 10))
+    #expect(app.buttons["Attendance, 25 of 26"].exists)
+    look("attendance-saved-here")
+
+    try press("Your account, Grace Lin")
+    try press("Log out")
+    try #require(app.alerts["Not everything is sent yet"].waitForExistence(timeout: 10))
+    look("attendance-log-out")
+    app.alerts.buttons["Stay"].tap()
+
+    app.tabBars.buttons["Classes"].tap()
+    try #require(app.navigationBars["Classes"].waitForExistence(timeout: 10))
+    try press("Your account, Grace Lin")
+    try press("Log out")
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+    #expect(!app.alerts.firstMatch.exists)
   }
 
   @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
@@ -231,6 +263,13 @@ struct ZoonkSchoolUITests {
   /// What the API answers somebody from this folder.
   private func answers(of person: String) throws -> [[String: Any]] {
     try #require(try stored(person)["answers"] as? [[String: Any]])
+  }
+
+  /// What the school says once it has the attendance.
+  private func taken() throws -> Any {
+    let answer = try #require(
+      answers(of: "teacher").first { $0["operation"] as? String == "takeAttendance" })
+    return try #require((answer["body"] as? [String: Any])?["data"])
   }
 
   private func stored(_ person: String) throws -> [String: Any] {

@@ -35,7 +35,7 @@ struct PaperCamera<Seen: Sendable, Overlay: View>: View {
         .onChange(of: isReading, initial: true) { feed.isReading = isReading }
         .task {
           for await picture in feed.pictures() {
-            let found = await Self.read(picture, with: read)
+            let found = await readPaper(picture, with: read)
             if !Task.isCancelled {
               latest.seen(found, CGSize(width: picture.width, height: picture.height))
             }
@@ -63,13 +63,13 @@ struct PaperCamera<Seen: Sendable, Overlay: View>: View {
       CameraPreview(reader: feed)
     #endif
   }
+}
 
-  @concurrent
-  private nonisolated static func read(
-    _ picture: GrayImage, with read: @Sendable (GrayImage) -> Seen
-  ) async -> Seen {
-    read(picture)
-  }
+@concurrent
+private func readPaper<Seen: Sendable>(
+  _ picture: GrayImage, with read: @Sendable (GrayImage) -> Seen
+) async -> Seen {
+  read(picture)
 }
 
 /// The camera's pictures, only the newest waiting to be read.

@@ -84,20 +84,19 @@ final class RoomStore {
     waiting.own(kind).contains { $0.content.runID == run.id && $0.wasTried }
   }
 
+  /// Nil in a year that's over.
   private static func read(_ place: RoomPlace, from client: ZoonkSchoolsAPI.Client) async throws
-    -> Room
+    -> Room?
   {
     if let testID = place.testID {
-      return Room(
-        try await client.openTestRoom(body: .json(.init(assignmentId: testID))).ok.body.json.data)
+      return try await client.openTestRoom(body: .json(.init(assignmentId: testID))).ok.body.json
+        .data.map { Room($0.value1) }
     }
 
-    return Room(
-      try await client.openRoom(
-        body: .json(
-          .init(
-            classId: place.classID, classSubjectId: place.classSubjectID, skillId: place.skillID))
-      ).ok.body.json.data)
+    return try await client.openRoom(
+      body: .json(
+        .init(classId: place.classID, classSubjectId: place.classSubjectID, skillId: place.skillID))
+    ).ok.body.json.data.map { Room($0.value1) }
   }
 
   /// What this device was in the middle of asking there, or had ready for a room with no signal.
