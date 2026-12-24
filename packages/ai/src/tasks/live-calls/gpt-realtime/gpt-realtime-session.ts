@@ -1,6 +1,7 @@
 import "server-only";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
 import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
+import { getGptRealtimeKey } from "./gpt-realtime-availability";
 import {
   GPT_REALTIME_MODEL,
   GPT_REALTIME_TRANSCRIPTION,
@@ -20,13 +21,16 @@ const NOT_FOUND = 404;
  */
 const SILENCE_MS = 200;
 
-/** Three or four sentences, thought about: far more than one answer on a call takes. */
+/**
+ * Three or four sentences, thought about: far more than one answer on a call takes. It keeps our own page's calls
+ * short, and a changed browser can raise it.
+ */
 const MAX_ANSWER_TOKENS = 1200;
 
 function callOpenAi(url: string, init: Omit<RequestInit, "headers" | "method">): Promise<Response> {
   return liveCallFetch(url, {
     ...init,
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY?.trim() ?? ""}` },
+    headers: { Authorization: `Bearer ${getGptRealtimeKey()}` },
     method: "POST",
   });
 }
