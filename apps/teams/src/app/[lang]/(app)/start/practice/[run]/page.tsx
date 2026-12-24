@@ -1,8 +1,7 @@
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { VisitorPractice } from "@/components/try/visitor-practice";
-import { NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { findGivingCompany } from "@/lib/giving-company";
 import { getRequestPlace } from "@/lib/request-place";
-import { NEED_PARAM } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
 import { findReadyId, seeVisitorPractice } from "@zoonk/core/teams/try/practice-with-visitor";
 import { VISITOR_PLACE } from "@zoonk/core/teams/try/visitor";
@@ -25,8 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Run({ params }: Pick<Props, "params">) {
-  const [{ run: runId }, { country }, visit] = await Promise.all([
+  const [{ run: runId }, company, { country }, visit] = await Promise.all([
     params,
+    findGivingCompany(),
     getRequestPlace(),
     getVisit(),
   ]);
@@ -37,12 +37,11 @@ async function Run({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const query = visit ? `?${NEED_PARAM}=${encodeURIComponent(visit.need)}` : "";
-
   return (
     <VisitorPractice
-      giveHref={`${NEW_COMPANY_PATH}${query}`}
+      company={company}
       key={runId}
+      need={visit?.need ?? ""}
       place={VISITOR_PLACE}
       practice={practice}
       readyId={findReadyId(practice.title) ?? ""}

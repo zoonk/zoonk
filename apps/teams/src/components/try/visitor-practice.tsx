@@ -5,26 +5,30 @@ import { PracticeChat } from "@/components/practice/practice-chat";
 import { PracticeHelp } from "@/components/practice/practice-help";
 import { PracticeResult } from "@/components/practice/practice-result";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
-import { START_PATH } from "@/lib/site-paths";
+import { NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { NEED_PARAM, START_PATH } from "@/lib/site-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { GiveToCompany } from "./give-it";
 import { endTryAction, goBackTryAction, reviewTryAction } from "./try-actions";
 
 type Review = NonNullable<SeenPractice["end"]>["review"];
 
 /** One chat somebody tries before an account: the same one a company's people have, and then the way to them. */
 export function VisitorPractice({
-  giveHref,
+  company,
+  need,
   place,
   practice,
   readyId,
   runId,
 }: {
-  /** Where the account starts. */
-  giveHref: string;
+  /** Theirs already, which takes what they tried. Null: the account starts here. */
+  company: string | null;
+  need: string;
   /** Names a visitor's practice to our server, in place of a company's address. */
   place: string;
   practice: SeenPractice;
@@ -95,13 +99,17 @@ export function VisitorPractice({
               {t("Go back to it")}
             </Button>
           )}
-          <TaskMainLink href={giveHref}>
-            {t({
-              description:
-                "[button] Under a course or a conversation somebody tried before they had an account: it goes to their company.",
-              message: "Give it to my team",
-            })}
-          </TaskMainLink>
+          {company ? (
+            <GiveToCompany company={company} need={need} />
+          ) : (
+            <TaskMainLink href={`${NEW_COMPANY_PATH}?${NEED_PARAM}=${encodeURIComponent(need)}`}>
+              {t({
+                description:
+                  "[button] Under a course or a conversation somebody tried before they had an account: it goes to their company.",
+                message: "Give it to my team",
+              })}
+            </TaskMainLink>
+          )}
         </PracticeButtons>
       }
       headerTitle={practice.title}

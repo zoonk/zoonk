@@ -15,6 +15,7 @@ import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGiving } from "./giving/see-giving";
 import { seeGroup } from "./giving/see-group";
+import { seeChat, sendToChat } from "./giving/send-to-chat";
 import { stopGiving, takeBack } from "./giving/stop-giving";
 import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
 import { applyPeopleList } from "./joining/apply-people-list";
@@ -180,6 +181,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   searchPeople,
   seeAi,
   seeBill,
+  seeChat,
   seeClosing,
   seeDayOne,
   seeGiving,
@@ -201,6 +203,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
+  sendToChat,
   setAiLimit,
   setUpLaws,
   startPastTraining,

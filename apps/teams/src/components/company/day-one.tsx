@@ -2,8 +2,8 @@ import { NowCard, NowTitle } from "@/components/given/now-card";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
-import { type getDayOne } from "@/lib/reads";
-import { getSendPath } from "@/lib/send-paths";
+import { type getDayOne, isForChat } from "@/lib/reads";
+import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
@@ -54,29 +54,23 @@ function Faces({ names, total }: Day["others"]) {
 
 type Now = { action: string; need?: string; path: string; title: string };
 
-/** Somebody alone sends a course that's ready to their group chat, and one that isn't is theirs to read first. */
-function getCoursePath({
-  course: { id, isReady },
-  isAlone,
-}: {
-  course: NonNullable<Day["course"]>;
-  isAlone: boolean;
-}): string {
-  if (!isReady) {
-    return `/courses/${id}/draft`;
-  }
-
-  return isAlone ? getSendPath({ kind: "training", trainingId: id }) : `/courses/${id}`;
-}
-
 /** The one thing that comes next: the course they started, what they came for, or their people. */
-async function readNow({ course, need, others, situation }: Day): Promise<Now> {
-  const t = await getExtracted();
+async function readNow({
+  company,
+  day: { course, need, others, situation },
+}: {
+  company: string;
+  day: Day;
+}): Promise<Now> {
+  const [t, isChat] = await Promise.all([getExtracted(), isForChat(company)]);
+  const getGivePath = isChat ? getSendPath : getThingPath;
 
   if (course) {
     return {
       action: course.isReady ? t("Give it to them") : t("Look it over"),
-      path: getCoursePath({ course, isAlone: others.total === 0 }),
+      path: course.isReady
+        ? getGivePath({ kind: "training", trainingId: course.id })
+        : `/courses/${course.id}/draft`,
       title: course.isReady
         ? t({
             description: "On a company's first day. {course} is the course they made.",
@@ -92,10 +86,7 @@ async function readNow({ course, need, others, situation }: Day): Promise<Now> {
 
     return {
       action: t("Give it to them"),
-      path:
-        others.total === 0
-          ? getSendPath({ kind: "situation", situationId: id })
-          : `/practice/situation/${id}`,
+      path: getGivePath({ kind: "situation", situationId: id }),
       title: t({
         description: "On a company's first day. {course} is the course they made.",
         message: "{course} is ready",
@@ -169,7 +160,11 @@ export async function DayOne({
   day: Day;
   offer: Offer;
 }) {
-  const [t, now, rows] = await Promise.all([getExtracted(), readNow(day), readRows(day)]);
+  const [t, now, rows] = await Promise.all([
+    getExtracted(),
+    readNow({ company: company.address, day }),
+    readRows(day),
+  ]);
 
   return (
     <>

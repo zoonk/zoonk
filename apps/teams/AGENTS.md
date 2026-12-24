@@ -40,7 +40,7 @@ A company trains its own people on any subject here. The public pages are static
 - **The menu is `MENU_PATHS`.** A page joins it once it exists.
 - **The box posts its sentence to `/start/see`,** a plain form that works before scripts load, and that press alone may ask a model. Every other "Start" is a link to `getStartHref` (`src/lib/start-path.ts`), whose page only reads: it opens what `?need=` says by its own words, or shows the box. Never start AI from an address, since crawlers open them all.
 - **What a visitor saw is in their browser** (`src/lib/visit.ts`) until they have a company, and `bringVisit` puts it there. A company's own page never takes somebody's words from an address: `carryNeed` hands them over.
-- **`/c/<company>/send`** is a small company's whole path: what the group gets, the price for everybody, the link and its message.
+- **`/c/<company>/send`** is a small company's whole path: what the group gets, the price for everybody, the link and its message. It opens only while nobody else works there and there's one team at most (`seeChat`), and leads anybody else to the thing's own page, where Give asks who.
 - **The guides for a company's own AI** (`/docs`) are the Markdown in `public/docs`, in English only, drawn by `@zoonk/ui/components/site-docs` as Zoonk for Brands' are. A new page goes in `src/docs/slugs.ts` and `index.md`. `tools.md` and `openapi.json` are written by `pnpm openapi:generate`.
 - **`/terms`** is ours, in `src/components/pages/terms/<language>.mdx`. What it promises is true of the code, so a change to a price, a limit, what's kept or what a company sees changes it too, in every language it has.
 - **"Ready" and a law's lessons show only while they're written** in the page's language (`listReadyLaws`).

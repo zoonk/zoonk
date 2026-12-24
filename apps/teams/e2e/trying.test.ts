@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { prisma } from "../../../packages/db/src/index";
+import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -174,4 +176,107 @@ test("an owner answers a customer first, then has it in their group chat and see
     "Beto Lima",
     "Lia Torres",
   ]);
+});
+
+/** Two teams, whoever runs it and one person in each, where two accounts already work. */
+async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {
+  const address = `finch-${uniqueTag()}`;
+  const joined = new Date("2026-03-02");
+
+  const { id: organizationId } = await organizationFixture({
+    kind: "teams",
+    name: address,
+    slug: address,
+  });
+
+  await prisma.teamsCompany.create({
+    data: { address, country: "US", languages: ["en"], organizationId, timeZone: "UTC" },
+  });
+
+  const [users, groups] = await Promise.all([
+    prisma.user.findMany({ where: { email: { in: people.map(({ email }) => email) } } }),
+    prisma.teamsGroup.createManyAndReturn({
+      data: ["Shop", "Warehouse"].map((name) => ({ name, organizationId })),
+    }),
+    startPaying(address),
+  ]);
+
+  const seats = [
+    ...people,
+    { email: "beto@finch.example", name: "Beto Lima", role: "learns" as const },
+    { email: "lia@finch.example", name: "Lia Torres", role: "learns" as const },
+  ].map((person) => ({
+    ...person,
+    id: randomUUID(),
+    userId: users.find(({ email }) => email === person.email)?.id,
+  }));
+
+  await prisma.teamsPerson.createMany({
+    data: seats.map((seat) => ({ ...seat, approvedAt: joined, firstDay: joined, organizationId })),
+  });
+
+  await prisma.teamsStay.createMany({
+    data: seats.map(({ id: personId }) => ({ fromDay: joined, organizationId, personId })),
+  });
+
+  await prisma.teamsGroupPerson.createMany({
+    data: seats
+      .slice(people.length)
+      .map(({ id: personId }, index) => ({
+        groupId: groups[index]?.id ?? "",
+        joinedOn: joined,
+        organizationId,
+        personId,
+      })),
+  });
+
+  return { address, organizationId };
+}
+
+test("a company with two teams chooses who gets what was tried, and a writer finds it there", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  await keepOurCompany();
+  const writing = await browser.newContext({ viewport: PHONE });
+
+  const [ownerEmail, writerEmail] = await Promise.all([
+    signInNewPerson({ baseURL, context, name: "Paula Nunes" }),
+    signInNewPerson({ baseURL, context: writing, name: "Aisha Bello" }),
+  ]);
+
+  const { address, organizationId } = await openTwoTeams([
+    { email: ownerEmail, name: "Paula Nunes", role: "owns" },
+    { email: writerEmail, name: "Aisha Bello", role: "writes" },
+  ]);
+
+  const tried = "/start?need=calm%20angry%20customers";
+  await page.goto(tried);
+  await page.getByRole("button", { name: "Take it" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/c/${address}/practice/situation/`, "u"));
+  await expect(page.getByRole("button", { name: "Give it" })).toBeVisible();
+
+  // Taking it gives nobody anything.
+  await expect(prisma.teamsAssignment.count({ where: { organizationId } })).resolves.toBe(0);
+
+  // The page for a group chat leads there too, from an old tab or an address somebody kept.
+  const situationId = new URL(page.url()).pathname.split("/").at(-1);
+  await page.goto(`/c/${address}/send?situation=${situationId}`);
+
+  await expect(page).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
+
+  const writer = await writing.newPage();
+  await writer.goto(tried);
+  await writer.getByRole("button", { name: "Take it" }).click();
+
+  await expect(writer).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
+
+  await expect(
+    writer.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
+  ).toBeVisible();
+
+  await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
 });

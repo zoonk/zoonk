@@ -7,8 +7,11 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituation } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
-import { PEOPLE_PARAM, getSendPath } from "@/lib/send-paths";
+import { isForChat } from "@/lib/reads";
+import { PEOPLE_PARAM, getSendPath, getThingPath } from "@/lib/send-paths";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -69,27 +72,38 @@ async function readSending({
     : null;
 }
 
-/** For whoever runs the company: a course or a conversation, its price and the message for the group. */
+/**
+ * For whoever runs a company nobody else works at yet: a course or a conversation, its price and the message for the
+ * group. Anybody else gets the thing's own page.
+ */
 async function Send({ params, searchParams }: Props) {
   const [company, query] = await Promise.all([getMyCompany(params), searchParams]);
 
-  if (company?.role !== "owns" && company?.role !== "runs") {
+  if (!company) {
     notFound();
   }
 
-  const [sending, offer] = await Promise.all([
+  const [isChat, sending] = await Promise.all([
+    isForChat(company.address),
     readSending({
       company: company.address,
       situationId: toText(query.situation),
       trainingId: toText(query.training),
     }),
-    getOffer(params),
   ]);
 
   if (!sending) {
     notFound();
   }
 
+  if (!isChat) {
+    return redirect({
+      href: getCompanyPath(company.address, getThingPath(sending.what)),
+      locale: await getAppLocale(),
+    });
+  }
+
+  const offer = await getOffer(params);
   const people = Number(toText(query[PEOPLE_PARAM])) || null;
   const next = getCompanyPath(company.address, getSendPath(sending.what, people ?? undefined));
 

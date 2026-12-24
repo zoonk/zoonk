@@ -229,6 +229,7 @@ describe("trying it before an account", () => {
     const { db, organizationId, people } = world;
     const { userId } = people.victor;
     const readyId = "hard-feedback";
+    const given = await db.teamsAssignment.count({ where: { kind: "situation" } });
     const run = await visitor.as(() => startVisitorPractice({ locale: "en", readyId }));
     const visit = { need: "give hard feedback", tried: { kind: "practice" as const, readyId } };
 
@@ -249,5 +250,9 @@ describe("trying it before an account", () => {
     expect(moved.map(({ id }) => id)).toStrictEqual([run?.runId]);
     expect(lines).toBe(1);
     expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
+
+    // The rest of the company finds it once somebody gives it or lets anybody practice it.
+    await expect(db.teamsSituation.count({ where: { isOpen: true, readyId } })).resolves.toBe(0);
+    await expect(db.teamsAssignment.count({ where: { kind: "situation" } })).resolves.toBe(given);
   });
 });
