@@ -70,14 +70,30 @@ export type OwnDb = OwnTables &
       TeamsAdds<"TeamsShownPractice", "organizationId" | "personId">;
   };
 
+type ShownScope = OwnScope & {
+  /** The open courses they began alone. No relation leads from the company's tables to one, so they come by id. */
+  begunIds: readonly string[];
+};
+
+/** Open to everybody, given to them, or begun: whoever started can finish, whatever became of it since. */
+function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "personId">): Where {
+  return {
+    OR: [
+      { isOpen: true, state: "ready" },
+      { works: { some: { personId } } },
+      { id: { in: [...begunIds] } },
+    ],
+  };
+}
+
 /**
  * What they may read of the company, each from something of theirs or open to everybody. Whoever writes its
  * situations finds every one, to practice it too.
  */
-function shownTo({ personId, role }: OwnScope): Record<ShownModel, Where> {
+function shownTo({ begunIds, personId, role }: ShownScope): Record<ShownModel, Where> {
   const isTheirs = { works: { some: { personId } } };
   const isOpen = { isOpen: true, state: "ready" };
-  const training = { OR: [isOpen, isTheirs] };
+  const training = toTrainings({ begunIds, personId });
 
   return {
     TeamsAssignment: isTheirs,
@@ -97,8 +113,8 @@ function shownTo({ personId, role }: OwnScope): Record<ShownModel, Where> {
   };
 }
 
-function namesFor(personId: string): Where {
-  const training = { OR: [{ isOpen: true, state: "ready" }, { works: { some: { personId } } }] };
+function namesFor({ begunIds, personId }: ShownScope): Where {
+  const training = toTrainings({ begunIds, personId });
   const given = { works: { some: { personId } } };
 
   return {
@@ -135,7 +151,7 @@ function openOwn<Model extends TeamsOwnModel>(
 
 function openShown(
   tx: TransactionClient,
-  { model, scope }: { model: ShownModel; scope: OwnScope },
+  { model, scope }: { model: ShownModel; scope: ShownScope },
 ): object {
   const { organizationId } = scope;
   const columns: readonly string[] = SHOWN[model];
@@ -150,7 +166,7 @@ function openShown(
 }
 
 /** All of them, from the list itself, so a table added there is never missing here. */
-function openEveryShown(tx: TransactionClient, scope: OwnScope): Record<string, object> {
+function openEveryShown(tx: TransactionClient, scope: ShownScope): Record<string, object> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own keys.
   const models = Object.keys(SHOWN) as ShownModel[];
 
@@ -180,7 +196,11 @@ function openChanges(
  * One person's own tables at one company, and what the company shows them. It reads columns alone, so nothing
  * leads from their work to a colleague's. Whoever opens it has checked that they work there.
  */
-export function ownDb(tx: TransactionClient, scope: OwnScope): OwnDb {
+export function ownDb(
+  tx: TransactionClient,
+  { begunIds = [], ...person }: OwnScope & Partial<ShownScope>,
+): OwnDb {
+  const scope = { ...person, begunIds };
   const { organizationId, personId, userId } = scope;
   const own = { organizationId, userId };
 
@@ -195,13 +215,13 @@ export function ownDb(tx: TransactionClient, scope: OwnScope): OwnDb {
     ...shown,
     colleagues: openScalarReads({
       columns: NAMES,
-      filter: { leftOn: null, organizationId, ...namesFor(personId) },
+      filter: { leftOn: null, organizationId, ...namesFor(scope) },
       model: "TeamsPerson",
       tx,
     }),
     names: openScalarReads({
       columns: NAMES,
-      filter: { organizationId, ...namesFor(personId) },
+      filter: { organizationId, ...namesFor(scope) },
       model: "TeamsPerson",
       tx,
     }),

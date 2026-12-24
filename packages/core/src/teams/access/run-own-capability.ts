@@ -21,6 +21,20 @@ function typed<Output extends z.ZodType>(
   return outcome as TeamsAnswer<z.output<Output>>;
 }
 
+/** The open courses they began by themselves, which stay theirs to finish once nobody else can begin them. */
+async function findBegunIds(
+  db: TransactionClient,
+  { organizationId, userId }: Pick<CompanyCaller, "organizationId" | "userId">,
+): Promise<string[]> {
+  const parts = await db.teamsOwnPart.findMany({
+    distinct: ["trainingId"],
+    select: { trainingId: true },
+    where: { organizationId, userId, workId: null },
+  });
+
+  return parts.map(({ trainingId }) => trainingId);
+}
+
 /** Whoever asks is read again, and what isn't in the output is dropped. */
 async function runWith({
   caller,
@@ -46,7 +60,8 @@ async function runWith({
     return NOT_FOUND;
   }
 
-  const found = await run({ actor, db: ownDb(db, actor), now, tx: db });
+  const begunIds = await findBegunIds(db, actor);
+  const found = await run({ actor, db: ownDb(db, { ...actor, begunIds }), now, tx: db });
   return { data: capability.output.parse(found), status: "ready" };
 }
 
