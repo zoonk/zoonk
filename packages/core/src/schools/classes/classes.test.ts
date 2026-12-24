@@ -1,9 +1,17 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { readSchoolReader } from "../access/reader";
+import { runChange } from "../access/run-change";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
+import {
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+} from "../courses/give-course";
 import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
 import { changeClass, removeClassSubject, setSubjectHours } from "./change-class";
@@ -72,6 +80,71 @@ describe("classes", () => {
 
     await expect(askSchool(listClasses, { schoolId })).resolves.toStrictEqual({
       status: "notFound",
+    });
+  });
+
+  it("has one teacher after two people pick at once, the one its page shows", async () => {
+    const office = await userFixture();
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { email: office.email, name: ["Olga", "Rossi"], role: "office" },
+        { name: GRACE, place: { inClass: "6A", subject: "math" }, role: "teacher" },
+        { name: THEO, place: { inClass: "7B", subject: "math" }, role: "teacher" },
+        { name: ["Rita", "Mar"], place: { inClass: "7B" }, role: "teacher" },
+      ],
+    });
+
+    const classSubjectId = school.subjectId("6A", "math");
+    const principal = await readSchoolReader();
+    await signInToSchool(office);
+    const second = await readSchoolReader();
+
+    const pick = (reader: typeof principal, name: readonly [string, string]) => {
+      if (!reader) {
+        throw new Error("Nobody is signed in");
+      }
+
+      return runChange({
+        capability: setSubjectTeacher,
+        reader,
+        sent: { classSubjectId, personId: school.personId(name) },
+      });
+    };
+
+    // Neither can end Grace's role until both have looked at it.
+    const locked = Promise.withResolvers<null>();
+
+    const holding = school.within(async (db) => {
+      await db.$queryRaw`
+        SELECT id FROM school_roles WHERE class_subject_id = ${classSubjectId}::uuid FOR UPDATE`;
+
+      locked.resolve(null);
+      await delay(300);
+    });
+
+    await locked.promise;
+    const picks = await Promise.all([pick(principal, THEO), pick(second, ["Rita", "Mar"])]);
+    await holding;
+
+    expect(picks.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+
+    const open = await school.within((db) =>
+      db.schoolRole.findMany({
+        select: { personId: true },
+        where: { classSubjectId, endsAt: null },
+      }),
+    );
+
+    expect(open).toHaveLength(1);
+
+    await school.signIn();
+
+    await expect(
+      askSchool(seeClassSetup, { classId: school.classId("6A") }),
+    ).resolves.toMatchObject({
+      data: { subjects: [{ key: "math", teacher: { id: open[0]?.personId } }, {}] },
     });
   });
 
@@ -205,6 +278,27 @@ describe("classes", () => {
         subject: null,
       }),
     ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
+  });
+
+  it("still owes a mixed class the course its other grade waits for", async () => {
+    const school = await makeOneSchool({ classes: CLASSES });
+    const classId = school.classId("6A");
+    await changeSchool(changeClass, { classId, gradeKeys: ["6", "7"] });
+
+    const course = { classId, courseId: null, subject: "math" };
+    await changeSchool(giveCourseToClass, { ...course, grade: "6" });
+    await changeSchool(giveCourseToClass, { ...course, grade: "7" });
+
+    const owed = () =>
+      school.within((db) => db.schoolDue.count({ where: { kind: "writeCourse" } }));
+
+    await changeSchool(takeCourseFromClass, { ...course, grade: "6" });
+
+    await expect(owed()).resolves.toBe(1);
+
+    await changeSchool(takeCourseFromClass, { ...course, grade: "7" });
+
+    await expect(owed()).resolves.toBe(0);
   });
 
   it("lets a subject's teacher change that subject's course and no other's", async () => {

@@ -1,4 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -6,6 +7,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { openOn } from "../access/school-day";
 import { setSubjectHours } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
 import { listMeetings } from "../day/class-meets";
@@ -13,7 +15,7 @@ import { leaveSchool, moveStudent } from "../people/enrollments";
 import { buildCalendar } from "../places/calendar";
 import { VELDORA_RULES } from "../seed/invented-country";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./change-days";
-import { setSchoolCycle, splitYear } from "./change-year";
+import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./change-year";
 import { makeNextYear, seeNextYear } from "./next-year";
 import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./open-and-close";
 import { readYear } from "./saved-year";
@@ -222,6 +224,35 @@ describe("a school's year", () => {
     const madeUp = await read();
 
     expect(madeUp.days?.daysToMakeUp).toBe((after.days?.daysToMakeUp ?? 0) - 1);
+  });
+
+  it("changes how long a day is for the grades on the screen, this year and next", async () => {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6º A", students: [], subjects: ["math"] }],
+      place: "BR",
+    });
+
+    const { yearId } = school;
+
+    const read = async (id: string) => {
+      const { calendars } = await ready(askSchool(seeSchoolYear, { yearId: id }));
+      return calendars.map(({ minutesADay }) => minutesADay);
+    };
+
+    const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
+    const [first] = calendars;
+
+    await expect(read(yearId)).resolves.toStrictEqual([240, 300]);
+
+    await ready(
+      changeSchool(setDayLength, { for: first?.names.map(({ key }) => key), minutes: 260, yearId }),
+    );
+
+    await expect(read(yearId)).resolves.toStrictEqual([260, 300]);
+
+    const next = await ready(changeSchool(makeNextYear, { groups: [], yearId }));
+
+    await expect(read(next.yearId)).resolves.toStrictEqual([260, 300]);
   });
 
   it("counts Texas by its minutes", async () => {
@@ -513,6 +544,68 @@ describe("a school's year", () => {
       ["Ava", "7A", null],
       ["Ben", "6A", "left"],
     ]);
+
+    // Last year isn't closed, and its place lets her in no longer than this year's does.
+    const personId = school.personId(["Ava", "Moss"]);
+    await ready(changeSchool(leaveSchool, { lastDay: "2027-08-20", personId }));
+
+    const isIn = (now: string) =>
+      school.within((db) =>
+        db.enrollment.count({
+          where: {
+            AND: openOn({
+              now: new Date(`${now}T12:00:00Z`),
+              schools: [{ id: school.schoolId, timeZone: "UTC" }],
+            }),
+            personId,
+          },
+        }),
+      );
+
+    await expect(isIn("2027-08-20")).resolves.toBeGreaterThan(0);
+    await expect(isIn("2027-08-21")).resolves.toBe(0);
+  });
+
+  it("has everyone in class on the first day, when next year starts earlier than it was planned", async () => {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    });
+
+    const classId = school.classId("6A");
+
+    const { yearId } = await ready(
+      changeSchool(makeNextYear, {
+        groups: [{ classId, gradeKey: "6", to: "new" }],
+        yearId: school.yearId,
+      }),
+    );
+
+    const { rules } = await school.within((db) => readYear(db, yearId));
+    const starts = addIsoDays({ day: rules.starts, days: -7 });
+
+    await ready(
+      changeSchool(setYearDates, {
+        ends: rules.ends,
+        starts,
+        terms: rules.terms.map(({ ends, key, starts: first }, index) => ({
+          ends,
+          key,
+          starts: index === 0 ? starts : first,
+        })),
+        yearId,
+      }),
+    );
+
+    setToday(starts);
+    await ready(changeSchool(openSchoolYear, { yearId }));
+
+    const there = await school.within((db) =>
+      db.enrollment.count({
+        where: { endsOn: null, schoolClass: { yearId }, startsOn: { lte: new Date(starts) } },
+      }),
+    );
+
+    expect(there).toBe(1);
   });
 
   it("moves a weekly class to a timetable of two weeks, and splits the year in quarters", async () => {

@@ -27,6 +27,17 @@ export async function holdYear(db: SchoolsDb, id: string): Promise<SavedYear> {
   return findYear(db, id);
 }
 
+/** Holds several years at once, always in the same order, and says how each one is by then. */
+export async function holdYears(
+  db: SchoolsDb,
+  ids: readonly string[],
+): Promise<Map<string, SchoolYearState>> {
+  const rows = await db.$queryRaw<{ id: string; state: SchoolYearState }[]>`
+    SELECT id, state FROM school_years WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+
+  return new Map(rows.map(({ id, state }) => [id, state]));
+}
+
 /** A closed year reads fine and never changes. */
 export async function holdUnclosedYear(db: SchoolsDb, id: string): Promise<SavedYear> {
   const year = await holdYear(db, id);

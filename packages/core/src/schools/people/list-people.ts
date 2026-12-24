@@ -3,8 +3,8 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
+import { toNumberKey } from "../imports/compare-people";
 import { toSchoolSearch } from "../official-schools/official-school";
-import { toNumberKey } from "./person-fields";
 
 const PAGE = 60;
 const MAX_QUERY = 80;

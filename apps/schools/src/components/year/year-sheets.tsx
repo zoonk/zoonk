@@ -14,7 +14,7 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { type YearView } from "./year-view";
+import { type YearCalendar, type YearView } from "./year-view";
 
 type SheetProps = { onClose: () => void; year: YearView };
 
@@ -140,7 +140,13 @@ export function SplitSheet({ onClose, year }: SheetProps) {
 const MINUTES_IN_AN_HOUR = 60;
 const LONGEST_DAY = 16;
 
-export function DayLengthSheet({ minutes, onClose, year }: SheetProps & { minutes: number }) {
+/** For whoever keeps the calendar on the screen, and nobody else. */
+export function DayLengthSheet({
+  calendar: { for: reach },
+  minutes,
+  onClose,
+  year,
+}: SheetProps & { calendar: YearCalendar; minutes: number }) {
   const t = useExtracted();
   const ids = { hours: useId(), minutes: useId() };
   const { change, pending } = useChange();
@@ -154,7 +160,15 @@ export function DayLengthSheet({ minutes, onClose, year }: SheetProps & { minute
       canSave={total > 0 && total !== minutes}
       onClose={onClose}
       onSubmit={() =>
-        change(() => setDayLengthAction({ minutes: total, yearId: year.id }), { onDone: onClose })
+        change(
+          () =>
+            setDayLengthAction({
+              ...(reach.length > 0 && { for: reach }),
+              minutes: total,
+              yearId: year.id,
+            }),
+          { onDone: onClose },
+        )
       }
       title={t("How long is a school day?")}
     >

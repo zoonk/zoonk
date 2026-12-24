@@ -15,7 +15,7 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { UndoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -43,6 +43,8 @@ export function UndoImport({ last, schoolId }: { last: LastImport; schoolId: str
         setIsOpen(false);
         showSuccessToast(t("Taken back"));
         router.refresh();
+      } else if (data?.status === "refused" && data.reason === "yearClosed") {
+        showErrorToast(t("That school year is closed."));
       } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }

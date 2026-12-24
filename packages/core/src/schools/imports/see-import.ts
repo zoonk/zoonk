@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { localizedSchema } from "../places/place-schema";
-import { type Comparable } from "./find-same-people";
+import { type Comparable } from "./compare-people";
 import { openContent } from "./import-content";
 import { understandImport } from "./understand-import";
 
@@ -93,8 +93,13 @@ export const seeImport = defineSchoolRead({
     const content = openContent(row.content);
     const { existing, list, place } = await understandImport({ content, db, now, school });
 
+    const staff = list.staff.map(({ teaches, ...person }) => ({
+      ...person,
+      classKeys: [...new Set(teaches.flatMap(({ classKeys }) => classKeys))],
+    }));
+
     const everyone = new Map(
-      [...existing.students, ...existing.staff, ...list.students, ...list.staff].map((person) => [
+      [...existing.students, ...existing.staff, ...list.students, ...staff].map((person) => [
         person.id,
         person,
       ]),
@@ -115,15 +120,13 @@ export const seeImport = defineSchoolRead({
         classes: list.doubts.classes,
         noClass: list.doubts.noClass,
         rows: list.doubts.rows,
-        samePerson: list.doubts.samePerson
-          .filter((doubt) => !(doubt.id in content.answers.samePerson))
-          .map((doubt) => ({
-            id: doubt.id,
-            people: doubt.people.flatMap((personId) => {
-              const person = everyone.get(personId);
-              return person ? [toSeenPerson({ classNames, person })] : [];
-            }),
-          })),
+        samePerson: list.doubts.samePerson.map((doubt) => ({
+          id: doubt.id,
+          people: doubt.people.flatMap((personId) => {
+            const person = everyone.get(personId);
+            return person ? [toSeenPerson({ classNames, person })] : [];
+          }),
+        })),
       },
       grades: place.stages.flatMap(({ grades }) => grades.map(({ key, name }) => ({ key, name }))),
       keepsRecords: school.keepsRecords,

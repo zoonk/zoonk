@@ -39,6 +39,18 @@ const SHORT_FOR = new Map([
   ["kinder", "k"],
 ]);
 
+/** By its whole name, whatever it has in it: "Pre-K" isn't a range. */
+function findNamed({ grades, typed }: { grades: GradeName[]; typed: string }): GradeName | null {
+  const said = normalizeString(typed);
+  const name = SHORT_FOR.get(said) ?? said;
+  return grades.find(({ names }) => names.includes(name)) ?? null;
+}
+
+/** "Grades" and "anos" say the same as one of them. */
+function isWordOf({ words }: GradeName, word: string): boolean {
+  return words.has(word) || words.has(word.replace(/s$/u, ""));
+}
+
 /** "5th grade" is grade 5, and "2ª série do EM" is nobody's until the school says whose. */
 export function findGrade({
   grades,
@@ -47,18 +59,30 @@ export function findGrade({
   grades: GradeName[];
   typed: string;
 }): GradeName | null {
-  const said = normalizeString(typed);
-  const name = SHORT_FOR.get(said) ?? said;
   const { number, words } = readName(typed);
 
   return (
-    grades.find(({ names }) => names.includes(name)) ??
+    findNamed({ grades, typed }) ??
     grades.find(
       (grade) =>
-        number !== null && grade.number === number && words.every((word) => grade.words.has(word)),
+        number !== null && grade.number === number && words.every((word) => isWordOf(grade, word)),
     ) ??
     null
   );
+}
+
+/** "6" and "6 - 8" as every grade between the two, or null when one of them isn't a grade here. */
+function readRange({ grades, part }: { grades: GradeName[]; part: string }): string[] | null {
+  const [first, ...others] = part.split(RANGE).map((end) => findGrade({ grades, typed: end }));
+  const last = others.length > 0 ? others[0] : first;
+
+  if (!first || !last || others.length > 1 || last.order < first.order) {
+    return null;
+  }
+
+  return grades
+    .filter(({ order }) => order >= first.order && order <= last.order)
+    .map(({ key }) => key);
 }
 
 /** "6", "6º ano", "K-2" and "6, 7 e 8" as the place's grade keys; null when one isn't a grade here. */
@@ -69,22 +93,24 @@ export function readGrades({
   grades: GradeName[];
   typed: string;
 }): string[] | null {
-  const whole = findGrade({ grades, typed });
+  const named = findNamed({ grades, typed });
 
-  if (whole) {
-    return [whole.key];
+  if (named) {
+    return [named.key];
   }
 
-  const parts = typed
-    .toLowerCase()
+  const parts = normalizeString(typed)
     .split(LIST)
-    .map((part) => {
-      const [first, last] = part.split(RANGE).map((end) => findGrade({ grades, typed: end }));
+    .map((part) => readRange({ grades, part }));
 
-      return first && last !== null
-        ? grades.filter(({ order }) => order >= first.order && order <= (last ?? first).order)
-        : [];
-    });
+  const keys = parts.flatMap((part) => part ?? []);
 
-  return parts.some((part) => part.length === 0) ? null : parts.flat().map(({ key }) => key);
+  if (!parts.includes(null) && keys.length > 0) {
+    return [...new Set(keys)];
+  }
+
+  // "6º ano - manhã" is one grade. With another number in it, some of it would be lost.
+  const isOne = (typed.match(/\d+/gu) ?? []).length <= 1;
+  const only = isOne ? findGrade({ grades, typed }) : null;
+  return only && [only.key];
 }

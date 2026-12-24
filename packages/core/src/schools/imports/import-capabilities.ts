@@ -6,6 +6,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
+import { holdUnclosedYear, holdYears } from "../years/saved-year";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepNeeded } from "./keep-needed";
@@ -166,6 +167,9 @@ export const saveImport = defineSchoolChange({
       return refuse("classWithoutGrade");
     }
 
+    const year = await findOrOpenYear({ db, now, school });
+    await holdUnclosedYear(db, year.id);
+
     const { filled, made } = await saveList({
       can: {
         contacts: may("change", "contacts"),
@@ -177,7 +181,7 @@ export const saveImport = defineSchoolChange({
       list,
       place,
       today: getSchoolDay({ now, timeZone: school.timeZone }),
-      year: await findOrOpenYear({ db, now, school }),
+      year,
     });
 
     await db.schoolImport.update({
@@ -224,6 +228,29 @@ export const undoImport = defineSchoolChange({
 
     if (!areas.every((area) => may("change", area))) {
       return refuse("notYours");
+    }
+
+    const years = await db.schoolYear.findMany({
+      select: { id: true },
+      where: {
+        classes: {
+          some: {
+            OR: [
+              { id: { in: made.classes } },
+              { enrollments: { some: { id: { in: made.enrollments } } } },
+            ],
+          },
+        },
+      },
+    });
+
+    const states = await holdYears(
+      db,
+      years.map(({ id: yearId }) => yearId),
+    );
+
+    if ([...states.values()].includes("closed")) {
+      return refuse("yearClosed");
     }
 
     const output = await undoList({ db, filled, made, savedAt: row.savedAt });

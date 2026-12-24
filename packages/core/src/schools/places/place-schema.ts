@@ -327,7 +327,7 @@ export const placeFileSchema = schoolChangesSchema.extend({
   name: z.string().optional().describe("Only for a region: Intl names countries"),
   parent: z.string().nullable(),
   privacy: z
-    .strictObject({ consentUnder: z.int().positive(), source: sourceSchema })
+    .strictObject({ source: sourceSchema })
     .optional()
     .describe("Set once this place's privacy rules were read. Without it, no student records"),
   readingPace: z
