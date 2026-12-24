@@ -36,24 +36,14 @@ export function YearLeft({ papers, words }: { papers: ClassPapers; words: Words 
   const say = (name: Parameters<typeof readName>[0]["name"]) =>
     readName({ language: locale, languages, name });
 
-  const toRow = ({ id, isUnused, owesRecovery, terms: open }: Left) => {
-    const [termKey = WHOLE_YEAR] = open;
+  const nameOf = ({ id }: Left) => say(subjects.find((one) => one.id === id)?.name ?? {});
+  const unused = left.subjects.filter(({ isUnused }) => isUnused && mayChangeClass);
+  const toFinish = left.subjects.filter((one) => !unused.includes(one));
 
-    if (isUnused && mayChangeClass) {
-      return {
-        href: getClassSetupPath(classId),
-        waitsFor: t("Nobody used it. Take it out of the class."),
-      };
-    }
-
-    return {
-      href: getGradesPath({ classId, subjectId: id, termKey }),
-      waitsFor: [
-        ...terms.filter(({ key }) => open.includes(key)).map(({ name }) => say(name)),
-        ...(owesRecovery ? [words.recovery] : []),
-      ].join(" · "),
-    };
-  };
+  const listOpen = ({ owesRecovery, terms: open }: Left) => [
+    ...terms.filter(({ key }) => open.includes(key)).map(({ name }) => say(name)),
+    ...(owesRecovery ? [words.recovery] : []),
+  ];
 
   return (
     <PageSection>
@@ -64,20 +54,31 @@ export function YearLeft({ papers, words }: { papers: ClassPapers; words: Words 
         })}
       </PageSectionTitle>
       <ListGroup>
-        {left.subjects.map((one) => {
-          const { href, waitsFor } = toRow(one);
-
-          return (
-            <ListRowLink href={href} key={one.id}>
-              <ListRowContent>
-                <ListRowTitle>
-                  {say(subjects.find(({ id }) => id === one.id)?.name ?? {})}
-                </ListRowTitle>
-                <ListRowDescription>{waitsFor}</ListRowDescription>
-              </ListRowContent>
-            </ListRowLink>
-          );
-        })}
+        {toFinish.map((one) => (
+          <ListRowLink
+            href={getGradesPath({
+              classId,
+              subjectId: one.id,
+              termKey: one.terms[0] ?? WHOLE_YEAR,
+            })}
+            key={one.id}
+          >
+            <ListRowContent>
+              <ListRowTitle>{nameOf(one)}</ListRowTitle>
+              <ListRowDescription>{listOpen(one).join(" · ")}</ListRowDescription>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+        {unused.length > 0 && (
+          <ListRowLink href={getClassSetupPath(classId)}>
+            <ListRowContent>
+              <ListRowTitle>{t("Take out what nobody taught")}</ListRowTitle>
+              <ListRowDescription>
+                {new Intl.ListFormat(locale).format(unused.map((one) => nameOf(one)))}
+              </ListRowDescription>
+            </ListRowContent>
+          </ListRowLink>
+        )}
         {left.attendance && (
           <ListRowLink href={getAttendancePath(classId)}>
             <ListRowContent>
