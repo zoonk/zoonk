@@ -20,3 +20,29 @@ enum SchoolDay {
     PlanDate.timeOfDay(moment, in: TimeZone(identifier: zone) ?? .gmt)
   }
 }
+
+extension SchoolDay {
+  /// "Dec 3", or "Thursday, December 3" in a sentence or a title, on the school's own calendar.
+  static func day(_ moment: Date, in zone: String, inFull: Bool = false) -> String {
+    PlanDate.moment(
+      moment, inFull ? .sentence : .row, weekday: inFull,
+      timeZone: TimeZone(identifier: zone) ?? .gmt)
+  }
+
+  /// "Thu, Dec 24", or "Dec 24 – 26" for several.
+  static func span(from start: String, to end: String, today: String) -> String {
+    guard start != end, let first = PlanDate.date(start), let last = PlanDate.date(end) else {
+      return PlanDate.text(start, today: today, weekday: true)
+    }
+
+    let style = Date.IntervalFormatStyle(locale: .appLanguage, timeZone: .gmt)
+      .month(.abbreviated).day()
+    let isAnotherYear = [start, end].contains { $0.prefix(4) != today.prefix(4) }
+    return (first..<last).formatted(isAnotherYear ? style.year() : style)
+  }
+
+  /// "Dec 3, 2:15 PM".
+  static func moment(_ moment: Date, in zone: String) -> String {
+    "\(day(moment, in: zone)), \(time(moment, in: zone))"
+  }
+}

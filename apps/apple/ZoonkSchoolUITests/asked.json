@@ -1,0 +1,835 @@
+{
+  "door": "school",
+  "now": "2026-12-24T20:21:36Z",
+  "answers": [
+    {
+      "operation": "seeMeetingTimes",
+      "sent": { "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6" },
+      "after": "bookMeeting",
+      "body": {
+        "data": {
+          "child": "Ava",
+          "taken": {
+            "id": "01a2a9b7-4677-7b06-b566-a5e67755011f",
+            "startsAt": "2026-12-29T01:10:00.000Z",
+            "how": "inPerson",
+            "place": "Room 4"
+          },
+          "teacher": "Grace Lin",
+          "timeZone": "America/Los_Angeles",
+          "times": [
+            {
+              "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
+              "startsAt": "2026-12-29T01:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
+              "startsAt": "2026-12-29T01:20:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
+              "startsAt": "2026-12-29T01:30:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
+              "startsAt": "2026-12-29T01:40:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
+              "startsAt": "2026-12-29T01:50:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
+              "startsAt": "2026-12-29T02:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
+              "startsAt": "2026-12-29T02:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
+              "startsAt": "2026-12-29T02:20:00.000Z",
+              "how": "inPerson"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "canWrite": false,
+          "children": [{ "id": "8ed32b82-136b-7005-8fb2-d77b4c7c8f3c", "name": "Leo" }],
+          "className": "3B",
+          "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+          "messages": [
+            {
+              "answer": {
+                "choice": "unknown",
+                "hasFile": false,
+                "hasVoice": false,
+                "mayOpenFile": false,
+                "words": null
+              },
+              "at": "2026-12-24T20:21:25.484Z",
+              "choices": [
+                { "key": "sick", "label": "بسبب المرض" },
+                { "key": "later", "label": "الوصول لاحقًا" },
+                { "key": "unknown", "label": "لم أكن أعرف" }
+              ],
+              "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+              "hasVoice": false,
+              "id": "01a2a9b7-336d-7418-938d-a294a55a4507",
+              "isMine": false,
+              "isOpened": true,
+              "kind": "absence",
+              "language": "ar",
+              "original": null,
+              "state": "sent",
+              "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
+              "words": "ماذا حدث؟"
+            }
+          ],
+          "other": null,
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "answer": { "choice": "unknown", "words": null },
+          "calledBy": null,
+          "choices": [
+            { "key": "sick", "label": "بسبب المرض" },
+            { "key": "later", "label": "الوصول لاحقًا" },
+            { "key": "unknown", "label": "لم أكن أعرف" }
+          ],
+          "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+          "kind": "absence",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": null,
+          "sentAt": "2026-12-24T20:21:25.484Z",
+          "state": "alarm",
+          "timeZone": "America/Los_Angeles",
+          "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
+          "words": "ماذا حدث؟",
+          "writtenIn": "ar"
+        }
+      }
+    },
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": null,
+          "buddy": null,
+          "kind": "family",
+          "name": "Maya Moss",
+          "schools": [
+            {
+              "areas": {},
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+              "isFamily": true,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "826401e1-d2e9-7038-82f0-72644cee95a7",
+              "place": "US-OR",
+              "roles": [],
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "listChildren",
+      "body": {
+        "data": [
+          {
+            "className": "6A",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8",
+            "initials": "AM",
+            "languages": ["en"],
+            "name": "Ava",
+            "saidAway": [],
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          },
+          {
+            "className": "3B",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "8ed32b82-136b-7005-8fb2-d77b4c7c8f3c",
+            "initials": "LM",
+            "languages": ["en"],
+            "name": "Leo",
+            "saidAway": [],
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listQuestions",
+      "body": {
+        "data": [
+          {
+            "choices": [
+              { "key": "sick", "label": "بسبب المرض" },
+              { "key": "later", "label": "الوصول لاحقًا" },
+              { "key": "unknown", "label": "لم أكن أعرف" }
+            ],
+            "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+            "kind": "absence",
+            "language": "ar",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
+            "words": "ماذا حدث؟"
+          },
+          {
+            "choices": [],
+            "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6",
+            "kind": "meeting",
+            "language": "en",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "title": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
+            "words": ""
+          },
+          {
+            "choices": [],
+            "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+            "kind": "meeting",
+            "language": "en",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "title": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
+            "words": ""
+          },
+          {
+            "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
+            "deliveryId": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+            "kind": "signature",
+            "language": "ar",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "title": "بخصوص Ava",
+            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listMeetingsTogether",
+      "body": {
+        "data": [
+          {
+            "child": "Leo",
+            "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "slotId": "01a2a9b7-5198-71b3-9ae3-2722d453db8b",
+            "startsAt": "2026-12-29T01:00:00.000Z",
+            "teacher": "Theo Park",
+            "timeZone": "America/Los_Angeles"
+          },
+          {
+            "child": "Ava",
+            "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "slotId": "01a2a9b7-4677-7b06-b566-a5e67755011f",
+            "startsAt": "2026-12-29T01:10:00.000Z",
+            "teacher": "Grace Lin",
+            "timeZone": "America/Los_Angeles"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listTalks",
+      "body": {
+        "data": [
+          {
+            "at": "2026-12-24T20:21:33.976Z",
+            "audience": null,
+            "children": ["Leo"],
+            "id": "01a2a9b7-549d-7040-b554-de519b1620c6",
+            "initials": "TP",
+            "isNew": true,
+            "language": "en",
+            "name": "Theo Park",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "words": "متى يمكنكم التحدث مع Theo Park عن Leo؟"
+          },
+          {
+            "at": "2026-12-24T20:21:31.147Z",
+            "audience": null,
+            "children": ["Ava"],
+            "id": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+            "initials": "GL",
+            "isNew": true,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "words": "متى يمكنكم التحدث مع Grace Lin عن Ava؟"
+          },
+          {
+            "at": "2026-12-24T20:21:28.294Z",
+            "audience": null,
+            "children": ["Ava"],
+            "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+            "initials": "GL",
+            "isNew": true,
+            "language": "ar",
+            "name": "Grace Lin",
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
+          },
+          {
+            "at": "2026-12-24T20:21:25.484Z",
+            "audience": null,
+            "children": ["Leo"],
+            "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+            "initials": null,
+            "isNew": true,
+            "language": "ar",
+            "name": null,
+            "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+            "words": "سجّلنا غياب Leo عن المدرسة اليوم."
+          }
+        ]
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6" },
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "8ed32b82-136b-7005-8fb2-d77b4c7c8f3c", "name": "Leo" }],
+          "className": "3B",
+          "id": "01a2a9b7-549d-7040-b554-de519b1620c6",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:33.976Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6",
+              "hasVoice": false,
+              "id": "01a2a9b7-5499-79ab-8850-7798c5e4e047",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "meeting",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
+              "words": ""
+            }
+          ],
+          "other": { "initials": "TP", "name": "Theo Park" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [],
+          "id": "01a2a9b7-549d-7040-b554-de519b1620c6",
+          "kind": "meeting",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": "Theo Park",
+          "sentAt": "2026-12-24T20:21:33.976Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
+          "words": "",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeMeetingTimes",
+      "sent": { "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6" },
+      "body": {
+        "data": {
+          "child": "Leo",
+          "taken": null,
+          "teacher": "Theo Park",
+          "timeZone": "America/Los_Angeles",
+          "times": [
+            {
+              "id": "01a2a9b7-5198-71b3-9ae3-2722d453db8b",
+              "startsAt": "2026-12-29T01:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7424-9729-59541a4666c9",
+              "startsAt": "2026-12-29T01:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7442-b684-2762181c8865",
+              "startsAt": "2026-12-29T01:20:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7454-9d85-a08951ade712",
+              "startsAt": "2026-12-29T01:30:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7465-a193-f93f8e6c8ba4",
+              "startsAt": "2026-12-29T01:40:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7476-bf1e-489c5c3a86b6",
+              "startsAt": "2026-12-29T01:50:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7485-b63d-2e3c5f4c147d",
+              "startsAt": "2026-12-29T02:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-7495-8850-212fd3a042c4",
+              "startsAt": "2026-12-29T02:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-5198-74ac-b245-4d3d7105a192",
+              "startsAt": "2026-12-29T02:20:00.000Z",
+              "how": "inPerson"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6" },
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:31.147Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+              "hasVoice": false,
+              "id": "01a2a9b7-498c-7578-b8fa-69d2fc44ffbf",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "meeting",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
+              "words": ""
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [],
+          "id": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+          "kind": "meeting",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:31.147Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
+          "words": "",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeMeetingTimes",
+      "sent": { "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6" },
+      "body": {
+        "data": {
+          "child": "Ava",
+          "taken": null,
+          "teacher": "Grace Lin",
+          "timeZone": "America/Los_Angeles",
+          "times": [
+            {
+              "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
+              "startsAt": "2026-12-29T01:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b06-b566-a5e67755011f",
+              "startsAt": "2026-12-29T01:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
+              "startsAt": "2026-12-29T01:20:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
+              "startsAt": "2026-12-29T01:30:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
+              "startsAt": "2026-12-29T01:40:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
+              "startsAt": "2026-12-29T01:50:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
+              "startsAt": "2026-12-29T02:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
+              "startsAt": "2026-12-29T02:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
+              "startsAt": "2026-12-29T02:20:00.000Z",
+              "how": "inPerson"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6" },
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:28.294Z",
+              "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
+              "deliveryId": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+              "hasVoice": false,
+              "id": "01a2a9b7-3e67-78a6-8d2d-049648adcd22",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "signature",
+              "language": "ar",
+              "original": {
+                "language": "en",
+                "words": "We visit the science museum on Friday. The bus leaves at 8:30, so please be here by 8:15 with lunch and a jacket."
+              },
+              "state": "sent",
+              "title": "بخصوص Ava",
+              "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
+          "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+          "kind": "signature",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": {
+            "language": "en",
+            "words": "We visit the science museum on Friday. The bus leaves at 8:30, so please be here by 8:15 with lunch and a jacket."
+          },
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:28.294Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "بخصوص Ava",
+          "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
+          "writtenIn": "ar"
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3" },
+      "body": {
+        "data": {
+          "canWrite": false,
+          "children": [{ "id": "8ed32b82-136b-7005-8fb2-d77b4c7c8f3c", "name": "Leo" }],
+          "className": "3B",
+          "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:25.484Z",
+              "choices": [
+                { "key": "sick", "label": "بسبب المرض" },
+                { "key": "later", "label": "الوصول لاحقًا" },
+                { "key": "unknown", "label": "لم أكن أعرف" }
+              ],
+              "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+              "hasVoice": false,
+              "id": "01a2a9b7-336d-7418-938d-a294a55a4507",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "absence",
+              "language": "ar",
+              "original": null,
+              "state": "sent",
+              "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
+              "words": "ماذا حدث؟"
+            }
+          ],
+          "other": null,
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [
+            { "key": "sick", "label": "بسبب المرض" },
+            { "key": "later", "label": "الوصول لاحقًا" },
+            { "key": "unknown", "label": "لم أكن أعرف" }
+          ],
+          "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
+          "kind": "absence",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": null,
+          "sentAt": "2026-12-24T20:21:25.484Z",
+          "state": "asked",
+          "timeZone": "America/Los_Angeles",
+          "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
+          "words": "ماذا حدث؟",
+          "writtenIn": "ar"
+        }
+      }
+    },
+    {
+      "operation": "answerMessage",
+      "sent": { "choice": "unknown", "deliveryId": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3" },
+      "body": { "data": { "next": "looking" } }
+    },
+    {
+      "operation": "seeMeetingTimes",
+      "sent": { "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6" },
+      "body": {
+        "data": {
+          "child": "Ava",
+          "taken": null,
+          "teacher": "Grace Lin",
+          "timeZone": "America/Los_Angeles",
+          "times": [
+            {
+              "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
+              "startsAt": "2026-12-29T01:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b06-b566-a5e67755011f",
+              "startsAt": "2026-12-29T01:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
+              "startsAt": "2026-12-29T01:20:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
+              "startsAt": "2026-12-29T01:30:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
+              "startsAt": "2026-12-29T01:40:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
+              "startsAt": "2026-12-29T01:50:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
+              "startsAt": "2026-12-29T02:00:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
+              "startsAt": "2026-12-29T02:10:00.000Z",
+              "how": "inPerson"
+            },
+            {
+              "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
+              "startsAt": "2026-12-29T02:20:00.000Z",
+              "how": "inPerson"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "bookMeeting",
+      "sent": {
+        "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
+        "slotId": "01a2a9b7-4677-7b06-b566-a5e67755011f"
+      },
+      "body": { "data": { "startsAt": "2026-12-29T01:10:00.000Z" } }
+    }
+  ]
+}

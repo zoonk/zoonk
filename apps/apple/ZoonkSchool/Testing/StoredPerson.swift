@@ -3,6 +3,7 @@
   import HTTPTypes
   import OpenAPIRuntime
   import SwiftUI
+  import Synchronization
   import ZoonkSchoolsAPI
 
   /// Somebody signed in to a seeded school with the API's own answers to them, so a UI test starts as
@@ -14,19 +15,30 @@
       var sent: JSONValue?
       /// Whose, when more than one person is in the story.
       var token: String?
+      /// Given only once this other operation was asked, such as a message read again after its
+      /// answer.
+      var after: String?
       /// 0 is no signal.
       var status = 200
       var body: JSONValue?
+      /// A file instead, and what it is.
+      var base64: Data?
+      var type: String?
 
-      private enum Keys: CodingKey { case operation, sent, status, body, token }
+      private enum Keys: CodingKey {
+        case operation, sent, token, after, status, body, base64, type
+      }
 
       init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
         operation = try values.decode(String.self, forKey: .operation)
         sent = try values.decodeIfPresent(JSONValue.self, forKey: .sent)
         token = try values.decodeIfPresent(String.self, forKey: .token)
+        after = try values.decodeIfPresent(String.self, forKey: .after)
         status = try values.decodeIfPresent(Int.self, forKey: .status) ?? 200
         body = try values.decodeIfPresent(JSONValue.self, forKey: .body)
+        base64 = try values.decodeIfPresent(Data.self, forKey: .base64)
+        type = try values.decodeIfPresent(String.self, forKey: .type)
       }
     }
 
@@ -46,6 +58,8 @@
     private let now: Date?
     /// The lesson that's open as the app starts.
     private let lesson: Lesson?
+    /// The address that opened the app, such as a message's.
+    let link: URL?
     /// The first that fits answers.
     let answers: [Answer]
 
@@ -101,8 +115,13 @@
     }
   }
 
-  private struct StoredTransport: ClientTransport {
+  private final class StoredTransport: ClientTransport {
     let stored: StoredPerson
+    private let asked = Mutex<Set<String>>([])
+
+    init(stored: StoredPerson) {
+      self.stored = stored
+    }
 
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String)
       async throws -> (HTTPResponse, HTTPBody?)
@@ -116,11 +135,16 @@
 
       let headers = request.headerFields
       let asker = HTTPField.Name("x-zoonk-school-session").flatMap { headers[$0] }
+      let before = asked.withLock { known in
+        defer { known.insert(operationID) }
+        return known
+      }
 
       guard
         let answer = stored.answers.first(where: {
           $0.operation == operationID && ($0.token == nil || $0.token == asker)
             && ($0.sent.map { sent?.holds($0) == true } ?? true)
+            && ($0.after.map(before.contains) ?? true)
         })
       else {
         return (HTTPResponse(status: .notFound), nil)
@@ -130,8 +154,10 @@
 
       return (
         HTTPResponse(
-          status: .init(code: answer.status), headerFields: [.contentType: "application/json"]),
-        try answer.body.map { HTTPBody(try JSONEncoder().encode($0)) }
+          status: .init(code: answer.status),
+          headerFields: [.contentType: answer.type ?? "application/json"]),
+        try answer.base64.map { HTTPBody($0) }
+          ?? answer.body.map { HTTPBody(try JSONEncoder().encode($0)) }
       )
     }
   }

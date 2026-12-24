@@ -15,6 +15,10 @@ final class SchoolDependencies {
   let images: ImageLoader
   let clock: SchoolClock
   let today: TodayStore
+  let family: FamilyStore
+  let familyMessages: FamilyMessages
+  let talks: TalksStore
+  let papers = PaperFiles()
 
   init(
     client: SchoolsClient, people: any PeopleHereStoring, clock: SchoolClock = SchoolClock(),
@@ -29,8 +33,15 @@ final class SchoolDependencies {
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
     today = TodayStore(client: client, cache: cache)
+    family = FamilyStore(client: client, cache: cache)
+    familyMessages = FamilyMessages(client: client, cache: cache)
+    talks = TalksStore(client: client, cache: cache)
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
-    sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
+    sessions.whenLeft { [secondStep, papers] _ in
+      secondStep.settle(passed: false)
+      papers.forget()
+    }
+    papers.forget()
   }
 
   static func live() -> SchoolDependencies {

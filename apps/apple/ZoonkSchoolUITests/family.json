@@ -1,7 +1,486 @@
 {
   "door": "school",
-  "now": "2026-12-24T17:43:21Z",
+  "now": "2026-12-24T20:21:21Z",
   "answers": [
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5" },
+      "after": "writeInTalk",
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:21.411Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
+              "hasVoice": false,
+              "id": "01a2a9b7-2383-7706-8e4e-3bcc0be74e08",
+              "isMine": true,
+              "isOpened": false,
+              "kind": "tells",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Ava left her jacket in the classroom."
+            },
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:21.753Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-24da-74c9-aa1d-f0a83d982a00",
+              "hasVoice": false,
+              "id": "01a2a9b7-24d9-7464-a9d1-4fe72160c9e5",
+              "isMine": true,
+              "isOpened": false,
+              "kind": "tells",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Thank you!"
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "after": "removeOwnContact",
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            },
+            {
+              "id": "6f1507c3-ea00-7a40-87c3-a082b7838c1d",
+              "initials": "NV",
+              "isMe": false,
+              "mayPickUp": true,
+              "name": "Nora Vale",
+              "relation": "grandmother"
+            }
+          ],
+          "alerts": [],
+          "asked": [
+            {
+              "id": "325c2704-1e13-44f0-b1b1-e47bc59f700a",
+              "name": "Sam Moss",
+              "relation": "uncle",
+              "what": "add"
+            }
+          ],
+          "askedAlert": "Peanut allergy",
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "seeAiChoice",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "after": "sayAiChoice",
+      "body": { "data": { "isMine": true, "isOther": false, "isTranslated": false } }
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "after": "askForAdult",
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            },
+            {
+              "id": "6f1507c3-ea00-7a40-87c3-a082b7838c1d",
+              "initials": "NV",
+              "isMe": false,
+              "mayPickUp": true,
+              "name": "Nora Vale",
+              "relation": "grandmother"
+            }
+          ],
+          "alerts": [],
+          "asked": [
+            {
+              "id": "325c2704-1e13-44f0-b1b1-e47bc59f700a",
+              "name": "Sam Moss",
+              "relation": "uncle",
+              "what": "add"
+            }
+          ],
+          "askedAlert": "Peanut allergy",
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "after": "askToCorrectAlert",
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            },
+            {
+              "id": "6f1507c3-ea00-7a40-87c3-a082b7838c1d",
+              "initials": "NV",
+              "isMe": false,
+              "mayPickUp": true,
+              "name": "Nora Vale",
+              "relation": "grandmother"
+            }
+          ],
+          "alerts": [],
+          "asked": [],
+          "askedAlert": "Peanut allergy",
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5" },
+      "after": "writeToTeacher",
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:21.411Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
+              "hasVoice": false,
+              "id": "01a2a9b7-2383-7706-8e4e-3bcc0be74e08",
+              "isMine": true,
+              "isOpened": false,
+              "kind": "tells",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Ava left her jacket in the classroom."
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "listTalks",
+      "after": "writeToTeacher",
+      "body": {
+        "data": [
+          {
+            "at": "2026-12-24T20:21:21.411Z",
+            "audience": null,
+            "children": ["Ava"],
+            "id": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
+            "initials": "GL",
+            "isNew": false,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "words": "Ava left her jacket in the classroom."
+          },
+          {
+            "at": "2026-12-24T20:21:13.882Z",
+            "audience": null,
+            "children": ["Ava"],
+            "id": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+            "initials": "GL",
+            "isNew": true,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "words": "Please send a photo of the signed trip paper."
+          },
+          {
+            "at": "2026-12-24T20:21:11.068Z",
+            "audience": null,
+            "children": ["Ava"],
+            "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+            "initials": "GL",
+            "isNew": false,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listChildren",
+      "after": "takeBackAbsence",
+      "body": {
+        "data": [
+          {
+            "className": "6A",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+            "initials": "AM",
+            "languages": ["en"],
+            "name": "Ava",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          },
+          {
+            "className": "3B",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
+            "initials": "LM",
+            "languages": ["en"],
+            "name": "Leo",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listChildren",
+      "after": "announceAbsence",
+      "body": {
+        "data": [
+          {
+            "className": "6A",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+            "initials": "AM",
+            "languages": ["en"],
+            "name": "Ava",
+            "saidAway": [{ "canTakeBack": true, "endsOn": "2026-12-24", "startsOn": "2026-12-24" }],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          },
+          {
+            "className": "3B",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
+            "initials": "LM",
+            "languages": ["en"],
+            "name": "Leo",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listQuestions",
+      "after": "answerMessage",
+      "body": {
+        "data": [
+          {
+            "choices": [],
+            "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+            "kind": "file",
+            "language": "en",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "title": "About Ava",
+            "words": "Please send a photo of the signed trip paper."
+          }
+        ]
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "answer": { "choice": "yes", "words": null },
+          "calledBy": null,
+          "choices": [
+            { "key": "yes", "label": "Yes" },
+            { "key": "no", "label": "No" }
+          ],
+          "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+          "kind": "yesNo",
+          "language": "en",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "Your children",
+            "calling": "The school is calling you now.",
+            "open": "Open",
+            "stop": "Stop messages from this school here",
+            "thanks": "Thanks. The school knows.",
+            "waitForCall": "The school has your answer. Keep your phone near you.",
+            "write": "Write here",
+            "yourChild": "Your child"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:11.068Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "About Ava",
+          "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+          "messages": [
+            {
+              "answer": {
+                "choice": "yes",
+                "hasFile": false,
+                "hasVoice": false,
+                "mayOpenFile": true,
+                "words": null
+              },
+              "at": "2026-12-24T20:21:11.068Z",
+              "choices": [
+                { "key": "yes", "label": "Yes" },
+                { "key": "no", "label": "No" }
+              ],
+              "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+              "hasVoice": false,
+              "id": "01a2a9b6-fb1c-7e69-a2b4-65aa4f180906",
+              "isMine": false,
+              "isOpened": true,
+              "kind": "yesNo",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
     {
       "operation": "whoAmI",
       "body": {
@@ -9,18 +488,18 @@
           "accountId": null,
           "buddy": null,
           "kind": "family",
-          "name": "Jill Moss",
+          "name": "Maya Moss",
           "schools": [
             {
               "areas": {},
               "color": "#1d4ed8",
               "crestUrl": null,
-              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "id": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
               "isFamily": true,
               "keepsRecords": true,
               "kind": "school",
               "name": "Riverbend School",
-              "personId": "cca04820-ee78-72b6-8d77-11aa12362e11",
+              "personId": "a7499c10-0301-746d-84ba-455db6a489e9",
               "place": "US-OR",
               "roles": [],
               "timeZone": "America/Los_Angeles"
@@ -40,32 +519,36 @@
                 "day": "2026-12-25",
                 "kind": "closed",
                 "lessonId": null,
-                "name": {
-                  "en": "Christmas",
-                  "es": "Navidad"
-                },
+                "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null
-              },
-              {
-                "day": "2026-12-28",
-                "kind": "work",
-                "lessonId": null,
-                "name": null,
-                "title": "Find equal ratios"
               }
             ],
-            "id": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
+            "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
             "initials": "AM",
-            "languages": [
-              "en"
-            ],
+            "languages": ["en"],
             "name": "Ava",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-            "today": {
-              "at": "2026-12-24T14:10:00.000Z",
-              "day": "2026-12-24",
-              "state": "here"
-            }
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          },
+          {
+            "className": "3B",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
+            "initials": "LM",
+            "languages": ["en"],
+            "name": "Leo",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
           }
         ]
       }
@@ -75,97 +558,1017 @@
       "body": {
         "data": [
           {
-            "choices": [
-              {
-                "key": "yes",
-                "label": "Yes"
-              },
-              {
-                "key": "no",
-                "label": "No"
-              }
-            ],
-            "deliveryId": "7c4b22eb-5d4b-7f01-8eed-e475cdc803a7",
-            "kind": "yesNo",
+            "choices": [],
+            "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+            "kind": "file",
             "language": "en",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
-            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            "words": "Please send a photo of the signed trip paper."
           },
           {
-            "choices": [],
-            "deliveryId": "040fe9e0-71ee-7bd8-8b3b-21bb8cd875d6",
-            "kind": "meeting",
+            "choices": [
+              { "key": "yes", "label": "Yes" },
+              { "key": "no", "label": "No" }
+            ],
+            "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+            "kind": "yesNo",
             "language": "en",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-            "title": "When can you talk with Grace Lin about Ava?",
-            "words": ""
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "title": "About Ava",
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
           }
         ]
       }
     },
+    { "operation": "listMeetingsTogether", "body": { "data": [] } },
     {
       "operation": "listTalks",
       "body": {
         "data": [
           {
-            "at": "2026-12-24T13:06:48.629Z",
+            "at": "2026-12-24T20:21:13.882Z",
             "audience": null,
-            "children": [
-              "Ava"
-            ],
-            "id": "040fe9e0-71ee-7bd8-8b3b-21bb8cd875d6",
+            "children": ["Ava"],
+            "id": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
             "initials": "GL",
             "isNew": true,
             "language": "en",
             "name": "Grace Lin",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-            "words": "When can you talk with Grace Lin about Ava?"
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "words": "Please send a photo of the signed trip paper."
           },
           {
-            "at": "2026-12-24T12:06:48.629Z",
+            "at": "2026-12-24T20:21:11.068Z",
             "audience": null,
-            "children": [
-              "Ava"
-            ],
-            "id": "7c4b22eb-5d4b-7f01-8eed-e475cdc803a7",
+            "children": ["Ava"],
+            "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
             "initials": "GL",
             "isNew": true,
             "language": "en",
             "name": "Grace Lin",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
-          },
-          {
-            "at": "2026-12-23T14:06:48.629Z",
-            "audience": null,
-            "children": [
-              "Ava"
-            ],
-            "id": "42c5dc92-5efe-77e9-8533-e560ae3b6752",
-            "initials": "GL",
-            "isNew": false,
-            "language": "en",
-            "name": "Grace Lin",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-            "words": "It is, all of it. The book will be on the front desk tomorrow."
-          },
-          {
-            "at": "2026-12-22T13:06:48.629Z",
-            "audience": null,
-            "children": [
-              "Ava"
-            ],
-            "id": "cb4e6f12-aef3-7e38-8284-1272b0b5cd8a",
-            "initials": "GL",
-            "isNew": false,
-            "language": "en",
-            "name": "Grace Lin",
-            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-            "words": "We visit the science museum on Friday. The bus leaves at 8:30. Please send lunch and a jacket."
           }
         ]
       }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7" },
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:13.882Z",
+              "choices": [],
+              "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+              "hasVoice": false,
+              "id": "01a2a9b7-061b-75ac-9c11-072e7f12b674",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "file",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Please send a photo of the signed trip paper."
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [],
+          "id": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
+          "kind": "file",
+          "language": "en",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "Your children",
+            "calling": "The school is calling you now.",
+            "open": "Open",
+            "stop": "Stop messages from this school here",
+            "thanks": "Thanks. The school knows.",
+            "waitForCall": "The school has your answer. Keep your phone near you.",
+            "write": "Write here",
+            "yourChild": "Your child"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:13.882Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "About Ava",
+          "words": "Please send a photo of the signed trip paper.",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeThread",
+      "sent": { "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe" },
+      "body": {
+        "data": {
+          "canWrite": true,
+          "children": [{ "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "name": "Ava" }],
+          "className": "6A",
+          "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+          "messages": [
+            {
+              "answer": null,
+              "at": "2026-12-24T20:21:11.068Z",
+              "choices": [
+                { "key": "yes", "label": "Yes" },
+                { "key": "no", "label": "No" }
+              ],
+              "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+              "hasVoice": false,
+              "id": "01a2a9b6-fb1c-7e69-a2b4-65aa4f180906",
+              "isMine": false,
+              "isOpened": false,
+              "kind": "yesNo",
+              "language": "en",
+              "original": null,
+              "state": "sent",
+              "title": "About Ava",
+              "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            }
+          ],
+          "other": { "initials": "GL", "name": "Grace Lin" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "timeZone": "America/Los_Angeles"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [
+            { "key": "yes", "label": "Yes" },
+            { "key": "no", "label": "No" }
+          ],
+          "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
+          "kind": "yesNo",
+          "language": "en",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "Your children",
+            "calling": "The school is calling you now.",
+            "open": "Open",
+            "stop": "Stop messages from this school here",
+            "thanks": "Thanks. The school knows.",
+            "waitForCall": "The school has your answer. Keep your phone near you.",
+            "write": "Write here",
+            "yourChild": "Your child"
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:11.068Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "About Ava",
+          "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeStudentDays",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": {
+          "days": [
+            { "date": "2026-08-24", "state": "notTaken" },
+            { "date": "2026-08-25", "state": "notTaken" },
+            { "date": "2026-08-26", "state": "notTaken" },
+            { "date": "2026-08-27", "state": "notTaken" },
+            { "date": "2026-08-28", "state": "notTaken" },
+            { "date": "2026-08-31", "state": "notTaken" },
+            { "date": "2026-09-01", "state": "notTaken" },
+            { "date": "2026-09-02", "state": "notTaken" },
+            { "date": "2026-09-03", "state": "notTaken" },
+            { "date": "2026-09-04", "state": "notTaken" },
+            { "date": "2026-09-08", "state": "notTaken" },
+            { "date": "2026-09-09", "state": "notTaken" },
+            { "date": "2026-09-10", "state": "notTaken" },
+            { "date": "2026-09-11", "state": "notTaken" },
+            { "date": "2026-09-14", "state": "notTaken" },
+            { "date": "2026-09-15", "state": "notTaken" },
+            { "date": "2026-09-16", "state": "notTaken" },
+            { "date": "2026-09-17", "state": "notTaken" },
+            { "date": "2026-09-18", "state": "notTaken" },
+            { "date": "2026-09-21", "state": "notTaken" },
+            { "date": "2026-09-22", "state": "notTaken" },
+            { "date": "2026-09-23", "state": "notTaken" },
+            { "date": "2026-09-24", "state": "notTaken" },
+            { "date": "2026-09-25", "state": "notTaken" },
+            { "date": "2026-09-28", "state": "notTaken" },
+            { "date": "2026-09-29", "state": "notTaken" },
+            { "date": "2026-09-30", "state": "notTaken" },
+            { "date": "2026-10-01", "state": "notTaken" },
+            { "date": "2026-10-02", "state": "notTaken" },
+            { "date": "2026-10-05", "state": "notTaken" },
+            { "date": "2026-10-06", "state": "notTaken" },
+            { "date": "2026-10-07", "state": "notTaken" },
+            { "date": "2026-10-08", "state": "notTaken" },
+            { "date": "2026-10-09", "state": "notTaken" },
+            { "date": "2026-10-13", "state": "notTaken" },
+            { "date": "2026-10-14", "state": "notTaken" },
+            { "date": "2026-10-15", "state": "here" },
+            { "date": "2026-10-16", "state": "here" },
+            { "date": "2026-10-19", "state": "here" },
+            { "date": "2026-10-20", "state": "here" },
+            { "date": "2026-10-21", "state": "here" },
+            { "date": "2026-10-22", "state": "here" },
+            { "date": "2026-10-23", "state": "here" },
+            { "date": "2026-10-26", "state": "here" },
+            { "date": "2026-10-27", "state": "here" },
+            { "date": "2026-10-28", "state": "here" },
+            { "date": "2026-10-29", "state": "here" },
+            { "date": "2026-10-30", "state": "here" },
+            { "date": "2026-11-02", "state": "here" },
+            { "date": "2026-11-03", "state": "here" },
+            { "date": "2026-11-04", "state": "here" },
+            { "date": "2026-11-05", "state": "here" },
+            { "date": "2026-11-06", "state": "here" },
+            { "date": "2026-11-09", "state": "here" },
+            { "date": "2026-11-10", "state": "away" },
+            { "date": "2026-11-12", "state": "here" },
+            { "date": "2026-11-13", "state": "here" },
+            { "date": "2026-11-16", "state": "here" },
+            { "date": "2026-11-17", "state": "here" },
+            { "date": "2026-11-18", "state": "here" },
+            { "date": "2026-11-19", "state": "here" },
+            { "date": "2026-11-20", "state": "here" },
+            { "date": "2026-11-23", "state": "here" },
+            { "date": "2026-11-24", "state": "late" },
+            { "date": "2026-11-25", "state": "here" },
+            { "date": "2026-11-27", "state": "here" },
+            { "date": "2026-11-30", "state": "here" },
+            { "date": "2026-12-01", "state": "here" },
+            { "date": "2026-12-02", "state": "here" },
+            { "date": "2026-12-03", "state": "here" },
+            { "date": "2026-12-04", "state": "here" },
+            { "date": "2026-12-07", "state": "here" },
+            { "date": "2026-12-08", "state": "here" },
+            { "date": "2026-12-09", "state": "away" },
+            { "date": "2026-12-10", "state": "away" },
+            { "date": "2026-12-11", "state": "here" },
+            { "date": "2026-12-14", "state": "here" },
+            { "date": "2026-12-15", "state": "here" },
+            { "date": "2026-12-16", "state": "here" },
+            { "date": "2026-12-17", "state": "here" },
+            { "date": "2026-12-18", "state": "here" },
+            { "date": "2026-12-21", "state": "here" },
+            { "date": "2026-12-22", "state": "here" },
+            { "date": "2026-12-23", "state": "here" },
+            { "date": "2026-12-24", "state": "notTaken" },
+            { "date": "2026-12-28", "state": "ahead" },
+            { "date": "2026-12-29", "state": "ahead" },
+            { "date": "2026-12-30", "state": "ahead" },
+            { "date": "2026-12-31", "state": "ahead" },
+            { "date": "2027-01-04", "state": "ahead" },
+            { "date": "2027-01-05", "state": "ahead" },
+            { "date": "2027-01-06", "state": "ahead" },
+            { "date": "2027-01-07", "state": "ahead" },
+            { "date": "2027-01-08", "state": "ahead" },
+            { "date": "2027-01-11", "state": "ahead" },
+            { "date": "2027-01-12", "state": "ahead" },
+            { "date": "2027-01-13", "state": "ahead" },
+            { "date": "2027-01-14", "state": "ahead" }
+          ],
+          "languages": ["en"],
+          "term": { "en": "Semester 1", "es": "Semestre 1" }
+        }
+      }
+    },
+    {
+      "operation": "seeNotes",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": {
+          "kinds": [
+            { "isSerious": false, "key": "helped", "name": null },
+            { "isSerious": false, "key": "workedHard", "name": null },
+            { "isSerious": false, "key": "onThePhone", "name": null },
+            { "isSerious": true, "key": "hurtSomeone", "name": null },
+            { "isSerious": false, "key": "leftTheRoom", "name": null }
+          ],
+          "notes": [
+            {
+              "canRemove": false,
+              "day": "2026-12-24",
+              "familySees": true,
+              "id": "01a2a9b6-f7c1-78df-beec-17f5af7a759a",
+              "kind": { "isSerious": false, "key": "helped", "name": null },
+              "words": null,
+              "writtenBy": "Grace Lin"
+            }
+          ],
+          "today": "2026-12-24"
+        }
+      }
+    },
+    {
+      "operation": "seeTeachers",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": [
+          {
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334",
+            "initials": "GL",
+            "name": "Grace Lin",
+            "subject": null
+          }
+        ]
+      }
+    },
+    {
+      "operation": "openReport",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": {
+          "isYearForTeacher": false,
+          "paper": {
+            "className": "6A",
+            "crestUrl": null,
+            "habitScales": {},
+            "language": "en",
+            "languages": ["en"],
+            "place": "US-OR",
+            "scales": {
+              "6": {
+                "bands": [
+                  { "from": 90, "label": "A" },
+                  { "from": 80, "label": "B" },
+                  { "from": 70, "label": "C" },
+                  { "from": 60, "label": "D" },
+                  { "from": 0, "label": "F" }
+                ],
+                "better": "higher",
+                "key": "0-100",
+                "kind": "number",
+                "max": 100,
+                "min": 0,
+                "pass": 60,
+                "rounding": "nearest",
+                "step": 1
+              }
+            },
+            "schoolName": "Riverbend School",
+            "students": [
+              {
+                "absences": 3,
+                "attendance": 0.94,
+                "enrollmentId": "dddd56f8-3404-7118-8fd0-2b3ecb84ed95",
+                "gradeName": { "en": "Grade 6", "es": "6.º grado" },
+                "hasLeft": false,
+                "name": "Ava Moss",
+                "outcome": null,
+                "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+                "scale": {
+                  "bands": [
+                    { "from": 90, "label": "A" },
+                    { "from": 80, "label": "B" },
+                    { "from": 70, "label": "C" },
+                    { "from": 60, "label": "D" },
+                    { "from": 0, "label": "F" }
+                  ],
+                  "better": "higher",
+                  "key": "0-100",
+                  "kind": "number",
+                  "max": 100,
+                  "min": 0,
+                  "pass": 60,
+                  "rounding": "nearest",
+                  "step": 1
+                },
+                "subjects": [
+                  {
+                    "absences": null,
+                    "id": "717d4bbb-71bb-765a-8585-94832be78e27",
+                    "terms": {
+                      "1": {
+                        "comment": "Can compare two ratios. Next comes adding fractions with different bottoms.",
+                        "gradeKey": "6",
+                        "lines": [],
+                        "value": 58
+                      }
+                    },
+                    "year": null
+                  },
+                  {
+                    "absences": null,
+                    "id": "26eccb9e-1b52-7e5b-8c66-95e61cc4083d",
+                    "terms": {
+                      "1": {
+                        "comment": "Reads long texts calmly and tells what happened in her own order.",
+                        "gradeKey": "6",
+                        "lines": [],
+                        "value": 91
+                      }
+                    },
+                    "year": null
+                  },
+                  {
+                    "absences": null,
+                    "id": "7ed6672b-ccd1-7a8d-888b-29092fca5ebc",
+                    "terms": {
+                      "1": {
+                        "comment": "Looks after the class’s plants and writes down how they grow.",
+                        "gradeKey": "6",
+                        "lines": [],
+                        "value": 84
+                      }
+                    },
+                    "year": null
+                  }
+                ]
+              }
+            ],
+            "subjects": [
+              {
+                "id": "717d4bbb-71bb-765a-8585-94832be78e27",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" }
+              },
+              {
+                "id": "26eccb9e-1b52-7e5b-8c66-95e61cc4083d",
+                "key": "english",
+                "name": { "en": "English language arts", "es": "Inglés" }
+              },
+              {
+                "id": "7ed6672b-ccd1-7a8d-888b-29092fca5ebc",
+                "key": "science",
+                "name": { "en": "Science", "es": "Ciencias" }
+              }
+            ],
+            "template": {
+              "bySkill": [],
+              "every": "term",
+              "habits": [],
+              "shows": ["bands", "comment"]
+            },
+            "terms": [
+              { "key": "1", "name": { "en": "Semester 1", "es": "Semestre 1" } },
+              { "key": "2", "name": { "en": "Semester 2", "es": "Semestre 2" } }
+            ],
+            "words": {
+              "absences": "Absences",
+              "attendance": "Attendance",
+              "closeTerm": "Close the semester",
+              "council": "Teachers’ council",
+              "date": "Date",
+              "decision": "Decision",
+              "diary": "Class record",
+              "finalMark": "Final grade",
+              "grade": "Grade level",
+              "guardian": "Parent or guardian",
+              "habits": "Habits of work",
+              "here": "Here",
+              "mark": "Grade",
+              "marks": "Grades",
+              "myMarks": "My grades",
+              "noClass": "No class",
+              "notInClass": "Not in the class",
+              "notRecorded": "Not recorded",
+              "passMark": "Passing grade",
+              "passed": "Passed",
+              "passedByCouncil": "Passed by the council",
+              "plan": "With an attendance plan",
+              "present": "Present",
+              "principal": "Principal",
+              "reason": "Reason",
+              "recovery": "Second exam",
+              "reportCard": "Report card",
+              "result": "Result",
+              "stays": "Stays in the grade",
+              "subject": "Subject",
+              "talkAboutIt": "To talk about this report with a teacher, ask the school office.",
+              "taught": "What was taught",
+              "teacher": "Teacher",
+              "term": "Semester",
+              "terms": { "one": "{count} semester", "other": "{count} semesters" },
+              "thisTerm": "This semester",
+              "year": "Year"
+            },
+            "yearName": "2026–27"
+          },
+          "scale": {
+            "bands": [
+              { "from": 90, "label": "A" },
+              { "from": 80, "label": "B" },
+              { "from": 70, "label": "C" },
+              { "from": 60, "label": "D" },
+              { "from": 0, "label": "F" }
+            ],
+            "better": "higher",
+            "key": "0-100",
+            "kind": "number",
+            "max": 100,
+            "min": 0,
+            "pass": 60,
+            "rounding": "nearest",
+            "step": 1
+          },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "terms": [
+            {
+              "key": "1",
+              "name": { "en": "Semester 1", "es": "Semestre 1" },
+              "subjects": [
+                {
+                  "comment": "Can compare two ratios. Next comes adding fractions with different bottoms.",
+                  "gradeKey": "6",
+                  "id": "717d4bbb-71bb-765a-8585-94832be78e27",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "parts": [],
+                  "value": 58
+                },
+                {
+                  "comment": "Reads long texts calmly and tells what happened in her own order.",
+                  "gradeKey": "6",
+                  "id": "26eccb9e-1b52-7e5b-8c66-95e61cc4083d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "parts": [],
+                  "value": 91
+                },
+                {
+                  "comment": "Looks after the class’s plants and writes down how they grow.",
+                  "gradeKey": "6",
+                  "id": "7ed6672b-ccd1-7a8d-888b-29092fca5ebc",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "parts": [],
+                  "value": 84
+                }
+              ]
+            }
+          ],
+          "tests": [],
+          "atHome": null,
+          "words": []
+        }
+      }
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            },
+            {
+              "id": "6f1507c3-ea00-7a40-87c3-a082b7838c1d",
+              "initials": "NV",
+              "isMe": false,
+              "mayPickUp": true,
+              "name": "Nora Vale",
+              "relation": "grandmother"
+            }
+          ],
+          "alerts": [],
+          "asked": [],
+          "askedAlert": null,
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "seeAiChoice",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": { "data": { "isMine": false, "isOther": false, "isTranslated": false } }
+    },
+    {
+      "operation": "seeStudentDays",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": {
+        "data": {
+          "days": [
+            { "date": "2026-08-24", "state": "notTaken" },
+            { "date": "2026-08-25", "state": "notTaken" },
+            { "date": "2026-08-26", "state": "notTaken" },
+            { "date": "2026-08-27", "state": "notTaken" },
+            { "date": "2026-08-28", "state": "notTaken" },
+            { "date": "2026-08-31", "state": "notTaken" },
+            { "date": "2026-09-01", "state": "notTaken" },
+            { "date": "2026-09-02", "state": "notTaken" },
+            { "date": "2026-09-03", "state": "notTaken" },
+            { "date": "2026-09-04", "state": "notTaken" },
+            { "date": "2026-09-08", "state": "notTaken" },
+            { "date": "2026-09-09", "state": "notTaken" },
+            { "date": "2026-09-10", "state": "notTaken" },
+            { "date": "2026-09-11", "state": "notTaken" },
+            { "date": "2026-09-14", "state": "notTaken" },
+            { "date": "2026-09-15", "state": "notTaken" },
+            { "date": "2026-09-16", "state": "notTaken" },
+            { "date": "2026-09-17", "state": "notTaken" },
+            { "date": "2026-09-18", "state": "notTaken" },
+            { "date": "2026-09-21", "state": "notTaken" },
+            { "date": "2026-09-22", "state": "notTaken" },
+            { "date": "2026-09-23", "state": "notTaken" },
+            { "date": "2026-09-24", "state": "notTaken" },
+            { "date": "2026-09-25", "state": "notTaken" },
+            { "date": "2026-09-28", "state": "notTaken" },
+            { "date": "2026-09-29", "state": "notTaken" },
+            { "date": "2026-09-30", "state": "notTaken" },
+            { "date": "2026-10-01", "state": "notTaken" },
+            { "date": "2026-10-02", "state": "notTaken" },
+            { "date": "2026-10-05", "state": "notTaken" },
+            { "date": "2026-10-06", "state": "notTaken" },
+            { "date": "2026-10-07", "state": "notTaken" },
+            { "date": "2026-10-08", "state": "notTaken" },
+            { "date": "2026-10-09", "state": "notTaken" },
+            { "date": "2026-10-13", "state": "notTaken" },
+            { "date": "2026-10-14", "state": "notTaken" },
+            { "date": "2026-10-15", "state": "notTaken" },
+            { "date": "2026-10-16", "state": "notTaken" },
+            { "date": "2026-10-19", "state": "notTaken" },
+            { "date": "2026-10-20", "state": "notTaken" },
+            { "date": "2026-10-21", "state": "notTaken" },
+            { "date": "2026-10-22", "state": "notTaken" },
+            { "date": "2026-10-23", "state": "notTaken" },
+            { "date": "2026-10-26", "state": "notTaken" },
+            { "date": "2026-10-27", "state": "notTaken" },
+            { "date": "2026-10-28", "state": "notTaken" },
+            { "date": "2026-10-29", "state": "notTaken" },
+            { "date": "2026-10-30", "state": "notTaken" },
+            { "date": "2026-11-02", "state": "notTaken" },
+            { "date": "2026-11-03", "state": "notTaken" },
+            { "date": "2026-11-04", "state": "notTaken" },
+            { "date": "2026-11-05", "state": "notTaken" },
+            { "date": "2026-11-06", "state": "notTaken" },
+            { "date": "2026-11-09", "state": "notTaken" },
+            { "date": "2026-11-10", "state": "notTaken" },
+            { "date": "2026-11-12", "state": "notTaken" },
+            { "date": "2026-11-13", "state": "notTaken" },
+            { "date": "2026-11-16", "state": "notTaken" },
+            { "date": "2026-11-17", "state": "notTaken" },
+            { "date": "2026-11-18", "state": "notTaken" },
+            { "date": "2026-11-19", "state": "notTaken" },
+            { "date": "2026-11-20", "state": "notTaken" },
+            { "date": "2026-11-23", "state": "notTaken" },
+            { "date": "2026-11-24", "state": "notTaken" },
+            { "date": "2026-11-25", "state": "notTaken" },
+            { "date": "2026-11-27", "state": "notTaken" },
+            { "date": "2026-11-30", "state": "notTaken" },
+            { "date": "2026-12-01", "state": "notTaken" },
+            { "date": "2026-12-02", "state": "notTaken" },
+            { "date": "2026-12-03", "state": "notTaken" },
+            { "date": "2026-12-04", "state": "notTaken" },
+            { "date": "2026-12-07", "state": "notTaken" },
+            { "date": "2026-12-08", "state": "notTaken" },
+            { "date": "2026-12-09", "state": "notTaken" },
+            { "date": "2026-12-10", "state": "notTaken" },
+            { "date": "2026-12-11", "state": "notTaken" },
+            { "date": "2026-12-14", "state": "notTaken" },
+            { "date": "2026-12-15", "state": "notTaken" },
+            { "date": "2026-12-16", "state": "notTaken" },
+            { "date": "2026-12-17", "state": "notTaken" },
+            { "date": "2026-12-18", "state": "notTaken" },
+            { "date": "2026-12-21", "state": "notTaken" },
+            { "date": "2026-12-22", "state": "notTaken" },
+            { "date": "2026-12-23", "state": "notTaken" },
+            { "date": "2026-12-24", "state": "notTaken" },
+            { "date": "2026-12-28", "state": "ahead" },
+            { "date": "2026-12-29", "state": "ahead" },
+            { "date": "2026-12-30", "state": "ahead" },
+            { "date": "2026-12-31", "state": "ahead" },
+            { "date": "2027-01-04", "state": "ahead" },
+            { "date": "2027-01-05", "state": "ahead" },
+            { "date": "2027-01-06", "state": "ahead" },
+            { "date": "2027-01-07", "state": "ahead" },
+            { "date": "2027-01-08", "state": "ahead" },
+            { "date": "2027-01-11", "state": "ahead" },
+            { "date": "2027-01-12", "state": "ahead" },
+            { "date": "2027-01-13", "state": "ahead" },
+            { "date": "2027-01-14", "state": "ahead" }
+          ],
+          "languages": ["en"],
+          "term": { "en": "Semester 1", "es": "Semestre 1" }
+        }
+      }
+    },
+    {
+      "operation": "seeNotes",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": {
+        "data": {
+          "kinds": [
+            { "isSerious": false, "key": "helped", "name": null },
+            { "isSerious": false, "key": "workedHard", "name": null },
+            { "isSerious": false, "key": "onThePhone", "name": null },
+            { "isSerious": true, "key": "hurtSomeone", "name": null },
+            { "isSerious": false, "key": "leftTheRoom", "name": null }
+          ],
+          "notes": [],
+          "today": "2026-12-24"
+        }
+      }
+    },
+    {
+      "operation": "seeTeachers",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": {
+        "data": [
+          {
+            "id": "d0cbb46f-fb88-769d-87fa-dd6789aef30f",
+            "initials": "TP",
+            "name": "Theo Park",
+            "subject": null
+          }
+        ]
+      }
+    },
+    {
+      "operation": "openReport",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": { "data": null }
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            }
+          ],
+          "alerts": [],
+          "asked": [],
+          "askedAlert": null,
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "seeAiChoice",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": { "data": { "isMine": false, "isOther": false, "isTranslated": false } }
+    },
+    {
+      "operation": "printPapers",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "type": "application/pdf",
+      "base64": "JVBERi0xLjcKJYGBgYEKCjc1IDAgb2JqCjw8Ci9MZW5ndGgxIDEwMTg0Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggMzg3MAo+PgpzdHJlYW0KeJztWgtwW8d1PbsPeiApkCJAgJRkiSQAEgBFkPgRHxIAfwBIAiBBEARJkARFUxL4Eyl+ZcuurMqxYqtyInvsxHJcxc501DiO+0ln0rGTURt/Mogap609k5ESN5O0dl27U9fmNE7Hk5pAuw/gT1Jd2ZWdaep7BsDu291779699+4+vAcCIB8nwSHc3Wsw90nUKwB5GcCtvdGW6Jv3v+QAyGkAHQdnx+ZH/iL1EECNAN6aGFuaB1AI4B8B5EzM3DH+7aXTx4Fdp4AC72Ri7FDdbPx7/8UvDMA2OZkYkwQk9wJED6Bicnb52NEHJPWAZCeQPzMzd3DstaP/1A2I3gbE+tmxY/Pcn+InAN4GUH5kbDZRudJhBLidAPnx/NzScvoJmAEiYe3zi4n5Sf4LnwfwMwDiZ0n6898SfREgIOk0doAA3JdxDIXYj22stolEIOAyxfR5xvM6xMb/a+qnQO6taceqN1fFvbW1A6cUuJIf/fXpK6/9fHSH61fgMn3eeGq8l/2+2fPGmbQjXZirEqkA8KDrvAlyhJpc+K4AvX1icpmxm1oemyEaEIggF3SkoORBgF5kIkFAiXZNP4iojzyIbQA9Q2MAgplfsh9m0rhZ15NYm2+G+iOeTjyH8vJdmTmKmglfDpxjbVRGk8zCyBOkZ0bKBdnsV4QfA1ChHCJQlMMAE2xogQc+tCOEMHoxhXncgWfKd6XTAqfaLX06EUYEYziMxUwf+jxAozSafi59Jf2L9AoA7ZqmtOF1XpBcvsX4xQB2Yjf2oS7b7y3674hiEEO4EyfwOv4DHxBKeLKT7CJKUkGsxEHcpJF4yTDZTw6QKXKE3E0+R+4T/D0PJ9gMRbkAHsez2TJBHv4kW6YowNeyZQ5GzGfLIuxGf7a8DbvhypZ57IYqUyaABMXZsgYS5GXLWsHGEcxhFmM4Aj+WMYYZTOEgBpDAFCYwiWW0C+UlLKMGESQwgaOYwRgW0Y8EFrGEKczhCMphQi0cMMK4aUz5VWM2+jjRjwg86ITzQ2RsrW3082BOWOfFdT3LYYYRZtShHFFMIoHyLXqEsYg5TCOBg0K9BUexjEnMCXMoh07gsox5LKEBBhgwgSmhx1EcQC0OCpYy4DZh1geRwIzQZ0PzccEOy6gCoEHzR8b8dXDvDeH5j41X1vEv5OOTSkBvFr//W4PXPxpoMfVtwrEsvnkDSHLbr4JBgJNr/x8wKmB5HX/GXdmAiPtIaBDQl8W5Lfj2Oi7fEN7aJlrH3m2u/9PoEBD9DB8DkwLu2XaRJzzhw/wjHxHfEvAs/xx/ib/Ev8z/5DeC1/lfXoXVNYglNx3F/2+gojHo6HnIr3sOvolEv4eaG+o3jPhNk3nxxmTeTKLea/XnZhGnb968ed2wLmc2ZNKvbZVPT8L+aevzGX04US30nyj/XoSp6voyaO/W69R0c3Qh98NFIx/Oi/oQXq+8hxDe21T/GERDG+PJ9mt5cbMIb5G5eaz7k1sDZv91vX5nq3ya89/LJaevjVXa9L+z0RZeO1HMWYT76q3X/TDQXdde/4w+HaJPw7Ve/vPP8vVn9OkQOQndWplOoJQuwkV7Mv+V0jh0tGej/ZMgGsPUprKSxmCkMZiydc1a+beGfv0hbX8FvfD5MLpOO/n7T3aNbgq99Omfz3+DpIeIrQm10iQ4iLEdO4AlqVJaqZQqi7SkhCN2oqP5KTl5KWXNUZCXFYqUUUFepsnVhgp6YnVuL71v7+odwhcou2ejp2kSYvZP8hKxELVWKS6ycHKCZYL97anL7YdWjrHBP/whKSUj7LlBTXqFnqOXUQr4VBqNtc5ms5iLS8QajVrF8wp5cbHFbLOXFFAyM/pgOPzg6N1ni4d3HBj0TjQ0THhHxvOH8zvvKhz8+tLSk0Ofm+c7Y767h4ZOesd6+a7lFhB2j0FVNIntwswUa4iTv0w9SuKpC2SeJqNvRN6MZnU5Qy9Ds0WXq5Wx2dVWpVStZTpNHzob7HzgUN9RX/5Q/tBwT8JgHO9uipvJj8ieZl4i8Y4W3vrk4cPfGGucbuV9A+F7unru7qy/1RFJfeVCgTFYjayGCpoEzzS0SLVKRby/mpylydUD+mimnZPSJCRCe1GRRaqWcmpOGj/2+mvH+l9aeokmVx+lk6sNVLP6Kvtked5Pk8gVxhCpRaom0vidZLT/ZOpJmlx9kM6vNtBDq+dBhb79goXkQm9zsULO82q1VGox26x1GrU6nr79lGu++6mnwj094adocjHhPViXeptMej0trVkOB2gSxSgTrGwuFliItebikhK1VqPZwozkB2ecNW0aviXIywdkInvj37zQ0hkKPEOTdWOtxqCe5rpaX7mk35d6jSy2uhs9ILCnV6ifXoYxszJaeyllK2Gt02i0tXRjoWqpWiWsU0kpZSqQcOTOdn5IbOypN7dVlg30Rcaq66f9ofnWnCG+OmBtDZWFg4NTNc3zhY2zHbw1oNltrlBaqhUKc4fVNWxxjrfw1R5Nk0VZrSwqdoctjcMm9hxKn36PymkpKlneH1AxV7Hb65iXiLWCLgqFvNhiUfC8mjlSSQHVMnWtYsGLfhEZCw9cbGqyN0sGdywNjc/k71CIZHkVNfI8sS1caQ3q/shWZZV0er2hQrWn1VQrDo4sJf5OtiNASIlJR1X2skBVu15TnlelrKxi+oTT71EtTULGnkz5VBqtWC21KDJWYXbQZoyfdWLisfeXcJ1RedTeNu5wjAc9oVCLqa2y0icxVYdpMqW0eo/39R33hqeH41OGWKNr0Mg8lc0atBR7rxsfbMbZUC0LzLpcswH3qCs3lhuw+SMRvy2QG8t1jUq8d0Wjx33VESdvrZ+Kx6dcLt45YFyzKbdpDuu5wGqRqrXCHIQFz4giEl/CZkv4rLHiaCdXPKQ1tKhULYa23l5JRveaqtRqQ7jaFDYOuhpjhqn48PSalG20FCVXZZxihUKZzTU8zykFMaQsOOt0Hvb7pp2p393W46vz5A8pjr5LKvkup7s7O5WW44O7+vpNOnH7MPF1dQRB2RmZHBIiSsindTaLRcG0lnJWpeKUtyMaKis7T5S01ekPqEpXv08uBQIZ3fZTSktRznahjJ8LKlmtWT/aMIic5zmzzW5bN8eu+njj9pjE7e7oKorWeaacDROtjkFZ2DEZ9EYIqfTVtnV1/4GmrZavrG5o6N9nbl0Odi611umjKVnjoIEUjEbs3dWjkcgoW+kwQH4lRHQmJzVSwURStVTwIoU0HM3LM7btq++uitodzSGaTF2hesctlmFn6mni7gqEAqnvp9MIAfg6/YFIQyrZM2fuS+zRc4Y/LlAZe5rL+IejVLb6TuY6LVvL1hYpsYiL1FqxIhwldP6VV8f/eJImUway9x9Sf/v+kTNZPr/M9ldprFKLVAi7Z2sbotLCWmMdPbD6h4XSQKYnt5eWsmdxS1JLSWZGJVdPjN9cCndxktyaVp1vYHthTrVXXx/SRR32Sntp1OystJdR2b0ifZO600tqm1SGoebU08TT4a/wGFMvEnd7uMJrSL24YUvmcZskZ0VmjdnF5eWZ26vc3dpoiVnn7qay+3IN7lLbsINZ0+RRdwUYr4z3SmkpduCWq7x3c5AzfyjzH3G5jvj9LBD9/p4evz8SYR7bd9zrPd4XvcsbZtHHPpn8MU21tBQKqIEBpuUGW7XgiFL7lhQSDlGJfMTdnTCZEt1V7aZcySO+cNhX66ms8D5Cv7HIO92hE37/idAes6og9f6rkyMjk/pYS0tMn7VIN5VloiMjSwgQZoqAKCfP46iz6Ky3UNm9nLcpvLden3ouk33Iz2gpO1lujo31LeC6OwCR+g9aRbGcpjabs8hhC0RVU7e2DdZui9Hddfp6m8JaG4qpFyS1PXW8sV6tVexR5BXsc+1rHzaFqvld+lv0qt1KRU6+zrnP3wPK7njJOD2bieyxTR5HrEoFkXX4ouXKztQrxNDaRvnVDyr2BDKxTViGJu9SGdtjB9bHmW2soLaW8HyqezRqr2/qiIbzC4ckh/eTvtQLXf6eduJafececUs741EMUEplwkmBYycB7srz8cceiz9PZSkvuShEULHg5zLhtCD0Yd3UHPfdC/HjJ4ZO3BW/MH3bbVSWaiPfZZ/Vd8jDqVkQGAC6m8qESCriLCV2C8dCz/Didw7cf9+hZ5478NDDpJDQS5dSH6T+7fJlJik9TTkqY2/hDFhZ4rSrM0rxvHrCvecWcdHeF+KPn4tf2eGyPhKQFplpjiDx6WpdOs1yJD1FkyIN2cnemCE7STmQTjML04fpWZGGTAnXp0iNkDF0AGHvgrCTpVRtFXZ/i/Til1xag9xLCwJy477VBlCW1YXzbB7ygTGr0kosUotCrahUSsl9qXPkYDwWSz1FyGMh8vOULvrYO4SdsVzpFWFUxTW+xbZ0dZFSoeTWApcdKxzB2aZtQzkDnmBMG6gzhaVxAzmber68sNDq07TPuJoXC81DTt7l7gua/bp9GvJANPXrwrIqRdNce/tcIyjM6RVaRS+jDLVrkZxJSZnNVLxJmnZdk8zuXRtecO5tOdw9OqkYkjidsQQn227vsbRNO5sXOtoGNd4aY6de21HoP5uIPXbUMxLM2Wd+5FFRhbvSNesPLbijg92mDq22w2TqrAYHXXqF1tHL2IsqWNezir1kS3IR26/NMUWb801t5+2eeCd1B+vHfb4JR6CRdg17buvqHukdjEVHuls72rye9o5C435fV0Iml3a1OmIWS8zR2iWVyxJdvv3GaIunMRhs9LSQkfp6i8tlqa9nmYlpVybcH2TslF0atkurt+S/AsptHBAyhpLE5uTDkua6wVGi2DXp8027m+fbBxdse5qnmk2Bam2H2dSm0XoLB1rFFboHnhB5/I3zgdCCO/LwocFzc42kXdNhMXXpqztNZr8OlP0HQN4V7pUKgCWrUqHe8MQpcu9bj7cxZ4xG190xnYYSoA6aFPH0NMfqRmHdWf333mN1U3qF6uhlEU/PpFldk16hZqH+hdTW9i/mCmcwAF/FgrBzWi0K/cLCgpAbDwlXeWDArrZaFGKD0bLgOn9+4eA3GRc93sdXyZRITNk7Ye9nIir9EHmCvsM4DRAL0RFtOPXTI1z8gwtsRA35Dh6nSZGY/jMI7RNG6GkCp+gP2IheJjtGEwcO/CcepZ9VCmVuZHN0cmVhbQplbmRvYmoKCjc5IDAgb2JqCjw8Ci9MZW5ndGgxIDkwOTYKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAyODA4Cj4+CnN0cmVhbQp4nO1Ye0xb1xn/nXONzcMJGLCdNAGML9gYgwFfv4Bg8BNIYnB4JJRAiEMcIOEVMEmaNpmbkCWKtv7Rpp1aVY3UTVG6VUu7Ttra/rO1jdWq6UOblHVbF6naqrZROlVTulZbsadzbQg0D6Vr2moT30++97vnfvd7ne+c+12DAFiBKDgE2zurzN2/nx0ByAUA2zu7XF3vP3QhCJATALyDY6HJ3JHcFwFaAeDnQ6HpSQA5AP4GIH1o9J5dZZHP/gBkXQUynhgOh3ZaxvpeAkgQgG14OBySr5c/CxD2fMnwWOSA95I0D1CeAlb8Y3RiMKT4NP+XgORVQFYxFjowyZ3DOwCuANCMh8bCZR2BkwB9FyBXJiemI4nTMANEzu5PToUnh6U/OAbgXQCyX5PEsWckPwQISCKBbBCAexgHkINtSGNXi0gCAi7JJh5nOm9A7PmP438EMrYnHHMVGVruw6UC3E5RK7nwhv175z8cyF73KbikzPtP7epk5w82vX8y4UjIMrQSEwAp6IJugnTxKl88loDuHxqOMHUjkdAo0YFAgpyk16SQ9jBzIKBEP+8bJLSf9iANoCfF+xuSZ7INZtJ0fSzXaHOHZyN+Aw32JeOTNBGpBvgRu0dVNMayi0x2IVplPnKihnxI8BgAFXLAQQoNSuFGMwLoRBi7MYF9iYT4dClc8CGADoQwhFFMJRL0t1yDaF5+nV+5yBe1roIGOlSI46tRAhvsOIjD+Cv+jS8IJVKymhSTElJDHKSBOImXbCM7yAgZJ/eLerJwknkqyQDwBF5J8QRrcTbFU6zEYymegxnDKV6ySCYNd6EtxUuxFuYkT5jnuhRfiByoUrwOcmSmeL2Ytw5MYAwhjKMVEYQwihEMijkawwjcmMAodmILwhjBEIYRQbPITyOCyuvkNiOMKUxjBBMYhwY1MMGBalQv4uqxGR3wYCPqb6mrA2EMYQajCGFqkaTmOkkPJjCJezC14KMGZlTDDAs06MIwwtAs0RDEFCawG2EMitcuzCCCYUyI3mtQJmqJYBLTqEMVqjCEEVFiBjtgwqCYtSrsE+MdRBijosy1aHaJGYjAAECHpq+IyA1x8jbwY1y6A/j864IYUtj7f4PnvyKu0DWL0JZC9LZw/kv4SMSnHLkJVnD8IjgWEOEeW4TYf4H3kpDwS9C0gB23hcgylrGM/2G8/C3gLUhQBlArjYGDDFnIBqYVxYrSYkVxnp6oOWInZXRFPJ+8HremK8nbSmW8WkneprG5uhJ6eG6igB4vmLtHPIAiD6C/oDHIWKczTQTC64tleQKXR3Ca4ER9/IP60Bu72MNnzxI1a/05BAF6P40hB6uhFa2bVcp8qVSmV7EzrxfMNqtFx/PWeSZIMo8cL202k607jt/39JmGZr/zzGxTi989S2N9Oys9Okq5/sCO0Li5psayq9pUbWI9I7NjozFkiTaU8wiSS/GfkGD8GbKTxvY+P/ni3pSskcZYNyrK2hV68Rgkf45vb24mD8Snmmlsb2v8hfrJ+viTIDAmPqFn6EXoAJ9Wp7NabDbBrFKpZTodr5VKlfkqlWC22ey8tVjB69UrKZkIPxhoPzXce+/67BNZgYB3i7H8bq91YwU9R0xd6TlZnsGcgTNje86GnOMtssYN/pmW9RFPRaAqHH/w8czqVkMqJs4276eQlycoeAXHc4rguVdeOXfkufueo7G5P1HdXB25HFeTj+IqUDG2gzQGFYpS2U6l26xSq3m9TsfzCsW1VBsCk87yZmOab0Na7mw2V+346el6t6fpURqzbHfVbDSlZTqb3nihvCx+lRx2CBYHCKyJT+gQvYjqZC709kLKYrdadDq9iV5LjYnyWjEz6kLKXCB9PdFW6azU4Kspry+6a31rz+5q51Swe583/WhaaWOlw7XG3zgwWe0+kOOcWJ9uaipWGgrXGHlFvhCocw5YG3b7pPq6YqG8QLcmO9/ZYXUNCOw7RZ+4Sq1Ui1LUAFu0bHLsdgubF5le9EWpzFcJglIq5dnUqVdSPXPXKhPn7b2uXZt7nrUIJmvmkZz7BqdmsrMV0jUriy1rs9KtwVVGp/aksdQgD/h8bQq+ttZYJu3eOr3nJWVOP6VKqymdtxf2a9cZCtdm8GuLtMwff+Iq9dMYcqERM6SX8QpBmcwKy4M+mfxU2ZCwo1PNHYyqOuy+sN0e3mF3u+yG+qKiOnm1sZ3GvigVfIe6uw/5hvs7OvsMbQ5bezmrDRa1nmpRcMOKZBGbbXZWiKbgPpdrX9C725M+m95ocnq9zqpG2Wy6e7fcd7ir65C/+u4mmWBl2m210qZtCznVL4phXr/aKih4vRiDOOFJU0TiHbTZdnoc3aroQU7VoyizFxTYy+p8Prn3cHf3Ya+p/Iu5unZj9XBZu6O2ray/IzhwzYoWahQujUKpLFYlA5BKOUE0QyqD+5qaZto2TjvjxyS+WmNt1lHV/X/5TOIWBE8qEm+0t8DfrOfT23pJq6vRnbSxjeqoFhpUzterqNpqTdXDtcDypVLObLPbFsIq9+9skM9m1ljqm/K6LO6hutpd7rquvEONe9tqvYQU1errXZ4ndb7KjEKt1eHVV7lmAoEZj8XYGV/t3VZFNN0bzM36La2tW9iM+QGaJ65MtpoVvJOKoSp4hVgNSoU/mpNe7S+v32SIVlRZnDQWv2iqLxD61sWfIg6Xy+uKv45EAl4Ar9G3JDpSyv5X4E4VJL+m/QBilH2Zivr9Uaqau5xIJOYSu/GJKG9OyntFeXH8Y6piO2azuPkqWAp4zlpQGF3f+8jgai1dOff3jpaUbqJM7a5anSjJllSszh9V5unXuWnL3Pn8/MGkJGejWvadNq0Q1HoxSvWXg5Uu5vwRiTyj0qX3dmUpMio85fagMVppKqpQ7y+rKTKupqqjUmNDccBT1ait6nXHnyI2t1vTYIy/Scxuv8gsZJfV0iK7KYOp9EbSstPNLcb6TeXRXINWaKCqR6QOr8aylSXYVOksbvHGfzdflxaqRTbWfKkuFy9fViGm9v0u1/72drbE2p0ej9Pp9bJi7D7k8x3q7jrsG+7r7Ohna2s+i1NUlXwLC2q2OwnKVA4OpGXJPXU1ZoNtDVWdogHf+CrBEL+QWumUatl/I4vrd2G7veFuS4o27XFIjspstZVVipqqTX2l0xOBQUFyhKgqSiqr8kxlHdsN98pNHRZpuamgKHdVbsZKg9O0ob9mk1m6ukxdUqhcq5DJyxsrAp2gbO2QB+hDyQ4itKgCiLVYSdYGN0Q12g3x0yS0vp38K55bWjBInhscFGNOXKUrqYr9y7Nl4blksfF6tVT6z00D0UqTpTY6w+XIe+V7BkhP/FVPo89NhLnLD6VtbAOBEqACVUEKTHPsPci98/LxEyeOv0xV8T3k4bnLSIM+8TmXSd9EFtTgUQUB6BTfBYLYbyyZtZuMpxGBvObv6/M3b93azPM8ry0pIS+JA7298wNxO7nUE9eS8Z4UtVgFwcp+cfd1Q02sFxJ3a9qPp+lbbG12WgWl/hjtn5oCaA/K6HnWV31zRH/FeoLblB26fdlb6ulBkF6E8U7o+rrEff/OxPR1iD671Af6OKzfnTfLdCOiXui/Uf1j8N/MBh1bOk7b75wvdPTWuujdYucgElkBL1lx7fp2iFgSc+x3w3uG63Vx98G/2OYSX7Z+s3Ow4NejS+1Tw83tkp+xt99Sot1fLUe3ItrC3m/LtEzLtEzL9K3Tle/agWX6rokzfzt9B7PyH0WIxtIKZW5kc3RyZWFtCmVuZG9iagoKODMgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAyNjkwCj4+CnN0cmVhbQp4nM1aXW/lthF996+4zwUqczj8BBYLeL3XQR9SIK2BPqdJNmjRpOh2+/97KEskRXKupNppkrx4r8SPmTlz5gypSXOc/7so/P/7qfqnj/ry3U93/7rjibSdn5e/8EDNf/zpq8vLH59/vLv/ii8//vvuw/Pd/ZO5kJqcTXOFy/OnO3pZgC7e0MQ2csAL5C/PP93dP3z+8rdP33735fLh68e7d0oH+/7y/Pe7K/51fd6dzk7GMrE83ZXydHpyzqjIGPv8/aV788nlN+1EZJUl6dXjk56xxrrJBW9FW5Qqy7rJ+BDEHVKgyhjjvY4mjl9VV65eDZ6cDa+2W9mY34wJV/CEsD4ZU60Pp5jorPCq07VVbLzy7sir1hArK8x6BiL1m2Qoav1qT/mH/KafFDNZLwVVuSZSLwk5etV+qKCimSOLr57wv73mV3lCgnirRf8XAJiJEgBJAMAJXz091g5wBO/5Q6jWAKCV3LqxCj5lWCZFQFduZaMsK/PbRNW12mh0kclIkTqBKv5YZzWiSlow/8ysm1TVmixROIIqpVyC1Rsky7WelcHBUgr+b8yPSaNWRtjpr4wU9hX/GBuN9VJMjydKk36g6ciHcuo2VW1iGn3Q9AbpFx7qnIZPiV/NVL9EpLYbhS9SlRfcXykFDy0TjP2N0lRd/JCiyoupr001qQGcnJJe3YofNs64NyC/Dfqxz+hYmFU9tdUXYu3gBmwQvEpcU7pybGRGb6sUcvpoqJxkf19SdBSM2tZpT+QdSV7VdNSqTqcEklxVvYpJrfZRwj9xqAX6N+h4yIe504EQnpI3NEUYoZguOjJPITh/+fzD3V9+d/l50B+1o2/1Svd//OfPf/7y+T/Yzbt3918//uEjHr9//+HjI8ZAr2PRC6W1Ps37u3/+9q//+CG/SvlVcuZiUk/18u78p0tthl5/sublLXJ5RnXReN4MSz81w+afNsPwYzssTd8Mm1eshyEF2mE+dMPST25rdu8lvZg+91PwtRn2U9iATX1U4Rk0XioGimrho0IryOiI2md0frCQCKJpQkCVzA+WjA2TJSDL5N8XfkDYifVKOIUMwgQQRutod6Il0QMm8sGufVPJ6wjyJ5sTtWQxo36HEHXIay85GyeQNZvy+5KgAc24USYW4zQJay8phQeRoCUHD7wzxqpi3ppZz1IUuY4isGma6DFvozc3kohSFwoPjuFYh2J1OVg6euo265HFFD1zGzwACa1rasLXB4viRB0JPvoSvcrnCXjGt7718FSMoNT8YNFEeGAxVQW1vLiH/gquCzjCpJMdvLv4WqT1FCj5yuxvN0OErI1OdfDsnLs0AQQRoNISYXfEIvDdFJClvloiO1c7DPD7a+cc4xQmM8qAxiEPtkbhGGoouoh7ZIT9BXO3ymSzxG2ZtInCrVmxv0GGmJsZQi5A3eRNFy0fQWZY1g/g3SCswmRCmDE99NoUyqEJFqHhfYTph4cVxSkhjow4jWJxjayERRay21qiHWRQW0aUWhy8zEYQq1FHX6C/VAtUIuyKA7nWwwQGAbcMkhgKMapgymTr4ZlGUfJe20IUC33R3FKpfPhSUgzrGzCLYd0+kR3gmmKqxWJKKx+vBQptBWdtmda6LtgwEBsQSm0N9JNlxXW94TWgyH5LZgAztqy17egVEjRArMcSgvVsQDTUHzLU6lRnZqWyGsy7PgyHpnbOzZqweDInLIVgyJayUxJWQ5K70MLJp1rIbCrK1CtlolgkVdV4Ut583KnDYIBluwswE/Vz0tS+35aiLZOLFL8oDY9WAiVdDyIv153XL76qPu3Bhz26AFTF0VUMugsBUjfdaLWefJg7g9Wd+iEKxPjwuLcYtQp4C7RoJjvXsxI73oMB6R0caO2XufSq+YyBjFIlB/kqBJWyqQSVUanpRSVySowYKeyGaI0EKBhuc5VEzdqV0HF7nTNArBplcQ9ExULNslQ7b6BbyRI6GyPsYI2m9OapCJa7uiafLb0HJKeod9uU2U+A23q+JEDGkX74KCWA3VvM7CQAT/NRRsHsrhAgu4d/Z7cFsNPMMn2IaBbZTgCavMQuz5M7GqDV0JWIBgHaa+6orbZ9gLAMOv3iVdor4NSW2a5jJN9VqtS3GdvpMWiUlF11l7IiP50EeDPoiTUT8nHQwDeEU5UqjIjGDYjl+OorchqCLECI4C5nTyg+2qv4zKsfaW29PXo3NyKvMUEeJ2EZ0GKzvrqXJhBntLbqc9bGn7FdT7S/X7n3Pku2JYRs0lFBeRD0ul8CyG3sBD2Kg4aJ2u8vst/JvVoEyY7PpVcnyIWqlQknGzZl84mcdsiqkf6j5PhyfkLBr7kD/7q3OaM5jbnTpx4DZ+1X68PN+PqgERcltmkNF8uDqq44iMKB6kgCxgThaKWeisLi9uSRYLtTmoRRrFE4QDSwxEOjrXHhgBzZgNcrO45gCEPLt9LtRqBK7qKxB/9q3xEzMG+rq7gDLc8ON9Yu3sTX9noCFRt8Fkt5o6tfRsTEDyy0VTYMGWUTLXlE9iR2hDC63vKbiVgZWA7HKarUV/RhdA1lXteKZDxYwAmpuwn8JnW1Oc5ncgnVak+KBNU2S05tTz9zqWx1RU5Fl7ZV64qwhEohuLHPhbaHyvYlJ3pjeySaxFkq9oFiEGOocJWXJqRuiJ2eAkRjsqJDyQnzcqvEqUhTxxtYQyHmdjCVTb2g7kgZiyeIluM40UDZjnzmTDGNGCi2hDfdEf8N8NCO/jL5wHH/6iMmVPFI6RwtIqcLVdW0J7/TAeVwum8+ILPES4PzwkFodk/U7v1bn5YsixPhq0jVg8xXChli6qZwHWKQz9U9H4WwLkJJ3g7y+fDJgBip05dRR653UKFcdSWaDbSpqakwKiLuPHiLGmfQpQ1VUc1HkjHV58Ghq6itjyrPA2ukgIRKA2wuMw2Nbjmb2rlfuG+euYbI46DbjYG57rj0NcZIZJ4QOtVp8FaW7smWl6vAWO4B5DWKpAD7uXJDX/dnsDId/R8wpNzGAEjIYBvarQ0U1e6lWuv/PJXZRuyAQuk+kmiLjOH2OKuRVPIRg6g45CMRQQ3Ia+yeZ+m9DwgMaHg5DlpDn0gY7c1+wZIrmV2nguXuFURUVYYtaa+NlUlfWcUwkNe/2HX5a65rDh9Kl+a7CcaB4/hG04h3AVI0mJ6WxikYlND+1OxEIcn8m3LAnTJDqrliQ/V6gfL/KPhbIrWRWiSiiw7p2GrQyAZ78CLi0HmL3XbxKm/MSV8EvVFRWPIEwxrGPrJSGmK02UzoVoHsT2dke7h1QyVmIY5dhO0BkFzONhZxb5Cay4N3Vfe1rVqbD2LUxSIdmXc//mu/ipE+WLBerwVuPRRBrxTrbwZKeYWflXItLHkiZzB8cMOp1Rz+ltVc0rQuVjJNnMrmjyICqWC7dteBoxxKQNcyDN3H/rAD24uusQMx4cRRIVc7RwJzJiT7+y1HrSMSsPewjiDf/jNKjPBcf8myOHg2PtQt/ZIIqSrCp6Oz8uRg4wf4JG0Njc78kR7KD+RpO9OSHHPm+E37keHgPevQXZCccUjhL6/Zdcc7OhmO9Q84ff1UPH3Q/M0Mg/8CHNPc7gplbmRzdHJlYW0KZW5kb2JqCgo4NCAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovTGVuZ3RoIDQ2MAo+PgpzdHJlYW0KeJxdk8+OozAMxu88RY6zhxE4KQmVKiTagtTD/tF29gEopF2kbUApPfTtN/jLdHcGCaQftuPPdpzuDvuDG2aR/vBjd7SzOA+u9/Y23n1nxcleBpeQFP3QzZH4213bKUlD8PFxm+314M5jstkIkf4M1tvsH+Kl6seT/ZKk331v/eAu4uXX7hj4eJ+mP/Zq3SyypCxFb8/hpK/t9K29WpFy2OuhD/ZhfryGmH8eb4/JCslMUNONvb1NbWd96y422WThKcWmCU+ZWNd/sssCYadz97v17E7BPctWVC5EFUgxyRUoZ1IGZJjyaNsxGdjyDIRTcgmqQTizVkya81EmQSuQBnE+klCmCxDy6TWTykFbUAFiLbSKng1TvmUyGQhaDCsjjexGgdYgaNHRk7XIAvkUgVCf0kw1dMoMBC2yZmpg2xoQ6pOsTFETSGa05kHFiXyej6z2yMV1y+qDjuqDjmoHQr9qTETr5cWfKtb3XqOsoFVFQv2htf/p0e96nvcrh1seb8qep9qgyw0kaLSX+HiidVSCWXE9pNBezeFUcJuoiPOAZ2HwEyJNEWVByHK1lxV87k139z6sDO8p78qyJYOzz1WexmmJWt6/sZH8CwplbmRzdHJlYW0KZW5kb2JqCgo4NSAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovTGVuZ3RoIDM2Nwo+PgpzdHJlYW0KeJxdkt1qg0AQhe99ir1sL4Lurq4JiJBqBC/6Q20fwOiYCnWVjbnw7bs7s02hQoSPmTlzMp6wqMtajysL38zcNbCyYdS9get8Mx2wM1xGHXDB+rFbPeG7m9olCO1ws11XmGo9zEGWMRa+2+p1NRt7OPbzGR6D8NX0YEZ9YQ+fRWO5uS3LN0ygVxYFec56GKzSc7u8tBOwEMd2dW/r47rt7Mxfx8e2ABPInNx0cw/Xpe3AtPoCQRbZJ2dZZZ88AN3/qwtBY+eh+2oNtnPbHkUxzx3xA5FAEjFRgpT4WomUHpES6kxPRBLpJJEUavJIEMVEigg1ud+nUiRBXtSeiLarA5L0tSPRnqhAin1nhZSQlxSdcUXbU0lE+1LyonwnednThlQ5EiciETmSXkUkeFR/Pfl7y/vtJf05mdKlUCmqnpCqgkySLVk64pIcqNLrkpL7bi5f91B0N2NsHjCEGAQXgVHDPafLvLgp9/sB5JS+ggplbmRzdHJlYW0KZW5kb2JqCgo4NiAwIG9iago8PAovU3VidHlwZSAvWE1MCi9UeXBlIC9NZXRhZGF0YQovTGVuZ3RoIDQ3NAo+PgpzdHJlYW0KPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyI+PHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpwZGZ1YWlkPSJodHRwOi8vd3d3LmFpaW0ub3JnL3BkZnVhL25zL2lkLyI+CjxwZGZ1YWlkOnBhcnQ+MTwvcGRmdWFpZDpwYXJ0PjxkYzp0aXRsZT48cmRmOkFsdD48cmRmOmxpIHhtbDpsYW5nPSJ4LWRlZmF1bHQiPlJlcG9ydCBjYXJkIMK3IFNlbWVzdGVyIDE8L3JkZjpsaT48L3JkZjpBbHQ+PC9kYzp0aXRsZT4KPC9yZGY6RGVzY3JpcHRpb24+PC9yZGY6UkRGPjwveDp4bXBtZXRhPgo8P3hwYWNrZXQgZW5kPSJ3Ij8+CmVuZHN0cmVhbQplbmRvYmoKCjg3IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9UeXBlIC9PYmpTdG0KL04gNTAKL0ZpcnN0IDM4MQovTGVuZ3RoIDExOTgKPj4Kc3RyZWFtCnicxVdbT+M4FH7vrzhvCxqN4mucrBASpRQQC1u13afRPmRai622TVCaauHfz2c7U6ANbSMGti3YPvfv+PjE4cRIkJCGJKlYkCKVxKQpFowMGa0pIZOmhK9kxBmlqSHOMdOKuMBUp8Qlpgp0kCQDUWOM8S8GSSTEHSuFEqZagQ+VmGmCDx6nMQmwDOSFY7EE4WA0nIQCS0oSYHEnh5/U4BuwoATTQqUAkIKlUkKEwiAo6ViJJAlkKeKCCcnhXCqMCfgaLM1JxiABk0OvDJgQiRWYMGVYSgqsJGGkIJoqpAb5YQCr8OMGC0eCEagoxQwSiBFxKzd1wgmmDESYMkaThqkEIOBaJYj75KQTjWfV3NJJ/6LfZ0wLxmLNmGEYsTZYG8WYcGuJPx5ocU3rmjBqGfTiXq0vg56fiyAj+WknOi9tVhUlHZ3/UxaL2Wpx3IkGZTFdTSyIo39nWTTo9WnBdXJcS8+KvJdVlo56vwsmYi6Qeia4YF8Y+w0/yN0W0z0ip6cdD/bpwVI0yO5tJxraZbEqJ3bp04AgJiNb0TfyAURj+1hRdL2AaLcez+vxmv7uRBeP1eWock6d9iU2GIU8dH6ifpFXntrH9nhq1Efuf/KdyK2dzrJu8Qh3DF9EjCIXzu45lG1eLSkJBqNRVa4m1SArPZUBQ/Z9SdEIIXsaTklt2LmcZMQ7UfeWoruiXGTz18BdZLC4+l75pSPCYDdbWh9zdOY/Xy7tbFl9Hdr71TwrATWfFNNZfg/4UzicVU9frzpRzy4nNp9meeV0l0BifCQOxLj4K59ByVKiXkZ3WBTdl1GM7GLWLebTw8NIeEMYejsMVwVLl/AVnCJpN7OpUxe19ivZsAnj0tphUSD4G/QjvzthDxzjDgVzY5+cpWcixXGQu+6FZRKWw2Jub7MHXyUXC9h/yHK/1YXD51ehUjZDuJjbBQQp6hWT1cK6RP6RQefI5u4kUW3/xnXKLcQbJu6KPFCcYrpW5HsVz0qvUruAzjfXiV3aeCgB7q259uMGLcMQVnFYxertPDdHWAcWDe7DHgXHzDV/71OHIT7Abki0N7o2xRsqdWc4cjsc0UJdbKvL96mrnepX/GUSb9yzsB1es+1R71RHo5rbt3eOu8ev2ysRikaGilD8gA0cD73d9NmaCGoiFIPQhxi5ckbEuopFHdwZzDmlP9cQRpPC6Z8X89XCncwN9rD4zx1ZHP0tFlSeWS2KXTSkLG6HRn04GnQ1OsrRX1n4yOMWABuOj2kHMP50gKoNQL0NMGlb1KFlynBO5I5H02aWzDpL6Z4sIRu/MEVSt0lRsp2idDe63mt0kr+F7spmU1u6B/rrCt0I1mfz44+zZNtIOWsHVbaDqv4vqA1PJs5bFr4M/VvWT4b04MKXap2vfe3h1xa+Yi0KXzb0Br778hDK4QW85D2Vj2g/qxwarg1890VnE6pi76n8T4SaNkDdfSnbrnwVmryqL0OH3GZD5av1zU692Sk+pvLbtHzV1B32XCN7G/D0uyr/0xqhUg1Q99zhNqGad1X+50GNG6Duvs01vtr5AxCavT7kNeBKeO/rl17d8qVXNZ3Y3Ze0wYZH8dPjD+iBNUMKZW5kc3RyZWFtCmVuZG9iagoKODggMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL09ialN0bQovTiAyNwovRmlyc3QgMTk4Ci9MZW5ndGggMTMwMgo+PgpzdHJlYW0KeJzFVltvE1kMfs+v8GOrFZ1zv0gIqSVcKmhBBMHuVjwMySGMNslEMxOg/35tn5k0DSlq2YfNQ87N9mf7+PMcq0CA1eAMWANSa7AWZMCVA2UCWA8q4hBAOwU2gtESnAATFDiJOg54Hwc0ggdoyCsDzoIPAXcgelx5kEJ6cAGkDCgbQSoRwQsc8dBLhEYbXoG0QoLXIJ3Cc3TJa7ToQEayjN5I9DMIUB6FgkTvcP/x41Hx/nqdoJh0zWbaPVuk5aiYQHFZr/LOqHgLVmKs73A2B5Vnr9Ds6MmT0f30pRy0rihZOKcs0fDpl0ZeKkbXgzZmmGb3xs1Yt/1W4pf6b/cQ/QMR3QFE+ZuZipwiJ++fqTBoYz09zO94wG91j0zdIKqHIboDNaX0wzN1S9/8R31L+ldILU65zBcgc8VKm4dcuJIDxxzlIYuofKayns4Xp3Ue8pnOekbkIZ+ZbNr4TI18ZrPpXPN9Ifb32iebOgcPpq+Qm8jflk1ade+blEbF5WbZYjkJai23Kul1taw6Ojpa1bMk8k8f7y6NPUb54rJcpgOCKuPv7hrctfu7Gq2osL9rxDHon2QJ0ajbjr6qZoTu/CEmvNl0i2qV2lHxvGrajlojX+frcmfxtN6sOrgpj6pbJDg6/VbCRd22x6NinFD6KpcCFH/+9TfezYlUMQps11GeGOP4ejAZObfUitn05Bm22jztHZC7DuhdB/SeAxdl9zUty66a3ukDMtMqdSJM5N5ygz+Ehvimd+Uy/ejoU7BLxAz0bDVfVO1XWJSr+aacJyib7leQxpsTHyM3woOQ29bapG/biDO+PoA/mVZpNU13IWrhTERU5U+cwqTfiRp3UQ90nKdlVy7qOenOsWL7e7kom3/OV1/qnc/dsJUP0wywMSSy1TcNos67uu6gb3BDlW2v/UOVvqcGHfmSGgqtZePjql0vyutxPc2Bs9VivFkv0g/sR9WSJuR/teom0xJNzrkvZejXeDtwlFaYpovUlTMMBoL7Ocrn9arDPE6bat3VzYjXRFEoTvn3x4tUtd2jd2m+WZR0vijnLVZ/cdpOKaNSCMs3watHKloKOy0/4EnEWi3XL1M1/4pHXopRcY45raanWEIJREY7O6t/4C0+UkLgH3YzpbGzSYHfg09Z4nm1SAr8gS82nY72YqCHCqf1rGwTHd0VymTzucs3fT4mOTKJ3z5cva9fnI8vyjUU5zMMq+queXty3WJk29tHQ2ivuUbyz+rPVJBvmllq6B6OBr1jglnjTS0pPfxeKD5itJJ6EL7EPlGjv8K61DjVNHU8xVZNu1i7gO9A/IAHnkacBnyAeUNCUtLacZPHlsxFzDNDwkp5UsQHF86t5FeA5ccirUO/zhrWsRSCXIEmqWh4HRlasowytKcF78WsR+9G3JO+94tkca3YZc8xGb+DpH0cEJXgiCUjKp471rI0DxS/xYQEjBHXkf3HXasJ0QSy6oLO8UZCcoZ0dCAvKSeESvtek6yyhOcxBo+dSNH7lnNgOLHYn0iGU49FN/6I1yDuS5Sz3eqapGV1Vi9mD2KKkb/DlDgwxYs9psR7MiWIfabcEcv/SRXBpBDIhsiVS8tot3SRNLVmEFJu4Al9bpEj+KyiShnqricd88EpueUCzfvKjJkLWUJseeBEzwPHFSm42kTg+icMFXe4gBVN8gMXMqk1V6URWw5YveUAfq9uOJAtZQ5wPfc1rDk4lgkybGsVmwNl61/foogXCmVuZHN0cmVhbQplbmRvYmoKCjg5IDAgb2JqCjw8Ci9TaXplIDkwCi9Sb290IDc0IDAgUgovSW5mbyAxIDAgUgovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvWFJlZgovTGVuZ3RoIDE5NAovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCA2IDcgNzEgNzkgMyA4MyA3IF0KPj4Kc3RyZWFtCnicJc+3UUNRFEXR+z7eSjiZjzdCCGFEQkAj3EbogToIKIKhEaoRb42SNXOiMzsi5vMm3iNQ0GAJy1jBKtawjg1sYgvb2MEuOuhiD/s4wCGO0EMfAwzR4hgnOMUZznGBS1zhGjcY4RZj3GGCe0zxgEc84RkzvDSRylN5Kk/lqTyVp/JUnspTeSpP5ak8lafyVJ7KU3kqT+WpPJVn9Ep0F5d9DErnczGHaEv7F1FG35Xxb2XyUZl+VWY/lde3iH8lwSkdCmVuZHN0cmVhbQplbmRvYmoKCnN0YXJ0eHJlZgoxMzg4MgolJUVPRg=="
+    },
+    {
+      "operation": "seeFamily",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": {
+        "data": {
+          "adults": [
+            {
+              "id": "a7499c10-0301-746d-84ba-455db6a489e9",
+              "initials": "MM",
+              "isMe": true,
+              "mayPickUp": true,
+              "name": "Maya Moss",
+              "relation": "mother"
+            },
+            {
+              "id": "6f1507c3-ea00-7a40-87c3-a082b7838c1d",
+              "initials": "NV",
+              "isMe": false,
+              "mayPickUp": true,
+              "name": "Nora Vale",
+              "relation": "grandmother"
+            }
+          ],
+          "alerts": [],
+          "asked": [],
+          "askedAlert": null,
+          "contacts": [
+            {
+              "channel": "email",
+              "id": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+              "isOff": false,
+              "shown": "maya-fb3f8908@riverbend.example"
+            },
+            {
+              "channel": "text",
+              "id": "01a2a9b6-eee6-7a92-89cb-5785e24908f6",
+              "isOff": false,
+              "shown": "(503) 555-0142"
+            }
+          ],
+          "language": "en",
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd"
+        }
+      }
+    },
+    {
+      "operation": "askForNewContact",
+      "sent": {
+        "address": "maya.moss@riverbend.example",
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"
+      },
+      "body": { "data": { "sentTo": "m•••@riverbend.example" } }
+    },
+    {
+      "operation": "proveNewContact",
+      "sent": {
+        "address": "maya.moss@riverbend.example",
+        "code": "111111",
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"
+      },
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "REFUSED",
+          "details": { "reason": "wrong" },
+          "message": "It can't be done as things are now"
+        }
+      }
+    },
+    {
+      "operation": "answerMessage",
+      "sent": { "choice": "yes", "deliveryId": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe" },
+      "body": { "data": { "next": "known" } }
+    },
+    {
+      "operation": "listChildren",
+      "body": {
+        "data": [
+          {
+            "className": "6A",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+            "initials": "AM",
+            "languages": ["en"],
+            "name": "Ava",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          },
+          {
+            "className": "3B",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": { "en": "Christmas", "es": "Navidad" },
+                "title": null
+              }
+            ],
+            "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
+            "initials": "LM",
+            "languages": ["en"],
+            "name": "Leo",
+            "saidAway": [],
+            "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+            "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
+          }
+        ]
+      }
+    },
+    {
+      "operation": "announceAbsence",
+      "sent": {
+        "endsOn": "2026-12-24",
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+        "reason": "sick",
+        "startsOn": "2026-12-24",
+        "words": ""
+      },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "takeBackAbsence",
+      "sent": {
+        "endsOn": "2026-12-24",
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+        "startsOn": "2026-12-24"
+      },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "writeToTeacher",
+      "sent": {
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
+        "teacherId": "4879797e-eb65-7042-8b27-a6b006cd2334",
+        "words": "Ava left her jacket in the classroom."
+      },
+      "body": { "data": { "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5" } }
+    },
+    {
+      "operation": "askToCorrectAlert",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "words": "Peanut allergy" },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "askForAdult",
+      "sent": {
+        "ask": { "familyName": "Moss", "givenName": "Sam", "relation": "uncle" },
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"
+      },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "sayAiChoice",
+      "sent": { "mayUse": false, "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "removeOwnContact",
+      "sent": {
+        "contactId": "01a2a9b6-eee6-759e-9d61-05c246cf52fc",
+        "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"
+      },
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "REFUSED",
+          "details": { "reason": "lastOne" },
+          "message": "It can't be done as things are now"
+        }
+      }
+    },
+    {
+      "operation": "writeInTalk",
+      "sent": { "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5", "words": "Thank you!" },
+      "body": { "data": {} }
     }
   ]
 }

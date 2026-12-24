@@ -18,6 +18,29 @@ const OWNERS: Record<string, string> = {
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
   "Enter/SecondStepSheet.swift: checking, sending":
     "The second step's sheet: closing it answers whoever asked, and only a new code goes on.",
+  "Family/Answers.swift: recorder":
+    "a voice nobody stopped is thrown away with the message it answered; one that's on its way goes on",
+  "Family/ChildScreen.swift: takingBack": "the page's own; OneChange still saves what was sent",
+  "Family/ChildSheets.swift: telling":
+    "a sheet the router presents, above anything a layout change can redraw; OneChange still saves what was sent",
+  "Family/ChildSheets.swift: writing":
+    "a sheet the router presents; TalkWriting still sends what was sent",
+  "Family/DetailsScreen.swift: choosing, knowing, pickingUp, reaching":
+    "the page's own, one for each part; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: asking":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: change":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: telling":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/FamilyOnToday.swift: booking":
+    "a card of Today's; OneChange still books what was tapped, and only its problem goes",
+  "Family/FamilyOnToday.swift: flow":
+    "a card of Today's; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Family/LinkedMessageScreen.swift: message.flow, message.stopping":
+    "held by the window's LinkedMessage, which a layout change keeps",
+  "Family/ReportCardScreen.swift: reading":
+    "a paper nobody waits for anymore, which the next visit reads again",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
@@ -179,6 +202,10 @@ const OWNERS: Record<string, string> = {
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: more":
     "The speaking hub owns history pagination above its PaneSplit.",
+  "Messages/TalkScreen.swift: flow":
+    "the talk's own page; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Messages/TalkScreen.swift: writing":
+    "the talk's own page; TalkWriting still sends what was sent",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",
