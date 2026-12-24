@@ -1,13 +1,10 @@
 import "server-only";
-import { writeHomeIdea } from "@zoonk/ai/tasks/schools/write-home-idea";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
-import { askForTeacher } from "../ai/ask-about-student";
 import {
   type TakenWork,
   delaySchoolWork,
@@ -15,9 +12,7 @@ import {
   oweSchoolWork,
   oweSchoolWorks,
 } from "../due/school-due";
-import { hideNames } from "../messages/hide-names";
 import { type MessageAsks, readAsks } from "../messages/message-asks";
-import { listNameWords } from "../messages/names-of-school";
 import { getSchoolLanguage } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
 import { toJson } from "../work/to-json";
@@ -27,13 +22,9 @@ export const REPORT_WORK = "tellReport";
 
 /** A family hears once about a term, so the word waits for the other subjects, and no longer than this. */
 const WAIT_MS = 3 * MS_PER_DAY;
-/** After this it goes without an idea for home, rather than ask a model again and again. */
-const MOST_TRIES = 2;
-/** Three short sentences in any language. Longer isn't what was asked for. */
-const MAX_IDEA = 400;
 
 type ReportAsks = Extract<MessageAsks, { kind: "report" }>;
-type ReportWork = Pick<TakenWork, "rowId" | "schoolId" | "tries">;
+type ReportWork = Pick<TakenWork, "rowId" | "schoolId">;
 
 /** In the transaction that shares a subject's term: one word owed for each student, whoever shares next. */
 export async function oweReportWords(
@@ -115,7 +106,6 @@ async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId:
   const { yearId } = await db.schoolClass.findUniqueOrThrow({ where: { id: classId } });
   const { rules } = await readYear(db, yearId);
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
-  const grades = rules.stages.flatMap(({ grades: every }) => every);
 
   const lines = shown.flatMap(({ classSubject, comment }) =>
     classSubject && comment
@@ -131,7 +121,6 @@ async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId:
 
   return {
     aboutId: enrollment.personId,
-    age: grades.find(({ key }) => key === enrollment.gradeKey)?.age ?? null,
     enrollmentId,
     isWhole: shown.length >= subjects,
     lines,
@@ -163,104 +152,47 @@ async function addToReport(
   await oweSchoolWork(db, { dueAt: now, kind: "prepareMessage", rowId: messageId });
 }
 
-/** Whether to write it now, with what a model may read of it. */
-async function planReport({
-  db,
-  now,
-  rowId,
-  school,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  rowId: string;
-  school: SchoolFacts;
-}) {
-  const report = await readReport({ db, now, rowId });
-  const asked = { action: "change", area: "messages", audiences: ["staff"] } as const;
-
-  if (!report || checkOpen(school, asked) !== "open") {
-    await finishSchoolWork(db, { kind: REPORT_WORK, rowId });
+/** Until when it waits for the other subjects. Null once every one is there, or it waited long enough. */
+function getNextLook({ isWhole, waitsUntil }: Report, now: Date): Date | null {
+  if (isWhole || now >= waitsUntil) {
     return null;
   }
 
-  const told = await findReportMessage(db, report);
-
-  if (told) {
-    await addToReport(db, { messageId: told.id, now, report });
-    await finishSchoolWork(db, { kind: REPORT_WORK, rowId });
-    return null;
-  }
-
-  if (!report.isWhole && now < report.waitsUntil) {
-    const tomorrow = new Date(now.getTime() + MS_PER_DAY);
-
-    await delaySchoolWork(db, {
-      dueAt: tomorrow < report.waitsUntil ? tomorrow : report.waitsUntil,
-      kind: REPORT_WORK,
-      rowId,
-    });
-
-    return null;
-  }
-
-  return { language: getSchoolLanguage(school), names: await listNameWords(db), report };
-}
-
-/** One thing to do at home, where the school lets a model help with comments. Empty when it can't. */
-async function thinkOfIdea({
-  plan: { language, names, report },
-  schoolId,
-}: {
-  plan: NonNullable<Awaited<ReturnType<typeof planReport>>>;
-  schoolId: string;
-}): Promise<string> {
-  const written =
-    report.lines.length > 0 &&
-    (await askForTeacher({
-      ask: () =>
-        writeHomeIdea({
-          age: report.age,
-          analytics: { contentScope: "personal", schoolId },
-          comments: report.lines.map(({ subjectKey, words }) => ({
-            subject: subjectKey,
-            words: hideNames(words, names).text,
-          })),
-          language,
-        }),
-      enrollmentId: report.enrollmentId,
-      schoolId,
-      tool: "comments",
-    }));
-
-  const idea = written ? (written.data.idea?.trim() ?? "") : "";
-  return idea.length <= MAX_IDEA && !/[⟦⟧]/u.test(idea) ? idea : "";
+  const tomorrow = new Date(now.getTime() + MS_PER_DAY);
+  return tomorrow < waitsUntil ? tomorrow : waitsUntil;
 }
 
 /**
- * Tells a family once that a term's report is there, with what teachers wrote and one thing to do at home.
- * Everything is read again as it's written, so a term taken back meanwhile tells nobody.
+ * Tells a family once that a term's report is there, with what teachers wrote. It's read as it's written, so a
+ * term taken back meanwhile tells nobody.
  */
-export async function tellReport({ rowId, schoolId, tries }: ReportWork): Promise<void> {
+export async function tellReport({ rowId, schoolId }: ReportWork): Promise<void> {
   const now = new Date();
-
-  const plan = await workInSchool(schoolId, ({ db, school }) =>
-    planReport({ db, now, rowId, school }),
-  );
-
-  if (!plan) {
-    return;
-  }
-
-  const idea = tries > MOST_TRIES ? "" : await thinkOfIdea({ plan, schoolId });
+  const due = { kind: REPORT_WORK, rowId } as const;
+  const asked = { action: "change", area: "messages", audiences: ["staff"] } as const;
 
   await workInSchool(schoolId, async ({ db, school }) => {
-    const { enrollmentId, termKey } = plan.report;
-    const lock = `${REPORT_WORK}:${enrollmentId}:${termKey}`;
-    await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text`;
-
     const report = await readReport({ db, now, rowId });
 
-    if (report && !(await findReportMessage(db, report))) {
+    if (!report || checkOpen(school, asked) !== "open") {
+      await finishSchoolWork(db, due);
+      return;
+    }
+
+    const lock = `${REPORT_WORK}:${report.enrollmentId}:${report.termKey}`;
+    await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text`;
+
+    const told = await findReportMessage(db, report);
+    const nextLook = told ? null : getNextLook(report, now);
+
+    if (nextLook) {
+      await delaySchoolWork(db, { ...due, dueAt: nextLook });
+      return;
+    }
+
+    if (told) {
+      await addToReport(db, { messageId: told.id, now, report });
+    } else {
       const { recipients } = await listFamilies(db, [report.aboutId], { whoSee: true });
 
       await writeMessage({
@@ -269,16 +201,16 @@ export async function tellReport({ rowId, schoolId, tries }: ReportWork): Promis
         message: {
           aboutId: report.aboutId,
           asks: toAsks(report),
-          language: plan.language,
+          language: getSchoolLanguage(school),
           senderId: null,
-          words: idea,
+          words: "",
         },
         recipients,
         school,
       });
     }
 
-    await finishSchoolWork(db, { kind: REPORT_WORK, rowId });
+    await finishSchoolWork(db, due);
   });
 
   revalidateCacheTags([

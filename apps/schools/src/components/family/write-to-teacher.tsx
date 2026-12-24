@@ -2,6 +2,7 @@
 
 import { FormSheet } from "@/components/app/form-sheet";
 import { Face } from "@/components/class/face";
+import { KeptNote } from "@/components/messages/kept-note";
 import { writeToTeacherAction } from "@/lib/message-actions";
 import { getTalkPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
@@ -82,6 +83,7 @@ export function TheirTeachers({
             onChange={(event) => setWords(event.target.value)}
             value={words}
           />
+          <KeptNote />
         </FormSheet>
       )}
     </PageSection>

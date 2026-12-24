@@ -34,13 +34,13 @@ export async function hearAnswer({
   message: SeenMessage;
 }): Promise<HeardAnswer> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const { message } = await db.messageDelivery.findUniqueOrThrow({
+    const { childIds, message } = await db.messageDelivery.findUniqueOrThrow({
       include: { message: { select: { aboutId: true } } },
       where: { id: deliveryId },
     });
 
     const { aboutId } = message;
-    const isAllowed = await mayAiReadMessage({ aboutId, db, school });
+    const isAllowed = await mayAiReadMessage({ aboutId, childIds, db, school });
     return isAllowed ? { names: await listNameWords(db) } : null;
   });
 

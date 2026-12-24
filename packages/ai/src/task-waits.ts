@@ -171,8 +171,6 @@ export const TASK_WAITS = {
   "write-brand-page": "learner",
   "write-class-questions": "later",
   "write-first-stop-practice": "learner",
-  /** Goes to a family at the school's calm hour, and nobody watches it being written. */
-  "write-home-idea": "later",
   "write-item-set": "soon",
   "write-listening-set": "soon",
   "write-opening-path": "learner",

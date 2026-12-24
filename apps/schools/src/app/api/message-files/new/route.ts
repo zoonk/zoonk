@@ -13,7 +13,7 @@ export const POST = appPostRoute("newMessageFileRoute", async (request) => {
 
   const message = await readTheirMessage({ deliveryId, link });
 
-  if (!message) {
+  if (!message?.mayAnswer) {
     return { status: "notFound" };
   }
 

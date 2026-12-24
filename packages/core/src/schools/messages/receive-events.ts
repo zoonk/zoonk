@@ -1,4 +1,5 @@
 import "server-only";
+import { type ContactWhereInput } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { changeByLink } from "../access/run-by-link";
@@ -9,7 +10,7 @@ import { makeDeliveryLink, readDeliveryLink } from "../sessions/delivery-link";
 import { answerMessage } from "./answer-message";
 import { type ProviderEvent } from "./channels/channel";
 import { readWhatsAppVoice } from "./channels/whatsapp";
-import { DELIVERY_WORK, saveTryResult } from "./deliver-message";
+import { saveTryResult, toDeliveryKind } from "./deliver-message";
 import { readReference } from "./delivery-reference";
 import { type StoredFile } from "./message-files";
 import { findAnswered } from "./reply-keys";
@@ -58,7 +59,7 @@ async function receiveReport({ reference, result }: Reported): Promise<void> {
     }
 
     if (saved?.isLast && outcome.result !== "sent") {
-      await oweSchoolWork(db, { dueAt: now, kind: DELIVERY_WORK, rowId: deliveryId });
+      await oweSchoolWork(db, { dueAt: now, kind: toDeliveryKind(saved), rowId: deliveryId });
     }
   });
 
@@ -82,14 +83,17 @@ function readChoice(choice: string | null): { key: string; link: string } | null
   return link && key ? { key, link } : null;
 }
 
-/** They said stop to the whole phone, so nothing of that school's goes there. */
+/** They said stop to the whole phone, so nothing of that school's goes there and what it had open is closed. */
 async function stopPhone({ phone, schoolId }: { phone: string; schoolId: string }): Promise<void> {
-  await workInSchool(schoolId, ({ db }) =>
-    db.contact.updateMany({
-      data: { stoppedAt: new Date() },
-      where: { address: phone, channel: { in: ["text", "whatsapp"] } },
-    }),
-  );
+  const contact = {
+    address: phone,
+    channel: { in: ["text", "whatsapp"] },
+  } satisfies ContactWhereInput;
+
+  await workInSchool(schoolId, async ({ db }) => {
+    await db.contact.updateMany({ data: { stoppedAt: new Date() }, where: contact });
+    await db.schoolSession.deleteMany({ where: { contact } });
+  });
 }
 
 /** Their own voice, kept where one recorded on the page is, for the office to hear. */
@@ -133,21 +137,26 @@ async function receiveReply(reply: Replied): Promise<void> {
     return;
   }
 
-  const { deliveryId, schoolId } = found;
+  const { deliveryId, schoolId, way } = found;
 
   if (readStop(reply)) {
     await stopPhone({ phone: reply.from, schoolId });
     return;
   }
 
-  const link = makeDeliveryLink({ deliveryId, now, schoolId });
+  const link = makeDeliveryLink({ deliveryId, now, schoolId, way });
 
-  await changeByLink(link, answerMessage, {
+  const answer = await changeByLink(link, answerMessage, {
     choice: tapped?.key ?? null,
     deliveryId,
     voice: await keepVoice({ deliveryId, schoolId, voice: reply.voice }),
     words: tapped ? null : reply.words,
   });
+
+  if (answer.status !== "ready") {
+    // Their phone was taken out, or the child left: nobody at the school sees it, so somebody of ours knows.
+    reportFailure("An answer by phone couldn't be kept", { key: "schoolReply" });
+  }
 }
 
 /** Everything a provider told us in one call. One that fails is asked for again by the provider itself. */

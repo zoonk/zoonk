@@ -100,6 +100,42 @@ describe("a letter that goes home in a child's bag", () => {
     await expect(countLogins(personId)).resolves.toBe(1);
   });
 
+  it("is over once the phone it was made for stops, and the office makes another", async () => {
+    const phone = "+15125550164";
+    const personId = await addAdult(phone);
+    const [letter] = await print(personId);
+    const link = letter?.link ?? "";
+
+    await atHome((db) =>
+      db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: phone } }),
+    );
+
+    await signInToSchool(await userFixture({ name: "Whoever opened the bag" }));
+
+    await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "ended" });
+    await expect(seeInvitation({ link })).resolves.toStrictEqual({ status: "ended" });
+
+    // Nor does another phone of hers bring the old one back.
+    const other = "+15125550165";
+
+    await atHome((db) =>
+      db.contact.create({ data: { address: other, channel: "text", personId } }),
+    );
+
+    await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "ended" });
+
+    const [next] = await print(personId);
+
+    expect(next?.link).not.toBe(link);
+
+    await signInToSchool(await userFixture({ name: "Nia" }));
+
+    await expect(joinSchool({ link: next?.link ?? "" })).resolves.toStrictEqual({
+      sentTo: "•••• 65",
+      status: "codeNeeded",
+    });
+  });
+
   it("joins a teacher's own record once their phone proved it's them, and nobody else's", async () => {
     const phone = "+15125550162";
     const personId = await addAdult(phone);

@@ -7,9 +7,10 @@ import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { finishSchoolWork } from "../due/school-due";
 import { toJson } from "../work/to-json";
-import { DELIVERY_WORK } from "./deliver-message";
+import { toDeliveryKind } from "./deliver-message";
 import { readTries } from "./delivery-tries";
 import { readClassmates } from "./find-recipients";
+import { mustBeTheirs } from "./may-answer";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS, type MessageAsks } from "./message-asks";
 import { type MessageAudience } from "./message-audience";
 import { PREPARE_WORK } from "./prepare-message";
@@ -38,6 +39,7 @@ async function sendTo({
   className,
   db,
   isAll,
+  language,
   now,
   school,
   senderId,
@@ -48,6 +50,8 @@ async function sendTo({
   className: string | null;
   db: SchoolsDb;
   isAll: boolean;
+  /** What the words are in, when it isn't the sender's own language. */
+  language?: string;
   now: Date;
   school: SchoolFacts;
   senderId: string;
@@ -85,7 +89,7 @@ async function sendTo({
       asks,
       // A message about one child is a talk with that family.
       ...((second || isAll) && { audience: toJson(audience) }),
-      language: pickLanguage({ contacts: sender.contacts, person: sender, school }),
+      language: language ?? pickLanguage({ contacts: sender.contacts, person: sender, school }),
       senderId,
       words,
     },
@@ -149,37 +153,36 @@ export const sendMessage = defineSchoolChange({
   target: ({ classId }) => ({ class: classId }),
 });
 
-/** To every family of the school, for whoever answers for all of it. */
+/** To every family of the school, by whoever answers for all of it. */
+export async function sendToEveryone({
+  db,
+  now,
+  school,
+  ...message
+}: Pick<
+  Parameters<typeof sendTo>[0],
+  "asks" | "db" | "language" | "now" | "school" | "senderId" | "words"
+>) {
+  const enrollments = await db.enrollment.findMany({
+    include: { person: true },
+    where: { AND: openOn({ now, schools: [school] }), kind: "main" },
+  });
+
+  const students = enrollments.map(({ person }) => ({
+    name: person.calledName ?? person.givenName,
+    personId: person.id,
+  }));
+
+  return sendTo({ ...message, className: null, db, isAll: true, now, school, students });
+}
+
 export const sendToSchool = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ ...written, schoolId: uuidSchema() }),
   name: "sendToSchool",
   output: sentSchema,
-  run: async ({ actor, db, now, school }, { asks, words }) => {
-    const enrollments = await db.enrollment.findMany({
-      include: { person: true },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main" },
-    });
-
-    const students = enrollments.map(({ person }) => ({
-      name: person.calledName ?? person.givenName,
-      personId: person.id,
-    }));
-
-    const senderId = actor.personId;
-
-    return sendTo({
-      asks,
-      className: null,
-      db,
-      isAll: true,
-      now,
-      school,
-      senderId,
-      students,
-      words,
-    });
-  },
+  run: ({ actor, db, now, school }, { asks, words }) =>
+    sendToEveryone({ asks, db, now, school, senderId: actor.personId, words }),
   target: ({ schoolId }) => ({ school: schoolId }),
   timeout: 20_000,
 });
@@ -194,7 +197,7 @@ export const takeBackMessage = defineSchoolChange({
     const { messageId } = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
 
     const copies = await db.messageDelivery.findMany({
-      include: { message: { select: { senderId: true, words: true } } },
+      include: { message: { select: { isUrgent: true, senderId: true, words: true } } },
       where: { messageId },
     });
 
@@ -207,9 +210,9 @@ export const takeBackMessage = defineSchoolChange({
       return refuse("alreadyGone");
     }
 
-    for (const { id } of copies) {
+    for (const { id, message } of copies) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await finishSchoolWork(db, { kind: DELIVERY_WORK, rowId: id });
+      await finishSchoolWork(db, { kind: toDeliveryKind(message), rowId: id });
     }
 
     await finishSchoolWork(db, { kind: PREPARE_WORK, rowId: messageId });
@@ -241,6 +244,7 @@ export const writeInTalk = defineSchoolChange({
     }
 
     if (adultId === actor.personId) {
+      await mustBeTheirs({ adultId, childIds, db, now, school });
       await writeReply({ adultId, db, delivery, now, school, voice: null, words });
       return { after: { written: true }, before: null, output: {} };
     }

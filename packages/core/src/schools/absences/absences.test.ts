@@ -6,15 +6,18 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { seeRoll } from "../attendance/see-roll";
 import { takeAttendance } from "../attendance/take-attendance";
+import { askFamilyCode } from "../families/family-code";
 import { type Sent, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { answerMessage } from "../messages/answer-message";
 import { readTries } from "../messages/delivery-tries";
-import { openMessage } from "../messages/open-message";
+import { openMessage, stopMessages } from "../messages/open-message";
 import { type SendingChannel } from "../messages/plan-delivery";
 import { seeMessage } from "../messages/see-message";
+import { stopByLink } from "../messages/stop-by-link";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { readStory } from "./absence-story";
+import { sayWhereTheyAre, seeAbsences } from "./list-absences";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
 
@@ -54,6 +57,7 @@ describe("an absence nobody explained", () => {
 
   const work = () => runSchoolWork(world.home.schoolId);
   const mailbox = () => world.accounts.mother.email;
+  const titles = () => mail.sent.map(({ title }) => title);
 
   function open(...kinds: SendingChannel[]) {
     mail = makeFakeChannel("email");
@@ -100,6 +104,13 @@ describe("an absence nobody explained", () => {
 
     expect(taken.status).toBe("ready");
   }
+
+  /** Away and unexplained, with the question on its way to the family. */
+  const send = async () => {
+    await sayAway("unexcused");
+    wait(2 * MINUTE);
+    await work();
+  };
 
   const readAll = async () => {
     const found = await atHome(async (db) => ({
@@ -436,6 +447,204 @@ describe("an absence nobody explained", () => {
     expect(readStory(absences[0]?.story).at(-1)).toMatchObject({ step: "here" });
   });
 
+  describe("with the mark changed to a reason, by somebody who didn't see the child", () => {
+    it("leaves an alarm as it is, and tells nobody the child is at school", async () => {
+      await sayAway("unexcused");
+      wait(2 * MINUTE);
+      await work();
+      await answer(mail.sent[0], "unknown");
+      await sayAway("excused");
+      wait(5 * MINUTE);
+
+      const { alarmed } = await work();
+
+      expect(alarmed).not.toStrictEqual([]);
+      expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "alarm" }] });
+
+      // Then a class has her in the room.
+      await sayAway("tardy");
+      await work();
+
+      expect(titles().at(-1)).toBe("Ava is at school now.");
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "closed" }] });
+    });
+
+    it("stops asking the family, sends nothing, and asks on when it was a wrong tap", async () => {
+      await addPhone();
+      open("email", "text");
+      await sayAway("unexcused");
+      wait(2 * MINUTE);
+      await work();
+      await sayAway("excused");
+      wait(31 * MINUTE);
+      await work();
+
+      expect([texts.sent.length, mail.sent.length]).toStrictEqual([1, 0]);
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "explained" }] });
+
+      await sayAway("unexcused");
+      await work();
+
+      expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "asked" }] });
+    });
+
+    it("asks nobody when it's changed before the question left", async () => {
+      await sayAway("unexcused");
+      wait(MINUTE);
+      await sayAway("excused");
+      wait(MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual([]);
+      await expect(readAll()).resolves.toMatchObject({ absences: [], dues: [] });
+    });
+  });
+
+  it("tells everyone at once when nobody in the office has a way in yet", async () => {
+    const where = { personId: world.staffId("office") };
+    const logins = await atHome((db) => db.schoolLogin.findMany({ where }));
+    await atHome((db) => db.schoolLogin.deleteMany({ where }));
+
+    await sayAway("unexcused");
+    wait(2 * MINUTE);
+    await work();
+    await answer(mail.sent[0], "unknown");
+    const { alarmed } = await work();
+
+    await atHome((db) =>
+      db.schoolLogin.createMany({
+        data: (logins ?? []).map(({ personId, userId }) => ({ personId, userId })),
+      }),
+    );
+
+    expect(new Set(alarmed)).toStrictEqual(
+      new Set(
+        (["coordinator", "counselor", "principal"] as const).map((who) => world.staffId(who)),
+      ),
+    );
+  });
+
+  it("stays open for a person to read when the family only wrote, and asks them nothing more", async () => {
+    await addPhone();
+    open("email", "text");
+    await sayAway("unexcused");
+    wait(2 * MINUTE);
+    await work();
+    await answer(texts.sent[0], null, "I don't know where she is");
+    wait(31 * MINUTE);
+    await work();
+
+    // The other phone isn't tried: somebody said something.
+    expect(mail.sent).toStrictEqual([]);
+
+    const see = () =>
+      world.as("office", async () => {
+        const seen = await askSchool(seeAbsences, { schoolId: world.home.schoolId });
+        return seen.status === "ready" ? seen.data.absences : [];
+      });
+
+    await expect(see()).resolves.toMatchObject([
+      { heard: [{ words: "I don't know where she is" }], state: "toRead" },
+    ]);
+
+    // Still there the day after, and gone once a person closes it.
+    wait(24 * 60 * MINUTE);
+    const [left] = await see();
+
+    expect(left).toMatchObject({ state: "toRead" });
+
+    const { absenceId = "", personId = "" } = left ?? {};
+
+    await world.as("office", () =>
+      changeSchool(sayWhereTheyAre, { absenceId, personId, words: "With her aunt" }),
+    );
+
+    await expect(see()).resolves.toStrictEqual([]);
+  });
+
+  describe("on a link that went to an address of theirs", () => {
+    const ended = { status: "linkEnded" };
+
+    it("reads and answers nothing once that address was taken out, whatever else reaches them", async () => {
+      // A wrong number, tried first.
+      await addPhone();
+      open("email", "text");
+      await send();
+      await atHome((db) => db.contact.deleteMany({ where: { address: PHONE } }));
+      wait(31 * MINUTE);
+      await work();
+
+      await expect(look(texts.sent[0])).resolves.toStrictEqual(ended);
+      await expect(answer(texts.sent[0], "sick")).resolves.toStrictEqual(ended);
+      await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "asked" }] });
+
+      // And gives away nothing of where else the school writes to her.
+      const link = texts.sent[0] ? linkOf(texts.sent[0]) : "";
+
+      await expect(askFamilyCode(link)).resolves.toStrictEqual({ status: "notFound" });
+      await expect(look(mail.sent[0])).resolves.toMatchObject({ status: "ready" });
+    });
+
+    it("ends with a stop, which only the same page takes back, right after", async () => {
+      await send();
+      const link = mail.sent[0] ? linkOf(mail.sent[0]) : "";
+      const { deliveryId = "", way = 0 } = readDeliveryLink(link, new Date()) ?? {};
+      const stop = (stops: boolean) => changeByLink(link, stopMessages, { deliveryId, stops, way });
+
+      await stop(true);
+
+      await expect(look(mail.sent[0])).resolves.toStrictEqual(ended);
+
+      await stop(false);
+
+      await expect(look(mail.sent[0])).resolves.toMatchObject({ status: "ready" });
+
+      await stop(true);
+      wait(11 * MINUTE);
+
+      await expect(stop(false)).resolves.toStrictEqual(ended);
+    });
+
+    it("stops messages from a mail app's own button, whose address opens nothing", async () => {
+      await send();
+      const { stop } = mail.sent[0] ?? {};
+      const token = new URL(stop?.oneClickUrl ?? "").searchParams.get("link") ?? "";
+
+      expect(readDeliveryLink(token, new Date())).toBeNull();
+
+      await expect(askByLink(token, seeMessage, { deliveryId: "" })).resolves.toStrictEqual({
+        status: "notFound",
+      });
+
+      await expect(stopByLink(token)).resolves.toBe(true);
+      // A message's own link is no proof here.
+      await expect(stopByLink(mail.sent[0] ? linkOf(mail.sent[0]) : "")).resolves.toBe(false);
+      await expect(look(mail.sent[0])).resolves.toStrictEqual(ended);
+    });
+
+    it("can be read and not answered once the child left", async () => {
+      await send();
+      const where = { personId: world.home.personId };
+
+      await atHome((db) =>
+        db.enrollment.updateMany({ data: { endsOn: new Date("2026-09-07") }, where }),
+      );
+
+      await expect(look(mail.sent[0])).resolves.toMatchObject({ data: { mayAnswer: false } });
+
+      await expect(answer(mail.sent[0], "sick")).resolves.toStrictEqual({
+        reason: "hasLeft",
+        status: "refused",
+      });
+
+      await atHome((db) => db.enrollment.updateMany({ data: { endsOn: null }, where }));
+
+      await expect(look(mail.sent[0])).resolves.toMatchObject({ data: { mayAnswer: true } });
+    });
+  });
+
   it("sends nothing and shows nothing once custody ended, however late", async () => {
     await sayAway("unexcused");
     wait(2 * MINUTE);
@@ -456,7 +665,7 @@ describe("an absence nobody explained", () => {
 
     await atHome((db) =>
       db.schoolDue.createMany({
-        data: [{ dueAt: new Date(), kind: "sendDelivery", rowId: deliveries[0]?.id ?? "" }],
+        data: [{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }],
       }),
     );
 

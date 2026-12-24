@@ -1,8 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { AiChoice } from "@/components/family/ai-choice";
 import { FamilyDetails } from "@/components/family/family-details";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getChildPath } from "@/lib/school-paths";
-import { getChildren, getFamily } from "@zoonk/core/schools/families/get-family";
+import { getAiChoice, getChildren, getFamily } from "@zoonk/core/schools/families/get-family";
 import { FAMILY_LANGUAGES } from "@zoonk/core/schools/messages/family-words/family-words";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -34,7 +35,11 @@ async function Details({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const [answer, children] = await Promise.all([getFamily({ personId }), getChildren()]);
+  const [answer, children, choice] = await Promise.all([
+    getFamily({ personId }),
+    getChildren(),
+    getAiChoice({ personId }),
+  ]);
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getChildPath(personId)} />;
@@ -53,6 +58,9 @@ async function Details({ params }: Pick<Props, "params">) {
       title={t("Your family")}
     >
       <FamilyDetails family={family} languages={listLanguages()} personId={personId} />
+      {choice.status === "ready" && (
+        <AiChoice choice={choice.data} name={child?.name ?? t("Your child")} personId={personId} />
+      )}
     </PlaceChildPage>
   );
 }

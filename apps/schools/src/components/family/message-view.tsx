@@ -29,7 +29,7 @@ import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
 import { ReadAloudButton } from "./read-aloud-button";
-import { HomeIdea, ReportLines } from "./report-lines";
+import { ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
 
 /** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
@@ -37,6 +37,7 @@ const TAKES_WORDS = new Set<SeenMessage["kind"]>([
   "absence",
   "choice",
   "file",
+  "readingAloud",
   "signature",
   "tells",
   "yesNo",
@@ -85,9 +86,13 @@ function OriginalWords({ message }: { message: SeenMessage }) {
   );
 }
 
-/** What the school does with their answer: it knows, or it's calling right now. */
+/** What the school does with their answer: it knows, it's calling right now, or somebody has to read it first. */
 function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: SeenMessage }) {
-  const { calledBy, language, ours } = message;
+  const t = useExtracted();
+  const { answer, calledBy, language, ours, state } = message;
+  // Words alone may say that nobody knows where the child is, so nothing here says the school does.
+  const isToRead = state === "asked" && answer?.choice === null;
+  const known = isToRead ? t("Sent") : ours.thanks;
 
   return (
     <div
@@ -102,8 +107,11 @@ function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: Seen
         <DoneMark className="size-7 shrink-0" />
       )}
       <span className="flex flex-col gap-0.5">
-        <span className="text-lg font-semibold">{isCalling ? ours.calling : ours.thanks}</span>
+        <span className="text-lg font-semibold">{isCalling ? ours.calling : known}</span>
         {isCalling && calledBy && <span className="text-base">{calledBy}</span>}
+        {isToRead && answer?.words && (
+          <span className="text-base wrap-anywhere">{answer.words}</span>
+        )}
       </span>
     </div>
   );
@@ -156,15 +164,14 @@ function SendPaper({
   );
 }
 
-/** What each teacher wrote and one thing to do at home. Someone who proved who they are opens the rest. */
+/** What each teacher wrote. Someone who proved who they are opens the rest. */
 function TheirReport({ isLinked, message }: { isLinked: boolean; message: SeenMessage }) {
   const t = useExtracted();
-  const { lines, reportOf, words, writtenIn } = message;
+  const { lines, reportOf, writtenIn } = message;
 
   return (
     <>
       <ReportLines lines={lines.map((line) => ({ ...line, language: writtenIn }))} />
-      {words && <HomeIdea language={writtenIn} words={words} />}
       {reportOf && !isLinked && (
         <EnterLink className="self-start" href={getReportPath(reportOf)} size="lg">
           {t({ description: "[button] Opens a child's whole report.", message: "See it all" })}
@@ -195,7 +202,7 @@ export function MessageView({
   const chosen = message.answer?.choice ?? null;
   const isAnswered = message.answer !== null;
   const sent = showSchoolMoment({ at: message.sentAt, locale, timeZone: message.timeZone });
-  const isOver = kind === "absence" && state === "closed";
+  const isOver = !message.mayAnswer || (kind === "absence" && state === "closed");
 
   const send = (said: Said & { file?: StoredFile | null }) => {
     setBusy(said.choice ?? "words");
@@ -205,7 +212,8 @@ export function MessageView({
         askMessage<typeof answerMessage>("answerMessage", address, said, crypto.randomUUID()),
       );
 
-      if (answer?.status === "ready") {
+      // One that ended while the page was open says so there.
+      if (answer?.status === "ready" || answer?.status === "linkEnded") {
         await safeAsync(onAnswered);
       } else {
         showErrorToast(t("That didn’t get through. Try again."));
@@ -250,32 +258,36 @@ export function MessageView({
       {(isAnswered || state === "alarm") && (
         <AfterAnswer isCalling={state === "alarm"} message={message} />
       )}
-      {!isOver && choices.length > 0 && (
-        <AnswerButtons
-          busy={isAnswering ? busy : null}
-          choices={choices}
-          chosen={chosen}
-          language={writtenIn}
-          onChoose={(choice) => send({ choice, voice: null, words: null })}
-        />
-      )}
-      {kind === "file" && (
-        <SendPaper
-          address={{ ...address, deliveryId: message.id }}
-          isDone={chosen === "file"}
-          onSent={(file) => send({ choice: null, file, voice: null, words: null })}
-        />
-      )}
-      {kind === "meeting" && <MeetingTimes address={address} />}
-      {TAKES_WORDS.has(kind) && !isOver && (
-        <SayMore
-          address={{ ...address, deliveryId: message.id }}
-          busy={isAnswering && busy === "words"}
-          choices={choices}
-          language={language}
-          onSend={send}
-          placeholder={ours.write}
-        />
+      {!isOver && (
+        <>
+          {choices.length > 0 && (
+            <AnswerButtons
+              busy={isAnswering ? busy : null}
+              choices={choices}
+              chosen={chosen}
+              language={writtenIn}
+              onChoose={(choice) => send({ choice, voice: null, words: null })}
+            />
+          )}
+          {kind === "file" && (
+            <SendPaper
+              address={{ ...address, deliveryId: message.id }}
+              isDone={chosen === "file"}
+              onSent={(file) => send({ choice: null, file, voice: null, words: null })}
+            />
+          )}
+          {kind === "meeting" && <MeetingTimes address={address} />}
+          {TAKES_WORDS.has(kind) && (
+            <SayMore
+              address={{ ...address, deliveryId: message.id }}
+              busy={isAnswering && busy === "words"}
+              choices={choices}
+              language={language}
+              onSend={send}
+              placeholder={ours.write}
+            />
+          )}
+        </>
       )}
       <p className="text-muted-foreground text-sm">
         {[message.sender, `${sent.day}, ${sent.time}`].filter(Boolean).join(" · ")}

@@ -7,18 +7,32 @@ import { familySaidNo } from "./may-use-ai";
 
 /**
  * Whether a model may put a school's and a family's words in each other's language, or into text and voice.
- * The school can turn it off, and a family's no to AI counts for what's about their child.
+ * The school can turn it off, and a family's no to AI counts for what's about their child. What a teacher wrote to
+ * a whole class is about none of them, and what one family says back to it is about theirs: `childIds`.
  */
 export async function mayAiReadMessage({
   aboutId,
+  childIds = [],
   db,
   school,
 }: {
   aboutId: string | null;
+  childIds?: readonly string[];
   db: SchoolsDb;
   school: SchoolFacts;
 }): Promise<boolean> {
-  return isAiToolOn(school.settings, "messages") && !(aboutId && (await familySaidNo(db, aboutId)));
+  if (!isAiToolOn(school.settings, "messages")) {
+    return false;
+  }
+
+  for (const personId of new Set([...(aboutId ? [aboutId] : []), ...childIds])) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    if (await familySaidNo(db, personId)) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 /**

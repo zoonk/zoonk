@@ -1,7 +1,13 @@
 "use client";
 
+import { tellAboutReadingAction } from "@/lib/message-actions";
+import { useChange } from "@/lib/use-change";
+import { getReadingNotice } from "@zoonk/core/schools/messages/family-words/reading-notice";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -14,35 +20,48 @@ import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 
-/** What families read before their children are listened to. Each sentence is true of the code. */
-function useNotice(): string[] {
-  const t = useExtracted();
-
-  return [
-    t("At school, your child can now read aloud to a device to practice."),
-    t(
-      "We never keep a recording. The sound is used for a few seconds to follow the words, and it’s gone.",
-    ),
-    t(
-      "What stays is how many words a minute they read and which words were hard. Your child and their teachers see it.",
-    ),
-    t("If you’d rather your child read to a teacher, tell the school. It counts the same."),
-  ];
-}
-
-/** Listening to children is turned on only from here, with the words for their families in hand. */
+/**
+ * Listening to children is turned on only from here, once their families were told: by a message, each in their
+ * own language, or with the words copied for however else the school writes to them.
+ */
 export function TellFamilies({
+  maySend,
   onOpenChange,
   onTurnOn,
   open,
+  schoolId,
+  toldAt,
 }: {
+  /** False where this person writes to no families, and copying is the way. */
+  maySend: boolean;
   onOpenChange: (open: boolean) => void;
   onTurnOn: () => void;
   open: boolean;
+  schoolId: string;
+  /** When this was last sent to them. */
+  toldAt: string | null;
 }) {
   const t = useExtracted();
-  const notice = useNotice();
+  const locale = useAppLocale();
+  const formatDay = useFormatMomentDate();
+  const notice = getReadingNotice(locale);
+  const [isCopied, setIsCopied] = useState(false);
+
+  const { change, pending } = useChange({
+    nobodyToTell: t("No family gets messages here yet. Copy it and send it your way."),
+  });
+
+  const isTold = toldAt !== null || isCopied;
+
+  const send = () =>
+    change(() => tellAboutReadingAction({ schoolId }), {
+      onDone: ({ people }) =>
+        showSuccessToast(
+          t("{count, plural, one {Sent to # adult} other {Sent to # adults}}", { count: people }),
+        ),
+    });
 
   const copy = async () => {
     const { error } = await safeAsync(() => navigator.clipboard.writeText(notice.join("\n\n")));
@@ -50,6 +69,7 @@ export function TellFamilies({
     if (error) {
       showErrorToast(t("Couldn’t copy it"));
     } else {
+      setIsCopied(true);
       showSuccessToast(t("Copied"));
     }
   };
@@ -65,12 +85,18 @@ export function TellFamilies({
             })}
           </DrawerTitle>
         </SheetHeader>
-        <DrawerContent>
+        <DrawerContent className="flex flex-col gap-4">
           <div className="bg-muted/60 flex flex-col gap-3 rounded-2xl p-4 text-base leading-7">
             {notice.map((words) => (
               <p key={words}>{words}</p>
             ))}
           </div>
+          {toldAt && (
+            <p className="flex items-center gap-2 text-sm">
+              <DoneMark />
+              {t("Sent {day}", { day: formatDay(toldAt) })}
+            </p>
+          )}
         </DrawerContent>
         <DrawerFooter>
           <div className="flex w-full gap-2">
@@ -83,16 +109,26 @@ export function TellFamilies({
             >
               {t("Copy")}
             </Button>
-            <EnterButton
-              className="flex-1"
-              onClick={() => {
-                onOpenChange(false);
-                onTurnOn();
-              }}
-              size="lg"
-            >
-              {t({ description: "[button] Turns a tool on for a school.", message: "Turn it on" })}
-            </EnterButton>
+            {isTold || !maySend ? (
+              <EnterButton
+                className="flex-1"
+                disabled={!isTold}
+                onClick={() => {
+                  onOpenChange(false);
+                  onTurnOn();
+                }}
+                size="lg"
+              >
+                {t({
+                  description: "[button] Turns a tool on for a school.",
+                  message: "Turn it on",
+                })}
+              </EnterButton>
+            ) : (
+              <EnterButton busy={pending} className="flex-1" onClick={send} size="lg">
+                {t("Send it to families")}
+              </EnterButton>
+            )}
           </div>
         </DrawerFooter>
       </DrawerPopup>

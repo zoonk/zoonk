@@ -5,6 +5,7 @@ import {
   getFamilyWords,
   joinNames,
 } from "./family-words/family-words";
+import { getReadingNotice } from "./family-words/reading-notice";
 import { type MessageAsks, type MessageText, listChoices, listOptions } from "./message-asks";
 
 export type ComposedMessage = {
@@ -14,7 +15,7 @@ export type ComposedMessage = {
   /** The language of `words`, which is the sender's while nobody translated them. */
   language: string;
   /** What each teacher wrote for a report, by its subject. */
-  lines: { name: Localized; subjectKey: string; words: string }[];
+  lines: { name: Localized; original: string; subjectKey: string; words: string }[];
   title: string;
   words: string;
 };
@@ -69,6 +70,18 @@ function toTitle({
   return (asks && titles[asks.kind]) ?? fillWords(family.about, { child: names });
 }
 
+/** Kinds that ask nothing back. */
+const ONLY_TELLS = new Set<MessageAsks["kind"]>(["arrived", "readingAloud", "report"]);
+
+/** What the school's own rules say, written ahead in every family's language. Null for somebody's own words. */
+function getOurWords(asks: MessageAsks | null, language: string): string | null {
+  if (asks?.kind === "absence") {
+    return getFamilyWords(language).what;
+  }
+
+  return asks?.kind === "readingAloud" ? getReadingNotice(language).join("\n\n") : null;
+}
+
 /** A message as one person reads it: the school's own words in their language, and a sender's translated. */
 export function composeMessage({
   asks,
@@ -89,24 +102,27 @@ export function composeMessage({
   translations: Partial<Record<string, MessageText>>;
 }): ComposedMessage {
   const family = getFamilyWords(language);
+  const ours = getOurWords(asks, language);
+
   const written: MessageText = { options: listOptions(asks), words: original.words };
 
   const translated = original.language === language ? undefined : translations[language];
   const text = translated ?? written;
 
   return {
-    action: asks && asks.kind !== "arrived" ? family.answer : family.open,
+    action: asks && !ONLY_TELLS.has(asks.kind) ? family.answer : family.open,
     choices: toChoices({ asks, family, options: text.options }),
-    language: translated || asks?.kind === "absence" ? language : original.language,
+    language: translated || ours !== null ? language : original.language,
     lines:
       asks?.kind === "report"
         ? asks.lines.map(({ name, subjectKey, words }, index) => ({
             name,
+            original: words,
             subjectKey,
             words: text.options[index] ?? words,
           }))
         : [],
     title: toTitle({ asks, family, names: joinNames(children, language), teacher }),
-    words: asks?.kind === "absence" ? family.what : text.words,
+    words: ours ?? text.words,
   };
 }

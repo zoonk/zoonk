@@ -1,5 +1,7 @@
 import "server-only";
+import { type Contact } from "@zoonk/db";
 import { type z } from "zod";
+import { readTries } from "../messages/delivery-tries";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { type SchoolArea } from "./areas";
 import {
@@ -16,22 +18,56 @@ import { workInSchool } from "./work-in-school";
 
 type LinkAnswer<Data> = SchoolAnswer<Data> | { status: "linkEnded" };
 
+/** Long enough to take back a "stop" on the page it was tapped on. */
+const UNDO_STOP_MS = 600_000;
+
+/** Whether the phone or address a link went to is still theirs to read at. */
+function isStillReached(
+  contact: Pick<Contact, "stoppedAt"> | null,
+  { isUndo }: { isUndo: boolean },
+): boolean {
+  if (!contact?.stoppedAt) {
+    return contact !== null;
+  }
+
+  return isUndo && Date.now() - contact.stoppedAt.getTime() < UNDO_STOP_MS;
+}
+
 /**
  * Whoever holds a message's link, whatever session their browser has: they're its person for that message
- * alone. Custody is read by the runner with each use, as for everyone.
+ * alone, for as long as the school writes to the phone or address that link went to. Custody is read by the runner
+ * with each use, as for everyone.
  */
-async function readLinkReader(link: string): Promise<SchoolReader | "linkEnded" | null> {
+async function readLinkReader(
+  link: string,
+  use: { isUndo: boolean },
+): Promise<SchoolReader | "linkEnded" | null> {
   const opened = readDeliveryLink(link, new Date());
 
   if (!opened || opened.hasEnded) {
     return opened && "linkEnded";
   }
 
-  const { deliveryId, schoolId } = opened;
+  const { deliveryId, schoolId, way } = opened;
 
-  const delivery = await workInSchool(schoolId, ({ db }) =>
-    db.messageDelivery.findUnique({ select: { personId: true }, where: { id: deliveryId } }),
-  );
+  const delivery = await workInSchool(schoolId, async ({ db }) => {
+    const found = await db.messageDelivery.findUnique({
+      select: { personId: true, tries: true },
+      where: { id: deliveryId },
+    });
+
+    const contactId = readTries(found?.tries ?? []).at(way)?.contactId;
+
+    const contact = contactId
+      ? await db.contact.findUnique({ select: { stoppedAt: true }, where: { id: contactId } })
+      : null;
+
+    return found && { contact, personId: found.personId };
+  });
+
+  if (delivery && !isStillReached(delivery.contact, use)) {
+    return "linkEnded";
+  }
 
   return (
     delivery && {
@@ -44,8 +80,9 @@ async function readLinkReader(link: string): Promise<SchoolReader | "linkEnded" 
 async function withLink<Data>(
   link: string,
   run: (reader: SchoolReader) => Promise<Outcome>,
+  { isUndo = false }: { isUndo?: boolean } = {},
 ): Promise<LinkAnswer<Data>> {
-  const reader = await readLinkReader(link);
+  const reader = await readLinkReader(link, { isUndo });
 
   if (reader === "linkEnded") {
     return { status: "linkEnded" };
@@ -79,7 +116,9 @@ export function changeByLink<
   sent: z.input<Input>,
   { key }: { key?: string } = {},
 ): Promise<LinkAnswer<z.output<Output>>> {
-  return withLink(link, (reader) => runChange({ capability, key, reader, sent }));
+  // Turning messages back on is the one thing left to do at an address that was just stopped.
+  const isUndo = capability.name === "stopMessages" && sent.stops === false;
+  return withLink(link, (reader) => runChange({ capability, key, reader, sent }), { isUndo });
 }
 
 /** The same for one picked by name, as the permission test does. */

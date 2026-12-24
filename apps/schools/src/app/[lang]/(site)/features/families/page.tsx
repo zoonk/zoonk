@@ -78,17 +78,17 @@ async function ReportIdea() {
       lead={t({
         description: "Under “A report they can hear.”, about families",
         message:
-          "In plain words, in the language they read, with one thing to try at home this week.",
+          "What each teacher wrote, in the language they read, with the official report card one tap away.",
       })}
       scene={
-        <Scene height={820} phone={580}>
+        <Scene height={590} phone={410}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in plain Spanish, with something to try at home.",
+              message: "A child’s report in plain Spanish.",
             })}
             at={[110, 60, 380, 4]}
-            cut={665}
+            cut={440}
             name="report"
             phone={[50, 20, 290, 4]}
           />

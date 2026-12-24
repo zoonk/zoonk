@@ -47,6 +47,33 @@ describe("work a school owes", () => {
     expect(new Set(again.map(({ rowId }) => rowId))).toStrictEqual(new Set(rows.slice(1)));
   });
 
+  it("goes out again within two minutes for a missing child, and after ten for the rest", async () => {
+    const [missing, letter] = [randomUUID(), randomUUID()];
+    const at = new Date("2001-02-01T12:00:00Z");
+
+    await workInSchool(world.home.schoolId, async ({ db }) => {
+      await oweSchoolWork(db, { dueAt: at, kind: "sendUrgent", rowId: missing });
+      await oweSchoolWork(db, { dueAt: at, kind: "sendDelivery", rowId: letter });
+    });
+
+    // Taken by a worker that died, and looked for again by the check of each minute.
+    const take = async (minutes: number) => {
+      const now = new Date(at.getTime() + minutes * 60_000);
+
+      const taken = await Promise.all(
+        (["sendUrgent", "sendDelivery"] as const).map((kind) =>
+          takeDueSchoolWork({ kind, limit: 10, now }),
+        ),
+      );
+
+      return taken.flat().map(({ rowId }) => rowId);
+    };
+
+    await expect(take(0)).resolves.toStrictEqual([missing, letter]);
+    await expect(take(1)).resolves.toStrictEqual([missing]);
+    await expect(take(10)).resolves.toStrictEqual([missing, letter]);
+  });
+
   it("isn't owed when the change that owed it is undone", async () => {
     const rowId = randomUUID();
 
