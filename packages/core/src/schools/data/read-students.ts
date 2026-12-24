@@ -1,15 +1,15 @@
 import "server-only";
-import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { toFullName } from "../keys/key-students";
 import { numbersSchema } from "../people/person-fields";
-import { readName } from "../places/read-name";
-import { ruleFor } from "../places/rule-for";
-import { isMarked, showMark } from "../places/scale-values";
 import { yearRulesSchema } from "../places/year-schema";
 import { readWorkText } from "../work/hand-in-task";
+import { type FamilyMarks, readFamilyMarks } from "./family-marks";
+import { type RecordMark, type RecordResult, type Writers, getWriters } from "./record-writers";
+import { readColumnTitles, toSchoolMarks } from "./school-marks";
 
 const BATCH = 40;
 
@@ -39,8 +39,8 @@ export type StudentRecord = {
     }[];
     endsOn: Day | null;
     /** Each term's result and what the teacher wrote about it. */
-    results: { comment: string; subject: string; term: string; value: string }[];
-    marks: { subject: string; term: string; title: string; value: string }[];
+    results: RecordResult[];
+    marks: RecordMark[];
     rolls: number;
     startsOn: Day;
     work: {
@@ -72,7 +72,6 @@ function readBatch(
     orderBy: { id: "asc" },
     take: BATCH,
     where: {
-      enrollments: { some: {} },
       id: personId ? { equals: personId } : { gt: after ?? undefined },
       mergedIntoId: null,
       schoolId,
@@ -113,86 +112,7 @@ function readEnrollments(db: SchoolsDb, ids: readonly string[]) {
   });
 }
 
-type EnrolledRow = Awaited<ReturnType<typeof readEnrollments>>[number];
-
-type ResultRow = EnrolledRow["results"][number];
-
-const calculatedSchema = z.object({ value: z.number().nullable() }).nullable();
-
-/** How this year writes a number, a subject and a term. */
-function getWriters({ language, row }: { language: string; row: EnrolledRow }) {
-  const rules = yearRulesSchema.parse(row.schoolClass.year.rules);
-  const scale = ruleFor({ grade: row.gradeKey, rules: rules.scales, stages: rules.stages });
-  const inWords = { language, languages: rules.languages };
-
-  return {
-    toSubject: (subjectKey: string) => {
-      const subject = rules.subjects.find(({ key }) => key === subjectKey);
-      return subject ? readName({ ...inWords, name: subject.name }) : subjectKey;
-    },
-    toTerm: (termKey: string) => {
-      const term = rules.terms.find(({ key }) => key === termKey);
-      return term ? readName({ ...inWords, name: term.name }) : termKey;
-    },
-    toValue: (value: number | null | undefined) => {
-      if (value === null || value === undefined) {
-        return "";
-      }
-
-      const shown = isMarked(scale) ? showMark({ language, scale, value }) : null;
-      return shown ? [shown.number, shown.label].filter(Boolean).join(" ") : String(value);
-    },
-  };
-}
-
-type Writers = ReturnType<typeof getWriters>;
-
-/** A family reads a term's marks once its teacher shared them, and its hour came. */
-function isShared(
-  results: readonly ResultRow[],
-  { classSubjectId, now, termKey }: { classSubjectId: string | null; now: Date; termKey: string },
-): boolean {
-  return results.some(
-    (result) =>
-      result.classSubjectId === classSubjectId &&
-      result.termKey === termKey &&
-      result.familySeesAt !== null &&
-      result.familySeesAt <= now,
-  );
-}
-
-function toMarks({
-  isTheirs,
-  row,
-  writers: { toSubject, toTerm, toValue },
-}: {
-  isTheirs: (of: { classSubjectId: string | null; termKey: string }) => boolean;
-  row: EnrolledRow;
-  writers: Writers;
-}) {
-  return {
-    marks: row.marks
-      .filter(({ column }) => isTheirs(column))
-      .map(({ column, isExcused, level, number }) => ({
-        subject: toSubject(column.classSubject.subjectKey),
-        term: toTerm(column.termKey),
-        title: column.title,
-        value: isExcused ? "" : (level ?? toValue(number)),
-      })),
-    results: row.results.flatMap(({ calculated, classSubject, classSubjectId, comment, termKey }) =>
-      classSubject && termKey && isTheirs({ classSubjectId, termKey })
-        ? [
-            {
-              comment: comment ?? "",
-              subject: toSubject(classSubject.subjectKey),
-              term: toTerm(termKey),
-              value: toValue(calculatedSchema.parse(calculated)?.value),
-            },
-          ]
-        : [],
-    ),
-  };
-}
+export type EnrolledRow = Awaited<ReturnType<typeof readEnrollments>>[number];
 
 function toWork({
   isForFamily,
@@ -214,19 +134,20 @@ function toWork({
   }));
 }
 
+type Year = StudentRecord["years"][number];
+
 function toYear({
   isForFamily,
-  language,
-  now,
+  marks,
   row,
+  writers,
 }: {
   isForFamily: boolean;
-  language: string;
-  now: Date;
+  marks: FamilyMarks;
   row: EnrolledRow;
-}): StudentRecord["years"][number] {
+  writers: Writers;
+}): Year {
   const { schoolClass } = row;
-  const writers = getWriters({ language, row });
 
   return {
     className: schoolClass.name,
@@ -234,11 +155,7 @@ function toYear({
       .map(({ meaning, reason, roll }) => ({ day: toDay(roll.day), meaning, reason: reason ?? "" }))
       .toSorted((a, b) => a.day.localeCompare(b.day)),
     endsOn: row.endsOn && toDay(row.endsOn),
-    ...toMarks({
-      isTheirs: (of) => !isForFamily || isShared(row.results, { ...of, now }),
-      row,
-      writers,
-    }),
+    ...marks,
     rolls: schoolClass.rolls.filter(({ expected }) => expected.includes(row.id)).length,
     startsOn: toDay(row.startsOn),
     work: toWork({ isForFamily, row, writers }),
@@ -246,18 +163,69 @@ function toYear({
   };
 }
 
-function toRecord({
+/** The last class of each year answers for all of that year's marks, and an extra one for its own. */
+function answersForYear(row: EnrolledRow, enrollments: readonly EnrolledRow[]): boolean {
+  const same = enrollments.find(
+    ({ classId, endsOn, kind, personId, schoolClass, startsOn }) =>
+      personId === row.personId &&
+      (endsOn === null || endsOn >= startsOn) &&
+      kind === row.kind &&
+      (kind === "main" ? schoolClass.year.id === row.schoolClass.year.id : classId === row.classId),
+  );
+
+  return same?.id === row.id;
+}
+
+/** Every year of a few students, the newest first, with the marks whoever takes it may read. */
+async function readYears({
   asked,
+  db,
   enrollments,
   language,
   now,
-  person,
+  school,
 }: {
   asked: StudentsAsked;
+  db: SchoolsDb;
   enrollments: readonly EnrolledRow[];
   language: string;
   now: Date;
+  school: SchoolFacts;
+}): Promise<{ personId: string; year: Year }[]> {
+  const isForFamily = asked.personId !== null;
+  const titles = isForFamily ? new Map() : await readColumnTitles(db, enrollments);
+  const years: { personId: string; year: Year }[] = [];
+
+  for (const row of enrollments) {
+    const rules = yearRulesSchema.parse(row.schoolClass.year.rules);
+    const writers = getWriters({ gradeKey: row.gradeKey, language, rules });
+
+    const marks = isForFamily
+      ? // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection, and one child has few years.
+        await readFamilyMarks({
+          db,
+          isLast: answersForYear(row, enrollments),
+          now,
+          place: row,
+          school,
+          writers,
+        })
+      : toSchoolMarks({ row, titles, writers });
+
+    years.push({ personId: row.personId, year: toYear({ isForFamily, marks, row, writers }) });
+  }
+
+  return years;
+}
+
+function toRecord({
+  asked,
+  person,
+  years,
+}: {
+  asked: StudentsAsked;
   person: Person;
+  years: Awaited<ReturnType<typeof readYears>>;
 }): StudentRecord {
   const isForFamily = asked.personId !== null;
   const ids = new Set([person.id, ...person.merged.map(({ id }) => id)]);
@@ -284,9 +252,7 @@ function toRecord({
     numbers: person.officialNumbers
       ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
       : [],
-    years: enrollments
-      .filter(({ personId }) => ids.has(personId))
-      .map((row) => toYear({ isForFamily, language, now, row })),
+    years: years.filter(({ personId }) => ids.has(personId)).map(({ year }) => year),
   };
 }
 
@@ -305,14 +271,22 @@ export async function* readStudents({
     const last: string | null = after;
 
     // oxlint-disable-next-line no-await-in-loop -- Each batch starts where the one before ended.
-    const batch: StudentRecord[] | null = await workInSchool(asked.schoolId, async ({ db }) => {
+    const batch = await workInSchool(asked.schoolId, async ({ db, school }) => {
       const people = await readBatch(db, { after: last, asked });
       const ids = people.flatMap(({ id, merged }) => [id, ...merged.map((other) => other.id)]);
       const enrollments = await readEnrollments(db, ids);
-      return people.map((person) => toRecord({ asked, enrollments, language, now, person }));
+      const years = await readYears({ asked, db, enrollments, language, now, school });
+
+      return {
+        next: people.length === BATCH ? (people.at(-1)?.id ?? null) : null,
+        // An adult has a page of a school and no years there.
+        students: people
+          .map((person) => toRecord({ asked, person, years }))
+          .filter((student) => student.years.length > 0),
+      };
     });
 
-    yield* batch ?? [];
-    after = batch?.length === BATCH ? (batch.at(-1)?.id ?? null) : null;
+    yield* batch?.students ?? [];
+    after = batch?.next ?? null;
   } while (after);
 }

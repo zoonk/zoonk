@@ -6,10 +6,7 @@ import { openOn } from "../access/school-day";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { cellSchema } from "./cell-schema";
 import { type PaperFacts, paperFactsSchema } from "./paper-facts";
-import { getFamilyTime } from "./plan-sharing";
-import { readMarkBook } from "./read-mark-book";
-import { isSharedWith, readSharedPaper } from "./read-shared-paper";
-import { readWorkSays } from "./read-work-says";
+import { readShared } from "./read-shared";
 import { isHeldBack } from "./report-card";
 
 const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
@@ -81,74 +78,17 @@ export const seeSharedMarks = defineSchoolRead({
       return null;
     }
 
-    const { classId } = enrollment;
     const isFamily = actor.audience === "family";
-    const book = await readMarkBook({ classId, db, now, school });
-    const student = book.students.find((one) => one.personId === personId);
+    const audience = isFamily ? "family" : "student";
+    const shared = await readShared({ audience, db, now, place: enrollment, school });
 
-    const isShown = isSharedWith({ audience: isFamily ? "family" : "student", now });
-
-    const terms = book.rules.terms
-      .map(({ key, name }) => ({
-        key,
-        name,
-        subjects: book.subjects.flatMap((subject) => {
-          const term = book.termOf(personId, { subjectKey: subject.key, termKey: key });
-
-          return isShown(term)
-            ? [
-                {
-                  comment: term.comment,
-                  id: subject.id,
-                  key: subject.key,
-                  name: subject.name,
-                  parts: term.parts.map(({ cell, column }) => ({
-                    cell,
-                    title: column.title,
-                    weight: column.weight,
-                  })),
-                  value: term.value,
-                },
-              ]
-            : [];
-        }),
-      }))
-      .filter(({ subjects }) => subjects.length > 0)
-      .toReversed();
-
-    const asked = await db.assignment.findMany({
-      orderBy: { resultsAt: "desc" },
-      where: { classId, kind: "test", resultsAt: { lte: now } },
-    });
-
-    const work = await readWorkSays({ asked, db, now });
-    const keys = new Map(book.subjects.map(({ id, key }) => [id, key]));
-
-    const tests = asked
-      .filter(({ resultsAt }) => resultsAt && (!isFamily || getFamilyTime(resultsAt) <= now))
-      .flatMap((one) => {
-        const says = work.says(enrollment.id, one);
-
-        return says?.is === "scored"
-          ? [
-              {
-                assignmentId: one.id,
-                outOf: says.outOf,
-                points: says.points,
-                subjectKey: keys.get(one.classSubjectId) ?? "",
-                title: one.title ?? "",
-              },
-            ]
-          : [];
-      });
-
-    if (terms.length === 0 && tests.length === 0) {
+    if (!shared) {
       return null;
     }
 
-    const paper = await readSharedPaper({ book, db, isShown, personId, school });
+    const { paper, stages, student, terms, tests } = shared;
 
-    const grade = book.rules.stages
+    const grade = stages
       .flatMap(({ grades }) => grades)
       .find(({ key }) => key === student?.gradeKey);
 
