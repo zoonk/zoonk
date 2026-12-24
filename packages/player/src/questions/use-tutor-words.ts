@@ -3,6 +3,8 @@ import { useExtracted } from "next-intl";
 
 type TutorWords = {
   about: string;
+  /** What it offers once somebody missed the same idea twice. */
+  another: string;
   ask: string;
   askAboutAnswer: string;
   askAboutQuestion: string;
@@ -23,6 +25,7 @@ function useHelpWords(): TutorWords {
       message:
         "AI answers from this lesson and your company’s rules, and can make mistakes. Nobody sees what you ask, and it isn’t kept.",
     }),
+    another: t("This can be explained another way"),
     ask: t({
       description: "Placeholder of a field that asks for help.",
       message: "Ask a question",
@@ -45,6 +48,7 @@ function useBuddyWords(name: string): TutorWords {
 
   return {
     about: t("{name} is an AI study buddy and can make mistakes.", { name }),
+    another: t("{name} can explain this another way.", { name }),
     ask,
     askAboutAnswer: t("Ask {name} about your answer", { name }),
     askAboutQuestion: t("Ask {name} about this question", { name }),

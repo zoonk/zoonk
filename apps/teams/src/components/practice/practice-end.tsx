@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import {
   ListGroup,
@@ -21,7 +22,7 @@ import { useExtracted } from "next-intl";
 import { ComesBackRow, LessonRow } from "./after-rows";
 import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
-import { GoalMark, OtherWords, QuietLine, getFirstName } from "./practice-parts";
+import { GoalMark, OtherWords, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 type Line = SeenPractice["lines"][number];

@@ -48,6 +48,7 @@ import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/peop
 import { undoPeopleList } from "./joining/undo-people-list";
 import { changeLastDay, seePlace } from "./leaving/change-last-day";
 import { seeLeaving } from "./leaving/see-leaving";
+import { saveMark, startMark } from "./lessons/answer-given";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
@@ -105,6 +106,7 @@ import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { sayStillRight } from "./results/say-still-right";
 import { seeHome } from "./results/see-home";
 import { seeMyTeam } from "./results/see-my-team";
 import { openPerson, seePerson } from "./results/see-person";
@@ -200,6 +202,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeClosing,
   seeDayOne,
   seeGroup,
+  sayStillRight,
   seeHome,
   seeLawChange,
   seeMyTeam,
@@ -280,7 +283,9 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeReturns,
   seeToday,
   settlePracticeLine,
+  saveMark,
   startHelp,
+  startMark,
   startLanguage,
   startPractice,
   tickWork,

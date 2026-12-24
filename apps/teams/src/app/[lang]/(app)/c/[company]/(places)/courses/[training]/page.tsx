@@ -1,4 +1,5 @@
 import { Give } from "@/components/give/give";
+import { Keeper } from "@/components/results/keeper";
 import { HardSubjects, Helped, Progress } from "@/components/results/progress";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress } from "@/lib/lead-reads";
@@ -46,6 +47,9 @@ async function Training({ params }: Pick<Props, "params">) {
       <Progress company={company} {...seen.data} />
       <HardSubjects hard={seen.data.hard} />
       <Helped helped={seen.data.helped} />
+      {(seen.data.keeper !== null || seen.data.languages.length > 0) && (
+        <Keeper company={company} {...seen.data} />
+      )}
     </PlaceChildPage>
   );
 }

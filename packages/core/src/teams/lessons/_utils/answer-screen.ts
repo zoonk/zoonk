@@ -18,14 +18,14 @@ import { type LoadedScreen, playsHere } from "./given-content";
 import { type OwnVerdict, isMarked, readSavedAnswer, toUnmarkedResult } from "./own-answers";
 import { toJson } from "./to-json";
 
-export type SentAnswer = { answer: LessonStepAnswer; attemptId: string; retryRound?: number };
+type SentAnswer = { answer: LessonStepAnswer; attemptId: string; retryRound?: number };
 
 export type AnswerOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" | "notFound" | "runEnded" };
 
 /** What to keep of an answer, or null when it changes nothing. */
-export type AnswerToKeep = { answer: LessonStepAnswer; score: number | null; verdict: OwnVerdict };
+type AnswerToKeep = { answer: LessonStepAnswer; score: number | null; verdict: OwnVerdict };
 
 export type AnsweredScreen = { keep: AnswerToKeep | null; outcome: AnswerOutcome };
 

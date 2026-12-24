@@ -1,6 +1,6 @@
 import { getPersonPath, getProgressPath } from "@/lib/lead-paths";
-import { type listProgress, type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import { WORK_STATES, type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
+import { type listProgress, type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
   ListGroup,
   ListRow,

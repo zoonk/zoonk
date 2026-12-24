@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
 import {
   ListGroup,
@@ -21,7 +22,7 @@ import { useState } from "react";
 import { type z } from "zod";
 import { startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
-import { GoalMark, OtherPerson, QuietLine, getFirstName } from "./practice-parts";
+import { GoalMark, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 function Goal({ goal }: { goal: string }) {

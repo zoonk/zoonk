@@ -33,7 +33,7 @@ import { CheckIcon, LockIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DidItHelp } from "./did-it-help";
 
-export type EndPlace = {
+type EndPlace = {
   company: string;
   courseTitle: string;
   givenId: string;

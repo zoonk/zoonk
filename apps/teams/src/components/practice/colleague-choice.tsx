@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import {
   ListGroup,
   ListRowButton,
@@ -13,7 +14,6 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { DramaIcon, MessageCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startColleagueAction } from "./practice-actions";
-import { getFirstName } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 /** Two people, a phone each: one is the other person, and one answers. */

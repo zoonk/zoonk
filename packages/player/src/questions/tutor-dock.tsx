@@ -266,27 +266,23 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
  * has that until it's opened: the face glances once, a dot stays on its corner and its description says so.
  */
 export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
-  const t = useExtracted();
   const buddy = useTutorBuddy();
-  const descriptionId = useId();
 
   if (!buddy) {
     return null;
   }
 
-  const { name } = buddy.identity;
   const offers = offer !== undefined && !buddy.opened;
 
-  const ask = t("Ask {name}", { name });
+  return <AskButton buddy={buddy} offer={offers ? offer : undefined} />;
+}
 
-  const label = offers
-    ? t({
-        description:
-          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.",
-        message: "Ask {name}. {name} can explain this another way.",
-        values: { name },
-      })
-    : ask;
+function AskButton({ buddy, offer }: { buddy: TutorBuddy; offer?: LessonScreenSuggestion }) {
+  const t = useExtracted();
+  const descriptionId = useId();
+  const words = useTutorWords(buddy.identity);
+  const { isHelp, name } = buddy.identity;
+  const offers = offer !== undefined;
 
   return (
     <Tooltip>
@@ -304,8 +300,8 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         }
       >
         <AskTutorFace identity={buddy.identity} offers={offers} />
-        <span className="max-lg:hidden">{t("Ask")}</span>
-        <span className="sr-only lg:hidden">{ask}</span>
+        <span className="max-lg:hidden">{isHelp ? words.button : t("Ask")}</span>
+        <span className="sr-only lg:hidden">{words.button}</span>
         {offers && (
           <span
             aria-hidden="true"
@@ -315,13 +311,11 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         )}
       </TooltipTrigger>
       <span className="sr-only" id={descriptionId}>
-        {offers ? (
-          t("{name} can explain this another way.", { name })
-        ) : (
-          <span className="max-lg:hidden">{name}</span>
-        )}
+        {offers ? words.another : !isHelp && <span className="max-lg:hidden">{name}</span>}
       </span>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent>
+        {offers ? [words.button, words.another].join(". ") : words.button}
+      </TooltipContent>
     </Tooltip>
   );
 }
