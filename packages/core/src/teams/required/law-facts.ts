@@ -49,7 +49,8 @@ const CITY_NAMES: Readonly<Record<string, string>> = {
 };
 
 function toCity(typed: string): string {
-  return CITY_NAMES[typed.trim().toLowerCase()] ?? typed;
+  const [name = ""] = typed.split(",");
+  return CITY_NAMES[name.trim().toLowerCase()] ?? typed;
 }
 
 /** What a company said of itself, as a law's card asks it. */
@@ -65,6 +66,28 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
     riskGrade,
     ...((work.length > 0 || saidWork) && { work }),
   };
+}
+
+/** The cities with a law of their own that some words name, such as "Chicago store". */
+function findCities(words: string): string[] {
+  const spoken = ` ${words.toLowerCase().replaceAll(/[^a-z]+/gu, " ")} `;
+
+  return Object.entries(CITY_NAMES).flatMap(([name, city]) =>
+    spoken.includes(` ${name} `) ? [city] : [],
+  );
+}
+
+/**
+ * What a company said of itself, there and in each city that it or where somebody works names. A shop in Chicago is
+ * in Chicago whatever state its company is in.
+ */
+export function listPossibleFacts(
+  company: PlacedCompany,
+  workplace: string | null,
+): RequirementFacts[] {
+  const cities = findCities(`${company.city ?? ""} ${workplace ?? ""}`);
+  const places = [company, ...cities.map((city) => ({ ...company, city, region: null }))];
+  return places.map((place) => toRequirementFacts(place));
 }
 
 /** The same for one person there. Leading a team is the only thing we know that a law asks more of. */

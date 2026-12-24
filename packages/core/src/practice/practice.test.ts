@@ -767,20 +767,31 @@ describe("a practice", () => {
     await carla.talk(runId, RUDE);
     const lines = () => prisma.practiceLine.count({ where: { runId } });
 
+    await carla.own(() => reviewRun({ company: carla.company, runId }));
+
     await forgetOldPractice({ now: new Date() });
     const kept = await lines();
+    const before = await carla.see(runId);
 
     // Only this one is made old, since the clean-up goes over every company at once.
-    await prisma.practiceLine.updateMany({
-      data: { createdAt: new Date(Date.now() - DAYS_AGO * MS_PER_DAY) },
-      where: { runId },
-    });
+    // Its first line alone is what its review goes with.
+    const createdAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
+    await prisma.practiceLine.updateMany({ data: { createdAt }, where: { position: 0, runId } });
 
     await forgetOldPractice({ now: new Date() });
 
     expect(kept).toBeGreaterThan(0);
-    await expect(lines()).resolves.toBe(0);
-    await expect(carla.see(runId)).resolves.toMatchObject({ end: { counts: true, how: "fedUp" } });
+    expect(before.end?.review?.title).toBeTruthy();
+    await expect(lines()).resolves.toBe(kept - 1);
+
+    await expect(carla.see(runId)).resolves.toMatchObject({
+      end: {
+        counts: true,
+        goals: [],
+        how: "fedUp",
+        review: { ...before.end?.review, note: null, title: "", tryThis: "" },
+      },
+    });
   });
 
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {

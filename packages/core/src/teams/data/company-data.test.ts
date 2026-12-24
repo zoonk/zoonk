@@ -14,6 +14,7 @@ import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
+import { listUnpaidOpenedBy } from "../money/_utils/opened-by";
 import { closeCompany, openAgain } from "./close-company";
 import { deleteCompany } from "./delete-company";
 import { listCourseWords, listEveryProof } from "./take-out";
@@ -177,6 +178,10 @@ describe("a company's data", () => {
       data: { after: { has: true }, by: "person", personName: "Maya Torres", what: "changeLogo" },
     });
 
+    await db.teamsHistory.create({
+      data: { by: "person", personId: people.victor.id, what: "openCompany" },
+    });
+
     const file = `https://store.private.blob.vercel-storage.com/teams/${organizationId}/sheet.jpg`;
 
     vi.mocked(list).mockImplementation(async (options) => ({
@@ -208,6 +213,11 @@ describe("a company's data", () => {
     await expect(remove(world)).resolves.toStrictEqual({ data: {}, status: "ready" });
 
     await expect(countWhatNamesIt(organizationId)).resolves.toStrictEqual({ brand_periods: bills });
+
+    // It never paid, so what it used still counts for whoever opened it.
+    await expect(listUnpaidOpenedBy(prisma, people.victor.userId)).resolves.toStrictEqual([
+      organizationId,
+    ]);
 
     // Their logos were on public addresses, in a folder of the store that isn't private.
     expect(vi.mocked(list).mock.calls).toContainEqual([

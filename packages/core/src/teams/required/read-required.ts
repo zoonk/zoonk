@@ -1,7 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
-import { isOrderedFor } from "../../requirements/company-laws";
 import { getWayTaught } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
@@ -9,6 +8,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { readCoverage } from "./_utils/coverage";
+import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
@@ -63,8 +63,9 @@ export const readRequired = defineTeamsRead({
     done: z.int().nonnegative(),
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
+    /** The law asks it of a company like this one, so it stays on its list. */
+    isAsked: z.boolean(),
     isGiven: z.boolean(),
-    isOrdered: z.boolean(),
     /** They changed our course, so it's theirs. */
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
@@ -144,8 +145,8 @@ export const readRequired = defineTeamsRead({
       done,
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
+      isAsked: isAsked(company, training),
       isGiven: assignments.length > 0,
-      isOrdered: card !== null && isOrderedFor(card, facts),
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
       keepYears: card && getKeepYears(card, facts),

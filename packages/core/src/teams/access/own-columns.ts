@@ -76,6 +76,7 @@ export const SHOWN = {
     "doneOn",
     "fileName",
     "id",
+    "keepUntil",
     "language",
     "plannedMinutes",
     "result",

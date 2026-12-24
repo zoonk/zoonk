@@ -701,15 +701,15 @@ importers:
       '@next/third-parties':
         specifier: 'catalog:'
         version: 16.5.3(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@vercel/analytics':
-        specifier: 'catalog:'
-        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@zoonk/page-markdown':
         specifier: workspace:*
         version: link:../../packages/page-markdown
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../../packages/usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -768,9 +768,6 @@ importers:
       '@sentry/nextjs':
         specifier: 'catalog:'
         version: 11.28.0(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.114.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12)))
-      '@vercel/analytics':
-        specifier: 'catalog:'
-        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@zoonk/company-prices':
         specifier: workspace:*
         version: link:../../packages/company-prices
@@ -780,6 +777,9 @@ importers:
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../../packages/usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -972,9 +972,6 @@ importers:
       '@sentry/nextjs':
         specifier: 'catalog:'
         version: 11.28.0(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.114.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12)))
-      '@vercel/analytics':
-        specifier: 'catalog:'
-        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -1005,6 +1002,9 @@ importers:
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../../packages/usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1184,6 +1184,9 @@ importers:
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../../packages/usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1251,9 +1254,6 @@ importers:
 
   apps/teams:
     dependencies:
-      '@vercel/analytics':
-        specifier: 'catalog:'
-        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -1284,6 +1284,9 @@ importers:
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../../packages/usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1978,6 +1981,9 @@ importers:
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../ui
+      '@zoonk/usage-data':
+        specifier: workspace:*
+        version: link:../usage-data
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
@@ -2341,6 +2347,37 @@ importers:
       tw-animate-css:
         specifier: 1.5.0
         version: 1.5.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/usage-data:
+    dependencies:
+      '@vercel/analytics':
+        specifier: 'catalog:'
+        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@zoonk/utils':
+        specifier: workspace:*
+        version: link:../utils
+      next:
+        specifier: 'catalog:'
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@zoonk/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

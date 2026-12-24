@@ -1,0 +1,36 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { systemDb } from "../access/system-db";
+import { giveOut } from "../giving/give-out";
+
+/**
+ * The one way a course leaves a company's list, whoever takes it off and from wherever: nobody new gets it, it leaves
+ * whoever hasn't started, and whoever has finishes. Its proofs stay.
+ */
+export async function putAway(
+  tx: TransactionClient,
+  {
+    now,
+    organizationId,
+    trainingId,
+    userId,
+  }: { now: Date; organizationId: string; trainingId: string; userId: string },
+): Promise<void> {
+  const db = systemDb(tx, organizationId);
+
+  const stopped = await db.teamsAssignment.updateManyAndReturn({
+    data: { stoppedAt: now },
+    where: { stoppedAt: null, trainingId },
+  });
+
+  await db.teamsTraining.updateMany({
+    data: { isOpen: false, state: "retired" },
+    where: { id: trainingId },
+  });
+
+  // One after another, since two of them can hold the same people.
+  await stopped.reduce<Promise<unknown>>(async (earlier, { id: assignmentId }) => {
+    await earlier;
+    return giveOut(tx, { assignmentId, now, organizationId, userId });
+  }, Promise.resolve());
+}

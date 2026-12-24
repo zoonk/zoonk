@@ -5,11 +5,13 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { listGivings } from "../giving/give-what-waited";
+import { isAsked } from "../required/_utils/is-asked";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
+import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const MAX_TITLE = 80;
@@ -251,8 +253,8 @@ export const changeTraining = defineTeamsChange({
 });
 
 /**
- * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. Ours for a law is turned off in
- * Required instead, where the page says what that means.
+ * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. One a law asks of the company stays:
+ * its answers in Required decide which laws do. Asked twice, the second time changes nothing.
  */
 export const retireTraining = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -260,40 +262,26 @@ export const retireTraining = defineTeamsChange({
   needs: "runs",
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { trainingId }) => {
-    const { cardId, state } = await holdTraining(tx, {
-      organizationId: actor.organizationId,
-      trainingId,
-    });
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, { trainingId }) => {
+    const training = await lockTraining(tx, { organizationId, trainingId });
+    const output = { trainingId };
 
-    if (cardId) {
+    if (!training) {
+      return notThere();
+    }
+
+    const before = { state: training.state };
+
+    if (training.state === "retired") {
+      return { aboutId: trainingId, after: null, before, output };
+    }
+
+    if (isAsked(await db.teamsCompany.findFirstOrThrow(), training)) {
       return refuse("required");
     }
 
-    const stopped = await db.teamsAssignment.updateManyAndReturn({
-      data: { stoppedAt: now },
-      where: { stoppedAt: null, trainingId },
-    });
-
-    await db.teamsTraining.updateMany({
-      data: { isOpen: false, state: "retired" },
-      where: { id: trainingId },
-    });
-
-    const { organizationId, userId } = actor;
-
-    // One after another, since two of them can hold the same people.
-    await stopped.reduce<Promise<unknown>>(async (earlier, { id: assignmentId }) => {
-      await earlier;
-      return giveOut(tx, { assignmentId, now, organizationId, userId });
-    }, Promise.resolve());
-
-    return {
-      aboutId: trainingId,
-      after: { state: "retired" },
-      before: { state },
-      output: { trainingId },
-    };
+    await putAway(tx, { now, organizationId, trainingId, userId });
+    return { aboutId: trainingId, after: { state: "retired" }, before, output };
   },
   tool: false,
 });

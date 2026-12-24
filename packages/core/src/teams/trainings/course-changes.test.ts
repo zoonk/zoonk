@@ -144,29 +144,48 @@ describe("a team's course, changed through the engine every company shares", () 
     ]);
   });
 
-  it("goes with its course, unless somebody at the company has it", async () => {
+  it("is taken from whoever hasn't started it once whoever runs the company archives it", async () => {
     const world = await payingWorld();
+    const { db, people } = world;
     await publish(world, toCourse());
     const training = await readTraining(world);
+    const trainingId = training?.id;
     const archive = { archive: true, id: training?.editions[0]?.courseId, model: "Course" };
 
-    const [work] = await world.db.teamsWork.createManyAndReturn({
+    // Approved, and given to two people by name. One of them began it.
+    await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
+
+    const assignment = await db.teamsAssignment.create({ data: { kind: "training", trainingId } });
+    const given = { assignmentId: assignment.id };
+
+    await db.teamsAssignmentTarget.createMany({
+      data: [people.carla, people.nina].map(({ id: personId }) => ({ ...given, personId })),
+    });
+
+    await db.teamsWork.createMany({
       data: [
+        { ...given, kind: "training", personId: people.carla.id, trainingId },
         {
-          assignmentId: world.refunds.assignmentId,
+          ...given,
           kind: "training",
-          personId: world.people.carla.id,
-          trainingId: training?.id,
+          personId: people.nina.id,
+          startedOn: new Date("2026-04-08"),
+          trainingId,
         },
       ],
     });
 
     await expect(publish(world, archive)).resolves.toMatchObject({ status: "invalid" });
+    await expect(publish(world, archive, "maya")).resolves.toMatchObject({ status: "published" });
+    await expect(readTraining(world)).resolves.toMatchObject({ isOpen: false, state: "retired" });
 
-    await world.db.teamsWork.deleteMany({ where: { id: work?.id } });
+    await expect(
+      db.teamsWork.findMany({ select: { personId: true }, where: { trainingId } }),
+    ).resolves.toStrictEqual([{ personId: people.nina.id }]);
 
-    await expect(publish(world, archive)).resolves.toMatchObject({ status: "published" });
-    await expect(readTraining(world)).resolves.toMatchObject({ state: "retired" });
+    await expect(
+      db.teamsAssignment.count({ where: { stoppedAt: null, trainingId } }),
+    ).resolves.toBe(0);
   });
 
   it("is changed by whoever writes or runs it, and by nobody else", async () => {

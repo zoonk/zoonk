@@ -262,7 +262,7 @@
     },
     "/me/export": {
       "get": {
-        "description": "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback.",
+        "description": "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback, and what's theirs at a company that trains them.",
         "operationId": "exportCurrentUserData",
         "security": [
           {
@@ -38779,6 +38779,14 @@
             "additionalProperties": false,
             "description": "Every answer"
           },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "Companies the learner learns with or follows, and what they agreed to share"
+          },
           "buddy": {
             "type": "object",
             "properties": {
@@ -38803,6 +38811,47 @@
             ],
             "additionalProperties": false,
             "description": "Conversations with the buddy (per lesson, chapter, goal or mock, with each question and answer) and the example lines lessons wrote from memory"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "company": {
+                  "type": "string",
+                  "description": "The company's name"
+                },
+                "practices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "sent": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "required": [
+                "answers",
+                "company",
+                "practices",
+                "sent"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What's the learner's own at each company that trains them: their answers, their practices while the words are kept, and the notes and practices they sent somebody there"
           },
           "conditions": {
             "type": "array",
@@ -39219,7 +39268,9 @@
           "account",
           "addressForm",
           "answers",
+          "brands",
           "buddy",
+          "companies",
           "conditions",
           "exportedAt",
           "feedback",

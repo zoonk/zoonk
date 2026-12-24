@@ -154,6 +154,31 @@ export function holdsFor(condition: RequirementCondition, facts: RequirementFact
   return decideCondition(condition, facts).reaches === "yes";
 }
 
+/** One a company didn't say its state or its city for could be any of them. */
+function mayCover({ city, region, ...place }: RequirementPlace, known: RequirementPlace): boolean {
+  return covers(
+    {
+      ...place,
+      ...(known.city !== undefined && { city }),
+      ...(known.region !== undefined && { region }),
+    },
+    known,
+  );
+}
+
+/**
+ * Whether a condition could hold for somebody at a company, whoever they are: nothing but what it said rules one out.
+ * For what's worse to miss than to allow for.
+ */
+export function mayHoldFor(
+  condition: RequirementCondition | undefined,
+  facts: RequirementFacts,
+): boolean {
+  const { places, roles: _roles, ...rest } = condition ?? {};
+  const isThere = !places || places.some((place) => mayCover(place, facts.place));
+  return isThere && decideCondition(rest, facts).reaches !== "no";
+}
+
 /** The clause of a list of dates or minutes that rules these people. */
 export function pickClause<Clause extends { for?: RequirementCondition }>(
   clauses: readonly Clause[],

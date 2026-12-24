@@ -213,6 +213,8 @@ async function writeFix(
     await noteCourseChange(tx, {
       byHand: scope.byHand === true,
       changes: prepared.changes,
+      deciderId,
+      now,
       organizationId: scope.organizationId,
       units: cacheUnits({ changes: prepared.changes, unit }),
     });

@@ -3272,6 +3272,9 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "isAsked": {
+                          "type": "boolean"
+                        },
                         "isOpen": {
                           "type": "boolean"
                         },
@@ -3670,6 +3673,7 @@
                         "documents",
                         "editions",
                         "id",
+                        "isAsked",
                         "isOpen",
                         "isOwn",
                         "isRequired",
@@ -4858,6 +4862,59 @@
                         "additionalProperties": false
                       }
                     },
+                    "ceiling": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ceilingCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "near",
+                                    "reached"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "until": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "usedCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "ceilingCents",
+                            "currency",
+                            "state",
+                            "until",
+                            "usedCents"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "currency": {
                       "type": "string"
                     },
@@ -5084,6 +5141,7 @@
                   },
                   "required": [
                     "bills",
+                    "ceiling",
                     "currency",
                     "month",
                     "offerCents",

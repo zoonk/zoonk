@@ -10,6 +10,7 @@ import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
+  ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
   ListRowTrailing,
@@ -125,10 +126,13 @@ export function LawCheck({
   company,
   list: { laws, place, question },
   settings,
+  unasked,
 }: {
   company: string;
   list: List;
   settings: z.output<typeof readCompanySettings.output>;
+  /** On the company's list from before it said something that puts their law out of reach. */
+  unasked: readonly { id: string; title: string }[];
 }) {
   const t = useExtracted();
   const nameOf = useLawPlaceName();
@@ -169,6 +173,26 @@ export function LawCheck({
           message: "Maybe these too",
         })}
       />
+      {unasked.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({
+              description:
+                "Over trainings on a company's list whose law isn't about it, from what it just told us. Each opens its page, where it's taken off the list.",
+              message: "On your list, but no law asks you for it",
+            })}
+          </PageSectionTitle>
+          <ListGroup>
+            {unasked.map(({ id, title }) => (
+              <ListRowLink href={getRequirementPath(company, id)} key={id}>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
       {ordered.some(({ taught }) => taught === "inPerson") && (
         <p className="text-muted-foreground max-w-prose text-sm">
           {t({

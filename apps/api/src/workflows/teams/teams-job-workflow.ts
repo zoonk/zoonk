@@ -1,6 +1,5 @@
 import { type TeamsJob, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
 import { waitForRunToken } from "../_shared/run-token";
-import { endCallAtDeadline } from "../calls/end-call-at-deadline";
 import { finishWaiting } from "./finish-waiting";
 import { giveToAll } from "./give-to-all";
 import { movePeopleOfList } from "./move-people";
@@ -24,8 +23,6 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
       return movePeopleOfList(job);
     case "testSituation":
       return testSituation(job);
-    case "endCall":
-      return endCallAtDeadline({ ...job, deadlineAt: new Date(job.deadlineAt) });
     case "finishWaiting":
       return finishWaiting(job.organizationId);
     case "giveToAll":

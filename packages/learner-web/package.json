@@ -4,7 +4,6 @@
   "type": "module",
   "exports": {
     "./api/auth-callback-route": "./src/api/auth-callback-route.ts",
-    "./api/country-route": "./src/api/country-route.ts",
     "./api/essay-submission-route": "./src/api/essay-submission-route.ts",
     "./api/learner-summary-route": "./src/api/learner-summary-route.ts",
     "./api/lesson-clock-route": "./src/api/lesson-clock-route.ts",
@@ -208,6 +207,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
     "eventsource-parser": "catalog:",

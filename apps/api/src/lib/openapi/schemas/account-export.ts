@@ -22,11 +22,27 @@ export const accountDataExportSchema = z
       .nullable()
       .meta({ description: "How the learner asked to be addressed; null when not chosen" }),
     answers: z.object({ attempts: rowsSchema }).meta({ description: "Every answer" }),
+    brands: rowsSchema.meta({
+      description: "Companies the learner learns with or follows, and what they agreed to share",
+    }),
     buddy: z
       .object({ conversations: rowsSchema, exampleLines: rowsSchema })
       .meta({
         description:
           "Conversations with the buddy (per lesson, chapter, goal or mock, with each question and answer) and the example lines lessons wrote from memory",
+      }),
+    companies: z
+      .array(
+        z.object({
+          answers: rowsSchema,
+          company: z.string().meta({ description: "The company's name" }),
+          practices: rowsSchema,
+          sent: rowsSchema,
+        }),
+      )
+      .meta({
+        description:
+          "What's the learner's own at each company that trains them: their answers, their practices while the words are kept, and the notes and practices they sent somebody there",
       }),
     conditions: z
       .array(

@@ -8,6 +8,7 @@ import { chargeHold } from "../../brands/billing/charges";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { type makeCompany } from "../_test-utils/teams-world";
 import { endAiCeiling } from "./_utils/ai-ceiling";
+import { toOpenedMark } from "./_utils/opened-by";
 import { readShownCeiling } from "./_utils/read-ceiling";
 import { holdForCompany } from "./hold-for-company";
 import { oweTeamsBillNotices } from "./owe-bill-notices";
@@ -83,6 +84,66 @@ describe("a company whose card never paid", () => {
     await addPeople(company, { count: 1 });
 
     await expect(chat(organizationId)).resolves.toMatchObject({ status: "held" });
+  });
+
+  it("shares one ceiling among the companies one person opened, a deleted one included, until each pays", async () => {
+    const opener = await userFixture();
+
+    const companies = await Promise.all(
+      [1, 2, 3].map(async () => {
+        const company = await payingTeam();
+
+        const { id } = await company.db.teamsPerson.create({
+          data: { approvedAt: new Date(), name: "Ana", role: "owns", userId: opener.id },
+        });
+
+        await company.db.teamsHistory.create({
+          data: { by: "person", personId: id, what: "openCompany" },
+        });
+
+        return company.organizationId;
+      }),
+    );
+
+    const [first = "", second = "", third = ""] = companies;
+
+    // The same person in all three counts once, so it's $52.
+    await spend(first, 30);
+    await spend(second, 21.85);
+
+    const lastOnes = await Promise.all([chat(second), chat(third)]);
+
+    expect(lastOnes.map(({ status }) => status).toSorted()).toStrictEqual(["held", "paused"]);
+
+    // Whoever runs one sees what it used alone, of what's left for it.
+    const shown = await readShownCeiling(prisma, { now: new Date(), organizationId: first });
+
+    expect(shown).toMatchObject({ ceilingCents: 3005, state: "reached", usedCents: 3000 });
+
+    await prisma.organization.update({
+      data: { metadata: toOpenedMark(opener.id) },
+      where: { id: first },
+    });
+
+    await prisma.teamsCompany.delete({ where: { organizationId: first } });
+
+    await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
+
+    await endAiCeiling(prisma, { now: new Date(), organizationId: second });
+
+    await expect(chat(second)).resolves.toMatchObject({ status: "held" });
+    // What the one that paid used isn't owed anymore.
+    await expect(chat(third)).resolves.toMatchObject({ status: "held" });
+
+    // Handing it over to a second account gives it no ceiling of its own.
+    await prisma.teamsPerson.updateMany({
+      data: { role: "learns" },
+      where: { organizationId: third, userId: opener.id },
+    });
+
+    await spend(third, 25);
+
+    await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
   });
 
   it("says its own limit is full first, since that one it can raise", async () => {

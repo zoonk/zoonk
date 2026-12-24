@@ -9,11 +9,11 @@ const LONGEST_BILLED_SECONDS = 3720;
 
 function getCostSince({
   liveModel,
-  now,
   startedAt,
-}: Pick<LiveCallConnection, "liveModel"> & { now: Date; startedAt: Date }): number {
+  until,
+}: Pick<LiveCallConnection, "liveModel"> & { startedAt: Date; until: Date }): number {
   return getLiveCallProvider(liveModel).getCostMicros(
-    Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now)),
+    Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, until)),
   );
 }
 
@@ -51,7 +51,7 @@ export function getCallExposureMicros({
 
   return Math.max(
     connection.costMicros,
-    getCostSince({ liveModel: connection.liveModel, now, startedAt: connection.startedAt }),
+    getCostSince({ liveModel: connection.liveModel, startedAt: connection.startedAt, until: now }),
   );
 }
 
@@ -65,16 +65,16 @@ export function getTalkEndsAt(
 /**
  * `startedAt` is when the provider's bill starts, and a call without a session cost its learner
  * nothing. The learner pays for the part of the live time inside the talk window, never the wrap-up
- * after it; the cost runs until the provider says it's over.
+ * after it; the cost runs until `billedUntil`, when the provider's bill stopped as far as we know.
  */
 export function getEndingCharge({
+  billedUntil,
   connection,
   liveUntil,
-  now,
 }: {
+  billedUntil: Date;
   connection: LiveCallConnection;
   liveUntil: Date;
-  now: Date;
 }): { costMicros: number; learnerSeconds: number } {
   const { startedAt } = connection;
 
@@ -85,7 +85,7 @@ export function getEndingCharge({
   const talkUntil = new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection)));
 
   return {
-    costMicros: getCostSince({ liveModel: connection.liveModel, now, startedAt }),
+    costMicros: getCostSince({ liveModel: connection.liveModel, startedAt, until: billedUntil }),
     learnerSeconds: connection.providerSessionId ? secondsBetween(startedAt, talkUntil) : 0,
   };
 }

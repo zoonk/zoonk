@@ -1,6 +1,5 @@
 import { getAppLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
-import { Analytics } from "@vercel/analytics/next";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -8,6 +7,7 @@ import {
 } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
+import { PublicVisitCount } from "@zoonk/usage-data/visit-count";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type Metadata, type Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {children}
         </NextIntlClientProvider>
         <HeldPressCommit />
-        <Analytics debug={false} />
+        <PublicVisitCount />
       </body>
     </html>
   );

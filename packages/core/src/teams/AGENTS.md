@@ -46,7 +46,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A course that gains a part asks it of whoever hasn't finished:** a practice and a signature at once, a test only of whoever hasn't begun. After taking a part out, call `finishWhoWaited`.
 - **A document to sign can stand alone:** a training with a policy and no editions. What people sign is a copy of its words that day, so a change to the file changes nothing until somebody puts the new words there.
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
-- **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law asks for anymore ([forget-proofs.ts](proof/forget-proofs.ts)).
+- **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law may still ask for ([forget-proofs.ts](proof/forget-proofs.ts)).
 
 ## Somebody new
 
@@ -86,6 +86,8 @@ A change also needs its words on the company's history page: its name in [histor
 - **Never say or hint that a company meets a law.** Not in a word, a mark or a number: a percentage is of the training on that page, since there may be more to a law than what a company set up.
 - **Our course is offered only where its lessons fill the hours the law sets there** ([course-hours.ts](../requirements/course-hours.ts)): by country, state and city, for anybody the company has. Elsewhere it sees what the law asks and records who took it, and nobody opens lessons that wouldn't count. A course says its real length, 3 minutes a lesson.
 - **A company follows our course until it presses "Change it"** ([change-law-course.ts](required/change-law-course.ts)). Then the copy is its own, what we change later isn't in it, and each line the law asks opens again when somebody changes the lesson that taught it. Whoever began ours finishes ours.
+- **A course leaves the list one way**, whoever takes it off and from wherever ([put-away.ts](trainings/put-away.ts)): the menu, the shared editor, an AI. One a law asks for stays until the company says that law isn't about it.
+- **What isn't known never deletes a proof.** Its `keepUntil` is what we knew the day it was made, so the law's card is asked again first, and only what the company said rules a law out (`mayHoldFor`): a city left empty may be the one that asks for five years.
 - **A proof is never changed.** What was wrong in one is a new row that says why. What the software measured (the time, the version, the mark, the signature) is nobody's to correct, and what nobody measured says nothing.
 - **It's done the day its last part happened,** never the day somebody wrote it down or sent the sheet (`findLastDay`). What's printed, how long it's good and kept, and the next round all count from there.
 - **A certificate from another school, or a list from before Zoonk, has no code of ours,** since we can't vouch for it.

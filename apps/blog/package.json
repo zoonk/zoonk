@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@next/third-parties": "catalog:",
-    "@vercel/analytics": "catalog:",
     "@zoonk/page-markdown": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
     "lucide-react": "catalog:",

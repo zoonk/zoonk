@@ -77,7 +77,13 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
     const { fixes } = await applyApprovedBatch({
       batchId,
       deciderId: userId,
-      scope: { kind: "company", organizationId, product: "teams", seesTeam: true },
+      scope: {
+        kind: "company",
+        organizationId,
+        product: "teams",
+        runs: holdsNeed(actor, "runs"),
+        seesTeam: true,
+      },
     });
 
     if (fixes.some(({ status }) => status === "stale")) {
