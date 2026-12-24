@@ -349,9 +349,16 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(vi.mocked(writeLessonActivities).mock.lastCall?.[0]).toMatchObject({
       indexes: [PRACTICE],
       model: "anthropic/claude-opus-5.5",
-      problems: ["fields.steps.0", "fields.steps.1"].map((step) =>
-        expect.objectContaining({ problem: expect.stringContaining(step), screen: PRACTICE }),
-      ),
+      problems: [
+        expect.objectContaining({
+          problem: expect.stringContaining("fields.steps.0"),
+          screen: PRACTICE,
+        }),
+        expect.objectContaining({
+          problem: expect.stringContaining("fields.steps.1"),
+          screen: PRACTICE,
+        }),
+      ],
     });
   });
 

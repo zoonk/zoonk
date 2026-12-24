@@ -1,6 +1,6 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { GAP, type GapStep, fillGap } from "../../templates/_utils/gap-steps";
-import { compileSafeRegex, testFormulaExamples } from "../../templates/_utils/pattern-checks";
+import { patternAccepts, testFormulaExamples } from "../../templates/_utils/pattern-checks";
 import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
 import {
   type GuideBuilder,
@@ -219,23 +219,20 @@ function results(
   format: GuideInput<"patternTester">["format"],
 ): GuideBlock {
   if (fields.mode === "regex") {
-    const regex = compileSafeRegex(pattern);
-
-    const check = (sample: string, isWanted: boolean) => {
-      const isAccepted = regex?.test(sample) ?? false;
-
-      return {
-        label: `\`${sample}\``,
-        state: outcome(isAccepted === isWanted),
-        value: isAccepted ? FITS : MISSES,
-      };
-    };
+    const { shouldMatch, shouldNotMatch } = fields;
+    const samples = [...shouldMatch, ...shouldNotMatch];
+    const accepted = patternAccepts(pattern, samples);
 
     return {
-      facts: [
-        ...fields.shouldMatch.map((sample) => check(sample, true)),
-        ...fields.shouldNotMatch.map((sample) => check(sample, false)),
-      ],
+      facts: samples.map((sample, index) => {
+        const isAccepted = accepted?.[index] ?? false;
+
+        return {
+          label: `\`${sample}\``,
+          state: outcome(isAccepted === index < shouldMatch.length),
+          value: isAccepted ? FITS : MISSES,
+        };
+      }),
       kind: "facts",
     };
   }

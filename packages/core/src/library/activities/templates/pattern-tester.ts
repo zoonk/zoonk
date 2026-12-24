@@ -16,8 +16,8 @@ import { defineActivityTemplate } from "../define-activity-template";
 import { type GapStep, fillGap, gapIssues, gapSteps, writtenGapSteps } from "./_utils/gap-steps";
 import {
   MAX_PATTERN_LENGTH,
-  compileSafeRegex,
   formulaPassesExamples,
+  patternAccepts,
   regexPassesExamples,
 } from "./_utils/pattern-checks";
 import { issue } from "./_utils/template-helpers";
@@ -134,6 +134,20 @@ function sharesInputNames(fields: FormulaFields): boolean {
   return new Set(fields.examples.map((example) => inputNamesOf(example))).size === 1;
 }
 
+/** Every pattern a learner can see at work: the example, each step's right one and its wrong ones. */
+function everyPattern({ example, solution, steps = [] }: z.output<typeof patternTesterFields>) {
+  return [
+    { path: "fields.solution", pattern: solution },
+    ...(example ? [{ path: "fields.example", pattern: example.code }] : []),
+    ...steps.flatMap(({ answer, code, others }, index) =>
+      [answer, ...others.map(({ text }) => [text])].map((pieces) => ({
+        path: `fields.steps.${index}`,
+        pattern: fillGap(code, pieces),
+      })),
+    ),
+  ];
+}
+
 export const patternTesterTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
@@ -181,10 +195,14 @@ export const patternTesterTemplate = defineActivityTemplate({
           ];
     }
 
-    if (!compileSafeRegex(fields.solution)) {
-      return [
-        issue("inconsistentFields", "fields.solution", "The pattern is invalid or too slow to run"),
-      ];
+    const slow = everyPattern(fields).filter(
+      ({ pattern }) => !patternAccepts(pattern, [...fields.shouldMatch, ...fields.shouldNotMatch]),
+    );
+
+    if (slow.length > 0) {
+      return slow.map(({ path }) =>
+        issue("inconsistentFields", path, "The pattern is invalid or too slow to run"),
+      );
     }
 
     return regexPassesExamples(fields.solution, fields)

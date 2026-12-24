@@ -120,11 +120,8 @@ export function practiceAnswerProblem({
     return "practice: Write its opening.";
   }
 
-  const lines = [
-    practice.bridge.title,
-    practice.bridge.text,
-    ...practice.hints.map((hint) => hint.text),
-  ];
+  // The bridge's title is the prompt again, which may name the target to reach.
+  const lines = [practice.bridge.text];
 
   const problem =
     practicePromptProblem(content.prompt, locale) ?? cueProblem(content, locale, lines);

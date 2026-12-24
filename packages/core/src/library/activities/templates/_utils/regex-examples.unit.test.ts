@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { runRegexExamples } from "./regex-examples";
-import { runRegexExamples as runBrowserExamples } from "./regex-examples.browser";
+import { acceptedSamples } from "./regex-examples";
+import { acceptedSamples as browserAccepts } from "./regex-examples.browser";
 
-describe(runRegexExamples, () => {
+describe(acceptedSamples, () => {
   it.each([
-    { flags: "u", shouldMatch: ["aa"], shouldNotMatch: ["ab"], source: String.raw`^(a)\1$` },
-    { flags: "iu", shouldMatch: ["É"], shouldNotMatch: ["e"], source: "^é$" },
-    { flags: "u", shouldMatch: ["🦉"], shouldNotMatch: ["ab"], source: "^.$" },
-    { flags: "gu", shouldMatch: ["a", "a"], shouldNotMatch: [], source: "a" },
-    { flags: "yu", shouldMatch: ["a", "a"], shouldNotMatch: [], source: "a" },
-  ])("keeps JavaScript semantics for /$source/$flags", ({ flags, source, ...examples }) => {
-    expect(runRegexExamples(new RegExp(source, flags), examples)).toBe(
-      runBrowserExamples(new RegExp(source, flags), examples),
+    { flags: "u", samples: ["aa", "ab"], source: String.raw`^(a)\1$` },
+    { flags: "iu", samples: ["É", "e"], source: "^é$" },
+    { flags: "u", samples: ["🦉", "ab"], source: "^.$" },
+    { flags: "gu", samples: ["a", "a"], source: "a" },
+    { flags: "yu", samples: ["a", "a"], source: "a" },
+  ])("keeps JavaScript semantics for /$source/$flags", ({ flags, samples, source }) => {
+    expect(acceptedSamples(new RegExp(source, flags), samples)).toStrictEqual(
+      browserAccepts(new RegExp(source, flags), samples),
     );
   });
 
@@ -19,6 +19,10 @@ describe(runRegexExamples, () => {
     const text = '"); throw new Error("injected"); //';
     const regex = new RegExp(text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`), "u");
 
-    expect(runRegexExamples(regex, { shouldMatch: [text], shouldNotMatch: ["other"] })).toBe(true);
+    expect(acceptedSamples(regex, [text, "other"])).toStrictEqual([true, false]);
+  });
+
+  it("gives up on a pattern that would keep a server busy", () => {
+    expect(acceptedSamples(/^(?:a|a)*b$/u, ["a".repeat(40)])).toBeNull();
   });
 });

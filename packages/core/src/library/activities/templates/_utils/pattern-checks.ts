@@ -1,4 +1,4 @@
-import { runRegexExamples } from "#regex-examples";
+import { acceptedSamples } from "#regex-examples";
 import { type ActivityFormulaExample } from "../../activity-expected-answer";
 import { type ActivityTolerance } from "../../activity-schemas";
 import { evaluateFormula } from "../../expression/evaluate-expression";
@@ -99,13 +99,21 @@ export function compileSafeRegex(pattern: string): RegExp | null {
   }
 }
 
+/** Whether a pattern accepts each sample, or null for one that's invalid or too slow to run. */
+export function patternAccepts(pattern: string, samples: readonly string[]): boolean[] | null {
+  const regex = compileSafeRegex(pattern);
+  return regex && acceptedSamples(regex, samples);
+}
+
 export function regexPassesExamples(
   pattern: string,
-  examples: { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] },
+  {
+    shouldMatch,
+    shouldNotMatch,
+  }: { shouldMatch: readonly string[]; shouldNotMatch: readonly string[] },
 ): boolean {
-  const regex = compileSafeRegex(pattern);
-
-  return regex !== null && runRegexExamples(regex, examples);
+  const accepted = patternAccepts(pattern, [...shouldMatch, ...shouldNotMatch]);
+  return accepted?.every((isIn, index) => isIn === index < shouldMatch.length) ?? false;
 }
 
 function allowedDistance(expected: number, tolerance: ActivityTolerance): number {
