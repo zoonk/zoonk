@@ -5,8 +5,8 @@ import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page"
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
 import { useDraft } from "../use-draft";
@@ -150,7 +150,7 @@ export function PageForm({
             </div>
           )}
         </fieldset>
-        <Button
+        <EnterButton
           busy={publishing}
           className="self-start"
           disabled={!isChanged || !isComplete}
@@ -158,7 +158,7 @@ export function PageForm({
           type="submit"
         >
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
-        </Button>
+        </EnterButton>
       </form>
       <div className="bg-muted hidden rounded-2xl p-8 lg:block">
         <PagePreview

@@ -3,6 +3,7 @@
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
 import { TextField } from "@zoonk/editor/changes/text-field";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -69,9 +70,9 @@ export function AddPart({
               {price(BRAND_PRICES.newLessonAi)}
             </span>
           </Button>
-          <Button busy={adding} disabled={!isComplete} size="lg" type="submit">
+          <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
             {t("Write it yourself")}
-          </Button>
+          </EnterButton>
         </div>
       }
       onClose={onClose}
