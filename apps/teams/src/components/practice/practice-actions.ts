@@ -111,7 +111,6 @@ export async function dropLineAction(sent: Unchecked<z.infer<typeof lineSchema>>
   return dropped.status === "ready" ? null : FAILED;
 }
 
-/** Opens one side of a talk for two. The other phone joins with its code. */
 export async function startColleagueAction(sent: Unchecked<z.infer<typeof colleagueSchema>>) {
   const parsed = colleagueSchema.safeParse(sent);
 

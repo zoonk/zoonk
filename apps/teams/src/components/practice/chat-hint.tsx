@@ -15,7 +15,6 @@ export function useChatHint({
   runId,
 }: {
   company: string;
-  /** The other person's first name. */
   name: string;
   runId: string;
 }) {

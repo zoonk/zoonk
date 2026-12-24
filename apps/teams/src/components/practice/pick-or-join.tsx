@@ -14,7 +14,6 @@ import { HashIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** What to practice for two, or the code of whoever already picked it. `children` are the conversations' rows. */
 export function PickOrJoin({
   children,
   company,

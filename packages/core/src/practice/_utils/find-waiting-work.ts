@@ -1,6 +1,5 @@
 import { type OwnDb } from "../../teams/access/own-db";
 
-/** What somebody was given that this conversation finishes: itself, or a course that has it. */
 export async function findWaitingWork(db: OwnDb, situationId: string): Promise<string | null> {
   const [works, trainings] = await Promise.all([
     db.teamsWork.findMany({

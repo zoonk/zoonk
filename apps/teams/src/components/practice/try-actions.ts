@@ -11,7 +11,6 @@ const FAILED = { isFailed: true } as const;
 const trySchema = tryInput.extend({ company: z.string() });
 const hintSchema = z.object({ company: z.string(), runId: z.string() });
 
-/** Talks to the person on a page before anybody gets it. Says why when it can't start. */
 export async function trySituationAction(
   sent: Unchecked<z.infer<typeof trySchema>>,
 ): Promise<TeamsAnswer<{ href: string }>> {
@@ -32,7 +31,6 @@ export async function trySituationAction(
     : started;
 }
 
-/** One hint, for somebody in a company or a visitor. */
 export async function hintAction(sent: Unchecked<z.infer<typeof hintSchema>>) {
   const parsed = hintSchema.safeParse(sent);
 

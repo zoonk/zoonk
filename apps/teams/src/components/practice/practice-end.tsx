@@ -35,7 +35,6 @@ export function PracticeEndScreen({
 }: {
   company: string;
   end: PracticeEnd;
-  /** Where it was opened from. */
   exitHref: string;
   isReviewing: boolean;
   onReview: () => void;

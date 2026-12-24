@@ -9,7 +9,6 @@ import { z } from "zod";
 const FAILED = { isFailed: true } as const;
 const joinSchema = z.object({ code: z.string(), company: z.string() });
 
-/** Opens the other side of a colleague's practice, on this phone. */
 export async function joinColleagueAction(sent: Unchecked<z.infer<typeof joinSchema>>) {
   const parsed = joinSchema.safeParse(sent);
 

@@ -24,7 +24,6 @@ function Composer({
   onSend,
 }: {
   canSend: boolean;
-  /** Beside the box. */
   help: React.ReactNode;
   isWaiting: boolean;
   onSend: (text: string) => void;

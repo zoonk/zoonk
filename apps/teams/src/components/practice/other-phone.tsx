@@ -9,7 +9,6 @@ import { PracticeButtons } from "./practice-buttons";
 
 const HALF = 3;
 
-/** What the other phone scans, types or gets as a message, before whoever started sees their own side. */
 export function OtherPhone({
   code,
   exitHref,
@@ -21,10 +20,8 @@ export function OtherPhone({
   /** To type, where there's an account to type it in. */
   code?: string;
   exitHref: string;
-  /** The same address, drawn on the server. */
   qr: React.ReactNode;
   startHref: string;
-  /** The conversation. */
   title: string;
   url: string;
 }) {

@@ -45,7 +45,6 @@ async function PracticedList({
   );
 }
 
-/** For whoever leads a team: how many have practiced what they were given. */
 export async function TeamPractice({ company }: { company: string }) {
   const found = await getTeamPractice(company);
 

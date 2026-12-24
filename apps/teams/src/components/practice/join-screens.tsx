@@ -10,7 +10,6 @@ import { type z } from "zod";
 import { joinColleagueAction } from "./colleague-actions";
 import { usePracticeAction } from "./use-practice-action";
 
-/** What a colleague's code opens: who this person is, before anything starts. */
 export function JoinColleague({
   code,
   company,
@@ -50,7 +49,6 @@ export function JoinColleague({
   );
 }
 
-/** A code that ended, that somebody else used or that was never one. */
 export function NoSuchCode({ company }: { company: string }) {
   const t = useExtracted();
 

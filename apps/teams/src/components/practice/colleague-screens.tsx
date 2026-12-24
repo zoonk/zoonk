@@ -36,12 +36,7 @@ type Part = Pick<
   "cues" | "hides" | "limit" | "name" | "title" | "wants"
 >;
 
-type Place = {
-  exitHref: string;
-  footer: React.ReactNode;
-  /** The colleague's name, once their phone is in. */
-  partner?: string | null;
-};
+type Place = { exitHref: string; footer: React.ReactNode; partner?: string | null };
 
 /** For whoever is the other person: what they want, what they hide and what to say when. */
 export function OtherPersonPart({
