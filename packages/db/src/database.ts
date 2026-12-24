@@ -59,10 +59,6 @@ function createClient() {
   return { ...client, transaction };
 }
 
-/**
- * Each copy of this file has its own client: a Next.js server holds more than one copy, and Prisma
- * refuses a filter or parameter that another copy of its code made.
- */
 export const prisma = createClient();
 
 /** What a query needs, so a function runs the same in a transaction or on its own. */

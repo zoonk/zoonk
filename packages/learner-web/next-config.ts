@@ -1,7 +1,7 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
-import { databaseUrlAlias } from "@zoonk/db/next-config";
+import { DATABASE_PACKAGES, databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
@@ -112,7 +112,7 @@ export function createLearnerNextConfig({
       fallback: [],
     }),
     // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
-    serverExternalPackages: ["mediabunny"],
+    serverExternalPackages: ["mediabunny", ...DATABASE_PACKAGES],
     turbopack: {
       resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
       // Core's Server Actions reach prompts, which are Markdown files read as text.
