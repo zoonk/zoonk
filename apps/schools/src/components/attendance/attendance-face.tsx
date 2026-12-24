@@ -56,7 +56,11 @@ export function AttendanceFace({
     code && readName({ language, languages, name: code.label }),
     isAway &&
       found &&
-      t({ description: "A missing child was found somewhere at school.", message: "Found" }),
+      t({
+        description: "[status] A missing child was found somewhere at school.",
+        id: "childWasFound",
+        message: "Found",
+      }),
     told &&
       t({
         description: "Said by a screen reader after a student's name in the attendance list.",

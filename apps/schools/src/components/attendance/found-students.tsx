@@ -17,7 +17,8 @@ export function FoundStudents({ students }: { students: Roll["students"] }) {
     students.length > 0 && (
       <ListGroup
         aria-label={t({
-          description: "A missing child was found somewhere at school.",
+          description: "[status] A missing child was found somewhere at school.",
+          id: "childWasFound",
           message: "Found",
         })}
       >
