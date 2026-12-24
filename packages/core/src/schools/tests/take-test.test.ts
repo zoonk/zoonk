@@ -275,7 +275,7 @@ describe("a test on a screen", () => {
 
     const readQueue = () => ready(askSchool(seeToCheck, { assignmentId }));
 
-    await expect(readList()).resolves.toMatchObject({ done: 0, toCheck: 0 });
+    await expect(readList()).resolves.toMatchObject({ done: 0, toCheck: 0, way: "screens" });
     await expect(readQueue()).resolves.toMatchObject({ items: [] });
 
     const { id: answerId } = await school.within((db) =>

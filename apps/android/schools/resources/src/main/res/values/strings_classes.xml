@@ -64,7 +64,6 @@
     <string name="school_note_save">Save</string>
     <!-- [item-status] What someone just changed was saved. -->
     <string name="school_note_saved">Saved</string>
-    <string name="school_note_not_saved">That didn’t save. Try again.</string>
     <string name="school_note_still_there">The note is still there. Try again.</string>
     <string name="school_note_helped">Helped someone</string>
     <string name="school_note_hurt">Hurt someone</string>

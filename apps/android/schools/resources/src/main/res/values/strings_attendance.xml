@@ -37,4 +37,8 @@
     <!-- Asked about one or two students who weren't on the teacher's attendance, by name below. -->
     <string name="school_attendance_unseen">Are they here?</string>
     <string name="school_attendance_save">Save</string>
+    <!-- [button] Takes attendance from the paper cards a class holds up. -->
+    <string name="school_attendance_use_cards">Use their cards</string>
+    <!-- [button] Closes the camera and shows which students no card was seen of. -->
+    <string name="school_attendance_see_missing">See who’s missing</string>
 </resources>

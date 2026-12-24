@@ -147,7 +147,7 @@ private fun OpenedMessage(
         TextButton(onClick = { model.stop(true) }, enabled = !model.isStopped && !model.isStopping, edge = ButtonEdge.Start) {
             Text(message.ours.stop, color = MaterialTheme.colorScheme.onSurfaceVariant, style = words)
         }
-        if (model.hasFailed) InlineFailure(stringResource(R.string.school_family_not_sent))
+        if (model.hasFailed) InlineFailure(stringResource(R.string.school_messages_failed))
     }
 }
 

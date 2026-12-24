@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,6 +40,8 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListDivider
@@ -50,6 +53,8 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -62,15 +67,16 @@ import com.zoonk.schools.api.models.SkillState
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.NewMessagePage
+import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** Whom the note being written is about. */
 private data class About(
@@ -96,9 +102,15 @@ internal fun ClassScreen(
         onBack = { navigator.back() },
         title = { Text(page.name) },
         actions = {
+            if (seen?.may?.writeFamilies == true) {
+                IconButton(onClick = { navigator.open(NewMessagePage(seen.schoolId, page.classId)) }) {
+                    Icon(painterResource(ZoonkR.drawable.ic_chat_bubble), stringResource(R.string.school_writing_to_families))
+                }
+            }
             if (seen?.may?.seeAttendance == true) {
-                OutlinedButton(
+                TextButton(
                     onClick = { navigator.open(AttendancePage(page.classId)) },
+                    edge = ButtonEdge.End,
                     leadingIcon = { Icon(painterResource(R.drawable.ic_assignment), contentDescription = null) },
                 ) { Text(stringResource(R.string.school_today_attendance)) }
             }
@@ -108,9 +120,15 @@ internal fun ClassScreen(
         Box(Modifier.padding(bars)) {
             when (val shown = state) {
                 is LoadState.Loaded -> {
-                    Seen(shown.value, page, app, onNote = { aboutId = it }) { student ->
-                        navigator.open(StudentPage(student.personId, student.name.full))
-                    }
+                    Seen(
+                        shown.value,
+                        page,
+                        app,
+                        tests = { if (shown.value.may.giveWork) TestsToRead(page, app, navigator) },
+                        onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
+                        onNote = { aboutId = it },
+                        onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
+                    )
                 }
 
                 is LoadState.Failed -> {
@@ -145,6 +163,8 @@ private fun Seen(
     seen: SeeClassOutput,
     page: ClassPage,
     app: SchoolsContainer,
+    tests: @Composable () -> Unit,
+    onAsk: (classSubjectId: String?) -> Unit,
     onNote: (personId: String) -> Unit,
     onOpen: (SeeClassOutputStudentsInner) -> Unit,
 ) {
@@ -165,7 +185,14 @@ private fun Seen(
     ColumnList(PAGE_WIDTH) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
-                PageTitleRow(seen.name)
+                PageTitleRow(seen.name, verticalAlignment = Alignment.CenterVertically) {
+                    if (seen.may.askRoom) {
+                        OutlinedButton(onClick = { onAsk(pickedId) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) {
+                            Text(stringResource(R.string.school_room_ask))
+                        }
+                    }
+                }
+                tests()
                 if (worked.size > 1 && subject != null) {
                     val language = currentLocale().language
                     val tabs = worked.map { FilterTab(it.id, it.name.readName(language, seen.languages), 0, it.id == subject.id) }
@@ -182,13 +209,15 @@ private fun Seen(
             }
         }
         itemsIndexed(students, key = { _, student -> student.personId }, contentType = { _, _ -> "student" }) { index, student ->
-            if (index > 0) ListDivider()
-            Student(
-                student,
-                learning?.students?.get(student.personId).orEmpty(),
-                onNote = if (seen.noteKinds.isEmpty()) null else ({ onNote(student.personId) }),
-                onOpen = { onOpen(student) },
-            )
+            Column(Modifier.bleed(16.dp)) {
+                if (index > 0) ListDivider()
+                Student(
+                    student,
+                    learning?.students?.get(student.personId).orEmpty(),
+                    onNote = if (seen.noteKinds.isEmpty()) null else ({ onNote(student.personId) }),
+                    onOpen = { onOpen(student) },
+                )
+            }
         }
     }
 }
@@ -258,9 +287,11 @@ private fun NoteFace(
     val label = stringResource(R.string.school_note_about, student.name.full)
     Box(
         Modifier
+            // The room around it to tap goes past the page's edge, so the face itself starts on it.
+            .offset(x = (FACE - TAP) / 2)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onNote)
-            .size(48.dp)
+            .size(TAP)
             .semantics { contentDescription = label },
         Alignment.Center,
     ) {
@@ -277,6 +308,7 @@ private fun NoteFace(
 }
 
 private val FACE = 36.dp
+private val TAP = 48.dp
 
 /** What everyone with them must know. */
 @Composable

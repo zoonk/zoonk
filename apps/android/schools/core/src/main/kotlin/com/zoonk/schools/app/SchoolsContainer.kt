@@ -16,6 +16,7 @@ import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.ExoAudioOutput
+import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.data.FamilyMessages
@@ -32,15 +33,21 @@ import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
 import com.zoonk.schools.data.RollKind
+import com.zoonk.schools.data.RoomKind
+import com.zoonk.schools.data.RoomPlace
+import com.zoonk.schools.data.RoomStore
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
+import com.zoonk.schools.data.SheetKind
 import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.data.TestsStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +58,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
@@ -83,7 +91,7 @@ class SchoolsContainer(
                 images.forget(it)
                 papers.forget()
             },
-            onSignedOut = { waiting.forgetAllOf(it.accountId) },
+            onSignedOut = { session -> scope.launch { forgetCopies(session.accountId) } },
         )
     val cache = AppCache(sessions, scope)
 
@@ -91,6 +99,7 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val writing = WritingStore(api, cache)
     val talks = TalksStore(LiveTalksApi(api), cache)
     val family = FamilyStore(LiveFamilyApi(api), cache)
     val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
@@ -108,12 +117,33 @@ class SchoolsContainer(
             scope.launch { keptDay.renew(isChanged = true) }
         }
 
-    private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
+    private val roomKind = RoomKind(api)
+    private val sheetKind: SheetKind = SheetKind(api, onSaved = { tests.settle() })
+
+    private val kept: KeptThings = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
-        WaitingChanges(kinds = listOf(rollKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
+        WaitingChanges(
+            kinds = listOf(rollKind, roomKind, sheetKind),
+            kept,
+            sessions,
+            scope,
+            onWaiting = { SendWaitingJob.follow(context, it) },
+        )
     private val keptDay: KeptDay =
-        KeptDay({ session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data }, kept, sessions, today)
+        KeptDay(
+            { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
+            kept,
+            sessions,
+            today,
+            onRenewed = { day ->
+                room.keepReady(day.today.meetings.mapNotNull { one -> one.classSubjectId?.let { RoomPlace(one.classId, it) } })
+            },
+        )
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
+    val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope)
+
+    val tests: TestsStore = TestsStore(api, cache, kept, waiting, sheetKind)
+    val sounds = Sounds(context, isTalking = { false })
 
     init {
         scope.launch(Dispatchers.IO) { papers.forget() }
@@ -143,6 +173,13 @@ class SchoolsContainer(
             }
         }
     }
+
+    private suspend fun forgetCopies(accountId: String) =
+        try {
+            kept.forgetCopiesOf(accountId)
+        } catch (_: IOException) {
+            // They're gone within two days.
+        }
 
     private companion object {
         /** A line that says it's there and carries nothing never says when it's back. */

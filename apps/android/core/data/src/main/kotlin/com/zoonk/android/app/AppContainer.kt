@@ -54,6 +54,7 @@ import com.zoonk.android.feature.audio.LiveSpokenTakeApi
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechClip
 import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.brands.BrandRequestsStore
@@ -363,7 +364,7 @@ class AppContainer private constructor(
             sessions = sessions,
             scope = scope,
         )
-    val sounds = Sounds(context, speech)
+    val sounds = Sounds(context, isTalking = { speech.playback.value?.state in listOf(SpeechState.Loading, SpeechState.Playing) })
 
     // Lesson player (L4).
     val todayChoices = TodayChoices(drafts)
