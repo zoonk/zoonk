@@ -6,7 +6,6 @@ import { ProblemCourse } from "@/components/dashboard/problem-course";
 import { ProblemOnPageBar } from "@/components/dashboard/problem-on-page";
 import { ProblemReadout } from "@/components/dashboard/problem-readout";
 import { ProblemWordsList } from "@/components/dashboard/problem-words";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

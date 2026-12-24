@@ -1,9 +1,9 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { InviteForm } from "@/components/dashboard/settings/invite-form";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { TeamList } from "@/components/dashboard/settings/team-list";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getTeam } from "@zoonk/core/brands/team/invitations";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
