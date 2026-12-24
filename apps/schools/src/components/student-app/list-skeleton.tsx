@@ -1,16 +1,26 @@
+import { ListGroup, ListRow, ListRowContent } from "@zoonk/learn/_components/list-group";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 const USUAL_ROWS = 5;
 
-export function ListSkeleton({ rows = USUAL_ROWS }: { rows?: number }) {
+export function ListSkeleton({
+  rows = USUAL_ROWS,
+  trailing,
+}: {
+  rows?: number;
+  trailing?: React.ReactNode;
+}) {
   return (
-    <div aria-hidden="true" className="flex flex-col">
+    <ListGroup aria-hidden="true">
       {Array.from({ length: rows }, (_, index) => (
-        <div className="flex h-11 items-center gap-3" key={index}>
-          <Skeleton className="size-4 rounded-sm" />
-          <Skeleton className="h-4 w-48 rounded-sm" />
-        </div>
+        <ListRow className="items-center" key={index}>
+          <Skeleton className="size-4 shrink-0 rounded-sm" />
+          <ListRowContent>
+            <Skeleton className="h-3.5 w-40 max-w-full rounded-sm" />
+          </ListRowContent>
+          {trailing}
+        </ListRow>
       ))}
-    </div>
+    </ListGroup>
   );
 }
