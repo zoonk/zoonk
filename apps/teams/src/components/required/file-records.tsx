@@ -36,8 +36,8 @@ export function FileRecords({
         <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
           {t({
             description: "[button] Shows every record of a training, not only the first ones.",
-            message: "Show all {count}",
-            values: { count: String(records.length) },
+            message: "Show all {count, number}",
+            values: { count: records.length },
           })}
         </Button>
       )}

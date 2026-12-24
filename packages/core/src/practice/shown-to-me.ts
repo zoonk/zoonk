@@ -45,6 +45,7 @@ export const seeShownPractice = defineTeamsRead({
     answer: z.string().nullable(),
     answerLine: z.int().nullable(),
     by: z.string(),
+    byId: uuidSchema(),
     id: uuidSchema(),
     words: shownWordsSchema,
   }),
@@ -59,8 +60,16 @@ export const seeShownPractice = defineTeamsRead({
       return notThere();
     }
 
-    const { answer, answerLine, id, person, words } = shown;
-    return { answer, answerLine, by: person.name, id, words: shownWordsSchema.parse(words) };
+    const { answer, answerLine, id, person, personId, words } = shown;
+
+    return {
+      answer,
+      answerLine,
+      by: person.name,
+      byId: personId,
+      id,
+      words: shownWordsSchema.parse(words),
+    };
   },
   tool: false,
 });

@@ -1,5 +1,5 @@
 import { Leaving } from "@/components/leaving/leaving";
-import { StepPage } from "@/components/steps/step-page";
+import { StepSkeleton } from "@/components/steps/step-page";
 import { toIsoDay } from "@/lib/days";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
@@ -47,7 +47,7 @@ async function Mine({ params }: Pick<Props, "params">) {
 
 export default function LeavingPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<StepSkeleton />}>
       <Mine params={params} />
     </Suspense>
   );
