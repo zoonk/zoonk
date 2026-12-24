@@ -1,4 +1,4 @@
-import { RequirementView } from "@/components/required/requirement";
+import { RequirementView, canGive, getGiveFrom } from "@/components/required/requirement";
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
@@ -52,12 +52,17 @@ async function Requirement({ params }: Pick<Props, "params">) {
               >
                 <DownloadIcon aria-hidden="true" data-icon="inline-start" />
                 {t({
-                  description: "[button] Opens the proof that people took this training.",
+                  description: "A button. Opens the proof that people took this training.",
                   message: "Proof",
                 })}
               </LearnLink>
             )}
-            <RequirementMenu company={address} course={required} />
+            <RequirementMenu
+              company={address}
+              course={required}
+              give={required.isGiven && canGive(required) ? getGiveFrom(required) : undefined}
+              today={required.today}
+            />
           </>
         )
       }
@@ -66,7 +71,6 @@ async function Requirement({ params }: Pick<Props, "params">) {
           ? { href: getRequiredPath(address), label: await getRequiredTitle() }
           : { href: getCompanyPath(address, "/team"), label: t("My team") }
       }
-      className="gap-9"
       title={required.title}
     >
       <RequirementView company={address} lessons={lessons} required={required} runs={runs} />

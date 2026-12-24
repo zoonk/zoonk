@@ -46,12 +46,14 @@ export const gbScreens: Requirement = {
       by: "company",
       from: [regulation("2"), OVERVIEW],
       id: "assessment",
+      todo: { en: "Check each person’s desk" },
       words: { en: "A check of each person’s desk, and fixing what it finds" },
     },
     {
       by: "company",
       from: [regulation("5(1) to (5)")],
       id: "eye-test-offer",
+      todo: { en: "Pay for an eye test when asked" },
       words: {
         en: "An eye test for whoever asks, and the glasses when the screen needs special ones",
       },

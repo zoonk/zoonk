@@ -1,4 +1,5 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -12,6 +13,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { readTeams } from "../access/run-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
+import { findKeeper } from "../notes/find-notes";
 import { readToday } from "../people/_utils/read-today";
 import { getEdition } from "../trainings/get-edition";
 import { maySayStillRight } from "./say-still-right";
@@ -42,6 +44,8 @@ export const seeToKeepRight = defineTeamsRead({
   needs: "works",
   output: z.object({
     canChange: z.boolean(),
+    /** Who hears what's wrong in it when this person can't change it. */
+    fixer: z.string().nullable(),
     /** The day to ask came, and nobody said so yet. */
     isAsked: z.boolean(),
     lessons: z.array(z.object({ id: uuidSchema(), minutes: z.int(), title: z.string() })),
@@ -62,9 +66,12 @@ export const seeToKeepRight = defineTeamsRead({
     }
 
     const lessons = edition?.lessons.filter(({ isWritten }) => isWritten) ?? [];
+    const canChange = holdsNeed(actor, "writes");
+    const fixer = canChange ? null : await findKeeper(prisma, { keeperId: null, organizationId });
 
     return {
-      canChange: holdsNeed(actor, "writes"),
+      canChange,
+      fixer: fixer?.name ?? null,
       isAsked: training.askKeeperOn !== null && training.askKeeperOn <= today,
       lessons: lessons.map(({ id, minutes, title }) => ({ id, minutes, title })),
       title: training.title,

@@ -61,6 +61,10 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
   },
+  countLessonsToAdd: {
+    can: WRITE,
+    input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),
+  },
   // It would reach people, which only whoever runs the company decides. The rest hear that.
   declineProposal: {
     can: WRITE,

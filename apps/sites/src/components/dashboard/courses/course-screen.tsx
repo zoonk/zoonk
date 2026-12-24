@@ -243,7 +243,6 @@ export function CourseScreen({
         />
       }
       back={{ href: "/dashboard/courses", label: t("Courses") }}
-      className="gap-10"
       measure="column"
       title={title}
     >

@@ -13,12 +13,12 @@ export function ExportButton() {
 
   return open ? (
     <a
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "outline" })}
       download
       href={getFilePath(open.current.address, "training")}
     >
       <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-      {t({ description: "[button] Downloads a table.", message: "Export" })}
+      {t({ description: "A button. Downloads a table.", message: "Export" })}
     </a>
   ) : null;
 }

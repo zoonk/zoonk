@@ -1,4 +1,5 @@
 import { useTakenOffWords } from "@/components/courses/taken-off-words";
+import { useDayWords } from "@/components/given/day";
 import { ProposedPath } from "@/components/path/proposed-path";
 import { toIsoDay } from "@/lib/days";
 import { type getProposal } from "@/lib/my-trainings";
@@ -14,11 +15,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { ChangeItem, NewLesson } from "@zoonk/review/change-item";
 import { type ReviewWords } from "@zoonk/review/review-words";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { MailIcon, UsersIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { io } from "next/cache";
 import { PartRow } from "./part-row";
@@ -84,7 +84,15 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
 
   const lines = [
     { label: t("Who they are"), words: `${person.name}, ${person.relation}. ${person.about}` },
-    { label: t("What happened"), words: story },
+    {
+      label: t({
+        description:
+          "[story-label] Over the story of a situation people practice, such as a sofa that arrived torn.",
+        id: "situationStory",
+        message: "What happened",
+      }),
+      words: story,
+    },
     { label: t("How they start"), words: opening },
     { label: t("What they want"), words: wants },
     { label: t("What they hide"), words: secrets.map(({ hides }) => hides).join("\n") },
@@ -105,17 +113,32 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
   );
 }
 
+type By = NonNullable<NonNullable<SeenProposal["give"]>["by"]>;
+
+function ByWhen({ by, today }: { by: By; today: Date }) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  return by.kind === "day"
+    ? t({
+        description: "When a course is for. {day} is a date, such as Jan 8, or a weekday.",
+        message: "by {day}",
+        values: { day: words(new Date(by.day)) },
+      })
+    : t({
+        description: "When a course is for, counted from each person's first day at work.",
+        message: "{count, plural, one {# day after they start} other {# days after they start}}",
+        values: { count: by.days },
+      });
+}
+
 /** Who gets it and by when, and what they're told. */
 async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">) {
   if (!give && !message) {
     return null;
   }
 
-  const [t, locale, now] = await Promise.all([
-    getExtracted(),
-    getAppLocale(),
-    io().then(() => new Date()),
-  ]);
+  const [t, now] = await Promise.all([getExtracted(), io().then(() => new Date())]);
 
   const toNames = (groups: { name: string }[] | null) =>
     groups === null ? t("Everybody") : groups.map(({ name }) => name).join(", ");
@@ -123,28 +146,14 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
   const toCount = (count: number) =>
     t("{count, plural, one {# person} other {# people}}", { count });
 
-  const by = give?.by;
-
-  const when =
-    by &&
-    (by.kind === "day"
-      ? t({
-          description: "When a course is for. {day} is a date, such as Fri, Jan 8.",
-          message: "by {day}",
-          values: {
-            day: formatIsoDate({ isoDate: by.day, locale, today: toIsoDay(now), weekday: true }),
-          },
-        })
-      : t({
-          description: "When a course is for, counted from each person's first day at work.",
-          message: "{count, plural, one {# day after they start} other {# days after they start}}",
-          values: { count: by.days },
-        }));
-
   return (
     <PageSection>
       <PageSectionTitle>
-        {t({ description: "Title over who gets what an AI made.", message: "For" })}
+        {t({
+          description: "[audience] Title over who gets what an AI made.",
+          id: "documentAudience",
+          message: "For",
+        })}
       </PageSectionTitle>
       <ListGroup>
         {give && (
@@ -152,7 +161,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowIcon>
               <UsersIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
               {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
               <ListRowDescription>
@@ -166,7 +175,11 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
                   : toCount(give.people)}
               </ListRowDescription>
             </ListRowContent>
-            {when && <ListRowTrailing>{when}</ListRowTrailing>}
+            {give.by && (
+              <ListRowTrailing>
+                <ByWhen by={give.by} today={new Date(toIsoDay(now))} />
+              </ListRowTrailing>
+            )}
           </ListRow>
         )}
         {message && (
@@ -174,7 +187,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowIcon>
               <MailIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="font-normal">{message.words}</ListRowTitle>
               <ListRowDescription>
                 {[toNames(message.groups), toCount(message.people), message.thing]

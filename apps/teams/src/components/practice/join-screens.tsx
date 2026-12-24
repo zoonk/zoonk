@@ -4,9 +4,11 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { getColleaguePath } from "@/lib/practice-paths";
 import { type ColleagueInvite } from "@zoonk/core/practice/join-colleague";
+import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 import { joinColleagueAction } from "./colleague-actions";
+import { PartFacts } from "./colleague-screens";
 import { usePracticeAction } from "./use-practice-action";
 
 export function JoinColleague({
@@ -31,19 +33,23 @@ export function JoinColleague({
           busy={join.isBusy}
           onClick={() => join.run(() => joinColleagueAction({ code, company }))}
         >
-          {t("Start")}
+          {t({
+            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+            message: "Start",
+          })}
         </TaskMainButton>
       }
       headerTitle={t("With {name}", { name: by })}
     >
-      <header className="flex flex-col gap-2">
+      <header>
         <h1 className="text-title text-balance">
           {invite.side === "play"
             ? t("You’re {name}", { name: person })
             : t("{colleague} is {name}", { colleague: by, name: person })}
         </h1>
-        <p className="text-muted-foreground">{invite.title}</p>
+        <PageSubtitle>{invite.title}</PageSubtitle>
       </header>
+      {invite.part && <PartFacts {...invite.part} />}
     </TaskFrame>
   );
 }
@@ -60,9 +66,9 @@ function NoWayIn({ company, line, title }: { company: string; line: string; titl
         </TaskMainLink>
       }
     >
-      <header className="flex flex-col gap-2">
+      <header>
         <h1 className="text-title text-balance">{title}</h1>
-        <p className="text-muted-foreground">{line}</p>
+        <PageSubtitle>{line}</PageSubtitle>
       </header>
     </TaskFrame>
   );

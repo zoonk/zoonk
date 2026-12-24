@@ -145,10 +145,11 @@ export const readPastTraining = defineTeamsRead({
         until: daySchema.nullable(),
       }),
     ),
-    people: z.int().nonnegative(),
-    strangers: z.int().nonnegative(),
+    /** Names on the list, left out: they aren't at the company here. */
+    strangers: z.array(z.string()),
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-    withoutDay: z.int().nonnegative(),
+    /** The same, with no day we could read. */
+    withoutDay: z.array(z.string()),
   }),
   reach: "people",
   run: async ({ db, now }, { listId }) => {
@@ -168,7 +169,6 @@ export const readPastTraining = defineTeamsRead({
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
-      people: new Set(plan.found.map(({ personId }) => personId)).size,
       trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
     };
   },

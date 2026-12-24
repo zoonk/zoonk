@@ -90,13 +90,7 @@ export function AddDocument() {
       />
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            className="w-full lg:w-auto"
-            disabled={!use}
-            onClick={() => use && add(material, use)}
-            size="lg"
-          >
+          <EnterButton busy={pending} disabled={!use} onClick={() => use && add(material, use)}>
             {t("Add document")}
           </EnterButton>
         </BottomBarActions>

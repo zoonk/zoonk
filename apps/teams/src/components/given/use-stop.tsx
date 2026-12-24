@@ -95,7 +95,7 @@ export function useStop({
       }),
     dialog: giving && (
       <ConfirmDialog
-        action={t({ description: "[button] Takes back what was given.", message: "Take it back" })}
+        action={t({ description: "A button. Takes back what was given.", message: "Take it back" })}
         busy={stopping.pending}
         description={words.toWords(giving)}
         onClose={() => setGiving(null)}

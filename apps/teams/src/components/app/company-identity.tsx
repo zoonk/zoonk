@@ -10,8 +10,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dr
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
-import { useCompany } from "./company-context";
+import { AfterPage, useCompany } from "./company-context";
 import { useRoleName } from "./use-role-name";
 
 function PlaceItem({
@@ -82,13 +81,14 @@ function Identity({ className }: { className?: string }) {
       ))}
       <PlaceItem
         line={t({
-          description: "Under “Your own Zoonk”: no company sees anything in it.",
-          message: "Only yours",
+          description: "Under something at work that no company sees.",
+          message: "Only you see it",
         })}
         mark={<PersonAvatar person={account} size="default" />}
         name={t({
-          description: "Opens what somebody learns by themselves on zoonk.com, apart from work.",
-          message: "Your own Zoonk",
+          description:
+            "Row that opens somebody's private learning on zoonk.com, apart from their company's.",
+          message: "Learn anything you want",
         })}
         render={<a href={ownZoonkUrl} />}
       />
@@ -106,8 +106,8 @@ function Identity({ className }: { className?: string }) {
 /** Whose space this is. Its menu has every company they're in, and their own Zoonk apart from all of them. */
 export function CompanyIdentity({ className }: { className?: string }) {
   return (
-    <Suspense fallback={<PlaceIdentitySkeleton />}>
+    <AfterPage fallback={<PlaceIdentitySkeleton />}>
       <Identity className={className} />
-    </Suspense>
+    </AfterPage>
   );
 }

@@ -12,8 +12,11 @@ type Item = Picked & {
 };
 
 /** The files, links and documents one course is written from. Nothing else of the company's is read for it. */
-export function useCourseMaterial(company: string) {
-  const [items, setItems] = useState<Item[]>([]);
+export function useCourseMaterial(company: string, picked: Picked | null) {
+  const [items, setItems] = useState<Item[]>(() =>
+    picked ? [{ ...picked, documentId: picked.id, source: null }] : [],
+  );
+
   const takeReadable = useReadableFiles();
 
   const add = (added: readonly Omit<Item, "id">[]) =>

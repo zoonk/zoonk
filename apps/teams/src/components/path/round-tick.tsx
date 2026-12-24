@@ -21,18 +21,16 @@ function tick(company: string, { by, workId }: { by: Presses; workId: string }) 
     : answerForWhoTheyLeadAction(company, input);
 }
 
-/** Says something is done: a round mark to fill, or a button with its word when it's the one thing to do now. */
+/** Says something is done: a round mark to fill. */
 export function RoundTick({
   by,
   company,
   title,
-  withWord = false,
   workId,
 }: {
   by: Presses;
   company: string;
   title: string;
-  withWord?: boolean;
   workId: string;
 }) {
   const t = useExtracted();
@@ -40,18 +38,10 @@ export function RoundTick({
   const press = () => change(() => tick(company, { by, workId }));
 
   const label = t({
-    description: "[button] Says something on a list is done. {title} is that thing.",
+    description: "A button. Says something on a list is done. {title} is that thing.",
     message: "Done: {title}",
     values: { title },
   });
-
-  if (withWord) {
-    return (
-      <Button aria-label={label} busy={pending} onClick={press} size="sm">
-        {t("Done")}
-      </Button>
-    );
-  }
 
   return (
     <Button
@@ -96,7 +86,8 @@ export function SayButtons({
       >
         {t({
           description:
-            "[button] Answers whether a new person is ready for something. It's asked again a week later.",
+            "[goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.",
+          id: "notYet",
           message: "Not yet",
         })}
       </Button>
@@ -106,7 +97,7 @@ export function SayButtons({
         onClick={() => yes.change(() => act(company, { answer: "yes", workId }))}
         size="sm"
       >
-        {t("Yes")}
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
       </Button>
     </span>
   );

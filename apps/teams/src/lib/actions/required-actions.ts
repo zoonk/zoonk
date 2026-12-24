@@ -8,6 +8,7 @@ import { excusePerson } from "@zoonk/core/teams/required/excuse";
 import { tellLawChange } from "@zoonk/core/teams/required/law-changes";
 import { answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { saveLawPart, setUpLaws } from "@zoonk/core/teams/required/set-up-laws";
+import { tickDuty } from "@zoonk/core/teams/required/tick-duty";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 
@@ -23,6 +24,7 @@ const partSchema = sentTo(saveLawPart);
 const excuseSchema = sentTo(excusePerson);
 const changeSchema = sentTo(changeLawCourse);
 const tellSchema = sentTo(tellLawChange);
+const tickSchema = sentTo(tickDuty);
 const linkSchema = sentTo(makeInspectorLink);
 const stopSchema = sentTo(stopInspectorLink);
 const addSchema = sentTo(addPastTraining);
@@ -56,6 +58,11 @@ export async function changeLawCourseAction(sent: Unchecked<z.input<typeof chang
 export async function tellLawChangeAction(sent: Unchecked<z.input<typeof tellSchema>>) {
   const { data } = tellSchema.safeParse(sent);
   return data ? changeTeams(tellLawChange, data) : INVALID;
+}
+
+export async function tickDutyAction(sent: Unchecked<z.input<typeof tickSchema>>) {
+  const { data } = tickSchema.safeParse(sent);
+  return data ? changeTeams(tickDuty, data) : INVALID;
 }
 
 export async function makeInspectorLinkAction(sent: Unchecked<z.input<typeof linkSchema>>) {

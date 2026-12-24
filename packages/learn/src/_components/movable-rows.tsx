@@ -167,11 +167,11 @@ export function MovableRow({
         {...attributes}
         {...listeners}
         aria-label={t({
-          description: "[button] Drags a row of a list to another place. {item} is the row.",
+          description: "A button. Drags a row of a list to another place. {item} is the row.",
           message: "Move {item}",
           values: { item: label },
         })}
-        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none focus-visible:ring-[3px] active:cursor-grabbing"
+        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area edge relative -me-(--edge-pull) flex size-(--control-size) shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none [--control-size:--spacing(8)] focus-visible:ring-[3px] active:cursor-grabbing"
         ref={setActivatorNodeRef}
         type="button"
       >

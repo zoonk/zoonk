@@ -90,6 +90,8 @@ async function tryCode(
 
 const inviteSchema = z.object({
   by: z.string(),
+  /** What the other person wants and hides, for whoever is about to play them. Never for whoever answers. */
+  part: z.object({ hides: z.string(), limit: z.string(), wants: z.string() }).nullable(),
   /** Who the one who plays is. */
   person: z.string(),
   side: z.enum(["answer", "play"]),
@@ -111,8 +113,9 @@ const openColleagueCode = defineOwnChange({
     }
 
     const { by, page, side } = invite;
-    const { person, title } = page.scene;
-    return { invite: { by, person: person.name, side, title }, isPaused };
+    const { hides, limit, person, title, wants } = page.scene;
+    const part = side === "play" ? { hides, limit, wants } : null;
+    return { invite: { by, part, person: person.name, side, title }, isPaused };
   },
 });
 

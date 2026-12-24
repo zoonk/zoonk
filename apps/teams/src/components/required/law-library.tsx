@@ -15,43 +15,18 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { cn } from "@zoonk/ui/lib/utils";
-import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LawIcon } from "./law-icon";
+import { LawQuestion } from "./law-question";
 import { type WayTaught, useNoCourseLabel } from "./no-course";
 import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
-
-function PlaceChip({
-  children,
-  href,
-  isCurrent,
-}: {
-  children: React.ReactNode;
-  href: string;
-  isCurrent: boolean;
-}) {
-  return (
-    <LearnLink
-      aria-current={isCurrent ? "page" : undefined}
-      className={cn(
-        "border-input flex h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium",
-        isCurrent && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
-      )}
-      href={href}
-      scroll={false}
-    >
-      {children}
-    </LearnLink>
-  );
-}
 
 /** How long a course is, or why there's none to open yet. */
 function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
@@ -145,15 +120,57 @@ function LawGroup({
   );
 }
 
-function HereLaws({ company, laws, name }: { company: string; laws: List["laws"]; name: string }) {
+/** What may reach them, under the one question whose answer says so. */
+function MaybeLaws({
+  company,
+  laws,
+  question,
+}: { company: string; laws: readonly { card: LawCard | null; law: Law }[] } & Pick<
+  List,
+  "question"
+>) {
+  const t = useExtracted();
+
+  return (
+    laws.length > 0 && (
+      <>
+        {question && (
+          <LawQuestion company={company} key={JSON.stringify(question)} question={question} />
+        )}
+        <LawGroup
+          company={company}
+          laws={laws}
+          title={t({
+            description:
+              "Over trainings a law asks some companies for, when we don't know if this company is one of them.",
+            message: "Maybe these too",
+          })}
+        />
+      </>
+    )
+  );
+}
+
+function HereLaws({
+  company,
+  laws,
+  name,
+  question,
+}: { company: string; name: string } & Pick<List, "laws" | "question">) {
   const t = useExtracted();
   const cards = laws.map((law) => ({ card: findLawCard(law.cardId), law }));
+  const sure = cards.filter(({ law }) => !law.isUnsure);
+
+  const isSoon = ({ law: { taught, trainingId } }: (typeof cards)[number]) =>
+    taught === "soon" && !trainingId;
+
+  const ready = sure.filter((one) => !isSoon(one));
 
   return (
     <>
       <LawGroup
         company={company}
-        laws={cards.filter(({ law }) => law.isOrdered)}
+        laws={ready.filter(({ law }) => law.isOrdered)}
         title={t({
           description:
             "Over the trainings laws ask for in a place. {place} is a country, a state or a city, such as New York or Brazil.",
@@ -163,10 +180,23 @@ function HereLaws({ company, laws, name }: { company: string; laws: List["laws"]
       />
       <LawGroup
         company={company}
-        laws={cards.filter(({ law }) => !law.isOrdered)}
+        laws={ready.filter(({ law }) => !law.isOrdered)}
         title={t({
           description: "Over trainings no law asks for and most companies give.",
           message: "Most companies add these",
+        })}
+      />
+      <MaybeLaws
+        company={company}
+        laws={cards.filter(({ law }) => law.isUnsure)}
+        question={question}
+      />
+      <LawGroup
+        company={company}
+        laws={sure.filter((one) => isSoon(one))}
+        title={t({
+          description: "Over courses on laws that Zoonk is still writing.",
+          message: "We’re writing these",
         })}
       />
     </>
@@ -193,11 +223,13 @@ export function LawLibrary({
   company,
   laws,
   place: { city, country, region },
+  question,
   shown,
 }: {
   company: string;
   laws: List["laws"];
   place: List["place"];
+  question: List["question"];
   shown: "all" | "here";
 }) {
   const t = useExtracted();
@@ -206,24 +238,25 @@ export function LawLibrary({
   const path = getRequiredPath(company, "/library");
 
   return (
-    <>
-      <nav aria-label={t("Places")} className="flex flex-wrap gap-2">
-        <PlaceChip href={path} isCurrent={shown === "here"}>
-          <MapPinIcon aria-hidden="true" className="text-muted-foreground size-4" />
+    <PageTabsGroup>
+      <PageTabs label={t("Places")}>
+        <PageTab current={shown === "here"} href={path}>
           {name}
-        </PlaceChip>
-        <PlaceChip href={`${path}?place=all`} isCurrent={shown === "all"}>
+        </PageTab>
+        <PageTab current={shown === "all"} href={`${path}?place=all`}>
           {t({
             description: "Shows mandatory trainings of every country, not only the company's own.",
             message: "All places",
           })}
-        </PlaceChip>
-      </nav>
-      {shown === "here" ? (
-        <HereLaws company={company} laws={laws} name={name} />
-      ) : (
-        <AllLaws company={company} laws={laws} />
-      )}
-    </>
+        </PageTab>
+      </PageTabs>
+      <div className="flex flex-col gap-7">
+        {shown === "here" ? (
+          <HereLaws company={company} laws={laws} name={name} question={question} />
+        ) : (
+          <AllLaws company={company} laws={laws} />
+        )}
+      </div>
+    </PageTabsGroup>
   );
 }

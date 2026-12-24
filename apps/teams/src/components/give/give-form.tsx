@@ -257,7 +257,7 @@ export function GiveForm({
               <LinkIcon aria-hidden="true" data-icon="inline-start" />
               {t({
                 description:
-                  "[button] Gives a course and makes a link that brings people to it, for a group chat.",
+                  "A button. Gives a course and makes a link that brings people to it, for a group chat.",
                 message: "Give it with a link for a group chat",
               })}
             </Button>

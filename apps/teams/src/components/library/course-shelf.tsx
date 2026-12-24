@@ -2,9 +2,8 @@ import { CourseArt, useFirstShelf } from "@/components/shelves";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH, getShelfCoursePath } from "@/lib/library-paths";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSectionLink } from "@zoonk/learn/_components/page-section-link";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
@@ -22,20 +21,12 @@ export function CourseShelf({ company }: { company: string }) {
             message: "From Zoonk",
           })}
         </PageSectionTitle>
-        <LearnLink
-          className={buttonVariants({
-            className: "edge -me-(--edge-pull)",
-            size: "sm",
-            variant: "ghost",
-          })}
-          href={getCompanyPath(company, LIBRARY_PATH)}
-        >
+        <PageSectionLink href={getCompanyPath(company, LIBRARY_PATH)}>
           {t({
-            description: "[navigation-action] Opens all of Zoonk's courses, beside a few of them.",
+            description: "[any-topic] Opens all of Zoonk's courses, beside a few of them.",
             message: "Any subject",
           })}
-          <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
-        </LearnLink>
+        </PageSectionLink>
       </PageSectionHeader>
       <div className={SHELF_GRID_CLASS}>
         {courses.map(({ art, name }) => (

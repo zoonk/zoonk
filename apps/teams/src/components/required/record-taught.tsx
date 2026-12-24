@@ -2,9 +2,9 @@
 
 import { useChange } from "@/components/use-change";
 import { recordTaughtAction } from "@/lib/actions/proof-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
@@ -190,7 +190,7 @@ export function RecordTaught({
       />
       <PhotoField company={company} onChange={setPhoto} photo={photo} whose="company">
         {t({
-          description: "[button] Takes a photo of the paper that people in a training signed.",
+          description: "A button. Takes a photo of the paper that people in a training signed.",
           message: "Photo of the signed sheet",
         })}
       </PhotoField>
@@ -200,10 +200,9 @@ export function RecordTaught({
             busy={pending}
             disabled={there.length === 0 || !at.trim() || !by.trim() || !day}
             onClick={record}
-            size="xl"
           >
             {t({
-              description: "[button] Records a training that a person taught in a room.",
+              description: "A button. Records a training that a person taught in a room.",
               message:
                 "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
               values: { count: there.length },

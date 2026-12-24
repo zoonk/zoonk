@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t({
-      description: "[button] Opens a course's page, which says what's left of it.",
+      description: "A button. Opens a course's page, which says what's left of it.",
       message: "What’s left",
     }),
   };

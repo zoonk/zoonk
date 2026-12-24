@@ -2,6 +2,8 @@ import { LessonRows } from "@/components/courses/lesson-rows";
 import { StillRightBar } from "@/components/courses/still-right-bar";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
+import { getWritingCost } from "@/lib/my-trainings";
+import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStillRightLessonPath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -38,15 +40,16 @@ async function StillRight({ params }: Pick<Props, "params">) {
     readKept({ params }),
   ]);
 
+  const cost = kept.canChange ? readyOrMissing(await getWritingCost(company)) : null;
+
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company), label: t("Today") }}
       bar={
         kept.isAsked && (
-          <StillRightBar canChange={kept.canChange} company={company} trainingId={trainingId} />
+          <StillRightBar company={company} cost={cost} fixer={kept.fixer} trainingId={trainingId} />
         )
       }
-      measure="column"
       title={title}
     >
       <LessonRows

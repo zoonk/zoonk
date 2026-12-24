@@ -18,7 +18,7 @@ export function AskYourAI({ words }: { words: string }) {
       <Surface className="p-4 text-base">{words}</Surface>
       <BottomBar>
         <BottomBarActions>
-          <EnterButton onClick={() => void copy(words)} size="lg">
+          <EnterButton onClick={() => void copy(words)}>
             {isCopied ? t("Copied") : t("Copy")}
           </EnterButton>
         </BottomBarActions>

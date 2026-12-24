@@ -3,28 +3,17 @@ import { InspectorView } from "@/components/required/inspector-view";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getInspectorFile, getInspectorLinks, getRequired } from "@/lib/required-reads";
-import { getRequiredTitle } from "@/lib/required-words";
+import { getInspectorTitle, getRequiredTitle } from "@/lib/required-words";
 import { readShown } from "@/lib/shown-proof";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/inspector">;
 
-async function getTitle(): Promise<string> {
-  const t = await getExtracted();
-
-  return t({
-    description:
-      "Row that opens what a company hands to a government inspector who asks for proof of training.",
-    message: "Proof for an inspector",
-  });
-}
-
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getTitle() };
+  return { title: await getInspectorTitle() };
 }
 
 async function Inspector({ params, searchParams }: Props) {
@@ -58,16 +47,12 @@ async function Inspector({ params, searchParams }: Props) {
 async function InspectorFrame({ params, searchParams }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
-    getTitle(),
+    getInspectorTitle(),
     params,
   ]);
 
   return (
-    <PlaceChildPage
-      back={{ href: getRequiredPath(company), label: required }}
-      className="gap-9"
-      title={title}
-    >
+    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
       <Suspense fallback={<RowsSkeleton />}>
         <Inspector params={params} searchParams={searchParams} />
       </Suspense>

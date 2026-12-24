@@ -27,6 +27,7 @@ async function Library({ params, searchParams }: Props) {
       company={address}
       laws={list.laws}
       place={list.place}
+      question={list.question}
       shown={place === "all" ? "all" : "here"}
     />
   );
@@ -40,11 +41,7 @@ async function LibraryFrame({ params, searchParams }: Props) {
   ]);
 
   return (
-    <PlaceChildPage
-      back={{ href: getRequiredPath(company), label: required }}
-      className="gap-8"
-      title={title}
-    >
+    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
       <Suspense fallback={<RowsSkeleton />}>
         <Library params={params} searchParams={searchParams} />
       </Suspense>

@@ -67,8 +67,10 @@ export const usWorkViolenceCalifornia: Requirement = {
     },
     {
       by: "company",
+      everyMonths: 12,
       from: [law("(c)")],
       id: "written-plan",
+      todo: { en: "Write a plan for each place", es: "Escribir un plan para cada lugar" },
       words: {
         en: "A written plan for each place and kind of work, made with your people and reviewed every year",
         es: "Un plan por escrito para cada lugar y tipo de trabajo, hecho con tu gente y revisado cada año",
@@ -78,6 +80,7 @@ export const usWorkViolenceCalifornia: Requirement = {
       by: "company",
       from: [law("(d)"), law("(f)")],
       id: "records",
+      todo: { en: "Keep a list of every incident", es: "Llevar una lista de cada incidente" },
       words: {
         en: "A list of every violent incident, without names, and the investigations, kept for 5 years",
         es: "Una lista de cada incidente violento, sin nombres, y las investigaciones, guardadas 5 años",

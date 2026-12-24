@@ -1,5 +1,5 @@
+import { ExplainBetter } from "@/components/courses/ask-for-change";
 import { canChange } from "@/components/courses/can-change";
-import { ChangeIt } from "@/components/courses/draft-bar";
 import { SourceRows } from "@/components/courses/source-rows";
 import { Give } from "@/components/give/give";
 import { RecordRow } from "@/components/required/record-row";
@@ -12,6 +12,7 @@ import {
   ProgressNames,
   Said,
 } from "@/components/results/progress";
+import { findWhoseDay } from "@/components/results/whose-day";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
@@ -58,7 +59,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   ]);
 
   const title = seen.status === "ready" ? seen.data.title : making?.training.title;
-  return { title: title ?? t("Course") };
+
+  return {
+    title:
+      title ??
+      t({
+        description: "[lesson-course] A company's course of lessons.",
+        id: "lessonCourse",
+        message: "Course",
+      }),
+  };
 }
 
 /** Up to this many, everybody fits under the count. */
@@ -66,9 +76,9 @@ const SMALL_TEAM = 20;
 
 type Seen = Extract<Awaited<ReturnType<typeof getProgress>>, { status: "ready" }>["data"];
 
-/** Whoever still has it, when one message can still be about them, and everybody's names in a small team. */
+/** Whoever still has it and whose day is next, when one message can still be about them, and everybody's names in a small team. */
 async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen }) {
-  const { done, dueOn, people: count, title, today, trainingId } = seen;
+  const { done, people: count, title, today, trainingId } = seen;
 
   if (count === 0 || done === count) {
     return null;
@@ -91,11 +101,10 @@ async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen })
   }
 
   const thing = {
-    dueOn,
+    ...findWhoseDay([...started.data.people, ...notYet.data.people], today),
     id: trainingId,
     kind: "training",
     minutes: null,
-    people: [...started.data.people, ...notYet.data.people],
     title,
   } as const;
 
@@ -138,9 +147,10 @@ function Going({ company, making, seen }: { company: string; making: Making; see
       {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
+          hardest !== undefined &&
           making &&
           canChange(making.training) && (
-            <ChangeIt
+            <ExplainBetter
               about={hardest}
               company={company}
               cost={making.cost}
@@ -168,7 +178,7 @@ function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }
             message: "Read it",
           })
         : t({
-            description: "[navigation-action] Opens the lessons of a course, to read or change.",
+            description: "Opens the lessons of a course, to read or change.",
             message: "Lessons",
           })}
     </LearnLink>
@@ -210,7 +220,6 @@ async function Training({ params }: Pick<Props, "params">) {
         </>
       }
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={title}
     >
       <Going company={company} making={making} seen={seen} />

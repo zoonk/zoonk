@@ -10,6 +10,7 @@ import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
 import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
+import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -173,7 +174,7 @@ export const seeTraining = defineTeamsRead({
     const { organizationId, seesNames } = actor;
 
     const [company, training, left, points] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findFirst({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },

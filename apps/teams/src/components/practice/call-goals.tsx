@@ -30,7 +30,23 @@ export function CallGoals({ done, goals }: Goals) {
     <ul className="flex flex-col gap-3">
       {goals.map((goal, index) => (
         <li className="flex items-center gap-3" key={goal}>
-          <GoalMark isDone={done[index] ?? false} label={done[index] ? t("Done") : t("Not yet")} />
+          <GoalMark
+            isDone={done[index] ?? false}
+            label={
+              done[index]
+                ? t({
+                    description: "[completion-status] Somebody did this.",
+                    id: "studyItemDone",
+                    message: "Done",
+                  })
+                : t({
+                    description:
+                      "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
+                    id: "notYet",
+                    message: "Not yet",
+                  })
+            }
+          />
           <span>{goal}</span>
         </li>
       ))}

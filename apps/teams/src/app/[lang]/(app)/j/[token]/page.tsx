@@ -3,8 +3,11 @@ import { JoinForm } from "@/components/join/join-form";
 import { LinkEnded } from "@/components/join/link-ended";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
+import { MY_COMPANY_PATH } from "@/lib/company-paths";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { readJoinLink } from "@zoonk/core/teams/joining/ask-to-join";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -33,7 +36,8 @@ async function Join({ params }: Pick<Props, "params">) {
   ]);
 
   if (!link) {
-    return <LinkEnded />;
+    const locale = await getAppLocale();
+    return <LinkEnded loginHref={getLoginPath({ locale, next: MY_COMPANY_PATH })} />;
   }
 
   const { company } = link;

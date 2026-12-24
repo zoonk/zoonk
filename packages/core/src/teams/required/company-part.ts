@@ -1,4 +1,5 @@
 import { type TeamsTraining } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard, type LawNeed, NEEDS } from "../../requirements/requirement-contract";
 
@@ -23,9 +24,15 @@ const writtenNeeds = NEEDS.filter(
   (need): need is WrittenNeed => !ANSWERED_ELSEWHERE.some((other) => other === need),
 );
 
-/** What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons. */
+const tickSchema = z.object({ byId: uuidSchema(), on: z.iso.date() });
+
+/**
+ * What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons, and what its law
+ * asks the company to do that somebody ticked, by the line of its card.
+ */
 export const companyPartSchema = z.object({
   technicalLead: technicalLeadSchema.optional(),
+  ticks: z.record(z.string(), tickSchema).default({}),
   words: z.partialRecord(z.enum(writtenNeeds), wordsSchema).default({}),
 });
 
@@ -62,6 +69,18 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   };
 
   return others[need];
+}
+
+/** How many things are left to say. Two people who answer are two, though one need asks for both. */
+export function countMissing(card: LawCard, training: Given): number {
+  const answerers = [training.answererId, training.otherAnswererId];
+
+  return listMissingNeeds(card, training).reduce(
+    (sum, need) =>
+      sum +
+      (need === "contacts" ? answerers.filter((answererId) => answererId === null).length : 1),
+    0,
+  );
 }
 
 /** What still keeps a law's course from being given. */

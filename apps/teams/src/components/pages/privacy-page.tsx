@@ -12,7 +12,7 @@ import {
 import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
-import { EyeIcon, LockIcon, type LucideIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, type LucideIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -65,29 +65,29 @@ function WhoSeesWhat() {
   const company: Record<CompanySees, string> = {
     given: t({
       description: "In the list of what a company sees about each person: the courses it gave.",
-      message: "What it gave, the day each person started and the day they finished",
+      message: "What each person was given, and the days they start and finish",
     }),
     minutes: t({
       description:
         "In the list of what a company sees about each person: the working time a course counts for.",
-      message: "Paid minutes, the same for everyone who finishes",
+      message: "Paid time, the same for everyone",
     }),
     proof: t({
       description: "In the list of what a company sees about each person.",
-      message: "Signatures and certificates it asked for",
+      message: "Signatures and certificates it asked for, and how each person logged in",
     }),
     sent: t({
       description:
         "In the list of what a company sees about each person: only what the person chose to send.",
-      message: "A question someone sends, or a practice they pick to show",
+      message: "A question someone sends to a colleague, or a practice they show",
     }),
     teamLevel: t({
       description: "In the list of what a company sees: a team's results, with no names.",
-      message: "How five people or more are doing, never who",
+      message: "Results of five people or more together, with no names",
     }),
     tests: t({
       description: "In the list of what a company sees about each person: a test's only results.",
-      message: "“Passed” or “not yet”, on a test that says it’s one",
+      message: "“Passed” or “not yet” on a test",
     }),
   };
 
@@ -120,7 +120,7 @@ function WhoSeesWhat() {
           title={t("The company sees")}
         />
         <Side
-          icon={LockIcon}
+          icon={EyeOffIcon}
           lines={ONLY_PERSON_SEES.map((id) => person[id])}
           title={t("Only the person sees")}
         />

@@ -104,6 +104,29 @@ export async function findNotePhoto(
   return note?.photoUrl ?? null;
 }
 
+/** Keeps what somebody wrote about a whole course. The same press sent twice is one note, and answers false. */
+export async function saveWrongNote(
+  tx: TransactionClient,
+  {
+    organizationId,
+    ...note
+  }: {
+    fromId: string;
+    id: string;
+    organizationId: string;
+    toId: string;
+    trainingId: string;
+    words: string;
+  },
+): Promise<boolean> {
+  const { count } = await systemDb(tx, organizationId).teamsNote.createMany({
+    data: [{ ...note, ...WRONG }],
+    skipDuplicates: true,
+  });
+
+  return count > 0;
+}
+
 /** Saves an answer once. Null when somebody else answered first. */
 export async function saveNoteAnswer(
   tx: TransactionClient,

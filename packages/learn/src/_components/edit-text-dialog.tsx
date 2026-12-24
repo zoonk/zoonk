@@ -20,13 +20,14 @@ import { useChangeSaveFailed } from "./save-error";
 import { SheetHeader } from "./sheet-header";
 
 /**
- * A sheet that edits one text: a title, an optional line, one field, Cancel and Save. Save stays
+ * A sheet that takes one text: a title, an optional line, one field, Cancel and Save. Save stays
  * off until the text is there and differs from `value`. `onSave` resolves to whether the text was
  * saved: until then the sheet stays busy and can't be dismissed, then it closes when it was and
  * otherwise keeps the text to try again. A caller that resolves false has said what went wrong; a
  * save that throws gets the shared "didn't save" toast.
  */
 export function EditTextDialog({
+  action,
   description,
   draft,
   label,
@@ -38,6 +39,8 @@ export function EditTextDialog({
   title,
   value,
 }: {
+  /** What the press does, when it does more than save, such as sending it to somebody. */
+  action?: string;
   description?: string;
   /** Words already typed when it opens, which can be saved as they are. */
   draft?: string;
@@ -126,7 +129,7 @@ export function EditTextDialog({
               size="lg"
               type="submit"
             >
-              {t("Save")}
+              {action ?? t("Save")}
             </EnterButton>
           </DrawerFooter>
         </form>

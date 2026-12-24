@@ -15,7 +15,7 @@ import { useCallRuns, useLiveCallRun } from "@zoonk/learn/live-call/use-live-cal
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { LockIcon } from "lucide-react";
+import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { CallGoals, CallGoalsCount, CallGoalsRow } from "./call-goals";
@@ -202,7 +202,7 @@ function CallRun({
         <p className="text-reading leading-relaxed">
           {story} {offer}
         </p>
-        <QuietLine icon={<LockIcon aria-hidden="true" />}>
+        <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
           {t("Only you hear this. {name} is an AI.", { name })}
         </QuietLine>
       </TaskFrame>

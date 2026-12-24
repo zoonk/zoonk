@@ -10,9 +10,8 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -44,12 +43,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button
-                icon={<CopyIcon aria-hidden="true" />}
-                onClick={copy}
-                size="xl"
-                variant="outline"
-              >
+              <Button icon={<CopyIcon aria-hidden="true" />} onClick={copy} variant="outline">
                 {t("Copy")}
               </Button>
             }
@@ -58,14 +52,10 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
           </BottomBarActions>
         </BottomBar>
       }
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={getCompanyPath(company.address)}
-        >
-          {t("Done")}
-        </LearnLink>
-      }
+      end={{
+        href: getCompanyPath(company.address),
+        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
+      }}
       mark={<CompanyName {...company} />}
       title={t("Your link is ready")}
     >
@@ -130,14 +120,10 @@ export function SendLink({
             </BottomBarActions>
           </BottomBar>
         }
-        end={
-          <LearnLink
-            className={buttonVariants({ variant: "ghost" })}
-            href={getCompanyPath(company.address, runs ? "/people/add" : "")}
-          >
-            {t("Cancel")}
-          </LearnLink>
-        }
+        end={{
+          href: getCompanyPath(company.address, runs ? "/people/add" : ""),
+          label: t("Cancel"),
+        }}
         mark={<CompanyName {...company} />}
         title={t("A link for your group chat")}
       >

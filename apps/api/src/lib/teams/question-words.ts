@@ -11,7 +11,9 @@ export async function writeQuestion({
   return {
     action: {
       label: t({
-        description: "Button in an email: opens a question a colleague asked, to answer it.",
+        description:
+          "[reply-button] Button in an email: opens a question a colleague asked, to answer it.",
+        id: "answerAColleague",
         message: "Answer",
       }),
       path: `/c/${company.address}/questions`,

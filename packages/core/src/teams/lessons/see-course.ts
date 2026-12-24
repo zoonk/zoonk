@@ -136,7 +136,7 @@ export const seeCourse = defineOwnRead({
         training,
         work,
       }),
-      title: training.title,
+      title: opened.title,
       today: getDateInTimeZone({ date: now, timeZone }),
       waitsFor: (work && needs.get(work.id)) ?? [],
     };

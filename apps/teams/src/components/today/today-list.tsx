@@ -26,14 +26,14 @@ import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
 
-/** What's left of it, in one line of data. */
+/** What's left of it. */
 function ItemLeft({ item: { lessons, minutes } }: Pick<OnToday, "item">) {
   const t = useExtracted();
   const left = lessons ? lessons.total - lessons.done : 0;
 
   if (left > 0 && minutes) {
     return (
-      <span className="font-mono text-xs">
+      <span>
         {t({
           description: "What's left of a course.",
           message: "{count, plural, one {# lesson} other {# lessons}}, {minutes} min",
@@ -53,7 +53,13 @@ function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
   if (href) {
     return (
       <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
-        {item.isStarted ? t("Continue") : t("Start")}
+        {item.isStarted
+          ? t("Continue")
+          : t({
+              description:
+                "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+              message: "Start",
+            })}
       </LearnLink>
     );
   }
@@ -114,7 +120,7 @@ function TodayRow({ company, item, today }: OnToday) {
       <ListRowIcon>
         <GivenIcon isRequired={item.isRequired} kind={item.kind} />
       </ListRowIcon>
-      <ListRowContent className={item.waitsForPerson ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{titleOf(item)}</ListRowTitle>
         {item.waitsForPerson && (
           <ListRowDescription>
@@ -191,7 +197,11 @@ export function TodayNext({
       {title !== null && (
         <PageSectionTitle>
           {title ??
-            t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
+            t({
+              description: "[next-steps-heading] Title of the rows under the first thing to do.",
+              id: "preparationNextSteps",
+              message: "Next",
+            })}
         </PageSectionTitle>
       )}
       <ListGroup>

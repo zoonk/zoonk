@@ -1,4 +1,4 @@
-import { LawChanged, useChangeTitle } from "@/components/required/law-changed";
+import { ChangeMeans, LawChanged, useChangeTitle } from "@/components/required/law-changed";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getLawChange } from "@/lib/required-reads";
@@ -32,7 +32,7 @@ async function Change({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getRequirementPath(address, training), label: change.title }}
-      className="gap-9"
+      subtitle={<ChangeMeans cardId={change.cardId} changes={change.changes} />}
       title={<ChangeTitle {...change} />}
     >
       <LawChanged change={change} company={address} trainingId={training} />

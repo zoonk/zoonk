@@ -9,7 +9,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
-import { toRequirementFacts } from "../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { addMonths, earliest, latest } from "../work/_utils/days";
 import { lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";
@@ -75,7 +75,7 @@ async function readDay(
  */
 async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof: TeamsProof }) {
   const [company, work] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    readPlacedCompany(db),
     proof.workId
       ? db.teamsWork.findFirst({
           include: { assignment: { select: { everyMonths: true } } },

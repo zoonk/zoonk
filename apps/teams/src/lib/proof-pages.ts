@@ -88,7 +88,11 @@ export async function getProofPageWords(locale: SupportedLocale) {
 
     return [
       [
-        t({ description: "Over the days people finished a training.", message: "Done" }),
+        t({
+          description: "[completion-status] Over the days people finished a training.",
+          id: "studyItemDone",
+          message: "Done",
+        }),
         day(proof.doneOn),
       ],
       [
@@ -111,7 +115,11 @@ export async function getProofPageWords(locale: SupportedLocale) {
         [taught?.at, day(taught?.on ?? null)].filter(Boolean).join(", ") || null,
       ],
       [
-        t({ description: "Over whether people passed a training's test.", message: "Test" }),
+        t({
+          description: "[step-kind] Over whether people passed a training's test.",
+          id: "trainingTest",
+          message: "Test",
+        }),
         passed
           ? t({ description: "Beside somebody who passed a course's test.", message: "Passed" })
           : null,
@@ -120,7 +128,13 @@ export async function getProofPageWords(locale: SupportedLocale) {
         t({ description: "Over how and when people signed a training.", message: "Signed" }),
         signed && `${day(signed.on)}. ${signedHow[signed.how]}`,
       ],
-      [t("Language"), language && (names.of(language) ?? language)],
+      [
+        t({
+          description: "[language-label] Over the language somebody took a training in.",
+          message: "Language",
+        }),
+        language && (names.of(language) ?? language),
+      ],
       [
         t({
           description: "Over how people signed in to take a training, such as Google.",

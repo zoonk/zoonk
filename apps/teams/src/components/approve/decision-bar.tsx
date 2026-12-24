@@ -159,7 +159,6 @@ export function DecisionBar({
                 {t("Add a passkey")}
               </a>
             }
-            size="lg"
           />
         </BottomBarActions>
       </BottomBar>
@@ -170,13 +169,8 @@ export function DecisionBar({
     <BottomBar note={notice ? <span role="alert">{notice}</span> : standing}>
       <BottomBarActions
         secondary={
-          <Button
-            disabled={isBusy}
-            onClick={() => setIsDeclining(true)}
-            size="lg"
-            variant="outline"
-          >
-            {t({ description: "Turns down what an AI asks for.", message: "No" })}
+          <Button disabled={isBusy} onClick={() => setIsDeclining(true)} variant="outline">
+            {t({ description: "[pass-option] Turns down what an AI asks for.", message: "No" })}
           </Button>
         }
       >
@@ -201,6 +195,10 @@ export function DecisionBar({
       </BottomBarActions>
       {isDeclining && (
         <EditTextDialog
+          action={t({
+            description: "A button. Turns down what an AI asks for, with the reason just written.",
+            message: "Say no",
+          })}
           label={t({
             description: "A field: what an AI is told when somebody turns down what it asked for.",
             message: "Tell it why",
@@ -219,7 +217,7 @@ export function DecisionBar({
             router.push(getCompanyPath(company, "/courses"));
             return true;
           }}
-          title={t({ description: "Turns down what an AI asks for.", message: "No" })}
+          title={t({ description: "[pass-option] Turns down what an AI asks for.", message: "No" })}
           value=""
         />
       )}

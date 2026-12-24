@@ -16,7 +16,10 @@ export function TakeBackButton({ company, shownId }: { company: string; shownId:
       onClick={() => take.run(() => takeBackAction({ company, shownId }))}
       variant="outline"
     >
-      {t("Take it back")}
+      {t({
+        description: "A button. A colleague can't read a practice somebody showed them anymore.",
+        message: "Stop sharing",
+      })}
     </Button>
   );
 }

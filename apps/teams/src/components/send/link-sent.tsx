@@ -5,9 +5,8 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Sending } from "./sending";
@@ -74,12 +73,7 @@ export function LinkSent({
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button
-                icon={<CopyIcon aria-hidden="true" />}
-                onClick={copy}
-                size="xl"
-                variant="outline"
-              >
+              <Button icon={<CopyIcon aria-hidden="true" />} onClick={copy} variant="outline">
                 {t("Copy")}
               </Button>
             }
@@ -87,21 +81,17 @@ export function LinkSent({
             <EnterButton onClick={send}>
               {t({
                 description:
-                  "[button] Opens a phone's own list of chats, to send a message that's already written.",
+                  "A button. Opens a phone's own list of chats, to send a message that's already written.",
                 message: "Send it to the group",
               })}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
       }
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={getCompanyPath(company.address, getProgressPath(sending))}
-        >
-          {t("Done")}
-        </LearnLink>
-      }
+      end={{
+        href: getCompanyPath(company.address, getProgressPath(sending)),
+        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
+      }}
       mark={<CompanyName {...company} />}
       title={sending.title}
     >

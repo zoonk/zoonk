@@ -53,7 +53,8 @@ describe("a company's settings", () => {
 
     await world.as("maya", async () => {
       await expect(askTeams(readNotice, { company, input: {} })).resolves.toMatchObject({
-        data: { people: 10, read: 1, unread: 8 },
+        // Maya has it open, so she's one of the two.
+        data: { people: 10, read: 2, unread: 8 },
       });
 
       await changeTeams(changeNoticeLine, { company, input: { line: "Ask us anything." } });

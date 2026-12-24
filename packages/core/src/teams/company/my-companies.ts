@@ -1,5 +1,6 @@
 import "server-only";
 import { type TeamsPerson, prisma } from "@zoonk/db";
+import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
@@ -13,6 +14,8 @@ export type MyCompany = {
   /** `#rrggbb`. */
   color: string | null;
   id: string;
+  /** What they read there, their lessons and this app alike. Null: whatever the app is in. */
+  language: SupportedLocale | null;
   /** They read what it sees of them, as it is today. */
   hasReadNotice: boolean;
   /** They lead at least one team. */
@@ -31,8 +34,8 @@ export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
   /** By name. A company they left isn't here. */
   companies: MyCompany[];
-  /** The ones that can't let them in yet, by nothing but their name. */
-  waiting: { name: string; waitsFor: WaitsFor }[];
+  /** The ones that can't let them in yet, by nothing but their mark and their name. */
+  waiting: { color: string | null; logo: string | null; name: string; waitsFor: WaitsFor }[];
 };
 
 function whatFor({ approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">): WaitsFor {
@@ -87,11 +90,12 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     account: { email, image: image ?? null, name },
     companies: sorted
       .filter((person) => isIn(person))
-      .map(({ company, groups, look, name: personName, noticeHash, role }) => ({
+      .map(({ company, groups, language, look, name: personName, noticeHash, role }) => ({
         address: company.address,
         color: company.color,
         hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
         id: look.id,
+        language: language && isValidLocale(language) ? language : null,
         leads: groups.length > 0,
         logo: look.logo,
         name: look.name,
@@ -100,7 +104,12 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
       })),
     waiting: sorted
       .filter((person) => !isIn(person))
-      .map((person) => ({ name: person.look.name, waitsFor: whatFor(person) })),
+      .map((person) => ({
+        color: person.company.color,
+        logo: person.look.logo,
+        name: person.look.name,
+        waitsFor: whatFor(person),
+      })),
   };
 }
 

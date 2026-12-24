@@ -1,11 +1,11 @@
 import "server-only";
-import { DbNull, type TeamsCompany, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
-import { listPossibleFacts } from "../required/law-facts";
+import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";
 import { addDays, latest } from "../work/_utils/days";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
@@ -36,7 +36,11 @@ async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promis
   ];
 }
 
-type Asking = { company: TeamsCompany; today: Date; workplace: string | null };
+type Asking = {
+  company: Awaited<ReturnType<typeof readPlacedCompany>>;
+  today: Date;
+  workplace: string | null;
+};
 
 /**
  * Whether a law may still want it, as its card and the company are today: what we knew the day it was made isn't
@@ -104,10 +108,7 @@ export async function forgetProofs(
   const today = toUTCMidnight(now);
   const passed = { lt: today };
 
-  const [company, { kept }] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
-    findWhoIsGone(db, now),
-  ]);
+  const [company, { kept }] = await Promise.all([readPlacedCompany(db), findWhoIsGone(db, now)]);
 
   const isGone = { personId: { notIn: kept.map(({ id }) => id) } };
 

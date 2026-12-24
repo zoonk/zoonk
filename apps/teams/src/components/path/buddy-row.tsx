@@ -6,6 +6,7 @@ import { useChange } from "@/components/use-change";
 import { changeBuddyAction } from "@/lib/actions/path-actions";
 import { toIsoDay } from "@/lib/days";
 import { getFirstName } from "@/lib/first-name";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -25,7 +26,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -102,7 +102,7 @@ function BuddySheet({
         <DrawerContent className="flex flex-col gap-6">
           <ListRowButton onClick={onAnother}>
             <ListRowLeading>
-              <PersonAvatar person={picked} size="default" />
+              <PersonAvatar person={picked} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{picked.name}</ListRowTitle>
@@ -129,7 +129,11 @@ function BuddySheet({
         <DrawerFooter>
           {first !== null && (
             <Button disabled={pending} onClick={() => save(null)} size="lg" variant="outline">
-              {t({ description: "[button] A new person has no buddy anymore.", message: "Remove" })}
+              {t({
+                description: "[company-content] A new person has no buddy anymore.",
+                id: "removeCompanyContent",
+                message: "Remove",
+              })}
             </Button>
           )}
           <EnterButton
@@ -171,9 +175,9 @@ export function BuddyRow({
         {buddy ? (
           <ListRowButton onClick={() => setPicked(buddy)}>
             <ListRowLeading>
-              <PersonAvatar person={buddy} size="default" />
+              <PersonAvatar person={buddy} />
             </ListRowLeading>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle>
                 {t({
                   description:

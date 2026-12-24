@@ -40,10 +40,10 @@ export type WritePracticeSituationParams = {
   documents?: readonly string[];
   /** The words that company uses and avoids. */
   houseWords?: HouseWords;
+  /** One of somebody's own, which only they see. */
+  isOwn?: boolean;
   language: string;
   model?: string;
-  /** Set for one of somebody's own, which only they see. */
-  own?: { offer: string; reaction: string } | null;
   reasoning?: Reasoning;
   useFallback?: boolean;
 };
@@ -88,9 +88,9 @@ export async function writePracticeSituation({
   description,
   documents = [],
   houseWords,
+  isOwn = false,
   language,
   model = defaultModel,
-  own = null,
   reasoning,
   useFallback = true,
 }: WritePracticeSituationParams) {
@@ -99,10 +99,10 @@ export async function writePracticeSituation({
     template: selectPromptVariants({
       template: promptTemplate,
       variants: {
-        company: !own,
+        company: !isOwn,
         documents: documents.length > 0,
         houseWords: hasHouseWords(houseWords),
-        own: Boolean(own),
+        own: isOwn,
       },
     }),
   });
@@ -111,7 +111,6 @@ export async function writePracticeSituation({
     ...(documents.length > 0 && { DOCUMENTS: documents.join("\n\n") }),
     DESCRIPTION: description,
     ...toHouseWordsInput(houseWords),
-    ...(own && { HOW_THEY_WILL_TAKE_IT: own.reaction, WHAT_THEY_CAN_OFFER: own.offer }),
   });
 
   const providerOptions = buildProviderOptions({

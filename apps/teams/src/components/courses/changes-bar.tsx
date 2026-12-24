@@ -49,7 +49,7 @@ function WriteAgain({ company, cost, seen: { changes }, trainingId }: Omit<BarPr
         >
           {t({
             description: "Has the lessons that teach the old thing written again.",
-            message: "{count, plural, one {Write # lesson again} other {Write # lessons again}}",
+            message: "Update {count, plural, one {# lesson} other {# lessons}}",
             values: { count: lessons },
           })}
         </EnterButton>
@@ -114,7 +114,6 @@ export function ChangesBar(props: BarProps) {
           <Button
             disabled={pending}
             onClick={() => change(() => dropChangesAction(company, { trainingId }), { refusals })}
-            size="lg"
             variant="outline"
           >
             {t({

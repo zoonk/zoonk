@@ -76,7 +76,14 @@ export function QuestionActions(props: React.ComponentProps<typeof TaskActions>)
     () => row.current?.querySelector<HTMLElement>("[data-enter]") ?? null,
   );
 
-  return <TaskActions data-slot="question-actions" ref={row} {...props} />;
+  return (
+    <TaskActions
+      className="question-bar-actions"
+      data-slot="question-actions"
+      ref={row}
+      {...props}
+    />
+  );
 }
 
 /**

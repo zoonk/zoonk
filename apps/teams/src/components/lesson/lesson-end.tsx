@@ -29,7 +29,7 @@ import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, LockIcon, RotateCcwIcon } from "lucide-react";
+import { CheckIcon, EyeOffIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DidItHelp } from "./did-it-help";
 
@@ -104,7 +104,7 @@ function Missed({ missed }: Pick<FinishedLesson, "missed">) {
         ))}
       </ListGroup>
       <p className="text-muted-foreground flex items-center gap-2 text-sm">
-        <LockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <EyeOffIcon aria-hidden="true" className="size-3.5 shrink-0" />
         {t({
           description: "Under the questions somebody missed in a test at work.",
           message: "Only you see these",
@@ -134,7 +134,7 @@ function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlac
     return {
       href: getPracticePath({ company, situationId, workId: givenId }),
       label: t({
-        description: "[button] Opens a conversation to practice, the last part of a course.",
+        description: "A button. Opens a conversation to practice, the last part of a course.",
         message: "Practice it",
       }),
       title: null,
@@ -145,7 +145,7 @@ function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlac
     ? {
         href: getFinishPath(company, givenId),
         label: t({
-          description: "[button] Opens a course's page, which says what's left of it.",
+          description: "A button. Opens a course's page, which says what's left of it.",
           message: "What’s left",
         }),
         title: null,
@@ -211,7 +211,9 @@ function useEndTitle({ finished, place }: { finished: FinishedLesson; place: End
 
   if (finished.passed === false) {
     return t({
-      description: "Title after a test at work that wasn't enough to pass. They try again.",
+      description:
+        "[goal-status] Title after a test at work that wasn't enough to pass. They try again.",
+      id: "notYet",
       message: "Not yet",
     });
   }
@@ -240,12 +242,12 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
         href={toOwnZoonk(open.ownZoonkUrl, getOwnCoursePath(keepGoing))}
         prefetch={false}
       >
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>
             {t({
               description:
                 "Row at the end of a course somebody took at work: opens the rest of it on their private Zoonk.",
-              message: "Keep going on your own Zoonk",
+              message: "Keep going by yourself",
             })}
           </ListRowTitle>
           <ListRowDescription>{t("What you did here doesn’t show there")}</ListRowDescription>

@@ -108,7 +108,11 @@ function TakeRole({
       onClick={() => take(person)}
       variant="outline"
     >
-      {t("Remove")}
+      {t({
+        description: "[company-content] Takes somebody off a list of people who may do something.",
+        id: "removeCompanyContent",
+        message: "Remove",
+      })}
     </Button>
   );
 }
@@ -201,7 +205,7 @@ export function RolePeople({
           {rows.map((person) => (
             <ListRow key={`${person.id}-${person.teams[0]?.id ?? ""}`}>
               <ListRowLeading>
-                <PersonAvatar person={person} size="default" />
+                <PersonAvatar person={person} />
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>{person.name}</ListRowTitle>

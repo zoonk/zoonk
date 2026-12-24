@@ -24,7 +24,7 @@ import { seeTraining } from "./see-training";
 import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
 import { findGivingProblem } from "./whats-left";
-import { addPoints } from "./write-points";
+import { addPoints, countLessonsToAdd } from "./write-points";
 
 const RULES = Array.from(
   { length: 20 },
@@ -362,9 +362,12 @@ describe("what a course leaves out of its documents", () => {
     const open = await listOpen(world, trainingId);
     const pointIds = open.map(({ id }) => id);
 
-    await expect(ask(world, addPoints, { pointIds, trainingId })).resolves.toMatchObject({
-      status: "ready",
-    });
+    // The page says what it costs in all before the press.
+    const priced = await ask(world, countLessonsToAdd, { pointIds, trainingId });
+    const added = await ask(world, addPoints, { pointIds, trainingId });
+
+    expect(added).toMatchObject({ status: "ready" });
+    expect(priced).toStrictEqual(added);
 
     const owed = await prisma.followUp.findMany({
       where: { key: { startsWith: "writeLessons" }, userId: world.people.writer.userId },

@@ -72,6 +72,8 @@ export const usShopViolenceNewYork: Requirement = {
       by: "company",
       from: [law("2(a) and 2(b)"), answers("How often do I need to distribute the policy?")],
       id: "policy",
+      keptAs: "part",
+      todo: { en: "Write your policy", es: "Escribir tu política" },
       words: {
         en: "Your written policy on violence in the shop, at hiring and every year",
         es: "Tu política por escrito sobre violencia en la tienda, al contratar y cada año",
@@ -81,6 +83,10 @@ export const usShopViolenceNewYork: Requirement = {
       by: "company",
       from: [law("4(a) and 4(c)"), statePage("Overview")],
       id: "written-notice",
+      todo: {
+        en: "Give what the training says in writing",
+        es: "Dar por escrito lo que dice la capacitación",
+      },
       words: {
         en: "What the training says, in writing: in English and in the person’s main language, when the state has a template in it",
         es: "Lo que dice la capacitación, por escrito: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
@@ -92,6 +98,10 @@ export const usShopViolenceNewYork: Requirement = {
       from: [law("5(a), from January 1, 2027")],
       id: "silent-button",
       since: "2027-01-01",
+      todo: {
+        en: "Give each person a silent button",
+        es: "Dar un botón silencioso a cada persona",
+      },
       words: {
         en: "With 500 or more shop employees in the state, a silent button for each one to call for help",
         es: "Con 500 personas o más en tiendas del estado, un botón silencioso para que cada una pida ayuda",
@@ -104,10 +114,14 @@ export const usShopViolenceNewYork: Requirement = {
       for: { people: { at: "region", min: 500 } },
       from: [law("5(a), from January 1, 2027")],
       inLessons: false,
+      means: {
+        en: "With 500 or more shop employees in the state, each of them can call for help without a sound.",
+        es: "Con 500 personas o más en tiendas del estado, cada una puede pedir ayuda sin hacer ruido.",
+      },
       since: "2027-01-01",
       words: {
-        en: "New York asks big shops for silent buttons from January 1, 2027",
-        es: "Nueva York pide botones silenciosos a las tiendas grandes desde el 1 de enero de 2027",
+        en: "From January 1, 2027, everybody in a big chain gets a silent button",
+        es: "Desde el 1 de enero de 2027, cada persona de una cadena grande tiene un botón silencioso",
       },
     },
   ],

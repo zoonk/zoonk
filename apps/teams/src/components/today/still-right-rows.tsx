@@ -13,7 +13,7 @@ import {
 import { RefreshCwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-/** Courses this person keeps, whose day to be read again came. Whoever runs the company has them under "To decide". */
+/** Courses this person keeps, whose day to be read again came. Whoever runs the company has them under "Waiting for you". */
 export async function StillRightRows({ params }: { params: Promise<{ company: string }> }) {
   const [t, mine] = await Promise.all([getExtracted(), getMyCompany(params)]);
 
@@ -32,7 +32,7 @@ export async function StillRightRows({ params }: { params: Promise<{ company: st
             <ListRowIcon>
               <RefreshCwIcon aria-hidden="true" />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
               <ListRowDescription>
                 {t({

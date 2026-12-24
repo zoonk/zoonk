@@ -5,7 +5,8 @@ import { RowsSkeleton } from "../_components/rows-skeleton";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
-type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "className" | "measure">;
+/** No `className`: `Page` decides the room between a title and each block under it, the same on every page. */
+type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "measure">;
 
 /** Under `lg` there is no sidebar, so the bar says whose place it is and holds the account. */
 function RootBar({ account, identity }: { account: React.ReactNode; identity: React.ReactNode }) {

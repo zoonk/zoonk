@@ -14,12 +14,11 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { FileTextIcon, FolderIcon, LinkIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { FolderIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { BringDocuments } from "./bring-documents";
 import { type CourseMaterial, type Picked } from "./use-course-material";
 import { useCourseRefusals } from "./use-refusals";
 
@@ -28,57 +27,7 @@ const MAX_TITLE = 80;
 
 type Opened = "blank" | "documents" | "link" | null;
 
-function DocumentToPick({ document, onPick }: { document: Picked; onPick: () => void }) {
-  return (
-    <ListRowButton chevron={false} onClick={onPick}>
-      <ListRowIcon>
-        <FileTextIcon />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{document.title}</ListRowTitle>
-      </ListRowContent>
-    </ListRowButton>
-  );
-}
-
-/** Picks one of the documents the company added before. None is read for a course unless somebody picks it. */
-function PickDocument({
-  documents,
-  onClose,
-  onPick,
-}: {
-  documents: readonly Picked[];
-  onClose: () => void;
-  onPick: (document: Picked) => void;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{t("Your documents")}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="pt-2 pb-6">
-          <ListGroup>
-            {documents.map((document) => (
-              <DocumentToPick
-                document={document}
-                key={document.id}
-                onPick={() => {
-                  onPick(document);
-                  onClose();
-                }}
-              />
-            ))}
-          </ListGroup>
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
-  );
-}
-
-/** The other ways to a course: a page or a folder, what's there already, their own AI, or an empty one. */
+/** The other ways to a course: their documents, their own AI, or an empty one. */
 export function StartFrom({
   company,
   documents,
@@ -101,6 +50,14 @@ export function StartFrom({
         {t({ description: "Title over other ways to make a course.", message: "Or start from" })}
       </PageSectionTitle>
       <ListGroup>
+        <ListRowButton onClick={() => setOpened("documents")}>
+          <ListRowIcon>
+            <FolderIcon />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Your documents")}</ListRowTitle>
+          </ListRowContent>
+        </ListRowButton>
         <ListRowLink href={getCompanyPath(company, OWN_AI_PATH)}>
           <ListRowIcon>
             <SparklesIcon />
@@ -109,24 +66,6 @@ export function StartFrom({
             <ListRowTitle>{t("Your own AI")}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
-        <ListRowButton onClick={() => setOpened("link")}>
-          <ListRowIcon>
-            <LinkIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("A page or a folder")}</ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
-        {documents.length > 0 && (
-          <ListRowButton onClick={() => setOpened("documents")}>
-            <ListRowIcon>
-              <FolderIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Your documents")}</ListRowTitle>
-            </ListRowContent>
-          </ListRowButton>
-        )}
         <ListRowButton onClick={() => setOpened("blank")}>
           <ListRowIcon>
             <PlusIcon />
@@ -140,10 +79,16 @@ export function StartFrom({
       </ListGroup>
 
       {opened === "documents" && (
-        <PickDocument documents={documents} onClose={close} onPick={material.pick} />
+        <BringDocuments
+          documents={documents}
+          material={material}
+          onClose={close}
+          onLink={() => setOpened("link")}
+        />
       )}
       {opened === "link" && (
         <EditTextDialog
+          action={t("Add")}
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={close}
@@ -158,7 +103,15 @@ export function StartFrom({
       )}
       {opened === "blank" && (
         <EditTextDialog
-          label={t("Name")}
+          action={t({
+            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+            message: "Start",
+          })}
+          label={t({
+            description: "[item-name] A field: what a course is called.",
+            id: "itemName",
+            message: "Name",
+          })}
           maxLength={MAX_TITLE}
           onClose={close}
           onSave={async (title) => {

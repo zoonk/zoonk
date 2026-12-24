@@ -3,7 +3,7 @@ import { z } from "zod";
 import { listCompanyLaws } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { toRequirementFacts } from "../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 
 const FACES = 5;
 const openedSchema = z.object({ need: z.string().nullish() });
@@ -40,7 +40,7 @@ export const seeDayOne = defineTeamsRead({
     const others = { approvedAt: { not: null }, id: { not: actor.personId }, leftOn: null };
 
     const [company, opened, courses, lawCourses, situation, names, total] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsHistory.findFirst({ where: { what: "openCompany" } }),
       db.teamsTraining.findMany({
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],

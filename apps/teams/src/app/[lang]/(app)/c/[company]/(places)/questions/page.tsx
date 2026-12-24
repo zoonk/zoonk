@@ -47,7 +47,6 @@ async function QuestionsFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company), label: t("Today") }}
-      className="gap-9"
       measure="column"
       title={title}
     >

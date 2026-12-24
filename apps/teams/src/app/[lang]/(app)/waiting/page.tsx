@@ -13,7 +13,14 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Almost there") };
+
+  return {
+    title: t({
+      description:
+        "[waiting-title] Title of the page somebody sees while their company still has to let them in.",
+      message: "Almost there",
+    }),
+  };
 }
 
 type Waiting = MyCompanies["waiting"][number];
@@ -22,7 +29,7 @@ function toIsoDay(date: Date): string {
   return date.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
-async function WaitsFor({ name, waitsFor }: Waiting) {
+async function WaitsFor({ waitsFor, ...company }: Waiting) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   const words = {
@@ -43,16 +50,16 @@ async function WaitsFor({ name, waitsFor }: Waiting) {
     },
     plan: {
       line: t("Whoever set it up has one thing left to do. We’ll write to you when it opens."),
-      title: t("{company} opens soon", { company: name }),
+      title: t("{company} opens soon", { company: company.name }),
     },
     yes: {
       line: t("We told them. We’ll write to you when they say yes."),
-      title: t("Waiting for a yes from {company}", { company: name }),
+      title: t("Waiting for a yes from {company}", { company: company.name }),
     },
   }[waitsFor.for];
 
   return (
-    <StepPage mark={<CompanyName name={name} />} title={words.title}>
+    <StepPage mark={<CompanyName {...company} />} title={words.title}>
       <p>{words.line}</p>
     </StepPage>
   );

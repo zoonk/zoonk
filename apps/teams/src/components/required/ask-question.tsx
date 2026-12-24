@@ -91,7 +91,7 @@ export function AskQuestion({
         {answerers.map((person) => (
           <ListRowButton key={person.id} onClick={() => setAsking(person)}>
             <ListRowLeading>
-              <PersonAvatar person={person} size="default" />
+              <PersonAvatar person={person} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>
@@ -140,7 +140,7 @@ export function AskQuestion({
               onClick={() => asking && send(asking)}
               size="lg"
             >
-              {t({ description: "[button] Sends a question.", message: "Send" })}
+              {t({ description: "A button. Sends a question.", message: "Send" })}
             </Button>
           </DrawerFooter>
         </DrawerPopup>

@@ -19,6 +19,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { listToAdd } from "./list-to-add";
 import { PlaceLink, type Point, usePlace } from "./place-link";
 import { SettledPoint } from "./settled-point";
 import { useCourseRefusals } from "./use-refusals";
@@ -43,6 +44,16 @@ function OpenPoint({
   const [isLeaving, setIsLeaving] = useState(false);
   const { earlierWords, id, isLaw, words } = point;
   const isGone = words === "";
+
+  const leave = isGone
+    ? t({
+        description: "The document stopped saying something, and the lesson about it is fine.",
+        message: "Keep the lesson",
+      })
+    : t({
+        description: "Leaves something a document says out of a course, on purpose.",
+        message: "Leave out",
+      });
 
   return (
     <ListRow className="flex-wrap">
@@ -76,22 +87,13 @@ function OpenPoint({
           >
             {t({
               description:
-                "[button] Somebody read a lesson they changed, and it still teaches what the law asks.",
+                "A button. Somebody read a lesson they changed, and it still teaches what the law asks.",
               message: "It’s still there",
             })}
           </Button>
         ) : (
           <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
-            {isGone
-              ? t({
-                  description:
-                    "The document stopped saying something, and the lesson about it is fine.",
-                  message: "Keep the lesson",
-                })
-              : t({
-                  description: "Leaves something a document says out of a course, on purpose.",
-                  message: "Leave out",
-                })}
+            {leave}
           </Button>
         )}
         <Button disabled={isBusy || pending} onClick={onAdd} variant="outline">
@@ -105,6 +107,7 @@ function OpenPoint({
       </span>
       {isLeaving && (
         <EditTextDialog
+          action={leave}
           label={t({
             description: "A field: why something a document says isn't in a course.",
             message: "Why?",
@@ -139,14 +142,20 @@ export function LeftOut({
   company,
   cost,
   points,
+  toWrite,
   trainingId,
-}: OfTraining & { cost: WritingCost; points: readonly Point[] }) {
+}: OfTraining & {
+  cost: WritingCost;
+  points: readonly Point[];
+  /** How many lessons are written again to add all of them. Null when none can be yet. */
+  toWrite: number | null;
+}) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
   const open = points.filter(({ state }) => state === "open");
-  const about = open.filter(({ isAside }) => !isAside);
+  const about = listToAdd(points);
   const aside = open.filter(({ isAside }) => isAside);
   const settled = points.filter(({ state }) => state !== "open");
 
@@ -207,7 +216,7 @@ export function LeftOut({
           ))}
         </ListGroup>
       )}
-      <BottomBar note={about.length > 0 && toPrice()}>
+      <BottomBar note={about.length > 0 && toPrice(toWrite ?? undefined)}>
         <BottomBarActions>
           {about.length > 0 ? (
             <EnterButton

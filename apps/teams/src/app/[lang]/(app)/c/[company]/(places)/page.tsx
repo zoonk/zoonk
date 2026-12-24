@@ -77,7 +77,6 @@ export default async function TodayPage({ params }: Props) {
 
   return (
     <CompanyRootPage
-      className="gap-10"
       title={
         <Suspense fallback={t("Today")}>
           <Title params={params} />

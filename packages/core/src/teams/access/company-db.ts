@@ -1,6 +1,7 @@
 import "server-only";
 import { type Organization, type TeamsNote, type TransactionClient } from "@zoonk/db";
 import { TEAMS_COMPANY_MODELS, type TeamsCompanyModel } from "@zoonk/db/teams-models";
+import { type CountsTeam, openTeamCount } from "./count-team";
 import {
   type TeamsAdds,
   type TeamsChanges,
@@ -56,12 +57,13 @@ type RecordModel =
 /** The company itself: its settings, its courses and what it gives. */
 export type CompanyDb = Tables<
   Exclude<TeamsCompanyModel, RecordModel | "TeamsCompany" | "TeamsHistory" | "TeamsImport">
-> & {
-  names: TeamsNames;
-  organization: { change: (look: Partial<Look>) => Promise<void>; read: () => Promise<Look> };
-  teamsCompany: Pick<TeamsChanges<"TeamsCompany">, "updateMany" | "updateManyAndReturn"> &
-    TeamsReads<"TeamsCompany">;
-};
+> &
+  CountsTeam & {
+    names: TeamsNames;
+    organization: { change: (look: Partial<Look>) => Promise<void>; read: () => Promise<Look> };
+    teamsCompany: Pick<TeamsChanges<"TeamsCompany">, "updateMany" | "updateManyAndReturn"> &
+      TeamsReads<"TeamsCompany">;
+  };
 
 /** The same, and its people's records, already cut to whoever this person reaches. */
 export type PeopleDb = CompanyDb &
@@ -134,6 +136,7 @@ export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
   return {
     ...Object.fromEntries(tables),
+    ...openTeamCount(tx, organizationId),
     names: openScalarReads({
       columns: NAMES,
       filter: { organizationId },

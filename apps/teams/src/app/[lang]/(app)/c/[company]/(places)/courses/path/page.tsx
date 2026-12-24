@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t({
       description: "The page of what each new person at a company gets in their first month.",
-      message: "First months",
+      message: "New hires",
     }),
   };
 }
@@ -38,10 +38,9 @@ async function PathsPage({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={t({
         description: "The page of what each new person at a company gets in their first month.",
-        message: "First months",
+        message: "New hires",
       })}
     >
       <Suspense fallback={<RowsSkeleton />}>

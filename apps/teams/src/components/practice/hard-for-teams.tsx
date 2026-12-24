@@ -1,6 +1,6 @@
 import { NeedLink } from "@/components/company/need-link";
+import { ExplainBetter } from "@/components/courses/ask-for-change";
 import { canChange } from "@/components/courses/can-change";
-import { ChangeIt } from "@/components/courses/draft-bar";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTeamPractice } from "@/lib/my-practice";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
@@ -10,7 +10,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
+  ListRowNumber,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -36,7 +36,7 @@ async function TeachIt({
   if (trainingId && training?.status === "ready" && cost?.status === "ready") {
     return (
       canChange(training.data) && (
-        <ChangeIt about={goal} company={company} cost={cost.data} trainingId={trainingId} />
+        <ExplainBetter about={goal} company={company} cost={cost.data} trainingId={trainingId} />
       )
     );
   }
@@ -55,7 +55,7 @@ async function TeachIt({
     >
       {t({
         description:
-          "[button] Beside what's hard for a team in practice: opens a new course about it.",
+          "A button. Beside what's hard for a team in practice: opens a new course about it.",
         message: "Make a lesson",
       })}
     </NeedLink>
@@ -87,9 +87,7 @@ export async function HardForTeams({ company, mayWrite }: { company: string; may
         {topics.map((topic, index) => (
           <li key={topic.title + topic.goal}>
             <ListRow className="items-center">
-              <ListRowLeading className="text-muted-foreground font-mono text-xs">
-                {index + 1}
-              </ListRowLeading>
+              <ListRowNumber>{index + 1}</ListRowNumber>
               <ListRowContent>
                 <ListRowTitle>{topic.goal}</ListRowTitle>
                 <ListRowDescription>{topic.title}</ListRowDescription>

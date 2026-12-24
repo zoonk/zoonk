@@ -2,7 +2,6 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted, useFormatter } from "next-intl";
-import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
@@ -55,11 +54,7 @@ export function ChooseOnTodayLink({ choiceGroups }: { choiceGroups: readonly str
   const action = useChoiceAction(choiceGroups);
   const routes = useLearnRoutes();
 
-  return (
-    <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
-      {action}
-    </EnterLink>
-  );
+  return <EnterLink href={routes.today}>{action}</EnterLink>;
 }
 
 /**

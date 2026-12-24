@@ -1,7 +1,8 @@
 import { openCompany } from "@/lib/open-company";
 import { getOwnNotice } from "@/lib/reads";
-import { type MyCompany, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { NoticeRead } from "../settings/notice-gate";
@@ -9,6 +10,7 @@ import { WhatTheySee } from "../settings/what-they-see";
 import { CompanyName } from "../steps/company-name";
 import { StepPage } from "../steps/step-page";
 import { CompanyProvider } from "./company-context";
+import { OpenInTheirs } from "./my-language";
 import { RememberCompany } from "./remember-company";
 import { SignInGate } from "./sign-in-gate";
 
@@ -19,10 +21,10 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
     <StepPage
       bar={<NoticeRead company={company.address} version={version} />}
       mark={<CompanyName {...company} />}
-      title={t("What {company} sees", { company: company.name })}
+      title={t("Who sees what")}
       wide
     >
-      <WhatTheySee line={line} />
+      <WhatTheySee companyName={company.name} line={line} />
     </StepPage>
   );
 }
@@ -42,16 +44,21 @@ export async function CompanyGate({
   isTask?: boolean;
   params: Promise<{ company: string }>;
 }) {
-  const [{ company: address }, mine] = await Promise.all([params, getMyCompanies()]);
+  const opening = openCompany(params);
+  const opened = await opening;
 
-  if (!mine) {
+  if (opened.status === "signedOut") {
     return <SignInGate />;
   }
 
-  const current = mine.companies.find((company) => company.address === address);
-
-  if (!current) {
+  if (opened.status !== "open") {
     notFound();
+  }
+
+  const { current } = opened.company;
+
+  if (current.language && current.language !== (await getAppLocale())) {
+    return <OpenInTheirs language={current.language} />;
   }
 
   if (isTask && !current.hasReadNotice) {
@@ -59,9 +66,9 @@ export async function CompanyGate({
   }
 
   return (
-    <CompanyProvider company={openCompany(params)}>
+    <CompanyProvider opening={opening}>
       <LearnerClock>{children}</LearnerClock>
-      <RememberCompany address={address} />
+      <RememberCompany address={current.address} />
     </CompanyProvider>
   );
 }

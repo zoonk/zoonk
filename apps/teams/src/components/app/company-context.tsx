@@ -1,7 +1,8 @@
 "use client";
 
 import { type MyCompanies, type MyCompany } from "@zoonk/core/teams/company/my-companies";
-import { createContext, use } from "react";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { Suspense, createContext, use } from "react";
 
 export type CurrentCompany = MyCompanies & {
   current: MyCompany;
@@ -9,20 +10,45 @@ export type CurrentCompany = MyCompanies & {
   ownZoonkUrl: string;
 };
 
-const CompanyContext = createContext<Promise<CurrentCompany | null> | null>(null);
+/** `notFound` is one answer for a company that doesn't exist and one they aren't in. */
+export type OpenedCompany =
+  | { company: CurrentCompany; status: "open" }
+  | { status: "notFound" | "signedOut" };
+
+const CompanyContext = createContext<Promise<OpenedCompany> | null>(null);
 
 export function CompanyProvider({
   children,
-  company,
+  opening,
 }: {
   children: React.ReactNode;
-  company: Promise<CurrentCompany | null>;
+  opening: Promise<OpenedCompany>;
 }) {
-  return <CompanyContext value={company}>{children}</CompanyContext>;
+  return <CompanyContext value={opening}>{children}</CompanyContext>;
 }
 
-/** The company on screen and what this person is there. It waits while they're being read. Null outside a company. */
+/** Whether the company in the address opens for this person. It waits for the answer. Null outside a company. */
+export function useOpenedCompany(): OpenedCompany | null {
+  const opening = use(CompanyContext);
+  return opening && use(opening);
+}
+
+/** The company on screen and what this person is there. Null for whoever has no place at it. */
 export function useCompany(): CurrentCompany | null {
-  const company = use(CompanyContext);
-  return company && use(company);
+  const opened = useOpenedCompany();
+  return opened?.status === "open" ? opened.company : null;
+}
+
+/**
+ * For the frame's own parts, which are known a moment before the page is. Streamed, they'd show first, and React shows
+ * nothing else for 300 ms after each part it shows. So the page comes first, and they fill in once it's hydrated.
+ */
+export function AfterPage({
+  children,
+  fallback,
+}: {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}) {
+  return useIsMounted() ? <Suspense fallback={fallback}>{children}</Suspense> : fallback;
 }

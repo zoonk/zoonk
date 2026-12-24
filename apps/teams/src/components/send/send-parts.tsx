@@ -42,16 +42,7 @@ export function SendParts({
         </ListRowLink>
       )}
       {lessons && (
-        <ListRowLink
-          end={
-            lessons.minutes > 0 && (
-              <ListRowTrailing>
-                {t("{minutes} min", { minutes: String(lessons.minutes) })}
-              </ListRowTrailing>
-            )
-          }
-          href={getCompanyPath(company, lessons.path)}
-        >
+        <ListRowLink href={getCompanyPath(company, lessons.path)}>
           <ListRowIcon>
             <BookOpenIcon />
           </ListRowIcon>
@@ -65,6 +56,11 @@ export function SendParts({
                   })}
             </ListRowTitle>
           </ListRowContent>
+          {lessons.minutes > 0 && (
+            <ListRowTrailing>
+              {t("{minutes} min", { minutes: String(lessons.minutes) })}
+            </ListRowTrailing>
+          )}
         </ListRowLink>
       )}
     </ListGroup>

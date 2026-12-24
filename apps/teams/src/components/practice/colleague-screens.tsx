@@ -5,6 +5,7 @@ import { getFirstName } from "@/lib/first-name";
 import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Checklist } from "@zoonk/learn/_components/checklist";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   ListGroup,
   ListRow,
@@ -38,6 +39,45 @@ type Part = Pick<
 
 type Place = { exitHref: string; footer: React.ReactNode; partner?: string | null };
 
+/** What whoever plays the other person has to know: what they want, what they hide and what they accept. */
+export function PartFacts({ hides, limit, wants }: Pick<Part, "hides" | "limit" | "wants">) {
+  const t = useExtracted();
+
+  return (
+    <dl className="flex flex-col gap-4">
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description: "Label over what the invented person wants. “You” is whoever plays her.",
+            message: "You want",
+          })}
+        </dt>
+        <dd>{wants}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
+            message: "You say it only if they ask",
+          })}
+        </dt>
+        <dd>{hides}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Label over the least the invented person accepts. “You” is whoever plays her.",
+            message: "You never say your limit",
+          })}
+        </dt>
+        <dd>{limit}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** For whoever is the other person: what they want, what they hide and what to say when. */
 export function OtherPersonPart({
   exitHref,
@@ -60,7 +100,7 @@ export function OtherPersonPart({
       })}
     >
       <header className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-sm">
+        <Eyebrow>
           {partner
             ? t({
                 description:
@@ -69,40 +109,10 @@ export function OtherPersonPart({
                 values: { name: getFirstName(partner) },
               })
             : t("Don’t show this to your colleague")}
-        </p>
+        </Eyebrow>
         <h1 className="text-title text-balance">{title}</h1>
       </header>
-      <dl className="flex flex-col gap-4">
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description: "Label over what the invented person wants. “You” is whoever plays her.",
-              message: "You want",
-            })}
-          </dt>
-          <dd>{wants}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
-              message: "You say it only if they ask",
-            })}
-          </dt>
-          <dd>{hides}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Label over the least the invented person accepts. “You” is whoever plays her.",
-              message: "You never say your limit",
-            })}
-          </dt>
-          <dd>{limit}</dd>
-        </div>
-      </dl>
+      <PartFacts hides={hides} limit={limit} wants={wants} />
       <ListGroup as="ul">
         {cues.map(({ moment, reply }) => (
           <li key={moment}>
@@ -155,14 +165,14 @@ export function AnswererPart({
     >
       <header className="flex flex-col gap-3">
         {colleague && (
-          <p className="text-muted-foreground text-sm">
+          <Eyebrow>
             {t({
               description:
                 "A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.",
               message: "{colleague} is {name}",
               values: { colleague, name },
             })}
-          </p>
+          </Eyebrow>
         )}
         <h1 className="text-title text-balance">{title}</h1>
       </header>
@@ -199,7 +209,7 @@ export function ColleaguePlays({
         <DoneButton
           company={company}
           label={t({
-            description: "[button] Whoever plays the customer ends the practice.",
+            description: "A button. Whoever plays the customer ends the practice.",
             message: "Hang up",
           })}
           runId={runId}
@@ -225,7 +235,7 @@ export function ColleagueAnswers({
         <DoneButton
           company={company}
           label={t({
-            description: "[button] Ends a practice two colleagues did together.",
+            description: "A button. Ends a practice two colleagues did together.",
             message: "We’re done",
           })}
           runId={runId}

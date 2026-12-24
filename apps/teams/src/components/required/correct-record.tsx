@@ -60,7 +60,15 @@ function CorrectSheet({
   const isTaught = !isFromOutside && before.taughtOn !== "";
 
   const fields = [
-    { isShown: true, key: "personName", label: t("Name"), type: "text" },
+    {
+      isShown: true,
+      key: "personName",
+      label: t({
+        description: "[profile-or-buddy-name] A field: somebody's name on their training record.",
+        message: "Name",
+      }),
+      type: "text",
+    },
     { isShown: isFromOutside, key: "doneOn", label: t("Day"), type: "date" },
     {
       isShown: isTaught,
@@ -117,7 +125,7 @@ function CorrectSheet({
       busy={pending}
       disabled={Object.keys(changes).length === 0 || why.trim() === "" || isAhead}
       done={t({
-        description: "[button] Saves a corrected training record beside the wrong one.",
+        description: "A button. Saves a corrected training record beside the wrong one.",
         message: "Correct it",
       })}
       onClose={onClose}
@@ -175,7 +183,7 @@ export function CorrectRecord({
     <>
       <Button
         aria-label={t({
-          description: "[button] Fixes what's wrong in somebody's training record.",
+          description: "A button. Fixes what's wrong in somebody's training record.",
           message: "Correct {name}’s record",
           values: { name: record.name },
         })}

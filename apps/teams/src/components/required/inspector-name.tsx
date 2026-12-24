@@ -2,9 +2,9 @@
 
 import { StepPage } from "@/components/steps/step-page";
 import { openInspectorLinkAction } from "@/lib/actions/inspector-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
@@ -42,9 +42,9 @@ export function InspectorName({ company, token }: { company: string; token: stri
         bar={
           <BottomBar>
             <BottomBarActions>
-              <EnterButton busy={pending} disabled={name.trim() === ""} size="xl" type="submit">
+              <EnterButton busy={pending} disabled={name.trim() === ""} type="submit">
                 {t({
-                  description: "[button] Opens a company's records of training.",
+                  description: "A button. Opens a company's records of training.",
                   message: "See the records",
                 })}
               </EnterButton>

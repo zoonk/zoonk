@@ -49,7 +49,7 @@ export function AnswerRow({ answer, company }: { answer: Answer; company: string
       <ListRowIcon>
         <MessageCircleReplyIcon aria-hidden="true" />
       </ListRowIcon>
-      <ListRowContent className="py-2.5">
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription className="line-clamp-1">{words}</ListRowDescription>
       </ListRowContent>
@@ -82,7 +82,7 @@ export function AnswerRow({ answer, company }: { answer: Answer; company: string
               }
               size="lg"
             >
-              {t({ description: "[button] They read an answer.", message: "Got it" })}
+              {t({ description: "A button. They read an answer.", message: "Got it" })}
             </Button>
           </DrawerFooter>
         </DrawerPopup>

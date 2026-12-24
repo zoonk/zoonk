@@ -15,18 +15,20 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { EarIcon, PlayIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StateMark } from "./state-mark";
+import { findWhoseDay } from "./whose-day";
 import { WriteTo } from "./write-to";
 
 type SeenTeam = z.output<typeof seeMyTeam.output>;
 type InCompany = { company: string };
 
-const HEAD_CLASS = "text-muted-foreground px-0.5 pb-2 align-bottom text-xs font-medium";
+const HEAD_CLASS = "text-muted-foreground px-0.5 pb-2 align-top text-xs font-medium";
 
 function ThingName({ company, thing }: InCompany & { thing: SeenTeam["things"][number] }) {
   const { id, isRequired, kind, title } = thing;
@@ -87,12 +89,8 @@ function TeamTable({ company, more, people, things }: InCompany & SeenTeam) {
       <table className="w-full table-fixed border-collapse">
         <thead>
           <tr className="border-border border-b">
-            <th className="pb-2 text-start align-bottom text-sm font-semibold" scope="col">
-              {t({
-                description:
-                  "Title of a table of the people somebody leads and what each was given.",
-                message: "This week",
-              })}
+            <th scope="col">
+              <span className="sr-only">{t("People")}</span>
             </th>
             {things.map((thing) => (
               <th className={`${HEAD_CLASS} w-18 sm:w-36`} key={thing.id} scope="col">
@@ -128,7 +126,7 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
       <ListRowIcon>
         <PlayIcon aria-hidden="true" />
       </ListRowIcon>
-      <ListRowContent className="py-2.5">
+      <ListRowContent>
         <ListRowTitle>
           {t({
             description:
@@ -143,8 +141,12 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
   );
 }
 
-/** Read in thirty seconds: one message to send, then one line for each person. */
-export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
+/** Read in thirty seconds: one line for each person, whoever is new, then one message to send. */
+export function MyTeam({
+  children,
+  company,
+  ...team
+}: InCompany & SeenTeam & { children?: React.ReactNode }) {
   const t = useExtracted();
   const { hard, now, people, shown, things, today } = team;
 
@@ -152,15 +154,26 @@ export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
     return <EmptyPlace icon={UsersIcon} title={t("Nobody in your team yet")} />;
   }
 
+  const title = (
+    <PageSectionTitle>
+      {t({
+        description: "Title of a table of the people somebody leads and what each was given.",
+        message: "This week",
+      })}
+    </PageSectionTitle>
+  );
+
   return (
     <PickingProvider>
-      {now && <WriteTo company={company} key={now.id} thing={now} today={today} />}
       {people.length > 1 ? (
-        <PickFrom people={people.map(({ id, name }) => ({ groups: [], id, name }))}>
+        <PickFrom people={people.map(({ id, name }) => ({ groups: [], id, name }))} title={title}>
           <TeamTable company={company} {...team} />
         </PickFrom>
       ) : (
-        <TeamTable company={company} {...team} />
+        <PageSection>
+          {title}
+          <TeamTable company={company} {...team} />
+        </PageSection>
       )}
       {things.length === 0 && (
         <p className="text-muted-foreground text-sm">
@@ -170,6 +183,15 @@ export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
           })}
         </p>
       )}
+      {children}
+      {now && (
+        <WriteTo
+          company={company}
+          key={now.id}
+          thing={{ ...now, ...findWhoseDay(now.people, today) }}
+          today={today}
+        />
+      )}
       {(hard || shown.length > 0) && (
         <ListGroup>
           {hard && (
@@ -177,7 +199,7 @@ export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
               <ListRowIcon>
                 <EarIcon aria-hidden="true" />
               </ListRowIcon>
-              <ListRowContent className="py-2.5">
+              <ListRowContent>
                 <ListRowTitle>
                   {t({
                     description: "Row with the subject most people of a team get wrong at first.",

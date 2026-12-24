@@ -4,6 +4,7 @@ import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { changePathAction } from "@/lib/actions/path-actions";
 import { findColleaguesAction } from "@/lib/actions/training-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -13,7 +14,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
@@ -195,7 +195,7 @@ export function RowSheet({
                   variant="outline"
                 >
                   {t({
-                    description: "[button] Takes something out of a new person's first month.",
+                    description: "A button. Takes something out of a new person's first month.",
                     message: "Take it out",
                   })}
                 </Button>

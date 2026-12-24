@@ -9,7 +9,7 @@ import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
+import { AfterPage } from "./company-context";
 import { useCompanyPlaces } from "./company-places";
 
 const SKELETON_ROWS = ["today", "courses", "practice"];
@@ -53,9 +53,9 @@ function SideNavigation() {
 
 export function CompanySideNavigation() {
   return (
-    <Suspense fallback={<NavigationSkeleton />}>
+    <AfterPage fallback={<NavigationSkeleton />}>
       <SideNavigation />
-    </Suspense>
+    </AfterPage>
   );
 }
 
@@ -73,9 +73,9 @@ function SideFooter() {
 
 export function CompanySideFooter() {
   return (
-    <Suspense fallback={null}>
+    <AfterPage fallback={null}>
       <SideFooter />
-    </Suspense>
+    </AfterPage>
   );
 }
 
@@ -98,8 +98,8 @@ function TabBar() {
 
 export function CompanyTabBar() {
   return (
-    <Suspense fallback={null}>
+    <AfterPage fallback={null}>
       <TabBar />
-    </Suspense>
+    </AfterPage>
   );
 }

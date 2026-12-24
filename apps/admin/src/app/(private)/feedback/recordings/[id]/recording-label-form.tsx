@@ -212,7 +212,7 @@ export function RecordingLabelBar() {
   return (
     <BottomBar>
       <BottomBarActions>
-        <EnterButton busy={isSaving} disabled={!isReady(draft)} size="xl" type="submit">
+        <EnterButton busy={isSaving} disabled={!isReady(draft)} type="submit">
           Save label
         </EnterButton>
       </BottomBarActions>

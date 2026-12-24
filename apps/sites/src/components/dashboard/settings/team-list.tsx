@@ -147,7 +147,7 @@ export function TeamList({ canChange, invitations, members }: Omit<Team, "status
         {members.map((member) => (
           <ListRow className="items-center" key={member.id}>
             <ListRowLeading>
-              <PersonAvatar person={member} size="default" />
+              <PersonAvatar person={member} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>

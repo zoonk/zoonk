@@ -8,6 +8,7 @@ import { GoalMark } from "@/components/practice/practice-parts";
 import { TeamPractice } from "@/components/practice/team-practice";
 import { WaysToPractice } from "@/components/practice/ways-to-practice";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { getShownPath } from "@/lib/lead-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
@@ -23,10 +24,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { LockIcon, MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
+import { MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t({
-      description: "The page of calls and chats somebody practices before the real ones.",
+      description: "[noun] The page of calls and chats somebody practices before the real ones.",
       message: "Practice",
     }),
   };
@@ -64,12 +64,6 @@ async function Given({ company, given }: { company: string; given: Found["given"
       <ListGroup>
         {practices.map(({ dueOn, person, situationId, title, workId }) => (
           <ListRowLink
-            end={
-              <ListRowTrailing>
-                {dueOn && <DueDay isoDate={getIsoDay({ now: dueOn, timeZone: "UTC" })} />}
-                <RowChevron />
-              </ListRowTrailing>
-            }
             href={getCompanyPath(company, `/practice/${situationId}?work=${workId}`)}
             key={workId}
           >
@@ -80,6 +74,9 @@ async function Given({ company, given }: { company: string; given: Found["given"
               <ListRowTitle>{title}</ListRowTitle>
               <ListRowDescription>{person.name}</ListRowDescription>
             </ListRowContent>
+            <ListRowTrailing>
+              {dueOn && <DueDay isoDate={getIsoDay({ now: dueOn, timeZone: "UTC" })} />}
+            </ListRowTrailing>
           </ListRowLink>
         ))}
       </ListGroup>
@@ -94,12 +91,12 @@ async function OwnRuns({ company, mine }: { company: string; mine: Found["mine"]
   return (
     mine.length > 0 && (
       <PageSection>
-        <PageSectionTitle>{t("Only yours")}</PageSectionTitle>
+        <PageSectionTitle>{t("Only you see these")}</PageSectionTitle>
         <ListGroup>
           {mine.map(({ runId, title }) => (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}`)} key={runId}>
               <ListRowIcon>
-                <LockIcon />
+                <MessageCircleIcon />
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>{title}</ListRowTitle>
@@ -112,7 +109,14 @@ async function OwnRuns({ company, mine }: { company: string; mine: Found["mine"]
   );
 }
 
-type ShownRow = { answered: boolean; href: string; id: string; name: string; title: string };
+type ShownRow = {
+  answered: boolean;
+  href: string;
+  id: string;
+  /** Whose it is. Null under a title that says who can read it. */
+  name: string | null;
+  title: string;
+};
 
 async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
   const t = await getExtracted();
@@ -123,28 +127,28 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
         <PageSectionTitle>{title}</PageSectionTitle>
         <ListGroup>
           {rows.map((row) => (
-            <ListRowLink
-              end={
-                <ListRowTrailing>
-                  {row.answered &&
-                    t({
-                      description:
-                        "Beside a practice somebody showed: the colleague who saw it wrote back.",
-                      message: "Answered",
-                    })}
-                  <RowChevron />
-                </ListRowTrailing>
-              }
-              href={row.href}
-              key={row.id}
-            >
-              <ListRowLeading>
-                <PersonAvatar person={row} />
-              </ListRowLeading>
+            <ListRowLink href={row.href} key={row.id}>
+              {row.name === null ? (
+                <ListRowIcon>
+                  <MessageCircleIcon />
+                </ListRowIcon>
+              ) : (
+                <ListRowLeading>
+                  <PersonAvatar person={{ name: row.name }} />
+                </ListRowLeading>
+              )}
               <ListRowContent>
                 <ListRowTitle>{row.title}</ListRowTitle>
-                <ListRowDescription>{row.name}</ListRowDescription>
+                {row.name !== null && <ListRowDescription>{row.name}</ListRowDescription>}
               </ListRowContent>
+              <ListRowTrailing>
+                {row.answered &&
+                  t({
+                    description:
+                      "Beside a practice somebody showed: the colleague who saw it wrote back.",
+                    message: "Answered",
+                  })}
+              </ListRowTrailing>
             </ListRowLink>
           ))}
         </ListGroup>
@@ -179,19 +183,24 @@ async function Shown({ company }: { company: string }) {
           message: "Shown to you",
         })}
       />
-      <ShownRows
-        rows={shownByMe.map(({ answer, id, to, words }) => ({
-          answered: answer !== null,
-          href: getCompanyPath(company, `/practice/shown/${id}`),
-          id,
-          name: to,
-          title: words.title,
-        }))}
-        title={t({
-          description: "Title over the reader's own practices that a colleague can read now.",
-          message: "You’re showing",
-        })}
-      />
+      {[...Map.groupBy(shownByMe, ({ to }) => to)].map(([reader, shown]) => (
+        <ShownRows
+          key={reader}
+          rows={shown.map(({ answer, id, words }) => ({
+            answered: answer !== null,
+            href: getCompanyPath(company, `/practice/shown/${id}`),
+            id,
+            name: null,
+            title: words.title,
+          }))}
+          title={t({
+            description:
+              "Title over the reader's own practices that a colleague can read now. {name} is that colleague.",
+            message: "{name} can read",
+            values: { name: getFirstName(reader) },
+          })}
+        />
+      ))}
     </>
   );
 }
@@ -229,31 +238,31 @@ async function Practices({ params }: Pick<Props, "params">) {
           </PageSectionTitle>
           <ListGroup>
             {open.map(({ id, isDone, title }) => (
-              <ListRowLink
-                end={
-                  <ListRowTrailing>
-                    <GoalMark
-                      isDone={isDone}
-                      label={
-                        isDone
-                          ? t({
-                              description: "Beside a conversation the reader practiced already.",
-                              message: "Practiced",
-                            })
-                          : t("Not yet")
-                      }
-                    />
-                  </ListRowTrailing>
-                }
-                href={getCompanyPath(company.address, `/practice/${id}`)}
-                key={id}
-              >
+              <ListRowLink href={getCompanyPath(company.address, `/practice/${id}`)} key={id}>
                 <ListRowIcon>
                   <MessageCircleIcon />
                 </ListRowIcon>
                 <ListRowContent>
                   <ListRowTitle>{title}</ListRowTitle>
                 </ListRowContent>
+                <ListRowTrailing>
+                  <GoalMark
+                    isDone={isDone}
+                    label={
+                      isDone
+                        ? t({
+                            description: "Beside a conversation the reader practiced already.",
+                            message: "Practiced",
+                          })
+                        : t({
+                            description:
+                              "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
+                            id: "notYet",
+                            message: "Not yet",
+                          })
+                    }
+                  />
+                </ListRowTrailing>
               </ListRowLink>
             ))}
           </ListGroup>
@@ -288,7 +297,7 @@ export default async function PracticePage({ params }: Props) {
   return (
     <CompanyRootPage
       title={t({
-        description: "The page of calls and chats somebody practices before the real ones.",
+        description: "[noun] The page of calls and chats somebody practices before the real ones.",
         message: "Practice",
       })}
     >

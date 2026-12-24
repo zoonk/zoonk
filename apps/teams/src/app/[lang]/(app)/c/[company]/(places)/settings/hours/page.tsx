@@ -1,5 +1,4 @@
 import { Hours } from "@/components/hours/hours";
-import { PayrollFiles } from "@/components/hours/payroll-files";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getWorkingHours } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
@@ -17,7 +16,7 @@ async function getTitle(): Promise<string> {
 
   return t({
     description: "The page of the hours a company's messages may arrive in.",
-    message: "When we write to people",
+    message: "Reminders",
   });
 }
 
@@ -33,14 +32,8 @@ async function HoursOfCompany({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const { company: hours, groups, today } = seen.data;
-
-  return (
-    <>
-      <Hours company={address} groups={groups} hours={hours} />
-      <PayrollFiles company={address} today={today} />
-    </>
-  );
+  const { company: hours, groups } = seen.data;
+  return <Hours company={address} groups={groups} hours={hours} />;
 }
 
 async function HoursFrame({ params }: Pick<Props, "params">) {
@@ -49,7 +42,7 @@ async function HoursFrame({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
-      className="gap-10"
+      measure="column"
       title={title}
     >
       <Suspense fallback={<RowsSkeleton />}>

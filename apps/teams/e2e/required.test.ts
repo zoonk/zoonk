@@ -61,7 +61,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await page.goto(`${required}/law/us-forklifts`);
   await page.getByRole("button", { name: "Set it up" }).click();
-  await page.getByRole("link", { name: "Record who was taught in person" }).click();
+  await page.getByRole("link", { name: "Record a class" }).click();
   await page.getByLabel("Where").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
   await page.getByRole("button", { name: "Add people" }).click();
@@ -74,7 +74,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.goto(`${required}/past`);
 
   await page
-    .getByRole("textbox", { name: "Or paste it" })
+    .getByRole("textbox", { name: "Paste your list" })
     .fill("Maya Torres, Forklifts, 2025-11-04");
 
   await page.getByRole("button", { name: "Continue" }).click();

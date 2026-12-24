@@ -1,8 +1,8 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** How many get it, on the button that gives it. */
@@ -23,6 +23,23 @@ export function GiveFooter({
 }) {
   const t = useExtracted();
 
+  const whoeverLabel = canGive
+    ? t({
+        description: "A button. Gives a course to whoever joins later.",
+        message: "Give it to whoever joins",
+      })
+    : t({
+        description: "A button. Opens who gets a course, a conversation to practice or a language.",
+        message: "Give it to…",
+      });
+
+  const label =
+    people > 0
+      ? t("{count, plural, one {Give it to # person} other {Give it to # people}}", {
+          count: people,
+        })
+      : whoeverLabel;
+
   return (
     <DrawerFooter>
       {onBack && (
@@ -37,14 +54,7 @@ export function GiveFooter({
         onClick={onGive}
         size="lg"
       >
-        {people > 0
-          ? t("{count, plural, one {Give it to # person} other {Give it to # people}}", {
-              count: people,
-            })
-          : t({
-              description: "[button] Gives a course to whoever joins later.",
-              message: "Give it",
-            })}
+        {label}
       </EnterButton>
     </DrawerFooter>
   );

@@ -25,7 +25,7 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, DownloadIcon, type LucideIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { Covered, CoveredBar } from "./covered";
+import { Covered } from "./covered";
 import { LawIcon } from "./law-icon";
 import { useNoCourseLabel } from "./no-course";
 import { useEvery, useLawFrom, useLawOften } from "./use-rule-words";
@@ -34,54 +34,36 @@ type Seen = z.output<typeof listRequired.output>;
 type Laws = z.output<typeof readLawList.output>["laws"];
 type InCompany = { company: string };
 
-const PERCENT = 100;
 const READY_SHOWN = 2;
 
-/**
- * How much of the training on this page people have, rounded down, so 100% is everybody. Never how much of a law:
- * there may be more to it than what's here.
- */
-function GivenCovered({
-  given: { all, done },
-  next,
+/** Who's next and by which day. Never how much of a law is met: there may be more to it than what's here. */
+function NextPeople({
+  next: { day, people },
   today,
-}: Pick<Seen, "given" | "next" | "today">) {
+}: { next: NonNullable<Seen["next"]> } & Pick<Seen, "today">) {
   const t = useExtracted();
   const locale = useAppLocale();
 
   return (
-    <div className="flex flex-col gap-4">
-      <span className="flex flex-wrap items-baseline gap-x-2.5">
-        <BigQuantity>{`${Math.floor((done / all) * PERCENT)}%`}</BigQuantity>
-        <span className="text-muted-foreground">
-          {t({
-            description:
-              "After a big number, as in “96% of the training below”: how much of the training listed under it people took. Never say it's how much of a law is met.",
-            message: "of the training below",
-          })}
-        </span>
+    <p className="flex flex-wrap items-baseline gap-x-2.5">
+      <BigQuantity>
+        {t("{count, plural, one {# person} other {# people}}", { count: people })}
+      </BigQuantity>
+      <span className="text-muted-foreground">
+        {day
+          ? t({
+              description:
+                "After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.",
+              message: "by {day}",
+              values: { day: formatIsoDate({ isoDate: day, locale, role: "sentence", today }) },
+            })
+          : t({
+              description:
+                "After a big number of people who still have a training with no day, as in “13 people to go”.",
+              message: "to go",
+            })}
       </span>
-      <CoveredBar all={all} done={done} />
-      {next && (
-        <span className="text-muted-foreground text-sm">
-          {next.day
-            ? t({
-                description:
-                  "Under how much training was done: how many people are next, and by which day.",
-                message: "Next: {count, plural, one {# person} other {# people}}, by {day}",
-                values: {
-                  count: next.people,
-                  day: formatIsoDate({ isoDate: next.day, locale, role: "sentence", today }),
-                },
-              })
-            : t({
-                description: "Under how much training was done: how many people still have it.",
-                message: "{count, plural, one {# person} other {# people}} to go",
-                values: { count: next.people },
-              })}
-        </span>
-      )}
-    </div>
+    </p>
   );
 }
 
@@ -157,7 +139,7 @@ function RequiredRow({
   const { all, cardId, changesOn, done, id, isWaiting, title } = training;
 
   return (
-    <ListRowLink end={<span className="hidden" />} href={getRequirementPath(company, id)}>
+    <ListRowLink href={getRequirementPath(company, id)}>
       <ListRowIcon>
         <LawIcon cardId={cardId} />
       </ListRowIcon>
@@ -175,24 +157,24 @@ function RequiredRow({
             : originOf(training)}
         </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>
-        {isWaiting || all === 0 ? (
-          <span className="font-sans text-sm">
-            {isWaiting
-              ? t({
-                  description:
-                    "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
-                  message: "Needs your part",
-                })
-              : t({
-                  description: "Beside a course the company set up and gave to nobody.",
-                  message: "Not given yet",
-                })}
-          </span>
-        ) : (
+      {isWaiting || all === 0 ? (
+        <ListRowTrailing>
+          {isWaiting
+            ? t({
+                description:
+                  "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
+                message: "Needs your part",
+              })
+            : t({
+                description: "Beside a course the company set up and gave to nobody.",
+                message: "Not given yet",
+              })}
+        </ListRowTrailing>
+      ) : (
+        <ListRowTrailing>
           <Covered all={all} done={done} />
-        )}
-      </ListRowTrailing>
+        </ListRowTrailing>
+      )}
     </ListRowLink>
   );
 }
@@ -305,19 +287,18 @@ export function RecordRows({ company, sent }: InCompany & { sent: number }) {
   );
 }
 
-/** One number, then each thing that must be done, and what's ready to add. */
+/** Who is next, then each thing that must be done, and what's ready to add. */
 export function RequiredList({
   company,
-  given,
   laws,
   next,
   sent,
   today,
   trainings,
-}: InCompany & Seen & { laws: Laws; sent: number }) {
+}: InCompany & Omit<Seen, "given"> & { laws: Laws; sent: number }) {
   return (
     <>
-      {given.all > 0 && <GivenCovered given={given} next={next} today={today} />}
+      {next && <NextPeople next={next} today={today} />}
       <ListGroup>
         {trainings.map((training) => (
           <RequiredRow company={company} key={training.id} today={today} training={training} />

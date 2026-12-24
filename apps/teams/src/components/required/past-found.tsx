@@ -1,10 +1,11 @@
 "use client";
 
-import { Count, YesNo } from "@/components/steps/list-parts";
+import { YesNo } from "@/components/steps/list-parts";
 import { useChange } from "@/components/use-change";
 import { addPastTrainingAction, undoPastTrainingAction } from "@/lib/actions/required-actions";
 import { getRequiredPath } from "@/lib/required-paths";
 import { type readPastTraining } from "@zoonk/core/teams/proof/past-training";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -17,10 +18,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 
@@ -110,35 +110,71 @@ function KindRow({
   );
 }
 
-/** What was left out and why, so nobody thinks a line was lost. */
+/** More than these are counted. */
+const NAMED = 12;
+
+function LeftOutRow({ children, names }: { children: string; names: readonly string[] }) {
+  const t = useExtracted();
+  const format = useFormatter();
+  const more = names.length - NAMED;
+
+  const listed = [
+    ...names.slice(0, NAMED),
+    ...(more > 0
+      ? [
+          t({
+            description: "[more-people] Ends a list of names that goes on.",
+            id: "morePeople",
+            message: "{count, number} more",
+            values: { count: more },
+          }),
+        ]
+      : []),
+  ];
+
+  return (
+    names.length > 0 && (
+      <ListRow>
+        <ListRowContent>
+          <ListRowTitle>{format.list(listed)}</ListRowTitle>
+          <ListRowDescription>{children}</ListRowDescription>
+        </ListRowContent>
+      </ListRow>
+    )
+  );
+}
+
+/** Who was left out, by name, and why, so nobody thinks a line was lost. */
 function LeftOut({ strangers, withoutDay }: Pick<List, "strangers" | "withoutDay">) {
   const t = useExtracted();
 
-  const lines = [
-    strangers > 0 &&
-      t({
-        description: "Under a list of past training: lines about people who don't work there.",
-        message:
-          "{count, plural, one {# line is about somebody who isn’t in your company here.} other {# lines are about people who aren’t in your company here.}}",
-        values: { count: strangers },
-      }),
-    withoutDay > 0 &&
-      t({
-        description: "Under a list of past training: lines with no date.",
-        message: "{count, plural, one {# line has no date.} other {# lines have no date.}}",
-        values: { count: withoutDay },
-      }),
-  ].filter((line) => line !== false);
-
-  return lines.length > 0 ? (
-    <p className="text-muted-foreground max-w-prose text-sm">
-      {t({
-        description: "Before why some lines of a list weren't used.",
-        message: "Left out: {why}",
-        values: { why: lines.join(" ") },
-      })}
-    </p>
-  ) : null;
+  return (
+    strangers.length + withoutDay.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>
+          {t({
+            description: "Over the names on a list of past training that weren't used.",
+            message: "Left out",
+          })}
+        </PageSectionTitle>
+        <ListGroup>
+          <LeftOutRow names={strangers}>
+            {t({
+              description:
+                "Under names on a list of past training that nobody on the company's own list has.",
+              message: "Not in your company here",
+            })}
+          </LeftOutRow>
+          <LeftOutRow names={withoutDay}>
+            {t({
+              description: "Under names on a list of past training whose lines have no date.",
+              message: "No date on the list",
+            })}
+          </LeftOutRow>
+        </ListGroup>
+      </PageSection>
+    )
+  );
 }
 
 function AddedBar({ company, list }: { company: string; list: List }) {
@@ -166,7 +202,7 @@ function AddedBar({ company, list }: { company: string; list: List }) {
           variant="outline"
         >
           {t({
-            description: "[button] Takes back a whole list of past training that was added.",
+            description: "A button. Takes back a whole list of past training that was added.",
             message: "Take this list back",
           })}
         </Button>
@@ -181,7 +217,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
   const router = useRouter();
   const { change, pending } = useChange();
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
-  const { doubts, fileName, id, isAdded, kinds, people, trainings } = list;
+  const { doubts, id, isAdded, kinds, trainings } = list;
 
   const [places, setPlaces] = useState<Record<string, string>>(() =>
     Object.fromEntries(kinds.map((kind) => [kind.key, getFirstPlace(kind)])),
@@ -208,22 +244,10 @@ export function PastFound({ company, list }: { company: string; list: List }) {
       },
     );
 
-  const taken = kinds.reduce((sum, kind) => sum + kind.people, 0);
+  const isAnswered = doubts.every(({ id: doubt }) => answers[doubt] !== undefined);
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-6">
-        <Count count={taken}>
-          {t({
-            description: "Under a number of trainings people took.",
-            message: "{count, plural, one {training} other {trainings}}",
-            values: { count: taken },
-          })}
-        </Count>
-        <Count count={people}>
-          {t("{count, plural, one {person} other {people}}", { count: people })}
-        </Count>
-      </div>
       <PageSection>
         <PageSectionTitle>
           {t({
@@ -231,7 +255,6 @@ export function PastFound({ company, list }: { company: string; list: List }) {
             message: "Where each one goes",
           })}
         </PageSectionTitle>
-        {fileName && <p className="text-muted-foreground text-sm">{fileName}</p>}
         <ListGroup>
           {kinds.map((kind) => (
             <KindRow
@@ -268,11 +291,9 @@ export function PastFound({ company, list }: { company: string; list: List }) {
                   </ListRowDescription>
                 </ListRowContent>
                 <YesNo
-                  isYes={answers[doubt] ?? false}
+                  isYes={answers[doubt] ?? null}
                   label={`${person.name}, ${listed}`}
-                  no={t("No")}
                   onChange={(isSame) => setAnswers({ ...answers, [doubt]: isSame })}
-                  yes={t("Yes")}
                 />
               </ListRow>
             ))}
@@ -285,9 +306,10 @@ export function PastFound({ company, list }: { company: string; list: List }) {
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <EnterButton busy={pending} disabled={picked.length === 0} onClick={add} size="xl">
+            <EnterButton busy={pending} disabled={picked.length === 0 || !isAnswered} onClick={add}>
               {t({
-                description: "[button] Adds trainings people took before to the company's records.",
+                description:
+                  "A button. Adds trainings people took before to the company's records.",
                 message: "Add them",
               })}
             </EnterButton>

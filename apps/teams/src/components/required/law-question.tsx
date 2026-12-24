@@ -5,10 +5,10 @@ import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
+import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -116,25 +116,24 @@ function WorkAnswer({
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <div className="flex flex-wrap gap-2">
+      <ChoiceChips>
         {options.map((kind) => (
-          <Toggle
+          <ChoiceChip
             key={kind}
             onPressedChange={(isOn) =>
               setWork(isOn ? [...work, kind] : work.filter((other) => other !== kind))
             }
             pressed={work.includes(kind)}
-            variant="outline"
           >
             {words[kind]}
-          </Toggle>
+          </ChoiceChip>
         ))}
-      </div>
+      </ChoiceChips>
       <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
         {work.length > 0
           ? t("Save")
           : t({
-              description: "[button] Answers that a company has nothing on a list.",
+              description: "A button. Answers that a company has nothing on a list.",
               message: "We have none of these",
             })}
       </Button>
@@ -169,7 +168,9 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
         size="lg"
         variant="outline"
       >
-        {is ? t("Yes") : t("No")}
+        {is
+          ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
+          : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
       </Button>
     ))
   );
@@ -206,7 +207,7 @@ export function LawQuestion({ company, question }: { company: string; question: 
             variant="ghost"
           >
             {t({
-              description: "[button] Answers a question about the company with not knowing.",
+              description: "A button. Answers a question about the company with not knowing.",
               message: "I don’t know",
             })}
           </Button>

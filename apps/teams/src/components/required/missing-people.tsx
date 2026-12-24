@@ -1,7 +1,7 @@
 "use client";
 
 import { FactSheet } from "@/components/company/fact-sheet";
-import { useDayWords } from "@/components/given/day";
+import { Day, useDayWords } from "@/components/given/day";
 import { useAway } from "@/components/people/away-sheet";
 import { AwayUntil } from "@/components/results/person";
 import { useChange } from "@/components/use-change";
@@ -227,13 +227,12 @@ function PersonState({
 }
 
 function MissingRow({ company, person, today }: { company: string; person: Person; today: Date }) {
-  const words = useDayWords(today);
   const due = person.dueOn && !person.excused ? new Date(person.dueOn) : null;
 
   return (
     <ListRow className="items-center">
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>
@@ -244,7 +243,11 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
         )}
       </ListRowContent>
       {/* A day that passed isn't said: it's theirs to do, and never late. */}
-      {due && due >= today && <ListRowTrailing>{words(due)}</ListRowTrailing>}
+      {due && due >= today && (
+        <ListRowTrailing>
+          <Day day={due} today={today} />
+        </ListRowTrailing>
+      )}
       <PersonMenu company={company} person={person} today={today} />
     </ListRow>
   );
@@ -267,7 +270,9 @@ export function MissingPeople({
     <PageSection>
       <PageSectionTitle>
         {t({
-          description: "Over the names of the people who haven't taken a training yet.",
+          description:
+            "[goal-status] Over the names of the people who haven't taken a training yet.",
+          id: "notYet",
           message: "Not yet",
         })}
       </PageSectionTitle>

@@ -66,14 +66,15 @@ export function PickButton() {
   return (
     <Button
       className="ms-auto"
+      edge="end"
       icon={!isPicking && <ListChecksIcon aria-hidden="true" />}
       onClick={isPicking ? stop : start}
       variant="ghost"
     >
       {isPicking
-        ? t({ description: "[button] Ends picking people from a list.", message: "Cancel" })
+        ? t({ description: "A button. Ends picking people from a list.", message: "Cancel" })
         : t({
-            description: "[button] Lets somebody pick several people from a list.",
+            description: "A button. Lets somebody pick several people from a list.",
             message: "Select",
           })}
     </Button>

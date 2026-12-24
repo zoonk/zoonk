@@ -88,6 +88,7 @@ export const usPhishingCards: Requirement = {
       by: "company",
       from: [ftc("Employee Training"), basics("Cybersecurity Basics")],
       id: "security-rules",
+      todo: { en: "Write your security rules", es: "Escribir tus reglas de seguridad" },
       words: {
         en: "Your security rules, and who to tell when something looks wrong",
         es: "Tus reglas de seguridad, y a quién avisar cuando algo se ve mal",

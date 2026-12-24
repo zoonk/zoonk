@@ -139,7 +139,11 @@ describe("the doors to a practice", () => {
     const lines = await db.practiceLine.count({ where: { runId: { in: [runId, theirs] } } });
     const late = await ask(world, { as: "priya", capability: joinColleague, sent: { code } });
 
-    expect(invite).toMatchObject({ invite: { by: "Nina Park", side: "play" }, isPaused: false });
+    expect(invite).toMatchObject({
+      invite: { by: "Nina Park", part: { hides: part.hides }, side: "play" },
+      isPaused: false,
+    });
+
     expect(again).toStrictEqual(joined);
     expect(third).toStrictEqual({ reason: "taken", status: "refused" });
     expect(first).toMatchObject({ code: null, partner: "Marcus Lee", side: "answer" });
@@ -181,7 +185,11 @@ describe("the doors to a practice", () => {
     expect(guesses.filter((answer) => answer?.isPaused === false)).toHaveLength(5);
     expect(right).toStrictEqual({ invite: null, isPaused: true });
     expect(joined).toStrictEqual({ runId: null });
-    expect(somebodyElse).toMatchObject({ invite: { by: "Leo Martins" }, isPaused: false });
+    // Whoever answers finds out what's hidden by asking.
+    expect(somebodyElse).toMatchObject({
+      invite: { by: "Leo Martins", part: null },
+      isPaused: false,
+    });
   });
 
   it("counts a wrong code sent to start with too, and one old link loaded again only once", async () => {

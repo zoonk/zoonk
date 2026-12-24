@@ -2,11 +2,11 @@
 
 import { useChange } from "@/components/use-change";
 import { type WorkingHours } from "@zoonk/core/teams/messages/working-hours";
+import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { cn } from "@zoonk/ui/lib/utils";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -18,6 +18,9 @@ type Group = { hours: WorkingHours | null; id: string; name: string };
 /** Monday to Sunday, as they're kept. */
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 const SUNDAY = 7;
+
+/** The browser's own filled clock is left out: an hour is typed, and a phone opens its picker by itself. */
+const TIME_CLASS = "flex-1 sm:w-24 sm:flex-none [&::-webkit-calendar-picker-indicator]:hidden";
 
 /** One set of hours: its days, and from when to when. Each press saves, and goes back if it couldn't. */
 function HoursRow({
@@ -69,46 +72,38 @@ function HoursRow({
   };
 
   return (
-    <fieldset className="border-border flex flex-wrap items-center gap-x-8 gap-y-3 border-b py-5 first:pt-0">
+    <fieldset className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b py-5 first:pt-0">
       <legend className="sr-only">{name}</legend>
-      <span aria-hidden="true" className="min-w-40 flex-1 font-medium">
+      <span aria-hidden="true" className="w-full font-medium">
         {name}
       </span>
-      <span className="flex gap-1 sm:gap-1.5">
-        {DAYS.map((day) => {
-          const isOn = hours.days.includes(day);
-
-          return (
-            <button
-              aria-label={formatWeekdayName({ locale, weekday: day % SUNDAY })}
-              aria-pressed={isOn}
-              className={cn(
-                "focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-lg text-xs font-medium transition-colors outline-none focus-visible:ring-[3px]",
-                isOn ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
-              )}
-              key={day}
-              onClick={() => toggle(day)}
-              type="button"
-            >
-              {formatWeekdayName({ locale, weekday: day % SUNDAY, width: "short" })}
-            </button>
-          );
-        })}
-      </span>
-      <span className="text-muted-foreground flex items-center gap-2 text-sm">
+      <ChoiceChips className="grid w-full grid-cols-7 gap-1 sm:flex sm:w-auto sm:gap-1.5">
+        {DAYS.map((day) => (
+          <ChoiceChip
+            aria-label={formatWeekdayName({ locale, weekday: day % SUNDAY })}
+            className="px-0 sm:w-11"
+            key={day}
+            onPressedChange={() => toggle(day)}
+            pressed={hours.days.includes(day)}
+          >
+            {formatWeekdayName({ locale, weekday: day % SUNDAY, width: "short" })}
+          </ChoiceChip>
+        ))}
+      </ChoiceChips>
+      <span className="flex w-full items-center gap-2 sm:w-auto">
         <Input
           aria-label={t({
             description: "When work starts, in a field with a time.",
             message: "From",
           })}
-          className="w-36 font-mono"
+          className={TIME_CLASS}
           onChange={(event) => setTime("from", event.target.value)}
           type="time"
           value={hours.from}
         />
         <Input
           aria-label={t({ description: "When work ends, in a field with a time.", message: "To" })}
-          className="w-36 font-mono"
+          className={TIME_CLASS}
           onChange={(event) => setTime("to", event.target.value)}
           type="time"
           value={hours.to}
@@ -116,10 +111,11 @@ function HoursRow({
         {groupId ? (
           <Button
             aria-label={t({
-              description: "[button] A team stops having working hours of its own.",
+              description: "A button. A team stops having working hours of its own.",
               message: "Use everyone’s hours for {name}",
               values: { name },
             })}
+            edge="end"
             onClick={() => save(null)}
             size="icon-sm"
             variant="ghost"

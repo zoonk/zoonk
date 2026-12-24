@@ -1,5 +1,5 @@
+import { Duties } from "@/components/required/duties";
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
-import { LawLessons } from "@/components/required/law-lessons";
 import { LawLines } from "@/components/required/law-lines";
 import { AddCity, NoCourseNote } from "@/components/required/no-course";
 import { SetUp } from "@/components/required/set-up";
@@ -91,12 +91,12 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
           </NoticeCard>
         )}
         <LawLines
-          asks={card.asks}
           card={card}
+          company={address}
           isTaughtHere={taught === "here" || isSoon}
-          readsAt={lessons ? address : undefined}
+          lessons={lessons}
         />
-        {lessons && <LawLessons cardId={card.id} company={address} lessons={lessons} />}
+        <Duties card={card} company={address} />
         <NoCourseNote card={card} taught={taught} />
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
@@ -111,7 +111,6 @@ async function ReadyLawFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(company, "/library"), label: library }}
-      className="gap-9"
       title={
         <Suspense fallback={<PendingTitle />}>
           <Title params={params} />

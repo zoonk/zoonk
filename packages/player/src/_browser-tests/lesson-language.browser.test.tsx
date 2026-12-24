@@ -1,6 +1,6 @@
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
 import {
   acceptedAnswerCheck,
@@ -263,10 +263,12 @@ describe("language lesson screens", () => {
     await expect
       .element(
         page
-          .getByRole("region", { name: "Explain" })
+          .getByRole("dialog", { name: "Explain" })
           .getByText("Electron → Positive charge", { exact: true }),
       )
       .toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
 
     await expect
       .element(page.getByRole("button", { name: "Electron, matched with Negative charge" }))

@@ -117,7 +117,7 @@ export function OpenFile({ company, documentId, page }: OfDocument & { page: num
       target="_blank"
     >
       {t({
-        description: "[button] Opens a document as somebody sent it.",
+        description: "A button. Opens a document as somebody sent it.",
         message: "Open the file",
       })}
     </a>

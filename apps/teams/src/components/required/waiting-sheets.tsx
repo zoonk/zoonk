@@ -22,9 +22,9 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
   const { change } = useChange();
 
   return (
-    <ListRow className="items-center py-1.5">
+    <ListRow className="items-center">
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>
@@ -46,10 +46,11 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
           )
         }
         photo={null}
+        size="sm"
         whose="company"
       >
         {t({
-          description: "[button] Takes a photo of a certificate signed by hand.",
+          description: "A button. Takes a photo of a certificate signed by hand.",
           message: "Photo of it signed",
         })}
       </PhotoField>

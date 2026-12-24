@@ -1,6 +1,9 @@
+import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -29,16 +32,18 @@ export function StepPage({
   children,
   end,
   mark,
+  subtitle,
   title,
   wide = false,
 }: {
   /** The one action, in a `BottomBar`. */
   bar?: React.ReactNode;
   children?: React.ReactNode;
-  /** Ends the row over the title, such as the way out. */
-  end?: React.ReactNode;
+  /** The way out, at the end of the row over the title. */
+  end?: { href: string; label: string };
   /** Whose job it is, in place of our own mark. */
   mark?: React.ReactNode;
+  subtitle?: React.ReactNode;
   title: React.ReactNode;
   /** Two columns of words side by side on a laptop. */
   wide?: boolean;
@@ -52,7 +57,14 @@ export function StepPage({
     >
       <header className="flex h-16 shrink-0 items-center justify-between gap-4">
         {mark ?? <ZoonkForTeams />}
-        {end}
+        {end && (
+          <LearnLink
+            className={buttonVariants({ edge: "end", size: "bar", variant: "ghost" })}
+            href={end.href}
+          >
+            {end.label}
+          </LearnLink>
+        )}
       </header>
       <main
         className={cn(
@@ -61,6 +73,7 @@ export function StepPage({
         )}
       >
         <PageTitle variant="headline">{title}</PageTitle>
+        {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
         {children && <div className="mt-8 flex flex-col gap-10">{children}</div>}
       </main>
       {bar}

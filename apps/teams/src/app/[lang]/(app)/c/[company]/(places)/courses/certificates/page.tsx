@@ -44,7 +44,7 @@ async function MyCertificatesFrame({ params }: Props) {
         >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t({
-            description: "[button] Sends a certificate somebody has from another school.",
+            description: "A button. Sends a certificate somebody has from another school.",
             message: "Add one",
           })}
         </LearnLink>

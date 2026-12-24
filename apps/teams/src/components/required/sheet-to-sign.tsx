@@ -12,7 +12,7 @@ type Sheet = Sheets["sheets"][number];
 
 function SignLine({ name, role }: { name: string; role: string }) {
   return (
-    <div className="flex flex-1 flex-col gap-1 pt-20">
+    <div className="flex flex-col gap-1 pt-20">
       <span className="border-foreground border-t pt-2 font-medium">{name}</span>
       <span className="text-muted-foreground text-xs">{role}</span>
     </div>
@@ -57,9 +57,19 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
       }),
       value: sheet.by ?? lead,
     },
-    { name: t("Language"), value: language(sheet.language) },
     {
-      name: t({ description: "Over whether people passed a training's test.", message: "Test" }),
+      name: t({
+        description: "[language-label] Over the language somebody took a training in.",
+        message: "Language",
+      }),
+      value: language(sheet.language),
+    },
+    {
+      name: t({
+        description: "[step-kind] Over whether people passed a training's test.",
+        id: "trainingTest",
+        message: "Test",
+      }),
       value:
         sheet.passed &&
         t({ description: "Beside somebody who passed a course's test.", message: "Passed" }),
@@ -68,7 +78,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
 
   return (
     <article className="border-border flex min-h-[70vh] break-after-page flex-col gap-8 rounded-3xl border p-7 sm:p-12 print:min-h-dvh print:border-0 print:p-0">
-      <header className="flex items-start justify-between gap-6">
+      <header className="flex items-baseline justify-between gap-6">
         <span className="font-semibold">{company}</span>
         <span className="text-muted-foreground text-xs">{card?.texts[0]?.name}</span>
       </header>
@@ -88,7 +98,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
           <li key={topic}>{topic}</li>
         ))}
       </ul>
-      <dl className="grid grid-cols-2 gap-5 text-sm sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-sm sm:grid-cols-4">
         {facts.map(
           ({ name, value }) =>
             value && (
@@ -99,7 +109,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
             ),
         )}
       </dl>
-      <div className="mt-auto flex flex-wrap gap-10">
+      <div className="mt-auto grid grid-cols-2 gap-x-6">
         <SignLine
           name={sheet.name}
           role={t({

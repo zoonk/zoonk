@@ -1,12 +1,8 @@
 "use client";
 
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { ListGroup, ListRowLeading } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
@@ -22,8 +18,7 @@ import {
   UploadIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
-import { Chip, MAYA, Mark, PageHead, Row, TeamPage } from "./team-frame";
+import { Chip, MAYA, PageHead, Row, TeamPage } from "./team-frame";
 import { LawRow } from "./team-required-places";
 
 /** Mandatory training, already written: pick one, change it, or bring your own. */
@@ -75,22 +70,18 @@ export function RequiredLibrary() {
 
 const TRAINED = { all: 148, done: 141 };
 
-/** One requirement: each thing the law asks, and the lesson where it is. */
+/** One requirement: each thing the law asks beside the number of the lesson where it is, then the company's own part. */
 export function RequiredCourse() {
   const t = useExtracted("teamDemo");
-  const lesson = (number: string) => t("lesson {number}", { number });
 
-  const asks: { asks: string; where: string }[] = [
-    { asks: t("What harassment is"), where: lesson("1") },
-    { asks: t("Examples"), where: t("lessons 2, 3") },
-    { asks: t("The laws, and what a victim can get"), where: lesson("4") },
-    { asks: t("Where to complain"), where: lesson("5") },
-    { asks: t("What managers must do"), where: lesson("6") },
-    { asks: t("Questions to answer"), where: t("all lessons") },
-    { asks: t("Your policy, in writing"), where: t("signed") },
+  const asks = [
+    t("What harassment is"),
+    t("Examples"),
+    t("The laws, and what a victim can get"),
+    t("Where to complain"),
+    t("What managers must do"),
+    t("Questions to answer"),
   ];
-
-  const lead: ReactNode = <Mark done />;
 
   return (
     <TeamPage current="more" person={MAYA}>
@@ -117,16 +108,30 @@ export function RequiredCourse() {
         </Meter>
       </div>
       <PageSection>
-        <PageSectionHeader>
-          <PageSectionTitle>{t("What New York asks")}</PageSectionTitle>
-          <PageSectionDetail>
-            {t("{done} of {all}", { all: String(asks.length), done: String(asks.length) })}
-          </PageSectionDetail>
-        </PageSectionHeader>
+        <PageSectionTitle>
+          {t({
+            description:
+              "Over what a law asks the company itself to do, such as writing its policy, which no course can.",
+            message: "Yours to do",
+          })}
+        </PageSectionTitle>
         <ListGroup>
-          {asks.map((item) => (
-            <Row end={item.where} key={item.asks} lead={lead}>
-              {item.asks}
+          <Row tail={<DoneMark />}>{t("Your policy, in writing")}</Row>
+        </ListGroup>
+      </PageSection>
+      <PageSection>
+        <PageSectionTitle>{t("What New York asks")}</PageSectionTitle>
+        <ListGroup>
+          {asks.map((ask, index) => (
+            <Row
+              key={ask}
+              lead={
+                <ListRowLeading className="text-muted-foreground font-mono text-xs">
+                  {index + 1}
+                </ListRowLeading>
+              }
+            >
+              {ask}
             </Row>
           ))}
         </ListGroup>

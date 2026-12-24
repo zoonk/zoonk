@@ -1,6 +1,5 @@
 import "server-only";
 import { DbNull } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -19,13 +18,11 @@ export const seeWorkingHours = defineTeamsRead({
       /** Null: the company's. */
       z.object({ hours: workingHoursSchema.nullable(), id: uuidSchema(), name: z.string() }),
     ),
-    /** The day it is where the company is, for the months of its payroll file. */
-    today: z.date(),
   }),
   reach: "company",
-  run: async ({ db, now }) => {
+  run: async ({ db }) => {
     const [company, groups] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow({ select: { timeZone: true, workingHours: true } }),
+      db.teamsCompany.findFirstOrThrow({ select: { workingHours: true } }),
       db.teamsGroup.findMany(),
     ]);
 
@@ -38,7 +35,6 @@ export const seeWorkingHours = defineTeamsRead({
           id,
           name,
         })),
-      today: getDateInTimeZone({ date: now, timeZone: company.timeZone }),
     };
   },
   tool: false,

@@ -11,6 +11,7 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -20,7 +21,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import { AwardIcon, LockIcon, MessagesSquareIcon } from "lucide-react";
+import { AwardIcon, EyeOffIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StateMark } from "./state-mark";
@@ -171,10 +172,13 @@ export function PersonFacts({
 function CertificateRow({
   certificate: { code, hasFile, id, title, validUntil },
   company,
+  hasLinks,
   today,
 }: {
   certificate: SeenPerson["certificates"][number];
   company: string;
+  /** Others in the list open. */
+  hasLinks: boolean;
   today: Date;
 }) {
   const t = useExtracted();
@@ -215,7 +219,10 @@ function CertificateRow({
       <RowChevron />
     </a>
   ) : (
-    <ListRow>{row}</ListRow>
+    <ListRow>
+      {row}
+      {hasLinks && <ListRowChevronSpace />}
+    </ListRow>
   );
 }
 
@@ -293,6 +300,7 @@ export function Person({
               <CertificateRow
                 certificate={certificate}
                 company={company}
+                hasLinks={certificates.some(({ code, hasFile }) => code || hasFile)}
                 key={certificate.id}
                 today={today}
               />
@@ -301,7 +309,7 @@ export function Person({
         </PageSection>
       )}
       <p className="text-muted-foreground flex items-center gap-3 text-sm">
-        <LockIcon aria-hidden="true" className="size-4 shrink-0" />
+        <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
         {t({
           description:
             "At the end of a person's page, for whoever leads them. {name} is that person's first name.",

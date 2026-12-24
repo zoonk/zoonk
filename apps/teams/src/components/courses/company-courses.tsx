@@ -20,10 +20,8 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { PageSectionLink } from "@zoonk/learn/_components/page-section-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
@@ -35,6 +33,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CourseBox } from "./course-box";
+import { useToFillWords } from "./to-fill-words";
 
 type Ready<Read extends (...args: never[]) => Promise<unknown>> =
   Extract<Awaited<ReturnType<Read>>, { status: "ready" }> extends { data: infer Data }
@@ -43,7 +42,7 @@ type Ready<Read extends (...args: never[]) => Promise<unknown>> =
 
 type Training = Ready<typeof getTrainings>[number];
 
-type ToRead = {
+type ToCheck = {
   description?: string | null;
   end?: string;
   href: string;
@@ -53,7 +52,7 @@ type ToRead = {
 };
 
 /** Only what waits for a person: what their AI asks, a draft, a change and what somebody says is wrong. */
-async function listToRead(company: string, trainings: readonly Training[]): Promise<ToRead[]> {
+async function listToCheck(company: string, trainings: readonly Training[]): Promise<ToCheck[]> {
   const [t, proposals, notes] = await Promise.all([
     getExtracted(),
     getProposals(company),
@@ -110,62 +109,50 @@ async function listToRead(company: string, trainings: readonly Training[]): Prom
   ];
 }
 
-function ToReadRow({ row: { description, end, href, icon: Icon, title } }: { row: ToRead }) {
+function ToCheckRow({ row: { description, end, href, icon: Icon, title } }: { row: ToCheck }) {
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {end}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       <ListRowIcon>
         <Icon />
       </ListRowIcon>
-      <ListRowContent className={description ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
         {description && <ListRowDescription>{description}</ListRowDescription>}
       </ListRowContent>
+      <ListRowTrailing>{end}</ListRowTrailing>
     </ListRowLink>
   );
 }
 
+function ToFill({ count }: { count: number }) {
+  return useToFillWords()(count);
+}
+
 async function YourRow({
   href,
-  training: { isRequired, keeper, lessons, state, title },
+  training: { isRequired, keeper, lessons, open, state, title },
 }: {
   href: string;
   training: Training;
 }) {
   const t = await getExtracted();
-  const isWaiting = state === "draft";
+  const isWaiting = state === "draft" && open > 0;
 
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {lessons > 0 &&
-            t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
-          {keeper ? <PersonAvatar person={keeper} /> : <RowChevron />}
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       <ListRowIcon>{isRequired ? <ShieldCheckIcon /> : <BookOpenIcon />}</ListRowIcon>
-      <ListRowContent className={isWaiting ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {isWaiting && (
           <ListRowDescription>
-            {t({
-              description:
-                "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
-              message: "Needs your part",
-            })}
+            <ToFill count={open} />
           </ListRowDescription>
         )}
       </ListRowContent>
+      <ListRowTrailing>
+        {keeper && <PersonAvatar person={keeper} />}
+        {lessons > 0 && t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+      </ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -185,26 +172,26 @@ export async function CompanyCourses({
     return null;
   }
 
-  const toRead = await listToRead(company, found.data);
+  const toCheck = await listToCheck(company, found.data);
   // A law's course of ours is never a draft to read: until it's given, it waits for the company's own part.
   const yours = found.data.filter(
-    ({ isOurs, open, state }) => (isOurs || state === "ready") && open === 0,
+    ({ isOurs, open, state }) => isOurs || (state === "ready" && open === 0),
   );
 
   return (
     <>
       <CourseBox company={company} />
-      {toRead.length > 0 && (
+      {toCheck.length > 0 && (
         <PageSection>
           <PageSectionTitle>
             {t({
-              description: "Title over courses and changes that wait for somebody to read them.",
-              message: "To read",
+              description: "Title over courses and changes that wait for somebody to look at them.",
+              message: "To check",
             })}
           </PageSectionTitle>
           <ListGroup>
-            {toRead.map((row) => (
-              <ToReadRow key={row.id} row={row} />
+            {toCheck.map((row) => (
+              <ToCheckRow key={row.id} row={row} />
             ))}
           </ListGroup>
         </PageSection>
@@ -214,16 +201,9 @@ export async function CompanyCourses({
           <PageSectionTitle>
             {t({ description: "Title over the courses a company has.", message: "Yours" })}
           </PageSectionTitle>
-          <LearnLink
-            className={buttonVariants({
-              className: "edge -me-(--edge-pull)",
-              size: "sm",
-              variant: "ghost",
-            })}
-            href={getCompanyPath(company, DOCUMENTS_PATH)}
-          >
+          <PageSectionLink href={getCompanyPath(company, DOCUMENTS_PATH)}>
             {t("Documents")}
-          </LearnLink>
+          </PageSectionLink>
         </PageSectionHeader>
         <ListGroup>
           {yours.map((training) => (
@@ -247,7 +227,7 @@ export async function CompanyCourses({
                 {t({
                   description:
                     "The page of what each new person at a company gets in their first month.",
-                  message: "First months",
+                  message: "New hires",
                 })}
               </ListRowTitle>
             </ListRowContent>

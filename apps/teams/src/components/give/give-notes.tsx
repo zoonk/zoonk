@@ -120,7 +120,7 @@ function WriteLanguage({
       >
         {t({
           description:
-            "[button] Has a course written in a language some people read. {language} is that language.",
+            "A button. Has a course written in a language some people read. {language} is that language.",
           message: "Write it in {language}",
           values: { language: nameOf(language) },
         })}

@@ -74,7 +74,7 @@ function usePages(company: MyCompany, words: string): PaletteItem[] {
             label: t({
               description:
                 "The page of what each new person at a company gets in their first month.",
-              message: "First months",
+              message: "New hires",
             }),
             path: PATHS_PATH,
           }),

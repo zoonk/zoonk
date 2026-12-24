@@ -52,6 +52,7 @@ export const gbFraud: Requirement = {
       by: "company",
       from: [guidance("chapter 3"), act("section 199(4)")],
       id: "prevention-plan",
+      todo: { en: "Write your plan against fraud" },
       words: {
         en: "Your plan against fraud: the risks you found, what you do about them and who’s in charge",
       },

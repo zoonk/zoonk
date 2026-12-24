@@ -34,21 +34,16 @@ export function PickedBar({
       <BottomBarActions
         secondary={
           <>
-            <Button disabled={isEmpty} onClick={() => setOpen("write")} size="lg" variant="outline">
+            <Button disabled={isEmpty} onClick={() => setOpen("write")} variant="outline">
               {t({
-                description: "[button] Opens a message to the people somebody picked.",
+                description: "A button. Opens a message to the people somebody picked.",
                 message: "Write",
               })}
             </Button>
             {teams && (
-              <Button
-                disabled={isEmpty}
-                onClick={() => setOpen("teams")}
-                size="lg"
-                variant="outline"
-              >
+              <Button disabled={isEmpty} onClick={() => setOpen("teams")} variant="outline">
                 {t({
-                  description: "[button] Opens the teams to put the people somebody picked in.",
+                  description: "A button. Opens the teams to put the people somebody picked in.",
                   message: "Teams",
                 })}
               </Button>
@@ -60,23 +55,10 @@ export function PickedBar({
           company={company}
           disabled={isEmpty}
           from={{ people: picked }}
+          isMain
           onGiven={stop}
-          size="lg"
           today={new Date(today)}
-          variant="default"
-        >
-          {isEmpty
-            ? t({
-                description: "[button] Gives a course or something else to do to people at work.",
-                message: "Give",
-              })
-            : t({
-                description:
-                  "[button] Gives a course or something else to do to as many people as somebody picked.",
-                message: "Give to {count, number}",
-                values: { count: picked.length },
-              })}
-        </Give>
+        />
       </BottomBarActions>
       {open === "write" && (
         <WriteSheet

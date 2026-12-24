@@ -11,10 +11,11 @@ import {
 } from "@zoonk/learn/shell/place-account";
 import { logout } from "@zoonk/learner-web/lib/logout";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { EyeIcon } from "lucide-react";
+import { EyeIcon, LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
-import { useCompany } from "./company-context";
+import { useState } from "react";
+import { AfterPage, useCompany } from "./company-context";
+import { LanguageSheet } from "./my-language";
 
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
 function useMe() {
@@ -32,7 +33,7 @@ function WhatTheySeeItem() {
         render={<LearnLink href={getCompanyPath(open.current.address, "/what-they-see")} />}
       >
         <EyeIcon aria-hidden="true" />
-        {t("What {company} sees", { company: open.current.name })}
+        {t("Who sees what")}
       </DropdownMenuItem>
     )
   );
@@ -53,44 +54,45 @@ function TalkToUsItem() {
   );
 }
 
-function SideAccount() {
+function Account({ menu: Menu }: { menu: typeof PlaceBarAccount }) {
+  const t = useExtracted();
+  const open = useCompany();
   const me = useMe();
+  const [isPicking, setIsPicking] = useState(false);
 
   return (
-    me && (
-      <PlaceSideAccount onLogout={() => void logout()} person={me}>
-        <WhatTheySeeItem />
-        <TalkToUsItem />
-      </PlaceSideAccount>
+    me &&
+    open && (
+      <>
+        <Menu onLogout={() => void logout()} person={me}>
+          <WhatTheySeeItem />
+          <DropdownMenuItem onClick={() => setIsPicking(true)}>
+            <LanguagesIcon aria-hidden="true" />
+            {t({
+              description: "[language-label] What language somebody reads the app in.",
+              message: "Language",
+            })}
+          </DropdownMenuItem>
+          <TalkToUsItem />
+        </Menu>
+        {isPicking && <LanguageSheet company={open.current} onClose={() => setIsPicking(false)} />}
+      </>
     )
   );
 }
 
 export function CompanySideAccount() {
   return (
-    <Suspense fallback={<PlaceSideAccountSkeleton />}>
-      <SideAccount />
-    </Suspense>
-  );
-}
-
-function BarAccount() {
-  const me = useMe();
-
-  return (
-    me && (
-      <PlaceBarAccount onLogout={() => void logout()} person={me}>
-        <WhatTheySeeItem />
-        <TalkToUsItem />
-      </PlaceBarAccount>
-    )
+    <AfterPage fallback={<PlaceSideAccountSkeleton />}>
+      <Account menu={PlaceSideAccount} />
+    </AfterPage>
   );
 }
 
 export function CompanyBarAccount() {
   return (
-    <Suspense fallback={<PlaceBarAccountSkeleton />}>
-      <BarAccount />
-    </Suspense>
+    <AfterPage fallback={<PlaceBarAccountSkeleton />}>
+      <Account menu={PlaceBarAccount} />
+    </AfterPage>
   );
 }

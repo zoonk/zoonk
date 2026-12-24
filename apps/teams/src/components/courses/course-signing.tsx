@@ -110,7 +110,7 @@ function SigningSheet({
                 >
                   {t({
                     description:
-                      "[button] A document people sign changed: from now on they sign its new words.",
+                      "A button. A document people sign changed: from now on they sign its new words.",
                     message: "Use its new words",
                   })}
                 </Button>
@@ -132,7 +132,10 @@ function SigningSheet({
               size="lg"
               variant="outline"
             >
-              {t({ description: "[button] Takes a part out of a course.", message: "Take it out" })}
+              {t({
+                description: "A button. Takes a part out of a course.",
+                message: "Take it out",
+              })}
             </Button>
           </DrawerFooter>
         )}
@@ -227,7 +230,7 @@ export function DocumentToSign({
             size="lg"
           >
             {t({
-              description: "[button] Asks whoever signed a document to sign its new words.",
+              description: "A button. Asks whoever signed a document to sign its new words.",
               message: "Ask them again",
             })}
           </Button>

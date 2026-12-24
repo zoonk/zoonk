@@ -1,7 +1,9 @@
 import "server-only";
+import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { readWords } from "../laws";
 import { type Said, toNames, toText } from "./history-entry";
 
 type Kind =
@@ -18,6 +20,7 @@ type Kind =
   | "setUpLaws"
   | "stopInspectorLink"
   | "tellLawChange"
+  | "tickDuty"
   | "undoPastTraining";
 
 /** What the law asks, and the proof of it. */
@@ -66,6 +69,15 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
       ),
     stopInspectorLink: () => t("stopped an inspector’s link"),
     tellLawChange: ({ about }) => t("told people what’s new in {course}", { course: about ?? "" }),
+    tickDuty: ({ about, after }) => {
+      const ask = findLawCard(toText(after.cardId))?.asks.find(({ id }) => id === after.askId);
+      const thing = ask?.by === "company" ? readWords(ask.todo, locale) : "";
+      const values = { course: about ?? "", thing };
+
+      return after.isDone === true
+        ? t("ticked “{thing}” in {course}", values)
+        : t("unticked “{thing}” in {course}", values);
+    },
     undoPastTraining: () => t("took back a list of courses from before Zoonk"),
   };
 }

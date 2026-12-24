@@ -1,12 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
+import { get } from "../_test-utils/ask-teams";
 import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
-import { showNamesToAi } from "./own-ai";
+import { seeOwnAi, showNamesToAi } from "./own-ai";
 
 const verifyToken = vi.hoisted(() => vi.fn());
 vi.mock("@zoonk/auth", () => ({ auth: { api: { verifyBrandAccessToken: verifyToken } } }));
@@ -52,6 +55,34 @@ describe("a company's own AI", () => {
     expect(READS.length).toBeGreaterThan(10);
     expect(said(closed)).toStrictEqual([]);
     expect(said(open)).not.toStrictEqual([]);
+  });
+
+  it("is connected only for whoever connected it, until they end it", async () => {
+    const world = await makeTeamsWorld();
+    const clientId = randomUUID();
+    const see = (as: "maya" | "victor") => get(world, { as, capability: seeOwnAi });
+
+    await prisma.oauthClient.create({ data: { clientId, name: "Claude", redirectUris: [] } });
+
+    await prisma.oauthRefreshToken.create({
+      data: {
+        clientId,
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        referenceId: world.organizationId,
+        token: randomUUID(),
+        userId: world.people.maya.userId ?? "",
+      },
+    });
+
+    await expect(see("maya")).resolves.toMatchObject({ connected: "Claude" });
+    await expect(see("victor")).resolves.toMatchObject({ connected: null });
+
+    await prisma.oauthRefreshToken.updateMany({
+      data: { revoked: new Date() },
+      where: { clientId },
+    });
+
+    await expect(see("maya")).resolves.toMatchObject({ connected: null });
   });
 
   it("is told names only by an owner, with a passkey of their own", async () => {

@@ -52,6 +52,7 @@ export const brCallCenter: Requirement = {
       by: "company",
       from: [source("7.1.2.2")],
       id: "handout",
+      todo: { en: "Hand out the course content", pt: "Entregar o conteúdo do curso" },
       words: {
         en: "The course content, handed to each person",
         pt: "O conteúdo do curso, entregue a cada pessoa",
@@ -61,6 +62,7 @@ export const brCallCenter: Requirement = {
       by: "company",
       from: [source("7.3")],
       id: "contributors",
+      todo: { en: "Bring in your occupational doctor", pt: "Envolver a medicina do trabalho" },
       words: {
         en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
         pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",

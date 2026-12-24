@@ -70,7 +70,7 @@ export default async function HomePage() {
   const t = await getExtracted();
 
   return (
-    <DashboardRootPage className="gap-10" title={t("Home")}>
+    <DashboardRootPage title={t("Home")}>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent />
       </Suspense>

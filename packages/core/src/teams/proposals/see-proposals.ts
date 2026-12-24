@@ -14,8 +14,20 @@ import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
 import { byName } from "../people/_utils/by-name";
 import { closeProposal } from "./close-proposal";
-import { digestProposal, findProposal, findProposalProblem, readProposals } from "./find-proposal";
-import { type ProposedTo, listParts, payloadSchema, reachesPeople } from "./proposal-contract";
+import {
+  type Proposal,
+  digestProposal,
+  findProposal,
+  findProposalProblem,
+  readProposals,
+} from "./find-proposal";
+import {
+  type ProposedTo,
+  listParts,
+  payloadSchema,
+  reachesPeople,
+  toProposalKind,
+} from "./proposal-contract";
 
 const MAX_LISTED = 100;
 const MAX_WHY = 1000;
@@ -183,6 +195,48 @@ export const seeProposal = defineTeamsRead({
   tool: false,
 });
 
+/** What a list says of each: the course it makes, or else what it asks for first. */
+async function toListed(db: TransactionClient, proposals: readonly Proposal[]) {
+  const names = await findToolNames(
+    db,
+    proposals.map(({ clientId }) => clientId),
+  );
+
+  return proposals.map(({ clientId, createdAt, fixes, id, parts, payload }) => {
+    const courses = fixes.flatMap(({ changes }) =>
+      changes.flatMap((change) =>
+        change.op === "create" && change.model === "Course" ? [change.row.title] : [],
+      ),
+    );
+
+    const titles = [...courses, ...parts.map(({ title }) => title)];
+
+    return {
+      at: createdAt,
+      id,
+      kind: courses.length > 0 ? ("course" as const) : toProposalKind(payload),
+      parts: listParts(payload),
+      title:
+        titles.find((title) => title !== null) ?? payload.path?.title ?? (payload.reason || null),
+      via: names.get(clientId) ?? null,
+    };
+  });
+}
+
+/** The ones nobody decided yet, for a page that only says they wait. */
+export async function readWaitingProposals(
+  db: CompanyDb,
+  { organizationId, take }: { organizationId: string; take: number },
+) {
+  const rows = await db.teamsProposal.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
+    where: { state: "waiting" },
+  });
+
+  return toListed(prisma, await readProposals(prisma, { organizationId, rows }));
+}
+
 /** What waits for somebody's yes, the newest first. */
 export const listProposals = defineTeamsRead({
   input: z.strictObject({}),
@@ -205,32 +259,8 @@ export const listProposals = defineTeamsRead({
       where: { state: { in: ["approved", "waiting"] } },
     });
 
-    const [proposals, names] = await Promise.all([
-      readProposals(prisma, { organizationId, rows }),
-      findToolNames(
-        prisma,
-        rows.map(({ clientId }) => clientId),
-      ),
-    ]);
-
-    return proposals.map(({ clientId, createdAt, fixes, id, parts, payload }) => {
-      const courses = fixes.flatMap(({ changes }) =>
-        changes.flatMap((change) =>
-          change.op === "create" && change.model === "Course" ? [change.row.title] : [],
-        ),
-      );
-
-      const titles = [...courses, ...parts.map(({ title }) => title)];
-
-      return {
-        at: createdAt,
-        id,
-        parts: listParts(payload),
-        title:
-          titles.find((title) => title !== null) ?? payload.path?.title ?? (payload.reason || null),
-        via: names.get(clientId) ?? null,
-      };
-    });
+    const listed = await toListed(prisma, await readProposals(prisma, { organizationId, rows }));
+    return listed.map(({ kind: _kind, ...proposal }) => proposal);
   },
   tool: false,
 });

@@ -173,7 +173,8 @@ export function GiveWhat({
         <PageSection>
           <PageSectionTitle>
             {t({
-              description: "The page of calls and chats somebody practices before the real ones.",
+              description:
+                "[noun] The page of calls and chats somebody practices before the real ones.",
               message: "Practice",
             })}
           </PageSectionTitle>
@@ -196,7 +197,7 @@ export function GiveWhat({
             {t({
               description:
                 "The page of what each new person at a company gets in their first month.",
-              message: "First months",
+              message: "New hires",
             })}
           </PageSectionTitle>
           <ListGroup>

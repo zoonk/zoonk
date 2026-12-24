@@ -45,7 +45,7 @@ function FoundPeople({
           onClick={() => onPick(person)}
         >
           <ListRowLeading>
-            <PersonAvatar person={person} size="default" />
+            <PersonAvatar person={person} />
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{person.name}</ListRowTitle>

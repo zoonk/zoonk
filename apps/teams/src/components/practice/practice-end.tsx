@@ -2,6 +2,7 @@
 
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { Trash2Icon } from "lucide-react";
@@ -14,7 +15,6 @@ import {
   startCallAction,
   startChatAction,
 } from "./practice-actions";
-import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
 import { trySituationAction } from "./try-actions";
 import { usePracticeAction } from "./use-practice-action";
@@ -67,9 +67,8 @@ export function PracticeEndScreen({
 
     return end.counts
       ? t({
-          description:
-            "After a practice somebody was given: it's done, and nobody sees the result.",
-          message: "It counts. Only you see how it went",
+          description: "After a practice: nobody else sees the result.",
+          message: "Only you see how it went",
         })
       : t({
           description: "After a practice somebody left too soon for it to be done.",
@@ -105,18 +104,14 @@ export function PracticeEndScreen({
     <TaskFrame
       exitHref={exitHref}
       footer={
-        <PracticeButtons>
-          <Button
-            busy={again.isBusy}
-            className="max-lg:flex-1"
-            onClick={() => startAgain(isWon || isHard)}
-            size="xl"
-            variant="outline"
-          >
+        <TaskActions>
+          <Button busy={again.isBusy} onClick={() => startAgain(isWon || isHard)} variant="outline">
             {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
-            <TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>
+            <TaskMainLink href={exitHref}>
+              {t({ description: "[button] Leaves a finished screen.", message: "Done" })}
+            </TaskMainLink>
           ) : (
             <TaskMainButton
               busy={back.isBusy}
@@ -124,12 +119,12 @@ export function PracticeEndScreen({
             >
               {t({
                 description:
-                  "[button] Goes back to the moment a practice went wrong, to try again from there.",
+                  "A button. Goes back to the moment a practice went wrong, to try again from there.",
                 message: "Go back to it",
               })}
             </TaskMainButton>
           )}
-        </PracticeButtons>
+        </TaskActions>
       }
       headerTitle={title}
     >

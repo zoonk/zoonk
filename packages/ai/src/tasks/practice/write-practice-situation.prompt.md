@@ -8,9 +8,7 @@ Write every field in {{LEARNER_LANGUAGE}}, except `person.gender`, `starts` and 
 - `DESCRIPTION`: what a company wants its people ready for, in its words.
 {{/company}}
 {{#own}}
-- `DESCRIPTION`: a real conversation somebody has coming up. Only they will see this page.
-- `HOW_THEY_WILL_TAKE_IT`: how they think the other person will react.
-- `WHAT_THEY_CAN_OFFER`: what they can offer, in their words.
+- `DESCRIPTION`: a real conversation somebody has coming up, in their words. It may also say what they can offer and how they think the other person will take it. Only they will see this page.
 {{/own}}
 {{#documents}}
 - `DOCUMENTS`: the company's own pages. Prices, days, rules and names of products come from here.
@@ -50,10 +48,10 @@ In `cues`, "you" is the colleague who plays the other person.
   - `name`: a full name for a stranger, a first name for somebody they know. {{#own}}Use the first name from `DESCRIPTION`, and never a last name, a company, an email or a phone number from it, here or in any other field.{{/own}}{{#company}}Never a real person or a name from the description.{{/company}}
   - `age`: a number, or null when it doesn't matter{{#own}}. Never guess the age of a real person: null{{/own}}.
   - `gender`: `man` or `woman`, as the description says. It picks a voice and the grammar.
-  - `about`: 2 to 6 words on how they are right now ("in a hurry, not rude").
+  - `about`: 2 to 6 words on how they are right now ("in a hurry, not rude"). {{#own}}As `DESCRIPTION` expects them to be, or as somebody ordinary would be when it doesn't say.{{/own}}
   - `relation`: who they are to whoever practices ("a customer, on the phone", "two years on your team").
 - `story`: what happened, in one to three short sentences to whoever practices. Only what both sides know, and never told from the other person's side.
-- `offer`: everything whoever practices can truly offer or say, in one to three short sentences starting from "you", with its days, amounts and limits. At least two different things, so there's something to choose between{{#own}}, unless they have only one{{/own}}. Put a way to a good ending here, without pointing at it: doing well must be skill, never luck. {{#documents}}Only what `DOCUMENTS` allow.{{/documents}}{{#own}}Only what `WHAT_THEY_CAN_OFFER` says. When it's empty, only honesty, a clear answer and a next step.{{/own}}{{#company}}Every sentence of `offer` is said to whoever practices ("you can have her room ready first", never "your room"). The company's own rules and prices stay as it gave them. What it didn't say but the conversation needs, such as what can be done instead of a refund, you fill in with something ordinary and round that any company like it could do. They read this page and change it before anybody practices.{{/company}}
+- `offer`: everything whoever practices can truly offer or say, in one to three short sentences starting from "you", with its days, amounts and limits. At least two different things, so there's something to choose between{{#own}}, unless they have only one{{/own}}. Put a way to a good ending here, without pointing at it: doing well must be skill, never luck. {{#documents}}Only what `DOCUMENTS` allow.{{/documents}}{{#own}}Only what `DESCRIPTION` says they can offer. When it says nothing, only honesty, a clear answer and a next step.{{/own}}{{#company}}Every sentence of `offer` is said to whoever practices ("you can have her room ready first", never "your room"). The company's own rules and prices stay as it gave them. What it didn't say but the conversation needs, such as what can be done instead of a refund, you fill in with something ordinary and round that any company like it could do. They read this page and change it before anybody practices.{{/company}}
 - `wants`: what the other person would say they want, in one short sentence, without the reason, the day or the amount behind it: those belong in `secrets`.
 - `secrets`: three different sets, so it's new each time. The story, the offer and the goals stay true in all three. **A different part of `offer`, or a different way of doing it, is what works in each one**, so somebody who doesn't ask picks wrong. Three reasons that all end in the same answer are one secret, not three.
   - `hides`: the reason behind what they want, which they say only when asked. Something ordinary and human that changes what a good answer is. {{#own}}Never guess at a real person's private life: their hopes for the work, what they were told before, what worries them about it.{{/own}} Never an illness, a death, a crime, religion, politics or sex.

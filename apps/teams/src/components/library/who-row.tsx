@@ -10,7 +10,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { UsersIcon } from "lucide-react";
 import { useWhoTitle, useWhoWords } from "./who-words";
 
@@ -42,16 +41,9 @@ function Row({
   return (
     <ListGroup>
       {mayChange ? (
-        <ListRowLink
-          end={
-            <ListRowTrailing>
-              {words[who]}
-              <RowChevron />
-            </ListRowTrailing>
-          }
-          href={getCompanyPath(company, OWN_COURSES_PATH)}
-        >
+        <ListRowLink href={getCompanyPath(company, OWN_COURSES_PATH)}>
           {inside}
+          <ListRowTrailing>{words[who]}</ListRowTrailing>
         </ListRowLink>
       ) : (
         <ListRow>

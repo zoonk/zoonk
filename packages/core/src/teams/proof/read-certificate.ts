@@ -13,7 +13,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
-import { toRequirementFacts } from "../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 
 type Company = { color: string | null; logo: string | null; name: string };
 
@@ -73,7 +73,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   const db = systemDb(prisma, organizationId);
 
   const [company, organization, text, correction] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    readPlacedCompany(db),
     prisma.organization.findUniqueOrThrow({
       select: { logo: true, name: true },
       where: { id: organizationId },

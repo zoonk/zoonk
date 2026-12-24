@@ -10,7 +10,7 @@ import { findCompanyId } from "../access/find-company";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
-import { toRequirementFacts } from "../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { findOurTrainings } from "../required/our-trainings";
 import { type LibraryChapter, findLibraryChapters } from "./find-library-chapters";
 
@@ -35,7 +35,7 @@ export type Sorted = {
 
 /** The laws that reach this company and whose course is written, in what it reads. */
 async function listLaws(organizationId: string) {
-  const company = await systemDb(prisma, organizationId).teamsCompany.findFirstOrThrow();
+  const company = await readPlacedCompany(systemDb(prisma, organizationId));
   const [main = DEFAULT_LOCALE] = company.languages;
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
   const written = await findOurTrainings();

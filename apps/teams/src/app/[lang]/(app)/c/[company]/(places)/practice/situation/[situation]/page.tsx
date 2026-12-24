@@ -1,6 +1,5 @@
 import { MarkRead } from "@/components/courses/mark-read";
 import { GiveSituation } from "@/components/practice/give-situation";
-import { PracticeButtons } from "@/components/practice/practice-buttons";
 import { SituationEditor } from "@/components/practice/situation-editor";
 import { TryButton } from "@/components/practice/try-button";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -9,7 +8,7 @@ import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -57,12 +56,19 @@ async function Situation({ params, searchParams }: Props) {
       back={
         course
           ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
-          : { href: getCompanyPath(company, "/practice"), label: t("Practice") }
+          : {
+              href: getCompanyPath(company, "/practice"),
+              label: t({
+                description:
+                  "[noun] The page of calls and chats somebody practices before the real ones.",
+                message: "Practice",
+              }),
+            }
       }
       bar={
         (canGive || canCall || costs.chatsOn) && (
           <BottomBar>
-            <PracticeButtons>
+            <BottomBarActions>
               {(canCall || costs.chatsOn) && (
                 <TryButton
                   byPhone={canCall}
@@ -75,12 +81,11 @@ async function Situation({ params, searchParams }: Props) {
                 <GiveSituation
                   company={company}
                   situation={{ id: situationId, title: given.title }}
-                  size="xl"
+                  isMain
                   today={today}
-                  variant="default"
                 />
               )}
-            </PracticeButtons>
+            </BottomBarActions>
           </BottomBar>
         )
       }

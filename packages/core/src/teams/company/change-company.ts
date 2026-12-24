@@ -4,6 +4,7 @@ import {
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
+import { readPlacedCompany } from "../required/law-facts";
 import { companyFactsSchema } from "./company-facts";
 
 const MAX_WORDS = 50;
@@ -31,12 +32,8 @@ export const readCompanySettings = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db }) => {
-    const [company, look] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      db.organization.read(),
-    ]);
-
-    return { ...company, ...look };
+    const [company, look] = await Promise.all([readPlacedCompany(db), db.organization.read()]);
+    return { ...company, ...look, size: company.headcount };
   },
   tool: false,
 });

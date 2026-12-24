@@ -70,7 +70,8 @@ async function findMedia({
   return {
     media: "needed",
     price: t({
-      description: "Beside a button that writes lessons. {price} is a price, such as $1.20.",
+      description:
+        "[price-estimate] Beside a button that writes lessons. {price} is a price, such as $1.20.",
       message: "About {price}",
       values: { price: formatPrice(cents, currency, locale) },
     }),
@@ -131,7 +132,6 @@ async function Approve({ params }: Pick<Props, "params">) {
           />
         )
       }
-      className="gap-10"
       title={name ?? titles[state]}
     >
       {name && (

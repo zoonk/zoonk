@@ -11,7 +11,9 @@ export async function writeWrong({
   return {
     action: {
       label: t({
-        description: "Button in an email: opens the page where somebody answers a colleague.",
+        description:
+          "[reply-button] Button in an email: opens the page where somebody answers a colleague.",
+        id: "answerAColleague",
         message: "Answer",
       }),
       path: `/c/${company.address}${path}`,

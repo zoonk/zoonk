@@ -2,10 +2,10 @@
 
 import { useDateWords } from "@/components/given/day";
 import { toIsoDay } from "@/lib/days";
+import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarIcon, type LucideIcon } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type When, getFridays } from "./giving";
@@ -13,33 +13,6 @@ import { type When, getFridays } from "./giving";
 /** Days after each person starts there, for something whoever joins gets. */
 const DAYS_IN: readonly number[] = [1, 7, 14, 30, 60, 90];
 const FIRST_MONTH = 30;
-
-function WhenChip({
-  checked,
-  children,
-  icon: Icon,
-  onPick,
-}: {
-  checked: boolean;
-  children: React.ReactNode;
-  icon?: LucideIcon;
-  onPick: () => void;
-}) {
-  return (
-    <button
-      aria-pressed={checked}
-      className={cn(
-        "border-input focus-visible:ring-ring/50 flex h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
-        checked && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
-      )}
-      onClick={onPick}
-      type="button"
-    >
-      {Icon && <Icon aria-hidden="true" className="text-muted-foreground size-4" />}
-      {children}
-    </button>
-  );
-}
 
 /** By when. A day for everybody, days after each one starts, or none. */
 export function GiveWhen({
@@ -74,44 +47,61 @@ export function GiveWhen({
 
   const day = when.kind === "day" ? when.day : fridays.next;
 
+  const pick = (kind: When["kind"]) => {
+    const picked: Record<When["kind"], When> = {
+      day: { day, kind: "day" },
+      daysIn: { days: lawDays ?? FIRST_MONTH, kind: "daysIn" },
+      none: { kind: "none" },
+      week: { day: fridays.this ?? day, kind: "week" },
+    };
+
+    onChange(picked[kind]);
+    setIsPicking(kind === "day");
+  };
+
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="pb-2.5 text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {fridays.this && (
-          <WhenChip
-            checked={when.kind === "week"}
-            onPick={() => onChange({ day: fridays.this ?? day, kind: "week" })}
-          >
-            {t({ description: "By the end of this week.", message: "This week" })}
-          </WhenChip>
-        )}
-        <WhenChip
-          checked={when.kind === "day"}
-          icon={CalendarIcon}
-          onPick={() => {
-            onChange({ day, kind: "day" });
-            setIsPicking(true);
-          }}
-        >
-          {words(day)}
-        </WhenChip>
-        {withDaysIn && (
-          <WhenChip
-            checked={when.kind === "daysIn"}
-            onPick={() => onChange({ days: lawDays ?? FIRST_MONTH, kind: "daysIn" })}
-          >
-            {t({
-              description:
-                "By when a new person has to do something: some days after they start there.",
-              message: "After they start",
-            })}
-          </WhenChip>
-        )}
-        <WhenChip checked={when.kind === "none"} onPick={() => onChange({ kind: "none" })}>
-          {t({ description: "Something with no day to be done by.", message: "No date" })}
-        </WhenChip>
-      </div>
+      <RadioChips
+        label={label}
+        onPick={pick}
+        options={[
+          ...(fridays.this
+            ? [
+                {
+                  label: t({ description: "By the end of this week.", message: "This week" }),
+                  value: "week" as const,
+                },
+              ]
+            : []),
+          {
+            label: (
+              <>
+                <CalendarIcon aria-hidden="true" />
+                {words(day)}
+              </>
+            ),
+            value: "day",
+          },
+          ...(withDaysIn
+            ? [
+                {
+                  label: t({
+                    description:
+                      "By when a new person has to do something: some days after they start there.",
+                    message: "After they start",
+                  }),
+                  value: "daysIn" as const,
+                },
+              ]
+            : []),
+          {
+            label: t({ description: "Something with no day to be done by.", message: "No date" }),
+            value: "none",
+          },
+        ]}
+        value={when.kind}
+      />
       {when.kind === "day" && isPicking && (
         <Input
           aria-label={label}

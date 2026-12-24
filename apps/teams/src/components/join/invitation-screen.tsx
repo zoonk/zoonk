@@ -1,21 +1,35 @@
 "use client";
 
+import { GivenIcon } from "@/components/given/given-icon";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
 import { FIRST_PATH, WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
+import { type Invitation } from "@zoonk/core/teams/joining/invitation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { UseAnotherAccount } from "@zoonk/learner-web/company/use-another-account";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-/** One press and they're inside, signed in, with nothing to make up. */
+type Ready = Extract<Invitation, { status: "ready" }>;
+
+/** What waits for them, and one press to be inside, signed in, with nothing to make up. */
 export function InvitationScreen({
   company,
   loginHref,
@@ -23,7 +37,9 @@ export function InvitationScreen({
   pageHref,
   signedInAs,
   token,
-}: {
+  waits,
+  who,
+}: Pick<Ready, "waits" | "who"> & {
   company: { color: string | null; logo: string | null; name: string };
   /** For an email that has an account already, which comes back here signed in. */
   loginHref: string;
@@ -36,12 +52,13 @@ export function InvitationScreen({
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const locale = useAppLocale();
   const failed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();
 
   const open = () =>
     startTransition(async () => {
-      const { data: used } = await safeAsync(() => acceptInvitationAction(token));
+      const { data: used } = await safeAsync(() => acceptInvitationAction(token, locale));
 
       if (used?.status === "in") {
         router.replace(getCompanyPath(used.address, FIRST_PATH));
@@ -63,8 +80,9 @@ export function InvitationScreen({
           <BottomBarActions>
             <EnterButton busy={pending} onClick={open}>
               {t({
-                description: "Opens the company's page and signs them in.",
-                message: "Open it",
+                description:
+                  "[start-button] A button. On an invitation: opens the company's page and signs them in.",
+                message: "Start",
               })}
             </EnterButton>
           </BottomBarActions>
@@ -77,6 +95,46 @@ export function InvitationScreen({
         values: { name: getFirstName(name) },
       })}
     >
+      {waits.length > 0 && (
+        <ListGroup as="ul">
+          {waits.map(({ id, isRequired, kind, minutes, title }) => (
+            <li key={id}>
+              <ListRow>
+                <ListRowIcon>
+                  <GivenIcon isRequired={isRequired} kind={kind} />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+                {minutes !== null && (
+                  <ListRowTrailing>
+                    {t("{minutes} min", { minutes: String(minutes) })}
+                  </ListRowTrailing>
+                )}
+              </ListRow>
+            </li>
+          ))}
+        </ListGroup>
+      )}
+      {who?.by && (
+        <div className="flex items-center gap-3">
+          <PersonAvatar person={{ name: who.by }} size="default" />
+          <p>
+            {who.team
+              ? t({
+                  description:
+                    "On an invitation to a company's training. {name} is a colleague and {team} a team there, such as Support.",
+                  message: "{name} invited you to {team}",
+                  values: { name: who.by, team: who.team },
+                })
+              : t({
+                  description: "On an invitation to a company's training. {name} is a colleague.",
+                  message: "{name} invited you",
+                  values: { name: who.by },
+                })}
+          </p>
+        </div>
+      )}
       {signedInAs && (
         <div className="flex flex-col items-start gap-4">
           <p className="wrap-anywhere">

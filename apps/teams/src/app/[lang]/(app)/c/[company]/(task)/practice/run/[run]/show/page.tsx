@@ -11,7 +11,7 @@ type Props = PageProps<"/[lang]/c/[company]/practice/run/[run]/show">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Show this one") };
+  return { title: t("Who can read this?") };
 }
 
 async function Show({ params }: Props) {

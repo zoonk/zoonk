@@ -67,7 +67,7 @@ export function ShareProof({ company, shown }: { company: string; shown: ShownPr
         variant="outline"
       >
         {t({
-          description: "[button] Makes a link to records of training that ends after some days.",
+          description: "A button. Makes a link to records of training that ends after some days.",
           message: "Share for {days, plural, one {# day} other {# days}}",
           values: { days: DAYS },
         })}
@@ -99,7 +99,7 @@ export function ShareProof({ company, shown }: { company: string; shown: ShownPr
           </DrawerContent>
           <DrawerFooter>
             <Button onClick={() => made && void copy(made.url)} size="lg">
-              {t({ description: "[button] Copies a link.", message: "Copy the link" })}
+              {t({ description: "A button. Copies a link.", message: "Copy the link" })}
             </Button>
           </DrawerFooter>
         </DrawerPopup>

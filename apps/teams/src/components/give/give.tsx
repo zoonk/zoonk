@@ -3,12 +3,12 @@
 import { useCompany } from "@/components/app/company-context";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
@@ -31,28 +31,62 @@ export function Give(props: React.ComponentProps<typeof GiveSheet>) {
  */
 function GiveSheet({
   busy = false,
-  children,
-  company,
   disabled = false,
-  from,
-  onGiven,
+  isMain = false,
   size,
-  today,
-  variant = "outline",
-}: {
+  ...given
+}: Given & {
   /** What it gives is still being made. */
   busy?: boolean;
-  /** The button's words, in place of "Give". */
-  children?: React.ReactNode;
-  company: string;
   disabled?: boolean;
+  /** The page's main action, in its bottom bar. */
+  isMain?: boolean;
+  size?: React.ComponentProps<typeof Button>["size"];
+}) {
+  const t = useExtracted();
+  const { press, sheet } = useGive(given);
+
+  const { group, people } = given.from;
+
+  const words =
+    group || people
+      ? t({
+          description:
+            "A button. On the page of a person or a team at work: opens what they can be given to learn or do.",
+          message: "Give a course",
+        })
+      : t({
+          description:
+            "A button. Opens who gets a course, a conversation to practice or a language.",
+          message: "Give it to…",
+        });
+
+  return (
+    <>
+      {isMain ? (
+        <EnterButton busy={busy} disabled={disabled} onClick={press}>
+          {words}
+        </EnterButton>
+      ) : (
+        <Button busy={busy} disabled={disabled} onClick={press} size={size} variant="outline">
+          {words}
+        </Button>
+      )}
+      {sheet}
+    </>
+  );
+}
+
+type Given = {
+  company: string;
   from: GiveFrom;
   /** Once somebody has it. */
   onGiven?: () => void;
-  size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
-  variant?: React.ComponentProps<typeof Button>["variant"];
-}) {
+};
+
+/** The same sheet for whatever opens it, such as a menu: what a press does, and what it opens. */
+export function useGive({ company, from, onGiven, today }: Given) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
   const [choices, setChoices] = useState<GiveChoices | null>(null);
@@ -87,19 +121,8 @@ function GiveSheet({
     });
   };
 
-  return (
+  const sheet = (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
-        {children ?? (
-          <>
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] Gives a course or something else to do to people at work.",
-              message: "Give",
-            })}
-          </>
-        )}
-      </Button>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>
@@ -148,6 +171,8 @@ function GiveSheet({
       )}
     </>
   );
+
+  return { press, sheet };
 }
 
 function useSheetTitle({ from, what }: { from: GiveFrom; what: NamedThing | null }): string {

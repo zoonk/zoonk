@@ -22,16 +22,8 @@ import { useExtracted } from "next-intl";
 /** `opensUntil` is the last day its code opens it here. */
 type Kept = Certificate & { opensUntil: string };
 
-function CertificateRow({
-  certificate: { code, doneOn, opensUntil, title },
-}: {
-  certificate: Kept;
-}) {
-  const t = useExtracted();
+function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Kept }) {
   const locale = useAppLocale();
-
-  const words = (isoDate: string) =>
-    formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 
   return (
     <ListRowLink href={`/certificate/${code}`}>
@@ -40,16 +32,10 @@ function CertificateRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>
-          {t({
-            description:
-              "Under a certificate of somebody who leaves a company: the last day they can open it on our site. {day} is a date.",
-            message: "Opens until {day}",
-            values: { day: words(opensUntil) },
-          })}
-        </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>{words(doneOn)}</ListRowTrailing>
+      <ListRowTrailing>
+        {formatIsoDate({ isoDate: doneOn, locale, today: doneOn, year: "always" })}
+      </ListRowTrailing>
     </ListRowLink>
   );
 }
@@ -67,10 +53,31 @@ function LeavingPage({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const [closesFirst] = certificates.map(({ opensUntil }) => opensUntil).toSorted();
 
   return (
     <StepPage
-      bar={certificates.length > 0 && <PrintBar />}
+      bar={
+        closesFirst && (
+          <PrintBar
+            label={t({
+              description:
+                "A button. Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.",
+              message:
+                "{count, plural, one {Save your certificate by {day}} other {Save your certificates by {day}}}",
+              values: {
+                count: certificates.length,
+                day: formatIsoDate({
+                  isoDate: closesFirst,
+                  locale,
+                  role: "sentence",
+                  today: closesFirst,
+                }),
+              },
+            })}
+          />
+        )
+      }
       mark={<CompanyName {...company} />}
       title={t("Your last day at {company}", { company: company.name })}
     >
@@ -90,15 +97,13 @@ function LeavingPage({
               <UserRoundIcon aria-hidden="true" />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>
+              <ListRowTitle>{t("What you learn for yourself")}</ListRowTitle>
+              <ListRowDescription>
                 {t({
                   description:
-                    "Row that opens somebody's private learning on zoonk.com, apart from their company's.",
-                  message: "Your own Zoonk",
+                    "Under what somebody learns for themselves, on their last day at a company: they keep it.",
+                  message: "It stays yours",
                 })}
-              </ListRowTitle>
-              <ListRowDescription>
-                {t("It stays as it is, without {company}’s plan", { company: company.name })}
               </ListRowDescription>
             </ListRowContent>
           </ListRow>

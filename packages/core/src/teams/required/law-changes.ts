@@ -8,8 +8,10 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { addDays, addMonths } from "../work/_utils/days";
 import { readCoverage } from "./_utils/coverage";
+import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
-import { toRequirementFacts } from "./law-facts";
+import { readCompanyPart } from "./company-part";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
 
 /** A change stays on the page this long after its day. */
@@ -35,8 +37,8 @@ function findNews({ changes = [] }: LawCard): LawCardChange | null {
 }
 
 const changeSchema = z.object({
-  /** What's new in the law from that day, by the lines of its card. */
-  askIds: z.array(z.string()),
+  /** What the company has to do from that day, and what of it is done. */
+  duties: z.array(dutySchema),
   /** The last day to tell people that their training changes, when the law wants them to hear before. */
   hearBy: z.iso.date().nullable(),
   since: z.iso.date(),
@@ -58,7 +60,7 @@ export const seeLawChange = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findFirst({
         include: { editions: { select: { id: true } } },
         where: { id: trainingId, state: { not: "retired" } },
@@ -76,13 +78,24 @@ export const seeLawChange = defineTeamsRead({
     const today = getCompanyDay(company, now);
     const coverage = await readCoverage(db, { today, trainingIds: [trainingId] });
     const notice = pickClause(card.notice, facts);
+    const part = readCompanyPart(training);
+
+    const duties = listDuties({
+      card,
+      coverage: coverage(trainingId),
+      facts,
+      names: await db.names.findMany({ where: { id: { in: listTickers(part) } } }),
+      part,
+      today,
+    });
+
+    const isNewOn = (id: string, since: string) =>
+      card.asks.some((ask) => ask.id === id && ask.since === since);
 
     return {
       cardId: card.id,
       changes: listCardChanges(card, { facts, today }).map(({ inLessons, since }) => ({
-        askIds: card.asks.flatMap((ask) =>
-          ask.since === since && (!ask.for || holdsFor(ask.for, facts)) ? [ask.id] : [],
-        ),
+        duties: duties.filter(({ id }) => isNewOn(id, since)),
         hearBy: notice && inLessons ? toIsoDay(addDays(new Date(since), -notice.days)) : null,
         since,
       })),

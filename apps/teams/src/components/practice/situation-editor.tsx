@@ -1,31 +1,27 @@
 "use client";
 
+import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { GoalMark, OtherPerson } from "./practice-parts";
+import { OtherPerson } from "./practice-parts";
 import { PracticePrice } from "./practice-price";
 import { openSituationAction, saveSituationAction } from "./situation-actions";
+import { type Field, Fields, Secret, StillHave } from "./situation-fields";
 import { SituationTest } from "./situation-test";
 import { usePracticeAction } from "./use-practice-action";
 
 type Situation = z.output<typeof seeSituationPage.output>;
 type Page = Situation["page"];
-
-type Field = {
-  /** The page with these words in place, or null when they don't fit it. */
-  change: (words: string) => Page | null;
-  label: string;
-  /** What people still have there, while the change waits for its test. */
-  now?: string;
-  words: string;
-};
 
 const MAX_CHARACTERS = 600;
 
@@ -36,60 +32,21 @@ function toLines(words: string): string[] {
     .filter(Boolean);
 }
 
-function StillHave({ words }: { words: string }) {
-  const t = useExtracted();
-
-  return (
-    <dd className="text-muted-foreground text-sm wrap-break-word whitespace-pre-line">
-      {t({
-        description:
-          "Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.",
-        message: "People still have: {words}",
-        values: { words },
-      })}
-    </dd>
-  );
-}
-
-function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: Field) => void }) {
-  const t = useExtracted();
-
-  return (
-    <dl className="flex flex-col">
-      {fields.map((field) => (
-        <div
-          className="border-border grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t py-4"
-          key={field.label + field.words}
-        >
-          <dt className="text-muted-foreground text-sm">{field.label}</dt>
-          <dd className="leading-7 wrap-break-word whitespace-pre-line">{field.words}</dd>
-          {field.now !== undefined && <StillHave words={field.now} />}
-          <dd className="col-start-2 row-span-2 row-start-1">
-            <Button
-              aria-label={t({
-                description:
-                  "Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.",
-                message: "Change: {what}",
-                values: { what: field.label },
-              })}
-              icon={<PencilIcon aria-hidden="true" />}
-              onClick={() => onEdit(field)}
-              size="icon"
-              variant="ghost"
-            />
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 function useFields(page: Page) {
   const t = useExtracted();
   const { name } = page.person;
 
   const about: Field[] = [
-    { change: (story) => ({ ...page, story }), label: t("What happened"), words: page.story },
+    {
+      change: (story) => ({ ...page, story }),
+      label: t({
+        description:
+          "[story-label] Over the story of a situation people practice, such as a sofa that arrived torn.",
+        id: "situationStory",
+        message: "What happened",
+      }),
+      words: page.story,
+    },
     {
       change: (offer) => ({ ...page, offer }),
       label: t("What your people can offer"),
@@ -131,7 +88,7 @@ function useFields(page: Page) {
         label: t({
           description:
             "Label over the least the person somebody practices with accepts, such as a day or an amount.",
-          message: "Their limit",
+          message: "The least they’ll accept",
         }),
         words: secret.limit,
       },
@@ -186,7 +143,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
   };
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <div className={cn(SIDE_COLUMN_CLASS, "items-start")}>
       <div className="flex min-w-0 flex-col gap-8">
         <OtherPerson
           name={page.person.name}
@@ -201,16 +158,16 @@ export function SituationEditor({ company, situation }: { company: string; situa
               message: "A different secret each time",
             })}
           </PageSectionTitle>
-          <div className="flex flex-col gap-8">
+          <ListGroup>
             {secrets.map((fields, index) => (
-              <Fields
+              <Secret
                 fields={markChanged(fields, now.secrets[index] ?? [])}
                 // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
                 key={index}
                 onEdit={setEditing}
               />
             ))}
-          </div>
+          </ListGroup>
         </PageSection>
       </div>
 
@@ -220,15 +177,16 @@ export function SituationEditor({ company, situation }: { company: string; situa
             <h2 className="text-sm font-semibold">{goals.label}</h2>
             <Button
               aria-label={t("Change: {what}", { what: goals.label })}
+              edge="end"
               icon={<PencilIcon aria-hidden="true" />}
               onClick={() => setEditing(goals)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           </span>
           {page.goals.map((goal) => (
             <span className="flex items-center gap-3 text-sm" key={goal}>
-              <GoalMark isDone={false} />
+              <StatusMark status="todo" />
               {goal}
             </span>
           ))}

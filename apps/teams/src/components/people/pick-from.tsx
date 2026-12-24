@@ -8,16 +8,20 @@ import { PickButton, type PickedPerson, usePicking } from "./picking";
 export function PickFrom({
   children,
   people,
+  title,
 }: {
   children: React.ReactNode;
   people: readonly PickedPerson[];
+  /** On the button's own line. */
+  title?: React.ReactNode;
 }) {
   const t = useExtracted();
   const { isPicking, picked, setShown } = usePicking();
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex">
+      <div className="flex items-center">
+        {title}
         <PickButton />
       </div>
       {isPicking ? (

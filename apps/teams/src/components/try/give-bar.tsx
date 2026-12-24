@@ -29,7 +29,7 @@ export async function GiveBar({
 
   const label = t({
     description:
-      "[button] Under a course or a conversation somebody tried before they had an account: it goes to their company.",
+      "A button. Under a course or a conversation somebody tried before they had an account: it goes to their company.",
     message: "Give it to my team",
   });
 
@@ -47,14 +47,7 @@ export async function GiveBar({
     <BottomBar>
       <BottomBarActions>
         {isSecond ? (
-          <LearnLink
-            className={buttonVariants({
-              className: "w-full lg:w-auto",
-              size: "xl",
-              variant: "outline",
-            })}
-            href={href}
-          >
+          <LearnLink className={buttonVariants({ variant: "outline" })} href={href}>
             {label}
           </LearnLink>
         ) : (

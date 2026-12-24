@@ -1,5 +1,6 @@
 "use client";
 
+import { PeopleChecks } from "@/components/people/people-checks";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { findGroupPeopleAction } from "@/lib/actions/proof-actions";
@@ -8,14 +9,11 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowIcon,
-  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { PlusIcon, UsersIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
@@ -113,16 +111,6 @@ export function WhoWasThere({
   const [isAdding, setIsAdding] = useState(false);
   const isEverybody = people.length > 0 && people.every(({ id }) => here.has(id));
 
-  const toggle = (id: string) => {
-    const next = new Set(here);
-
-    if (!next.delete(id)) {
-      next.add(id);
-    }
-
-    onChange(next);
-  };
-
   return (
     <PageSection>
       <PageSectionHeader>
@@ -135,39 +123,29 @@ export function WhoWasThere({
             variant="ghost"
           >
             {isEverybody
-              ? t({ description: "[button] Unmarks every person of a list.", message: "Nobody" })
-              : t({ description: "[button] Marks every person of a list.", message: "Everybody" })}
+              ? t({ description: "A button. Unmarks every person of a list.", message: "Nobody" })
+              : t({ description: "A button. Marks every person of a list.", message: "Everybody" })}
           </Button>
         )}
       </PageSectionHeader>
       <ListGroup>
-        {people.map((person) => (
-          <ListRowButton
-            aria-pressed={here.has(person.id)}
-            chevron={false}
-            key={person.id}
-            onClick={() => toggle(person.id)}
-          >
-            <ListRowLeading>
-              <PersonAvatar person={person} size="default" />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{person.name}</ListRowTitle>
-            </ListRowContent>
-            <span className="self-center">
-              <StatusMark status={here.has(person.id) ? "done" : "todo"} />
-            </span>
-          </ListRowButton>
-        ))}
+        {people.length > 0 && (
+          <PeopleChecks
+            label={title}
+            onChange={(ids) => onChange(new Set(ids))}
+            people={people}
+            value={[...here]}
+          />
+        )}
         <ListRowButton chevron={false} onClick={() => setIsAdding(true)}>
-          <ListRowIcon>
+          <ListRowIcon className="w-6">
             <PlusIcon aria-hidden="true" />
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>
               {t({
                 description:
-                  "[button] Adds a person, or a whole team, to the list of who was in a training.",
+                  "A button. Adds a person, or a whole team, to the list of who was in a training.",
                 message: "Add people",
               })}
             </ListRowTitle>

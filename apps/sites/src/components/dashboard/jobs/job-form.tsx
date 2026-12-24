@@ -111,13 +111,7 @@ export function JobForm({ job }: { job?: CompanyJobDetail }) {
       </fieldset>
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={publishing}
-            className="w-full lg:w-auto"
-            disabled={!isComplete || !isChanged}
-            size="lg"
-            type="submit"
-          >
+          <EnterButton busy={publishing} disabled={!isComplete || !isChanged} type="submit">
             {job
               ? t({ description: "Puts an edit live on a company's page.", message: "Publish" })
               : t("Add job")}

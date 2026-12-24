@@ -22,7 +22,9 @@ export function AnswerShown({
 }) {
   const t = useExtracted();
   const send = usePracticeAction();
-  const [line, setLine] = useState(shown.answerLine);
+  const theirs = shown.words.lines.findIndex(({ side }) => side === "person");
+  // One is picked from the start, so it shows that lines can be.
+  const [line, setLine] = useState(shown.answerLine ?? (theirs === -1 ? null : theirs));
   const [text, setText] = useState(shown.answer ?? "");
   const isSaved = shown.answer === text.trim() && shown.answerLine === line;
 
@@ -58,10 +60,10 @@ export function AnswerShown({
               }
             >
               {isSaved
-                ? t({ description: "[button] The answer to a colleague left.", message: "Sent" })
+                ? t({ description: "A button. The answer to a colleague left.", message: "Sent" })
                 : t({
                     description:
-                      "[button] Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
+                      "A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
                     message: "Send to {name}",
                     values: { name: shown.by },
                   })}

@@ -114,13 +114,14 @@ export async function expectVerdict(verdict: "Correct!" | "Not quite") {
 }
 
 /** Explain is where a checked board keeps its words: each reason, a worked answer, a note. */
+/** One activity alone has nothing to put beside it, so its explanation opens over it. */
 export async function openExplain() {
   await page
     .getByRole("region", { name: "Answer feedback" })
     .getByRole("button", { name: "Explain" })
     .click();
 
-  return page.getByRole("region", { name: "Explain" });
+  return page.getByRole("dialog", { name: "Explain" });
 }
 
 export async function press(key: string, times = 1) {

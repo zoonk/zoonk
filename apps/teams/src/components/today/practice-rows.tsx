@@ -1,4 +1,5 @@
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { getPracticePath } from "@/lib/learn-paths";
 import { type seeToday } from "@zoonk/core/teams/today/see-today";
 import {
@@ -44,13 +45,13 @@ export function PracticeRows({
           <ListRowIcon>
             <SendIcon />
           </ListRowIcon>
-          <ListRowContent className="py-2.5">
+          <ListRowContent>
             <ListRowTitle>
               {t({
                 description:
                   "A row on somebody's Today. {name} asked them to show one practice, which they pick.",
-                message: "Show {name} one you pick",
-                values: { name: asked.to },
+                message: "Pick a practice to show {name}",
+                values: { name: getFirstName(asked.to) },
               })}
             </ListRowTitle>
             <ListRowDescription>{asked.title}</ListRowDescription>
@@ -62,7 +63,7 @@ export function PracticeRows({
           <ListRowIcon>
             <MessagesSquareIcon aria-hidden="true" />
           </ListRowIcon>
-          <ListRowContent className="py-2.5">
+          <ListRowContent>
             <ListRowTitle>{title}</ListRowTitle>
             <ListRowDescription>
               {t({

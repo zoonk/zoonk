@@ -12,26 +12,34 @@ const MAX_WORDS = 1000;
 
 /** One message for several people, which goes to each of them alone. */
 export function WriteSheet({
+  about,
   company,
   onClose,
   onSent,
   people,
+  title,
+  written = "",
 }: {
+  /** The course or the conversation it's about. */
+  about?: { id: string; kind: "situation" | "training" };
   company: string;
   onClose: () => void;
   onSent: () => void;
   people: readonly { id: string; name: string }[];
+  title?: string;
+  /** The words to start from. */
+  written?: string;
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
-  const [words, setWords] = useState("");
+  const [words, setWords] = useState(written);
 
   return (
     <FactSheet
       busy={pending}
       disabled={words.trim() === ""}
       done={t({
-        description: "[button] Sends a message to the people counted beside it.",
+        description: "A button. Sends a message to the people counted beside it.",
         message: "{count, plural, one {Send} other {Send to the #}}",
         values: { count: people.length },
       })}
@@ -41,7 +49,7 @@ export function WriteSheet({
           () =>
             writeToPeopleAction({
               company,
-              input: { personIds: people.map(({ id }) => id), words },
+              input: { about, personIds: people.map(({ id }) => id), words },
             }),
           {
             onReady: () => {
@@ -57,11 +65,14 @@ export function WriteSheet({
           },
         )
       }
-      title={t({
-        description: "Title of a sheet that writes to several people at work.",
-        message: "{count, plural, one {Write to # person} other {Write to # people}}",
-        values: { count: people.length },
-      })}
+      title={
+        title ??
+        t({
+          description: "Title of a sheet that writes to several people at work.",
+          message: "{count, plural, one {Write to # person} other {Write to # people}}",
+          values: { count: people.length },
+        })
+      }
     >
       <Textarea
         aria-label={t({ description: "A field with a message to people.", message: "Message" })}

@@ -36,15 +36,17 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
       icon: ClockIcon,
       label: t({
         description: "The page of the hours a company's messages may arrive in.",
-        message: "When we write to people",
+        message: "Reminders",
       }),
       path: "/settings/hours",
     },
     {
       icon: EyeIcon,
       label: t({
-        description: "Setting: the page that tells people what the company sees of them.",
-        message: "What people are told",
+        description:
+          "[privacy-settings] Setting: the page that tells people what the company sees of them.",
+        id: "settingsPrivacy",
+        message: "Privacy",
       }),
       path: "/settings/notice",
     },

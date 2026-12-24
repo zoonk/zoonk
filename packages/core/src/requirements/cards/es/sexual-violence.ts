@@ -68,6 +68,11 @@ export const esSexualViolence: Requirement = {
       by: "company",
       from: [law("art. 12.1, párrafo segundo"), equality("art. 48.1")],
       id: "procedure",
+      keptAs: "part",
+      todo: {
+        en: "Write how complaints are handled",
+        es: "Escribir cómo se atienden las denuncias",
+      },
       words: {
         en: "A procedure to prevent it and to handle complaints, online cases included",
         es: "Un procedimiento para prevenirlo y atender las denuncias, también las del ámbito digital",
@@ -77,6 +82,7 @@ export const esSexualViolence: Requirement = {
       by: "company",
       from: [law("art. 12.2, párrafo cuarto")],
       id: "risk-assessment",
+      todo: { en: "Add it to your risk assessment", es: "Incluirla en tu evaluación de riesgos" },
       words: {
         en: "Sexual violence in the risk assessment of the jobs held by women",
         es: "La violencia sexual en la evaluación de riesgos de los puestos ocupados por mujeres",

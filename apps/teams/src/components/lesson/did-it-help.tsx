@@ -67,7 +67,7 @@ export function DidItHelp({ company, givenId }: { company: string; givenId: stri
           size="lg"
           variant={helped === true ? "secondary" : "outline"}
         >
-          {t("Yes")}
+          {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
         </Button>
         <Button
           aria-pressed={helped === false}
@@ -76,7 +76,7 @@ export function DidItHelp({ company, givenId }: { company: string; givenId: stri
           size="lg"
           variant={helped === false ? "secondary" : "outline"}
         >
-          {t("No")}
+          {t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
         </Button>
       </div>
       {helped !== null &&
@@ -113,7 +113,7 @@ export function DidItHelp({ company, givenId }: { company: string; givenId: stri
               >
                 {t({
                   description:
-                    "[button] Sends a sentence about a course to whoever keeps it, with no name.",
+                    "A button. Sends a sentence about a course to whoever keeps it, with no name.",
                   message: "Send without my name",
                 })}
               </Button>
