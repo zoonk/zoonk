@@ -7,6 +7,7 @@ import {
   presignUrl,
   put,
 } from "@vercel/blob";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -33,7 +34,8 @@ export function signUploadPlaces(): void {
   vi.mocked(issueSignedToken).mockResolvedValue({
     clientSigningToken: "test",
     delegationToken: "test",
-  } as unknown as Awaited<ReturnType<typeof issueSignedToken>>);
+    validUntil: Date.now() + MS_PER_HOUR,
+  });
 
   vi.mocked(presignUrl).mockResolvedValue({ presignedUrl: "https://blob.test/place" });
 }
