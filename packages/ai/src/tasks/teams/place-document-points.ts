@@ -4,7 +4,7 @@ import { z } from "zod";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./place-document-points.prompt.md";
-import { GAP, findParts, findUnsaidNumbers } from "./quoted-words";
+import { findTaughtWords, findUnsaidNumbers } from "./quoted-words";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 
 /**
@@ -59,19 +59,10 @@ function listPlaces({ lessons, placed, practice }: Course & { placed: Placed }):
   );
 }
 
-function isWrongAnswer({ text, words }: { text: string; words: string }): boolean {
-  const [start = ""] = words.split("\n");
-  return text.split("\n").every((line) => line.startsWith("✗") || !line.includes(start));
-}
-
 function findWords({ lessonWords, places }: { lessonWords: string; places: readonly Place[] }) {
   return places.flatMap(({ index, text }) => {
-    const parts = findParts({ page: text, words: lessonWords }).map((part) =>
-      part.replace(/^✓\s*/u, ""),
-    );
-
-    const isTaught = parts.length > 0 && !parts.some((words) => isWrongAnswer({ text, words }));
-    return isTaught ? [{ index, words: parts.join(GAP) }] : [];
+    const words = findTaughtWords({ page: text, words: lessonWords });
+    return words ? [{ index, words }] : [];
   })[0];
 }
 

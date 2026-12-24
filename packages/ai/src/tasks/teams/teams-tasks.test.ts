@@ -207,7 +207,39 @@ describe(placeDocumentPoints, () => {
 
     await expect(placeOne({ lessonWords: "Sixty days", rule, text })).resolves.toBe("missing");
     await expect(placeOne({ lessonWords: "✓ Ninety days", rule, text })).resolves.toBe("taught");
+
+    // Wrong as the first thing to do, and still what the lesson says.
+    await expect(
+      placeOne({
+        lessonWords: "Call your lead",
+        rule: "Call your lead.",
+        text: "Call your lead.\nWhat comes first?\n✓ Stop the machine\n✗ Call your lead",
+      }),
+    ).resolves.toBe("taught");
   });
+
+  it.each([
+    [
+      "May we leave a caller waiting for long? Never",
+      "May we leave a caller waiting for long?\n✗ Never\n✓ Two minutes at most",
+    ],
+    [
+      "May we leave a caller waiting for long? Never",
+      "May we leave a caller waiting for long?\n✓ Two minutes at most\n✗ Never",
+    ],
+    ["Open the box? No", "Open the box?\nA parcel came wet.\n✓ Yes\n✗ No\nNow sign for it."],
+    [
+      "What do they get? Store credit",
+      "What do they get?\n✓ Money\n✗ Store credit\nStore credit cards are in the drawer.",
+    ],
+  ])(
+    "never takes a question with its wrong answer for what it teaches: %s",
+    async (quote, text) => {
+      const rule = "Keep callers happy.";
+
+      await expect(placeOne({ lessonWords: quote, rule, text })).resolves.toBe("missing");
+    },
+  );
 });
 
 describe(askAboutCourse, () => {

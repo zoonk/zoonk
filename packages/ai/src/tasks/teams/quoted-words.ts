@@ -18,6 +18,10 @@ function escapePattern(word: string): string {
   return word.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
 }
 
+/** "No" isn't said by "Now". A language written without spaces has no such ends. */
+const WORD_START = /^[\p{Script=Latin}\p{N}]/u;
+const WORD_END = /[\p{Script=Latin}\p{N}]$/u;
+
 function findExactly({ page, words }: { page: string; words: string }): string | null {
   const parts = words.trim().split(/\s+/u).filter(Boolean);
 
@@ -33,7 +37,10 @@ function findExactly({ page, words }: { page: string; words: string }): string |
     )
     .join(String.raw`\s+`);
 
-  return new RegExp(pattern, "iu").exec(page)?.[0] ?? null;
+  const start = WORD_START.test(parts[0] ?? "") ? String.raw`(?<![\p{Script=Latin}\p{N}])` : "";
+  const end = WORD_END.test(parts.at(-1) ?? "") ? String.raw`(?![\p{Script=Latin}\p{N}])` : "";
+
+  return new RegExp(`${start}${pattern}${end}`, "iu").exec(page)?.[0] ?? null;
 }
 
 function toTokens(text: string) {
@@ -99,7 +106,7 @@ const JOINED_AT = /(?<=[.!?])\s+|(?<=[。！？])|\s*…\s*|\n+/u;
  * A rule can take two screens, one for its exception. A quote that joins them is looked for sentence by
  * sentence, and it's nowhere unless each one is there.
  */
-export function findParts({ page, words }: { page: string; words: string }): string[] {
+function findParts({ page, words }: { page: string; words: string }): string[] {
   const whole = findOnPage({ page, words });
 
   if (whole) {
@@ -111,9 +118,52 @@ export function findParts({ page, words }: { page: string; words: string }): str
   return found.length === sentences.length ? found : [];
 }
 
-/** False once a page stopped saying any part of a quote. */
-export function stillSays({ page, words }: { page: string; words: string }): boolean {
-  return words.split(GAP).every((part) => findExactly({ page, words: part }) !== null);
+function isWrongAnswer(line: string): boolean {
+  return line.startsWith("✗");
+}
+
+function toSentences(text: string): string[] {
+  return text
+    .split(JOINED_AT)
+    .map((sentence) =>
+      toTokens(sentence)
+        .map(({ word }) => word)
+        .join(" "),
+    )
+    .filter(Boolean);
+}
+
+/** "No" after a question, when the lesson calls that one wrong and says it nowhere else. */
+function quotesWrongAnswer({ page, words }: { page: string; words: string }): boolean {
+  const lines = page.split("\n");
+  const wrong = new Set(toSentences(lines.filter((line) => isWrongAnswer(line)).join("\n")));
+  const said = new Set(toSentences(lines.filter((line) => !isWrongAnswer(line)).join("\n")));
+  return toSentences(words).some((sentence) => wrong.has(sentence) && !said.has(sentence));
+}
+
+/** False once a page stopped teaching any part of a quote. What it calls wrong teaches nothing. */
+export function stillTeaches({ page, words }: { page: string; words: string }): boolean {
+  const taught = page
+    .split("\n")
+    .filter((line) => !isWrongAnswer(line))
+    .join("\n");
+
+  return words.split(GAP).every((part) => findExactly({ page: taught, words: part }) !== null);
+}
+
+/** The page's own words for a quote, or null when it doesn't teach them. */
+export function findTaughtWords(copy: { page: string; words: string }): string | null {
+  const { page } = copy;
+
+  if (quotesWrongAnswer(copy)) {
+    return null;
+  }
+
+  const words = findParts(copy)
+    .map((part) => part.replace(/^✓\s*/u, ""))
+    .join(GAP);
+
+  return words && stillTeaches({ page, words }) ? words : null;
 }
 
 export function listNumbers(text: string): string[] {
