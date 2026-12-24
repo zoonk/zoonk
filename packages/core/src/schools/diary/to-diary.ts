@@ -160,7 +160,8 @@ export function toDiary({
   };
 
   return {
-    certifies: asks.certifies ? name(asks.certifies) : null,
+    // It's about the attendance, so a paper with none has nobody say it.
+    certifies: asks.certifies && document.months.length > 0 ? name(asks.certifies) : null,
     credits: document.taught.length > 0 ? credits : [],
     details: [
       [...gradeNames.map((grade) => name(grade)), className].join(" · "),
