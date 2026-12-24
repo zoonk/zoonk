@@ -1038,6 +1038,7 @@
     "./schools/_test-utils/one-school": "./src/schools/_test-utils/one-school.ts",
     "./schools/_test-utils/school-world": "./src/schools/_test-utils/school-world.ts",
     "./schools/_test-utils/sign-in": "./src/schools/_test-utils/sign-in.ts",
+    "./schools/_test-utils/test-school": "./src/schools/_test-utils/test-school.ts",
     "./schools/absences/announce-absence": "./src/schools/absences/announce-absence.ts",
     "./schools/absences/get-absences": "./src/schools/absences/get-absences.ts",
     "./schools/absences/list-absences": "./src/schools/absences/list-absences.ts",

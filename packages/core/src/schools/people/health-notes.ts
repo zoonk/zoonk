@@ -98,6 +98,14 @@ export const askToCorrectAlert = defineSchoolChange({
   name: "askToCorrectAlert",
   output: z.object({}),
   run: async ({ actor, db }, { noteId = null, personId, words }) => {
+    const isTheirs =
+      noteId === null ||
+      (await db.personNote.count({ where: { area: "health", id: noteId, personId } })) > 0;
+
+    if (!isTheirs) {
+      return refuse("notFound");
+    }
+
     const guardian = await db.guardian.findUniqueOrThrow({
       where: { childAdult: { adultId: actor.personId, childId: personId } },
     });

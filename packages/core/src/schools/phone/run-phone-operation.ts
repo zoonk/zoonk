@@ -1,8 +1,8 @@
 import "server-only";
 import { type ChangeCapability, type SchoolCapability } from "../access/define-school-capability";
-import { readSchoolReader } from "../access/reader";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { SCHOOL_CAPABILITIES } from "../capabilities";
+import { getMySchools } from "../schools/my-schools";
 import { type SchoolTask, type TaskAnswer, type TaskSent } from "./define-school-task";
 import { SCHOOL_TASKS } from "./school-tasks";
 
@@ -44,7 +44,7 @@ export async function runPhoneOperation({
   }
 
   // A page made of several says "nothing" for one that didn't answer, and an app has to hear that the session ended.
-  return operation.beforeSignIn || (await readSchoolReader())
+  return operation.beforeSignIn || (await getMySchools())
     ? operation.run(sent, { files, key })
     : { status: "signedOut" };
 }

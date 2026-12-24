@@ -74,7 +74,8 @@ function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
 }
 
 /**
- * The schools this person is in, by name, and the one they had open last. Null when nobody is signed in.
+ * The schools this person is in, by name, and the one they had open last. Null when nobody is signed in, and
+ * for a student whose class isn't theirs anymore: what let them in opens nothing, so they start again.
  * A town's own schools aren't its people's until they open one. A school where their last role ended isn't
  * theirs anymore, and `left` says so once.
  */
@@ -105,6 +106,10 @@ export async function getMySchools(): Promise<MySchools | null> {
     .filter(({ id }) => own.has(id) && reached.has(id))
     .map((school) => ({ ...toMySchool(school), ...toMyPlace(school, grants) }))
     .toSorted((a, b) => a.name.localeCompare(b.name));
+
+  if (caller.kind === "student" && mine.length === 0) {
+    return null;
+  }
 
   const last = jar.get(CURRENT_SCHOOL_COOKIE)?.value;
   const opened = isUuid(last) ? schools.find(({ id }) => id === last) : undefined;

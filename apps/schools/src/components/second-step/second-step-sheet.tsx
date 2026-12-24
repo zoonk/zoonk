@@ -67,7 +67,7 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
   const [isChecking, startCheck] = useTransition();
   const [isSending, startSend] = useTransition();
   /** This code opens nothing anymore. */
-  const isOver = problem === "gone" || problem === "tooMany";
+  const isOver = problem === "gone";
 
   function check() {
     startCheck(async () => {
