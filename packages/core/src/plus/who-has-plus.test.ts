@@ -28,6 +28,7 @@ import { loadPathFacts } from "../stops/_utils/path-facts";
 import { addOwner, coveredLearner } from "../teams/_test-utils/covered-learner";
 import { endStay } from "../teams/people/stays";
 import { findPlus } from "./find-plus";
+import { getCoveringCompany } from "./get-covering-company";
 
 const TODAY = new Date("2026-07-06T00:00:00Z");
 
@@ -271,6 +272,38 @@ describe("who has Plus, in every place that asks", () => {
     await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(isAboutSpanish));
   });
 
+  // The name tells somebody who pays, and there's nothing to buy, change or cancel where it shows.
+  it("names the company only to whoever it covers for anything, with no Plus of their own", async () => {
+    const [covered, spanish, own] = await Promise.all([
+      makeLearner(),
+      makeLearner(),
+      makeLearner(),
+    ]);
+
+    const [{ organizationId }] = await Promise.all([
+      coveredLearner({ user: covered.user }),
+      coveredLearner({ language: "es", ownCourses: "nobody", user: spanish.user }),
+      coveredLearner({ user: own.user }),
+      prisma.subscription.create({
+        data: { plan: "plus", provider: "zoonk", referenceId: own.user.id, status: "active" },
+      }),
+    ]);
+
+    const { name } = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+
+    mockAccountSession({ user: covered.user });
+
+    await expect(getCoveringCompany()).resolves.toBe(name);
+
+    mockAccountSession({ user: spanish.user });
+
+    await expect(getCoveringCompany()).resolves.toBeNull();
+
+    mockAccountSession({ user: own.user });
+
+    await expect(getCoveringCompany()).resolves.toBeNull();
+  });
+
   it("only the teams a company picked", async () => {
     const [inside, outside] = await Promise.all([makeLearner(), makeLearner()]);
     const company = await coveredLearner({ ownCourses: "someGroups", user: inside.user });
@@ -311,6 +344,7 @@ describe("who has Plus, in every place that asks", () => {
       data: { endedAt: new Date(), status: "canceled" },
       where: { id: company.subscription.id },
     });
+
     await issueCoveredCertificates(anything.user.id);
 
     await expect(listShown(anything)).resolves.toStrictEqual(["Excel", "Spanish"]);

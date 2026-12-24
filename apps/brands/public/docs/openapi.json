@@ -5761,6 +5761,41 @@
                             "isGoing": {
                               "type": "boolean"
                             },
+                            "keeper": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "canSay": {
+                                      "type": "boolean"
+                                    },
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "canSay",
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "languages": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "notYet": {
                               "type": "integer",
                               "minimum": -9007199254740991,
@@ -5794,6 +5829,8 @@
                             "hard",
                             "helped",
                             "isGoing",
+                            "keeper",
+                            "languages",
                             "notYet",
                             "people",
                             "started",
@@ -6296,6 +6333,9 @@
                           "isAside": {
                             "type": "boolean"
                           },
+                          "isLaw": {
+                            "type": "boolean"
+                          },
                           "lesson": {
                             "anyOf": [
                               {
@@ -6364,6 +6404,7 @@
                           "earlierWords",
                           "id",
                           "isAside",
+                          "isLaw",
                           "lesson",
                           "page",
                           "settledBy",
@@ -6664,6 +6705,26 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "costs": {
+                      "type": "object",
+                      "properties": {
+                        "callsOn": {
+                          "type": "boolean"
+                        },
+                        "chatsOn": {
+                          "type": "boolean"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "callsOn",
+                        "chatsOn",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    },
                     "ready": {
                       "type": "array",
                       "items": {
@@ -6710,6 +6771,7 @@
                     }
                   },
                   "required": [
+                    "costs",
                     "ready",
                     "yours"
                   ],
@@ -6793,7 +6855,7 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "law": {
+                    "given": {
                       "type": "object",
                       "properties": {
                         "all": {
@@ -6847,6 +6909,11 @@
                         }
                       ]
                     },
+                    "today": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
                     "trainings": {
                       "type": "array",
                       "items": {
@@ -6897,6 +6964,9 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isCompanysChoice": {
+                            "type": "boolean"
+                          },
                           "isOrdered": {
                             "type": "boolean"
                           },
@@ -6921,6 +6991,7 @@
                           "done",
                           "everyMonths",
                           "id",
+                          "isCompanysChoice",
                           "isOrdered",
                           "isWaiting",
                           "taught",
@@ -6931,8 +7002,9 @@
                     }
                   },
                   "required": [
-                    "law",
+                    "given",
                     "next",
+                    "today",
                     "trainings"
                   ],
                   "additionalProperties": false
@@ -7978,6 +8050,10 @@
                               "type": "string",
                               "description": "Aim for 40 characters or fewer."
                             }
+                          },
+                          "needsAsking": {
+                            "default": true,
+                            "type": "boolean"
                           },
                           "offer": {
                             "type": "string"
