@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { addRequired } from "./required-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
@@ -227,50 +228,22 @@ export async function makeTeamsWorld() {
     ]),
   });
 
-  /** A law's training that only a person teaches, set up and given to nobody. */
-  const forklifts = await db.teamsTraining.create({
-    data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
-  });
-
-  const record = {
-    doneOn: new Date("2026-03-20"),
-    personId: people.noah.id,
-    personName: "Noah Fischer",
-    source: "inPerson" as const,
-    taughtBy: "Sam Okafor",
-    title: "First aid",
-  };
-
-  const proof = await db.teamsProof.create({
-    data: { ...record, code: randomUUID(), taughtBy: "S. Okafor" },
-  });
-
-  await db.teamsProof.create({
-    data: { ...record, code: randomUUID(), correctsId: proof.id, why: "The whole name" },
-  });
-
-  const pastList = await db.teamsImport.create({
-    data: {
-      appliedAt: new Date(),
-      fileName: "2025.csv",
-      kind: "proofs",
-      rows: { kind: "list", lines: [] },
-    },
+  const required = await addRequired({
+    db,
+    organizationId: company.organizationId,
+    people,
+    refunds,
   });
 
   return {
     ...company,
+    ...required,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
-    /** A proof that another takes the place of. */
-    correctedProofId: proof.id,
-    forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
-    /** The same, of past training. */
-    pastListId: pastList.id,
     people,
     /** A situation open to everybody, and for each of Support a chat where they said one line. */
     practice: {

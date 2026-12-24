@@ -1,9 +1,22 @@
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 
+const MAX_DRAWING = 12_000;
+
+/** Every drawn signature is kept at this size, whatever the screen it was drawn on. */
+export const SIGNATURE_BOX = { height: 120, width: 360 } as const;
+
+/** Moves and lines alone, so it can be shown back as it came without carrying anything else. */
+export const drawingSchema = z
+  .string()
+  .max(MAX_DRAWING)
+  .regex(/^M\d{1,3} \d{1,3}(?: ?[ML]\d{1,3} \d{1,3})+$/u);
+
 /** The company's policy, signed on the screen: the exact words are in `TeamsText`. */
 const policySignatureSchema = z.strictObject({
   at: z.iso.datetime(),
+  /** What a finger drew, as the path of an SVG that is `SIGNATURE_BOX` wide and tall. */
+  drawing: drawingSchema.optional(),
   how: z.enum(["drawn", "tap", "typed"]),
   language: z.enum(SUPPORTED_LOCALES),
   name: z.string().trim().min(1),

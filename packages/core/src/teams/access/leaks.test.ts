@@ -80,7 +80,7 @@ describe("what a company can't learn about somebody", () => {
   it("isn't told who wrote a note whose name was left off", async () => {
     const world = await makeTeamsWorld();
 
-    await world.db.teamsNote.create({
+    const { id } = await world.db.teamsNote.create({
       data: {
         fromId: world.people.nina.id,
         kind: "wrong",
@@ -96,7 +96,7 @@ describe("what a company can't learn about somebody", () => {
       reach: { kind: "everyone" },
     });
 
-    const notes = await db.teamsNote.findMany();
+    const notes = await db.teamsNote.findMany({ where: { id } });
 
     expect(notes).toHaveLength(1);
     expect(JSON.stringify(notes)).not.toContain(world.people.nina.id);

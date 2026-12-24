@@ -2,6 +2,8 @@ import {
   type TeamsMessageFacts,
   type TeamsMessageKind,
 } from "@zoonk/core/teams/messages/message-facts";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
 
 export type MessageWords = {
@@ -35,6 +37,39 @@ function firstName(name: string): string {
 
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
+  answer: async ({ company, facts: { answer, by, question, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email: opens the company's page.",
+          message: "Open it",
+        }),
+        path: `/c/${company.address}`,
+      },
+      lines: [
+        t({
+          description: "Email. Shows back the question somebody asked about a course.",
+          message: "You asked: {question}",
+          values: { question },
+        }),
+        answer,
+      ],
+      subject: by
+        ? t({
+            description: "Email subject. {name} answered a question about the course {title}.",
+            message: "{name} answered you about {title}",
+            values: { name: by, title },
+          })
+        : t({
+            description: "Email subject. {title} is a course somebody asked about.",
+            message: "Your answer about {title}",
+            values: { title },
+          }),
+    };
+  },
+
   approved: async ({ company, facts: { by }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -137,6 +172,48 @@ export const MESSAGE_WRITERS: Writers = {
         message: "Welcome, {name}",
         values: { name: firstName(personName) },
       }),
+    };
+  },
+
+  question: async ({ company, facts: { answerBy, from, question, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email: opens a question a colleague asked, to answer it.",
+          message: "Answer",
+        }),
+        path: `/c/${company.address}/questions`,
+      },
+      lines: present([
+        question,
+        answerBy &&
+          t({
+            description: "Email. {day} is a date, such as January 8.",
+            message: "They were told they’ll hear from you by {day}.",
+            values: {
+              day: formatIsoDate({
+                isoDate: getIsoDay({ now: answerBy, timeZone: "UTC" }),
+                locale,
+                role: "sentence",
+                today: getIsoDay({ now: answerBy, timeZone: "UTC" }),
+              }),
+            },
+          }),
+      ]),
+      subject: from
+        ? t({
+            description: "Email subject. {name} is a colleague and {title} a course.",
+            message: "{name} asked you about {title}",
+            values: { name: from, title },
+          })
+        : t({
+            description:
+              "Email subject. {title} is a course. Whoever asked left their name off, on purpose.",
+            message: "A question for you about {title}",
+            values: { title },
+          }),
     };
   },
 };

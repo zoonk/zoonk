@@ -85,10 +85,13 @@ describe("a proof", () => {
       ask(world, { capability: correctProof, sent: { proofId: proof.id, ...sent } });
 
     const sent = { changes: { personName: "Carla M. Mendes" }, why: "Her whole name" };
-    const [first, second] = [await correct(sent), await correct(sent)];
+    // Two people press at once, and one record takes its place.
+    const answers = await Promise.all([correct(sent), correct(sent)]);
+    const first = answers.find(({ status }) => status === "ready");
 
-    expect(first.status).toBe("ready");
-    expect(second).toStrictEqual({ reason: "alreadyCorrected", status: "refused" });
+    expect(answers.filter((answer) => answer !== first)).toStrictEqual([
+      { reason: "alreadyCorrected", status: "refused" },
+    ]);
 
     const file = await get(world, {
       capability: readInspectorFile,
@@ -107,7 +110,7 @@ describe("a proof", () => {
 
     const [old, now] = await Promise.all([
       readCertificate(proof.code),
-      readCertificate(first.status === "ready" ? first.data.code : ""),
+      readCertificate(first?.status === "ready" ? first.data.code : ""),
     ]);
 
     expect(old).toMatchObject({ isCurrent: false, name: "Carla Mendes", replacedBy: now?.code });
@@ -127,6 +130,31 @@ describe("a proof", () => {
     await expect(
       correct({ changes: { doneOn: "2025-01-01" }, proofId: here.id, why: "Earlier" }),
     ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
+  });
+
+  it("whose day was told wrong is good, and comes around again, from the right one", async () => {
+    const { proofOf, trainingId, world } = await makeTrained("carla");
+    const { id, validUntil } = await proofOf("carla");
+
+    expect(validUntil).not.toStrictEqual(new Date("2026-02-10"));
+
+    await get(world, {
+      capability: correctProof,
+      sent: { changes: { doneOn: "2024-02-10" }, proofId: id, why: "It was in February 2024" },
+    });
+
+    await expect(proofOf("carla")).resolves.toMatchObject({
+      doneOn: new Date("2024-02-10"),
+      taughtOn: new Date("2024-02-10"),
+      validUntil: new Date("2026-02-10"),
+    });
+
+    // Those two years are over, so there's a new one to take.
+    await expect(
+      world.db.teamsWork.count({
+        where: { doneOn: null, personId: world.people.carla.id, trainingId },
+      }),
+    ).resolves.toBe(1);
   });
 
   it("opens by its code as people type it, with what its law wants and nothing of how they signed in", async () => {

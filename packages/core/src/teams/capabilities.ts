@@ -35,9 +35,17 @@ import {
   undoPastTraining,
 } from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import {
+  answerCertificate,
+  listSentCertificates,
+  seeMyCertificates,
+  sendCertificate,
+} from "./proof/sent-certificates";
 import { excusePerson } from "./required/excuse";
+import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
 import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
+import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
 import { readRequired } from "./required/read-required";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
@@ -50,6 +58,7 @@ import { seeMyWork } from "./work/see-my-work";
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   addPastTraining,
   addSignedSheet,
+  answerCertificate,
   answerLawQuestion,
   applyPeopleList,
   approvePeople,
@@ -66,6 +75,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listPeople,
   listPeopleLists,
   listRequired,
+  listSentCertificates,
   listWaitingPeople,
   makeGroup,
   makeInspectorLink,
@@ -92,6 +102,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  answerQuestionToMe,
+  askAboutTraining,
   claimPracticeLine,
   claimPracticeReview,
   dropPracticeLine,
@@ -100,10 +112,15 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  seeMyCertificates,
   seeMyPlace,
   seeMyProofFolder,
   seeMyWork,
   seePractice,
+  seeQuestionsToMe,
+  seeWhatsLeft,
+  sendCertificate,
   settlePracticeLine,
+  signPolicy,
   startPractice,
 ];

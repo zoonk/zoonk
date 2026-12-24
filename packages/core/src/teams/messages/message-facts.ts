@@ -13,6 +13,8 @@ import { digestToken, newToken } from "../joining/tokens";
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
+  /** To whoever asked about a course. */
+  answer: { answer: string; by: string | null; question: string; title: string };
   /** Somebody said yes to them. */
   approved: { by: string | null };
   /** To whoever runs it: people wait for a yes. */
@@ -26,6 +28,8 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** To one of the two who answer about a course. `from` is null when the name was left off. */
+  question: { answerBy: Date | null; from: string | null; question: string; title: string };
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -86,7 +90,35 @@ async function readFirstWork(db: SystemDb, personId: string): Promise<string | n
   return work?.training?.title ?? null;
 }
 
+function readQuestion(db: SystemDb, id: string) {
+  return db.teamsNote.findFirst({
+    include: {
+      from: { select: { name: true } },
+      to: { select: { name: true } },
+      training: { select: { title: true } },
+    },
+    where: { id, kind: "question" },
+  });
+}
+
 export const MESSAGE_READERS: Readers = {
+  answer: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+
+      // Read on the page before this left, there's nothing to say.
+      return note?.answer && !note.answerSeenAt
+        ? {
+            answer: note.answer,
+            by: note.to?.name ?? null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
+    },
+    to: "themselves",
+  },
+
   approved: {
     read: async ({ db, message }) => ({ by: await readName(db, message.about) }),
     to: "themselves",
@@ -134,6 +166,22 @@ export const MESSAGE_READERS: Readers = {
       ]);
 
       return { buddy, first, from, lead, path: `/i/${token}` };
+    },
+    to: "themselves",
+  },
+
+  question: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+
+      return note && !note.answeredAt
+        ? {
+            answerBy: note.answerBy,
+            from: note.showsName ? note.from.name : null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
     },
     to: "themselves",
   },

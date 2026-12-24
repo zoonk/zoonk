@@ -68,6 +68,9 @@ function render({
 
 function writeMessage(message: TeamsEmail): Promise<MessageWords> {
   switch (message.kind) {
+    case "answer":
+      return MESSAGE_WRITERS.answer(message);
+
     case "approved":
       return MESSAGE_WRITERS.approved(message);
 
@@ -76,6 +79,9 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
 
     case "invite":
       return MESSAGE_WRITERS.invite(message);
+
+    case "question":
+      return MESSAGE_WRITERS.question(message);
 
     default:
       return message satisfies never;

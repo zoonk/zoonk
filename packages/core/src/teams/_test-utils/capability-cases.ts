@@ -22,6 +22,11 @@ export function sheetOf(organizationId: string): string {
   return `https://files.private.blob.vercel-storage.com/teams/${organizationId}/${randomUUID()}.jpg`;
 }
 
+/** Where the photo of somebody's own certificate is. */
+export function certificateOf(whose: { organizationId: string; personId: string }): string {
+  return `https://files.private.blob.vercel-storage.com/teams-people/${whose.organizationId}-${whose.personId}/${randomUUID()}.jpg`;
+}
+
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // One already added, which whoever may add it hears.
@@ -36,6 +41,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       sheet: sheetOf(organizationId),
       workIds: [refunds.workOf("noah")],
     }),
+  },
+  answerCertificate: {
+    can: RUN,
+    input: ({ sentCertificateId }) => ({ certificateId: sentCertificateId, counts: null }),
   },
   answerLawQuestion: {
     can: RUN,
@@ -90,6 +99,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   listPeopleLists: { can: RUN, input: () => ({}) },
   listRequired: { can: RUN, input: () => ({}) },
+  listSentCertificates: { can: RUN, input: () => ({}) },
   listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeInspectorLink: { can: RUN, input: () => ({ days: 7 }) },
@@ -173,6 +183,19 @@ function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
 }
 
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  answerQuestionToMe: {
+    input: ({ questionTo }, persona) => ({ answer: "By phone.", questionId: questionTo(persona) }),
+    isAboutTheirs: true,
+  },
+  askAboutTraining: {
+    input: ({ forklifts, people }) => ({
+      showsName: true,
+      toId: people.elena.id,
+      trainingId: forklifts.trainingId,
+      words: "Who checks the brakes?",
+    }),
+    isAboutTheirs: false,
+  },
   claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
   claimPracticeReview: aboutRun(),
   dropPracticeLine: aboutRun(() => ({ position: 1 })),
@@ -184,6 +207,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     positions: [],
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
+  seeMyCertificates: { input: () => ({}), isAboutTheirs: false },
   seeMyPlace: { input: () => ({}), isAboutTheirs: false },
   seeMyProofFolder: { input: () => ({}), isAboutTheirs: false },
   seeMyWork: {
@@ -191,7 +215,28 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     isAboutTheirs: true,
   },
   seePractice: aboutRun(),
+  seeQuestionsToMe: { input: () => ({}), isAboutTheirs: false },
+  seeWhatsLeft: {
+    input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
+    isAboutTheirs: true,
+  },
+  sendCertificate: {
+    input: ({ organizationId, people }, persona) => ({
+      file: certificateOf({ organizationId, personId: people[persona].id }),
+      said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },
+    }),
+    isAboutTheirs: false,
+  },
   settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
+  signPolicy: {
+    input: ({ refunds }, persona) => ({
+      how: "tap",
+      name: "Somebody",
+      textHash: "other words",
+      workId: refunds.workOf(persona),
+    }),
+    isAboutTheirs: true,
+  },
   startPractice: {
     input: ({ practice }) => ({
       channel: "colleague",
