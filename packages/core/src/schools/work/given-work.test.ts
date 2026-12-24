@@ -13,6 +13,7 @@ import { workInSchool } from "../access/work-in-school";
 import { listMyWork } from "../student/list-my-work";
 import { readAssignmentContent } from "./assignment-content";
 import { checkAnswer, checkWork, seeToCheck } from "./check-work";
+import { getToGive } from "./get-to-give";
 import { giveWork, takeBackWork } from "./give-work";
 import { addWorkFile, handIn, keepDraft, takeBackHandIn } from "./hand-in";
 import { handInFor } from "./hand-in-for";
@@ -106,6 +107,30 @@ describe("work a teacher gives", () => {
       reason: "notThere",
       status: "refused",
     });
+  });
+
+  it("offers a class of several grades what its oldest can do, and leaves the youngest out", async () => {
+    const { classId, classSubjectId, enrollmentId } = world.home;
+    const { lessonId } = world.home.given;
+
+    const see = () => asTeacher(() => ready(getToGive({ classSubjectId, lessonId })));
+
+    await expect(see()).resolves.toMatchObject({ isForAll: true, what: { lessonId } });
+
+    const setOthers = (gradeKey: string) =>
+      workInSchool(world.home.schoolId, ({ db }) =>
+        db.enrollment.updateMany({
+          data: { gradeKey },
+          where: { classId, id: { not: enrollmentId } },
+        }),
+      );
+
+    await setOthers("1");
+    const mixed = await see();
+    await setOthers("6");
+
+    expect(mixed).toMatchObject({ isForAll: false, what: { lessonId } });
+    expect(mixed?.students.map((student) => student.enrollmentId)).toStrictEqual([enrollmentId]);
   });
 
   it("is given once when it's sent twice", async () => {

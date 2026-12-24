@@ -65,15 +65,19 @@ async function Give({ params, searchParams }: Props) {
     );
   }
 
+  const forIds =
+    typeof query.for === "string" ? query.for.split(",").filter((id) => isUuid(id)) : [];
+
   const given =
-    readyOrMissing(await getToGive({ classSubjectId, lessonId, skillId })) ?? notFound();
+    readyOrMissing(await getToGive({ classSubjectId, lessonId, personIds: forIds, skillId })) ??
+    notFound();
 
   return (
     <GiveWork
       back={{ href: getGivePath({ classId, subjectId: classSubjectId }), label: t("Give work") }}
       classId={classId}
       classSubjectId={classSubjectId}
-      forIds={typeof query.for === "string" ? query.for.split(",") : []}
+      forIds={forIds}
       given={given}
       key={`${lessonId}:${skillId}:${make}`}
       make={make ?? null}

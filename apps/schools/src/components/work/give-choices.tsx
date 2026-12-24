@@ -100,14 +100,19 @@ export function DueChoices({
 /** `these` are the ones the teacher came here for. */
 export type Receivers = { ids: string[]; kind: "all" | "picked" | "these" };
 
+/** Everyone. No ids means the whole class, whoever joins it later too. */
+export function pickAll({ isForAll, students }: Pick<ToGive, "isForAll" | "students">): Receivers {
+  return { ids: isForAll ? [] : students.map(({ enrollmentId }) => enrollmentId), kind: "all" };
+}
+
 /** The group they came for, the whole class, or a few by name. */
 export function WhoChoices({
-  given: { className, students },
+  given: { className, isForAll, students },
   onPick,
   receivers: { ids, kind },
   these,
 }: {
-  given: Pick<ToGive, "className" | "students">;
+  given: Pick<ToGive, "className" | "isForAll" | "students">;
   onPick: (receivers: Receivers) => void;
   receivers: Receivers;
   these: string[];
@@ -128,16 +133,22 @@ export function WhoChoices({
           </Toggle>
         )}
         <Toggle
-          onPressedChange={() => onPick({ ids: [], kind: "all" })}
+          onPressedChange={() => onPick(pickAll({ isForAll, students }))}
           pressed={kind === "all"}
           size="lg"
           variant="outline"
         >
-          {t({
-            description: "The whole class. {name} is its name, such as 6A.",
-            message: "All of {name}",
-            values: { name: className },
-          })}
+          {isForAll
+            ? t({
+                description: "The whole class. {name} is its name, such as 6A.",
+                message: "All of {name}",
+                values: { name: className },
+              })
+            : t({
+                description:
+                  "In a class of several grades, everyone but the ones who are too young for this.",
+                message: "Older students",
+              })}
         </Toggle>
         <Toggle
           onPressedChange={() => onPick({ ids, kind: "picked" })}
