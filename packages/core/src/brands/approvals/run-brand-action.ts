@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { logBrandAction } from "./_utils/log-brand-action";
 import {
@@ -69,6 +71,11 @@ export async function runBrandAction({
 
   if (result.status === "done") {
     logBrandAction(actor, kind);
+  }
+
+  // Refused means the page shows something older than what's there.
+  if (result.status === "refused" || !result.returnTo) {
+    revalidateCacheTags([brandTeamTag(actor.organizationId)]);
   }
 
   return result;
