@@ -80,6 +80,7 @@ import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { listToKeepRight, seeToKeepRight } from "./results/keep-right";
 import { sayStillRight } from "./results/say-still-right";
 import { seeHome } from "./results/see-home";
 import { seeMyTeam } from "./results/see-my-team";
@@ -147,6 +148,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listRoles,
   listSentCertificates,
   listTargets,
+  listToKeepRight,
   listWaitingPeople,
   makeGroup,
   makeInspectorLink,
@@ -187,6 +189,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeProofFolder,
   seeResults,
   seeSentFile,
+  seeToKeepRight,
   seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,

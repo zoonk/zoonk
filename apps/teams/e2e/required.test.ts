@@ -64,7 +64,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("link", { name: "Record who was taught in person" }).click();
   await page.getByLabel("Where").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
-  await page.getByRole("button", { name: "Somebody else" }).click();
+  await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("button", { name: "Carla Mendes" }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 

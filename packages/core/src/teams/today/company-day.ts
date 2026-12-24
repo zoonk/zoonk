@@ -10,6 +10,7 @@ import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
 import { daysBetween } from "../work/_utils/days";
+import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 
@@ -125,6 +126,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
       doneOn: null,
       dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },
       person: { leftOn: null },
+      ...notExcusedOn(today),
     },
   });
 
@@ -144,6 +146,30 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
           kind: "dueSoon",
           notBefore: now,
           personIds: [...new Set(them.map(({ personId }) => personId))],
+        }),
+      ),
+    ),
+  );
+}
+
+/** Whoever keeps a course right is asked on the day half a year passed. After that it waits on their Today. */
+export async function askKeepers({ now, organizationId }: OneCompany): Promise<void> {
+  const db = systemDb(prisma, organizationId);
+  const { today } = await readToday(db, now);
+
+  const trainings = await db.teamsTraining.findMany({
+    select: { id: true, keeperId: true },
+    where: { askKeeperOn: today, keeperId: { not: null }, state: "ready" },
+  });
+
+  await prisma.$transaction((tx) =>
+    Promise.all(
+      trainings.map(({ id: about, keeperId }) =>
+        oweMessages(tx, {
+          about,
+          kind: "stillRight",
+          notBefore: now,
+          personIds: keeperId ? [keeperId] : [],
         }),
       ),
     ),

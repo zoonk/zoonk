@@ -2,6 +2,8 @@ import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
+import { readToday } from "../people/_utils/read-today";
+import { notExcusedOn } from "../work/_utils/not-excused";
 import { type MessageGiven } from "./message-facts";
 
 const WEEK_DAYS = 7;
@@ -21,7 +23,25 @@ export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
 export type NudgeFacts = { from: string; title: string };
 
+export type StillRightFacts = { path: string; title: string };
+
 export type LeadWeekFacts = { waiting: { dueOn: Date | null; people: number; title: string }[] };
+
+/** `about` is the course. Null once somebody said it's right, or another person keeps it. */
+export async function readStillRight({
+  db,
+  message: { about: trainingId },
+  now,
+  person,
+}: MessageGiven<SystemDb>): Promise<StillRightFacts | null> {
+  const { today } = await readToday(db, now);
+
+  const training = await db.teamsTraining.findFirst({
+    where: { askKeeperOn: { lte: today }, id: trainingId, keeperId: person.id, state: "ready" },
+  });
+
+  return training && { path: `/courses/${training.id}/still-right`, title: training.title };
+}
 
 /** Null once they did it, it stopped, or it was theirs to give. */
 export async function readGiven({
@@ -54,14 +74,22 @@ export async function readGiven({
 export async function readDueSoon({
   db,
   message: { about },
+  now,
   person,
 }: MessageGiven<SystemDb>): Promise<DueSoonFacts | null> {
   const dueOn = new Date(about);
+  const { today } = await readToday(db, now);
 
   const works = await db.teamsWork.findMany({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { assignment: { pathId: null }, doneOn: null, dueOn, personId: person.id },
+    where: {
+      assignment: { pathId: null },
+      doneOn: null,
+      dueOn,
+      personId: person.id,
+      ...notExcusedOn(today),
+    },
   });
 
   const titles = works.flatMap(
@@ -137,6 +165,7 @@ export async function readLeadWeek({
       doneOn: null,
       dueOn: { lt: new Date(monday.getTime() + WEEK_DAYS * MS_PER_DAY) },
       personId: { in: await listLedPeople(db, person.id) },
+      ...notExcusedOn(monday),
     },
   });
 

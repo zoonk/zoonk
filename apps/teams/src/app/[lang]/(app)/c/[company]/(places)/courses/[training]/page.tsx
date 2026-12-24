@@ -2,6 +2,7 @@ import { canChange } from "@/components/courses/can-change";
 import { ChangeIt } from "@/components/courses/draft-bar";
 import { SourceRows } from "@/components/courses/source-rows";
 import { Give } from "@/components/give/give";
+import { RecordRow } from "@/components/required/record-row";
 import { Keeper } from "@/components/results/keeper";
 import {
   HardSubjects,
@@ -15,7 +16,7 @@ import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
-import { getDraftPath } from "@/lib/training-paths";
+import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -134,6 +135,7 @@ function Going({ company, making, seen }: { company: string; making: Making; see
         <WhoStillHasIt company={company} seen={seen} />
         <SmallTeam company={company} seen={seen} />
       </Suspense>
+      {seen.data.canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
           making &&

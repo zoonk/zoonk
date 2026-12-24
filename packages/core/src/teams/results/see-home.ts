@@ -4,6 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { hereOn } from "../people/_utils/is-away";
+import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
 import { readToday } from "./_utils/read-today";
 import { countStates } from "./_utils/work-state";
@@ -24,6 +26,8 @@ const decisionSchema = z.discriminatedUnion("kind", [
   z.object({ count: z.int(), kind: z.literal("proposals") }),
   /** A course nobody said yes to. */
   z.object({ id: uuidSchema(), kind: z.literal("draft"), title: z.string() }),
+  /** A law's course that waits for what only the company can say, such as who to tell. */
+  z.object({ id: uuidSchema(), kind: z.literal("yourPart"), title: z.string() }),
   /** The day came to ask whoever keeps it if it's still right. */
   z.object({
     id: uuidSchema(),
@@ -63,8 +67,9 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
     where: {
       doneOn: null,
       dueOn: { lt: new Date(today.getTime() + DUE_WITHIN_DAYS * MS_PER_DAY) },
-      person: { leftOn: null },
+      person: { leftOn: null, ...hereOn(today) },
       training: { cardId: { not: null } },
+      ...notExcusedOn(today),
     },
   });
 
@@ -97,7 +102,7 @@ async function readDecisions(
     }),
     db.teamsProposal.count({ where: { state: "waiting" } }),
     db.teamsTraining.findMany({
-      include: { keeper: { select: { id: true, name: true } } },
+      include: { editions: { select: { id: true } }, keeper: { select: { id: true, name: true } } },
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
     }),
@@ -119,11 +124,13 @@ async function readDecisions(
       : []),
     ...(proposals > 0 ? [{ count: proposals, kind: "proposals" as const }] : []),
     ...due,
-    ...trainings.map(({ id, keeper, state, title }): Decision =>
-      state === "draft"
-        ? { id, kind: "draft", title }
-        : { id, keeper: keeper?.name ?? null, kind: "stillRight", title },
-    ),
+    ...trainings.map(({ cardId, editions, id, keeper, state, title }): Decision => {
+      if (state === "draft") {
+        return { id, kind: cardId && editions.length === 0 ? "yourPart" : "draft", title };
+      }
+
+      return { id, keeper: keeper?.name ?? null, kind: "stillRight", title };
+    }),
     ...notes
       .filter(({ kind }) => kind !== "feedback")
       .map(({ id, trainingId, words }) => ({

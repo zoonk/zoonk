@@ -115,6 +115,9 @@ describe("a company's data", () => {
     expect(next).toBeNull();
     expect(proofs).toHaveLength(await world.db.teamsProof.count());
     expect(proofs.map(({ corrected }) => corrected)).toContain("The whole name");
+    // A file with a page for each person reads them one after another, and skips what another record replaced.
+    expect(proofs.map(({ name }) => name)).toStrictEqual(proofs.map(({ name }) => name).toSorted());
+    expect(proofs.filter(({ isReplaced }) => isReplaced)).toHaveLength(1);
   });
 
   it("ends its plan that day when it closes, keeps everything, and opens again", async () => {

@@ -5,7 +5,7 @@ import { CSV_START } from "@zoonk/utils/csv";
 /** A file for whoever asked, written as each part is read, so years of it never sit whole in memory. */
 export function fileResponse(
   parts: AsyncGenerator<string, void>,
-  { name, type }: { name: string; type: "text/csv" | "text/plain" },
+  { name, type }: { name: string; type: "text/csv" | "text/html" | "text/plain" },
 ): Response {
   const encoder = new TextEncoder();
   // The rest is read after the route answered, and each part asks again who this is.

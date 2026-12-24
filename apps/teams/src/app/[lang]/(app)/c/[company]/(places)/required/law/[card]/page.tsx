@@ -1,4 +1,5 @@
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
+import { LawLessons } from "@/components/required/law-lessons";
 import { LawLines } from "@/components/required/law-lines";
 import { AddCity, NoCourseNote } from "@/components/required/no-course";
 import { SetUp } from "@/components/required/set-up";
@@ -11,6 +12,7 @@ import { getWayTaught, isTaughtHere } from "@zoonk/core/requirements/course-hour
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { getLawDates } from "@zoonk/core/teams/required/law-dates";
+import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -62,6 +64,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
   const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
   const isSoon = taught === "soon";
+  const lessons = taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
 
   const isCityMissing =
     taught === "elsewhere" &&
@@ -83,7 +86,13 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
             </NoticeCardTitle>
           </NoticeCard>
         )}
-        <LawLines asks={card.asks} card={card} isTaughtHere={taught === "here" || isSoon} />
+        <LawLines
+          asks={card.asks}
+          card={card}
+          isTaughtHere={taught === "here" || isSoon}
+          readsAt={lessons ? address : undefined}
+        />
+        {lessons && <LawLessons cardId={card.id} company={address} lessons={lessons} />}
         <NoCourseNote card={card} taught={taught} />
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>

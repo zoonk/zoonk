@@ -4,6 +4,7 @@ import { NewPeopleToMe } from "@/components/path/new-people";
 import { QuestionsRow } from "@/components/required/questions-row";
 import { Home } from "@/components/results/home";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
+import { StillRightRows } from "@/components/today/still-right-rows";
 import { getOffer } from "@/lib/billing";
 import { getFirstName } from "@/lib/first-name";
 import { getHome } from "@/lib/lead-reads";
@@ -100,6 +101,9 @@ export default function TodayPage({ params }: Props) {
       </Suspense>
       <Suspense fallback={null}>
         <NewPeopleToMe params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <StillRightRows params={params} />
       </Suspense>
       <Suspense fallback={<RowsSkeleton />}>
         <Today params={params} />

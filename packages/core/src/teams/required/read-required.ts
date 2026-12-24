@@ -6,6 +6,7 @@ import { getWayTaught } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { readCoverage } from "./_utils/coverage";
 import { toLawPointKey } from "./_utils/law-lessons";
@@ -23,7 +24,10 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const missingSchema = namedSchema.extend({
   dueOn: daySchema.nullable(),
-  excused: z.object({ until: daySchema, why: z.string().nullable() }).nullable(),
+  /** Out until they're back, or excused from this one until a day. `until` is null while nobody knows it. */
+  excused: z
+    .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
+    .nullable(),
   hasStarted: z.boolean(),
   waitsForSheet: z.boolean(),
   workId: uuidSchema().nullable(),
@@ -77,6 +81,8 @@ export const readRequired = defineTeamsRead({
         .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
         .nullable(),
     }),
+    /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
+    selfId: uuidSchema().nullable(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
     /** The day it is at the company. */
@@ -147,7 +153,7 @@ export const readRequired = defineTeamsRead({
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
-        excused: excused && { ...excused, until: toIsoDay(excused.until) },
+        excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
         waitsForSheet: person.workId !== null && sheets.has(person.workId),
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
@@ -157,6 +163,7 @@ export const readRequired = defineTeamsRead({
         otherAnswerer: nameOf(training.otherAnswererId),
         policy,
       },
+      selfId: holdsNeed(actor, "runs") ? null : actor.personId,
       taught: card ? getWayTaught(card, facts) : "here",
       title: training.title,
       today,

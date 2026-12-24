@@ -2,12 +2,17 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { getWayTaught } from "../../requirements/course-hours";
+import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
+import { listAsks } from "../required/_utils/list-asks";
+import { getLawDates } from "../required/law-dates";
+import { toRequirementFacts } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -50,6 +55,38 @@ const questionSchema = z.object({
   id: uuidSchema(),
   question: z.string(),
 });
+
+const lawSchema = z.object({
+  /** What it asks of a company like this one, by the lines of its card. */
+  askIds: z.array(z.string()),
+  cardId: z.string(),
+  everyMonths: z.int().nullable(),
+  isCompanysChoice: z.boolean(),
+  taught: z.enum(["elsewhere", "here", "inPerson"]),
+});
+
+/** The law a course answers while it's still ours, which has no lessons of the company's to list. */
+function readLaw(
+  { cardId }: { cardId: string },
+  company: Parameters<typeof toRequirementFacts>[0],
+): z.input<typeof lawSchema> | null {
+  const card = findLawCard(cardId);
+
+  if (!card) {
+    return null;
+  }
+
+  const facts = toRequirementFacts(company);
+  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
+
+  return {
+    askIds: listAsks(card, facts).map(({ id }) => id),
+    cardId,
+    everyMonths,
+    isCompanysChoice,
+    taught: getWayTaught(card, facts),
+  };
+}
 
 async function readEdition(
   db: TransactionClient,
@@ -126,6 +163,8 @@ export const seeTraining = defineTeamsRead({
     /** Its lessons are the company's to change, not ones of Zoonk's it picked. */
     isOwn: z.boolean(),
     keeper: personSchema.nullable(),
+    /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
+    law: lawSchema.nullable(),
     left: z.object({
       isUnchecked: z.boolean(),
       openPoints: z.int(),
@@ -151,7 +190,8 @@ export const seeTraining = defineTeamsRead({
   run: async ({ actor, db, now }, { trainingId }) => {
     const { organizationId, seesNames } = actor;
 
-    const [training, left, points] = await Promise.all([
+    const [company, training, left, points] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
       db.teamsTraining.findFirst({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
@@ -212,7 +252,7 @@ export const seeTraining = defineTeamsRead({
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
     const counts = new Map(points.map(({ _count, state }) => [state, _count]));
-    const { id, isOpen, keeper, situation, state, title, version } = training;
+    const { cardId, id, isOpen, keeper, situation, state, title, version } = training;
 
     return {
       documents: documents.map((document) => ({
@@ -236,6 +276,7 @@ export const seeTraining = defineTeamsRead({
       isOpen,
       isOwn: editions.every(({ isOwn }) => isOwn),
       keeper: seesNames ? keeper : null,
+      law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
       left: {
         isUnchecked: left.isUnchecked,
         openPoints: left.openPoints,

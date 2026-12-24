@@ -92,14 +92,16 @@ function usePages(company: MyCompany, words: string): PaletteItem[] {
   ];
 }
 
+type Found = Pick<CompanySearch["courses"][number], "id" | "isReady" | "isRequired">;
+
 function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   const t = useExtracted();
   const names = usePlaceNames();
   const { address, role } = company;
 
-  // As on Courses: a finished one opens on how it goes, for whoever sees that, and a draft on its lessons.
-  const toMade = ({ id, isReady }: { id: string; isReady: boolean }) =>
-    isReady && leadsPeople(company)
+  // As on Courses: a finished one opens on how it goes, for whoever sees that. A draft, or a law's, on its lessons.
+  const toMade = ({ id, isReady, isRequired }: Found) =>
+    isReady && !isRequired && leadsPeople(company)
       ? getTrainingPath(address, id)
       : getDraftPath({ company: address, trainingId: id });
 
@@ -119,7 +121,7 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
     {
       items: found.courses.map(({ id, isMade, isReady, isRequired, title, workId }) => ({
         detail: toDetail(workId),
-        href: isMade ? toMade({ id, isReady }) : getGivenPath(address, id),
+        href: isMade ? toMade({ id, isReady, isRequired }) : getGivenPath(address, id),
         icon: isRequired ? ShieldCheckIcon : BookOpenIcon,
         id,
         label: title,

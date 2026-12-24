@@ -76,8 +76,11 @@ describe("somebody at two companies", () => {
   });
 
   it("runs nothing at one for owning the other", async () => {
+    // What anybody there may ask answers by itself whose it is: the permission test holds it.
+    const byRole = TEAMS_CAPABILITIES.filter(({ needs }) => needs !== "works");
+
     const answers = await learns.as("nina", () =>
-      askAll(TEAMS_CAPABILITIES, (capability) =>
+      askAll(byRole, (capability) =>
         runTeamsCapability({
           capability,
           company: learns.address,

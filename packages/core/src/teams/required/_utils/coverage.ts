@@ -1,10 +1,16 @@
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
+import { isAwayOn } from "../../people/_utils/is-away";
+
+/**
+ * Why somebody isn't counted. `isAway`: they're out, from everything, until the day they're back or until somebody
+ * says so (null). Otherwise it's this one training, until a day and with why, as somebody said.
+ */
+type Excused = { isAway: boolean; until: Date | null; why: string | null };
 
 type MissingPerson = {
   dueOn: Date | null;
-  /** On leave, until when and why, as somebody said. They aren't counted until then. */
-  excused: { until: Date; why: string | null } | null;
+  excused: Excused | null;
   hasStarted: boolean;
   id: string;
   name: string;
@@ -20,8 +26,6 @@ export type Coverage = {
 
 const NOBODY: Coverage = { all: 0, done: 0, missing: [] };
 
-type Row = { dueOn: Date | null; id: string; personId: string; startedOn: Date | null };
-
 /** On whom each training counts today. A proof that's still good counts through the month its next round is open. */
 export async function readCoverage(
   db: PeopleDb,
@@ -31,7 +35,7 @@ export async function readCoverage(
 
   const [people, works, proofs] = await Promise.all([
     db.teamsPerson.findMany({
-      select: { id: true, name: true },
+      select: { awayFrom: true, awayUntil: true, id: true, name: true },
       where: { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } },
     }),
     db.teamsWork.findMany({
@@ -55,22 +59,28 @@ export async function readCoverage(
     }),
   ]);
 
-  const names = new Map(people.map(({ id, name }) => [id, name]));
+  const personOf = new Map(people.map((person) => [person.id, person]));
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
   const proofsOf = Map.groupBy(proofs, ({ trainingId }) => trainingId);
 
-  const isExcused = (work: (typeof works)[number]) =>
-    work.excusedUntil !== null && work.excusedUntil >= today;
+  type Open = (typeof works)[number] | undefined;
 
-  const toMissing = (personId: string, open: (Row & (typeof works)[number]) | undefined) => ({
+  const toExcused = (person: (typeof people)[number], open: Open): Excused | null => {
+    if (isAwayOn(today, person)) {
+      return { isAway: true, until: person.awayUntil, why: null };
+    }
+
+    return open?.excusedUntil && open.excusedUntil >= today
+      ? { isAway: false, until: open.excusedUntil, why: open.excusedWhy }
+      : null;
+  };
+
+  const toMissing = (person: (typeof people)[number], open: Open): MissingPerson => ({
     dueOn: open?.dueOn ?? null,
-    excused:
-      open?.excusedUntil && isExcused(open)
-        ? { until: open.excusedUntil, why: open.excusedWhy }
-        : null,
+    excused: toExcused(person, open),
     hasStarted: Boolean(open?.startedOn),
-    id: personId,
-    name: names.get(personId) ?? "",
+    id: person.id,
+    name: person.name,
     workId: open?.id ?? null,
   });
 
@@ -79,7 +89,7 @@ export async function readCoverage(
     const kept = proofsOf.get(trainingId) ?? [];
 
     const reached = new Set(
-      [...given, ...kept].flatMap(({ personId }) => (names.has(personId) ? [personId] : [])),
+      [...given, ...kept].flatMap(({ personId }) => personOf.get(personId) ?? []),
     );
 
     const covered = new Set(
@@ -95,8 +105,8 @@ export async function readCoverage(
     const openOf = new Map(given.map((work) => [work.personId, work]));
 
     const missing = [...reached]
-      .filter((id) => !covered.has(id))
-      .map((id) => toMissing(id, openOf.get(id)))
+      .filter(({ id }) => !covered.has(id))
+      .map((person) => toMissing(person, openOf.get(person.id)))
       .toSorted(
         (a, b) =>
           Number(a.dueOn ?? Infinity) - Number(b.dueOn ?? Infinity) || a.name.localeCompare(b.name),

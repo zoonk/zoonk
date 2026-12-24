@@ -2763,6 +2763,9 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isOurs": {
+                            "type": "boolean"
+                          },
                           "isRequired": {
                             "type": "boolean"
                           },
@@ -2824,6 +2827,7 @@
                         "required": [
                           "documents",
                           "id",
+                          "isOurs",
                           "isRequired",
                           "keeper",
                           "languages",
@@ -2935,6 +2939,9 @@
                         {
                           "type": "object",
                           "properties": {
+                            "canTeach": {
+                              "type": "boolean"
+                            },
                             "done": {
                               "type": "integer",
                               "minimum": -9007199254740991,
@@ -3033,6 +3040,7 @@
                             }
                           },
                           "required": [
+                            "canTeach",
                             "done",
                             "dueOn",
                             "hard",
@@ -3205,6 +3213,58 @@
                               "required": [
                                 "id",
                                 "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "law": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "askIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "cardId": {
+                                  "type": "string"
+                                },
+                                "everyMonths": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "isCompanysChoice": {
+                                  "type": "boolean"
+                                },
+                                "taught": {
+                                  "type": "string",
+                                  "enum": [
+                                    "elsewhere",
+                                    "here",
+                                    "inPerson"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "askIds",
+                                "cardId",
+                                "everyMonths",
+                                "isCompanysChoice",
+                                "taught"
                               ],
                               "additionalProperties": false
                             },
@@ -3410,6 +3470,7 @@
                         "isOpen",
                         "isOwn",
                         "keeper",
+                        "law",
                         "left",
                         "notYet",
                         "official",
