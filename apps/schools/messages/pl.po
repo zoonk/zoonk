@@ -1965,7 +1965,7 @@ msgstr "Duży ekran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Zapytaj wszystkich"
+msgstr "Zapytaj klasę"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -5415,9 +5415,10 @@ msgid "Joined the school"
 msgstr "Dołączenie do szkoły"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "Odejście ze szkoły"
+msgstr "Poza szkołą"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Oddane, jeszcze bez oceny"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Poza szkołą"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "Poza klasą"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8156,7 +8154,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Usunięto"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "To jest zamknięte. Dlaczego zmieniasz?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Według czego liczymy"
 
 #. Over a column of school terms.
@@ -8721,9 +8719,9 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Kartonik trzymany na cztery sposoby. Litera u góry to odpowiedź: A, B, C lub D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
-msgstr "Ekran potrzebuje internetu. Twoje pytania nie."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
+msgstr "Duży ekran potrzebuje internetu. Twoje pytania nie."
 
 #: src/components/room/open-board.tsx
 msgctxt "mMp7hg"
@@ -9590,12 +9588,12 @@ msgstr "Słucha, jak uczniowie czytają na głos"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "euJJqW"
 msgid "Drafts plans and tests"
-msgstr "Przygotowuje szkice scenariuszy i sprawdzianów"
+msgstr "Szkicuje scenariusze i sprawdziany"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "rJIo2e"
 msgid "Drafts report comments"
-msgstr "Przygotowuje szkice opinii na świadectwa"
+msgstr "Szkicuje opinie na świadectwa"
 
 #. Under the switch that lets AI read students' writing before their teacher.
 #: src/components/settings/ai-tool-switches.tsx
@@ -9775,6 +9773,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "rocznie, do {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "Z nauczycielem"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "Od nauczyciela"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Napisane przez nauczyciela"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "Twoja klasa jeszcze tu nie dotarła"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Ukończony"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "Od nauczyciela"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12739,9 +12742,9 @@ msgid "{name}, new"
 msgstr "{name}, nowa"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
-msgstr "Zakończ tutaj"
+msgctxt "lHYcOb"
+msgid "Finish school here"
+msgstr "Kończą tu szkołę"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

@@ -249,7 +249,7 @@ msgstr "Henüz öğrenci yok"
 #: src/components/roles/use-area-names.ts
 msgctxt "F4uo6q"
 msgid "Logging in"
-msgstr "Oturum açma"
+msgstr "Öğrenci girişi"
 
 #. A page about one class.
 #. The class a student is in.
@@ -642,7 +642,7 @@ msgstr "Sonraki"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Bu hafta takip edilecek öğrenciler"
+msgstr "Bu hafta takip"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -1965,7 +1965,7 @@ msgstr "Büyük ekran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Herkese soru sor"
+msgstr "Sınıfa sor"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -3555,7 +3555,7 @@ msgstr "Notlar, devamsızlıklar, ödevler ve ailenin okuyabildiği gözlemler."
 #: src/components/data/hold-sheet.tsx
 msgctxt "gIKTju"
 msgid "Don’t delete yet"
-msgstr "Şimdilik silme"
+msgstr "Silinmesini beklet"
 
 #: src/components/data/family-asks.tsx
 msgctxt "sinoJl"
@@ -5415,6 +5415,7 @@ msgid "Joined the school"
 msgstr "Okula katıldı"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Okuldan ayrıldı"
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Teslim edildi, notu bekliyor"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Ayrıldı"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "Sınıftan ayrıldı"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -6773,7 +6771,7 @@ msgstr "Önceki okulundan"
 #: src/components/marks/result-sheet.tsx
 msgctxt "sjBl5S"
 msgid "Don’t count it"
-msgstr "Sayma"
+msgstr "Sayılmasın"
 
 #: src/components/marks/skill-sheet.tsx
 msgctxt "RGUC_e"
@@ -8156,7 +8154,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Çıkarıldı"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "Bu kapatıldı. Neden değişsin?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Neye göre sayılıyor"
 
 #. Over a column of school terms.
@@ -8721,8 +8719,8 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Dört farklı yönde kaldırılan bir kart. Üstte kalan harf cevaptır: A, B, C ya da D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
 msgstr "Büyük ekran internet ister. Sorularınız istemez."
 
 #: src/components/room/open-board.tsx
@@ -9775,10 +9773,11 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "yıllık, son gün {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "bitiş: {day}"
+msgstr "son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "Öğretmeninle"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "Öğretmeninden"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Öğretmenin yazdı"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "Sınıfın henüz buraya gelmedi"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Tamamlandı"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "Öğretmeninden"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -11465,7 +11468,7 @@ msgstr "Değerlendirirken bakacağınız iyi bir cevap"
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
-msgstr "Sürüm {letter}"
+msgstr "{letter} kitapçığı"
 
 #: src/components/tests/print-test.tsx
 msgctxt "EQQXlX"
@@ -12248,7 +12251,7 @@ msgstr "Son gün: {day}"
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
-msgstr "{count, plural, one {# değerlendirilecek} other {# değerlendirilecek}}"
+msgstr "{count, plural, one {# bekliyor} other {# bekliyor}}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "syznXi"
@@ -12739,9 +12742,9 @@ msgid "{name}, new"
 msgstr "{name}, yeni"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
-msgstr "Burada bitiriyor"
+msgctxt "lHYcOb"
+msgid "Finish school here"
+msgstr "Okulu burada bitiriyor"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

@@ -57,7 +57,10 @@ const ORDINAL_DAY = /^(?<day>[2-6])(?:[ªº]|a(?!\.?\s?m|\p{L}))/iu;
 const WORD = /^(?:\p{L}|\p{M}|-(?=\p{L}))+\.?|^./u;
 
 const TIME =
-  /^(?<hour>\d{1,2})(?:(?:[:.h時시]\s?(?<minute>\d{2})?(?:分|분|min)?)|(?=\s*[ap]\.?\s?m)|(?!\d))(?:\s*(?<half>[ap])\.?\s?m\b\.?)?/iu;
+  /^(?<hour>\d{1,2})(?:(?:[:.時시]\s?(?<minute>\d{2})?(?:分|분|min)?)|(?=\s*[ap]\.?\s?m)|(?!\d))(?:\s*(?<half>[ap])\.?\s?m\b\.?)?/iu;
+/** "9h15", and "9 h 15" as French writes it. The 10 of "9 h, 10 h" and of "9h 10h" is the next hour. */
+const HOUR_TIME =
+  /^(?<hour>\d{1,2})\s?h(?!\p{L})(?:\s?(?<minute>\d{2})(?!\d|\s?h(?!\p{L}))(?:\s?min(?!\p{L}))?)?/iu;
 
 /** "A" for 1, as schools name the days or weeks that take turns. */
 export function toLetter(place: number): string {
@@ -139,7 +142,7 @@ function toHours({
 }
 
 function readTime({ rest, uses12Hours }: Place): Found | null {
-  const found = TIME.exec(rest);
+  const found = HOUR_TIME.exec(rest) ?? TIME.exec(rest);
   const { half, hour, minute = "0" } = found?.groups ?? {};
 
   if (!found || !hour) {

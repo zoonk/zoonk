@@ -4,6 +4,8 @@ export type CallEndingEvent =
   | { at: number; type: "turnStarted" }
   | { at: number; type: "turnEnded" }
   | { at: number; type: "characterSpoke" }
+  /** The model knows that what the character says next is its last. */
+  | { at: number; type: "lastReplyNext" }
   /** The learner's own words came back as a transcript: they spoke, a moment before. */
   | { at: number; type: "learnerHeard" }
   /** A microphone sample: `speaking` already holds the platform's hangover. */

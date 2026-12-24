@@ -5415,9 +5415,10 @@ msgid "Joined the school"
 msgstr "学校に参加"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "学校を離れた"
+msgstr "この学校に在籍なし"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "提出済み・未採点"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "在籍なし"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "このクラスに在籍なし"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8156,7 +8154,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "外しました"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "もう締められています。変更する理由は？"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "集計の方法"
 
 #. Over a column of school terms.
@@ -8721,8 +8719,8 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "カードは4つの向きで持てます。上に来た文字が答えです：A、B、C、D。"
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
 msgstr "大きな画面にはインターネットが必要です。質問だけなら、なくても使えます。"
 
 #: src/components/room/open-board.tsx
@@ -9775,6 +9773,7 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "年額（{day}まで）"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "先生といっしょに"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "先生から"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "先生からのひとこと"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "クラスはまだここまで進んでいません"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "完了"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "先生から"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12739,8 +12742,8 @@ msgid "{name}, new"
 msgstr "{name}（新規）"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
+msgctxt "lHYcOb"
+msgid "Finish school here"
 msgstr "ここで卒業"
 
 #: src/components/year/next-year.tsx
