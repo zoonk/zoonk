@@ -283,8 +283,7 @@ private fun BarBand(
                 } else {
                     Modifier
                 },
-            )
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            ).semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         if (band != null) {
             BarRow(
