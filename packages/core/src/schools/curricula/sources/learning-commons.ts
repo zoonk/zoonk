@@ -9,6 +9,10 @@ const SUBJECTS: Record<string, string> = {
   "Social Studies": "social-studies",
 };
 
+/** Wherever these standards are shown, their license wants this: https://www.thecorestandards.org/public-license */
+const COMMON_CORE_NOTICE =
+  "© Copyright 2010. National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.";
+
 const frameworkNode = z.object({
   identifier: z.string(),
   properties: z.object({
@@ -220,7 +224,10 @@ function toFramework({ identifier, properties }: FrameworkNode): CurriculumFrame
   const mayShow = properties.academicSubject !== "Science" || WROTE_ITS_SCIENCE.has(place);
 
   return {
-    credit: properties.attributionStatement,
+    credit: [
+      ...(properties.name.includes("Common Core") ? [COMMON_CORE_NOTICE] : []),
+      properties.attributionStatement,
+    ].join(" "),
     id: identifier,
     language: properties.inLanguage,
     license: properties.license,

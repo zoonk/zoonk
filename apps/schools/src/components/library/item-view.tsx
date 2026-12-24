@@ -7,7 +7,7 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { NotWritten } from "../plan/not-written";
-import { OfficialText } from "./official-text";
+import { OfficialCredit, OfficialText } from "./official-text";
 import { ReadyList } from "./ready-list";
 import { WrittenWith } from "./written-with";
 
@@ -89,7 +89,10 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
           <OfficialText item={item} />
           <ReadyList {...page} />
           {state !== "ready" && <NotWritten isAsked={state === "writing"} />}
-          {plan && <WrittenWith sources={plan.content.sources} />}
+          <div className="flex flex-col gap-3 empty:hidden">
+            {plan && <WrittenWith sources={plan.content.sources} />}
+            <OfficialCredit item={item} />
+          </div>
         </div>
         {standing}
       </div>

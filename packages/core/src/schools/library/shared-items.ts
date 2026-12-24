@@ -18,6 +18,7 @@ const ITEM_SELECT = {
     select: {
       credit: true,
       language: true,
+      license: true,
       name: true,
       publisherId: true,
       source: true,
@@ -37,6 +38,7 @@ type ItemRow = {
   framework: {
     credit: string | null;
     language: string;
+    license: string | null;
     name: string;
     publisherId: string;
     source: string | null;
@@ -54,7 +56,8 @@ type ItemRow = {
 export type NamedItem = { code: string | null; id: string; title: string };
 
 export type LibraryItem = NamedItem & {
-  credit: string | null;
+  /** The line its license asks for wherever the text is shown, and where that license is. */
+  credit: { license: string | null; words: string } | null;
   curriculum: string;
   framework: string;
   gradeKeys: string[];
@@ -89,7 +92,7 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
 
   return {
     ...toShown(row),
-    credit: framework.credit,
+    credit: framework.credit ? { license: framework.license, words: framework.credit } : null,
     curriculum: framework.publisherId,
     framework: framework.name,
     gradeKeys,
