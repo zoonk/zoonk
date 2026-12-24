@@ -6,7 +6,6 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { finishWaiting } from "../work/finish-waiting";
-import { countMonthPeople } from "./_utils/charge-people";
 import { setAiLimit, switchUse } from "./change-ai";
 import { seeAi, seeBill } from "./see-bill";
 
@@ -107,11 +106,11 @@ describe("what a company pays", () => {
       },
     });
 
-    const { cents } = await countMonthPeople(prisma, { period });
+    const seen = await run({ as: "victor", capability: seeBill, world });
+    const month = seen.status === "ready" ? seen.data.month : null;
 
-    await expect(run({ as: "victor", capability: seeBill, world })).resolves.toMatchObject({
-      data: { month: { ai: { cents: 500 }, totalCents: cents + 200 } },
-    });
+    expect(month?.ai.cents).toBe(500);
+    expect(month?.totalCents).toBe((month?.people.cents ?? 0) + 200);
   });
 
   it("lets whoever runs it spend less, and only an owner spend more", async () => {

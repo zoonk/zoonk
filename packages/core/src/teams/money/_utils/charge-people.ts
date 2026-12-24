@@ -50,7 +50,7 @@ export function toMonthPeople({
 }
 
 /** The same, read for one month. Nobody is named. */
-export async function countMonthPeople(
+async function countMonthPeople(
   tx: TransactionClient,
   { period }: { period: BrandPeriod },
 ): Promise<{ cents: number; personDays: number }> {
