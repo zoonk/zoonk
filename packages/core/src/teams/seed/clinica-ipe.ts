@@ -34,6 +34,7 @@ const CLINICA_IPE: SeededCompany = {
 
 const DONA_CELIA: PracticePage = {
   goals: ["Descobrir o motivo", "Oferecer outro horário", "Sair com um dia marcado"],
+  needsAsking: true,
   offer: "Quinta às 10h ou sexta às 15h. A primeira conversa é só conversa, sem tratamento.",
   opening: "Oi, aqui é a Célia. Quero desmarcar minha consulta de terça.",
   person: {

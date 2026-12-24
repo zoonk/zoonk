@@ -70,7 +70,7 @@ export function SituationTest({
         <>
           <p className="text-muted-foreground text-sm">
             {t(
-              "It plays itself 20 times first, against somebody good, somebody careless and somebody rude. It costs what 20 chats do.",
+              "It plays itself 8 times first, against somebody good, somebody careless and somebody rude, and 20 when it’s close. It costs what those chats do.",
             )}
           </p>
           <Button

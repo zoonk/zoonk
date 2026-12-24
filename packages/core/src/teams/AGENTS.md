@@ -44,6 +44,15 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does.
 
+## Making a course
+
+- **Its brief says what it came from** ([brief.ts](trainings/brief.ts)): the words somebody typed, the documents they picked and the answers they gave. Nothing else of the company's is read for it. With no document, its lessons stand on the laws and guidelines of the country the company works in, which `setCourseCountry` puts on the course, and its page names them or says it had no official text, which also covers a law whose site refused us.
+- **A rule is the document's own words** (`TeamsPoint`). `read-document-points` lists them and `place-document-points` looks for each in the lessons, but code has the last word: words no page holds are dropped, and a rule counts as taught only when the lesson's words and the rule's numbers are really there. Both run on policies with rules taken out on purpose, in the evals.
+- **Nobody gets a course before a person said yes** (`approveTraining`), and [whats-left.ts](trainings/whats-left.ts) is the only list of what stands between: lessons unwritten or unopened, rules neither taught nor left out by name, questions with no answer. A new reason joins it there, for a page and an AI alike.
+- **Another language goes out by itself** once it says every rule the first one says. Until then, people who read it get the first one.
+- **What an AI asks for is a proposal** ([proposals/](proposals/propose.ts)): it changes nothing until somebody opened every part and approved with their own passkey. A new thing an AI may ask for is a part in `apply-part.ts`, never a tool that writes.
+- **"This isn't how we do it" goes to one person,** whoever keeps the course right, and only they can read it. The name goes with it only when it was left on.
+
 ## Tests every capability joins
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), or [own-cases.ts](_test-utils/own-cases.ts) for something of a person’s own, with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.

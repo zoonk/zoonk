@@ -21,8 +21,9 @@ import {
 } from "./practice-transcript";
 
 /**
- * Not measured on its own cases yet. The chain is the one `call-goodbye` measured on the closest
- * job, reading the last line of a live conversation: Ember answered in 0.77 s p50 and 1.11 s p95.
+ * On this task's 138 lines, Ember marked all but two right and caught all 12 dangers three times
+ * out of three, in 1.5 s p50 and 2.2 s p95. Luna caught them too, but refused a good offer in three
+ * lines out of nine. Flash Lite missed one danger, and costs six times as much.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";

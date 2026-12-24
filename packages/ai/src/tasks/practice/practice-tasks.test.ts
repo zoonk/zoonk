@@ -21,6 +21,7 @@ vi.mock("ai", async (importOriginal) => {
 
 const PAGE: PracticePage = {
   goals: ["Find out why", "Say only what’s true", "Agree on a day"],
+  needsAsking: true,
   offer: "A new one in ten days.",
   opening: "My lamp came broken.",
   person: { about: "tired", age: 40, gender: "man", name: "Ivo Reis", relation: "a customer" },

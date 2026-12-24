@@ -158,11 +158,13 @@ function useLessonPublish({
 function Editor({
   canEdit: mayEdit,
   coursePath,
+  hasReview,
   lesson,
   started,
 }: {
   canEdit: boolean;
   coursePath: string;
+  hasReview: boolean;
   lesson: BrandLessonDetail;
   started: LessonDraft;
 }) {
@@ -207,7 +209,7 @@ function Editor({
             views={views}
             written={written}
           />
-          {views.length > 0 && (
+          {hasReview && views.length > 0 && (
             <PracticeQuestions
               answers={{ canEdit, draft, language, update }}
               askFor={askFor.question}
@@ -262,12 +264,15 @@ export function LessonEditor({
   actions,
   canEdit,
   coursePath,
+  hasReview = true,
   lesson,
 }: {
   actions: LessonEditorActions;
   canEdit: boolean;
   /** Where the app shows the lesson's course; each lesson is one step below it, by its id. */
   coursePath: string;
+  /** Whether whoever took it is asked about it again, with questions of its own. */
+  hasReview?: boolean;
   lesson: BrandLessonDetail;
 }) {
   const isMounted = useIsMounted();
@@ -282,6 +287,7 @@ export function LessonEditor({
       <Editor
         canEdit={canEdit}
         coursePath={coursePath}
+        hasReview={hasReview}
         key={kept ? "kept" : "new"}
         lesson={lesson}
         started={kept ?? NO_DRAFT}

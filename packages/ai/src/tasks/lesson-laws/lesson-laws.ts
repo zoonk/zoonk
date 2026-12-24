@@ -6,9 +6,10 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatSkillBullets } from "../_utils/skill-bullets";
 import { normalizeResearchPlan, toDomain } from "../research/research-plan";
-import systemPrompt from "./lesson-laws.prompt.md";
+import promptTemplate from "./lesson-laws.prompt.md";
 
 /**
  * On 16 lessons from 7 countries and the EU (11 Nov 2026), Luna scored 10.00 at $0.23/1k (p50 5.1 s)
@@ -66,6 +67,8 @@ export type LessonSources = { guidelines: LessonGuideline[]; laws: LessonLaw[] }
 
 export type LessonLawsParams = {
   chapterTitle: string;
+  /** Where a company's people work, ISO 3166-1 alpha-2. Only for a lesson a company gives its team. */
+  country?: string | null;
   courseTitle: string;
   language: string;
   lessonCanDo?: string;
@@ -83,6 +86,7 @@ export type LessonLawsParams = {
 function buildUserPrompt(params: LessonLawsParams): string {
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    ...(params.country ? [`COUNTRY: ${params.country}`] : []),
     `COURSE_TITLE: ${params.courseTitle}`,
     `CHAPTER_TITLE: ${params.chapterTitle}`,
     `LESSON_TITLE: ${params.lessonTitle}`,
@@ -207,6 +211,11 @@ function mergeRepeatedGuidelines(guidelines: readonly LessonGuideline[]): Lesson
 export async function generateLessonLaws(params: LessonLawsParams) {
   const { analytics, isPrivate, model = defaultModel, reasoning, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
+
+  const systemPrompt = selectPromptVariants({
+    template: promptTemplate,
+    variants: { workplace: Boolean(params.country) },
+  });
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

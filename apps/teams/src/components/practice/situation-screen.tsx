@@ -14,6 +14,7 @@ import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { FlameIcon, LockIcon, MessageCircleOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -56,7 +57,7 @@ function PracticeWithColleague({ href, isMain }: { href: string; isMain: boolean
 /** Who it is, what happened and what can be offered: all a good answer needs. */
 export function SituationScreen({
   company,
-  situation: { canChat, goals, offer, person, story, title },
+  situation: { canChat, goals, offer, person, story, title, whoAsked },
   situationId,
   workId,
 }: {
@@ -123,6 +124,11 @@ export function SituationScreen({
           <QuietLine icon={<LockIcon aria-hidden="true" />}>
             {t("Only you see this. {name} is an AI.", { name })}
           </QuietLine>
+          {whoAsked && (
+            <QuietLine icon={<SendIcon />}>
+              {t("{name} asked to see one. You pick which", { name: getFirstName(whoAsked) })}
+            </QuietLine>
+          )}
         </>
       ) : (
         <QuietLine icon={<MessageCircleOffIcon aria-hidden="true" />}>

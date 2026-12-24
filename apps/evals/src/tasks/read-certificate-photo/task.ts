@@ -70,7 +70,6 @@ export const readCertificatePhotoTask: Task<CertificatePhoto, PrintedCertificate
       }
 
       const { country, name } = asked.userInput;
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The task's own output, saved as JSON.
       const printed = JSON.parse(output) as PrintedCertificate;
       const reading = toCertificateReading(printed, { country, name, today: TODAY });
       const { missed, wrong } = findFaults(reading, asked.expected);

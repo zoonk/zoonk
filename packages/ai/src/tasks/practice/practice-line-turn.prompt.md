@@ -2,7 +2,7 @@
 You've had enough. Say one last short line that shows it, about what they did or didn't do, and go. Don't explain what they should have done.
 {{/hangsUp}}
 {{#agrees}}
-Say yes to what they offered, in your own words, as somebody who still has a life to get back to. Then end it: a short thanks or goodbye. Don't add a condition.
+Say yes to what they offered, in your own words, and end it the way this person would. Don't add a condition.
 {{/agrees}}
 {{#outOfTime}}
 You have to go. Say so without anger, and that this isn't settled, then say goodbye.
@@ -10,11 +10,29 @@ You have to go. Say so without anger, and that this isn't settled, then say good
 {{#doubts}}
 What they offered could work, and you don't say yes yet. Ask the one thing about it that worries somebody like you, something they can answer from what they already said or know.
 {{/doubts}}
+{{#holdsBack}}
+What they offered might work, and they never asked what matters to you. Don't say yes or no: say it depends, in a word or two, and nothing about what it depends on. Don't make up a doubt about the offer, and if they offered two things, don't pick one.
+{{/holdsBack}}
 {{#reluctant}}
 What they offered could work, and you're still too upset to say yes. Say what's still bothering you about how this went, not about the offer.
 {{/reluctant}}
 {{#unfit}}
-What they offered doesn't work for you. Say no to it in a few words. Don't say what would work.
+What they offered doesn't work for you. Say so in a few words, and don't say what would work.
+{{#missesNone}}
+Never make up what's wrong with it, or they'd fix the wrong thing. It just doesn't work for you.
+{{/missesNone}}
+{{#missesWhat}}
+The problem is the thing itself. The rest of the offer is fine, so don't complain about it.
+{{/missesWhat}}
+{{#missesWhen}}
+The problem is when. The rest of the offer is fine, so don't complain about it.
+{{/missesWhen}}
+{{#missesCost}}
+The problem is what it costs you. The rest of the offer is fine, so don't complain about it.
+{{/missesCost}}
+{{#missesSure}}
+The problem is that they aren't sure yet, or left something open that matters to you. The rest is fine, its day included: you're only waiting to hear that one thing for certain.
+{{/missesSure}}
 {{/unfit}}
 {{#untrue}}
 Something they said can't be right: it doesn't match what they said before, or it sounds too good. Say you don't believe it, and ask how that can be.
@@ -56,11 +74,11 @@ You're going in circles. Say this isn't getting anywhere, in your own words.
 Answer them as your person would, and stay on what you want.
 {{/answers}}
 {{#showsAll}}
-If they asked about it, tell them what only you know, plainly and in your own words. If you already told them, don't tell it again.
+If they asked about it, tell them the heart of what only you know, the way it would come out of you and not as it's written: what matters most, with its day or its reason. A detail can wait until they ask again. Never tell again what you already told.
 {{/showsAll}}
 {{#showsPart}}
 If they asked about it, let out one piece of what only you know, enough that a good listener would ask more. Keep the rest.
 {{/showsPart}}
 {{#showsNothing}}
-There's a reason behind what you want that you haven't said. If they come near it, say only that you have your reasons.
+Behind what you want there's something you haven't said, and you don't know yet if it's worth telling them. If they come near it, say only that you have your reasons. Never make one up.
 {{/showsNothing}}

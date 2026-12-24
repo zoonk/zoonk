@@ -1,5 +1,5 @@
 import { playPractice } from "@zoonk/core/practice/play-practice";
-import { type PracticeTestChat, judgeSelfTest } from "@zoonk/core/practice/self-test";
+import { type PracticeTestChat, isTooClose, judgeSelfTest } from "@zoonk/core/practice/self-test";
 import { type TeamsJob } from "@zoonk/core/teams/jobs";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import {
@@ -43,7 +43,7 @@ async function playChat({
   return { ...played, scene, trainee };
 }
 
-/** Twenty chats at once, each one line after another. Everybody in them is made up, so their words may be here. */
+/** A few chats at once, and more when they're close. Everybody in them is made up, so their words may be here. */
 export async function testSituation(job: SituationTest): Promise<void> {
   const { holdId } = job;
 
@@ -51,9 +51,14 @@ export async function testSituation(job: SituationTest): Promise<void> {
     const plan = await planSituationTestStep(job);
 
     if (plan) {
-      const { chats, language } = plan;
-      const played = await Promise.all(chats.map((chat) => playChat({ chat, holdId, language })));
-      await saveSituationTestStep({ ...job, result: judgeSelfTest(played) });
+      const { first, language, more } = plan;
+
+      const play = (chats: readonly PracticeTestChat[]) =>
+        Promise.all(chats.map((chat) => playChat({ chat, holdId, language })));
+
+      const played = await play(first);
+      const rest = isTooClose(played) ? await play(more) : [];
+      await saveSituationTestStep({ ...job, result: judgeSelfTest([...played, ...rest]) });
     }
   } finally {
     await settleHoldStep(holdId);

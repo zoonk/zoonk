@@ -8,6 +8,7 @@ import { notThere, refuse } from "../teams/access/teams-answer";
 import { type InPractice, closeRun } from "./_utils/close-run";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
+import { countTimes, pickNextScene } from "./next-scene";
 import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
 import { pickScene } from "./scene";
 
@@ -51,7 +52,7 @@ export async function openRun({
   page: RunPage;
 }): Promise<{ runId: string }> {
   const { db } = given;
-  const mood = copied?.mood ?? startMood({ isHard: page.isHard, starts: page.scene.starts }).mood;
+  const mood = copied?.mood ?? startMood({ ...page.scene, isHard: page.isHard }).mood;
 
   await closeOpenRuns({ ...given, actor });
 
@@ -135,7 +136,9 @@ export const startPractice = defineOwnChange({
       refuse("chatOnly");
     }
 
-    const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null, situationId } });
+    const timesBefore = await countTimes(db, situationId);
+    const { language } = situation;
+    const page = practicePageSchema.parse(situation.page);
 
     return openRun({
       actor,
@@ -144,8 +147,12 @@ export const startPractice = defineOwnChange({
       now,
       page: {
         isHard,
-        language: situation.language,
-        scene: pickScene({ page: practicePageSchema.parse(situation.page), timesBefore }),
+        language,
+        // Two phones each open their own, so together both keep the one name the page has.
+        scene:
+          channel === "colleague"
+            ? pickScene({ page, timesBefore })
+            : pickNextScene({ language, page, timesBefore }),
       },
       tx,
     });

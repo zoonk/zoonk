@@ -9,12 +9,12 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type PracticePage, practicePageSchema } from "./practice-page";
+import { type PracticePage, writtenPracticePageSchema } from "./practice-page";
 import promptTemplate from "./write-practice-situation.prompt.md";
 
 /**
- * Not measured on its own cases yet. Luna leads the closest measured job, `conversation-scenario`,
- * at 9.34 against Ember 1.1's 8.71, for less.
+ * Read whole on this task's cases: once the prompt said who "you" is, Luna's pages were as playable
+ * as Terra's for a fifth of the cost. Ember 1.1's are as good and take 45 s, three times as long.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;
@@ -25,7 +25,7 @@ const PRACTICE_STOPS = ["harassment", "layoff", "debt", "health", "unclear"] as 
 export type PracticeStop = (typeof PRACTICE_STOPS)[number];
 
 const schema = z.object({
-  page: practicePageSchema.nullable(),
+  page: writtenPracticePageSchema.nullable(),
   stop: z.enum(PRACTICE_STOPS).nullable(),
 });
 
@@ -45,10 +45,11 @@ export type WritePracticeSituationParams = {
   useFallback?: boolean;
 };
 
-function cleanPage(page: PracticePage): PracticePage {
+function cleanPage(page: z.infer<typeof writtenPracticePageSchema>): PracticePage {
   return {
     ...page,
     goals: page.goals.map((goal) => toPlainLine(goal)),
+    needsAsking: true,
     offer: toPlainLine(page.offer),
     opening: toPlainLine(page.opening),
     person: {

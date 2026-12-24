@@ -110,6 +110,7 @@ import { nameDataTask } from "./name-data/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
+import { placeDocumentPointsTask } from "./place-document-points/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
 import { practiceChatTask } from "./practice-chat/task";
@@ -118,6 +119,7 @@ import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readCertificatePhotoTask } from "./read-certificate-photo/task";
 import { readDataTableTask } from "./read-data-table/task";
+import { readDocumentPointsTask } from "./read-document-points/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
@@ -175,6 +177,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
+      readDocumentPointsTask,
+      placeDocumentPointsTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       writeBrandExplorerTask,
