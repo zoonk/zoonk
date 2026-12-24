@@ -6,7 +6,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { toRequirementFacts } from "../required/law-facts";
 
 const FACES = 5;
-const openedSchema = z.object({ need: z.string().nullable().catch(null) });
+const openedSchema = z.object({ need: z.string().nullish() });
 
 /**
  * What whoever runs a company sees until its people get their first thing: what to do now, and what else is there.

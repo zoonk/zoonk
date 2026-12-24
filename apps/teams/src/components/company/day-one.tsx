@@ -1,3 +1,6 @@
+import { NowCard, NowTitle } from "@/components/given/now-card";
+import { PlanWaitsRow } from "@/components/people/plan-waits-row";
+import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne } from "@/lib/reads";
 import { NEED_PARAM } from "@/lib/site-paths";
@@ -11,7 +14,6 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Surface } from "@zoonk/learn/_components/surface";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -40,7 +42,7 @@ function Faces({ names, total }: Day["others"]) {
       ))}
       {total > names.length && (
         <span className="text-muted-foreground ml-3 text-sm tabular-nums">
-          +{total - names.length}
+          {`+${total - names.length}`}
         </span>
       )}
     </span>
@@ -120,25 +122,35 @@ async function readRows({ course, hasLaws, hasSituations, laws, need, others }: 
 }
 
 /** Today, until somebody gets their first thing. */
-export async function DayOne({ company, day }: { company: MyCompany; day: Day }) {
+export async function DayOne({
+  company,
+  day,
+  offer,
+}: {
+  company: MyCompany;
+  day: Day;
+  offer: Offer;
+}) {
   const [t, now, rows] = await Promise.all([getExtracted(), readNow(day), readRows(day)]);
 
   return (
     <>
-      <Surface className="flex flex-col gap-6 rounded-2xl p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
-        <div className="flex min-w-0 flex-col items-start gap-5">
-          {day.others.total > 0 && <Faces {...day.others} />}
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-balance wrap-anywhere">
-            {now.title}
-          </h2>
-        </div>
-        <LearnLink
-          className={buttonVariants({ className: "shrink-0", size: "lg" })}
-          href={getCompanyPath(company.address, now.path)}
+      <div className="flex flex-col gap-4">
+        <NowCard
+          action={
+            <LearnLink
+              className={buttonVariants({ size: "lg" })}
+              href={getCompanyPath(company.address, now.path)}
+            >
+              {now.action}
+            </LearnLink>
+          }
         >
-          {now.action}
-        </LearnLink>
-      </Surface>
+          {day.others.total > 0 && <Faces {...day.others} />}
+          <NowTitle>{now.title}</NowTitle>
+        </NowCard>
+        <PlanWaitsRow company={company.address} offer={offer} />
+      </div>
       <PageSection>
         <PageSectionTitle>{t("When you’re ready")}</PageSectionTitle>
         <ListGroup>
