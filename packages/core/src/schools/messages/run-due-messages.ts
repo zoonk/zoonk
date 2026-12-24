@@ -6,6 +6,7 @@ import { askApi } from "../../follow-ups/ask-api";
 import { ALARM_WORK } from "../absences/settle-absence";
 import { TELL_WORK } from "../absences/tell-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
+import { CONTACT_WORK } from "../families/own-contacts";
 import { REPORT_WORK } from "../families/tell-report";
 import { DELIVERY_WORK } from "./deliver-message";
 import { PREPARE_WORK } from "./prepare-message";
@@ -18,6 +19,7 @@ export type DueRow = { rowId: string; schoolId: string; tries: number };
 const KINDS = {
   absences: TELL_WORK,
   alarms: ALARM_WORK,
+  contacts: CONTACT_WORK,
   copies: DELIVERY_WORK,
   messages: PREPARE_WORK,
   reports: REPORT_WORK,

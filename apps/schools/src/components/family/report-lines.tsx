@@ -3,7 +3,6 @@
 import { getSchoolSubject } from "@/lib/school-subject";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { getTextDirection } from "@zoonk/utils/text-direction";
-import { useFormatter } from "next-intl";
 
 export function SubjectName({ name, subjectKey }: { name: string; subjectKey: string }) {
   return (
@@ -35,25 +34,5 @@ export function ReportLines({
         </li>
       ))}
     </ul>
-  );
-}
-
-const IDEA_MINUTES = 5;
-
-/** One thing to do at home tonight, with how long it takes. */
-export function HomeIdea({ language, words }: { language: string; words: string }) {
-  const format = useFormatter();
-
-  return (
-    <div
-      className="bg-muted/60 flex flex-col gap-4 rounded-2xl p-5"
-      dir={getTextDirection(language)}
-      lang={language}
-    >
-      <p className="text-lg leading-snug font-medium wrap-anywhere">{words}</p>
-      <span className="text-muted-foreground font-mono text-sm">
-        {format.number(IDEA_MINUTES, { style: "unit", unit: "minute" })}
-      </span>
-    </div>
   );
 }

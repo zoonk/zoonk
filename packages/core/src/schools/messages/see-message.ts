@@ -133,6 +133,11 @@ export const seeMessage = defineSchoolRead({
     const team = isAlarm ? await listAlarmTeam({ db, now, school }) : null;
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
     const { allChildren, calling, stop, thanks, write, yourChild } = getFamilyWords(language);
+    // A report has nothing of its own around what the teachers wrote.
+    const written = [message.words, ...composed.lines.map(({ original }) => original)]
+      .filter(Boolean)
+      .join("\n\n");
+
     const isTranslated = composed.language !== message.language && message.absenceId === null;
 
     return {
@@ -150,8 +155,7 @@ export const seeMessage = defineSchoolRead({
         subjectKey,
         words,
       })),
-      original:
-        isTranslated && message.words ? { language: message.language, words: message.words } : null,
+      original: isTranslated && written ? { language: message.language, words: written } : null,
       ours: { allChildren, calling, stop, thanks, write, yourChild },
       reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },

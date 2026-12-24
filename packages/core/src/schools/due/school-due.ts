@@ -14,6 +14,8 @@ type SchoolDueKind =
   | "raiseAlarm"
   /** One person's copy of a message, to send or to look after until it's opened. */
   | "sendDelivery"
+  /** A phone or address a family added, to tell the ones they had. */
+  | "tellNewContact"
   /** A term's results a family may see now, to tell them once. */
   | "tellReport"
   /** An absence nobody explained, to tell the adults who may know. */

@@ -29,7 +29,7 @@ import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
 import { ReadAloudButton } from "./read-aloud-button";
-import { HomeIdea, ReportLines } from "./report-lines";
+import { ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
 
 /** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
@@ -156,15 +156,14 @@ function SendPaper({
   );
 }
 
-/** What each teacher wrote and one thing to do at home. Someone who proved who they are opens the rest. */
+/** What each teacher wrote. Someone who proved who they are opens the rest. */
 function TheirReport({ isLinked, message }: { isLinked: boolean; message: SeenMessage }) {
   const t = useExtracted();
-  const { lines, reportOf, words, writtenIn } = message;
+  const { lines, reportOf, writtenIn } = message;
 
   return (
     <>
       <ReportLines lines={lines.map((line) => ({ ...line, language: writtenIn }))} />
-      {words && <HomeIdea language={writtenIn} words={words} />}
       {reportOf && !isLinked && (
         <EnterLink className="self-start" href={getReportPath(reportOf)} size="lg">
           {t({ description: "[button] Opens a child's whole report.", message: "See it all" })}

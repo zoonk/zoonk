@@ -17,6 +17,7 @@ import {
   removeOwnContact,
 } from "@zoonk/core/schools/families/own-contacts";
 import { bookTogether } from "@zoonk/core/schools/meetings/book-meeting";
+import { startSendingMessages } from "@zoonk/core/schools/messages/run-due-messages";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -116,5 +117,10 @@ export async function passNewContactAction(sent: Unchecked<z.input<typeof proven
   }
 
   const { status } = await passNewContact(parsed.data);
+
+  if (status === "ready") {
+    startSendingMessages();
+  }
+
   return { status };
 }

@@ -249,6 +249,11 @@ export const answerFamilyRequest = defineSchoolChange({
   output: z.object({}),
   run: async ({ db }, { isYes, personId, requestId }) => {
     const childIds = await listPersonIds(db, personId);
+
+    // Two people in the office may press yes at once, and one adult is written.
+    await db.$queryRaw`
+      SELECT id FROM guardians WHERE child_id = ANY (${childIds}::uuid[]) ORDER BY id FOR UPDATE`;
+
     const request = await findRequest(db, { childIds, id: requestId });
 
     if (!request) {

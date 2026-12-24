@@ -14,7 +14,7 @@ export type ComposedMessage = {
   /** The language of `words`, which is the sender's while nobody translated them. */
   language: string;
   /** What each teacher wrote for a report, by its subject. */
-  lines: { name: Localized; subjectKey: string; words: string }[];
+  lines: { name: Localized; original: string; subjectKey: string; words: string }[];
   title: string;
   words: string;
 };
@@ -102,6 +102,7 @@ export function composeMessage({
       asks?.kind === "report"
         ? asks.lines.map(({ name, subjectKey, words }, index) => ({
             name,
+            original: words,
             subjectKey,
             words: text.options[index] ?? words,
           }))

@@ -2,6 +2,7 @@ import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { sendSchoolAlarm } from "@zoonk/auth/school-ask-email";
 import { planAlarmToTell } from "@zoonk/core/schools/absences/raise-alarm";
 import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
+import { tellNewContact } from "@zoonk/core/schools/families/own-contacts";
 import { tellReport } from "@zoonk/core/schools/families/tell-report";
 import { deliverMessage } from "@zoonk/core/schools/messages/deliver-message";
 import {
@@ -57,6 +58,12 @@ export async function releaseSchoolMessageStep(message: DueRow): Promise<void> {
   "use step";
 
   await runWithAiClosed(() => releaseMessage(message));
+}
+
+export async function tellNewContactStep(contact: DueRow): Promise<void> {
+  "use step";
+
+  await runWithAiClosed(() => tellNewContact(contact));
 }
 
 export async function tellSchoolReportStep(report: DueRow): Promise<void> {

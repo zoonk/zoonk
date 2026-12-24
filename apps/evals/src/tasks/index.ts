@@ -154,7 +154,6 @@ import { writeBrandExplorerTask } from "./write-brand-explorer/task";
 import { writeBrandPageTask } from "./write-brand-page/task";
 import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
-import { writeHomeIdeaTask } from "./write-home-idea/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
@@ -175,7 +174,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       readAsStudentTask,
       translateSchoolMessageTask,
       matchSpokenAnswerTask,
-      writeHomeIdeaTask,
     ],
   },
   {
