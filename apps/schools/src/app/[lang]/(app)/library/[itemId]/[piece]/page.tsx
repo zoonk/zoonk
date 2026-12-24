@@ -93,7 +93,7 @@ async function Writing({
           </BottomBar>
         )
       }
-      readout={<PrintPage />}
+      action={<PrintPage />}
       title={task.content.title}
     >
       <div className="flex flex-col gap-10">
@@ -158,7 +158,7 @@ async function Piece({
   return (
     <PlaceChildPage
       back={back}
-      readout={piece === "sheet" && <PrintPage />}
+      action={piece === "sheet" && <PrintPage />}
       title={await nameTitle({ content, piece })}
     >
       <div className="flex flex-col gap-10">
