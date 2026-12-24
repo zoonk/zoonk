@@ -16,6 +16,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useTakenOffWords } from "./taken-off-words";
 
 type Course = {
   id: string;
@@ -114,6 +115,7 @@ export function useTakeOff({
   const t = useExtracted();
   const router = useRouter();
   const askedTitle = useAskedTitle();
+  const words = useTakenOffWords();
   const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -129,7 +131,7 @@ export function useTakeOff({
         <ConfirmDialog
           action={t("Take it off")}
           busy={pending}
-          description={t("Nobody new gets it. Whoever started can finish.")}
+          description={words}
           onClose={close}
           onConfirm={() =>
             change(() => retireTrainingAction(company, { trainingId }), {
