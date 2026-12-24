@@ -10,7 +10,7 @@ import {
 } from "../access/define-teams-capability";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
-import { notThere } from "../access/teams-answer";
+import { notThere, refuse } from "../access/teams-answer";
 import { readTimeZone } from "../lessons/returns";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { latest } from "../work/_utils/days";
@@ -194,7 +194,7 @@ async function answerRow(
     by: confirmedById,
     now,
     organizationId,
-    row: { dueOn, personId, workId },
+    row: { dueOn, kind, personId, workId },
   }: {
     answer: z.output<typeof answerSchema>;
     by: string;
@@ -212,6 +212,11 @@ async function answerRow(
     });
 
     return finished.status === "done";
+  }
+
+  // Anything else keeps its day, and stays on it until it's done.
+  if (kind !== "say") {
+    return refuse("notAQuestion");
   }
 
   const db = systemDb(tx, organizationId);

@@ -44,6 +44,13 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does.
 
+## Somebody new
+
+- **A first month (`TeamsPath`) is rows, and giving it makes one ordinary assignment for each.** Each row keeps which assignments give it ([path-contract.ts](path/path-contract.ts)), so its day is the row's, never `dueOn` or `dueInDays` on the assignment.
+- **Its days are days of work, from each person's first one** ([month-days.ts](path/_utils/month-days.ts)), and move by the days of work somebody missed. Whoever was there before it was given never gets it, unless they change teams ([month-start.ts](path/_utils/month-start.ts)).
+- **"Their lead" and "their buddy" are worked out when they're read** ([find-who.ts](path/_utils/find-who.ts)), so a new lead has them the same day. Never save whom that was.
+- **Whether somebody is ready is a person's yes.** "Not yet" is kept nowhere: the question comes back a week later.
+
 ## Making a course
 
 - **Its brief says what it came from** ([brief.ts](trainings/brief.ts)): the words somebody typed, the documents they picked and the answers they gave. Nothing else of the company's is read for it. With no document, its lessons stand on the laws and guidelines of the country the company works in, which `setCourseCountry` puts on the course, and its page names them or says it had no official text, which also covers a law whose site refused us.
