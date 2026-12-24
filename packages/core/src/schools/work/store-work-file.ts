@@ -1,4 +1,6 @@
 import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
 import { servePrivateFile } from "../../files/serve-private-file";
 import {
@@ -8,10 +10,11 @@ import {
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
+import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type SaveSheet, saveSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile } from "./hand-in-for";
-import { type ShownWorkFile, getWorkFileName } from "./hand-in-task";
+import { type ShownWorkFile, getWorkFileName, shownFileSchema } from "./hand-in-task";
 import { type Unusable, type Upload, putFile, putFileOnce, readUpload } from "./keep-file";
 
 type WithFiles = { files: ShownWorkFile[]; workId: string };
@@ -103,14 +106,28 @@ export async function storeWorkFileFor({
  * then. What did is never written over.
  */
 export async function storeSheet({
+  key,
   pictures,
   sheet,
 }: {
+  /** The phone's own, so a sheet sent twice is one, and one sent after its person left waits for the office. */
+  key?: string;
   /** By question. */
   pictures: ReadonlyMap<string, Upload>;
   sheet: SaveSheet;
 }): Promise<SchoolAnswer<{ isNew: boolean }> | Unusable> {
   const allowed = await mayChangeSchool(saveSheet, sheet);
+
+  if (allowed.status === "notFound") {
+    const marked = sheet.answers.map((answer) => ({
+      ...answer,
+      picture: pictures.has(answer.questionId),
+    }));
+
+    // Whoever read it may have just left, which only the change itself can tell.
+    const late = await changeSchool(saveSheet, { ...sheet, answers: marked }, { key });
+    return late.status === "ready" ? { data: { isNew: late.data.isNew }, status: "ready" } : late;
+  }
 
   if (allowed.status !== "ready") {
     return allowed;
@@ -140,7 +157,7 @@ export async function storeSheet({
     picture: bodies.has(`${answer.id}.webp`),
   }));
 
-  const saved = await changeSchool(saveSheet, { ...sheet, answers });
+  const saved = await changeSchool(saveSheet, { ...sheet, answers }, { key });
 
   if (saved.status !== "ready") {
     return saved;
@@ -189,3 +206,42 @@ export async function readStoredPhoto(pathname: string): Promise<Uint8Array | nu
     ? new Uint8Array(await new Response(file.stream).arrayBuffer())
     : null;
 }
+
+const shownFilesSchema = z.object({ files: z.array(shownFileSchema), workId: uuidSchema() });
+
+/** A photo, a voice or a document of a student's own work, before they hand it in. */
+export const sendWorkFile = defineSchoolTask({
+  files: "one",
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "sendWorkFile",
+  output: shownFilesSchema,
+  run: async ({ assignmentId }, { files: [upload] }) =>
+    upload
+      ? toTaskAnswer(await storeOwnWorkFile({ assignmentId, upload }))
+      : { status: "notFound" },
+});
+
+/** The same by a teacher, for a student with no device. With no file, there's only the paper. */
+export const handInForThem = defineSchoolTask({
+  files: "many",
+  input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
+  name: "handInForThem",
+  output: shownFilesSchema,
+  run: async (given, { files: [upload] }) =>
+    upload
+      ? toTaskAnswer(await storeWorkFileFor({ ...given, upload }))
+      : changeSchool(handInFor, { ...given, ending: null }),
+});
+
+/** One sheet of a test a phone read. Each file is named by the question whose box it was cut from. */
+export const sendTestSheet = defineSchoolTask({
+  files: "many",
+  input: saveSheet.input,
+  isLate: true,
+  name: "sendTestSheet",
+  output: z.object({ isNew: z.boolean() }),
+  run: async (sheet, { files, key }) =>
+    toTaskAnswer(
+      await storeSheet({ key, pictures: new Map(files.map((file) => [file.name, file])), sheet }),
+    ),
+});

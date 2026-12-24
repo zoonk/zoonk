@@ -7,17 +7,29 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { toDate, toDay } from "../day/day-date";
 import { type ClassDays, readClassDays } from "../day/read-class";
+import { startSendingMessages } from "../due/start-due-work";
 import { toMeaning } from "./attendance-codes";
 import { inClassOn } from "./expected-students";
 import { type RollMark, mergeMarks } from "./merge-marks";
 import { getTaken, listRollSlots } from "./roll-slots";
-import { askAgain, endAbsences, stopAsking, writeAbsences } from "./write-absences";
+import { seeRoll } from "./see-roll";
+import {
+  BEFORE_TELLING_MS,
+  askAgain,
+  endAbsences,
+  stopAsking,
+  writeAbsences,
+} from "./write-absences";
 
 const MINUTES_IN_A_DAY = 1440;
 const MOST_STUDENTS = 200;
 
 const marksSchema = z
-  .array(z.strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() }))
+  .array(
+    z
+      .strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() })
+      .meta({ id: "RollMark" }),
+  )
   .max(MOST_STUDENTS);
 
 const takeAttendanceInput = z.strictObject({
@@ -333,6 +345,17 @@ export const takeAttendance = defineSchoolChange({
       },
     };
   },
+  // Families of whoever nobody explained hear as soon as the teacher can't have tapped by mistake.
+  starts: ({ now, output: { here, of } }) => {
+    if (here < of) {
+      startSendingMessages(new Date(now.getTime() + BEFORE_TELLING_MS));
+    }
+  },
   target: ({ classId, classSubjectId }) =>
     classSubjectId ? { classSubject: classSubjectId } : { class: classId },
+  whenChanged: {
+    ask: ({ classId, day, slot }) => ({ classId, day, slot }),
+    reason: "changed",
+    see: seeRoll,
+  },
 });

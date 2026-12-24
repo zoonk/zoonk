@@ -4,11 +4,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { shaped } from "../access/shaped";
 import { answerQuestions } from "../work/answer-questions";
 import { holdWork } from "../work/hold-work";
 import { findOpenTry, openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
-import { hurryTry } from "./count-try";
 import { readTest } from "./hold-test";
 import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
 import { findOwnTest, getState, toVariant } from "./own-test";
@@ -115,15 +115,13 @@ async function endWork({
     data: { finishedAt, state: waiting > 0 ? "handedIn" : "finished" },
     where: { id: workId, state: "started" },
   });
-
-  await hurryTry(db, { now: finishedAt, workId });
 }
 
 const beatSchema = z.object({
   isOver: z.boolean(),
   leftMs: z.number().nullable(),
   /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
-  next: z.custom<ShownTestQuestion>().nullable(),
+  next: shaped<ShownTestQuestion>("TestQuestion").nullable(),
 });
 
 const OVER = { isOver: true, leftMs: 0, next: null };

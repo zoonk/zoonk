@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
+import { startSendingMessages } from "../due/start-due-work";
 import { readClassmates } from "../messages/find-recipients";
 import { pickLanguage } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
@@ -110,6 +111,7 @@ export const offerMeetings = defineSchoolChange({
       output: { asked: students.length, times: count },
     };
   },
+  starts: () => startSendingMessages(),
   target,
   timeout: 20_000,
 });
@@ -208,5 +210,6 @@ export const cancelMeeting = defineSchoolChange({
       output: {},
     };
   },
+  starts: () => startSendingMessages(),
   target: ({ slotId }) => ({ slot: slotId }),
 });

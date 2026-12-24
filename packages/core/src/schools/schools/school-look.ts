@@ -20,6 +20,7 @@ export const seeSchoolLook = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolLook",
+  notOnPhone: "setup",
   output: lookSchema,
   run: ({ db, school }) => db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } }),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -33,6 +34,7 @@ export const changeSchoolLook = defineSchoolChange({
     schoolId: uuidSchema(),
   }),
   name: "changeSchoolLook",
+  notOnPhone: "setup",
   output: lookSchema,
   run: async ({ db, school }, { color, name }) => {
     const before = await db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } });
@@ -61,6 +63,7 @@ export const changeSchoolCrest = defineSchoolChange({
     schoolId: uuidSchema(),
   }),
   name: "changeSchoolCrest",
+  notOnPhone: "setup",
   output: lookSchema,
   run: async ({ db, school }, { crest }) => {
     const crestUrl = crest?.url ?? null;

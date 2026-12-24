@@ -1,4 +1,4 @@
-import { readTheirMessage } from "@/lib/message-target";
+import { readTheirMessage } from "@zoonk/core/schools/messages/read-their-message";
 import { voiceMessage } from "@zoonk/core/schools/messages/voice-message";
 import { readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
 import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";

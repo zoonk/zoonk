@@ -39,6 +39,7 @@ export const startImport = defineSchoolChange({
   area: "people",
   input: z.strictObject({ fileName: z.string().trim().max(MAX_NAME), schoolId: uuidSchema() }),
   name: "startImport",
+  notOnPhone: "step",
   output: z.object({
     importId: z.string(),
     keepsRecords: z.boolean(),
@@ -79,6 +80,7 @@ export const fillImport = defineSchoolChange({
     sheets: sheetsSchema,
   }),
   name: "fillImport",
+  notOnPhone: "step",
   output: z.object({}),
   run: async ({ db, school }, { chosen, importId: id, leftOut, sheets }) => {
     const kept = keepNeeded({
@@ -129,6 +131,7 @@ export const answerImport = defineSchoolChange({
   area: "people",
   input: importId.extend({ answers: answersSchema.partial() }),
   name: "answerImport",
+  notOnPhone: "import",
   output: z.object({}),
   run: async ({ db, school }, { answers: given, importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string }[]>`
@@ -157,6 +160,7 @@ export const saveImport = defineSchoolChange({
   input: importId,
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
+  notOnPhone: "import",
   output: z.object({ classes: count, people: count }),
   run: async ({ db, may, now, school }, { importId: id }) => {
     // Two taps wait here for each other, and the second finds it saved.
@@ -218,6 +222,7 @@ export const undoImport = defineSchoolChange({
   input: importId,
   name: "undoImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
+  notOnPhone: "import",
   output: z.object({ kept: count, removed: count }),
   run: async ({ db, may, now }, { importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string; made: unknown; savedAt: Date }[]>`

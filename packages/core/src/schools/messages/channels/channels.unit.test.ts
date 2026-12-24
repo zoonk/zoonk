@@ -101,8 +101,10 @@ describe("what a provider answers when we send", () => {
   });
 
   it("asks WhatsApp with the approved words, a button for each answer, and the child's name in its place", async () => {
-    answers(200, { messages: [{ id: "wamid.1" }] });
-    await whatsapp.send(MESSAGE);
+    answers(200, { contacts: [{ wa_id: "5551987654" }], messages: [{ id: "wamid.1" }] });
+
+    // Whoever answers does it from the number as WhatsApp writes it.
+    await expect(whatsapp.send(MESSAGE)).resolves.toMatchObject({ phone: "+5551987654" });
 
     const sent = readSentBody();
 
@@ -183,9 +185,11 @@ describe("what they tell us", () => {
   });
 
   it("an answer by text, and one that says stop in Twilio's own way", () => {
-    const from = { Body: "Para", From: "+15125550142" };
+    const from = { Body: "Para", From: "+15125550142", MessageSid: "SM1" };
 
     expect(readTwilioEvent({ form: from, reference: null })).toMatchObject({
+      channel: "text",
+      id: "SM1",
       kind: "reply",
       stops: false,
       words: "Para",
@@ -203,16 +207,21 @@ describe("what they tell us", () => {
   it("a tap, a voice and a read on WhatsApp, and nothing from someone without a phone", () => {
     const value = {
       messages: [
-        { button: { payload: `${LINK}:sick`, text: "Sick" }, from: "15125550142" },
-        { audio: { id: "media-1" }, context: { id: "wamid.1" }, from: "15125550142" },
-        { text: { body: "Hello" } },
+        { button: { payload: `${LINK}:sick`, text: "Sick" }, from: "15125550142", id: "wamid.2" },
+        {
+          audio: { id: "media-1" },
+          context: { id: "wamid.1" },
+          from: "15125550142",
+          id: "wamid.3",
+        },
+        { id: "wamid.4", text: { body: "Hello" } },
       ],
       statuses: [{ biz_opaque_callback_data: "copy.try", status: "read" }, { status: "delivered" }],
     };
 
     expect(readWhatsAppEvents({ entry: [{ changes: [{ value }] }] })).toMatchObject([
       { kind: "report", reference: "copy.try", result: "read" },
-      { choice: `${LINK}:sick`, from: "+15125550142", kind: "reply" },
+      { choice: `${LINK}:sick`, from: "+15125550142", id: "wamid.2", kind: "reply" },
       { choice: null, quotes: "wamid.1", voice: "media-1" },
     ]);
 

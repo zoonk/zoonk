@@ -2,9 +2,8 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { type LibraryItem, findLibraryItem, toLibraryItem } from "./shared-items";
-
-const itemSchema = z.custom<LibraryItem>((value) => typeof value === "object");
+import { libraryItemSchema } from "./library-contract";
+import { findLibraryItem, toLibraryItem } from "./shared-items";
 
 /** One item of a curriculum a school brought itself, which only its people read. */
 export const listOwnItem = defineSchoolList({
@@ -12,7 +11,8 @@ export const listOwnItem = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ itemId: uuidSchema(), schoolId: uuidSchema() }),
   name: "listOwnItem",
-  output: z.object({ item: itemSchema.nullable() }),
+  notOnPhone: "step",
+  output: z.object({ item: libraryItemSchema.nullable() }),
   run: async ({ reach }, { itemId }) => {
     const row = await findLibraryItem(reach, itemId);
     return { item: row && toLibraryItem(row) };
@@ -39,6 +39,7 @@ export const listOwnItems = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listOwnItems",
+  notOnPhone: "step",
   output: z.object({ items: z.array(searchedSchema) }),
   run: async ({ reach }) => {
     const rows = await reach.curriculumItem.findMany({

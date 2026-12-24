@@ -1,36 +1,45 @@
 import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameItems } from "../library/name-items";
-import { askTeaching, listTrackItems } from "../library/teaching-tracks";
-import { type PlannedClass, type Teaching, type TeachingTrack } from "./list-teaching";
-import { type Suggestion, listSuggestions } from "./teaching-days";
+import { listTrackItems } from "../library/teaching-tracks";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { listTeaching, plannedSchema, teachingSchema, trackSchema } from "./list-teaching";
+import { listSuggestions, suggestionSchema } from "./teaching-days";
 
 const DAYS_AHEAD = 28;
 const MOST_NEXT = 3;
 
-type PlanTrack = Pick<
-  TeachingTrack,
-  | "classId"
-  | "className"
-  | "classSubjectId"
-  | "gradeKey"
-  | "isOneOfSeveral"
-  | "subjectKey"
-  | "subjectName"
->;
+const planTrackSchema = trackSchema.pick({
+  classId: true,
+  className: true,
+  classSubjectId: true,
+  gradeKey: true,
+  isOneOfSeveral: true,
+  subjectKey: true,
+  subjectName: true,
+});
 
-export type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
+const listedPlanSchema = z.object({
+  plan: plannedSchema,
+  title: z.string(),
+  track: planTrackSchema,
+});
+export type ListedPlan = z.output<typeof listedPlanSchema>;
 
-export type PlanList = {
+const planListSchema = z.object({
   /** What's planned from today on, the soonest first. */
-  coming: ListedPlan[];
+  coming: z.array(listedPlanSchema),
   /** The class diary: what was taught, or wasn't, the latest first. */
-  past: ListedPlan[];
-  schools: Teaching["schools"];
+  past: z.array(listedPlanSchema),
+  schools: teachingSchema.shape.schools,
   /** What would come next where nothing is planned. Only for one class. */
-  suggested: (Suggestion & { track: PlanTrack })[];
-  today: string;
-};
+  suggested: z.array(suggestionSchema.extend({ track: planTrackSchema })),
+  today: z.string(),
+});
+export type PlanList = z.output<typeof planListSchema>;
 
 function byDay(a: ListedPlan, b: ListedPlan): number {
   return a.plan.day.localeCompare(b.plan.day);
@@ -44,7 +53,10 @@ export async function getPlanList({
 }): Promise<SchoolAnswer<PlanList>> {
   "use cache: private";
 
-  const answer = await askTeaching({ classId, range: { days: DAYS_AHEAD, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, {
+    classId,
+    range: { days: DAYS_AHEAD, kind: "ahead" },
+  });
 
   if (answer.status !== "ready") {
     return answer;
@@ -95,21 +107,22 @@ export async function getPlanList({
   };
 }
 
-export type NextPlan = {
-  classSubjectId: string;
-  day: string;
+const nextPlanSchema = z.object({
+  classSubjectId: z.string(),
+  day: z.string(),
   /** Null for the whole class. */
-  gradeKey: string | null;
-  itemId: string;
-  slot: number;
-  title: string;
-};
+  gradeKey: z.string().nullable(),
+  itemId: z.string(),
+  slot: z.number(),
+  title: z.string(),
+});
+export type NextPlan = z.output<typeof nextPlanSchema>;
 
 /** What each class would do the next time it's free, for the card that says a class is coming. */
 export async function listNextPlans(): Promise<NextPlan[]> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: DAYS_AHEAD, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, { range: { days: DAYS_AHEAD, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return [];
@@ -136,3 +149,17 @@ export async function listNextPlans(): Promise<NextPlan[]> {
 
   return next.flat();
 }
+
+export const listPlans = defineSchoolTask({
+  input: z.strictObject({ classId: uuidSchema().optional() }),
+  name: "listPlans",
+  output: planListSchema,
+  run: getPlanList,
+});
+
+export const listWhatsNext = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "listWhatsNext",
+  output: z.object({ next: z.array(nextPlanSchema) }),
+  run: async () => ({ data: { next: await listNextPlans() }, status: "ready" }),
+});

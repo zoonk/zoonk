@@ -93,6 +93,7 @@ export const seeImport = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ importId: uuidSchema(), schoolId: uuidSchema() }),
   name: "seeImport",
+  notOnPhone: "import",
   output: importSchema.nullable(),
   run: async ({ db, now, school }, { importId: id }) => {
     const row = await db.schoolImport.findUnique({ where: { id } });
@@ -164,6 +165,7 @@ export const seeLastImport = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeLastImport",
+  notOnPhone: "import",
   output: lastSchema.nullable(),
   run: async ({ db, now }) => {
     const row = await db.schoolImport.findFirst({

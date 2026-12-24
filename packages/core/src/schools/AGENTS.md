@@ -24,6 +24,10 @@ One question judges every change here: can one school's child ever show up anywh
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
 - **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
 
+- **`complete` adds what's everyone's,** such as a course's title or a skill's name, after the transaction: `run` leaves its place empty. A name a page adds by itself never reaches a phone.
+- **`starts` begins what the change just owed,** once it's saved, such as sending a message now instead of at the next minute's check. Never start it from an action or a route.
+- **`whenChanged` names the read that shows what's there now,** for a change refused because somebody else was first.
+
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 
 **In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing.
@@ -43,6 +47,8 @@ One question judges every change here: can one school's child ever show up anywh
 **What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
 
 **A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
+
+**A phone app asks for all of this by name** through one route of the API, and its contract is made from this list ([the schools' API](../../../../.agents/guides/schools-api.md)). `notOnPhone` leaves one out and says why. The route then refuses it, so anything whose input only our server may write, such as a stored file's path or a plan a model wrote, is a `step`. What's made of several capabilities, or happens before anybody is signed in, is a task ([define-school-task.ts](phone/define-school-task.ts)), and the web's action or page calls the same function.
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 
@@ -99,6 +105,7 @@ Two mistakes hurt a child here: a message to an adult who may no longer hear abo
 
 - **Everything a school says to a family is `writeMessage`** ([write-message.ts](messages/write-message.ts)), in the transaction of what needs it said, to whom `listFamilies` names then. Custody is asked again when each copy leaves, when it's opened and for each child something is done about (`mustBeTheirs`, [may-answer.ts](messages/may-answer.ts)). A message that says how a child is doing is for adults who may see them (`showsMarks`), and a notice for whoever gets messages.
 - **A try is written before it leaves and never sent again.** One the provider never answered for is looked up, goes another way or waits for the office: a second message about one missing child is worse than one phone call. Everything that sends goes through `deliverMessage`, and `runSchoolWork` in tests does what the workflow does each minute.
+- **A plain reply is never guessed** ([receive-reply.ts](messages/receive-reply.ts)). Each text is kept for its phone before it leaves (`expectReply`), in every school. With one talk there, a reply is its answer. With more, or a quote we don't know, it answers none, and we write back with a link to each.
 - **A new way to send** is one `Channel` ([channel.ts](messages/channels/channel.ts)), there only when its account's keys are, and tested against what its provider answers. No screen names a way that isn't in `openChannels`.
 - **A family's words are only for whoever they answered.** Neither the principal nor another teacher reads a talk that isn't theirs in the app. The school keeps them all, and says so where they're written (`KeptNote`). An answer to the school's own message goes to the office.
 - **What the school's own rules say** (a child who isn't there, a code, the notice before a device listens to children read) is written ahead in every family's language ([family-words.json](messages/family-words/family-words.json)) and never waits for a model. Anything else is translated by `translateMessage`, which takes every name out first. What goes to a whole class or school is about nobody, and to a picked few about each of them: one family's no to AI leaves it as it was written (`listAboutIds`).

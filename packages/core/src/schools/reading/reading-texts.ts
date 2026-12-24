@@ -1,12 +1,20 @@
 import "server-only";
-import { type ReadingText } from "@zoonk/db";
 import { cacheLife } from "next/cache";
+import { z } from "zod";
 import { readSharedLibrary } from "../access/shared-library";
 
-export type TextToRead = Pick<
-  ReadingText,
-  "author" | "id" | "language" | "level" | "measure" | "source" | "text" | "title" | "words"
->;
+export const textToReadSchema = z.object({
+  author: z.string().nullable(),
+  id: z.string(),
+  language: z.string(),
+  level: z.number(),
+  measure: z.string(),
+  source: z.string().nullable(),
+  text: z.string(),
+  title: z.string(),
+  words: z.number(),
+});
+export type TextToRead = z.output<typeof textToReadSchema>;
 
 const SHOWN = {
   author: true,

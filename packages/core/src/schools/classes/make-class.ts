@@ -97,6 +97,7 @@ export const makeClass = defineSchoolChange({
     yearId: uuidSchema().optional(),
   }),
   name: "makeClass",
+  notOnPhone: "setup",
   output: z.object({ classId: z.string(), students: z.number() }),
   run: async ({ db, now, school }, { gradeKeys, grades, name, students, subjectKeys, yearId }) => {
     // A new school's first class opens its first year too.

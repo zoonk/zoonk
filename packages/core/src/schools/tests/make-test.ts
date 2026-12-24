@@ -1,5 +1,6 @@
 import "server-only";
-import { type z } from "zod";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import {
   getLessonSkillRows,
   getSkillNameRows,
@@ -9,6 +10,7 @@ import {
 import { type PracticeCandidate, readTestCandidates } from "../../library/items/practice-bank";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { getCourseUnits } from "../student/get-my-day";
 import { listQuestionTexts } from "../work/given-rows";
 import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
@@ -173,13 +175,16 @@ export async function swapTestQuestion({
     : NOTHING_ELSE;
 }
 
-export type TestBank = {
+const testBankSchema = z.object({
   /** The bank's, on the skill that was picked, with those the class wasn't asked first. */
-  questions: { choices: string[]; itemId: string; text: string }[];
-  skillId: string | null;
+  questions: z.array(
+    z.object({ choices: z.array(z.string()), itemId: z.string(), text: z.string() }),
+  ),
+  skillId: z.string().nullable(),
   /** Those of the test, then the class's latest. */
-  skills: { id: string; name: string }[];
-};
+  skills: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+export type TestBank = z.output<typeof testBankSchema>;
 
 type Drafted = Pick<SeenTest, "askedItemIds" | "classSubjectId" | "questions" | "youngest">;
 
@@ -251,3 +256,34 @@ export async function readTestBank({
     status: "ready",
   };
 }
+
+const inTest = z.strictObject({ assignmentId: uuidSchema() });
+
+export const makeTest = defineSchoolTask({
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    /** The year's first, which finds out what each student brings. */
+    isFirst: z.boolean(),
+    title: z.string(),
+  }),
+  name: "makeTest",
+  output: draftTest.output,
+  run: makeTestDraft,
+});
+
+export const swapQuestion = defineSchoolTask({
+  input: inTest.extend({ questionId: uuidSchema() }),
+  name: "swapQuestion",
+  output: z.object({}),
+  run: async (asked) => {
+    const answer = await swapTestQuestion(asked);
+    return answer.status === "ready" ? { data: {}, status: "ready" } : answer;
+  },
+});
+
+export const openTestBank = defineSchoolTask({
+  input: inTest.extend({ skillId: uuidSchema().optional() }),
+  name: "openTestBank",
+  output: testBankSchema,
+  run: readTestBank,
+});

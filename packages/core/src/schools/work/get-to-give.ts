@@ -1,6 +1,7 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
-import { type z } from "zod";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import {
   getLessonNameRows,
   getLessonSkillRows,
@@ -12,13 +13,18 @@ import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourse } from "../classes/name-courses";
-import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
+import { defineSchoolTask } from "../phone/define-school-task";
+import {
+  type TextToRead,
+  listTextsFor,
+  readReadingText,
+  textToReadSchema,
+} from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
 import { seeRubrics } from "../writing/see-rubrics";
 import { STAGES, isOldEnough } from "./old-enough";
-import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
-import { seeToGive } from "./see-to-give";
+import { getPracticeToGive, practiceToGiveSchema } from "./practice-to-give";
+import { seeToGive, toGiveSchema } from "./see-to-give";
 
 const MOST_LESSONS = 3;
 /** Practice is offered on what the class did lately, newest first. */
@@ -27,16 +33,21 @@ const MOST_SKILLS = 6;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
-type GiveRoom = Omit<
-  Room,
-  "askedItemIds" | "courses" | "lessonIds" | "newLessonIds" | "ownLessonIds"
->;
+const giveRoomSchema = toGiveSchema.omit({
+  askedItemIds: true,
+  courses: true,
+  lessonIds: true,
+  newLessonIds: true,
+  ownLessonIds: true,
+});
+
+const giveMenuSchema = giveRoomSchema.extend({
+  lessons: z.array(z.object({ id: z.string(), minutes: z.number(), title: z.string() })),
+  skills: z.array(z.object({ id: z.string(), name: z.string() })),
+});
 
 /** Null for whoever may not give work here, or a year that's over. */
-export type GiveMenu = GiveRoom & {
-  lessons: { id: string; minutes: number; title: string }[];
-  skills: { id: string; name: string }[];
-};
+export type GiveMenu = z.output<typeof giveMenuSchema>;
 
 function toRoom({
   askedItemIds: _asked,
@@ -90,7 +101,7 @@ export async function getGiveMenu({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const room = await nameCourse(answer.data);
+  const room = answer.data;
   const given = new Set(room.lessonIds);
   const age = getOldest(room);
 
@@ -140,16 +151,24 @@ export async function getGiveMenu({
   };
 }
 
-export type ToGive = GiveRoom & {
+const chosenSchema = giveRoomSchema.extend({
   /** False when some are too young for it: `students` then has only the others. */
-  isForAll: boolean;
+  isForAll: z.boolean(),
   /** Null when what was asked for can't be given to this class. */
-  what:
-    | { kind: "lesson"; lessonId: string; minutes: number; title: string }
-    | ({ kind: "practice" } & PracticeToGive)
-    | ({ kind: "readAloud" } & TextToRead)
-    | null;
-};
+  what: z
+    .discriminatedUnion("kind", [
+      z.object({
+        kind: z.literal("lesson"),
+        lessonId: z.string(),
+        minutes: z.number(),
+        title: z.string(),
+      }),
+      practiceToGiveSchema.extend({ kind: z.literal("practice") }),
+      textToReadSchema.extend({ kind: z.literal("readAloud") }),
+    ])
+    .nullable(),
+});
+export type ToGive = z.output<typeof chosenSchema>;
 
 function toReceivers({ room, stage }: { room: Room; stage: ContentStage | null }) {
   const students = keepOldEnough({ stage, students: room.students });
@@ -203,7 +222,7 @@ export async function getToGive({
     return answer.status === "ready" ? { data: null, status: "ready" } : answer;
   }
 
-  const room = await nameCourse(answer.data);
+  const room = answer.data;
   const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
   if (skillId && age !== null) {
@@ -280,3 +299,37 @@ export async function getRubrics({ classSubjectId }: { classSubjectId: string })
 
   return askSchool(seeRubrics, { classSubjectId });
 }
+
+const inSubject = z.strictObject({ classSubjectId: uuidSchema() });
+
+export const openGiveMenu = defineSchoolTask({
+  input: inSubject,
+  name: "openGiveMenu",
+  output: giveMenuSchema.nullable(),
+  run: getGiveMenu,
+});
+
+/** One of `lessonId`, `skillId` and `textId`, looked at before it's given with `giveWork`. */
+export const openToGive = defineSchoolTask({
+  input: inSubject.extend({
+    lessonId: uuidSchema().optional(),
+    /** Whom the teacher has in mind. */
+    personIds: z.array(uuidSchema()).optional(),
+    skillId: uuidSchema().optional(),
+    textId: uuidSchema().optional(),
+  }),
+  name: "openToGive",
+  output: chosenSchema.nullable(),
+  run: getToGive,
+});
+
+export const listTextsToGive = defineSchoolTask({
+  input: inSubject,
+  name: "listTextsToGive",
+  /** Null where the school doesn't listen. */
+  output: z.object({ texts: z.array(textToReadSchema).nullable() }),
+  run: async (asked) => {
+    const answer = await getTextsToGive(asked);
+    return answer.status === "ready" ? { data: { texts: answer.data }, status: "ready" } : answer;
+  },
+});

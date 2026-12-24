@@ -21,6 +21,7 @@ export const seeClassChoices = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeClassChoices",
+  notOnPhone: "setup",
   output: z.array(choiceSchema),
   run: async ({ db }) => {
     const years = await db.schoolYear.findMany({

@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listQuestionTexts } from "./given-rows";
+import { nameLessons } from "./name-lessons";
 import { openWords } from "./own-words";
 import { findStudentInClass } from "./student-in-class";
 import { findLatestTry, isWorkDone } from "./work-decision";
@@ -15,7 +16,7 @@ const replySchema = z.object({
   isDone: z.boolean(),
   kind: z.enum(["lesson", "practice"]),
   lessonId: z.string().nullable(),
-  title: z.string().nullable(),
+  title: z.string(),
   words: z.string(),
 });
 
@@ -25,6 +26,10 @@ export type OwnReply = z.output<typeof replySchema>;
 export const seeOwnReply = defineSchoolRead({
   area: "learning",
   audiences: ["student"],
+  complete: async (seen) => {
+    const [named = null] = await nameLessons(seen ? [seen] : []);
+    return named;
+  },
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeOwnReply",
   output: replySchema.nullable(),
@@ -67,7 +72,7 @@ export const seeOwnReply = defineSchoolRead({
       isDone: isWorkDone(tries),
       kind,
       lessonId,
-      title,
+      title: title ?? "",
       words: replied.reply,
     };
   },

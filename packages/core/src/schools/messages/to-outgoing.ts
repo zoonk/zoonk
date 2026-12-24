@@ -19,7 +19,8 @@ export const DELIVERY_PARTS = {
 
 export type DeliveryRow = MessageDeliveryGetPayload<{ include: typeof DELIVERY_PARTS }>;
 
-function getPageUrl({ language, link }: { language: string; link: string }): string {
+/** Where a message opens, in its reader's language. */
+export function getPageUrl({ language, link }: { language: string; link: string }): string {
   const path = isValidLocale(language) && language !== "en" ? `/${language}/m` : "/m";
   return `${SCHOOLS_URL}${path}#${link}`;
 }

@@ -23,7 +23,10 @@ describe("writing to our team from a school", () => {
     await school.signIn();
 
     await expect(
-      askZoonk({ message: "Ava can't log in.", schoolId: school.schoolId, topic: "problem" }),
+      askZoonk(
+        { message: "Ava can't log in.", schoolId: school.schoolId, topic: "problem" },
+        "web",
+      ),
     ).resolves.toBe(true);
 
     await expect(readAsked(school.schoolId)).resolves.toStrictEqual([
@@ -40,7 +43,7 @@ describe("writing to our team from a school", () => {
     await school.signIn();
 
     await expect(
-      askZoonk({ message: "Our invoice is wrong.", schoolId: other.schoolId }),
+      askZoonk({ message: "Our invoice is wrong.", schoolId: other.schoolId }, "web"),
     ).resolves.toBe(false);
 
     await expect(readAsked(other.schoolId)).resolves.toStrictEqual([]);

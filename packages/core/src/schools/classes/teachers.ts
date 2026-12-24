@@ -30,6 +30,7 @@ export const listTeachers = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listTeachers",
+  notOnPhone: "setup",
   output: z.object({ teachers: z.array(teacherSchema) }),
   run: async ({ db, now }) => ({
     teachers: await db.schoolPerson.findMany({
@@ -126,6 +127,7 @@ export const setClassTeacher = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema(), personId }),
   name: "setClassTeacher",
+  notOnPhone: "setup",
   output: z.object({}),
   run: ({ actor, db, school }, { classId, personId: next }) =>
     handOver({
@@ -144,6 +146,7 @@ export const setSubjectTeacher = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classSubjectId: uuidSchema(), personId }),
   name: "setSubjectTeacher",
+  notOnPhone: "setup",
   output: z.object({}),
   run: ({ actor, db, school, target }, { classSubjectId, personId: next }) =>
     handOver({
