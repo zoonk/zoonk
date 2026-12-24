@@ -24,11 +24,13 @@ export function RollActions({
     <>
       {onCards && (
         <Button onClick={onCards} size="bar" variant="outline">
-          <ScanLineIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[button] Takes attendance from the paper cards a class holds up.",
-            message: "Use their cards",
-          })}
+          <ScanLineIcon aria-hidden="true" />
+          <span className="max-sm:sr-only">
+            {t({
+              description: "[button] Takes attendance from the paper cards a class holds up.",
+              message: "Use their cards",
+            })}
+          </span>
         </Button>
       )}
       {!isKept && (
