@@ -9,6 +9,7 @@ import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/re
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { startPaying } from "../teams/_test-utils/paying-team";
@@ -16,6 +17,7 @@ import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-worl
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
+import { closeLeftPractice } from "./close-left-practice";
 import { makeSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
@@ -41,6 +43,8 @@ vi.mock("@zoonk/ai/tasks/practice/write-practice-situation", () => ({
 }));
 
 vi.mock("@zoonk/ai/tasks/practice/review-practice", () => ({ reviewPractice: vi.fn() }));
+
+type Left = { at: Date; said: number };
 
 const DAYS_AGO = 31;
 const RUDE = "Calm down, lady";
@@ -359,6 +363,60 @@ describe("a practice", () => {
     );
 
     await expect(review()).resolves.toMatchObject({ data: { review: { moment: 1 } } });
+  });
+
+  it("closes what somebody left a day ago, and counts it on their day when they said enough", async () => {
+    const { db, people, practice } = world;
+    const leftAt = new Date(Date.now() - 2 * MS_PER_DAY);
+    const { situationId } = practice;
+
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { kind: "situation", situationId },
+    });
+
+    const leave = async (persona: "nina" | "noah" | "priya", { at, said }: Left) => {
+      const personId = people[persona].id;
+
+      const { id: workId } = await db.teamsWork.create({
+        data: { assignmentId, kind: "situation", personId, situationId },
+      });
+
+      const runId = await as(persona).open({ workId });
+
+      await Array.from({ length: said }).reduce<Promise<unknown>>(
+        async (earlier) => [await earlier, await as(persona).talk(runId, "When do you need it?")],
+        Promise.resolve(),
+      );
+
+      await prisma.practiceRun.update({
+        data: { createdAt: at, updatedAt: at },
+        where: { id: runId },
+      });
+
+      return async () => ({
+        run: await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } }),
+        work: await db.teamsWork.findFirstOrThrow({ where: { id: workId } }),
+      });
+    };
+
+    const [enough, tooShort, justNow] = [
+      await leave("nina", { at: leftAt, said: 4 }),
+      await leave("noah", { at: leftAt, said: 1 }),
+      await leave("priya", { at: new Date(), said: 4 }),
+    ];
+
+    await closeLeftPractice({ now: new Date() });
+    const [counted, dropped, open] = [await enough(), await tooShort(), await justNow()];
+
+    expect(counted.run).toMatchObject({ endedAt: leftAt, ending: "dropped" });
+
+    expect(counted.work.practicedOn).toStrictEqual(
+      getDateInTimeZone({ date: leftAt, timeZone: "America/New_York" }),
+    );
+
+    expect(dropped.run).toMatchObject({ endedAt: leftAt, ending: "dropped" });
+    expect(dropped.work.practicedOn).toBeNull();
+    expect(open.run.endedAt).toBeNull();
   });
 
   it("tells the work it was practiced, once, and nothing about how it went", async () => {
