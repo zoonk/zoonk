@@ -20,7 +20,15 @@ import { StudentTest } from "./student-test";
 
 type Student = TestPage["students"][number];
 
-function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student }) {
+function StudentMark({
+  isFirst,
+  isPaper,
+  student,
+}: {
+  isFirst: boolean;
+  isPaper: boolean;
+  student: Student;
+}) {
   const t = useExtracted();
   const { score, state, wasAway } = student;
 
@@ -32,6 +40,13 @@ function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student 
   }
 
   if (state === "started") {
+    if (isPaper) {
+      return t({
+        description: "Not every page of a student's paper test was read yet.",
+        message: "A page is missing",
+      });
+    }
+
     return t({
       description: "A student who began the work and hasn't ended it.",
       message: "Started",
@@ -76,7 +91,8 @@ export function TestStudents({
   isFirst,
   mayChange,
   students,
-}: Pick<TestPage, "isFirst" | "mayChange" | "students"> & { assignmentId: string }) {
+  way,
+}: Pick<TestPage, "isFirst" | "mayChange" | "students" | "way"> & { assignmentId: string }) {
   const t = useExtracted();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
@@ -95,7 +111,7 @@ export function TestStudents({
                 <ListRowTitle>{name.full}</ListRowTitle>
               </ListRowContent>
               <ListRowTrailing className="font-sans">
-                <StudentMark isFirst={isFirst} student={student} />
+                <StudentMark isFirst={isFirst} isPaper={way === "paper"} student={student} />
               </ListRowTrailing>
             </>
           );

@@ -37,7 +37,7 @@ export const startLesson = defineSchoolChange({
   output: z.object({ clockId: uuidSchema(), run: shaped<GivenLessonRun>("GivenLessonRun") }),
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
 
     if (
@@ -93,7 +93,7 @@ export const openNextLesson = defineSchoolChange({
     { classSubjectId, courseId, lessonId },
   ) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
     const { gradeKey = "" } = found?.student ?? {};
 
     if (

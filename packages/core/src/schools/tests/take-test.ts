@@ -126,9 +126,9 @@ async function hasSaidSince(
 const beatSchema = z.object({
   isOver: z.boolean(),
   leftMs: z.number().nullable(),
-  now: z.iso.datetime(),
   /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
   next: shaped<ShownTestQuestion>("TestQuestion").nullable(),
+  now: z.iso.datetime(),
 });
 
 function toOver(now: Date) {

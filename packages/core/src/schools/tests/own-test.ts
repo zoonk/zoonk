@@ -59,7 +59,7 @@ export async function findOwnTest({
   school: SchoolFacts;
 }) {
   const [found, test] = [
-    await findStudentInClass({ classId, db, personId, now, school }),
+    await findStudentInClass({ classId, db, now, personId, school }),
     await readTest(db, assignmentId),
   ];
 

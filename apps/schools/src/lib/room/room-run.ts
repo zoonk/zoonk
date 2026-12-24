@@ -40,7 +40,7 @@ export type RoomRun = {
 };
 
 export type RoomMove =
-  | { at: string; choice: number | null; enrollmentId: string; kind: "answer"; via: "card" | "tap" }
+  | { at: string; choice: number; enrollmentId: string; kind: "answer"; via: "card" | "tap" }
   | { count: number | null; kind: "hands"; place: number }
   | { kind: "end" }
   | { kind: "next" }
@@ -201,20 +201,16 @@ function putAnswer(
   const { at, choice, enrollmentId, via } = move;
   const before = asked.answers[enrollmentId];
 
-  // What the teacher tapped is what the student said, whatever a card nearby shows.
-  if (asked.isShown || (before?.via === "tap" && via === "card") || before?.choice === choice) {
+  // What the teacher tapped is what the student said, whatever a card nearby shows, and a tap on what a card
+  // already said makes it the teacher's too.
+  const isSettled = via === "card" && (before?.via === "tap" || before?.choice === choice);
+
+  if (asked.isShown || isSettled) {
     return asked;
   }
 
-  const { [enrollmentId]: _dropped, ...others } = asked.answers;
-
-  return {
-    ...asked,
-    answers:
-      choice === null
-        ? others
-        : { ...others, [enrollmentId]: { at, choice, enrollmentId, id: crypto.randomUUID(), via } },
-  };
+  const answer = { at, choice, enrollmentId, id: crypto.randomUUID(), via };
+  return { ...asked, answers: { ...asked.answers, [enrollmentId]: answer } };
 }
 
 function putHands(asked: AskedQuestion, { count, place }: { count: number | null; place: number }) {

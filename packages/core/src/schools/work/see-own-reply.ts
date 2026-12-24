@@ -35,7 +35,7 @@ export const seeOwnReply = defineSchoolRead({
   output: replySchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const { kind, lessonId, title } = assignment;
 

@@ -1289,6 +1289,7 @@
     "./schools/tests/own-test": "./src/schools/tests/own-test.ts",
     "./schools/tests/save-sheet": "./src/schools/tests/save-sheet.ts",
     "./schools/tests/see-paper": "./src/schools/tests/see-paper.ts",
+    "./schools/tests/see-pile": "./src/schools/tests/see-pile.ts",
     "./schools/tests/see-student-test": "./src/schools/tests/see-student-test.ts",
     "./schools/tests/share-test": "./src/schools/tests/share-test.ts",
     "./schools/tests/swap-sheets": "./src/schools/tests/swap-sheets.ts",

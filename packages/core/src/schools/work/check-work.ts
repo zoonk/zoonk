@@ -1,6 +1,5 @@
 import "server-only";
 import { DbNull, type WorkAnswer } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -22,7 +21,7 @@ import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
-import { getPoints, isForTeacher } from "./teacher-answer";
+import { getPoints, isForTeacher, listExpected } from "./teacher-answer";
 import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
 import { getWorkFileKind } from "./work-file-names";
 
@@ -54,24 +53,6 @@ const toCheckSchema = z.object({
 });
 
 export type ToCheck = z.output<typeof toCheckSchema>;
-
-function listExpected(content: unknown): Map<string, string> {
-  const questions =
-    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
-
-  return new Map(
-    questions.flatMap((question: unknown) => {
-      if (!isJsonObject(question) || typeof question.id !== "string") {
-        return [];
-      }
-
-      const inside = isJsonObject(question.content) ? question.content : {};
-      const expected = [question.correctAnswer, inside.sampleAnswer];
-      const text = expected.find((one) => typeof one === "string");
-      return text ? [[question.id, text] as const] : [];
-    }),
-  );
-}
 
 /** What they wrote on paper for one question, cut out of their sheet. */
 function toAnswerFiles({ answer }: Pick<WorkAnswer, "answer">) {

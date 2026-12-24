@@ -1,7 +1,7 @@
 "use client";
 
 import { type Doubt } from "@/lib/tests/pile";
-import { type TestOnPaper } from "@zoonk/core/schools/tests/see-paper";
+import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
@@ -42,7 +42,7 @@ export function AskRow({
         </h1>
         <span className="text-muted-foreground shrink-0 text-sm">{name}</span>
       </div>
-      {piece && <Paper alt={t("The row on the paper")} src={piece} />}
+      <Paper alt={t("The row on the paper")} src={piece} />
       <div className="flex flex-wrap gap-2">
         {LETTERS.slice(0, bubbles).map((letter, choice) => (
           <Button
@@ -82,7 +82,7 @@ export function AskOwner({
   nameStrip: string | null;
   onForget: () => void;
   onOwner: (enrollmentId: string) => void;
-  students: TestOnPaper["students"];
+  students: TestPile["students"];
 }) {
   const t = useExtracted();
 

@@ -1,68 +1,25 @@
 "use client";
 
-import { SchoolLink } from "@/components/app/school-link";
 import { getOwnTestPath } from "@/lib/school-paths";
 import { changeOwnWork } from "@/lib/work/student-work-requests";
 import { type TestToTake } from "@zoonk/core/schools/tests/own-test";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import {
-  TaskActionLabel,
-  TaskActions,
-  TaskStopMessage,
-} from "@zoonk/learn/_components/task-layout";
+import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { formatClock } from "@zoonk/learn/_utils/clock";
 import { useTimeLeft } from "@zoonk/learn/_utils/use-time-left";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
-import { CalendarDaysIcon, CheckIcon, ChevronLeftIcon, LockIcon } from "lucide-react";
+import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { TalkMenu } from "../safety/talk-menu";
 import { TestQuestion } from "./test-question";
+import { SignInAgain, TestStop } from "./test-stops";
 import { type OpenTest, useTestRun } from "./use-test-run";
-
-/** What stands where the questions would be: before its time, after it, or once it's handed in. */
-function TestStop({
-  resultsHref,
-  state,
-}: {
-  /** Once their teacher shared what everyone got. */
-  resultsHref: string | null;
-  state: Exclude<TestToTake["state"], "open">;
-}) {
-  const t = useExtracted();
-
-  const { icon, title } = {
-    closed: { icon: <LockIcon aria-hidden="true" />, title: t("This test has closed") },
-    done: {
-      icon: <CheckIcon aria-hidden="true" />,
-      title: t({ description: "A student finished their test.", message: "Handed in" }),
-    },
-    early: { icon: <CalendarDaysIcon aria-hidden="true" />, title: t("This test isn’t open yet") },
-  }[state];
-
-  return (
-    <TaskFrame
-      exitHref="/today"
-      footer={
-        <TaskActions>
-          <EnterLink href={resultsHref ?? "/today"} link={SchoolLink}>
-            <TaskActionLabel>{resultsHref ? t("See how it went") : t("Today")}</TaskActionLabel>
-          </EnterLink>
-        </TaskActions>
-      }
-      headerEnd={<TalkMenu />}
-    >
-      <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
-        <TaskStopMessage heading="h1" icon={icon} title={title} />
-      </div>
-    </TaskFrame>
-  );
-}
 
 function TestClock({ deadline, onTimeUp }: { deadline: number | null; onTimeUp: () => void }) {
   const t = useExtracted();
@@ -139,8 +96,8 @@ function toSegments({ answered, current }: { answered: readonly boolean[]; curre
 function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();
-  const { isFirst, isLarge } = test;
-  const run = useTestRun({ isFirst, open });
+  const { isFirst, isLarge, now } = test;
+  const run = useTestRun({ isFirst, now, open });
   const { answers, questions } = run;
 
   const [index, setIndex] = useState(() => {
@@ -153,6 +110,10 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   const question = isFirst ? questions[0] : questions[index];
   const answered = questions.map(({ questionId }) => answers.has(questionId));
   const isLastLook = !question;
+
+  if (run.isSignedOut) {
+    return <SignInAgain />;
+  }
 
   if (run.isOver) {
     return <TestStop resultsHref={null} state="done" />;
@@ -268,7 +229,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
   const router = useRouter();
   const failed = useChangeSaveFailed();
   const [isStarting, startStarting] = useTransition();
-  const { minutes, questions, title } = test;
+  const { isAgain, minutes, questions, title } = test;
 
   const start = () =>
     startStarting(async () => {
@@ -289,10 +250,15 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
         <TaskActions>
           <EnterButton busy={isStarting} onClick={start}>
             <TaskActionLabel>
-              {t({
-                description: "[start-button] Begins a lesson, a practice or a task.",
-                message: "Start",
-              })}
+              {isAgain
+                ? t({
+                    description: "[button] Takes a test they already handed in once more.",
+                    message: "Try again",
+                  })
+                : t({
+                    description: "[start-button] Begins a lesson, a practice or a task.",
+                    message: "Start",
+                  })}
             </TaskActionLabel>
           </EnterButton>
         </TaskActions>

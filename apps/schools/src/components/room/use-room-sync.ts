@@ -9,6 +9,7 @@ import {
   sendWaitingRooms,
   subscribeToPhoneRooms,
 } from "@/offline/phone-rooms";
+import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
@@ -16,18 +17,22 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 const TRY_AGAIN_MS = 10_000;
 const NO_ROOMS: readonly PhoneRoom[] = [];
 
-/** The class this phone was in the middle of asking, once it has read what it kept. */
-export function useOpenRoom({ classId, seenBy }: { classId: string; seenBy: string }) {
+/** What this phone was in the middle of asking here, once it has read what it kept. */
+export function useOpenRoom(opened: RoomToAsk) {
   const rooms = useSyncExternalStore(subscribeToPhoneRooms, getPhoneRooms, () => NO_ROOMS);
   const [runId, setRunId] = useState<string | null>(null);
   const [isRead, setIsRead] = useState(false);
 
+  const { seenBy } = opened;
+
+  const onRead = useEffectEvent(() => {
+    setRunId(findOpenRoom({ now: Date.now(), opened })?.run.id ?? null);
+    setIsRead(true);
+  });
+
   useEffect(() => {
-    void loadPhoneRooms([seenBy]).then(() => {
-      setRunId(findOpenRoom({ classId, now: Date.now() })?.run.id ?? null);
-      setIsRead(true);
-    });
-  }, [classId, seenBy]);
+    void loadPhoneRooms([seenBy]).then(() => onRead());
+  }, [seenBy]);
 
   return { isRead, phone: rooms.find(({ run }) => run.id === runId) ?? null, setRunId };
 }

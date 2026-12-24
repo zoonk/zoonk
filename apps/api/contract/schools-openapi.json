@@ -14028,6 +14028,80 @@
         }
       }
     },
+    "/schools/seePile": {
+      "post": {
+        "operationId": "seePile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See pile",
+        "tags": [
+          "work"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeePileInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SeePileOutput"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seePlan": {
       "post": {
         "operationId": "seePlan",
@@ -21102,6 +21176,11 @@
               }
             ]
           },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "durationMs": {
             "type": "integer",
             "minimum": 0,
@@ -21125,6 +21204,7 @@
         },
         "required": [
           "answer",
+          "at",
           "durationMs",
           "questionId",
           "submissionId",
@@ -21142,6 +21222,11 @@
             "nullable": true,
             "type": "number"
           },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "next": {
             "nullable": true,
             "allOf": [
@@ -21154,6 +21239,7 @@
         "required": [
           "isOver",
           "leftMs",
+          "now",
           "next"
         ],
         "additionalProperties": false
@@ -21748,6 +21834,11 @@
             "nullable": true,
             "type": "number"
           },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "next": {
             "nullable": true,
             "allOf": [
@@ -21760,6 +21851,7 @@
         "required": [
           "isOver",
           "leftMs",
+          "now",
           "next"
         ],
         "additionalProperties": false
@@ -23555,6 +23647,12 @@
           "hasWords": {
             "type": "boolean"
           },
+          "isAgain": {
+            "type": "boolean"
+          },
+          "isMissed": {
+            "type": "boolean"
+          },
           "isOpen": {
             "type": "boolean"
           },
@@ -23582,6 +23680,18 @@
                 },
                 "required": [
                   "assignmentId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "resultsOf": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "resultsOf"
                 ],
                 "additionalProperties": false
               },
@@ -23617,6 +23727,8 @@
         "required": [
           "dueOn",
           "hasWords",
+          "isAgain",
+          "isMissed",
           "isOpen",
           "isStarted",
           "key",
@@ -35026,6 +35138,12 @@
                 "hasWords": {
                   "type": "boolean"
                 },
+                "isAgain": {
+                  "type": "boolean"
+                },
+                "isMissed": {
+                  "type": "boolean"
+                },
                 "isOpen": {
                   "type": "boolean"
                 },
@@ -35053,6 +35171,18 @@
                       },
                       "required": [
                         "assignmentId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "resultsOf": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "resultsOf"
                       ],
                       "additionalProperties": false
                     },
@@ -35091,6 +35221,8 @@
               "required": [
                 "dueOn",
                 "hasWords",
+                "isAgain",
+                "isMissed",
                 "isOpen",
                 "isStarted",
                 "key",
@@ -60270,6 +60402,9 @@
               "type": "string"
             }
           },
+          "mayTryAgain": {
+            "type": "boolean"
+          },
           "outOf": {
             "type": "number"
           },
@@ -60283,6 +60418,9 @@
               "properties": {
                 "asked": {
                   "$ref": "#/components/schemas/ShownQuestion"
+                },
+                "everyoneGot": {
+                  "type": "boolean"
                 },
                 "id": {
                   "type": "string"
@@ -60307,6 +60445,7 @@
                   "type": "string",
                   "enum": [
                     "blank",
+                    "dropped",
                     "partly",
                     "right",
                     "waiting",
@@ -60324,6 +60463,7 @@
               },
               "required": [
                 "asked",
+                "everyoneGot",
                 "id",
                 "outOf",
                 "points",
@@ -60353,6 +60493,7 @@
         },
         "required": [
           "languages",
+          "mayTryAgain",
           "outOf",
           "points",
           "questions",
@@ -60664,6 +60805,120 @@
           "numbers",
           "roles",
           "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SeePileInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "SeePileOutput": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "isFirst": {
+            "type": "boolean"
+          },
+          "layouts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SheetRow"
+              }
+            }
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "place": {
+            "type": "string"
+          },
+          "schoolId": {
+            "type": "string"
+          },
+          "seenBy": {
+            "type": "string"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enrollmentId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "rowsRead": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "variant": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "enrollmentId",
+                "number",
+                "rowsRead",
+                "variant"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enrollmentId": {
+                  "type": "string"
+                },
+                "name": {
+                  "$ref": "#/components/schemas/ShownName"
+                }
+              },
+              "required": [
+                "enrollmentId",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "className",
+          "isFirst",
+          "layouts",
+          "number",
+          "place",
+          "schoolId",
+          "seenBy",
+          "sheets",
+          "students"
         ],
         "additionalProperties": false
       },
@@ -63178,9 +63433,11 @@
                 "state": {
                   "type": "string",
                   "enum": [
+                    "again",
                     "done",
                     "notYet",
-                    "started"
+                    "started",
+                    "toCheck"
                   ]
                 },
                 "variant": {
@@ -63292,14 +63549,8 @@
       "SeeTestPaperOutput": {
         "type": "object",
         "properties": {
-          "classId": {
-            "type": "string"
-          },
           "className": {
             "type": "string"
-          },
-          "isFirst": {
-            "type": "boolean"
           },
           "languages": {
             "type": "array",
@@ -63312,33 +63563,7 @@
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "object",
-                "properties": {
-                  "choices": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "isNumber": {
-                    "type": "boolean"
-                  },
-                  "questionId": {
-                    "type": "string"
-                  },
-                  "right": {
-                    "nullable": true,
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "choices",
-                  "isNumber",
-                  "questionId",
-                  "right"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/SheetRow"
               }
             }
           },
@@ -63362,15 +63587,8 @@
           "school": {
             "type": "object",
             "properties": {
-              "color": {
-                "nullable": true,
-                "type": "string"
-              },
               "crestUrl": {
                 "nullable": true,
-                "type": "string"
-              },
-              "id": {
                 "type": "string"
               },
               "name": {
@@ -63378,15 +63596,10 @@
               }
             },
             "required": [
-              "color",
               "crestUrl",
-              "id",
               "name"
             ],
             "additionalProperties": false
-          },
-          "seenBy": {
-            "type": "string"
           },
           "sheets": {
             "type": "array",
@@ -63395,17 +63608,16 @@
               "properties": {
                 "enrollmentId": {
                   "nullable": true,
-                  "type": "string"
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
                 "isLarge": {
                   "type": "boolean"
                 },
-                "isRead": {
-                  "type": "boolean"
-                },
                 "number": {
                   "type": "integer",
-                  "minimum": -9007199254740991,
+                  "minimum": 1,
                   "maximum": 9007199254740991
                 },
                 "variant": {
@@ -63415,7 +63627,6 @@
               "required": [
                 "enrollmentId",
                 "isLarge",
-                "isRead",
                 "number",
                 "variant"
               ],
@@ -63446,16 +63657,13 @@
           }
         },
         "required": [
-          "classId",
           "className",
-          "isFirst",
           "languages",
           "layouts",
           "number",
           "place",
           "printed",
           "school",
-          "seenBy",
           "sheets",
           "students",
           "title"
@@ -63479,6 +63687,9 @@
       "SeeTestToTakeOutput": {
         "type": "object",
         "properties": {
+          "isAgain": {
+            "type": "boolean"
+          },
           "isFirst": {
             "type": "boolean"
           },
@@ -63490,6 +63701,11 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "open": {
             "nullable": true,
@@ -63540,9 +63756,11 @@
           }
         },
         "required": [
+          "isAgain",
           "isFirst",
           "isLarge",
           "minutes",
+          "now",
           "open",
           "questions",
           "seesResults",
@@ -65105,6 +65323,35 @@
           "familySeesAt",
           "studentSeesAt",
           "isOut"
+        ],
+        "additionalProperties": false
+      },
+      "SheetRow": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isNumber": {
+            "type": "boolean"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "right": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "choices",
+          "isNumber",
+          "questionId",
+          "right"
         ],
         "additionalProperties": false
       },
