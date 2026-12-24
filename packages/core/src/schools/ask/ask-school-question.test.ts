@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type SchoolQuestionSchema } from "@zoonk/ai/tasks/schools/read-school-question";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -318,6 +319,59 @@ describe("a question about the school in somebody's own words", () => {
 
     // A class of somebody else's, by its id.
     await expect(run({ classIds: [school.classId("6A")] })).resolves.toBe("notFound");
+  });
+
+  it("counts a teacher's questions as Results counts them for the principal", async () => {
+    const [classId, assignmentId] = [school.classId("7B"), randomUUID()];
+
+    await school.within(async (db) => {
+      await db.assignment.create({
+        data: {
+          classId,
+          classSubjectId: school.subjectId("7B", "math"),
+          givenById: school.personId(["Theo", "Park"]),
+          id: assignmentId,
+          kind: "practice",
+        },
+      });
+
+      const works = SEVEN_B.map((name) => ({
+        assignmentId,
+        classId,
+        enrollmentId: school.enrollmentId(name),
+        id: randomUUID(),
+        personId: school.personId(name),
+        state: "finished" as const,
+      }));
+
+      await db.work.createMany({ data: works });
+
+      // Each answers three questions and gets one right. Asked again, they all know, which isn't counted.
+      await db.workAnswer.createMany({
+        data: works.flatMap(({ id: workId, personId }) =>
+          [1, 2, 3, 4].map((question) => ({
+            answer: {},
+            answeredAt: NOW,
+            assignmentId,
+            personId,
+            questionKey: question === 4 ? "1" : String(question),
+            round: question === 4 ? 2 : 1,
+            submissionId: randomUUID(),
+            verdict: question === 1 || question === 4 ? ("right" as const) : ("wrong" as const),
+            via: "screen" as const,
+            workId,
+          })),
+        ),
+      });
+    });
+
+    const asked = { by: "class", classIds: [classId], number: "questionsRight" } as const;
+    const seenAbove = values(await run(asked));
+    await signInToSchool(teacher);
+    const seenByTeacher = values(await run(asked));
+
+    expect(seenAbove).toStrictEqual([[null, 0.33]]);
+    expect(seenByTeacher).toStrictEqual(seenAbove);
   });
 
   it("tells the office of attendance and students, and not of grades", async () => {
