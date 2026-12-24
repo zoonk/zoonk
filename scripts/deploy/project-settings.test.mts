@@ -115,6 +115,7 @@ describe(checkProjectSettings, () => {
           "STRIPE_SECRET_KEY",
           "sites.zoonk.app",
         ],
+        "teams-project": ["BRAND_AI_PRICE"],
       },
     });
 
@@ -123,6 +124,7 @@ describe(checkProjectSettings, () => {
         "Nothing was deployed: these Vercel projects lack what production needs.",
         "zoonk-brands: BRAND_PAGES_SECRET",
         "zoonk-sites: the domain sites.zoonk.app, BETTER_AUTH_SECRET, BLOB_STORE_ID",
+        "zoonk-teams: BRAND_AI_PRICE",
       ].join("\n"),
     );
   });
