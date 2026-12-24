@@ -1,10 +1,14 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
-import { type WrittenLesson, listWrittenLessons } from "../../library/lessons/list-written-lessons";
+import {
+  type WrittenLesson,
+  listWrittenLessons,
+  sortByTeaching,
+} from "../../library/lessons/list-written-lessons";
 import { readSharedLibrary } from "../access/shared-library";
 
-/** The lessons a reviewer said teach this item. */
+/** The lessons a reviewer said teach this item, in teaching order: each is ready in its own time. */
 export async function listItemLessons(itemId: string): Promise<WrittenLesson[]> {
   "use cache";
   cacheLife("catalog");
@@ -12,13 +16,12 @@ export async function listItemLessons(itemId: string): Promise<WrittenLesson[]> 
 
   const links = await readSharedLibrary((db) =>
     db.curriculumItemLesson.findMany({
-      orderBy: { createdAt: "asc" },
       select: { lessonId: true },
       where: { checkedAt: { not: null }, itemId },
     }),
   );
 
-  return listWrittenLessons(links.map(({ lessonId }) => lessonId));
+  return listWrittenLessons(await sortByTeaching(links.map(({ lessonId }) => lessonId)));
 }
 
 /** The skills behind an item. */

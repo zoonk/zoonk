@@ -88,7 +88,7 @@ export const planInEnglish: Sample = {
             },
             ahead: "A mix has 10 blue and 15 yellow. How much yellow goes with 7 blue? 10.5.",
             behind: "Fill in the blue column before class, so only the yellow one is left.",
-            bring: ["Blue and yellow counters", "13 worksheets", "26 cards"],
+            bring: ["Blue and yellow counters", "13 worksheets"],
             goal: "Fill in a table of equal ratios and tell whether two mixes match.",
             mistakes: [
               {
@@ -104,13 +104,13 @@ export const planInEnglish: Sample = {
               board:
                 "Mix 1: 2 blue, 3 yellow\nMix 2: 4 blue, 5 yellow\nA: same green   B: different",
               change: null,
-              do: "Draw the two mixes. Everyone holds up a card. Count A and B out loud.",
+              do: "Draw the two mixes. Everyone shows A or B at your signal. Count both out loud.",
               length: "5 min",
               minutes: 5,
               say: "Same green, or not?",
               time: "9:00",
               title: "Which green is this?",
-              watch: "Many A cards: adding 2 to both looks fair.",
+              watch: "Many choose A: adding 2 to both looks fair.",
             },
             {
               board: "Blue | Yellow\n2 | 3\n__ | __",

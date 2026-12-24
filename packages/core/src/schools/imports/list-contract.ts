@@ -21,6 +21,8 @@ export type ListStudent = ListPerson & {
   adults: { adultId: string; relation: string }[];
   /** The first is their own class, and the others are extra ones. */
   classKeys: string[];
+  /** By class. Null in one of several grades until somebody says which is theirs. */
+  grades: Record<string, string | null>;
   rollNumber: number | null;
 };
 
@@ -49,13 +51,27 @@ export type RowDoubt = {
 /** Everyone here may be one person. Someone already at the school has the id they have there. */
 export type SamePersonDoubt = { id: string; people: string[] };
 export type ClassDoubt = { key: string; name: string; students: number };
+/** A class of several grades with the children nobody gave one, each by a line that names them. */
+export type GradeDoubt = {
+  gradeKeys: string[];
+  key: string;
+  name: string;
+  students: { name: string; row: string }[];
+};
+/** "6/7" with nothing beside it to say what the numbers are. One stands for every class named so. */
+export type PairDoubt = { gradeKeys: string[]; name: string };
 
 /** What the person who brought the list said about its doubts. */
 export type ListAnswers = {
   /** The class of everyone the list gives none, such as a teacher's own list of names. */
-  classForRest?: { gradeKey: string; name: string };
+  classForRest?: { gradeKeys: string[]; name: string };
   classes: Record<string, string[]>;
-  rows: Record<string, { birthDate?: string | null; name?: string; skip?: boolean }>;
+  /** What "6/7" is in this list. */
+  pairs?: "grades" | "section";
+  rows: Record<
+    string,
+    { birthDate?: string | null; gradeKey?: string; name?: string; skip?: boolean }
+  >;
   samePerson: Record<string, boolean>;
 };
 

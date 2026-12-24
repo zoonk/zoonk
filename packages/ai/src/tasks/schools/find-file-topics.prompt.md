@@ -11,7 +11,7 @@ A teacher brings something of their own, such as notes, a handout or a page they
   - `title`: in at most 8 words, as a student would hear it. Say the idea, never "Introduction to" or "The importance of".
   - `canDo`: one line with what the student can do after it.
   - `item`: the number of the one item in `ITEMS` this topic truly teaches, or null. Null is the right answer when it only shares a word with one: a teacher counts on this to say what was taught.
-  - `quote`: a few words copied exactly from `FILE` where the topic is, so it can be found again.
+  - `quote`: 3 to 10 words in a row, copied exactly from `FILE` where the topic is, so it can be found again. A topic with no words of the file behind it is left out.
 
 Only what's there. When the text mentions something without explaining it, it isn't a topic. When there's nothing to teach in it, such as a list of names, a form or a bill, `topics` is empty.
 

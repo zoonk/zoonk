@@ -139,7 +139,6 @@
         "bring": [
           "52 blue and 78 yellow counters, or two colors of paper squares",
           "13 worksheets, one for each pair",
-          "26 cards A, B, C, D, or a sheet folded in four for each student",
           "Pencils and chalk"
         ],
         "steps": [
@@ -147,10 +146,10 @@
             "kind": "start",
             "title": "Which green is this?",
             "minutes": 5,
-            "do": "Draw the two mixes. Everyone holds up a card. Write down the count for A and for B, and say nothing about who is right.",
+            "do": "Draw the two mixes. Everyone shows A or B at your signal. Write down the count for each, and say nothing about who is right.",
             "say": "Mix 1 has 2 blue and 3 yellow. Mix 2 has 4 blue and 5 yellow. Same green, or not?",
             "board": "Mix 1: 2 blue, 3 yellow\nMix 2: 4 blue, 5 yellow\nA: same green\nB: a different green",
-            "watch": "Many A cards: adding 2 to both colors looks fair. It comes back at the end."
+            "watch": "Many choose A: adding 2 to both colors looks fair. It comes back at the end."
           },
           {
             "kind": "activity",
@@ -183,7 +182,7 @@
             "kind": "check",
             "title": "Back to the two greens",
             "minutes": 8,
-            "do": "Read the 5 questions, one at a time. Everyone shows a card at your signal. Then vote on the first two mixes again.",
+            "do": "Read the 5 questions, one at a time. Everyone shows their answer at your signal. Then vote on the first two mixes again.",
             "say": "So: the same green, or not? Which table shows it?",
             "board": "Mix 1 table: 2 and 3, 4 and 6, 6 and 9\nMix 2 has 4 and 5",
             "watch": "They point at 4 and 6 and say it needs 6 yellow, not 5."

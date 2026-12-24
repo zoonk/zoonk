@@ -134,7 +134,7 @@ function listStudents({ people }: School) {
 }
 
 const FIXED: Partial<ListAnswers> = {
-  classes: { girassol: ["pre-4"] },
+  classes: { girassol: ["pequenas"] },
   rows: { "1.6": { name: "Luís Carvalho" } },
 };
 
@@ -188,7 +188,7 @@ describe("bringing a school's people", () => {
 
     expect(school.classes).toStrictEqual([
       { gradeKeys: ["6"], name: "6º Ano A", shift: "morning" },
-      { gradeKeys: ["pre-4"], name: "Girassol", shift: "afternoon" },
+      { gradeKeys: ["pequenas"], name: "Girassol", shift: "afternoon" },
     ]);
 
     // One mother of two, who hears from the school, and nobody said who picks the children up.
@@ -618,6 +618,36 @@ describe("a child another list names", () => {
       "Ana Garcia 6A 1",
       "Jill 6A 2",
     ]);
+  });
+});
+
+describe("a class of several grades", () => {
+  it("is saved only once everybody has theirs, and grows with a child of another", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,5/6 Oak\nBen Ito,5/6 Oak");
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      reason: "whichGrade",
+      status: "refused",
+    });
+
+    const rows = { "0.2": { gradeKey: "6" }, "0.3": { gradeKey: "5" } };
+    await changeSchool(answerImport, { answers: { rows }, importId, schoolId });
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const more = await bring(schoolId, "Name,Class,Grade\nCal Reid,5/6 Oak,7");
+    await changeSchool(saveImport, { importId: more, schoolId });
+
+    const [classes, places] = await inSchools({ read: [schoolId] }, async (db) => [
+      await db.schoolClass.findMany({ select: { gradeKeys: true, name: true } }),
+      await db.enrollment.findMany({
+        orderBy: { person: { givenName: "asc" } },
+        select: { gradeKey: true },
+      }),
+    ]);
+
+    expect(classes).toStrictEqual([{ gradeKeys: ["5", "6", "7"], name: "5/6 Oak" }]);
+    expect(places.map(({ gradeKey }) => gradeKey)).toStrictEqual(["6", "5", "7"]);
   });
 });
 

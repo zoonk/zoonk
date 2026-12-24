@@ -34,7 +34,7 @@ Only what would make you change something before giving the class:
 
 - A wrong key, fact, number or drawing. A question with two right answers or none.
 - A part of the item no student does, or that's replaced by something easier. A method the item excludes.
-- A step that doesn't work in a real room: not enough time, not enough material, 32 students waiting on one thing, an instruction you'd have to guess.
+- A step that doesn't work in a real room: not enough time, not enough material, 32 students waiting on one thing, an instruction you'd have to guess, answers that need a card in every hand when this room writes the letter on paper or raises hands.
 - An activity that would run the same without the idea.
 - A mistake nobody makes, or a question for it that wouldn't move the student who makes it.
 - A sentence no teacher would say or stand to read, and anything that would embarrass, expose or endanger a student.

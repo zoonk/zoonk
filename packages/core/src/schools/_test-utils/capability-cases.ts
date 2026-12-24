@@ -151,6 +151,10 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId, town: "Alder" }),
   },
+  changeStudentGrade: {
+    ...onPerson,
+    input: ({ enrollmentId }) => ({ enrollmentId, gradeKey: "6", was: "6" }),
+  },
   fillImport: {
     ...onImport,
     input: ({ schoolId }) => ({
