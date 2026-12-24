@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import { addContactAction, stopContactAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeContacts } from "@zoonk/core/schools/people/family";
@@ -20,7 +21,6 @@ import { MailIcon, PhoneIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
-import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 export type SeenContacts = z.output<typeof seeContacts.output>;
@@ -50,7 +50,7 @@ function AddContact({
       busy={pending}
       canSave={address.trim() !== ""}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(() => addContactAction({ address, language, personId }), {
           onDone: () => {
             setAddress("");

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { useRoleName } from "@/components/people/role-name";
 import { type ClassChoice } from "@/components/roles/give-role";
 import { useRoleProblems } from "@/components/roles/use-role-problems";
@@ -166,8 +166,8 @@ function InviteSheet({
       busy={pending}
       canSave={who !== null && (who !== NEW || (role !== "" && (!isForClass || classId !== "")))}
       onClose={onClose}
-      onSave={send}
-      open
+      onSubmit={send}
+
       title={ask.name}
     >
       <p className="text-muted-foreground text-sm wrap-anywhere">{ask.email}</p>
