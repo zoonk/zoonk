@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { planPast } from "./plan-past";
+import { readPast } from "./read-past";
+
+const PEOPLE = [
+  { email: "nina@finch.example", id: "nina", name: "Nina Park", number: "1041" },
+  { email: null, id: "grace", name: "Grace Osei", number: null },
+  { email: null, id: "dan", name: "Daniel Cho", number: null },
+  { email: null, id: "lee-1", name: "Marcus Lee", number: "7" },
+  { email: null, id: "lee-2", name: "Marcus Lee", number: "8" },
+];
+
+const PLACES = [
+  { id: "respect", words: ["Sexual harassment at work, New York", "Respect in the workplace"] },
+  { id: "forklifts", words: ["Forklifts"] },
+];
+
+function line(name: string, attrs: object = {}) {
+  return {
+    doneOn: "2026-03-14",
+    email: null,
+    name,
+    number: null,
+    row: 0,
+    teacher: null,
+    training: "Respect in the workplace 2026",
+    validUntil: null,
+    ...attrs,
+  };
+}
+
+describe(readPast, () => {
+  it("reads who, what and when from under a title and headers in any of our languages", () => {
+    const lines = readPast(
+      [
+        ["Móveis Araucária · Treinamentos 2025", "", "", "", ""],
+        ["Matrícula", "Nome", "Treinamento", "Data de conclusão", "Validade"],
+        ["1041", "PARK, NINA", "NR-35 Trabalho em altura", "03/04/2025", "03/04/2027"],
+        ["", "Osei, Grace", "NR-35 Trabalho em altura", "25/04/2025", ""],
+        ["", "Total", "2", "", ""],
+      ],
+      { country: "BR" },
+    );
+
+    expect(lines).toStrictEqual([
+      {
+        doneOn: "2025-04-03",
+        email: null,
+        name: "Nina Park",
+        number: "1041",
+        row: 0,
+        teacher: null,
+        training: "NR-35 Trabalho em altura",
+        validUntil: "2027-04-03",
+      },
+      expect.objectContaining({ doneOn: "2025-04-25", name: "Grace Osei", validUntil: null }),
+    ]);
+  });
+
+  it("is about one training when no column names any, and nobody’s when none names people", () => {
+    expect(
+      readPast(
+        [
+          ["Employee", "Shift", "Date completed"],
+          ["Nina Park", "Nights", "3/14/2026"],
+        ],
+        { country: "US" },
+      ),
+    ).toMatchObject([{ doneOn: "2026-03-14", training: null }]);
+
+    expect(readPast([["Salary"], ["52000"]], { country: "US" })).toBeNull();
+  });
+});
+
+describe(planPast, () => {
+  it("joins by email, number or a whole name only one has, and asks about the rest", () => {
+    const lines = [
+      line("N. Park", { email: "nina@finch.example" }),
+      line("grace osei"),
+      line("Dan Cho", { training: "Forklift license" }),
+      line("Marcus Lee"),
+      line("Marcus Lee", { number: "8" }),
+      line("Paula Reyes"),
+      line("Grace Osei", { doneOn: null }),
+    ];
+
+    const plan = planPast({ lines, people: PEOPLE, places: PLACES });
+
+    expect(plan.found.map(({ personId }) => personId)).toStrictEqual(["nina", "grace", "lee-2"]);
+
+    expect(plan.doubts).toStrictEqual([
+      { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
+    ]);
+
+    expect(plan).toMatchObject({ strangers: 2, withoutDay: 1 });
+
+    expect(plan.kinds).toMatchObject([{ people: 3, suggestedId: "respect" }]);
+
+    const settled = planPast({
+      answers: { "dan cho:dan": true },
+      lines,
+      people: PEOPLE,
+      places: PLACES,
+    });
+
+    expect(settled.doubts).toStrictEqual([]);
+
+    expect(settled.kinds).toMatchObject([
+      { people: 3, suggestedId: "respect" },
+      { people: 1, suggestedId: null, title: "Forklift license" },
+    ]);
+  });
+});

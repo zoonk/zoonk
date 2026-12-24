@@ -1,59 +1,21 @@
-import {
-  type TeamsMessageFacts,
-  type TeamsMessageKind,
-} from "@zoonk/core/teams/messages/message-facts";
-import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
-import { formatPrice } from "@zoonk/utils/currency";
-import { getFormattingLocale } from "@zoonk/utils/locale";
+import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
 import { getExtracted } from "next-intl/server";
-
-export type MessageWords = {
-  action: { label: string; path: string };
-  lines: string[];
-  /** Under the button, small. */
-  note?: string;
-  subject: string;
-  /** The subject when it says enough. */
-  title?: string;
-};
-
-type Written<Kind extends TeamsMessageKind> = {
-  company: { address: string; name: string };
-  facts: TeamsMessageFacts[Kind];
-  locale: string;
-  personName: string;
-};
+import { writeBill } from "./bill-words";
+import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeAnswer, writeQuestion } from "./question-words";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
 };
 
-function present(lines: readonly (string | null | false)[]): string[] {
-  return lines.filter((line) => typeof line === "string");
-}
-
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
 }
 
-/** A day as the person reads it. Days are UTC midnights. */
-function writeDay(day: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-    weekday: "long",
-  }).format(day);
-}
-
-async function writeOpen(locale: string): Promise<string> {
-  const t = await getExtracted({ locale });
-
-  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
-}
-
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
+  answer: writeAnswer,
+
   approved: async ({ company, facts: { by }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -102,84 +64,7 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
-  bill: async ({ company, facts, locale }) => {
-    const t = await getExtracted({ locale });
-    const spent = formatPrice(facts.aiCents, facts.currency, locale);
-    const limit = formatPrice(facts.limitCents ?? 0, facts.currency, locale);
-
-    const day = new Intl.DateTimeFormat(getFormattingLocale(locale), {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    }).format(facts.until);
-
-    const said = {
-      limitNear: {
-        line: t({
-          description: "Email to a company's owner. Both are amounts of money, for AI this month.",
-          message: "Your team has used {spent} of the {limit} you set for this month.",
-          values: { limit, spent },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} is close to its limit on AI",
-          values: { company: company.name },
-        }),
-      },
-      limitReached: {
-        line: t({
-          description:
-            "Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.",
-          message:
-            "You set {limit} a month. New practice and new lessons wait for next month. What has a date still starts, and what people already started goes on.",
-          values: { limit },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} reached its limit on AI",
-          values: { company: company.name },
-        }),
-      },
-      paymentFailed: {
-        line: t({
-          description: "Email to a company's owner. {day} is a day, such as December 29.",
-          message:
-            "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have.",
-          values: { day },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company}’s payment didn’t go through",
-          values: { company: company.name },
-        }),
-      },
-      usageJump: {
-        line: t({
-          description:
-            "Email to a company's owner who set no limit. {spent} is an amount of money.",
-          message: "It’s at {spent} so far. You can set a limit whenever you want.",
-          values: { spent },
-        }),
-        subject: t({
-          description: "Email subject. {company} is a company's name.",
-          message: "{company} is using much more AI than last month",
-          values: { company: company.name },
-        }),
-      },
-    }[facts.what];
-
-    return {
-      action: {
-        label: t({
-          description: "Button in an email to a company's owner. Opens the company's bill.",
-          message: "Open billing",
-        }),
-        path: getBillingPath(company.address),
-      },
-      lines: [said.line],
-      subject: said.subject,
-    };
-  },
+  bill: writeBill,
 
   dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });
@@ -322,4 +207,6 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  question: writeQuestion,
 };
