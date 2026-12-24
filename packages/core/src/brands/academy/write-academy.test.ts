@@ -9,8 +9,10 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
 import { findOrCreateProductCourse } from "../../library/products/product-course";
 import { getBrandProfile } from "../directory/get-brand-profile";
+import { setBrandLanguage } from "../pages/manage";
 import {
   checkAcademyGroup,
   draftAcademy,
@@ -91,7 +93,7 @@ async function addDocument({
 }
 
 async function company({ languages = ["en"] }: { languages?: string[] } = {}) {
-  const { organization, page, product } = await brandSiteFixture({ site: { languages } });
+  const { organization, owner, page, product } = await brandSiteFixture({ site: { languages } });
   const organizationId = organization.id;
   await prisma.brandPage.update({ data: { example: "" }, where: { id: page.id } });
   await addDocument({ organizationId, text: HELP, title: "Help guide" });
@@ -99,7 +101,7 @@ async function company({ languages = ["en"] }: { languages?: string[] } = {}) {
   const owe = () =>
     prisma.$transaction((tx) => oweAcademy(tx, { organizationId, productIds: [product.id] }));
 
-  return { brandSlug: organization.slug, organizationId, owe, product };
+  return { brandSlug: organization.slug, organizationId, owe, owner, product };
 }
 
 /** The job as its workflow runs it, without its pictures. Null when nothing was owed. */
@@ -362,6 +364,63 @@ describe("writing a company's academy", () => {
     await expect(translateAcademy({ organizationId, runId, work })).resolves.toMatchObject({
       translated: null,
     });
+  });
+
+  it("owes a language switched on again what the page got without it", async () => {
+    const { organizationId, owe, owner, product } = await company({ languages: ["en", "pt"] });
+
+    await prisma.brandPage.create({ data: { example: "", language: "pt", organizationId } });
+
+    const listOwed = async () => {
+      const writes = await prisma.academyWrite.findMany({
+        orderBy: { language: "asc" },
+        where: { productId: product.id },
+      });
+
+      return writes.map(({ language }) => language);
+    };
+
+    await signInAs(owner);
+    await setBrandLanguage({ language: "pt", on: false, organizationId });
+    await owe();
+
+    await expect(listOwed()).resolves.toStrictEqual(["en"]);
+
+    await setBrandLanguage({ language: "pt", on: true, organizationId });
+
+    await expect(listOwed()).resolves.toStrictEqual(["en", "pt"]);
+  });
+
+  it("never translates a course into the language the company wrote it in", async () => {
+    const { organizationId, product } = await company({ languages: ["en", "pt"] });
+    const shelf = await prisma.academyShelf.create({ data: { organizationId, position: 0 } });
+
+    await prisma.course.create({
+      data: {
+        academyCourse: {
+          create: {
+            kind: "idea",
+            language: "pt",
+            line: "Cobre antes do prazo.",
+            plan: [],
+            position: 0,
+            productId: product.id,
+            shelfId: shelf.id,
+          },
+        },
+        language: "pt",
+        normalizedTitle: "receba em dia",
+        organizationId,
+        slug: "receba-em-dia",
+        title: "Receba em dia",
+      },
+    });
+
+    const work = { language: "pt", productIds: [product.id] };
+
+    await expect(
+      translateAcademy({ organizationId, runId: randomUUID(), work }),
+    ).resolves.toMatchObject({ translated: null });
   });
 
   it("puts no course in zoonk.com's catalog, and never makes one the product's own", async () => {

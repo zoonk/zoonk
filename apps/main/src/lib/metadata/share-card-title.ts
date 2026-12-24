@@ -1,5 +1,5 @@
+import { getOpenGraphPieces } from "@zoonk/learner-web/lib/open-graph/word-break";
 import { getContentLocale } from "@zoonk/utils/locale";
-import { getOpenGraphPieces } from "./open-graph-word-break";
 
 /** A title as a poster draws it: its second half in the accent, on a line of its own. */
 export type ShareCardTitle = { accent?: string; lead: string };

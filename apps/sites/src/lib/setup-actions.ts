@@ -5,22 +5,14 @@ import { goLive } from "@zoonk/core/brands/pages/go-live";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
-import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
+import { getActionLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { headers } from "next/headers";
 import { z } from "zod";
 
 const MAX_ADDRESS = 320;
 const addressSchema = z.string().trim().toLowerCase().min(1).max(MAX_ADDRESS);
-
-/** An action has no language in its address, but the proxy names the one of the page it's sent from. */
-async function getPageLocale() {
-  const request = await headers();
-  return getSupportedLocaleFromLanguage(request.get(LOCALE_HEADER) ?? "");
-}
 
 /** Has the courses written, or written again when they couldn't be. */
 export async function buildAcademyAction() {
@@ -53,7 +45,7 @@ export async function goLiveAction(address: Unchecked<string>) {
   return {
     status: result.status,
     url: siteUrl({
-      path: isMoved ? getLoginPath({ locale: await getPageLocale(), next: path }) : path,
+      path: isMoved ? getLoginPath({ locale: await getActionLocale(), next: path }) : path,
       slug: result.slug,
     }),
   };

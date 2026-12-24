@@ -106,6 +106,19 @@ export async function isMaterialArriving(organizationId: string): Promise<boolea
   return arriving > 0;
 }
 
+/** Owes every language the page has now the courses of each product that has any. */
+export async function owePageAcademy(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId?: string },
+): Promise<void> {
+  const products = await tx.product.findMany({
+    select: { id: true },
+    where: { academyWrites: { some: {} }, archivedAt: null, organizationId },
+  });
+
+  await oweAcademy(tx, { organizationId, productIds: products.map(({ id }) => id), userId });
+}
+
 export type AcademyWork = { language: string; productIds: string[] };
 
 /**

@@ -422,18 +422,25 @@ test("a claimed page is found at the company's own address, in the languages it 
 
   await expect(page.locator('link[hreflang="fr"]')).toHaveCount(0);
 
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+
+  const pictures = await Promise.all(
+    [new URL(picture ?? "").pathname, `/en/share-card?course=${course.slug}`].map((path) =>
+      request.get(`${baseURL}${path}`, { headers: { host: company.host } }),
+    ),
+  );
+
+  expect(pictures.map((image) => image.headers()["content-type"])).toStrictEqual([
+    "image/png",
+    "image/png",
+  ]);
+
   const sitemap = await request.get(`${baseURL}/sitemap.xml`, { headers: { host: company.host } });
   const listed = await sitemap.text();
 
   expect(listed).toContain(`<loc>https://${hostname}/courses/${course.slug}</loc>`);
 
   expect(listed).toContain(`<loc>https://${hostname}/pt/products/${company.product.slug}</loc>`);
-
-  const card = await request.get(`${baseURL}/en/share-card?course=${course.slug}`, {
-    headers: { host: company.host },
-  });
-
-  expect(card.headers()["content-type"]).toBe("image/png");
 
   // A language it doesn't offer opens the same page in its main one.
   await page.goto(`${company.url}/fr/products/${company.product.slug}`);

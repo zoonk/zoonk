@@ -31,6 +31,8 @@ async function loadUntranslated({
       orderBy: [{ shelfId: "asc" }, { kind: "asc" }, { position: "asc" }],
       where: {
         course: { archivedAt: null, organizationId },
+        // The company may have written one in this very language.
+        language: { not: language },
         originalId: null,
         productId: { in: productIds },
         translations: { none: { language } },
