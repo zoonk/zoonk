@@ -215,7 +215,7 @@ export const euOfficeSafety: Requirement = {
       from: [safety("art. 8(2)")],
       id: "helpers",
       todo: {
-        de: "Ersthilfe und Brandschutz besetzen",
+        de: "Zuständige für Notfälle benennen",
         en: "Name who helps in an emergency",
         es: "Nombrar a quienes ayudan en una emergencia",
         fr: "Désigner qui aide en cas d’urgence",
