@@ -3775,7 +3775,7 @@ msgstr "クラスのコード"
 #: src/components/enter/class-code-step.tsx
 msgctxt "4J3Doy"
 msgid "That code isn’t right. Look at the board again."
-msgstr "コードがちがうよ。もう一度、黒板を見てね。"
+msgstr "コードがちがいます。もう一度、黒板を見てね。"
 
 #: src/components/enter/class-code-step.tsx
 #: src/components/enter/join-school.tsx
@@ -3945,12 +3945,12 @@ msgstr "招待を開いています"
 #: src/components/enter/number-step.tsx
 msgctxt "hU8KyI"
 msgid "What’s your number?"
-msgstr "きみの番号は？"
+msgstr "番号は何ですか？"
 
 #: src/components/enter/picture-step.tsx
 msgctxt "2ANXu2"
 msgid "Not those. Try again."
-msgstr "ちがう絵だよ。もう一度やってみてね。"
+msgstr "その絵ではありません。もう一度やってみてね。"
 
 #: src/components/enter/picture-step.tsx
 msgctxt "BzdRKO"
@@ -6357,7 +6357,7 @@ msgstr "列を削除"
 #: src/components/marks/council-evidence.tsx
 msgctxt "RkFRmO"
 msgid "From {first} to {last}"
-msgstr "{first}から{last}へ"
+msgstr "{first} → {last}"
 
 #: src/components/marks/council-evidence.tsx
 msgctxt "nA869c"
@@ -6509,7 +6509,7 @@ msgstr "提出済み・未採点"
 #: src/components/search/search-row.tsx
 msgctxt "lJEnpw"
 msgid "Left"
-msgstr "転出"
+msgstr "在籍なし"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -6821,7 +6821,7 @@ msgstr "年度を締める前に"
 #: src/components/marks/year-left.tsx
 msgctxt "_FtoSv"
 msgid "Take out what nobody taught"
-msgstr "授業をしなかったものを外す"
+msgstr "授業をしなかった科目を外す"
 
 #: src/components/marks/year-left.tsx
 msgctxt "CeLB1z"
@@ -6912,7 +6912,7 @@ msgstr "教室"
 #: src/components/messages/meetings.tsx
 msgctxt "jgmtqU"
 msgid "Offer times"
-msgstr "面談の時間を出す"
+msgstr "面談の候補時間を出す"
 
 #. A time nobody took.
 #: src/components/messages/meetings.tsx
@@ -7093,13 +7093,13 @@ msgstr "送る相手"
 #: src/lib/records/record-words.ts
 msgctxt "6u4Lme"
 msgid "Helped someone"
-msgstr "人を助けた"
+msgstr "だれかを助けた"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
 msgctxt "P5uIr8"
 msgid "Hurt someone"
-msgstr "人を傷つけた"
+msgstr "だれかを傷つけた"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -7252,7 +7252,7 @@ msgstr "けっかを見る"
 #: src/components/own-test/test-stops.tsx
 msgctxt "vBrQxZ"
 msgid "Your answers are safe on this device."
-msgstr "答えは、このきかいにのこっています。"
+msgstr "答えは、ここにちゃんとのこっています。"
 
 #: src/components/people/add-people.tsx
 msgctxt "zScykR"
@@ -7583,7 +7583,7 @@ msgstr "会計"
 #: src/components/people/role-name.ts
 msgctxt "-4MjlG"
 msgid "Office"
-msgstr "事務室"
+msgstr "事務"
 
 #. A job at a school.
 #. An example of someone's job at a school, in an empty box.
@@ -8273,7 +8273,7 @@ msgstr "出典"
 #: src/components/reading/class-reading.tsx
 msgctxt "wIj7_X"
 msgid "We’re still testing this. It has only heard adults, and it often misses a word said badly. Listen yourself before you rely on it."
-msgstr "まだテスト中です。大人の声でしか試しておらず、読み間違いを聞き逃すことがよくあります。結果を使う前に、ご自身でも聞いてください。"
+msgstr "まだ試している段階です。大人の声でしか試しておらず、読み間違いを聞き逃すことがよくあります。結果を使う前に、ご自身でも聞いてください。"
 
 #. A child read aloud and no number could be given, or they read to a person.
 #: src/components/reading/class-reading.tsx
@@ -8587,7 +8587,7 @@ msgstr "生徒の理解度"
 #: src/components/roles/use-area-names.ts
 msgctxt "rMmNYa"
 msgid "Money"
-msgstr "お金"
+msgstr "お支払い"
 
 #: src/components/roles/use-area-names.ts
 #: src/components/student/student-notes.tsx
@@ -8714,7 +8714,7 @@ msgstr "班のメンバー"
 #: src/components/room/pick-teams.tsx
 msgctxt "G3GOMn"
 msgid "{count, plural, one {# table} other {# tables}}"
-msgstr "{count, plural, other {#つの班}}"
+msgstr "{count, plural, other {班の数：#}}"
 
 #: src/components/room/print-answer-cards.tsx
 msgctxt "3FxlkT"
@@ -9539,7 +9539,7 @@ msgstr "手書きの文字を読む"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4TM_HK"
 msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr "テスト中です。大人の声では試しましたが、子どもの声ではまだです。"
+msgstr "試している段階です。大人の声では試しましたが、子どもの声ではまだです。"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "RgGFUP"
@@ -11100,13 +11100,13 @@ msgstr "書類の記入？<em>もう済んでいます。</em>"
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr "出席、教えた内容、成績が、学校に提出する学級の記録に入ります。印刷して署名するだけです。"
+msgstr "出席、教えた内容、成績が、学校に提出するクラスの記録に入ります。印刷して署名するだけです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr "記入済みで、すぐに印刷できる1か月分の学級の記録。"
+msgstr "記入済みで、すぐに印刷できる1か月分のクラスの記録。"
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
@@ -11603,7 +11603,7 @@ msgstr "解答の方法"
 #: src/components/writing/writing-to-read.tsx
 msgctxt "4SJxF5"
 msgid "Versions"
-msgstr "テストの種類数"
+msgstr "テストの種類"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "BIbTiJ"
@@ -11885,7 +11885,7 @@ msgstr "今日は授業なし"
 #: src/components/today/how-it-went.tsx
 msgctxt "5VXMWH"
 msgid "For next class"
-msgstr "次の授業へ"
+msgstr "次の授業のために"
 
 #: src/components/today/late-changes.tsx
 msgctxt "vMjD-c"
@@ -12173,7 +12173,7 @@ msgstr "{name}さんに送る"
 #: src/components/work/check-work.tsx
 msgctxt "FCMhCA"
 msgid "It’s done"
-msgstr "よくできました"
+msgstr "できました"
 
 #. [work-status] A student's answer isn't right yet.
 #: src/components/work/check-work.tsx

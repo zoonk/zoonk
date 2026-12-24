@@ -422,7 +422,7 @@ msgstr "코스 추가"
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, other {스킬 #개}}"
+msgstr "{count, plural, other {성취기준 #개}}"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 #: src/components/training/training-view.tsx
@@ -1150,7 +1150,7 @@ msgstr "편한 말로 물어보면 <em>숫자로 답해요.</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "54TRUz"
 msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
-msgstr "답은 학교 기록에서 나와요. 짐작으로 답하지 않고, 표는 내려받을 수도 있어요."
+msgstr "답은 학교 기록에서 나와요. 짐작으로 답하지 않고, 표는 다운로드할 수도 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1488,7 +1488,7 @@ msgstr "모든 반을 가르치고, <em>모든 학생을 알아 가요.</em>"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "tEjYMu"
 msgid "A teacher pays nothing. A school pays {school} a student a year, or {lessons} with lessons for every student. Pay by card, or by contract and invoice."
-msgstr "선생님은 무료예요. 학교는 학생 한 명당 1년에 {school}, 모든 학생이 레슨을 쓰면 {lessons}를 내요. 카드로, 또는 계약하고 청구서로 결제하세요."
+msgstr "선생님은 무료예요. 학교 요금은 학생 한 명당 1년에 {school}, 모든 학생이 레슨까지 쓰면 {lessons}. 카드로 내거나, 계약하고 청구서로 내세요."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 #: src/components/site/site-header.tsx
@@ -1568,7 +1568,7 @@ msgstr "이미 학사 관리 시스템이 있는데, 계속 써도 되나요?"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "bx4wXL"
 msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "언제든 모두 내려받을 수 있고, 스프레드시트나 PDF로 열려요. 계약이 끝나면 90일 동안 가져갈 수 있고, 그 뒤에 삭제해요."
+msgstr "언제든 모두 다운로드할 수 있고, 스프레드시트나 PDF로 열려요. 계약이 끝나면 90일 동안 가져갈 수 있고, 그 뒤에 삭제해요."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "skVYPm"
@@ -2645,25 +2645,25 @@ msgstr "{total}개 중 {count}개가 올라갔어요"
 #: src/components/ask/use-answer-words.ts
 msgctxt "tFotU8"
 msgid "It’s back at {value}, after {away}"
-msgstr "{away}까지 갔다가 다시 {value}예요"
+msgstr "{away}까지 갔다가 다시 {value}"
 
 #. A share, such as attendance or a class's grades, is lower than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "a0ENu_"
 msgid "It fell from {before} to {value}"
-msgstr "{before}에서 {value}로 내려갔어요"
+msgstr "내려갔어요: {before} → {value}"
 
 #. A share, such as attendance or a class's grades, is higher than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "o8uyb-"
 msgid "It rose from {before} to {value}"
-msgstr "{before}에서 {value}로 올라갔어요"
+msgstr "올라갔어요: {before} → {value}"
 
 #. A share, such as attendance, hardly changed.
 #: src/components/ask/use-answer-words.ts
 msgctxt "hVhg2C"
 msgid "It stayed at {value}"
-msgstr "{value} 그대로예요"
+msgstr "그대로예요: {value}"
 
 #. A share, such as attendance, hardly changed. The two are a point apart.
 #: src/components/ask/use-answer-words.ts
@@ -2720,13 +2720,13 @@ msgstr "그것에 대해서는 아직 보여 줄 것이 없어요"
 #: src/components/ask/use-answer-words.ts
 msgctxt "2az27o"
 msgid "{name} fell the most, from {before} to {value}"
-msgstr "가장 많이 내려간 것은 {name}: {before}에서 {value}"
+msgstr "가장 많이 내려간 것은 {name}: {before} → {value}"
 
 #. {name} is a grade or a subject whose result rose since last term. The rest are shares.
 #: src/components/ask/use-answer-words.ts
 msgctxt "w1QBym"
 msgid "{name} rose the most, from {before} to {value}"
-msgstr "가장 많이 올라간 것은 {name}: {before}에서 {value}"
+msgstr "가장 많이 올라간 것은 {name}: {before} → {value}"
 
 #. {name} is a grade, a class, a subject or a day, and {value} its number.
 #: src/components/ask/use-answer-words.ts
@@ -3209,7 +3209,7 @@ msgstr "학년"
 #: src/components/classes/class-sheets.tsx
 msgctxt "98b4l9"
 msgid "When they’re at school"
-msgstr "학교에 있는 시간"
+msgstr "학교에 있는 시간대"
 
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
@@ -3338,7 +3338,7 @@ msgstr "이름, 또는 학생 수만"
 #: src/components/classes/new-class.tsx
 msgctxt "AbPVIa"
 msgid "{name} is ready"
-msgstr "{name} 반을 만들었어요"
+msgstr "준비됐어요: {name}"
 
 #: src/components/classes/new-class.tsx
 msgctxt "rUopbf"
@@ -3473,7 +3473,7 @@ msgstr "데이터 가져가기"
 #: src/components/settings/contract-view.tsx
 msgctxt "DF-gzZ"
 msgid "Download everything"
-msgstr "모두 내려받기"
+msgstr "모두 다운로드"
 
 #: src/components/data/data-view.tsx
 msgctxt "fY4zaA"
@@ -3538,7 +3538,7 @@ msgstr "기록"
 #: src/components/data/family-asks.tsx
 msgctxt "V3xhD1"
 msgid "Download for the family"
-msgstr "가정에 줄 파일 내려받기"
+msgstr "가정에 줄 파일 다운로드"
 
 #: src/components/data/family-asks.tsx
 msgctxt "KlE0TN"
@@ -3945,7 +3945,7 @@ msgstr "초대를 열고 있어요"
 #: src/components/enter/number-step.tsx
 msgctxt "hU8KyI"
 msgid "What’s your number?"
-msgstr "내 번호가 뭐예요?"
+msgstr "번호가 뭐예요?"
 
 #: src/components/enter/picture-step.tsx
 msgctxt "2ANXu2"
@@ -5059,7 +5059,7 @@ msgstr "숫자가 서로 맞지 않아요. 최저, 최고, 통과 점수를 확�
 #: src/components/history/export-day.tsx
 msgctxt "r5enja"
 msgid "Download a day"
-msgstr "하루치 내려받기"
+msgstr "하루치 다운로드"
 
 #: src/components/history/export-day.tsx
 msgctxt "mEb8qW"
@@ -5248,7 +5248,7 @@ msgstr "상세 정보"
 #: src/components/history/use-history-words.ts
 msgctxt "4ySC2O"
 msgid "Crest"
-msgstr "학교 문장"
+msgstr "교표"
 
 #: src/components/history/use-history-words.ts
 msgctxt "e-M8W1"
@@ -5298,7 +5298,7 @@ msgstr "역할 해제"
 #: src/components/history/use-history-words.ts
 msgctxt "gaeijX"
 msgid "List of who did what downloaded"
-msgstr "활동 목록 내려받음"
+msgstr "활동 목록 다운로드"
 
 #: src/components/history/use-history-words.ts
 msgctxt "zJjBud"
@@ -5564,12 +5564,12 @@ msgstr "참여 요청에 답함"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "5o_Ewl"
 msgid "Answer downloaded"
-msgstr "답변 내려받음"
+msgstr "답변 다운로드"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "VyjgSR"
 msgid "Results downloaded"
-msgstr "성적 내려받음"
+msgstr "성적 다운로드"
 
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
@@ -5730,12 +5730,12 @@ msgstr "건강 관련 요청에 답함"
 #: src/components/history/use-records-history-words.ts
 msgctxt "IHKlFU"
 msgid "A student’s records downloaded"
-msgstr "학생 기록 내려받음"
+msgstr "학생 기록 다운로드"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "x_meHr"
 msgid "Everything downloaded, private records too"
-msgstr "비공개 기록까지 모두 내려받음"
+msgstr "비공개 기록까지 모두 다운로드"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -6357,7 +6357,7 @@ msgstr "열 삭제"
 #: src/components/marks/council-evidence.tsx
 msgctxt "RkFRmO"
 msgid "From {first} to {last}"
-msgstr "{first}에서 {last}(으)로"
+msgstr "{first} → {last}"
 
 #: src/components/marks/council-evidence.tsx
 msgctxt "nA869c"
@@ -6891,7 +6891,7 @@ msgstr "날짜"
 #: src/components/messages/meetings.tsx
 msgctxt "Bscrmf"
 msgid "Each talk"
-msgstr "한 번에"
+msgstr "상담 한 번의 길이"
 
 #: src/components/messages/meetings.tsx
 msgctxt "hmZz9H"
@@ -8273,7 +8273,7 @@ msgstr "출처"
 #: src/components/reading/class-reading.tsx
 msgctxt "wIj7_X"
 msgid "We’re still testing this. It has only heard adults, and it often misses a word said badly. Listen yourself before you rely on it."
-msgstr "아직 시험 중이에요. 어른 목소리로만 해 봤고, 잘못 읽은 낱말을 자주 놓쳐요. 믿고 쓰기 전에 직접 들어 보세요."
+msgstr "아직 시험해 보는 중이에요. 어른 목소리로만 해 봤고, 잘못 읽은 낱말을 자주 놓쳐요. 믿고 쓰기 전에 직접 들어 보세요."
 
 #. A child read aloud and no number could be given, or they read to a person.
 #: src/components/reading/class-reading.tsx
@@ -8349,7 +8349,7 @@ msgstr "다시 읽기"
 #: src/components/reading/reading-result.tsx
 msgctxt "eUXjZw"
 msgid "You read it"
-msgstr "다 읽었어요!"
+msgstr "소리 내어 다 읽었어요"
 
 #. After a child read aloud and the sound wasn't clear enough. It isn't their fault.
 #: src/components/reading/reading-result.tsx
@@ -8577,7 +8577,7 @@ msgstr "보호자마다 할 수 있는 일"
 #: src/components/roles/use-area-names.ts
 msgctxt "OnbqrE"
 msgid "Downloads"
-msgstr "내려받기"
+msgstr "다운로드"
 
 #: src/components/roles/use-area-names.ts
 msgctxt "hwhQYM"
@@ -8587,7 +8587,7 @@ msgstr "학생이 아는 내용"
 #: src/components/roles/use-area-names.ts
 msgctxt "rMmNYa"
 msgid "Money"
-msgstr "비용"
+msgstr "결제"
 
 #: src/components/roles/use-area-names.ts
 #: src/components/student/student-notes.tsx
@@ -9108,7 +9108,7 @@ msgstr "출석, 출석부, 출결, 출석 부르기, 출석체크, 결석, 지�
 #: src/components/search/use-class-words.ts
 msgctxt "dRujrI"
 msgid "write comments, report card comments, remarks, feedback for families"
-msgstr "의견 쓰기, 종합의견, 행동특성, 행발, 세특, 성적표 의견, 가정통신문, 평어, 서술 평가, 생기부"
+msgstr "의견 쓰기, 종합의견, 행동특성, 행발, 세특, 성적표 의견, 평어, 서술 평가, 생기부"
 
 #. [search-words] What people at a school type to find the page that prints what a teacher hands in for each term: every day's attendance, what was taught and the grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9132,7 +9132,7 @@ msgstr "성적, 성적 입력, 점수, 점수 입력, 평가, 성적 수정, 틀
 #: src/components/search/use-class-words.ts
 msgctxt "X9mhce"
 msgid "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access"
-msgstr "카드 분실, 카드 잃어버림, 새 카드, 카드 인쇄, 로그인 카드, 비밀번호, 비번, 비밀번호 잊음, 그림 잊음, 반 코드, 로그인, 접속, 못 들어감, 로그인 안됨, 학생 로그인"
+msgstr "카드 분실, 카드 잃어버림, 카드 잃어버렸어요, 새 카드, 카드 인쇄, 로그인 카드, 비밀번호, 비번, 비밀번호 잊어버렸어요, 그림 잊어버렸어요, 반 코드, 로그인, 접속, 못 들어가요, 로그인 안돼요, 학생 로그인"
 
 #. [search-words] What people at a school type to find the page that writes a message to families. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9186,7 +9186,7 @@ msgstr "성적, 점수, 몇 점, 내 점수, 시험, 시험 결과, 시험 점�
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "도움, 도와줘, 도와줘요, 도와주세요, 살려줘, 살려주세요, 이야기, 얘기, 말하고 싶어요, 상담, 고민, 누구, 어른, 선생님, 상담 선생님, 슬퍼, 슬퍼요, 우울, 무서워, 무서워요, 불안해, 다쳤어, 다쳤어요, 아파, 아파요, 외로워, 외로워요, 혼자, 친구 없어, 왕따, 은따, 따돌림, 괴롭힘, 괴롭혀, 괴롭혀요, 놀려, 놀려요, 욕, 욕해요, 때려, 때려요, 때렸어, 때렸어요, 맞았어, 맞았어요, 만졌어, 만졌어요, 학폭, 학교폭력, 울어요, 울었어, 울었어요, 문제, 힘들어, 힘들어요, 싫어, 싫어요, 비밀, 죽고, 죽고 싶어, 죽고 싶어요, 죽음, 자살, 자해, 사라지고 싶어, 위험해, 학대, 집에 가기 싫어"
+msgstr "도움, 도와줘, 도와줘요, 도와주세요, 살려줘, 살려주세요, 이야기, 얘기, 말하고 싶어요, 상담, 고민, 누구, 어른, 선생님, 상담 선생님, 슬퍼, 슬퍼요, 우울, 우울해요, 무서워, 무서워요, 불안해, 불안해요, 다쳤어, 다쳤어요, 아파, 아파요, 외로워, 외로워요, 혼자, 친구 없어요, 왕따, 은따, 따돌림, 괴롭힘, 괴롭혀, 괴롭혀요, 놀려, 놀려요, 욕, 욕해, 욕해요, 욕을, 욕했어요, 때려, 때려요, 때렸어, 때렸어요, 맞았어, 맞았어요, 만졌어, 만졌어요, 협박, 학폭, 학교폭력, 울어요, 울었어, 울었어요, 문제, 힘들어, 힘들어요, 싫어, 싫어요, 비밀, 죽고, 죽고 싶어, 죽고 싶어요, 죽을래, 죽음, 자살, 자해, 사라지고 싶어, 위험해, 위험해요, 학대, 집에 가기 싫어요"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9443,7 +9443,7 @@ msgstr "레슨 추가하기"
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
 msgid "Pay {price} now?"
-msgstr "지금 {price}를 결제할까요?"
+msgstr "지금 결제할까요? {price}"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "SvHUF1"
@@ -9453,12 +9453,12 @@ msgstr "요금제에 레슨을 추가할까요?"
 #: src/components/settings/add-lessons.tsx
 msgctxt "ePrBD0"
 msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
-msgstr "올해 남은 기간의 차액이에요. 다음 해부터는 모두 합쳐 1년에 {price}예요."
+msgstr "올해 남은 기간의 차액이에요. 다음 해부터는 모두 합쳐 1년에 {price}."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "sVJwG3"
 msgid "Nothing to pay now. From the next payment, everything is {price} a year."
-msgstr "지금은 낼 금액이 없어요. 다음 결제부터 모두 합쳐 1년에 {price}예요."
+msgstr "지금은 낼 금액이 없어요. 다음 결제부터 모두 합쳐 1년에 {price}."
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
@@ -9539,7 +9539,7 @@ msgstr "손글씨 읽기"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4TM_HK"
 msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr "시험 중이에요. 어른 목소리로는 해 봤지만, 아이 목소리로는 아직이에요."
+msgstr "시험해 보는 중이에요. 어른 목소리로는 해 봤지만, 아이 목소리로는 아직이에요."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "RgGFUP"
@@ -9832,13 +9832,13 @@ msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세�
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
 msgid "Change crest"
-msgstr "학교 문장 바꾸기"
+msgstr "교표 바꾸기"
 
 #. Puts a school's own crest in.
 #: src/components/settings/crest-field.tsx
 msgctxt "itER6E"
 msgid "Add crest"
-msgstr "학교 문장 추가하기"
+msgstr "교표 추가하기"
 
 #. [company-content] Takes a school's crest off.
 #: src/components/settings/crest-field.tsx
@@ -10236,7 +10236,7 @@ msgstr "이런 종류의 Excel 파일은 열 수 없어요. 내용을 모두 선
 #: src/components/setup/bring-people.tsx
 msgctxt "Z8K64b"
 msgid "We don’t read children’s names from pictures. Bring the file it came from, or type the names here."
-msgstr "그림에서는 아이들 이름을 읽지 않아요. 원래 파일을 가져오거나 여기에 이름을 입력하세요."
+msgstr "사진이나 이미지에서는 아이들 이름을 읽지 않아요. 원래 파일을 가져오거나 여기에 이름을 입력하세요."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "YMjMfb"
@@ -10538,7 +10538,7 @@ msgstr "받는 사람: {name}"
 #: src/components/setup/send-agreement.tsx
 msgctxt "1cBSJp"
 msgid "Send it to the right person"
-msgstr "맞는 분께 보내기"
+msgstr "담당하시는 분께 보내기"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "7uc5Z2"
@@ -10605,7 +10605,7 @@ msgstr "먼저 학교에 전화드려요. 그다음 이메일로 초대가 와�
 #: src/components/setup/taken-step.tsx
 msgctxt "FOJswd"
 msgid "Their invitation comes to your email."
-msgstr "그분의 초대가 이메일로 와요."
+msgstr "학교의 초대가 이메일로 와요."
 
 #. A second person opens their own separate space for a school someone else opened already.
 #: src/components/setup/taken-step.tsx
@@ -10874,7 +10874,7 @@ msgstr "우리 학교 학생 수"
 #: src/components/site/price-board.tsx
 msgctxt "prices.StbI8V"
 msgid "The smallest bill is {bill} a year."
-msgstr "최소 요금은 1년에 {bill}예요."
+msgstr "최소 요금은 1년에 {bill}."
 
 #. Under the prices: a plan costs less for large schools and networks.
 #: src/components/site/price-board.tsx
@@ -11276,7 +11276,7 @@ msgstr "이 문제 빼기"
 #: src/components/tests/first-results.tsx
 msgctxt "qcc_OR"
 msgid "{full, number} know it, {half, number} know part of it, {empty, number} don’t yet"
-msgstr "앎 {full, number}명, 일부 앎 {half, number}명, 아직 {empty, number}명"
+msgstr "아는 학생 {full, number}명, 일부만 아는 학생 {half, number}명, 아직인 학생 {empty, number}명"
 
 #. How many students need something, of how many took the test.
 #: src/components/tests/first-results.tsx
@@ -11885,7 +11885,7 @@ msgstr "오늘은 수업 없음"
 #: src/components/today/how-it-went.tsx
 msgctxt "5VXMWH"
 msgid "For next class"
-msgstr "다음 수업에"
+msgstr "다음 수업을 위해"
 
 #: src/components/today/late-changes.tsx
 msgctxt "vMjD-c"
@@ -12223,7 +12223,7 @@ msgstr "기한"
 #: src/components/work/give-choices.tsx
 msgctxt "cwmQSC"
 msgid "Any day"
-msgstr "아무 날이나"
+msgstr "기한 없음"
 
 #: src/components/work/give-choices.tsx
 msgctxt "Q0XHAs"
@@ -12696,7 +12696,7 @@ msgstr "{name}(새 반)"
 #: src/components/year/next-year.tsx
 msgctxt "-ClKsa"
 msgid "Finish here"
-msgstr "여기서 마침"
+msgstr "여기서 졸업"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"
