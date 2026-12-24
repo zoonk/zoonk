@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { cacheLife, cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -41,7 +42,8 @@ export async function getSharedExam({
     orderBy: { updatedAt: "desc" },
     select: { id: true },
     where: {
-      country,
+      // One run the same everywhere may belong to no country.
+      country: { in: [country, ANY_COUNTRY] },
       language: spoken,
       name: { in: names, mode: "insensitive" },
       ownerId: null,
