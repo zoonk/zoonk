@@ -149,12 +149,13 @@ export const finishLesson = defineOwnChange({
 
     return {
       finished: {
-        ...tally,
         missed: listMissed(held, loaded),
         next: answer?.status === "done" ? null : next,
         passed,
         proofId: answer?.status === "done" ? answer.proofId : null,
+        right: tally.right,
         waitsFor: answer?.status === "open" ? answer.waitsFor : [],
+        wrong: tally.wrong,
       },
     };
   },

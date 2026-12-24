@@ -1,11 +1,12 @@
 import "server-only";
 import { type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { startWork } from "../work/finish-work";
 import { type HeldPart, holdPart } from "./_utils/own-part";
-import { type OpenedLesson, countMinutes } from "./given";
+import { type GivenLesson, type OpenedLesson, countMinutes } from "./given";
 
 const PIN_YEARS = 1;
 
@@ -24,6 +25,30 @@ export async function pinLessons(
     ) AS pinned (lesson_id, version) ORDER BY lesson_id
     ON CONFLICT (lesson_id, version) DO UPDATE
     SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`;
+}
+
+/** Longer than anybody looks at a first screen before they answer it. */
+const REPLACED_WITHIN_MS = MS_PER_DAY;
+
+/** The version on their screen is the lesson's, or was when the page opened. Any other is made up. */
+async function mayStart(
+  tx: TransactionClient,
+  { lesson, now, version }: { lesson: GivenLesson; now: Date; version: number },
+): Promise<boolean> {
+  if (version === lesson.version) {
+    return true;
+  }
+
+  const replaced = await tx.step.count({
+    where: {
+      lessonId: lesson.id,
+      retiredAt: { gte: new Date(now.getTime() - REPLACED_WITHIN_MS) },
+      staged: false,
+      version,
+    },
+  });
+
+  return replaced > 0;
 }
 
 /**
@@ -52,6 +77,10 @@ async function startCourse({
 
   if (written.length < lessons.length) {
     return refuse("notWritten");
+  }
+
+  if (!(await mayStart(tx, { lesson: onScreen, now, version }))) {
+    return notThere();
   }
 
   if (work) {

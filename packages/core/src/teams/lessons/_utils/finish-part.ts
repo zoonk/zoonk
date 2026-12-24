@@ -12,7 +12,12 @@ import { readPlace } from "./own-part";
 const PERCENT = 100;
 
 /** How somebody did in one go at a lesson. Only they see it. */
-export type PartTally = { right: number; wrong: number };
+export type PartTally = {
+  /** What it asks, marked or not. */
+  questions: number;
+  right: number;
+  wrong: number;
+};
 
 type Played = {
   answers: readonly TeamsOwnAnswer[];
@@ -81,10 +86,19 @@ export function tallyPart(played: Played): PartTally | null {
       (!isStrict || isWhole) &&
       (knewIt || sawEverything(played, toFinish.optionalStepIds)));
 
-  return isDone ? { right: tally.correctCount, wrong: tally.incorrectCount } : null;
+  return isDone
+    ? {
+        questions: lesson.steps.filter((step) => isAnswerableStep(step)).length,
+        right: tally.correctCount,
+        wrong: tally.incorrectCount,
+      }
+    : null;
 }
 
-/** On the first answer to each question. `mark` is the least it needs, in percent. */
-export function reachesMark({ right, wrong }: PartTally, mark: number): boolean {
-  return right * PERCENT >= mark * (right + wrong);
+/**
+ * On the first answer to each question. One that code couldn't mark isn't right, and a check that asks nothing
+ * is never passed. `mark` is the least it needs, in percent.
+ */
+export function reachesMark({ questions, right }: PartTally, mark: number): boolean {
+  return questions > 0 && right * PERCENT >= mark * questions;
 }

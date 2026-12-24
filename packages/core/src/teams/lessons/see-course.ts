@@ -40,7 +40,7 @@ export const seeCourse = defineOwnRead({
     title: z.string(),
     waitsFor: z.array(z.enum(WORK_NEEDS)),
   }),
-  run: async ({ actor, db }, { givenId }) => {
+  run: async ({ actor, db, now }, { givenId }) => {
     const given = await findGiven(db, givenId);
     const { organizationId } = actor;
     const opened = given && (await openCourse({ client: prisma, db, organizationId }, given));
@@ -60,7 +60,7 @@ export const seeCourse = defineOwnRead({
         where: { id: { in: [assignment?.givenById, training.keeperId].flatMap((id) => id ?? []) } },
       }),
       readNeeds(db, opened),
-      readDoneAlone(db, opened),
+      readDoneAlone(db, { ...opened, now }),
     ]);
 
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
