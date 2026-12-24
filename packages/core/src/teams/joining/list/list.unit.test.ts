@@ -1,9 +1,8 @@
-
+import { describe, expect, it } from "vitest";
 import { matchColumns } from "./match-columns";
 import { type KnownPerson, planList } from "./plan-list";
 import { readPeople } from "./read-people";
 import { readPastedRows } from "./read-rows";
-import { describe, expect, it } from "vitest";
 
 async function readList(text: string, country = "US") {
   const matched = matchColumns(await readPastedRows(text));
@@ -381,6 +380,23 @@ describe("what a list would do", () => {
 
     expect(plan.doubts.filter(({ knownId }) => knownId)).toHaveLength(5000);
   }, 5000);
+
+  it("keeps what the later of two lines says, once somebody said both are one colleague", async () => {
+    const plan = planList({
+      answers: { "ana-0": true, "ana-1": true },
+      known: [known({ id: "ana", name: "Ana Souza", place: "Shop 1", teams: ["Support"] })],
+      listed: await readList(
+        "Name,Email,Team,Location\nAna Souza,ana@a.example,Shops,Shop 2\nAna Souza,souza@a.example,Drivers,Shop 1",
+      ),
+    });
+
+    expect(plan).toMatchObject({
+      added: [],
+      changed: [{ after: { email: "souza@a.example" }, id: "ana", teams: ["Drivers"] }],
+    });
+
+    expect(plan.changed[0]?.after).not.toHaveProperty("place");
+  });
 
   it("changes nothing of somebody only an owner may change", async () => {
     const listed = await readList("Name,Email\nVictor Hale,mine@a.example");
