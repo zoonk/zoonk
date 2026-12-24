@@ -148,75 +148,16 @@ msgstr "Read it"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
+#: src/components/results/state-tabs.tsx
 msgctxt "coworkers"
 msgid "People"
 msgstr "People"
-
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "Done"
-
-#. [goal-status] Where somebody is in something they were given: they haven't begun it.
-#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
-#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
-#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
-#. [goal-status] Over the names of the people who haven't taken a training yet.
-#. [goal-status] How much a team knows of a subject: too little.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/path/round-tick.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/results.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "notYet"
-msgid "Not yet"
-msgstr "Not yet"
-
-#. Where somebody is in something they were given: they began it.
-#. Beside somebody who began a training.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/required/missing-people.tsx
-#: src/components/results/state-mark.tsx
-msgctxt "TDUfVk"
-msgid "Started"
-msgstr "Started"
 
 #. Title over who read what changed in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "UFcaKm"
 msgid "Who knows what changed"
 msgstr "Who knows what changed"
-
-#. A tab: everybody who has a course.
-#. Picks every person at the company, to give them something.
-#. Working hours of the whole company.
-#. Who at a company may do something.
-#. Tab: everybody at a company.
-#: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
-#: src/components/give/give-who.tsx
-#: src/components/hours/hours.tsx
-#: src/components/library/who-words.ts
-#: src/components/people/people-tabs.tsx
-msgctxt "2XDuH4"
-msgid "Everyone"
-msgstr "Everyone"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 msgctxt "zGHOCB"
@@ -484,6 +425,24 @@ msgstr "Whenever you like"
 msgctxt "BTQ8BM"
 msgid "Practiced"
 msgstr "Practiced"
+
+#. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
+#. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
+#. [goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.
+#. [goal-status] Over the names of the people who haven't taken a training yet.
+#. [goal-status] How much a team knows of a subject: too little.
+#. [goal-status] Where somebody is in something they were given: they haven't begun it.
+#: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/path/round-tick.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/missing-people.tsx
+#: src/components/results/results.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "notYet"
+msgid "Not yet"
+msgstr "Not yet"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/shown/[shown]/page.tsx
 msgctxt "qCK6rp"
@@ -3434,6 +3393,20 @@ msgctxt "IAeOwO"
 msgid "{count, number}"
 msgstr "{count, number}"
 
+#. Picks every person at the company, to give them something.
+#. Working hours of the whole company.
+#. Who at a company may do something.
+#. Tab: everybody at a company.
+#. A tab: everybody who has a course.
+#: src/components/give/give-who.tsx
+#: src/components/hours/hours.tsx
+#: src/components/library/who-words.ts
+#: src/components/people/people-tabs.tsx
+#: src/components/results/state-tabs.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "Everyone"
+
 #: src/components/give/give.tsx
 #: src/components/path/open-give-month.tsx
 #: src/components/required/photo-field.tsx
@@ -3535,6 +3508,23 @@ msgstr "By {day}"
 msgctxt "kKVgFX"
 msgid "Finished {day}"
 msgstr "Finished {day}"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-course.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "Done"
 
 #. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
 #: src/components/given/given-course.tsx
@@ -8515,6 +8505,14 @@ msgstr "Excuse from this one"
 msgctxt "b5o-Ug"
 msgid "Excused until {day}"
 msgstr "Excused until {day}"
+
+#. Beside somebody who began a training.
+#. Where somebody is in something they were given: they began it.
+#: src/components/required/missing-people.tsx
+#: src/components/results/state-mark.tsx
+msgctxt "TDUfVk"
+msgid "Started"
+msgstr "Started"
 
 #. Under a list of a team's first people: how many it leaves out.
 #: src/components/required/missing-people.tsx
