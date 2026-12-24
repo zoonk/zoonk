@@ -72,6 +72,7 @@ public struct RefusedChange: Identifiable, Sendable {
   public let kind: String
   public let place: String
   public let label: String
+  let owner: String
 }
 
 /// Everything done with no signal, sealed on the device until the school has it. In memory first, so
@@ -86,8 +87,7 @@ public final class WaitingChanges {
   private static let prefix = "waiting:"
 
   private var all: [any WaitingChange] = []
-  /// The ones the school turned down, until the screen has said so.
-  public private(set) var refused: [RefusedChange] = []
+  private var allRefused: [RefusedChange] = []
   /// After each round, whether something still has to be sent.
   @ObservationIgnored public var whenWaiting: (Bool) -> Void = { _ in }
 
@@ -97,6 +97,9 @@ public final class WaitingChanges {
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private var loading: Task<Void, Never>?
   @ObservationIgnored private var isLoaded = false
+  /// Who signed out here, by their `PersonHere.id`, and whose what was still being read was.
+  @ObservationIgnored private var signedOut: Set<UUID> = []
+  @ObservationIgnored private var forgotten: Set<String> = []
   @ObservationIgnored private var sending: Task<Void, Never>?
 
   public init(
@@ -107,13 +110,18 @@ public final class WaitingChanges {
     self.kept = kept
     self.sessions = sessions
     self.now = now
-    sessions.whenSignedOut { [weak self] in self?.forgetAll(of: $0.ownerID) }
+    sessions.whenSignedOut { [weak self] in self?.forgetAll(of: $0) }
   }
 
   /// What waits here of whoever's screens these are, the first said first. Another person signed in
   /// on the same device has theirs sent, and never shown.
   public var own: [any WaitingChange] {
     sessions.current.map { left(by: $0) } ?? []
+  }
+
+  /// The ones of theirs the school turned down, until the screen has said so.
+  public var refused: [RefusedChange] {
+    allRefused.filter { $0.owner == sessions.current?.ownerID }
   }
 
   public func left(by person: PersonHere) -> [any WaitingChange] {
@@ -127,7 +135,7 @@ public final class WaitingChanges {
   public var hasSomethingToSend: Bool { all.contains(where: canGo) }
 
   public func acknowledge(_ change: RefusedChange) {
-    refused.removeAll { $0.id == change.id }
+    allRefused.removeAll { $0.id == change.id }
   }
 
   /// Reads what an earlier run of the app left, once.
@@ -144,7 +152,7 @@ public final class WaitingChanges {
       left += (try? await read(kind)) ?? []
     }
 
-    all = left.sorted { $0.saidAt < $1.saidAt }
+    all = left.filter { !forgotten.contains($0.owner) }.sorted { $0.saidAt < $1.saidAt }
     isLoaded = true
   }
 
@@ -158,9 +166,12 @@ public final class WaitingChanges {
     _ kind: Kind, place: String, label: String,
     content: @escaping (_ before: Waiting<Kind.Content>?) -> Kind.Content
   ) {
-    guard let owner = sessions.current?.ownerID else { return }
+    guard let person = sessions.current else { return }
+    let owner = person.ownerID
 
     let put = { [self] in
+      // They may have signed out while the disk was read.
+      guard !signedOut.contains(person.id) else { return }
       let before = find(kind.name, owner, place) as? Waiting<Kind.Content>
       replace(
         Waiting(
@@ -184,9 +195,12 @@ public final class WaitingChanges {
     for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
   }
 
-  private func forgetAll(of owner: String) {
-    all.removeAll { $0.owner == owner }
-    kept.forgetAll(of: owner)
+  private func forgetAll(of person: PersonHere) {
+    signedOut.insert(person.id)
+    if !isLoaded { forgotten.insert(person.ownerID) }
+    all.removeAll { $0.owner == person.ownerID }
+    allRefused.removeAll { $0.owner == person.ownerID }
+    kept.forgetAll(of: person.ownerID)
   }
 
   /// Sends everything that can go now, and returns once each was tried.
@@ -257,8 +271,9 @@ public final class WaitingChanges {
       remove(one)
     case .refused:
       remove(one)
-      refused.append(
-        RefusedChange(id: one.key, kind: one.kind, place: one.place, label: one.label))
+      allRefused.append(
+        RefusedChange(
+          id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner))
     case .notYet:
       var tried = one
       tried.wasTried = true

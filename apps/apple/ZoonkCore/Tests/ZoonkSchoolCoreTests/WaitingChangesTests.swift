@@ -170,6 +170,42 @@ struct WaitingChangesTests {
     #expect(school.saved.map(\.away) == [["Ana", "Bo"]])
   }
 
+  @Test func whatTheSchoolTurnedDownIsSaidOnlyToWhoeverDidIt() async throws {
+    let app = try await open("grace")
+    let grace = try #require(app.sessions.current)
+    school.failure = APIError.notFound
+    app.take("3A")
+    try await app.signIn("mara")
+    await app.waiting.sendAll()
+    #expect(app.waiting.refused.isEmpty)
+    app.sessions.open(school: "", as: grace)
+    #expect(app.waiting.refused.map(\.place) == ["3A"])
+
+    app.sessions.signOut(grace)
+    try await app.signIn("grace")
+    #expect(app.waiting.refused.isEmpty)
+  }
+
+  @Test func whoeverSignsOutWhileTheDiskIsReadLeavesNothing() async throws {
+    let first = try await open("grace")
+    school.failure = APIError.network
+    first.take("3A")
+    await first.settle()
+
+    let again = makeApp()
+    await files.hold()
+    async let loaded: Void = again.waiting.load()
+    while await !files.isAsked { await Task.yield() }
+    again.take("4B")
+    again.sessions.signOut(try #require(again.sessions.current))
+    await files.release()
+    await loaded
+    try await again.signIn("grace")
+    await again.settle()
+    #expect(again.places.isEmpty)
+    #expect(await files.names.isEmpty)
+  }
+
   @Test func afterTwoDaysTheDeviceKeepsNothing() async throws {
     let app = try await open("grace")
     school.failure = APIError.network
@@ -201,11 +237,16 @@ struct WaitingChangesTests {
 
   /// The app opened on the same device each time.
   private func reopen() async -> OpenApp {
+    let app = makeApp()
+    await app.waiting.load()
+    return app
+  }
+
+  private func makeApp() -> OpenApp {
     let sessions = SchoolSessions(api: api, store: store)
     let kept = KeptThings(files: files, now: { [clock] in clock.now })
     let waiting = WaitingChanges(
       kinds: [school], kept: kept, sessions: sessions, now: { [clock] in clock.tick() })
-    await waiting.load()
     return OpenApp(school: school, sessions: sessions, kept: kept, waiting: waiting)
   }
 }
@@ -322,9 +363,25 @@ private final class School: WaitingKind {
 actor MemoryFiles: KeptFiles {
   private var files: [String: Data] = [:]
 
+  private var isHeld = false
+  private(set) var isAsked = false
+
   var names: Set<String> { Set(files.keys) }
 
-  func readAll(prefix: String) -> [String: Data] { files.filter { $0.key.hasPrefix(prefix) } }
+  func readAll(prefix: String) async -> [String: Data] {
+    let found = files.filter { $0.key.hasPrefix(prefix) }
+    isAsked = true
+    while isHeld { await Task.yield() }
+    return found
+  }
+
+  /// A disk that takes its time.
+  func hold() {
+    isHeld = true
+    isAsked = false
+  }
+
+  func release() { isHeld = false }
   func write(_ content: Data, as name: String) { files[name] = content }
   func delete(_ name: String) { files[name] = nil }
 }
