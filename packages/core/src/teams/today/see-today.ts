@@ -6,8 +6,8 @@ import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type ShownTraining, type ShownWork, countMinutes, openCourse } from "../lessons/given";
-import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
+import { readWorkNeeds } from "../work/read-work-needs";
 import { WORK_NEEDS } from "../work/work-facts";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -49,10 +49,9 @@ const NO_COURSE = {
   lessons: null,
   minutes: null,
   nextLessonId: null,
-  waitsFor: null,
 } satisfies Partial<TodayItem>;
 
-/** What's left of a course. Null when there's nothing they could open. */
+/** What's left of a course, and of anything else how long it takes. Null when there's nothing they could open. */
 async function readCourse(
   db: OwnDb,
   {
@@ -61,6 +60,10 @@ async function readCourse(
     work,
   }: { organizationId: string; training: ShownTraining | undefined; work: ShownWork },
 ) {
+  if (work.kind !== "training") {
+    return { ...NO_COURSE, minutes: work.kind === "situation" ? PRACTICE_MINUTES : null };
+  }
+
   const course =
     training && (await openCourse({ client: prisma, db, organizationId }, { training, work }));
 
@@ -70,14 +73,12 @@ async function readCourse(
 
   const { lessons } = course;
   const left = lessons.filter(({ part }) => !part?.doneAt);
-  const [waitsFor = null] = await readNeeds(db, course);
 
   return {
     isRequired: course.training.cardId !== null,
     lessons: { done: lessons.length - left.length, total: lessons.length },
     minutes: countMinutes(left),
     nextLessonId: left[0]?.id ?? null,
-    waitsFor,
   };
 }
 
@@ -97,17 +98,22 @@ function byDayThenLength(a: TodayItem, b: TodayItem): number {
 /** What's open for them, in the order to do it. A course nobody can open yet isn't on it. */
 export async function readOpenWork(
   db: OwnDb,
-  { organizationId }: { organizationId: string },
+  { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<TodayItem[]> {
   const works = await db.teamsWork.findMany({ where: { doneOn: null } });
   const idsOf = (key: "situationId" | "trainingId") => works.flatMap((work) => work[key] ?? []);
 
-  const [assignments, trainings, situations] = await Promise.all([
+  const [assignments, trainings, situations, needs] = await Promise.all([
     db.teamsAssignment.findMany({
       where: { id: { in: works.map(({ assignmentId }) => assignmentId) } },
     }),
     db.teamsTraining.findMany({ where: { id: { in: idsOf("trainingId") } } }),
     db.teamsSituation.findMany({ where: { id: { in: idsOf("situationId") } } }),
+    readWorkNeeds({
+      now,
+      organizationId,
+      workIds: works.filter(({ kind }) => kind === "training").map(({ id }) => id),
+    }),
   ]);
 
   const names = await db.names.findMany({
@@ -128,10 +134,7 @@ export async function readOpenWork(
     const training = trainings.find((item) => item.id === trainingId);
     const situation = situations.find((item) => item.id === situationId);
 
-    const course =
-      kind === "training"
-        ? await readCourse(db, { organizationId, training, work })
-        : { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
+    const course = await readCourse(db, { organizationId, training, work });
 
     return (
       course && {
@@ -145,6 +148,7 @@ export async function readOpenWork(
         language: assignment?.language ?? null,
         situationId: situationId ?? training?.situationId ?? null,
         title: training?.title ?? situation?.title ?? null,
+        waitsFor: needs.get(id)?.[0] ?? null,
         waitsForPerson: nameOf(assignment?.checkerId),
         words: assignment?.words ?? null,
       }
@@ -210,7 +214,7 @@ export const seeToday = defineOwnRead({
 
     const [answers, open, returns] = await Promise.all([
       readAnswersWaiting(db),
-      readOpenWork(db, actor),
+      readOpenWork(db, { now, organizationId: actor.organizationId }),
       readReturns(db, { now, timeZone }),
     ]);
 

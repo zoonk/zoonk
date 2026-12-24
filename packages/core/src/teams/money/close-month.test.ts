@@ -256,7 +256,7 @@ describe("closing a company's month", () => {
         organizationId,
         periodId: month.id,
         sourceKey: randomUUID(),
-        work: "practice",
+        work: "chat",
       },
     });
 
@@ -324,7 +324,7 @@ describe("closing a company's month", () => {
         organizationId,
         periodId: month.id,
         sourceKey: randomUUID(),
-        work: "practice",
+        work: "chat",
       },
     });
 

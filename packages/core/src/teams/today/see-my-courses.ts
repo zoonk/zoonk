@@ -23,11 +23,11 @@ export const seeMyCourses = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCourses",
   output: z.object({ given: z.array(courseSchema), open: z.array(courseSchema) }),
-  run: async ({ actor, db }) => {
+  run: async ({ actor, db, now }) => {
     const { organizationId } = actor;
 
     const [works, trainings] = await Promise.all([
-      readOpenWork(db, actor),
+      readOpenWork(db, { now, organizationId }),
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
         where: { isOpen: true, state: "ready" },

@@ -1145,6 +1145,7 @@
     "./teams/today/do-it": "./src/teams/today/do-it.ts",
     "./teams/today/see-my-courses": "./src/teams/today/see-my-courses.ts",
     "./teams/today/see-today": "./src/teams/today/see-today.ts",
+    "./teams/work/finish-without-practice": "./src/teams/work/finish-without-practice.ts",
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
     "./users/current-user": "./src/users/current-user.ts",

@@ -128,7 +128,7 @@ export const usShopViolenceNewYork: Requirement = {
       title: { en: "If you run the shift", es: "Si estás a cargo del turno" },
     },
   ],
-  name: { en: "Violence in shops, New York", es: "Violencia en tiendas, Nueva York" },
+  name: { en: "Violence in shops, New\u00A0York", es: "Violencia en tiendas, Nueva\u00A0York" },
   needs: [
     {
       id: "workplaces",

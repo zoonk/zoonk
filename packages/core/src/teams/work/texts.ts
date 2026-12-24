@@ -9,7 +9,7 @@ export function hashText(words: string): string {
 
 /** Keeps the exact words somebody is shown, once however many people see them, and returns their hash. */
 export async function keepText(
-  db: SystemDb,
+  db: { teamsText: Pick<SystemDb["teamsText"], "createMany"> },
   text: Pick<TeamsText, "kind" | "language" | "title" | "words">,
 ): Promise<string> {
   const hash = hashText(text.words);
