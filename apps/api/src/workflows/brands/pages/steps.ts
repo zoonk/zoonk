@@ -30,13 +30,19 @@ export async function closePageStep(input: Parameters<typeof closePage>[0]) {
   "use step";
   return collectCourseContentTags(() => closePage(input));
 }
-export async function findProductsAgainStep(input: Parameters<typeof findProductsAgain>[0]) {
+export async function findProductsAgainStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof findProductsAgain>[0]>) {
   "use step";
-  return findProductsAgain(input);
+  return runUnderHold(holdId, () => findProductsAgain(input));
 }
-export async function readSiteAgainStep(input: Parameters<typeof readSiteAgain>[0]) {
+export async function readSiteAgainStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof readSiteAgain>[0]>) {
   "use step";
-  return readSiteAgain(input);
+  return runUnderHold(holdId, () => readSiteAgain(input));
 }
 export async function swapProductsStep(input: Parameters<typeof swapProducts>[0]) {
   "use step";

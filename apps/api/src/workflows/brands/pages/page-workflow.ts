@@ -83,10 +83,10 @@ async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
 }
 
 /** A page that's up keeps what it has until its products are found again. Whether they were. */
-async function remakePage({ language, organizationId, runId }: Run): Promise<boolean> {
+async function remakePage({ holdId, language, organizationId, runId }: Run): Promise<boolean> {
   const run = { organizationId, runId };
-  const site = await readSiteAgainStep(run);
-  const found = site && (await findProductsAgainStep({ ...run, site }));
+  const site = await readSiteAgainStep({ ...run, holdId });
+  const found = site && (await findProductsAgainStep({ ...run, holdId, site }));
   return found !== null && deliverCourseContent(swapProductsStep({ ...run, found, language }));
 }
 
