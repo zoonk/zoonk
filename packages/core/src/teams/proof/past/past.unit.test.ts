@@ -67,6 +67,7 @@ describe(readPast, () => {
         ["Daniel Cho", "Forklifts", "02/10/2025"],
         ["Marcus Lee", "Forklifts", "soon"],
         ["Priya Raman", "Forklifts", "14/03/2062"],
+        ["Omar Haddad", "Forklifts", "14/03/2026", "14/03/2009"],
       ],
       { country: "US", today: TODAY },
     );
@@ -79,6 +80,7 @@ describe(readPast, () => {
       ["Daniel Cho", "Forklifts", "2025-10-02", null],
       ["Marcus Lee", "Forklifts", null, null],
       ["Priya Raman", "Forklifts", null, null],
+      ["Omar Haddad", "Forklifts", "2026-03-14", null],
     ]);
   });
 

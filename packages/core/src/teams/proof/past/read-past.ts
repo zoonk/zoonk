@@ -1,6 +1,7 @@
 import { normalizeHeader, readHeader } from "../../joining/list/column-words";
 import { type Rows, matchColumns } from "../../joining/list/match-columns";
 import { findDateOrder, readDate, readPeople } from "../../joining/list/read-people";
+import { keepTrueDays } from "../_utils/true-days";
 import { PAST_WORDS, type PastColumn } from "./past-words";
 
 export type PastLine = {
@@ -93,7 +94,6 @@ function guessColumns(people: Rows, { country, who }: { country: string; who: Se
   return { doneOn, training, validUntil };
 }
 
-/** A day that hasn't come is no day anybody took it, such as one with a wrong year: it's left blank. */
 export function readPast(
   rows: Rows,
   { country, today }: { country: string; today: string },
@@ -127,17 +127,20 @@ export function readPast(
 
   return people.map(({ email, name, number, row: index }) => {
     const row = matched.people[index];
-    const doneOn = readDate(cell(row, "doneOn"), order);
+
+    const listed = {
+      doneOn: readDate(cell(row, "doneOn"), order),
+      validUntil: readDate(cell(row, "validUntil"), order),
+    };
 
     return {
-      doneOn: doneOn && doneOn <= today ? doneOn : null,
+      ...keepTrueDays(listed, today),
       email,
       name,
       number,
       row: index,
       teacher: cell(row, "teacher"),
       training: cell(row, "training"),
-      validUntil: readDate(cell(row, "validUntil"), order),
     };
   });
 }
