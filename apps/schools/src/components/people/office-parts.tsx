@@ -1,9 +1,11 @@
+import { getAiNoes } from "@zoonk/core/schools/families/get-family";
 import { getClassChoices, getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { ContactRows } from "./contact-rows";
+import { PersonAi } from "./person-ai";
 import { PersonClasses } from "./person-classes";
 import { PersonFacts } from "./person-facts";
 import { PersonFamily } from "./person-family";
@@ -13,11 +15,12 @@ import { SamePerson } from "./same-person";
 export async function OfficeParts({ person }: { person: SeenPerson }) {
   const { id, schoolId } = person;
 
-  const [t, areas, classes, contacts] = await Promise.all([
+  const [t, areas, classes, contacts, noes] = await Promise.all([
     getExtracted(),
     getMyAreas({ schoolId }),
     getClassChoices({ schoolId }),
     getContacts({ personId: id }),
+    getAiNoes({ personId: id }),
   ]);
 
   if (areas.people !== "change") {
@@ -45,6 +48,7 @@ export async function OfficeParts({ person }: { person: SeenPerson }) {
           />
         </PageSection>
       )}
+      {person.keepsRecords && noes.status === "ready" && <PersonAi {...noes.data} personId={id} />}
       <SamePerson person={person} />
     </>
   );

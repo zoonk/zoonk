@@ -38,6 +38,7 @@ async function sendTo({
   className,
   db,
   isAll,
+  language,
   now,
   school,
   senderId,
@@ -48,6 +49,8 @@ async function sendTo({
   className: string | null;
   db: SchoolsDb;
   isAll: boolean;
+  /** What the words are in, when it isn't the sender's own language. */
+  language?: string;
   now: Date;
   school: SchoolFacts;
   senderId: string;
@@ -85,7 +88,7 @@ async function sendTo({
       asks,
       // A message about one child is a talk with that family.
       ...((second || isAll) && { audience: toJson(audience) }),
-      language: pickLanguage({ contacts: sender.contacts, person: sender, school }),
+      language: language ?? pickLanguage({ contacts: sender.contacts, person: sender, school }),
       senderId,
       words,
     },
@@ -149,37 +152,36 @@ export const sendMessage = defineSchoolChange({
   target: ({ classId }) => ({ class: classId }),
 });
 
-/** To every family of the school, for whoever answers for all of it. */
+/** To every family of the school, by whoever answers for all of it. */
+export async function sendToEveryone({
+  db,
+  now,
+  school,
+  ...message
+}: Pick<
+  Parameters<typeof sendTo>[0],
+  "asks" | "db" | "language" | "now" | "school" | "senderId" | "words"
+>) {
+  const enrollments = await db.enrollment.findMany({
+    include: { person: true },
+    where: { AND: openOn({ now, schools: [school] }), kind: "main" },
+  });
+
+  const students = enrollments.map(({ person }) => ({
+    name: person.calledName ?? person.givenName,
+    personId: person.id,
+  }));
+
+  return sendTo({ ...message, className: null, db, isAll: true, now, school, students });
+}
+
 export const sendToSchool = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ ...written, schoolId: uuidSchema() }),
   name: "sendToSchool",
   output: sentSchema,
-  run: async ({ actor, db, now, school }, { asks, words }) => {
-    const enrollments = await db.enrollment.findMany({
-      include: { person: true },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main" },
-    });
-
-    const students = enrollments.map(({ person }) => ({
-      name: person.calledName ?? person.givenName,
-      personId: person.id,
-    }));
-
-    const senderId = actor.personId;
-
-    return sendTo({
-      asks,
-      className: null,
-      db,
-      isAll: true,
-      now,
-      school,
-      senderId,
-      students,
-      words,
-    });
-  },
+  run: ({ actor, db, now, school }, { asks, words }) =>
+    sendToEveryone({ asks, db, now, school, senderId: actor.personId, words }),
   target: ({ schoolId }) => ({ school: schoolId }),
   timeout: 20_000,
 });

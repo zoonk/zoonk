@@ -12,6 +12,7 @@ import {
   takeBackMessage,
   writeInTalk,
 } from "@zoonk/core/schools/messages/send-message";
+import { tellAboutReading } from "@zoonk/core/schools/messages/tell-about-reading";
 import { TAKE_BACK_MS } from "@zoonk/core/schools/messages/write-message";
 import { writeToTeacher } from "@zoonk/core/schools/messages/write-to-teacher";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -87,4 +88,10 @@ export async function changeQuietHoursAction(
   sent: Unchecked<z.input<typeof changeQuietHours.input>>,
 ) {
   return runChange(changeQuietHours, sent);
+}
+
+export async function tellAboutReadingAction(
+  sent: Unchecked<z.input<typeof tellAboutReading.input>>,
+) {
+  return thenSend(runChange(tellAboutReading, sent), TAKE_BACK_MS);
 }

@@ -9,13 +9,16 @@ import { isAiToolOn } from "./ai-tools";
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";
 
-/** A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on. */
+/**
+ * A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on.
+ * One said about a record that was joined to this child's counts too.
+ */
 export async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
-  const consent = await db.schoolConsent.findUnique({
-    where: { personPurpose: { personId, purpose: AI_CONSENT } },
+  const consents = await db.schoolConsent.findMany({
+    where: { person: { OR: [{ id: personId }, { mergedIntoId: personId }] }, purpose: AI_CONSENT },
   });
 
-  return consent !== null && consent.answer === (consent.withdrawnAt !== null);
+  return consents.some(({ answer, withdrawnAt }) => answer === (withdrawnAt !== null));
 }
 
 async function hasClassOpen({

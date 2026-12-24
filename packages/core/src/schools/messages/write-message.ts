@@ -68,7 +68,11 @@ export async function listFamilies(
 
 /** Words that are ours already are in every family's language, and a report's or a meeting's note may be empty. */
 function needsNoTranslation({ asks, words }: Pick<NewMessage, "asks" | "words">): boolean {
-  return asks?.kind === "absence" || (words.trim() === "" && listOptions(asks).length === 0);
+  return (
+    asks?.kind === "absence" ||
+    asks?.kind === "readingAloud" ||
+    (words.trim() === "" && listOptions(asks).length === 0)
+  );
 }
 
 /** Whether someone it goes to reads another language, so it's put in theirs before it goes. */

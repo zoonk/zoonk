@@ -26,6 +26,7 @@ const seenMessageSchema = z.object({
     "choice",
     "file",
     "meeting",
+    "readingAloud",
     "report",
     "signature",
     "tells",

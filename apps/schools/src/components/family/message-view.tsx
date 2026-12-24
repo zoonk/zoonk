@@ -37,6 +37,7 @@ const TAKES_WORDS = new Set<SeenMessage["kind"]>([
   "absence",
   "choice",
   "file",
+  "readingAloud",
   "signature",
   "tells",
   "yesNo",

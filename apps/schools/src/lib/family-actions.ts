@@ -1,6 +1,7 @@
 "use server";
 
 import { announceAbsence } from "@zoonk/core/schools/absences/announce-absence";
+import { recordAiChoice, sayAiChoice } from "@zoonk/core/schools/ai/family-no";
 import {
   type FamilyCodeAnswer,
   askFamilyCode,
@@ -123,4 +124,12 @@ export async function passNewContactAction(sent: Unchecked<z.input<typeof proven
   }
 
   return { status };
+}
+
+export async function sayAiChoiceAction(sent: Unchecked<z.input<typeof sayAiChoice.input>>) {
+  return runChange(sayAiChoice, sent);
+}
+
+export async function recordAiChoiceAction(sent: Unchecked<z.input<typeof recordAiChoice.input>>) {
+  return runChange(recordAiChoice, sent);
 }
