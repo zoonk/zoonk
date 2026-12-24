@@ -27,6 +27,7 @@ async function Library({ params, searchParams }: Props) {
       company={address}
       laws={list.laws}
       place={list.place}
+      question={list.question}
       shown={place === "all" ? "all" : "here"}
     />
   );
