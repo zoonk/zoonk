@@ -91,7 +91,7 @@ function AskedRow({
         </ListRowTrailing>
       )}
       {kind === "say" ? (
-        <SayButtons by="asked" company={company} workId={workId} />
+        <SayButtons by="asked" company={company} isAhead={dueOn > today} workId={workId} />
       ) : (
         <RoundTick
           by="asked"

@@ -56,14 +56,16 @@ export function RoundTick({
   );
 }
 
-/** "Not yet" asks again in a week and is kept nowhere. */
+/** "Not yet" asks again in a week and is kept nowhere, so it's gone until the question's day. */
 export function SayButtons({
   by,
   company,
+  isAhead,
   workId,
 }: {
   by: Exclude<Presses, "theirs">;
   company: string;
+  isAhead: boolean;
   workId: string;
 }) {
   const t = useExtracted();
@@ -73,20 +75,22 @@ export function SayButtons({
 
   return (
     <span className="flex shrink-0 items-center gap-2 self-center">
-      <Button
-        busy={no.pending}
-        disabled={yes.pending}
-        onClick={() => no.change(() => act(company, { answer: "notYet", workId }))}
-        size="sm"
-        variant="outline"
-      >
-        {t({
-          description:
-            "[goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.",
-          id: "notYet",
-          message: "Not yet",
-        })}
-      </Button>
+      {!isAhead && (
+        <Button
+          busy={no.pending}
+          disabled={yes.pending}
+          onClick={() => no.change(() => act(company, { answer: "notYet", workId }))}
+          size="sm"
+          variant="outline"
+        >
+          {t({
+            description:
+              "[goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.",
+            id: "notYet",
+            message: "Not yet",
+          })}
+        </Button>
+      )}
       <Button
         busy={yes.pending}
         disabled={no.pending}

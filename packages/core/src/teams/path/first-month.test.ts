@@ -16,7 +16,7 @@ import { seeToday } from "../today/see-today";
 import { startWork } from "../work/finish-work";
 import { changeBuddy } from "./change-buddy";
 import { changePath } from "./change-path";
-import { answerForNewPerson, seeNewPeopleToMe } from "./for-new-people";
+import { answerForNewPerson, answerForWhoTheyLead, seeNewPeopleToMe } from "./for-new-people";
 import { givePath, stopPath } from "./give-path";
 import { makePath } from "./make-path";
 import { oweNewPeopleNotes, prepareFirstDays } from "./month-messages";
@@ -323,7 +323,7 @@ describe("somebody's first month", () => {
     ]);
   });
 
-  it("asks whether they're ready only after the practice and the talk, and again a week after a no", async () => {
+  it("asks whether they're ready only after the practice and the talk, and again a week after a no, even one that arrives twice", async () => {
     const world = await makeTeamsWorld();
 
     const pathId = await makeMonth(world, "First month", [
@@ -344,12 +344,13 @@ describe("somebody's first month", () => {
 
     const answer = async (title: string, said: "notYet" | "yes") => {
       const { id: workId } = await workOf(world, { personId: theo.id, title });
+      const sent = { answer: said, workId };
+      const send = () => get(world, { as: "leo", capability: answerForNewPerson, sent });
+      const heard = await send();
 
-      return get(world, {
-        as: "leo",
-        capability: answerForNewPerson,
-        sent: { answer: said, workId },
-      });
+      await expect(send()).resolves.toStrictEqual(heard);
+
+      return heard;
     };
 
     await expect(forLeo()).resolves.toStrictEqual(["Talk about the week"]);
@@ -375,6 +376,19 @@ describe("somebody's first month", () => {
     await expect(forLeo()).resolves.toStrictEqual([]);
 
     setDay("2026-06-10");
+
+    await expect(forLeo()).resolves.toStrictEqual(["Ready for calls?"]);
+
+    const { id: workId } = await workOf(world, { personId: theo.id, title: "Ready for calls?" });
+    const sent = { answer: "notYet", workId };
+    const forTheLead = () => get(world, { capability: answerForWhoTheyLead, sent });
+    await Promise.all([forTheLead(), forTheLead()]);
+
+    await expect(
+      world.db.teamsHistory.count({ where: { what: "answerForWhoTheyLead" } }),
+    ).resolves.toBe(1);
+
+    setDay("2026-06-17");
 
     await expect(forLeo()).resolves.toStrictEqual(["Ready for calls?"]);
     await expect(answer("Ready for calls?", "yes")).resolves.toStrictEqual({ isDone: true });

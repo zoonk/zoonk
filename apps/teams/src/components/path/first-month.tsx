@@ -87,7 +87,7 @@ function PartRow({
   month: { items, today },
 }: OfMonth & { by: Exclude<Presses, "theirs">; item: ShownMonthItem }) {
   const t = useExtracted();
-  const { doneOn, kind, title, who, workId } = item;
+  const { doneOn, dueOn, kind, title, who, workId } = item;
   const waits = kind === "say" && !doneOn && waitsForMore(item, items);
 
   const under =
@@ -112,7 +112,12 @@ function PartRow({
       {!doneOn && <PartWhen item={item} today={today} />}
       {doneOn && <StateMark state="done" />}
       {!doneOn && kind === "say" && !waits && (
-        <SayButtons by={by} company={company} workId={workId} />
+        <SayButtons
+          by={by}
+          company={company}
+          isAhead={dueOn !== null && dueOn > today}
+          workId={workId}
+        />
       )}
       {!doneOn && kind !== "say" && (
         <RoundTick by={by} company={company} title={title} workId={workId} />

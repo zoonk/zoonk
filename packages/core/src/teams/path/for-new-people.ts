@@ -14,7 +14,6 @@ import { notThere, refuse } from "../access/teams-answer";
 import { readTimeZone } from "../lessons/returns";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { whereTheyMayLead } from "../people/_utils/find-leads";
-import { latest } from "../work/_utils/days";
 import { finishWork } from "../work/finish-work";
 import { type Who, findPlaces } from "./_utils/find-who";
 import { addWorkingDays } from "./_utils/month-days";
@@ -36,16 +35,16 @@ export type ForNewPerson = {
   workId: string;
 };
 
-type OpenRow = ForNewPerson & { waits: boolean };
+type Row = ForNewPerson & { isDone: boolean; waits: boolean };
 
 function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
   return Number(a.dueOn) - Number(b.dueOn) || compareHours(a.at, b.at);
 }
 
-async function readOpenRows(
+async function readRows(
   db: SystemDb,
   where: NonNullable<Parameters<SystemDb["teamsWork"]["findMany"]>[0]>["where"],
-): Promise<OpenRow[]> {
+): Promise<Row[]> {
   const works = await db.teamsWork.findMany({
     include: {
       assignment: { select: { checkerId: true, pathId: true, words: true } },
@@ -55,7 +54,6 @@ async function readOpenRows(
     where: {
       AND: [where ?? {}],
       assignment: { pathId: { not: null } },
-      doneOn: null,
       kind: { in: ["meeting", "task"] },
       person: { leftOn: null },
     },
@@ -63,7 +61,7 @@ async function readOpenRows(
 
   const places = await findPlaces(db, works);
 
-  const rows = works.flatMap(({ assignment, dueOn, id: workId, person }) => {
+  const rows = works.flatMap(({ assignment, doneOn, dueOn, id: workId, person }) => {
     const { given, who } = places.get(workId) ?? {};
     const thing = given?.row.thing;
 
@@ -73,6 +71,7 @@ async function readOpenRows(
             at: thing.at,
             dueOn,
             isBefore: thing.day === 0,
+            isDone: doneOn !== null,
             kind: thing.kind,
             personId: person.id,
             personName: person.name,
@@ -116,12 +115,13 @@ export async function listForNewPeople(
   db: SystemDb,
   { personId, runs, today }: { personId: string; runs: boolean; today: Date },
 ): Promise<ForNewPerson[]> {
-  const rows = await readOpenRows(db, {
+  const rows = await readRows(db, {
     OR: [
       { assignment: { checkerId: personId } },
       { person: { buddyId: personId } },
       { person: await whereTheyMayLead(db, { personId, runs }) },
     ],
+    doneOn: null,
     personId: { not: personId },
   });
 
@@ -183,7 +183,7 @@ export const seeNewPeopleToMe = defineOwnRead({
 
 const answerSchema = z.enum(["notYet", "yes"]);
 
-/** "Not yet" is kept nowhere: the question comes back a week later. */
+/** "Not yet" is kept nowhere: the question comes back a week from today, however often it's said. */
 async function answerRow(
   tx: TransactionClient,
   {
@@ -191,15 +191,15 @@ async function answerRow(
     by: confirmedById,
     now,
     organizationId,
-    row: { dueOn, kind, personId, workId },
+    row: { isDone, kind, personId, workId },
   }: {
     answer: z.output<typeof answerSchema>;
     by: string;
     now: Date;
     organizationId: string;
-    row: ForNewPerson;
+    row: Row;
   },
-): Promise<boolean> {
+): Promise<{ isDone: boolean; isRepeat: boolean }> {
   if (answer === "yes") {
     const finished = await finishWork(tx, {
       facts: { confirmedById },
@@ -208,7 +208,7 @@ async function answerRow(
       workId,
     });
 
-    return finished.status === "done";
+    return { isDone: finished.status === "done", isRepeat: isDone };
   }
 
   if (kind !== "say") {
@@ -221,13 +221,14 @@ async function answerRow(
 
   const { hours, timeZone } = readClock(person);
   const today = getDateInTimeZone({ date: now, timeZone });
+  const again = addWorkingDays(today, ASK_AGAIN_IN, hours.days);
 
-  await db.teamsWork.updateMany({
-    data: { dueOn: addWorkingDays(latest(dueOn, today), ASK_AGAIN_IN, hours.days) },
-    where: { doneOn: null, id: workId },
+  const { count } = await db.teamsWork.updateMany({
+    data: { dueOn: again },
+    where: { doneOn: null, dueOn: { lt: again }, id: workId },
   });
 
-  return false;
+  return { isDone, isRepeat: count === 0 };
 }
 
 export const answerForNewPerson = defineOwnChange({
@@ -235,10 +236,10 @@ export const answerForNewPerson = defineOwnChange({
   name: "answerForNewPerson",
   output: z.object({ isDone: z.boolean() }),
   run: async ({ actor: { organizationId, personId: by }, now, tx }, { answer, workId }) => {
-    const [row] = await readOpenRows(systemDb(tx, organizationId), { id: workId });
+    const [row] = await readRows(systemDb(tx, organizationId), { id: workId });
 
     return row?.who.id === by
-      ? { isDone: await answerRow(tx, { answer, by, now, organizationId, row }) }
+      ? answerRow(tx, { answer, by, now, organizationId, row })
       : notThere();
   },
 });
@@ -253,18 +254,19 @@ export const answerForWhoTheyLead = defineTeamsChange({
   run: async ({ actor: { organizationId, personId: by }, db, now, tx }, { answer, workId }) => {
     const isReached = await db.teamsWork.count({ where: { id: workId, personId: { not: by } } });
 
-    const [row] = isReached ? await readOpenRows(systemDb(tx, organizationId), { id: workId }) : [];
+    const [row] = isReached ? await readRows(systemDb(tx, organizationId), { id: workId }) : [];
 
     if (!row) {
       return notThere();
     }
 
-    const isDone = await answerRow(tx, { answer, by, now, organizationId, row });
+    const { isDone, isRepeat } = await answerRow(tx, { answer, by, now, organizationId, row });
 
     return {
       aboutId: row.personId,
       after: { answer, title: row.title },
       before: null,
+      isRepeat,
       output: { isDone },
     };
   },
