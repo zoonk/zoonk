@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { innerOwn } from "../_test-utils/capabilities";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
-import { seeLessonFile } from "./see-lesson-file";
+
+const theirsSchema = z.object({ isTheirs: z.boolean() });
 
 /** A picture on one screen of a lesson, at an address of its own. */
 async function addPicture({
@@ -44,10 +47,14 @@ describe("a private picture of a lesson", () => {
 
   const opens = async (persona: "carla" | "nina", pathname: string) => {
     const outcome = await world.as(persona, () =>
-      runOwnCapability({ capability: seeLessonFile, company: world.address, sent: { pathname } }),
+      runOwnCapability({
+        capability: innerOwn("seeLessonFile"),
+        company: world.address,
+        sent: { pathname },
+      }),
     );
 
-    return outcome.status === "ready" && seeLessonFile.output.parse(outcome.data).isTheirs;
+    return outcome.status === "ready" && theirsSchema.parse(outcome.data).isTheirs;
   };
 
   beforeAll(async () => {

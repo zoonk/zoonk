@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
+import { innerTeams } from "../_test-utils/capabilities";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listRequired } from "../required/list-required";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
@@ -9,9 +11,11 @@ import {
   addPastTraining,
   listPastLists,
   readPastTraining,
-  startPastTraining,
   undoPastTraining,
 } from "./past-training";
+
+const START = innerTeams("startPastTraining");
+const startedSchema = z.object({ id: z.string() });
 
 const NOW = new Date();
 const YEAR = NOW.getUTCFullYear();
@@ -25,12 +29,12 @@ const ROWS = [
 ];
 
 async function start(world: TeamsWorld, rows = ROWS) {
-  const { id } = await get(world, {
-    capability: startPastTraining,
+  const started = await get(world, {
+    capability: START,
     sent: { fileName: "Safety 2025.csv", rows },
   });
 
-  return id;
+  return startedSchema.parse(started).id;
 }
 
 /** Given to all of Support, before anybody said what they had done elsewhere. */
@@ -154,10 +158,7 @@ describe("last year's training", () => {
     ).resolves.toMatchObject({ isAdded: false });
 
     await expect(
-      ask(world, {
-        capability: startPastTraining,
-        sent: { fileName: null, rows: [["Name"], ["Nina Park"]] },
-      }),
+      ask(world, { capability: START, sent: { fileName: null, rows: [["Name"], ["Nina Park"]] } }),
     ).resolves.toStrictEqual({ reason: "noDays", status: "refused" });
 
     await expect(

@@ -99,7 +99,7 @@ const inviteSchema = z.object({
 export type ColleagueInvite = z.output<typeof inviteSchema>;
 
 /** What a code opens, before anything starts: who asked, about what, and who this person would be. */
-export const openColleagueCode = defineOwnChange({
+const openColleagueCode = defineOwnChange({
   input: codeInput,
   name: "openColleagueCode",
   output: z.object({ invite: inviteSchema.nullable(), isPaused: z.boolean() }),

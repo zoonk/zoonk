@@ -6,7 +6,7 @@ A company here is an `Organization` of kind `teams`, of its own even when the sa
 
 The company's (`teams.prisma`) and the person's own (`practice.prisma`). No relation joins them, and the company's has none to an account, so Prisma's types can't write a query from one to the other. Ids across that line are plain ones, checked when they're written.
 
-- **A new column** goes in the model with what it means, and in [columns.ts](access/columns.ts) with the line of the promise it shows. It doesn't compile before that.
+- **A new column** goes in the model with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
 - **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
 - The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
 
@@ -22,7 +22,7 @@ Nothing else opens these tables, and lint says so.
 
 ## Declaring a capability
 
-Everything a page, a file, an email or the company's AI shows comes from one declaration, in [capabilities.ts](capabilities.ts). [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
+Everything a page, a file, an email or the company's AI shows comes from one declaration, an exported constant that the tests find by themselves. [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
 
 - **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`. `works` is anybody there, for what only the capability can say who it's about, such as whoever keeps a course right.
 - **`reach`** is `people` for whatever reads or changes a record, which arrives already cut to whoever this person reaches, or `company` for the rest. Whoever writes courses reaches nobody, so `writes` with `people` doesn't compile. From a table of the company's, a person is their `id` and `name`.
@@ -78,7 +78,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), or [own-cases.ts](_test-utils/own-cases.ts) for something of a person’s own, with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.
 
-A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` instead.
+A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` ([settings.test.ts](settings/settings.test.ts)) instead.
 
 ## What a law asks
 
