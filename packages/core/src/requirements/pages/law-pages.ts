@@ -10,10 +10,8 @@ import { lawCards } from "../requirements";
 /** A day under a week, so a daily sweep reads each page on the same day of every week. */
 const READ_EVERY_DAYS = 6.5;
 
-/** Read in a row and refused, before staff are asked to open it. One bad day isn't news. */
 const FAILURES_BEFORE_ASKING = 3;
 
-/** How often a person opens a page that only answers to one. */
 const OPEN_BY_HAND_EVERY_DAYS = 90;
 
 /** A page that shrinks to less than this of what it said didn't change: something stands in its place. */
@@ -23,7 +21,6 @@ function hashText(words: string): string {
   return createHash("sha256").update(words).digest("hex");
 }
 
-/** The official page of a law, and the cards that say what it asks. */
 type CitedPage = { cards: readonly LawCard[]; name: string; readOn: string; url: string };
 
 function listCitedPages(): CitedPage[] {
@@ -43,7 +40,6 @@ function listCitedPages(): CitedPage[] {
   );
 }
 
-/** The official pages it's time to read again: each one our cards cite, once a week. */
 export async function listDueLawPages({ now }: { now: Date }): Promise<string[]> {
   const urls = listCitedPages().map(({ url }) => url);
 
@@ -73,8 +69,8 @@ function toRead(kept: LawText | null, { now, words }: { now: Date; words: string
 }
 
 /**
- * Keeps what a page said. The first reading is what later ones are compared with. A difference waits for staff and
- * changes nothing by itself: no card, no course, no date.
+ * The first reading is what later ones are compared with. A difference waits for staff and changes nothing by
+ * itself: no card, no course, no date.
  */
 export async function saveLawPage({
   now,
@@ -83,14 +79,13 @@ export async function saveLawPage({
 }: {
   now: Date;
   url: string;
-  /** Null when it didn't answer. */
   words: string | null;
 }): Promise<void> {
   const kept = await prisma.lawText.findUnique({ where: { url } });
 
   const least = (kept?.words?.length ?? 0) * LEAST_SHARE;
 
-  // It says neither that the page changed nor that it's the same.
+  // No answer says neither that the page changed nor that it's the same.
   if (words === null || words.length < least) {
     await prisma.lawText.upsert({
       create: { failures: 1, updatedAt: now, url },
@@ -108,7 +103,6 @@ export async function saveLawPage({
 
 type PageState = Pick<LawText, "changedAt" | "failures" | "readAt" | "textHash" | "url">;
 
-/** The last day anybody read it: our weekly reading, our staff, or whoever wrote its card. */
 function getLastRead({ page, text }: { page: CitedPage; text: PageState }): Date {
   return text.readAt ?? new Date(page.readOn);
 }
@@ -131,7 +125,6 @@ function wantsAPerson({
   );
 }
 
-/** Pages that say something else than when their card was checked, and those only a person can open. */
 async function findWaiting(now: Date) {
   const pages = new Map(listCitedPages().map((page) => [page.url, page]));
 
@@ -162,17 +155,14 @@ export async function countLawChanges(now: Date): Promise<{ count: number; oldes
 export type LawChange = {
   cards: { id: string; name: string }[];
   changedAt: Date | null;
-  /** What it says now, to settle that and not something that came later. */
   hash: string | null;
   /** The lines that went, after a minus, and those that came, after a plus. Null: only a person can open it. */
   lines: string[] | null;
   name: string;
-  /** The last day anybody read it. Our reading hasn't been able to since, when there are no lines. */
   readOn: Date;
   url: string;
 };
 
-/** Oldest first: what each page says now beside what it said, and the cards to check against it. */
 export async function listLawChanges({ now }: { now: Date }) {
   const staff = await getStaffSessionUser();
 
@@ -208,7 +198,6 @@ export async function listLawChanges({ now }: { now: Date }) {
   return { changes, status: "ready" as const };
 }
 
-/** Somebody on our staff read the page, and the cards say what it asks today. */
 export async function settleLawChange({
   hash,
   now,
@@ -227,7 +216,6 @@ export async function settleLawChange({
   const text = await prisma.lawText.findUnique({ where: { url } });
   const { changedWords = null } = text ?? {};
 
-  // It changed again after they opened it, so what they read isn't what it says.
   if (!text || (changedWords && hashText(changedWords)) !== hash) {
     return { status: "changedAgain" as const };
   }

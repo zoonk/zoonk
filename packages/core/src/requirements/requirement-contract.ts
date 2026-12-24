@@ -1,7 +1,6 @@
 import { type z } from "zod";
 import { type inPersonRequirementSchema, type requirementSchema } from "./requirement-schema";
 
-/** Facts about the whole company that its place, size and kind of work don't settle. */
 export const COMPANY_FACTS = [
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
@@ -56,7 +55,6 @@ export const NEEDS = [
   "workplaces",
 ] as const;
 
-/** One whose lessons are ours. */
 export type Requirement = z.infer<typeof requirementSchema>;
 export type InPersonRequirement = z.infer<typeof inPersonRequirementSchema>;
 export type LawCard = InPersonRequirement | Requirement;

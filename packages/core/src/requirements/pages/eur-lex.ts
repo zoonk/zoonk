@@ -1,4 +1,3 @@
-/** A CELEX number writes an act’s own number with at least this many digits. */
 const CELEX_DIGITS = 4;
 
 const EUR_LEX =

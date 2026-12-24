@@ -52,8 +52,6 @@ describe("an official page our courses stand on", () => {
       name: "Labor Law 201-g",
     });
 
-    // It changed again after they opened it, so what they read isn't settled.
-
     await saveLawPage({ now: after(28), url, words: "Train every month.\nKeep records." });
     const settle = (hash: string | null) => settleLawChange({ hash, now: after(28), url });
 
@@ -74,7 +72,6 @@ describe("an official page our courses stand on", () => {
     const law = "Train every year.\nKeep records of who came. ".repeat(20);
     await saveLawPage({ now: START, url, words: law });
 
-    // Two weeks of no answer, then a short page in its place that nobody has seen before.
     for (const [week, words] of [
       null,
       null,
@@ -98,7 +95,6 @@ describe("an official page our courses stand on", () => {
 
     await settleLawChange({ hash: null, now: after(22), url });
 
-    // From here on it's one only a person reads, so staff aren't asked again in three weeks.
     for (const week of [4, 5, 6]) {
       // oxlint-disable-next-line no-await-in-loop -- As above.
       await saveLawPage({ now: after(week * 7), url, words: null });

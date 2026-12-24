@@ -2,7 +2,6 @@ import { type RequirementFacts, holdsFor } from "./applies-to";
 import { type LawCard, type ProofField } from "./requirement-contract";
 import { requirements } from "./requirements";
 
-/** What a certificate prints under the name, in this order. The rest of a record isn't on it. */
 const PRINTED = [
   "date",
   "hours",
@@ -21,7 +20,6 @@ const ALWAYS: ReadonlySet<ProofField> = new Set(["date", "primaryLanguage"]);
 
 const PAPER_SIGNATURE: ProofField = "technicalLeadSignature";
 
-/** The laws that want it of somebody, wherever they are. */
 export const PAPER_CARD_IDS: readonly string[] = requirements
   .filter(({ proof }) => proof.shows.some(({ fields }) => fields.includes(PAPER_SIGNATURE)))
   .map(({ id }) => id);
@@ -34,7 +32,6 @@ function listProofFields({ proof }: LawCard, facts: RequirementFacts): ReadonlyS
   );
 }
 
-/** The fields a certificate has, by what its law wants shown. Null: a course no law asks for. */
 export function getCertificateFields(
   card: LawCard | null,
   facts: RequirementFacts,

@@ -13,7 +13,6 @@ describe("a law’s hours and our course", () => {
 
     expect(way("us-harassment-illinois", { ...illinois, city: "Springfield" })).toBe("here");
     expect(way("us-harassment-illinois", { ...illinois, city: "Chicago" })).toBe("elsewhere");
-    // It didn't say its city, and one of them asks for hours we don't have.
     expect(way("us-harassment-illinois", illinois)).toBe("elsewhere");
 
     const states = "us-harassment-connecticut-delaware-maine";
