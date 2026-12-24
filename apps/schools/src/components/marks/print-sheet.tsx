@@ -9,7 +9,11 @@ import { useState } from "react";
 
 const MISSING_HEADER = "x-zoonk-missing";
 
-type Which = "all" | "class" | "one";
+export type PrintChoice = {
+  /** The classes in the file, or null for what's on the page. */
+  classIds: readonly string[] | null;
+  label: string;
+};
 
 async function savePdf({ name, url }: { name: string; url: string }): Promise<string> {
   const response = await fetch(url);
@@ -28,49 +32,47 @@ async function savePdf({ name, url }: { name: string; url: string }): Promise<st
   return decodeURIComponent(response.headers.get(MISSING_HEADER) ?? "");
 }
 
-/** One card in the browser's own window, or a class or the whole school as one file for the printer. */
+/** What's on the page in the browser's own window, or a class or the whole school as one file for the printer. */
 export function PrintSheet({
-  allClassIds,
-  classId,
-  className,
-  name,
+  choices,
+  firstChoice = 0,
   onClose,
+  path,
   termKey,
 }: {
-  allClassIds: readonly string[];
-  classId: string;
-  className: string;
-  name: string;
+  choices: readonly PrintChoice[];
+  /** Its place among them. */
+  firstChoice?: number;
   onClose: () => void;
+  /** What makes the file. */
+  path: `/api/${string}`;
+  /** Empty for the whole year. */
   termKey: string;
 }) {
   const t = useExtracted();
-  const [which, setWhich] = useState<Which>("class");
+  const [picked, setPicked] = useState(String(firstChoice));
   const [sides, setSides] = useState<"1" | "2">("1");
   const [isMaking, setIsMaking] = useState(false);
+  const choice = choices[Number(picked)];
 
   const print = async () => {
-    if (which === "one") {
-      // The card on the page is the one thing the print window takes.
+    if (!choice?.classIds) {
+      // The paper on the page is the one thing the print window takes.
       globalThis.print();
       onClose();
       return;
     }
 
     setIsMaking(true);
-    const classIds = which === "all" ? allClassIds : [classId];
 
     const query = new URLSearchParams([
-      ...classIds.map((id): [string, string] => ["class", id]),
+      ...choice.classIds.map((id): [string, string] => ["class", id]),
       ["sides", sides],
       ...(termKey ? [["term", termKey] as [string, string]] : []),
     ]);
 
     const { data: missing } = await safeAsync(() =>
-      savePdf({
-        name: `${which === "all" ? t("Whole school") : className}.pdf`,
-        url: `/api/papers?${query.toString()}`,
-      }),
+      savePdf({ name: `${choice.label}.pdf`, url: `${path}?${query.toString()}` }),
     );
 
     setIsMaking(false);
@@ -102,16 +104,12 @@ export function PrintSheet({
       title={t({ description: "Prints report cards.", message: "Print" })}
     >
       <ChoiceRows
-        choices={[
-          { label: name, value: "one" },
-          { label: className, value: "class" },
-          ...(allClassIds.length > 1 ? [{ label: t("Whole school"), value: "all" as const }] : []),
-        ]}
+        choices={choices.map(({ label }, index) => ({ label, value: String(index) }))}
         label={t({ description: "Whose report cards are printed.", message: "Whose?" })}
-        onChange={setWhich}
-        value={which}
+        onChange={setPicked}
+        value={picked}
       />
-      {which !== "one" && (
+      {choice?.classIds && (
         <ChoiceRows
           choices={[
             {

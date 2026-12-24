@@ -11,6 +11,7 @@ import { type PlaceWords } from "./place-words-schema";
 type AlwaysSet =
   | "attendance"
   | "curricula"
+  | "diary"
   | "help"
   | "holidays"
   | "keeps"
@@ -85,7 +86,13 @@ function findChain(code: string, files: readonly PlaceFile[]): PlaceFile[] {
 
 function isComplete(place: ParsedPlaceFile): place is Place {
   return Boolean(
-    place.attendance && place.passing && place.keeps && place.scales && place.stages && place.terms,
+    place.attendance &&
+    place.diary &&
+    place.passing &&
+    place.keeps &&
+    place.scales &&
+    place.stages &&
+    place.terms,
   );
 }
 

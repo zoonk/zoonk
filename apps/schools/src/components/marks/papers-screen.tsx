@@ -155,11 +155,16 @@ export function PapersScreen({
       </PickList>
       {isPrinting && (
         <PrintSheet
-          allClassIds={allClassIds}
-          classId={classId}
-          className={className}
-          name={student.name}
+          choices={[
+            { classIds: null, label: student.name },
+            { classIds: [classId], label: className },
+            ...(allClassIds.length > 1
+              ? [{ classIds: allClassIds, label: t("Whole school") }]
+              : []),
+          ]}
+          firstChoice={1}
           onClose={() => setIsPrinting(false)}
+          path="/api/papers"
           termKey={termKey}
         />
       )}

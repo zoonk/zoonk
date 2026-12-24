@@ -10,7 +10,8 @@ A country, or a region with rules of its own, is one file in [places/files](../.
 4. **`privacy` waits for the country's privacy law.** Until someone reads it and fills it, a school there keeps no student records.
 5. **`words` are whole labels, as they stand alone on a screen,** in each language the place needs. Never put one inside a sentence: "Close the {term}" is wrong in every language with genders. A phrase that needs the noun is a word of its own (`closeTerm`). Names of terms are whole too, with `{n}` for the number.
 6. **`absenceNotice` is only for a law that makes the school tell an authority** about a student who missed too much. Without it, no screen offers the letter.
-7. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
+7. **`diary` is what a printed class diary has here beyond what everyone's has:** how somebody who was there is written, who signs, and the sentence a law has them sign (`certifies`).
+8. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
 
 ## The curriculum
 

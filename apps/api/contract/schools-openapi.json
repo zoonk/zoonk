@@ -419,6 +419,94 @@
         }
       }
     },
+    "/schools/diaries": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "operationId": "printDiaries",
+        "summary": "Print class diaries",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classIds": {
+                    "minItems": 1,
+                    "maxItems": 60,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "sides": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          1
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "termKey": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "classIds",
+                  "sides",
+                  "termKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Class diaries, class after class",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/message-files/{deliveryId}/{which}": {
       "get": {
         "security": [
@@ -13356,6 +13444,80 @@
         }
       }
     },
+    "/schools/seeDiary": {
+      "post": {
+        "operationId": "seeDiary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See diary",
+        "tags": [
+          "marks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeDiaryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SeeDiaryOutput"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeFamiliesToInvite": {
       "post": {
         "operationId": "seeFamiliesToInvite",
@@ -23586,6 +23748,281 @@
           "worksheet",
           "hasCheck",
           "hasWorksheet"
+        ],
+        "additionalProperties": false
+      },
+      "ClassDiaryDocument": {
+        "type": "object",
+        "properties": {
+          "classSubjectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classSubjectId": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "weight": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "weight"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "comments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "enrollmentId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "enrollmentId",
+                      "name",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "enrollmentId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "number": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "cells": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "result": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "enrollmentId",
+                      "name",
+                      "number",
+                      "cells",
+                      "result"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "classSubjectId",
+                "columns",
+                "comments",
+                "rows"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "enrollmentId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "number": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "cells": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "missed": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "enrollmentId",
+                      "name",
+                      "number",
+                      "cells",
+                      "missed"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "times": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "day": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "isTaken": {
+                        "type": "boolean"
+                      },
+                      "nth": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "isTaken",
+                      "nth"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "month",
+                "rows",
+                "times"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "taught": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classSubjectId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "isSkipped": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "slot": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "classSubjectId",
+                "day",
+                "isSkipped",
+                "items",
+                "slot"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "termKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classSubjectIds",
+          "id",
+          "marks",
+          "months",
+          "taught",
+          "teachers",
+          "termKey"
         ],
         "additionalProperties": false
       },
@@ -37900,7 +38337,15 @@
             "type": "string",
             "minLength": 1
           },
+          "date": {
+            "type": "string",
+            "minLength": 1
+          },
           "decision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "diary": {
             "type": "string",
             "minLength": 1
           },
@@ -37916,6 +38361,10 @@
             "type": "string",
             "minLength": 1
           },
+          "here": {
+            "type": "string",
+            "minLength": 1
+          },
           "mark": {
             "type": "string",
             "minLength": 1
@@ -37928,7 +38377,15 @@
             "type": "string",
             "minLength": 1
           },
-          "passMark": {
+          "noClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notInClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notRecorded": {
             "type": "string",
             "minLength": 1
           },
@@ -37937,6 +38394,10 @@
             "minLength": 1
           },
           "passedByCouncil": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passMark": {
             "type": "string",
             "minLength": 1
           },
@@ -37980,6 +38441,14 @@
             "type": "string",
             "minLength": 1
           },
+          "taught": {
+            "type": "string",
+            "minLength": 1
+          },
+          "teacher": {
+            "type": "string",
+            "minLength": 1
+          },
           "term": {
             "type": "string",
             "minLength": 1
@@ -38005,16 +38474,22 @@
           "attendance",
           "closeTerm",
           "council",
+          "date",
           "decision",
+          "diary",
           "finalMark",
           "grade",
           "guardian",
+          "here",
           "mark",
           "marks",
           "myMarks",
-          "passMark",
+          "noClass",
+          "notInClass",
+          "notRecorded",
           "passed",
           "passedByCouncil",
+          "passMark",
           "plan",
           "present",
           "principal",
@@ -38025,6 +38500,8 @@
           "stays",
           "subject",
           "talkAboutIt",
+          "taught",
+          "teacher",
           "term",
           "terms",
           "thisTerm",
@@ -59859,6 +60336,237 @@
           ],
           "additionalProperties": false
         }
+      },
+      "SeeDiaryInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeDiaryOutput": {
+        "type": "object",
+        "properties": {
+          "asks": {
+            "type": "object",
+            "properties": {
+              "certifies": {
+                "description": "What the law has whoever signs it state",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "here": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Written for a student who was there, by the session of the day when they differ"
+              },
+              "signs": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "teacher",
+                    "principal"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "here",
+              "signs"
+            ],
+            "additionalProperties": false
+          },
+          "className": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "short": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "short"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "crestUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassDiaryDocument"
+            }
+          },
+          "gradeNames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "language": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "place": {
+            "type": "string"
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "words": {
+            "$ref": "#/components/schemas/PlaceWords"
+          },
+          "yearName": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "mayPrintAll": {
+            "type": "boolean"
+          },
+          "mayTakeAttendance": {
+            "type": "boolean"
+          },
+          "schoolId": {
+            "type": "string"
+          },
+          "shownSubjectId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shownTerm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asks",
+          "className",
+          "codes",
+          "credits",
+          "crestUrl",
+          "documents",
+          "gradeNames",
+          "language",
+          "languages",
+          "place",
+          "schoolName",
+          "subjects",
+          "terms",
+          "words",
+          "yearName",
+          "classId",
+          "mayPrintAll",
+          "mayTakeAttendance",
+          "schoolId",
+          "shownSubjectId",
+          "shownTerm"
+        ],
+        "additionalProperties": false
       },
       "SeeFamiliesToInviteInput": {
         "type": "object",

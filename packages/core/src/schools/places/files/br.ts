@@ -107,6 +107,16 @@ export const BRAZIL: PlaceFile = {
     { framework: "bncc-2018" },
   ],
   dayLength: [{ for: ["medio"], minutes: 300 }, { minutes: 240 }],
+  // The country has no model of its own: each state's or town's asks for these.
+  diary: {
+    here: ["P"],
+    signs: ["teacher", "principal"],
+    source: {
+      at: "Parecer CNE/CEB 37/2004",
+      readOn: "2026-12-24",
+      url: "https://www.gov.br/mec/pt-br/cne/pdf/pareceres-do-cne/ceb/2004/pceb037_04.pdf",
+    },
+  },
   help: [
     {
       allDay: true,

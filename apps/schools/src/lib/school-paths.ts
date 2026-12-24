@@ -359,6 +359,11 @@ export function getPapersPath(classId: string, personId?: string) {
   return `/classes/${classId}/papers${toQuery({ for: personId })}` as const;
 }
 
+/** A class's diary, as it prints: a term or the year, one subject or all of them. */
+export function getDiaryPath({ classId, ...of }: TermOfSubject) {
+  return `/classes/${classId}/diary${toTermQuery(of)}` as const;
+}
+
 export function getCouncilPath(classId: string) {
   return `/classes/${classId}/council` as const;
 }

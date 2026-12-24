@@ -92,6 +92,7 @@ export const ENGLAND: PlaceFile = {
   code: "GB-ENG",
   // The expected week of 32.5 hours, over five days.
   dayLength: [{ minutes: 390 }],
+  diary: { here: ["/", "\\"], signs: ["teacher"], source: attendance("Code / \\") },
   holidays: [
     {
       key: "new-year",

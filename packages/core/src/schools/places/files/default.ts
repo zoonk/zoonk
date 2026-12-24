@@ -94,6 +94,7 @@ export const DEFAULT_PLACE: PlaceFile = {
   code: "default",
   curricula: [],
   dayLength: [{ minutes: 300 }],
+  diary: { here: ["•"], signs: ["teacher"] },
   help: [],
   holidays: [],
   keeps: {

@@ -202,6 +202,12 @@ export async function listWrittenItems(itemIds: string[]): Promise<string[]> {
     : [...(await readSharedLibrary((db) => listWritten(db, itemIds)))];
 }
 
+type NamedRow = Parameters<typeof toShown>[0] & { id: string };
+
+export function toItemName(row: NamedRow): NamedItem {
+  return { code: row.code, id: row.id, title: toShown(row).title };
+}
+
 /** What stands for each of these in a list. */
 export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
   "use cache";
@@ -225,7 +231,7 @@ export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
     }),
   );
 
-  return rows.map((row) => ({ code: row.code, id: row.id, title: toShown(row).title }));
+  return rows.map((row) => toItemName(row));
 }
 
 type PlanRow = {

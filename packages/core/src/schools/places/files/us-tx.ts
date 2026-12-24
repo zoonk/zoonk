@@ -110,6 +110,19 @@ export const TEXAS: PlaceFile = {
     { framework: "91016c5b-6797-588e-ac04-172dad283c46", subjects: ["social-studies"] },
   ],
   dayLength: [{ minutes: 420 }],
+  diary: {
+    certifies: {
+      en: "I certify that this attendance is true and correct to the best of my knowledge, and was recorded in accordance with the laws and regulations on student attendance accounting.",
+      es: "Certifico que esta asistencia es verdadera y correcta según mi leal saber y entender, y que se registró conforme a las leyes y normas sobre el control de la asistencia de los estudiantes.",
+    },
+    here: ["•"],
+    signs: ["teacher"],
+    source: {
+      at: "Student Attendance Accounting Handbook 2026–2027, 3.6",
+      readOn: "2026-12-24",
+      url: "https://tea.texas.gov/data-reports/financial-compliance/saah/saah-2627-adopted.pdf",
+    },
+  },
   minimums: [{ amount: 75_600, source: educationCode("25.081", "(a)"), unit: "minutes" }],
   name: "Texas",
   parent: "US",

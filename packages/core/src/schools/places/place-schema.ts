@@ -273,6 +273,13 @@ export type SchoolChanges = z.input<typeof schoolChangesSchema>;
 export const KEPT = ["records", "work", "notes", "messages", "history"] as const;
 export type Kept = (typeof KEPT)[number];
 
+export const diarySchema = z.strictObject({
+  certifies: localizedSchema.optional().describe("What the law has whoever signs it state"),
+  here: z.array(z.string().min(1)).min(1).describe("Someone who was there, by the day's session"),
+  signs: z.array(z.enum(["teacher", "principal"])).min(1),
+  source: sourceSchema.optional(),
+});
+
 const keepSchema = z.strictObject({
   months: z.int().positive().nullable().describe("Null for as long as the school uses Zoonk"),
   source: sourceSchema.optional().describe("The law that asks for it, when one does"),
@@ -309,6 +316,7 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .optional()
     .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
+  diary: diarySchema.optional().describe("What a class diary has beyond what everyone's has"),
   help: z
     .array(
       z.strictObject({

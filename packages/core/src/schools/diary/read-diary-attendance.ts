@@ -1,0 +1,174 @@
+import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
+import { listRollSlots } from "../attendance/roll-slots";
+import { toDate, toDay } from "../day/day-date";
+import { type ClassDays } from "../day/read-class";
+import { countAttendance } from "../places/attendance";
+import { type DiaryDocument } from "./diary-schema";
+
+const NOT_IN_CLASS = "–";
+const MONTH = "YYYY-MM".length;
+
+export type DiaryStudent = {
+  enrollmentId: string;
+  name: string;
+  number: number | null;
+  /** Every stay in this class, since somebody who left and came back has two. */
+  stays: { endsOn: Date | null; id: string; startsOn: Date }[];
+};
+
+export type DiaryRange = { from: string; until: string };
+
+/** Each time attendance was taken from a day to another, with the codes of who wasn't simply there. */
+export async function readRolls({
+  classId,
+  classSubjectIds,
+  db,
+  range: { from, until },
+}: {
+  classId: string;
+  classSubjectIds: readonly string[];
+  db: SchoolsDb;
+  range: DiaryRange;
+}) {
+  const rolls = await db.attendanceRoll.findMany({
+    select: {
+      classSubjectId: true,
+      day: true,
+      expected: true,
+      marks: { select: { code: true, enrollmentId: true } },
+      slot: true,
+    },
+    where: {
+      OR: [{ classSubjectId: null }, { classSubjectId: { in: [...classSubjectIds] } }],
+      classId,
+      day: { gte: toDate(from), lte: toDate(until) },
+    },
+  });
+
+  return rolls.map(({ day, marks, ...roll }) => ({
+    ...roll,
+    codeOf: new Map(marks.map(({ code, enrollmentId }) => [enrollmentId, code])),
+    day: toDay(day),
+  }));
+}
+
+export type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
+
+function wasInClass({ stays }: DiaryStudent, day: string): boolean {
+  const date = toDate(day);
+
+  return stays.some(
+    ({ endsOn, startsOn }) => startsOn <= date && (endsOn === null || date <= endsOn),
+  );
+}
+
+type Time = { day: string; roll: DiaryRoll | null; slot: number };
+
+/** Every time attendance was due and every time it was taken, which a changed timetable can set apart. */
+function listTimes({
+  classDays: { calendar, grade, rules, subjects },
+  classSubjectIds,
+  due,
+  range: { from, until },
+  rolls,
+}: {
+  classDays: ClassDays;
+  classSubjectIds: readonly string[];
+  due: DiaryRange;
+  range: DiaryRange;
+  rolls: readonly DiaryRoll[];
+}): Time[] {
+  const isOurs = ({ classSubjectId }: { classSubjectId: string | null }) =>
+    classSubjectId === null || classSubjectIds.includes(classSubjectId);
+
+  const taken = rolls
+    .filter((roll) => isOurs(roll) && from <= roll.day && roll.day <= until)
+    .map((roll): Time => ({ day: roll.day, roll, slot: roll.slot }));
+
+  const takenAt = new Set(taken.map(({ day, slot }) => `${day}:${slot}`));
+
+  const missing = calendar
+    .filter(({ date }) => from <= date && date <= until && due.from <= date && date <= due.until)
+    .flatMap(({ date }) =>
+      listRollSlots({ calendar, date, grade, rules, subjects })
+        .filter((slot) => isOurs(slot) && !takenAt.has(`${date}:${slot.slot}`))
+        .map(({ slot }): Time => ({ day: date, roll: null, slot })),
+    );
+
+  return [...taken, ...missing].toSorted((a, b) => a.day.localeCompare(b.day) || a.slot - b.slot);
+}
+
+function readCell({
+  here,
+  nth,
+  rules,
+  student,
+  time: { day, roll },
+}: {
+  here: readonly string[];
+  nth: number;
+  rules: ClassDays["rules"];
+  student: DiaryStudent;
+  time: Time;
+}): { code: string | null; text: string } {
+  if (!roll) {
+    return { code: null, text: wasInClass(student, day) ? "" : NOT_IN_CLASS };
+  }
+
+  const stay = student.stays.find(({ id }) => roll.expected.includes(id));
+
+  if (!stay) {
+    return { code: null, text: NOT_IN_CLASS };
+  }
+
+  const code = roll.codeOf.get(stay.id) ?? null;
+  const known = rules.attendance.codes.find(({ key }) => key === code);
+  return { code, text: known?.short ?? here[nth - 1] ?? here.at(-1) ?? "" };
+}
+
+/** A term's attendance, a month at a time: who was there, by the place's own codes. */
+export function toMonths({
+  here,
+  students,
+  ...asked
+}: Parameters<typeof listTimes>[0] & {
+  here: readonly string[];
+  students: readonly DiaryStudent[];
+}): DiaryDocument["months"] {
+  const { rules } = asked.classDays;
+  const times = listTimes(asked);
+  const ofDay = Map.groupBy(times, ({ day }) => day);
+
+  const placed = times.map((time) => {
+    const all = ofDay.get(time.day) ?? [];
+    return { isAlone: all.length === 1, nth: all.indexOf(time) + 1, time };
+  });
+
+  // With no roll at all, a page of empty squares would say less than nothing.
+  if (times.every(({ roll }) => roll === null)) {
+    return [];
+  }
+
+  return [...Map.groupBy(placed, ({ time }) => time.day.slice(0, MONTH))].map(([month, own]) => ({
+    month,
+    rows: students.map(({ stays, ...student }) => {
+      const cells = own.map(({ nth, time }) =>
+        readCell({ here, nth, rules, student: { ...student, stays }, time }),
+      );
+
+      const { excused, unexcused } = countAttendance({
+        codes: cells.flatMap(({ code }) => code ?? []),
+        rules,
+        taken: own.length,
+      });
+
+      return { ...student, cells: cells.map(({ text }) => text), missed: excused + unexcused };
+    }),
+    times: own.map(({ isAlone, nth, time: { day, roll } }) => ({
+      day,
+      isTaken: roll !== null,
+      nth: isAlone ? null : nth,
+    })),
+  }));
+}

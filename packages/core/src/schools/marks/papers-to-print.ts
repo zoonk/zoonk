@@ -1,21 +1,19 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { askApiForFile } from "../../follow-ups/ask-api";
 import { askSchoolNow } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { nameCourses } from "../classes/name-courses";
+import { readCrest } from "../schools/read-crest";
 import { type PaperFacts } from "./paper-facts";
 import { seePapers } from "./papers";
 import { readClassPapers } from "./read-class-papers";
 import { type ReportCardContent, toReportCard } from "./report-card";
 
-const MOST_CLASSES = 60;
+export const MOST_CLASSES = 60;
 /** Four hundred cards take under half a minute, and a school's connection may be slow. */
 const LIMIT_MS = 240_000;
-const CREST_LIMIT_MS = 5000;
 
 /** What crosses to the API: ids, never a mark. It reads the records again, with nobody's word for them. */
 export const papersToPrintSchema = z.strictObject({
@@ -39,29 +37,6 @@ export type PaperToPrint = {
   place: string;
   school: { crest?: string; name: string };
 };
-
-/** Nothing is fetched while printing, so the crest goes in whole. A card without it still prints. */
-async function readCrest(url: string | null): Promise<string | undefined> {
-  if (!url) {
-    return undefined;
-  }
-
-  const { data, error } = await safeAsync(async () => {
-    const response = await fetch(url, { signal: AbortSignal.timeout(CREST_LIMIT_MS) });
-    const type = response.headers.get("content-type") ?? "";
-    const bytes = Buffer.from(await response.arrayBuffer());
-
-    return response.ok && type.startsWith("image/")
-      ? `data:${type};base64,${bytes.toString("base64")}`
-      : undefined;
-  });
-
-  if (error) {
-    logWarning("A school's report cards print without its crest", { error });
-  }
-
-  return data ?? undefined;
-}
 
 /** Each student's card, class after class, as the pile comes out of the printer. */
 export async function readPapersToPrint({

@@ -1,4 +1,5 @@
 import { cards } from "./cards";
+import { classDiaryBrazil } from "./class-diaries";
 import { planInEnglish, planInTurkish } from "./plans";
 import { reportCardBrazil, reportCardUs } from "./report-cards";
 import { type Sample } from "./schools";
@@ -14,5 +15,6 @@ export const SAMPLES: Sample[] = [
   answerSheetLetter,
   reportCardBrazil,
   reportCardUs,
+  classDiaryBrazil,
   cards,
 ];
