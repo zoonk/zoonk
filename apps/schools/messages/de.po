@@ -8439,7 +8439,7 @@ msgstr "Es ist abgeschlossen. Warum ändern?"
 #: src/components/results/results-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
-msgstr "Wonach gezählt wird"
+msgstr "Gezählt nach"
 
 #. Over a column of school terms.
 #: src/components/results/results-view.tsx
@@ -12744,7 +12744,7 @@ msgstr "{name}, neu"
 #: src/components/year/next-year.tsx
 msgctxt "lHYcOb"
 msgid "Finish school here"
-msgstr "Hier die Schule abschließen"
+msgstr "Schule hier beenden"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

@@ -137,7 +137,7 @@ msgstr "E-Mail"
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "PwhG9W"
 msgid "you@example.com"
-msgstr "du@example.com"
+msgstr "name@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx

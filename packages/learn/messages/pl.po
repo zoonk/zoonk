@@ -4305,7 +4305,7 @@ msgstr "Co sprawiłoby, że Zoonk byłby dla ciebie lepszy?"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Co poszło nie tak i co wtedy robiłeś?"
+msgstr "Co poszło nie tak i co działo się wcześniej?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
