@@ -1010,6 +1010,7 @@
     "./saved-lessons/contract": "./src/saved-lessons/contract.ts",
     "./saved-lessons/list-saved-lessons": "./src/saved-lessons/list-saved-lessons.ts",
     "./saved-lessons/save-lesson": "./src/saved-lessons/save-lesson.ts",
+    "./schools/access/pass-second-step": "./src/schools/access/pass-second-step.ts",
     "./schools/access/run-school-capability": "./src/schools/access/run-school-capability.ts",
     "./schools/access/school-answer": "./src/schools/access/school-answer.ts",
     "./schools/access/work-in-school": "./src/schools/access/work-in-school.ts",

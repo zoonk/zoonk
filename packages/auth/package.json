@@ -47,6 +47,7 @@
     "./profile-update": "./src/profile-update.ts",
     "./proven-email-session": "./src/proven-email-session.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
+    "./school-emails": "./src/school-emails.ts",
     "./school-join-email": "./src/school-join-email.ts",
     "./session-hint": "./src/session-hint.ts",
     "./site-login": "./src/site-login.ts",
